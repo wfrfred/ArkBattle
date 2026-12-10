@@ -3,6 +3,7 @@ import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
@@ -32,7 +33,7 @@ export function createS2(
                 blocker.resolveCapacity(source.definition.blocker, source.blocker),
             );
 
-            return { state: battle, value: melee(battle, source, source.range.tiles, count) };
+            return { state: battle, value: melee(battle, source, resolveRange(source), count) };
         },
         output: (battle, host, self) => strikeTargets(battle, host, self, 1),
     });

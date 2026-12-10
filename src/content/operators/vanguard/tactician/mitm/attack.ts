@@ -3,9 +3,9 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import { create as createAttack, faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
@@ -18,12 +18,7 @@ function targets(battle: BattleState, host: Mitm) {
             .filter(targeting.damage(host)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    host.position,
-                    fromTiles(host.range.tiles, host.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(host.position, resolveRange(host))),
         1,
         hatred(battle),
     ).map(ref);

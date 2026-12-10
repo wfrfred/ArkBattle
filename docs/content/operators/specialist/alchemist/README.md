@@ -10,7 +10,7 @@
 
 - [alchemy-unit.ts](../../../../../src/content/operators/specialist/alchemist/alchemy-unit.ts) 的 `launch`、`exists` 管理飞行、固定落点、有效期及地面普通单位接触；投放时缓存攻击力，离场后保留弹道和接触效果，接触解除时撤销各自附着。友方参与资格、区域参数及实际效果由具体技能选用。`installContact` 统一以单元为作用域安装独立接触子项；`attachEffects` 按构造期选定的附件程序依次收集实际安装的 Ref，不改变子项各自的竞争、周期及清理。
 - [attack.ts](../../../../../src/content/operators/specialist/alchemist/attack.ts) 的 `targets`、`slot`、`prepare`、`normal`、`createNormal` 提供普攻及可替换的攻击轮，技能可限定地面候选；弹速、释放时序与强力击逻辑由个体决定。
-- [manual-throw.ts](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts) 的 `createManualThrow` 适用已接入手动投掷：优先范围内地面目标，无目标取前方最远合法范围格；保存输入位置、释放时更新有效目标位置，使用[已支付独立施法配方](../../../common/README.md)互锁原轮行动与激活，不等待单元消失。
+- [manual-throw.ts](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts) 的 `createManualThrow` 适用已接入手动投掷：优先范围内地面目标，无目标按既有项目落点政策从 `resolveRangeTiles` 的当前有效格中取前方最远合法地图格（不宣称已核原生延伸对该落点的特殊资格）；保存输入位置、释放时更新有效目标位置，使用[已支付独立施法配方](../../../common/README.md)互锁原轮行动与激活，不等待单元消失。
 - [dot.ts](../../../../../src/content/operators/specialist/alchemist/dot.ts) 的 `createDot` 与 `dotContact` 提供每接触者独立周期法伤（首次 0.9s），BUFF／NONE、无实时来源但保留击杀归属；[Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)、[Case 39](../../../../research/cases/39-death-attribution-and-attribute-ranges.md)。[module.ts](../../../../../src/content/operators/specialist/alchemist/module.ts) 的 `alcX` 动态查询同阵营单元，为目前 X 的自然回复贡献入口。
 - 虚弱、减速、重量门禁、回复 HP 及来源专属天赋不属于所有炼金单元的固定效果；后续其他角色的投放策略、接触对象与 ALC-Y 采样依实际绑定核实。限定玩法的招募和负荷不在本分支普通战斗范围。
 

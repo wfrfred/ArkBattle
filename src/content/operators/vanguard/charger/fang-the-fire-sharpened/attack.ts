@@ -8,6 +8,7 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import {
     roundHit,
@@ -77,7 +78,7 @@ export const normal = {
             value: {
                 hitType: "PHYSICAL",
                 timing: normalTiming,
-                targets: melee(battle, source, source.range.tiles, 1),
+                targets: melee(battle, source, resolveRange(source), 1),
                 data: {},
             },
         };

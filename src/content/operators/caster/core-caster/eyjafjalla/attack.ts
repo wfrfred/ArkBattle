@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { all, ref } from "../../../../../core/unit/index.js";
@@ -31,12 +31,7 @@ export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
             .filter(targeting.damage(self)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    self.position,
-                    fromTiles(self.range.tiles, self.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(self.position, resolveRange(self))),
         1,
         hatred(battle),
     ).map(ref);

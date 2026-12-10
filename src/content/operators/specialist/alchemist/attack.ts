@@ -5,9 +5,9 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { ref } from "../../../../core/common/ref.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { all } from "../../../../core/unit/index.js";
 import {
     createPrepared,
@@ -30,12 +30,7 @@ export function targets(battle: BattleState, unit: Operator, groundOnly: boolean
             .filter(targeting.damage(unit)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(groundOnly ? ["GROUND"] : ["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    unit.position,
-                    fromTiles(unit.range.tiles, unit.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(unit.position, resolveRange(unit))),
         1,
         hatred(battle),
     ).map(ref);

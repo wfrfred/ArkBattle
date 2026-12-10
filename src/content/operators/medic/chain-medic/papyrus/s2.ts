@@ -5,7 +5,7 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { bind } from "../../../../../core/lifetime/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -26,12 +26,7 @@ interface Focus {
 function availableAnchors(battle: BattleState, source: Papyrus) {
     return recipients(battle, source)
         .filter(targeting.inLayers(["GROUND"]))
-        .filter(
-            targeting.inRange(
-                source.position,
-                fromTiles(source.range.tiles, source.occupancy.direction),
-            ),
-        )
+        .filter(targeting.inRange(source.position, resolveRange(source)))
         .filter((target) => target.ref !== source.ref);
 }
 

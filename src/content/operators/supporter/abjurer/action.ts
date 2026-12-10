@@ -1,6 +1,6 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
@@ -71,12 +71,7 @@ export function createNormal(id: string, speed: number, timing: ScaledAttackTimi
                         .filter(targeting.damage(self)(battle))
                         .filter(targeting.inCategories(["DEFAULT"]))
                         .filter(targeting.inLayers(["GROUND", "AIR"]))
-                        .filter(
-                            targeting.inRange(
-                                self.position,
-                                fromTiles(self.range.tiles, self.occupancy.direction),
-                            ),
-                        ),
+                        .filter(targeting.inRange(self.position, resolveRange(self))),
                     1,
                     hatred(battle),
                 ).map(ref),
@@ -113,12 +108,7 @@ export function restore(
                         .filter(targeting.healing(self)(battle))
                         .filter(targeting.inCategories(["DEFAULT"]))
                         .filter(hasLayer)
-                        .filter(
-                            targeting.inRange(
-                                self.position,
-                                fromTiles(self.range.tiles, self.occupancy.direction),
-                            ),
-                        ),
+                        .filter(targeting.inRange(self.position, resolveRange(self))),
                     1,
                     chain(targeting.hpRatio, hatred(battle)),
                 ).map(ref),

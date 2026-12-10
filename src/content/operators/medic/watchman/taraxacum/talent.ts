@@ -20,13 +20,16 @@ import {
     hasOccupancy,
     type Occupancy,
 } from "../../../../../core/unit/capability/occupancy/index.js";
-import { hasRange, type Range } from "../../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../../core/unit/capability/range/index.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { contactAura } from "../../../../common/aura.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = Unit & Sided & Range & Occupancy;
@@ -133,12 +136,7 @@ export function hooks(parameters: Parameters["talent"]) {
         (battle, source: Host) =>
             all(battle)
                 .filter(side(source.side.value))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (battle, source, target): target is Recipient =>
             living(target) &&
             blocker.hasBlocker(target) &&

@@ -8,6 +8,7 @@ import {
 } from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
     create as attack,
@@ -69,7 +70,7 @@ export function createAttack(
 
             return {
                 state: battle,
-                value: melee(battle, source, source.range.tiles, count(source)),
+                value: melee(battle, source, resolveRange(source), count(source)),
             };
         },
         output: artsOutput,

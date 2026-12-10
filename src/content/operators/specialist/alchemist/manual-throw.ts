@@ -7,6 +7,7 @@ import * as actions from "../../../../core/unit/capability/action/index.js";
 import { fromVector, turn } from "../../../../core/unit/capability/facing/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
+import { resolveRangeTiles } from "../../../../core/unit/capability/range/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import {
     createRelease,
@@ -26,7 +27,7 @@ export interface Cast {
 
 function fallback(battle: BattleState, host: Operator): WorldPosition {
     const direction = host.occupancy.direction;
-    const offsets = host.range.tiles
+    const offsets = resolveRangeTiles(host)
         .filter(([x, y]) => x >= 0 && y === 0)
         .sort((a, b) => b[0] - a[0]);
     if (direction !== null) {

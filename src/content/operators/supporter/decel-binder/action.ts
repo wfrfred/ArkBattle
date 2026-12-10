@@ -1,6 +1,6 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
@@ -79,12 +79,7 @@ export function selectTargets(battle: BattleState, self: Operator, maxTargets: n
             .filter(targeting.damage(self)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    self.position,
-                    fromTiles(self.range.tiles, self.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(self.position, resolveRange(self))),
         maxTargets,
         hatred(battle),
     ).map(ref);

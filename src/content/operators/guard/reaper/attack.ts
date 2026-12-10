@@ -3,12 +3,12 @@ import { blockedUnits } from "../../../../core/battle/blocking/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { sort } from "../../../../core/common/collection/order.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref } from "../../../../core/unit/index.js";
 import { turn } from "../../../../core/unit/capability/facing/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
     createPrepared,
@@ -29,12 +29,7 @@ export function targets(battle: BattleState, source: Operator) {
                     .filter(eligible)
                     .filter(targeting.inCategories(["DEFAULT"]))
                     .filter(targeting.inLayers(["GROUND"]))
-                    .filter(
-                        targeting.inRange(
-                            source.position,
-                            fromTiles(source.range.tiles, source.occupancy.direction),
-                        ),
-                    ),
+                    .filter(targeting.inRange(source.position, resolveRange(source))),
                 hatred(battle),
             ),
         )

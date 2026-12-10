@@ -2,7 +2,6 @@ import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
     hasSide,
@@ -27,7 +26,11 @@ import {
     hasOccupancy,
     type Occupancy,
 } from "../../../../../core/unit/capability/occupancy/index.js";
-import { hasRange, type Range } from "../../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../../core/unit/capability/range/index.js";
 import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 
 import { contactAura } from "../../../../common/aura.js";
@@ -83,12 +86,7 @@ function field(ratio: number) {
         (battle, source: Host) =>
             all(battle)
                 .filter(side(source.side.value))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (battle, source, target): target is Recipient =>
             living(target) &&
             hasElemental(target) &&

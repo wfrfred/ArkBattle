@@ -11,6 +11,7 @@ import { hasSkill } from "../../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     create as createAttack,
     faceTarget,
@@ -112,7 +113,7 @@ export function createMeleeAttack(parameters: MeleeAttackParameters) {
 
             return {
                 state: battle,
-                value: melee(battle, source, source.range.tiles, 1),
+                value: melee(battle, source, resolveRange(source), 1),
             };
         },
         output(battle, host, self) {

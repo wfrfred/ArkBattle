@@ -7,7 +7,7 @@ import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
-import { hasRange, hasRangeDefinition } from "arkbattle/core/unit/capability/range/index.js";
+import { hasRange, hasRangeDefinition, resolveRangeTiles } from "arkbattle/core/unit/capability/range/index.js";
 import {
     BoardPresentation,
     BoardStage,
@@ -388,7 +388,7 @@ export class SandboxController {
                     // The actual current attack/healing range belongs to the Unit's Range capability.
                     // A device's independent effect area is a preview, not an attack range.
                     const range = hasRange(unit)
-                        ? unit.range.tiles
+                        ? resolveRangeTiles(unit)
                         : this.scenario.effectPreviewsByUnitDefId.get(unit.definition.id);
                     if (range !== undefined) {
                         for (const tile of projectRangeTiles(

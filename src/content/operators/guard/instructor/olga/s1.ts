@@ -1,3 +1,4 @@
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee } from "../../../../common/targeting.js";
 import { normalTiming, slot, strike, type AttackTarget } from "./attack.js";
@@ -17,7 +18,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     { type: "RELEASE", offsetTicks: 16 },
                 ],
             }),
-            hasTarget: (battle, source) => hasMelee(battle, source, source.range.tiles),
+            hasTarget: (battle, source) => hasMelee(battle, source, resolveRange(source)),
         },
     });
 }

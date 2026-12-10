@@ -1,4 +1,4 @@
-import { setTiles } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -33,7 +33,7 @@ function focused(parameters: Parameters, selected: Extract<Parameters["skill"], 
         initialize: (state) => ({ state, value: { last: null, activation: null } }),
         prepare(battle, host) {
             const self = host.get(battle)!;
-            const selected = targets(battle, self, self.range.tiles, false);
+            const selected = targets(battle, self, resolveRange(self), false);
             if (selected.length === 0) {
                 return { state: battle, value: null };
             }

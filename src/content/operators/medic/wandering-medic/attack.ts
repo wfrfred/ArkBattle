@@ -1,5 +1,6 @@
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     create as attack,
     faceTarget,
@@ -42,7 +43,7 @@ export function createHeal<H extends Operator>({
         select(battle, host) {
             const self = host.get(battle)!;
 
-            return { state: battle, value: targets(battle, self, self.range.tiles, epFirst) };
+            return { state: battle, value: targets(battle, self, resolveRange(self), epFirst) };
         },
         onStart: faceTarget,
         output: (battle, host, execution) =>

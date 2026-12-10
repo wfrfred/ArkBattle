@@ -1,3 +1,4 @@
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee } from "../../../../common/targeting.js";
@@ -13,7 +14,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         skill,
         normal: normalBehavior(),
         enhanced: {
-            hasTarget: (battle, unit) => hasMelee(battle, unit, unit.range.tiles),
+            hasTarget: (battle, unit) => hasMelee(battle, unit, resolveRange(unit)),
             prepare: (battle, host) => ({
                 state: battle,
                 value: {

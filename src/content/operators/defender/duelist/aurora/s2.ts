@@ -14,6 +14,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
 import * as ammo from "../../../../common/actions/ammo.js";
 import { faceTarget, resetAttack, roundHit } from "../../../../common/actions/attack.js";
@@ -47,7 +48,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                         minScale: 0.1,
                         maxScale: 1,
                     },
-                    targets: melee(battle, source, source.range.tiles, 1),
+                    targets: melee(battle, source, resolveRange(source), 1),
                 },
             };
         },

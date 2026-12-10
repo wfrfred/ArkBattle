@@ -1,13 +1,12 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { Definition } from "../../../../../core/effect/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     hasProfession,
     side,
     type Sided,
 } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import type { Range } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
@@ -24,12 +23,7 @@ export function aura(id: string, child: Definition<object, Recipient>) {
         (battle, source: Host) =>
             all(battle)
                 .filter(side(source.side.value))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (battle, source, target): target is Recipient =>
             living(target) &&
             hasProfession(target) &&

@@ -1,13 +1,12 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import {
     hasOffense,
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
-import { hasRange } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { all, entered, ref, update } from "../../../../../core/unit/index.js";
 import { presentEnemy } from "../../../../common/targeting.js";
 import { isInBurst } from "../trait.js";
@@ -28,12 +27,7 @@ export function talentHooks(attack: number | null): Hooks {
                 .filter(presentEnemy)
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND", "AIR"]))
-                .filter(
-                    targeting.inRange(
-                        self.position,
-                        fromTiles(self.range.tiles, self.occupancy.direction),
-                    ),
-                )
+                .filter(targeting.inRange(self.position, resolveRange(self)))
                 .some((target) => isInBurst(target, "NECROSIS"))
                 ? bonus
                 : [],

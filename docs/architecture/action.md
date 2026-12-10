@@ -96,7 +96,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 [替代型攻击组合器](../../src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
 
-单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存，具体程序可以在模式切换时写入，并在普通选择中读取；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
+单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存基础格及前向扩展属性，具体程序在模式切换时写入基础格，并在普通连续选择中读取有效几何 `resolveRange`；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
 
 时序程序归 Content，不把 Animator、Spine 或渲染状态引入 Core。FIXED 与 SCALED 共用非空有序 Trigger 序列和主段长度；FIXED 的长度与偏移为非负安全整数，结束于固定长度。SCALED 另声明起手段和缩放范围，定时行动由 scalePeriod 显式提供缩放依据；仅固定时序的定义使用 null。攻击采用宿主有效普通攻击周期作为缩放依据，作者攻击帧换算归 attack.ts。
 

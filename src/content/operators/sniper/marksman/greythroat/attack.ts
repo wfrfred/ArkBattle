@@ -5,6 +5,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
     faceTarget,
@@ -18,7 +19,6 @@ import * as singleTarget from "../../../../common/projectiles/single-target.js";
 
 import { targets } from "../targeting.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { all } from "../../../../../core/unit/index.js";
 import type { Greythroat } from "./unit.js";
 
@@ -83,9 +83,7 @@ export function hasTarget(battle: BattleState, unit: Greythroat): boolean {
         .filter(targeting.damage(unit)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter(
-            targeting.inRange(unit.position, fromTiles(unit.range.tiles, unit.occupancy.direction)),
-        )
+        .filter(targeting.inRange(unit.position, resolveRange(unit)))
         .some(() => true);
 }
 

@@ -3,8 +3,7 @@ import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
 import { forHost } from "../../../../core/effect/index.js";
 import { healFree } from "../../../../core/effects/protection.js";
-import type { TilePosition } from "../../../../core/geometry/coordinate.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import type { Range } from "../../../../core/geometry/range.js";
 import {
     hasElemental,
     isRecovering,
@@ -14,18 +13,13 @@ import { hasVitality } from "../../../../core/unit/capability/vitality/index.js"
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import type { Operator } from "../../common/unit.js";
 
-export function targets(
-    battle: State,
-    self: Operator,
-    range: readonly TilePosition[],
-    epFirst: boolean,
-) {
+export function targets(battle: State, self: Operator, range: Range, epFirst: boolean) {
     const healing = targeting.healing(self)(battle);
     const elemental = targeting.elementHealing(self)(battle);
     const candidates = all(battle)
         .filter(hasVitality)
         .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inRange(self.position, fromTiles(range, self.occupancy.direction)))
+        .filter(targeting.inRange(self.position, range))
         .filter(
             (target) =>
                 healing(target) ||

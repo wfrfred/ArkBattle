@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
@@ -44,12 +44,7 @@ function createHeal() {
                         .filter(targeting.healing(self)(battle))
                         .filter(targeting.inCategories(["DEFAULT"]))
                         .filter(hasLayer)
-                        .filter(
-                            targeting.inRange(
-                                self.position,
-                                fromTiles(self.range.tiles, self.occupancy.direction),
-                            ),
-                        ),
+                        .filter(targeting.inRange(self.position, resolveRange(self))),
                     1,
                     chain(targeting.hpRatio, hatred(battle)),
                 ).map(ref),

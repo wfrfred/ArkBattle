@@ -1,4 +1,5 @@
 import { ref } from "../../../../../core/common/ref.js";
+import { fromTiles } from "../../../../../core/geometry/range.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -31,7 +32,12 @@ export function createS1(
                 state: battle,
                 value:
                     self.skill.activation?.lifecycle === "ACTIVE"
-                        ? targets(battle, self, parameters.range, true)
+                        ? targets(
+                              battle,
+                              self,
+                              fromTiles(parameters.range, self.occupancy.direction),
+                              true,
+                          )
                         : [],
             };
         },
@@ -69,8 +75,18 @@ export function createS1(
             cost: restore.cost,
             requirement: restore.cost,
             ignoreRestrictions: [],
-            accepts: (battle, host) =>
-                targets(battle, host.get(battle)!, parameters.range, true).length > 0,
+            accepts(battle, host) {
+                const self = host.get(battle)!;
+
+                return (
+                    targets(
+                        battle,
+                        self,
+                        fromTiles(parameters.range, self.occupancy.direction),
+                        true,
+                    ).length > 0
+                );
+            },
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");

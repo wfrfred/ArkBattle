@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import { all } from "../../../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
@@ -29,9 +29,7 @@ function candidates(battle: BattleState, self: Podenco) {
         .filter(targeting.damage(self)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter(
-            targeting.inRange(self.position, fromTiles(self.range.tiles, self.occupancy.direction)),
-        );
+        .filter(targeting.inRange(self.position, resolveRange(self)));
 }
 
 function createCast(s: Extract<Parameters["skill"], { type: "S2" }>) {

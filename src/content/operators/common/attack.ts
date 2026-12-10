@@ -7,7 +7,7 @@ import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
-import type { Range } from "../../../core/unit/capability/range/index.js";
+import { resolveRange, type Range } from "../../../core/unit/capability/range/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import {
     roundHit,
@@ -39,7 +39,7 @@ export function createMeleeAttack({
         select(battle, host) {
             const source = host.get(battle)!;
 
-            return { state: battle, value: melee(battle, source, source.range.tiles, 1) };
+            return { state: battle, value: melee(battle, source, resolveRange(source), 1) };
         },
         output(battle, host, self) {
             const target = self.state.round.targets[0];

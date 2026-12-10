@@ -30,14 +30,14 @@
 | [Lifetime](lifetime.md) | 请求先于清理，依赖结束后才注销，保留首个原因；重入不破坏既有依赖和终止顺序 | [Lifetime](../../test/core/lifetime.test.js) |
 | [Capability](capability.md) | 阵营、职业、阶级、标签独立而不从实体类别推导 | [Classification](../../test/core/classification.test.js) |
 | [Capability](capability.md) | 面向受当前许可约束，移动与强制转向保持独立 | [Facing](../../test/core/facing.test.js) |
-| [Capability](capability.md) | 当前相对范围可替换，不修改静态资料或历史状态 | [Range](../../test/core/range.test.js) |
+| [Capability](capability.md) | 当前相对基础范围可替换，独立扩展属性按基形重算有效几何与格，不修改静态资料或历史状态 | [Range](../../test/core/range.test.js) |
 | [Capability](capability.md#offense) | 物法命中率贡献互相独立、范围固定，确定成功不抽样，低于1（含0）抽样一次并接续种子 | [Offense](../../test/core/offense.test.js) |
 
 ## Action、Skill 与 Effect
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮 | [Action](../../test/core/action.test.js) |
+| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；选择性时间倍率周期独立接续冷却比例 | [Action](../../test/core/action.test.js) |
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算 | [Skill](../../test/core/skill.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算；清洗按独立实例耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
@@ -57,7 +57,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Geometry](geometry.md) | 连续位置与离散格的转换；范围并集、格归属、相切及形状扫掠的几何语义 | [坐标](../../test/core/geometry/coordinate.test.js)、[范围](../../test/core/geometry/range.test.js)、[扫掠](../../test/core/geometry/sweep.test.js) |
+| [Geometry](geometry.md) | 连续位置与离散格的转换；范围并集、格归属、相切、原始格群分盒及方盒／圆扩展、形状扫掠的几何语义 | [坐标](../../test/core/geometry/coordinate.test.js)、[范围](../../test/core/geometry/range.test.js)、[扫掠](../../test/core/geometry/sweep.test.js) |
 | [Battlefield](battlefield.md)、[Spatial](spatial.md) | 地块、身体、占用和碰撞箱独立；批次更新与有效空间事实一致；导航覆盖可独立撤销 | [Battlefield](../../test/core/battlefield.test.js) |
 | [Targeting](targeting.md) | HP／EP 资格与空间、层级、受选类别正交，查询读取当前状态，不执行接收业务 | [目标资格](../../test/core/targeting/eligibility.test.js) |
 | [Targeting](targeting.md) | 限制豁免只匹配有效规则，隐匿和阵营及嘲讽保持各自语义；目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制 | [Targetable](../../test/core/targeting/targetable.test.js) |
@@ -83,7 +83,7 @@
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
 | [Resource](resource.md) | 请求构造仅补确定的数值默认，保留显式身份、攻击命中上下文及处置政策 | [HP Request](../../test/core/resource/request.test.js) |
-| [Resource](resource.md) | Calculate 与 Apply 独立，公式采样、类型及 HP／EP 抗性规则按各自结算 | [Calculate](../../test/core/resource/calculation.test.js) |
+| [Resource](resource.md) | Calculate 与 Apply 独立，公式采样、类型及 HP／EP 抗性规则按各自结算；物法穿透在公式 Hook 后读实时有效来源，并入单笔加算、按属性范围计算 | [Calculate](../../test/core/resource/calculation.test.js) |
 | [Resource](resource.md) | 接收资格、豁免、取消与提交基线；报告不追溯改写，Applied／Completed 与死亡归属保持顺序 | [Apply](../../test/core/resource/application.test.js) |
 | [Resource](resource.md#攻击命中快照) | 攻击快照失手在准入后、HIT 回复与闪避前取消，独立原因权限、常规接收派发及来源离场后快照有效；BUFF 和独立输出不因此取消 | [Apply](../../test/core/resource/application.test.js) |
 | [Vitality](vitality.md) | 生命债务、自然回复、生命保护和当前容量，资源写入与真正死亡相区分 | [Vitality](../../test/core/vitality.test.js) |

@@ -3,7 +3,7 @@ import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import type { ActionCapability, Execution } from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
@@ -23,12 +23,7 @@ export function targets(battle: BattleState, source: Operator) {
             .filter(targeting.healing(source)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    source.position,
-                    fromTiles(source.range.tiles, source.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(source.position, resolveRange(source))),
         3,
         chain(targeting.hpRatio, hatred(battle)),
     ).map(ref);

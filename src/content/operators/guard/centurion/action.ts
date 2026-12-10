@@ -13,6 +13,7 @@ import type { Ref } from "../../../../core/common/ref.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { resolveCapacity } from "../../../../core/unit/capability/blocking/blocker/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
     create as attack,
@@ -31,7 +32,7 @@ export function selectTargets(
     return melee(
         battle,
         source,
-        source.range.tiles,
+        resolveRange(source),
         Math.max(1, resolveCapacity(source.definition.blocker, source.blocker)),
         compare,
     );

@@ -8,7 +8,7 @@ import { blocker, type Blocker } from "../../../../core/unit/capability/blocking
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
-import type { Range } from "../../../../core/unit/capability/range/index.js";
+import { resolveRange, type Range } from "../../../../core/unit/capability/range/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import {
     roundHit,
@@ -40,7 +40,7 @@ export function createGroupAttack(id: string, timing: ScaledAttackTiming, compar
                 value: melee(
                     battle,
                     self,
-                    self.range.tiles,
+                    resolveRange(self),
                     Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker)),
                     compare(battle),
                 ),

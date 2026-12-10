@@ -8,6 +8,7 @@ import {
     isAlive,
     type Vitality,
 } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import {
     create as createAttack,
@@ -84,7 +85,7 @@ export function createNormal() {
 
             return {
                 state: battle,
-                value: unit === undefined ? [] : melee(battle, unit, unit.range.tiles, 1),
+                value: unit === undefined ? [] : melee(battle, unit, resolveRange(unit), 1),
             };
         },
         output: (battle, host, self, _action, segmentIndex) =>

@@ -3,7 +3,6 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, ref, type Definition } from "../../../../../core/effect/index.js";
 import { dodge } from "../../../../../core/effects/protection.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     all,
     removing,
@@ -15,6 +14,7 @@ import {
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { contactAura } from "../../../../common/aura.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
@@ -95,12 +95,7 @@ export function createS2(
                 .filter(targeting.damage(source, () => true)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND", "AIR"]))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (_battle, _source, target): target is Unit => hasVitality(target),
     );
     const bonus = offense.setAttackContribution({

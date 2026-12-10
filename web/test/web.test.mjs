@@ -1241,7 +1241,8 @@ test("SandboxController scans legal positions only for the dragged card at each 
 test("SandboxController previews the card's base range and projects the selected unit's current range through changes and skill activation", async () => {
     const units = await import("arkbattle/core/unit/index.js");
     const skills = await import("arkbattle/core/unit/capability/skill/index.js");
-    const { setTiles, hasRange } = await import("arkbattle/core/unit/capability/range/index.js");
+    const { setTiles, hasRange, setForwardExtendContribution, removeForwardExtendContribution } = await import("arkbattle/core/unit/capability/range/index.js");
+    const { create: modifier } = await import("arkbattle/core/common/modifier.js");
     const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
@@ -1278,7 +1279,15 @@ test("SandboxController previews the card's base range and projects the selected
     const changed = units.update(deployed, ref, setTiles(replacement));
     assert.deepEqual(highlights(changed), expected(replacement));
     assert.deepEqual(highlights(deployed), expected(base), "projecting new state must not alter historical range");
-    const restored = units.update(changed, ref, setTiles(base));
+    const extended = units.update(changed, ref, setForwardExtendContribution({
+        id: "test/forward-range", group: null, value: [modifier({ addition: 1 })],
+    }));
+    assert.deepEqual(ref.get(extended).range.tiles, replacement);
+    assert.deepEqual(highlights(extended), expected([[0, 0], [1, 0], [2, 0]]));
+    assert.deepEqual(highlights(changed), expected(replacement), "extension does not mutate the historical base");
+    const restored = units.update(extended, ref, units.compose(
+        removeForwardExtendContribution("test/forward-range"), setTiles(base),
+    ));
     assert.deepEqual(highlights(restored), expected(base));
 
     const active = skills.activate(restored, skills.ref(ref.get(restored).skill), { requirement: 0, cost: 0 });

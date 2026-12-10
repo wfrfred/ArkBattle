@@ -4,10 +4,9 @@ import * as actions from "../../../../core/unit/capability/action/index.js";
 import { hasSide } from "../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
-import { hasRange } from "../../../../core/unit/capability/range/index.js";
+import { resolveRange, hasRange } from "../../../../core/unit/capability/range/index.js";
 import { all, tick, update, ref } from "../../../../core/unit/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 
 export function groundSpeed(speed: number): Hooks {
     if (speed === 0) {
@@ -34,12 +33,7 @@ export function groundSpeed(speed: number): Hooks {
                 .filter(targeting.damage(unit, () => true)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND"]))
-                .filter(
-                    targeting.inRange(
-                        unit.position,
-                        fromTiles(unit.range.tiles, unit.occupancy.direction),
-                    ),
-                )
+                .filter(targeting.inRange(unit.position, resolveRange(unit)))
                 .some(() => true);
             const id = "marksman/ground-speed";
             const present = unit.action.speed.contributions.some((entry) => entry.id === id);

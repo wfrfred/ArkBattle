@@ -1,6 +1,6 @@
 import { roundHit } from "../../../../../common/actions/attack.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import { all } from "../../../../../../core/unit/index.js";
 import * as replacement from "../../../../../common/actions/replacement.js";
 import { createProjectile, launch } from "./projectile.js";
@@ -23,12 +23,7 @@ export function createS2(ignition: Ignition) {
                     .filter(targeting.damage(unit)(battle))
                     .filter(targeting.inCategories(["DEFAULT"]))
                     .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(
-                        targeting.inRange(
-                            unit.position,
-                            fromTiles(unit.range.tiles, unit.occupancy.direction),
-                        ),
-                    )
+                    .filter(targeting.inRange(unit.position, resolveRange(unit)))
                     .some(() => true),
             output: (battle, host, shot) =>
                 launch(

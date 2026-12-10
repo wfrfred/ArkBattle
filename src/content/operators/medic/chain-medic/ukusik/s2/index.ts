@@ -2,7 +2,7 @@ import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { chain, topK } from "../../../../../../core/common/collection/order.js";
 import { ref } from "../../../../../../core/common/ref.js";
-import { fromTiles } from "../../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { createRelease, type AttackTiming } from "../../../../../common/actions/attack.js";
@@ -52,12 +52,7 @@ function createCast(parameters: Parameters, skill: Skill) {
             const [target] = topK(
                 recipients(battle, unit)
                     .filter(targeting.inLayers(["GROUND"]))
-                    .filter(
-                        targeting.inRange(
-                            unit.position,
-                            fromTiles(unit.range.tiles, unit.occupancy.direction),
-                        ),
-                    ),
+                    .filter(targeting.inRange(unit.position, resolveRange(unit))),
                 1,
                 chain(targeting.hpRatio, targeting.distance(unit.position)),
             );

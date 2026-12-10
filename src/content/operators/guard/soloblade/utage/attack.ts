@@ -5,6 +5,7 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import {
     create,
     faceTarget,
@@ -40,7 +41,7 @@ export function createAttack(id: string, damageType: DamageType) {
         select(battle, host) {
             const unit = host.get(battle)!;
 
-            return { state: battle, value: melee(battle, unit, unit.range.tiles, 1) };
+            return { state: battle, value: melee(battle, unit, resolveRange(unit), 1) };
         },
         onStart: faceTarget,
         output(battle, host, self) {

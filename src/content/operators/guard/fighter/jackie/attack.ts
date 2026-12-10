@@ -5,6 +5,7 @@ import {
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
     createPrepared,
@@ -33,7 +34,7 @@ export function punch(
     return {
         prepare(battle, host) {
             const unit = host.get(battle)!;
-            const targets = eligible(unit) ? melee(battle, unit, unit.range.tiles, 1) : [];
+            const targets = eligible(unit) ? melee(battle, unit, resolveRange(unit), 1) : [];
 
             return {
                 state: battle,

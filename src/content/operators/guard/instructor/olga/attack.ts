@@ -4,12 +4,12 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { rank } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Targetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
 import {
     roundHit,
@@ -36,12 +36,7 @@ function targets(battle: BattleState, source: Olga): readonly Ref<Target>[] {
                     .filter(eligible)
                     .filter(targeting.inCategories(["DEFAULT"]))
                     .filter(targeting.inLayers(["GROUND"]))
-                    .filter(
-                        targeting.inRange(
-                            source.position,
-                            fromTiles(source.range.tiles, source.occupancy.direction),
-                        ),
-                    ),
+                    .filter(targeting.inRange(source.position, resolveRange(source))),
             )
             .distinct(ref)
             .filter(eliteEnemy)
@@ -52,7 +47,7 @@ function targets(battle: BattleState, source: Olga): readonly Ref<Target>[] {
 
     return preferred.length > 0
         ? preferred.map(({ unit }) => ref(unit))
-        : melee(battle, source, source.range.tiles, 1);
+        : melee(battle, source, resolveRange(source), 1);
 }
 
 export const normalTiming: ScaledAttackTiming = {

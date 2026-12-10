@@ -4,7 +4,7 @@ import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
@@ -24,12 +24,7 @@ export function selectTargets(battle: BattleState, self: Operator, maxTargets: n
             .filter(targeting.damage(self)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    self.position,
-                    fromTiles(self.range.tiles, self.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(self.position, resolveRange(self))),
         maxTargets,
         hatred(battle),
     ).map(ref);

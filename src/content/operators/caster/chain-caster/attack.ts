@@ -3,7 +3,7 @@ import type { State as BattleState, Result } from "../../../../core/battle/index
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { type Vitality } from "../../../../core/unit/capability/vitality/index.js";
@@ -33,9 +33,7 @@ export interface Round {
 }
 
 function inAttackRange(battle: BattleState, unit: Operator) {
-    return candidates(battle, unit).filter(
-        targeting.inRange(unit.position, fromTiles(unit.range.tiles, unit.occupancy.direction)),
-    );
+    return candidates(battle, unit).filter(targeting.inRange(unit.position, resolveRange(unit)));
 }
 
 export function hasTarget(battle: BattleState, unit: Operator) {

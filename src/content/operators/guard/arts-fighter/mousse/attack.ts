@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import {
     createPrepared,
     faceTarget,
@@ -44,7 +45,7 @@ export function swing<S extends object>(
         initialize: (state) => ({ state, value: {} }),
         prepare(state, host) {
             const unit = host.get(state)!;
-            const targets = melee(state, unit, unit.range.tiles, 1);
+            const targets = melee(state, unit, resolveRange(unit), 1);
             if (targets.length === 0) {
                 return { state, value: null };
             }

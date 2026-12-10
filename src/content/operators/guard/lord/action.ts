@@ -4,12 +4,12 @@ import type { Result, State as BattleState } from "../../../../core/battle/index
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as blocking from "../../../../core/battle/blocking/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     faceTarget,
     roundHit,
@@ -35,12 +35,7 @@ export function hasTarget(battle: BattleState, unit: Operator): boolean {
             .filter(eligible)
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    unit.position,
-                    fromTiles(unit.range.tiles, unit.occupancy.direction),
-                ),
-            )
+            .filter(targeting.inRange(unit.position, resolveRange(unit)))
             .some(() => true)
     );
 }
@@ -57,12 +52,7 @@ export function selectTargets(battle: BattleState, unit: Operator, count: number
                     .filter(eligible)
                     .filter(targeting.inCategories(["DEFAULT"]))
                     .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(
-                        targeting.inRange(
-                            unit.position,
-                            fromTiles(unit.range.tiles, unit.occupancy.direction),
-                        ),
-                    ),
+                    .filter(targeting.inRange(unit.position, resolveRange(unit))),
                 count,
                 hatred(battle),
             ),

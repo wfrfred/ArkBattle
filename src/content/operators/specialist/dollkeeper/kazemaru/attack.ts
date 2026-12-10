@@ -7,7 +7,6 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -21,7 +20,7 @@ import { hatred, melee } from "../../../../common/targeting.js";
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import type { Range } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
 
 import { phase } from "../trait.js";
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
@@ -39,16 +38,14 @@ export const timing: ScaledAttackTiming = {
 
 export function targets(battle: BattleState, unit: AttackHost, air: boolean) {
     if (!air) {
-        return melee(battle, unit, unit.range.tiles, 1);
+        return melee(battle, unit, resolveRange(unit), 1);
     }
 
     const candidates = all(battle)
         .filter(targeting.damage(unit)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter(
-            targeting.inRange(unit.position, fromTiles(unit.range.tiles, unit.occupancy.direction)),
-        );
+        .filter(targeting.inRange(unit.position, resolveRange(unit)));
 
     return topK(candidates, 1, hatred(battle)).map(ref);
 }

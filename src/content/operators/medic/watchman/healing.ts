@@ -3,7 +3,7 @@ import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
@@ -23,10 +23,7 @@ export function candidates(battle: BattleState, source: Operator) {
 }
 
 export function inRange(source: Operator) {
-    return targeting.inRange(
-        source.position,
-        fromTiles(source.range.tiles, source.occupancy.direction),
-    );
+    return targeting.inRange(source.position, resolveRange(source));
 }
 
 export const priority = (battle: BattleState) => chain(targeting.hpRatio, hatred(battle));

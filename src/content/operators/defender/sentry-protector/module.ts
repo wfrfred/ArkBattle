@@ -1,14 +1,17 @@
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { install } from "../../../../core/effect/index.js";
 import { invisibleImmunity } from "../../../../core/effects/visibility.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
 import {
     hasSide,
     areHostile,
     type Sided,
 } from "../../../../core/unit/capability/classification/index.js";
-import { hasRange, type Range } from "../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../core/unit/capability/range/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { hasVitality, isAlive } from "../../../../core/unit/capability/vitality/index.js";
 import { all, entered, ref, type Unit } from "../../../../core/unit/index.js";
@@ -23,12 +26,7 @@ export function reveal(enabled: boolean): Hooks {
         "sentry-protector/reveal",
         invisibleImmunity,
         (battle, source: Unit & Sided & Range & Occupancy) =>
-            all(battle).filter(
-                targeting.inRange(
-                    source.position,
-                    fromTiles(source.range.tiles, source.occupancy.direction),
-                ),
-            ),
+            all(battle).filter(targeting.inRange(source.position, resolveRange(source))),
         (_battle, source, target): target is Unit =>
             hasSide(target) &&
             areHostile(source, target) &&

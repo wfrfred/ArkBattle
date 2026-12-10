@@ -7,6 +7,7 @@ import { all, ref, update } from "../../../dist/core/unit/index.js";
 import { hasTargetable, setCategory } from "../../../dist/core/unit/capability/targetable/capability.js";
 import { sort } from "../../../dist/core/common/collection/order.js";
 import { World } from "../../../dist/core/geometry/coordinate.js";
+import { fromTiles } from "../../../dist/core/geometry/range.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { battle, get } from "../../helpers/battle.js";
 import { target } from "../../helpers/scenario.js";
@@ -123,7 +124,7 @@ test("ordinary melee takes the actual blocked target first and fills remaining s
         targetable: { ...ranged.ref.get(air.state).definition.targetable, category: "DEVICE" },
     });
     let state = acquire(device.state, actor.ref, blocked.ref);
-    const select = count => melee(state, actor.ref.get(state), [[1, 0]], count);
+    const select = count => melee(state, actor.ref.get(state), fromTiles([[1, 0]], "RIGHT"), count);
     assert.deepEqual(select(2), [blocked.ref, ranged.ref]);
     assert.deepEqual(select(5), [blocked.ref, ranged.ref]);
     assert.equal(hasMelee(state, actor.ref.get(state), []), true);

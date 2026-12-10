@@ -1,5 +1,4 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
@@ -11,7 +10,7 @@ import {
     removeAttackContribution,
     setAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
-import { setTiles } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
@@ -33,12 +32,7 @@ function createAction(skill: Volcano) {
                 .filter(targeting.damage(unit)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND", "AIR"]))
-                .filter(
-                    targeting.inRange(
-                        unit.position,
-                        fromTiles(unit.range.tiles, unit.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(unit.position, resolveRange(unit))),
             skill.maxTargets,
         );
 

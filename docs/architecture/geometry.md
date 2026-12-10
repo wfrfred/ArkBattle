@@ -20,6 +20,10 @@ Shape 支持圆、轴对齐矩形和轴对齐胶囊，offset 相对调用方传�
 
 Range 是 Shape 并集，空列表为空范围。fromTiles 先按指定朝向旋转相对格子，再将其转换为半宽高 0.5 的矩形；查询时另传实际世界原点。单个 Hitbox 保存一个 Shape。
 
+`fromExtendedTiles(tiles, direction, extension)` 用于明确消费前向扩展的格状物理范围。先从原始 RIGHT 相对格分盒：以 x 升序、y 降序访问未消费格，每个种子沿 -y 取连续宽度，再沿 +x 尝试整列宽度；可扩展性始终检查原始格集合，而非未消费集合，因此方盒允许重叠。每个原始盒独立执行扩展，之后按 direction 旋转 offset 和半宽高；无朝向得到空 Range。即使扩展值为零也使用相同分盒政策，不改变独立形状的 fromTiles 语义。
+
+`extendForward(shape, extension)` 对 RIGHT 局部 BOX 将前向长度变为 max(0, 原长度 + roundToEven(extension))，中心沿 +x 移动长度差的一半，后缘固定；对 CIRCLE 则将原半径加连续扩展量并限制在 [0.0001, 1000000]，中心不变。不为 CAPSULE 定义扩展政策。缩短成零长度的盒保留连续几何线及相切判定，但不覆盖任何整数格中心；格子显示应读取这些扩展后方盒中的整数格中心并去重，而非把每个原格独立平移。具体数值边界与分盒依据见 [形状补核](../research/evidence/p1f-range-shapes-20261210/README.md)；不复刻 Unity 的 setter 差值去重与物理接触容差。
+
 `containsTile(origin, offsets, direction)` 将 RIGHT 相对格旋转并平移到指定格原点，返回纯格子归属谓词；不读取 Unit 或 Shape。离散格归属不替代连续几何判定，空格集合始终不匹配。fromTiles 与 containsTile 接受无朝向（null），分别得到空 Range 与恒假谓词。
 
 ## 几何计算

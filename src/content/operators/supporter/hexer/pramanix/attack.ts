@@ -21,7 +21,7 @@ import {
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { hatred } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
 import { moduleHit } from "../trait.js";
@@ -33,12 +33,7 @@ function selectTargets(battle: BattleState, self: Operator, targets: number) {
             .filter(targeting.damage(self)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    self.position,
-                    fromTiles(self.range.tiles, self.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(self.position, resolveRange(self))),
         targets,
         hatred(battle),
     ).map(ref);

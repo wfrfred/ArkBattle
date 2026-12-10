@@ -10,7 +10,6 @@ import {
     type Effect,
 } from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
     hasSide,
     side,
@@ -29,7 +28,11 @@ import {
     hasOccupancy,
     type Occupancy,
 } from "../../../../../core/unit/capability/occupancy/index.js";
-import { hasRange, type Range } from "../../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../../core/unit/capability/range/index.js";
 import { contactAura } from "../../../../common/aura.js";
 
 type Host = Unit & Sided & Occupancy & Range;
@@ -108,12 +111,7 @@ export function aura(parameters: NonNullable<Parameters["shelter"]>) {
         (battle, source: Host) =>
             all(battle)
                 .filter(side(source.side.value))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (battle, source, target): target is Recipient =>
             living(target) &&
             targeting.inCategories(["DEFAULT"])(target) &&

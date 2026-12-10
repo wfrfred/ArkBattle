@@ -8,14 +8,17 @@ import {
     palsying,
     palsyingStarted,
 } from "../../../../../core/effects/abnormal/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasSide, type Sided } from "../../../../../core/unit/capability/classification/index.js";
 import {
     hasOccupancy,
     type Occupancy,
 } from "../../../../../core/unit/capability/occupancy/index.js";
-import { hasRange, type Range } from "../../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../../core/unit/capability/range/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import {
@@ -104,12 +107,7 @@ export function talentHooks(scale: number | null): Hooks {
                 .filter(targeting.damage(source)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
                 .filter(targeting.inLayers(["GROUND", "AIR"]))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (_battle, _source, target): target is Unit & Vitality => hasVitality(target),
     );
 

@@ -11,6 +11,7 @@ import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { healFree } from "../../../../../dist/core/effects/protection.js";
 import { isRecovering } from "../../../../../dist/core/unit/capability/elemental/index.js";
+import { resolveRange } from "../../../../../dist/core/unit/capability/range/index.js";
 import { allyBursts } from "../../../../../dist/core/effects/elemental/index.js";
 import { elemental, attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -47,7 +48,7 @@ test("Wandering medics admit both HP and EP needs and prioritize their selected 
     const {state: initial, medic, ground, high, side} = setup(0, 1000);
     let state = wound(initial, ground, 2000);
     state = injure(state, high, 500);
-    const select = epFirst => targets(state, medic.get(state), medic.get(state).range.tiles, epFirst);
+    const select = epFirst => targets(state, medic.get(state), resolveRange(medic.get(state)), epFirst);
     assert.deepEqual(select(false), [ground]);
     assert.deepEqual(select(true), [high]);
 

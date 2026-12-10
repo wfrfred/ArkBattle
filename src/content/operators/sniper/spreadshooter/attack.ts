@@ -3,11 +3,11 @@ import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { sort } from "../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { turn } from "../../../../core/unit/capability/facing/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import {
     roundHit,
@@ -44,12 +44,7 @@ function targets(battle: BattleState, source: Operator) {
             .filter(targeting.damage(source)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    source.position,
-                    fromTiles(source.range.tiles, source.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(source.position, resolveRange(source))),
         hatred(battle),
     ).map(ref);
 }

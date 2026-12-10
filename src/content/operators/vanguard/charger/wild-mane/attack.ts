@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { melee } from "../../../../common/targeting.js";
 import { createMeleeAttack } from "../../../common/attack.js";
 import type { WildMane } from "./unit.js";
@@ -9,7 +10,7 @@ export function select(battle: BattleState, host: Ref<WildMane>) {
 
     return {
         state: battle,
-        value: melee(battle, source, source.range.tiles, 1),
+        value: melee(battle, source, resolveRange(source), 1),
     };
 }
 

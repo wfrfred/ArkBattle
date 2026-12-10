@@ -1,7 +1,7 @@
 // Contract: [geometry](../../../docs/architecture/geometry.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { containsTile, fromTiles } from '../../../dist/core/geometry/range.js';
+import { containsTile, extendForward, fromExtendedTiles, fromTiles } from '../../../dist/core/geometry/range.js';
 import { contains, overlaps } from '../../../dist/core/geometry/intersection.js';
 
 test('ranges include tangent contacts and exclude circle-box corner gaps', () => {
@@ -69,7 +69,43 @@ test('tile-derived ranges and tile membership are empty without a direction', ()
   const offsets = [[0, 0], [1, 0]];
   const origin = [3, 2];
   assert.deepEqual(fromTiles(offsets, null), []);
+  assert.deepEqual(fromExtendedTiles(offsets, null, 2), []);
   const includes = containsTile(origin, offsets, null);
   assert.equal(includes(origin), false);
   assert.equal(includes([4, 2]), false);
+});
+
+test('extendable grid ranges group original cells including overlaps and extend the forward edge only', () => {
+  const base = [[1, 1], [0, 0], [1, 0]];
+  const right = [
+    { type: 'BOX', offset: [0.5, 0], halfExtents: [1, 0.5] },
+    { type: 'BOX', offset: [1, 0.5], halfExtents: [0.5, 1] },
+  ];
+  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', -0.5), right);
+  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', 0.5), right);
+  const up = [
+    { type: 'BOX', offset: [0, 1.5], halfExtents: [0.5, 2] },
+    { type: 'BOX', offset: [-0.5, 2], halfExtents: [1, 1.5] },
+  ];
+  assert.deepEqual(fromExtendedTiles(base, 'UP', 1.5), up);
+  assert.deepEqual(fromExtendedTiles(base, 'UP', 2.5), up);
+  const shortened = fromExtendedTiles(base, 'RIGHT', -1);
+  assert.deepEqual(shortened, [
+    { type: 'BOX', offset: [0, 0], halfExtents: [0.5, 0.5] },
+    { type: 'BOX', offset: [0.5, 0.5], halfExtents: [0, 1] },
+  ]);
+  assert.equal(contains(shortened, [0, 0], [0.5, 1]), true);
+  assert.equal(contains(shortened, [0, 0], [1, 1]), false);
+  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', -1.5), [
+    { type: 'BOX', offset: [-0.5, 0], halfExtents: [0, 0.5] },
+    { type: 'BOX', offset: [0.5, 0.5], halfExtents: [0, 1] },
+  ]);
+  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', -2.5), fromExtendedTiles(base, 'RIGHT', -1.5));
+});
+
+test('extendable circles change radius continuously within the native size bounds', () => {
+  const circle = { type: 'CIRCLE', offset: [1, -2], radius: 2 };
+  assert.deepEqual(extendForward(circle, 0.25), { ...circle, radius: 2.25 });
+  assert.deepEqual(extendForward(circle, -3), { ...circle, radius: 0.0001 });
+  assert.deepEqual(extendForward(circle, 1e7), { ...circle, radius: 1e6 });
 });

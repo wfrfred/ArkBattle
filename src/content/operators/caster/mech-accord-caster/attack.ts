@@ -1,6 +1,6 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
@@ -118,12 +118,7 @@ export function selectTargets(battle: BattleState, unit: Operator) {
             .filter(targeting.damage(unit)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    unit.position,
-                    fromTiles(unit.range.tiles, unit.occupancy.direction),
-                ),
-            ),
+            .filter(targeting.inRange(unit.position, resolveRange(unit))),
         1,
         hatred(battle),
     ).map(ref);

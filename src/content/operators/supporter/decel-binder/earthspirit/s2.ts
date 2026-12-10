@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import type { State } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -37,12 +37,7 @@ export function createS2(s: Extract<Parameters["skill"], { type: "S2" }>, slowTi
             .filter(targeting.damage(self)(battle))
             .filter(targeting.inCategories(["DEFAULT"]))
             .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(
-                    self.position,
-                    fromTiles(self.range.tiles, self.occupancy.direction),
-                ),
-            )) {
+            .filter(targeting.inRange(self.position, resolveRange(self)))) {
             const target = ref(unit);
             const next = active.state.next.get(target) ?? battle.tick;
             if (battle.tick >= next) {

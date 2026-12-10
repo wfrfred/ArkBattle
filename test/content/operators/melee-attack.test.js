@@ -9,7 +9,7 @@ import { Hooks } from "../../../dist/core/hook.js";
 import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
 import { setAttackContribution, setHitRateContribution, removeHitRateContribution } from "../../../dist/core/unit/capability/offense/index.js";
-import { setTiles } from "../../../dist/core/unit/capability/range/index.js";
+import { setTiles, setForwardExtendContribution } from "../../../dist/core/unit/capability/range/index.js";
 import { update, remove } from "../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { actionCapability } from "../../helpers/actions.js";
@@ -44,6 +44,23 @@ function fixture(damageType) {
     const fallback = target(enemy.state, [2, 0]);
     return { state: fallback.state, source: source.ref, enemy: enemy.ref, fallback: fallback.ref, requests };
 }
+
+test("ordinary melee selection consumes effective forward range without changing target eligibility", () => {
+    const { state: initial, source, enemy, fallback } = fixture("PHYSICAL");
+    const base = update(initial, source, setTiles([[0, 0]]));
+    const device = target(base, [1, 0], {
+        targetable: { category: "DEVICE", hatred: "ROUTE_DISTANCE", taunt: attribute(2, -2, 2), restrictions: [] },
+    });
+    let state = step(device.state, []);
+    assert.equal(source.get(state).action.actions.get("normal-attack").execution, null);
+    state = update(state, source, setForwardExtendContribution({
+        id: "test/forward", group: null, value: [modifier({ addition: 1 })],
+    }));
+    state = advanceTo(state, 4);
+    assert.equal(enemy.get(state).vitality.health.hp, 70);
+    assert.equal(device.ref.get(state).vitality.health.hp, 10000);
+    assert.equal(fallback.get(state).vitality.health.hp, 10000);
+});
 
 test("single melee output keeps its locked receiver but reads current ATK, and does not replace an unavailable receiver", () => {
     const { state: initial, source, enemy, fallback } = fixture("PHYSICAL");

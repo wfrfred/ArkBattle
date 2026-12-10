@@ -3,7 +3,6 @@ import { create as modifier } from "../../../../core/common/modifier.js";
 import { ref } from "../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../core/effect/index.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
-import { fromTiles } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
 import {
     hasSide,
@@ -12,7 +11,11 @@ import {
 } from "../../../../core/unit/capability/classification/index.js";
 import * as locomotion from "../../../../core/unit/capability/locomotion/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
-import { hasRange, type Range } from "../../../../core/unit/capability/range/index.js";
+import {
+    resolveRange,
+    hasRange,
+    type Range,
+} from "../../../../core/unit/capability/range/index.js";
 import { all, entered, update, type Unit } from "../../../../core/unit/index.js";
 import { contactAura } from "../../../common/aura.js";
 
@@ -49,12 +52,7 @@ function createAura(id: string, scale: number) {
         (battle, source) =>
             all(battle)
                 .filter(side("ENEMY"))
-                .filter(
-                    targeting.inRange(
-                        source.position,
-                        fromTiles(source.range.tiles, source.occupancy.direction),
-                    ),
-                ),
+                .filter(targeting.inRange(source.position, resolveRange(source))),
         (battle, source, target): target is Target =>
             targeting.damage(
                 source,

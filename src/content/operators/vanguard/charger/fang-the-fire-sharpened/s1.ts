@@ -3,6 +3,7 @@ import { targetKilled } from "../../../../../core/battle/resource/hp/decrease.js
 import { Hooks } from "../../../../../core/hook.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";
 import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
@@ -26,7 +27,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         skill,
         normal,
         enhanced: {
-            hasTarget: (battle, source) => hasMelee(battle, source, source.range.tiles),
+            hasTarget: (battle, source) => hasMelee(battle, source, resolveRange(source)),
             prepare(battle, host) {
                 const source = host.get(battle)!;
 
@@ -35,7 +36,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     value: {
                         hitType: "PHYSICAL",
                         timing,
-                        targets: melee(battle, source, source.range.tiles, 1),
+                        targets: melee(battle, source, resolveRange(source), 1),
                         data: {},
                     },
                 };

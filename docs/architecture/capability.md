@@ -95,11 +95,13 @@ Hitbox Definition 保存单个静态 Shape，State 为空，不复制几何或�
 
 ## Range
 
-[Range](../../src/core/unit/capability/range/index.ts) 表示单位自身持续的格状攻击范围。Definition.tiles 为本次配置的默认范围，State.tiles 为当前有效范围，两者均为朝 RIGHT 的相对格坐标序列。初始化取 Definition 的值，无独立 Initial。每个单位独立保存当前值；没有此 Capability 的单位没有这一范围事实，空数组是显式的空范围。初始化和写入均校验格坐标为安全整数对。
+[Range](../../src/core/unit/capability/range/index.ts) 表示单位自身持续的格状攻击范围。Definition.tiles 为本次配置的默认基础范围，State.tiles 为当前模式的**基础**范围，两者均为朝 RIGHT 的相对格坐标序列。初始化取 Definition 的值，无独立 Initial；另初始化 `forwardExtend` Attribute，底值 0、范围无上下限，不新增必填 Definition 字段。通过 `setForwardExtendContribution`／`removeForwardExtendContribution`、`setForwardExtendRange`／`clearForwardExtendRange` 及 `resolveForwardExtend` 操作与查询；采用静态 Modifier。每个单位独立保存基础范围与扩展贡献，没有此 Capability 便没有这一范围事实；空数组是显式空范围。初始化和写入均校验格坐标为安全整数对。
 
-`setTiles` 返回普通 Change，替换当前范围，不修改 Definition。恢复默认范围由具体程序显式以 `unit.definition.range.tiles` 写回；不依据技能开启、Action 的启动／取消、冷却或控制状态自动改变范围，不保存覆盖历史，也不派发 UI Event。已确认的持续模式切换由 Content 在实际切换时发布，单次施法、溅射或弹道范围则由相应程序直接提供，不占用单位 Range。`hasRangeDefinition` 可在尚未构造单位时收窄实际 Definition，`hasRange` 收窄已装配的单位。
+`setTiles` 返回普通 Change，只替换当前基础格，不修改 Definition 或 forwardExtend。恢复默认基础范围由具体程序显式以 `unit.definition.range.tiles` 写回；不依据技能开启、Action 启动／取消、冷却或控制状态自动改变范围，不保存覆盖历史，也不派发 UI Event。已确认的持续模式切换由 Content 在实际切换时发布，单次施法、溅射或弹道范围则由相应程序直接提供，不占用单位 Range。`hasRangeDefinition` 可在尚未构造单位时收窄实际 Definition，`hasRange` 收窄已装配的单位。
 
-旋转和世界空间查询属于 [Geometry](geometry.md) 与 [Targeting](targeting.md)，不保存第二份绝对格或连续 Shape。需要格状区域时，调用者使用相对格、Occupancy 的当前格和四向摆放方向；实际 Hitbox 相交继续使用调用方明确的世界原点。没有四向摆放方向时不产生方向性普通攻击几何。该能力不取代敌人的圆形选择器或其他特殊几何。范围与选敌资格彼此独立，即使单位停止攻击，仍可被其他机制读取其当前范围。
+`resolveRange(unit)` 组合 Occupancy 的当前四向摆放、基础格和有效扩展值，采用 [Geometry 的自动分盒与前向延伸](geometry.md) 解析**有效几何**；`resolveRangeTiles(unit)` 从同一 RIGHT 局部盒并集投影有效整数格中心，供显示或读取当前有效格的业务使用。无朝向时实际方向性几何为空；没有旋转的相对格查询不读取方向。扩展取整为零时保留原格顺序及等价的逐格方盒并集，避免普通查询额外分盒；非零时按原始格群分盒扩展。`setTiles` 后从新基础范围重新解析，不在旧有效盒上累加，不保存第二份绝对格或缓存 Shape。退化的零长度盒按现有连续几何相交规则保留边界，但可能无格中心可展示；显示格不是目标 Hitbox 资格。
+
+持续攻击／治疗范围的连续选择显式读 `resolveRange`；独立 Shape、显式格归属（GridPositionRange 类）、阻挡直选及独立技能／弹道范围不自动扩展，已锁定目标不重选。明确读取基础格的业务仍使用 `range.tiles`；独立可扩展方盒／圆可显式选择 `geometry/range.extendForward`，不因某单位拥有属性而自动改写其他区域。范围与选敌资格彼此独立，即使单位停止攻击也可被其他机制读取其当前范围。
 
 ## Facing
 

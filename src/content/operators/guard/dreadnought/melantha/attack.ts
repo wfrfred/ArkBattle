@@ -22,7 +22,7 @@ import type { Blocker } from "../../../../../core/unit/capability/blocking/index
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
-import type { Range } from "../../../../../core/unit/capability/range/index.js";
+import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
 import { allows } from "../../../../../core/restriction.js";
 import type { Melantha } from "./unit.js";
 
@@ -57,7 +57,7 @@ function createAttack(): Attack<State, object, Host> {
         applyWay: "MELEE",
         prepare(battle, source, action) {
             const self = source.get(battle)!;
-            const targets = melee(battle, self, self.range.tiles, 1);
+            const targets = melee(battle, self, resolveRange(self), 1);
 
             return {
                 state: battle,
@@ -102,7 +102,7 @@ export function createNormal(): Pick<CapabilityDefinition<Melantha>, "definition
         select(battle, self) {
             const current = self.action.actions.get(attack)!;
             if (
-                !hasMelee(battle, self, self.range.tiles) ||
+                !hasMelee(battle, self, resolveRange(self)) ||
                 !allows(battle, { self, definition: attack }, self.action.restrictions)
             ) {
                 if (current.execution === null && current.state.inSession) {
