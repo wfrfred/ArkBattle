@@ -608,3 +608,12 @@ CD 策略、份数消耗／归还和回收惩罚有不同原生维度；当前�
 ## 2026-12-09 补核：宿主存续、牌库存与在场装置
 
 **D／N** 凯瑟琳的实际装置天赋以 `RechargeToken(cnt,NORMAL,true)` 在主人出生刷新原关联卡库存，按 `min(cnt,maxDeckStackCnt)` 覆盖而非累加。DEFAULT 有限装置普通 Draw 消费、开启冷却，普通回收仅减同卡在场数、不补库存、不重开冷却；宿主死亡／撤退的实际关联清理移除在场装置。另查 `TokenCard.OnHostRecycled / OnHostSpawned` 仅切换宿主存续状态，`get_isHiddenByCardState` 据此隐牌；所查路径不证明离场时立即清空未用库存。三者是独立事实；同一牌在主人再入场时明确刷新库存，不需要推断离场已清零。项目若离场清库存，在该内容正常交互下是简化，不是原生字段赋值证据。见 [供给及屏障原件](../evidence/artificer-barrier-20261209/README.md)；不推广为所有召唤物或特化玩法的统一回收策略。
+
+## 2026-12-11 补核：策士的手牌资格与重叠式投放
+
+- **D／N**　首次部署最左减费（CSR-X）要求手牌、可显示与不处于隐藏状态；凛御银灰 S1/S2/S3 的方向近邻及换费选择排除不显示的卡，却没有配置排除全部非 in-hand 或状态隐藏项。T1 的实际 Aura 校验 `get_isShowInCardList` 后比较同侧 Deck 中目标和专属 Token 的顺序。可见派生、持久 Card 身份、可部署资格及冷却不应合成一个布尔事实；风雪之眼的普通排序和供牌条件须分离保存。示例：一个仍可显示但正在冷却的干员 Card 可先获近邻优惠，尚未冷却结束不能部署不代表选取失败。
+- **D／C**　风雪之眼 S3 的实际 Controller 使用既有角色目标的 overlap 模式、排除持有者及已有协同 Buff 的目标，默认无限库存且零占位，不更新普通生成后的 Card 状态；公开玩法为将协同效果迁移至目标（描述为返还全部费用）。普通手动投放先校验余额及 Card 可用，重叠成功时落点角色直接获得标记，返回的 Unit 可为空。默认 Card.Draw 启动本牌再部署计时（风雪之眼基础 15s），并结算本牌到下次生成的 CardBuff／DeckBuff。此路径以待扣牌价 0 处理部署后费用调整；普通净耗 0，门槛仍按牌价。[重叠后继复核](../evidence/counsellor-audit-20261211/README.md)。与常规按格生成战斗 Unit 的事务不同，不能从普通占格成功推导该能力成功。
+- **N**　当前客户端 `Svash2LRCardPositionSwap._SwapCardByCount` 仍由 `GenerateCostDic` → `DeckRawCostOverrideData` → `AddRawCostOverrider` 登记替代基数。与第五节的旧版底层证据一致，不把社区差值描述推广为最终费互换。
+- **D**　协同弹道的实际模板把 BUFF_SOURCE 与 BUFF_OWNER 位置分别传给输出和发射，施加标记的载体不自动成为独立伤害攻击来源。S2 Card 叠层转交及无来源输出见原有出生证据。
+
+实际配置、二进制选择器及版本边界：[策士手牌补证](../evidence/counsellor-deck-20261211/README.md)。

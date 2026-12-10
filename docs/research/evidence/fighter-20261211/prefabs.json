@@ -1,0 +1,3612 @@
+{
+  "provenance": {
+    "sources": [
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+        "sha256": "90acdb02494a049aa8793b0781bd68421863773adbcc6f697b260a84e589b8d5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+        "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_264_f12yin.67d791.ab",
+        "sha256": "6bcc94809e6074eb9de7d980ecad55f78210972c757accf6b8137b8bae213acd"
+      },
+      {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4037_demetr.339cd3.ab",
+        "sha256": "2867140191a932b0f3600eab7bcfaad3b4d1e14ea71da2fd76605631fe85a396"
+      }
+    ]
+  },
+  "result": [
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-8077682866017952978",
+      "hierarchy": [
+        "skchr_f12yin_2"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 2,
+                      "formulaItem": 3,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 19,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 5,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "f12yin_s_2",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "f12yin_skill_02_buff",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_s_2[effect]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "f12yin_skill_02_buff_02",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "26c61f82febe3385c78731c1d949a849b1af5831e087bde4e31906f9ddd8ead6"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-7990392415353674373",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTarget",
+        "Selector"
+      ],
+      "script": {
+        "id": "6382189921675395326",
+        "name": "DemetrGridPositionRange",
+        "cl": "DemetrGridPositionRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6382189921675395326
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_gridPositions": {
+          "Array": [
+            {
+              "row": -2,
+              "col": -1
+            },
+            {
+              "row": -2,
+              "col": 0
+            },
+            {
+              "row": -2,
+              "col": 1
+            },
+            {
+              "row": -1,
+              "col": -2
+            },
+            {
+              "row": -1,
+              "col": -1
+            },
+            {
+              "row": -1,
+              "col": 0
+            },
+            {
+              "row": -1,
+              "col": 1
+            },
+            {
+              "row": -1,
+              "col": 2
+            },
+            {
+              "row": 0,
+              "col": -2
+            },
+            {
+              "row": 0,
+              "col": -1
+            },
+            {
+              "row": 0,
+              "col": 0
+            },
+            {
+              "row": 0,
+              "col": 1
+            },
+            {
+              "row": 0,
+              "col": 2
+            },
+            {
+              "row": 1,
+              "col": -2
+            },
+            {
+              "row": 1,
+              "col": -1
+            },
+            {
+              "row": 1,
+              "col": 0
+            },
+            {
+              "row": 1,
+              "col": 1
+            },
+            {
+              "row": 1,
+              "col": 2
+            },
+            {
+              "row": 2,
+              "col": -1
+            },
+            {
+              "row": 2,
+              "col": 0
+            },
+            {
+              "row": 2,
+              "col": 1
+            }
+          ]
+        },
+        "_options": {
+          "buildableType": 1,
+          "allowNoneBuildableType": 0,
+          "passableMask": 0,
+          "allowNonePassableMask": 1,
+          "checkBuildableOrPassable": 0,
+          "checkExtraBuildableCheckers": 1,
+          "advancedBuildableMask": 1,
+          "advancedBuildableMaskExcept": 0,
+          "allowAllAdvancedBuildableMask": 0,
+          "heightType": 0,
+          "checkHeightType": 1,
+          "checkTileMode": 0,
+          "modeIndex": -1,
+          "checkTileMoveCost": 0,
+          "moveCostCompareType": 0,
+          "moveCostThreshold": 0,
+          "allowedTileBlackboardKey": "",
+          "excludeTileBlackboardKey": "",
+          "checkTileTypes": 0,
+          "exceptTileTypes": 0,
+          "tileTypesMask": 1,
+          "checkTileHidden": 0
+        },
+        "_checkReachability": 0,
+        "_checkTileEmptyExceptOwnerAndToken": 1,
+        "_locatedColBBKey": "demetr_located_col",
+        "_locatedRowBBKey": "demetr_located_row"
+      },
+      "objectSha256": "ffab08e28b8871393da8fb7588e216bec2b65b059ecb76426332bd6a20715435"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-7326056624402963077",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "RespawnEnd"
+      ],
+      "script": {
+        "id": "-215856016818471014",
+        "name": "ActionToOwner",
+        "cl": "ActionToOwner",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -215856016818471014
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_actions": {
+          "SerializedState": "[{\"_switchToDeadState\":false,\"_force\":true,\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_needLog\":false,\"$type\":\"Torappu.Battle.Action.Nodes+WithdrawTokens\"},{\"$type\":\"Torappu.Battle.Action.Nodes+AlwaysNext\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_ignoreAdvancedBuildableMask\":true,\"_buildCheckParam\":{\"ignoreBuildableType\":false},\"_canRespawnInPlace\":true,\"_forceRespawnInPlace\":false,\"_rowKey\":\"demetr_located_row\",\"_colKey\":\"demetr_located_col\",\"_loadPosFromSharedBlackboard\":true,\"_loadDirectionFromBB\":false,\"_recordRespawnToSharedData\":true,\"_respawnInSameTile\":false,\"_respawnBBKey\":\"\",\"_respawnInPlaceBBKey\":\"demetr_respawn_in_place\",\"_addSharedBlackboardValueIfExists\":false,\"_assignSkillProgress\":false,\"_skillProgressBBKey\":\"\",\"_respawnBlackboardKeys\":[\"demetr_row\",\"demetr_col\",\"demetr_skill_progress\",\"demetr_respawn\",\"demetr_restore\",\"demetr_located_row\",\"demetr_located_col\",\"demetr_hp_ratio\"],\"_useExternalRespawn\":false,\"_forceSpawn\":false,\"_addBuffToRespawnedCharacter\":false,\"_buff\":{\"attributes\":{\"abnormalFlags\":null,\"abnormalImmunes\":null,\"abnormalAntis\":null,\"abnormalCombos\":null,\"abnormalComboImmunes\":null,\"attributeModifiers\":null},\"buffKey\":null,\"loadFromDB\":false,\"isDurableBuff\":false,\"isDamageMissable\":false,\"isSilenceable\":false,\"isStunnable\":false,\"isFreezable\":false,\"isLevitatable\":false,\"isGroundBoundable\":false,\"statusResistable\":\"AUTOMATIC\",\"templateKey\":\"empty\",\"disableOverride\":false,\"overrideKey\":null,\"overrideType\":\"DEFAULT\",\"maxStackCnt\":1,\"refreshRemainingTimeWhenStackMax\":false,\"clearAllStackCntWhenTimeUp\":false,\"maxValidStackCnt\":-1,\"independentCharacterSource\":false,\"overrideEffectKey\":null,\"overrideOnEventPriority\":false,\"onEventPriority\":\"DEFAULT\",\"audioSignal\":null,\"lifeTimeType\":\"LIMITED\",\"takeSnapshotWhenExtend\":false,\"durationKey\":null,\"remainingTimeKey\":null,\"lifeTime\":0.0,\"triggerLifeType\":\"IMMEDIATELY\",\"triggerCnt\":0,\"triggerInterval\":-1.0,\"waitFirstTriggerInterval\":true,\"firstTriggerInterval\":-1.0,\"priority\":-1,\"priorityBBKeys\":null,\"stripBlackboardParamsWithBuffKey\":false,\"blackboard\":null,\"enableInitDirectionFromSource\":false},\"_buffSourceType\":\"BUFF_SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+RespawnCharacter\"},\"_succeedNodes\":null,\"_failNodes\":[{\"_targetType\":\"SOURCE\",\"_killSource\":false,\"_noSource\":false,\"_withdrawIfRallyPoint\":false,\"_resultIfInRallyPointMode\":false,\"_skipReborn\":false,\"_noReason\":false,\"_markReachExit\":false,\"_switchState\":false,\"$type\":\"Torappu.Battle.Action.Nodes+InstantKill\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"}]",
+          "SerializedObjectReferences": {
+            "Array": []
+          }
+        }
+      },
+      "objectSha256": "d0b9ee403554d84339f99ade11c677d426e9442c0443f8b221777cd00f738bdb"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-6791146523420957317",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTargetSecond"
+      ],
+      "script": {
+        "id": "-8109327635834973011",
+        "name": "BuffToOwner",
+        "cl": "BuffToOwner",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8109327635834973011
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[range_update]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[range_update]",
+              "disableOverride": 1,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 0,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "ad01b34b48a6a2589432a1ed3b437ca7585cf8b136550b6a5ecfa7fcbdd5d761"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-6480005681966717573",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTarget"
+      ],
+      "script": {
+        "id": "-8109327635834973011",
+        "name": "BuffToOwner",
+        "cl": "BuffToOwner",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8109327635834973011
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[range_update]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[range_update]",
+              "disableOverride": 1,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 0,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "97ba6d1e692d936f57639889054a3c9aa88d7d4ae9f7ffa67e561790d8bb1115"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-6347623990732495493",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTarget"
+      ],
+      "script": {
+        "id": "1339719624887862345",
+        "name": "BuffDuringCastingFixed",
+        "cl": "BuffDuringCastingFixed",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 1339719624887862345
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[effect_1]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[effect_1]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "03efec3874ee4c3ef0052f97f6d575fd8e79905a5780b5543d5f20b0f543eeb4"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-5797271707901401733",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTarget"
+      ],
+      "script": {
+        "id": "2165892974539515790",
+        "name": "AnimatedActionToTargetAbility",
+        "cl": "AnimatedActionToTargetAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2165892974539515790
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_actions": {
+          "SerializedState": "[{\"_conditionNode\":{\"_targetType\":\"TARGET\",\"_assignTargetTokenOrHost\":false,\"_assignGridPosition\":true,\"_colKey\":\"enemy_col\",\"_rowKey\":\"enemy_row\",\"_xKey\":null,\"_yKey\":null,\"_assignAsString\":false,\"_bbKey\":null,\"$type\":\"Torappu.Battle.Action.Nodes+AssignRootTileToBB\"},\"_succeedNodes\":[{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_row\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"enemy_row\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_col\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"enemy_col\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_targetType\":\"SOURCE\",\"_checkTargetHost\":false,\"_checkSpShowedBuff\":false,\"$type\":\"Torappu.Battle.Action.Nodes+CheckCharSkillAffecting\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_ignoreAdvancedBuildableMask\":false,\"_buildCheckParam\":{\"ignoreBuildableType\":false},\"_canRespawnInPlace\":true,\"_forceRespawnInPlace\":true,\"_rowKey\":\"demetr_row\",\"_colKey\":\"demetr_col\",\"_loadPosFromSharedBlackboard\":true,\"_loadDirectionFromBB\":false,\"_recordRespawnToSharedData\":true,\"_respawnInSameTile\":false,\"_respawnBBKey\":\"demetr_respawn\",\"_respawnInPlaceBBKey\":\"demetr_respawn_in_place\",\"_addSharedBlackboardValueIfExists\":false,\"_assignSkillProgress\":true,\"_skillProgressBBKey\":\"demetr_s3_progress\",\"_respawnBlackboardKeys\":[\"demetr_row\",\"demetr_col\",\"demetr_skill_progress\",\"demetr_respawn\",\"demetr_restore\",\"demetr_located_row\",\"demetr_located_col\",\"demetr_hp_ratio\"],\"_useExternalRespawn\":false,\"_forceSpawn\":false,\"_addBuffToRespawnedCharacter\":false,\"_buff\":{\"attributes\":{\"abnormalFlags\":null,\"abnormalImmunes\":null,\"abnormalAntis\":null,\"abnormalCombos\":null,\"abnormalComboImmunes\":null,\"attributeModifiers\":null},\"buffKey\":null,\"loadFromDB\":false,\"isDurableBuff\":false,\"isDamageMissable\":false,\"isSilenceable\":false,\"isStunnable\":false,\"isFreezable\":false,\"isLevitatable\":false,\"isGroundBoundable\":false,\"statusResistable\":\"AUTOMATIC\",\"templateKey\":\"empty\",\"disableOverride\":false,\"overrideKey\":null,\"overrideType\":\"DEFAULT\",\"maxStackCnt\":1,\"refreshRemainingTimeWhenStackMax\":false,\"clearAllStackCntWhenTimeUp\":false,\"maxValidStackCnt\":-1,\"independentCharacterSource\":false,\"overrideEffectKey\":null,\"overrideOnEventPriority\":false,\"onEventPriority\":\"DEFAULT\",\"audioSignal\":null,\"lifeTimeType\":\"LIMITED\",\"takeSnapshotWhenExtend\":false,\"durationKey\":null,\"remainingTimeKey\":null,\"lifeTime\":0.0,\"triggerLifeType\":\"IMMEDIATELY\",\"triggerCnt\":0,\"triggerInterval\":-1.0,\"waitFirstTriggerInterval\":true,\"firstTriggerInterval\":-1.0,\"priority\":-1,\"priorityBBKeys\":null,\"stripBlackboardParamsWithBuffKey\":false,\"blackboard\":null,\"enableInitDirectionFromSource\":false},\"_buffSourceType\":\"BUFF_SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+RespawnCharacter\"},\"_succeedNodes\":[{\"_sourceType\":\"SOURCE\",\"_targetType\":\"SOURCE\",\"_ignoreSourceType\":false,\"_ignoreTargetType\":false,\"_spawnTokenFromCards\":true,\"_readDataFromBlackboard\":false,\"_refreshTokenCardCooldown\":false,\"_useTokenKeyDirectly\":false,\"_forceSpawn\":false,\"_spawnTokenKey\":null,\"_respawnSameToken\":false,\"_returnIfSpawnFailed\":false,\"_tokenToSpawn\":{\"uniEquipIds\":null,\"showSpIllust\":false,\"masterInfos\":null,\"inst\":{\"characterKey\":null,\"level\":0,\"phase\":\"PHASE_0\",\"favorBattlePhase\":0,\"potentialRank\":0},\"skillIndex\":0,\"mainSkillLvl\":1,\"skinId\":null,\"tmplId\":null,\"overrideSkillBlackboard\":null,\"overrideTalents\":null},\"_specifierSideType\":false,\"_specifierRelativeSideType\":false,\"_spawnedTokenSideType\":\"NONE\",\"_specifierPlayerSideType\":false,\"_playerSide\":\"DEFAULT\",\"_checkBuildableType\":false,\"_doRuneProcess\":false,\"_tileEffect\":null,\"_createEffectOnTokenTile\":false,\"_tileFromBlackboard\":false,\"_tileFromBlackboardFixed\":false,\"_tileFromSnapshot\":false,\"_loadTileFromCharacterSharedData\":true,\"_locatedColBBKey\":\"demetr_located_col\",\"_locatedRowBBKey\":\"demetr_located_row\",\"_ignoreAdvancedBuildableMask\":true,\"_buffs\":null,\"_useDirectionFromSharedData\":false,\"$type\":\"Torappu.Battle.Action.Nodes+SpawnTokenOnTargetTile\"}],\"_failNodes\":[{\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_checkModes\":false,\"_modes\":[],\"_snapshotSourceAsTarget\":true,\"$type\":\"Torappu.Battle.Action.Nodes+KillTokens\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"}],\"_failNodes\":[{\"_targetType\":\"SOURCE\",\"_assignTargetTokenOrHost\":false,\"_assignGridPosition\":true,\"_colKey\":\"cur_col\",\"_rowKey\":\"cur_row\",\"_xKey\":null,\"_yKey\":null,\"_assignAsString\":false,\"_bbKey\":null,\"$type\":\"Torappu.Battle.Action.Nodes+AssignRootTileToBB\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_row\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"cur_row\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_col\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"cur_col\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_targetType\":\"SOURCE\",\"_checkTargetHost\":false,\"_checkSpShowedBuff\":false,\"$type\":\"Torappu.Battle.Action.Nodes+CheckCharSkillAffecting\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_ignoreAdvancedBuildableMask\":false,\"_buildCheckParam\":{\"ignoreBuildableType\":false},\"_canRespawnInPlace\":true,\"_forceRespawnInPlace\":true,\"_rowKey\":\"demetr_row\",\"_colKey\":\"demetr_col\",\"_loadPosFromSharedBlackboard\":true,\"_loadDirectionFromBB\":false,\"_recordRespawnToSharedData\":true,\"_respawnInSameTile\":false,\"_respawnBBKey\":\"demetr_respawn\",\"_respawnInPlaceBBKey\":\"demetr_respawn_in_place\",\"_addSharedBlackboardValueIfExists\":false,\"_assignSkillProgress\":true,\"_skillProgressBBKey\":\"demetr_s3_progress\",\"_respawnBlackboardKeys\":[\"demetr_row\",\"demetr_col\",\"demetr_skill_progress\",\"demetr_respawn\",\"demetr_restore\",\"demetr_located_row\",\"demetr_located_col\",\"demetr_hp_ratio\"],\"_useExternalRespawn\":false,\"_forceSpawn\":false,\"_addBuffToRespawnedCharacter\":false,\"_buff\":{\"attributes\":{\"abnormalFlags\":null,\"abnormalImmunes\":null,\"abnormalAntis\":null,\"abnormalCombos\":null,\"abnormalComboImmunes\":null,\"attributeModifiers\":null},\"buffKey\":null,\"loadFromDB\":false,\"isDurableBuff\":false,\"isDamageMissable\":false,\"isSilenceable\":false,\"isStunnable\":false,\"isFreezable\":false,\"isLevitatable\":false,\"isGroundBoundable\":false,\"statusResistable\":\"AUTOMATIC\",\"templateKey\":\"empty\",\"disableOverride\":false,\"overrideKey\":null,\"overrideType\":\"DEFAULT\",\"maxStackCnt\":1,\"refreshRemainingTimeWhenStackMax\":false,\"clearAllStackCntWhenTimeUp\":false,\"maxValidStackCnt\":-1,\"independentCharacterSource\":false,\"overrideEffectKey\":null,\"overrideOnEventPriority\":false,\"onEventPriority\":\"DEFAULT\",\"audioSignal\":null,\"lifeTimeType\":\"LIMITED\",\"takeSnapshotWhenExtend\":false,\"durationKey\":null,\"remainingTimeKey\":null,\"lifeTime\":0.0,\"triggerLifeType\":\"IMMEDIATELY\",\"triggerCnt\":0,\"triggerInterval\":-1.0,\"waitFirstTriggerInterval\":true,\"firstTriggerInterval\":-1.0,\"priority\":-1,\"priorityBBKeys\":null,\"stripBlackboardParamsWithBuffKey\":false,\"blackboard\":null,\"enableInitDirectionFromSource\":false},\"_buffSourceType\":\"BUFF_SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+RespawnCharacter\"},\"_succeedNodes\":[],\"_failNodes\":[{\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_checkModes\":false,\"_modes\":[],\"_snapshotSourceAsTarget\":true,\"$type\":\"Torappu.Battle.Action.Nodes+KillTokens\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"}]",
+          "SerializedObjectReferences": {
+            "Array": []
+          }
+        },
+        "_activeBuffs": {
+          "Array": []
+        },
+        "_animKey": "Skill_3_ReStart_Begin",
+        "_attackType": 1
+      },
+      "objectSha256": "5fda9b59993d26da0fa01faa6b6d1787e3e531fc4cb283ffa98062106833e841"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-5214368274081880709",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTargetSecond"
+      ],
+      "script": {
+        "id": "1339719624887862345",
+        "name": "BuffDuringCastingFixed",
+        "cl": "BuffDuringCastingFixed",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 1339719624887862345
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[effect_1]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[effect_1]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "bf777d34cddae4e8847a14c0145589dca02619f5f4b120e5e20dfe5d3f3edee2"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-4455251143056398981",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTargetSecond",
+        "Selector"
+      ],
+      "script": {
+        "id": "7080728813803358465",
+        "name": "AdvancedSelector",
+        "cl": "AdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 7080728813803358465
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_postFilter": 4,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_limitTargetNum": 1,
+        "_maxNum": 1,
+        "_ignoreTargetFree": 0,
+        "_forceIgnoreCamouflage": 0
+      },
+      "objectSha256": "fa3545114ebd3940ffcdd66079a6259667938edd00614fc49ade1f7034e48af0"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-2992145067385133701",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTarget",
+        "Selector"
+      ],
+      "script": {
+        "id": "7080728813803358465",
+        "name": "AdvancedSelector",
+        "cl": "AdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 7080728813803358465
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_postFilter": 4,
+        "_targetMotion": 1,
+        "_targetCategory": 1,
+        "_limitTargetNum": 1,
+        "_maxNum": 1,
+        "_ignoreTargetFree": 0,
+        "_forceIgnoreCamouflage": 0
+      },
+      "objectSha256": "412e135ce5d3604f465657edc1720eac9e3f7e975cdb3c671d3f25f984f43eb8"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1889212205074979461",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "SharedBbPatch"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[sharedBbPatch]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[sharedBbPatch]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 0,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "b4ad4958dc37f6f4e478fe3c53c9feb6b8e11ddd6201c04e75bbdd30f6c411e4"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-1083795237954296453",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "RespawnEnd"
+      ],
+      "script": {
+        "id": "1339719624887862345",
+        "name": "BuffDuringCastingFixed",
+        "cl": "BuffDuringCastingFixed",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 1339719624887862345
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[effect_1]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[effect_1]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "346da52cb3e236148597d27963e521212f7691899f29a22e01665855103c036d"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-928827624473682449",
+      "hierarchy": [
+        "skchr_demetr_1"
+      ],
+      "script": {
+        "id": "-5349745400011864685",
+        "name": "MultiMeleeAttack",
+        "cl": "MultiMeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5349745400011864685
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_activeBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_t1[def_dec]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_t1[def_dec]",
+              "disableOverride": 1,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "def_dec_duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_additionalTimes": 1,
+        "_onlyFeedActiveBuffToLastOne": 0,
+        "_onlyFeedActiveBuffToFirstOne": 0,
+        "_animKey": "Skill_1",
+        "_attackType": 1
+      },
+      "objectSha256": "101b1e682161842752fd828a018e95d4ad7b1f2fe3bc6e35ec37f066f13b0dc6"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "993240032752526715",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTargetSecond"
+      ],
+      "script": {
+        "id": "2165892974539515790",
+        "name": "AnimatedActionToTargetAbility",
+        "cl": "AnimatedActionToTargetAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2165892974539515790
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_actions": {
+          "SerializedState": "[{\"_conditionNode\":{\"_targetType\":\"TARGET\",\"_assignTargetTokenOrHost\":false,\"_assignGridPosition\":true,\"_colKey\":\"enemy_col\",\"_rowKey\":\"enemy_row\",\"_xKey\":null,\"_yKey\":null,\"_assignAsString\":false,\"_bbKey\":null,\"$type\":\"Torappu.Battle.Action.Nodes+AssignRootTileToBB\"},\"_succeedNodes\":[{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_row\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"enemy_row\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_col\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"enemy_col\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_targetType\":\"SOURCE\",\"_checkTargetHost\":false,\"_checkSpShowedBuff\":false,\"$type\":\"Torappu.Battle.Action.Nodes+CheckCharSkillAffecting\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_assignTargetTokenOrHost\":true,\"_assignGridPosition\":true,\"_colKey\":\"token_col\",\"_rowKey\":\"token_row\",\"_xKey\":null,\"_yKey\":null,\"_assignAsString\":false,\"_bbKey\":null,\"$type\":\"Torappu.Battle.Action.Nodes+AssignRootTileToBB\"},\"_succeedNodes\":[{\"_targetType\":\"SOURCE\",\"_anotherBuff\":false,\"_buffKey\":null,\"_blackboardKey\":\"enemy_col\",\"_blackboardKeyFromBb\":null,\"_valueToCompare\":0,\"_anotherKeyToCompare\":\"token_col\",\"_condType\":\"EQUALS\",\"$type\":\"Torappu.Battle.Action.Nodes+FilterByBlackboardValue\"},{\"_targetType\":\"SOURCE\",\"_anotherBuff\":false,\"_buffKey\":null,\"_blackboardKey\":\"enemy_row\",\"_blackboardKeyFromBb\":null,\"_valueToCompare\":0,\"_anotherKeyToCompare\":\"token_row\",\"_condType\":\"EQUALS\",\"$type\":\"Torappu.Battle.Action.Nodes+FilterByBlackboardValue\"},{\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_checkModes\":false,\"_modes\":[],\"_snapshotSourceAsTarget\":true,\"$type\":\"Torappu.Battle.Action.Nodes+KillTokens\"}],\"_failNodes\":[],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"},{\"$type\":\"Torappu.Battle.Action.Nodes+AlwaysNext\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_interrupt_lock\",\"_bbKeyFromBB\":\"\",\"_value\":1.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":false,\"_valueKey\":\"\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_ignoreAdvancedBuildableMask\":false,\"_buildCheckParam\":{\"ignoreBuildableType\":false},\"_canRespawnInPlace\":true,\"_forceRespawnInPlace\":true,\"_rowKey\":\"demetr_row\",\"_colKey\":\"demetr_col\",\"_loadPosFromSharedBlackboard\":true,\"_loadDirectionFromBB\":false,\"_recordRespawnToSharedData\":true,\"_respawnInSameTile\":false,\"_respawnBBKey\":\"demetr_respawn\",\"_respawnInPlaceBBKey\":\"demetr_respawn_in_place\",\"_addSharedBlackboardValueIfExists\":false,\"_assignSkillProgress\":true,\"_skillProgressBBKey\":\"demetr_s3_progress\",\"_respawnBlackboardKeys\":[\"demetr_row\",\"demetr_col\",\"demetr_skill_progress\",\"demetr_respawn\",\"demetr_restore\",\"demetr_located_row\",\"demetr_located_col\",\"demetr_hp_ratio\"],\"_useExternalRespawn\":false,\"_forceSpawn\":false,\"_addBuffToRespawnedCharacter\":false,\"_buff\":{\"attributes\":{\"abnormalFlags\":null,\"abnormalImmunes\":null,\"abnormalAntis\":null,\"abnormalCombos\":null,\"abnormalComboImmunes\":null,\"attributeModifiers\":null},\"buffKey\":null,\"loadFromDB\":false,\"isDurableBuff\":false,\"isDamageMissable\":false,\"isSilenceable\":false,\"isStunnable\":false,\"isFreezable\":false,\"isLevitatable\":false,\"isGroundBoundable\":false,\"statusResistable\":\"AUTOMATIC\",\"templateKey\":\"empty\",\"disableOverride\":false,\"overrideKey\":null,\"overrideType\":\"DEFAULT\",\"maxStackCnt\":1,\"refreshRemainingTimeWhenStackMax\":false,\"clearAllStackCntWhenTimeUp\":false,\"maxValidStackCnt\":-1,\"independentCharacterSource\":false,\"overrideEffectKey\":null,\"overrideOnEventPriority\":false,\"onEventPriority\":\"DEFAULT\",\"audioSignal\":null,\"lifeTimeType\":\"LIMITED\",\"takeSnapshotWhenExtend\":false,\"durationKey\":null,\"remainingTimeKey\":null,\"lifeTime\":0.0,\"triggerLifeType\":\"IMMEDIATELY\",\"triggerCnt\":0,\"triggerInterval\":-1.0,\"waitFirstTriggerInterval\":true,\"firstTriggerInterval\":-1.0,\"priority\":-1,\"priorityBBKeys\":null,\"stripBlackboardParamsWithBuffKey\":false,\"blackboard\":null,\"enableInitDirectionFromSource\":false},\"_buffSourceType\":\"BUFF_SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+RespawnCharacter\"},\"_succeedNodes\":[{\"_hostType\":\"SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+CharacterHasValidToken\"},{\"$type\":\"Torappu.Battle.Action.Nodes+IfNot\"},{\"_sourceType\":\"SOURCE\",\"_targetType\":\"SOURCE\",\"_ignoreSourceType\":false,\"_ignoreTargetType\":false,\"_spawnTokenFromCards\":true,\"_readDataFromBlackboard\":false,\"_refreshTokenCardCooldown\":false,\"_useTokenKeyDirectly\":false,\"_forceSpawn\":false,\"_spawnTokenKey\":null,\"_respawnSameToken\":false,\"_returnIfSpawnFailed\":false,\"_tokenToSpawn\":{\"uniEquipIds\":null,\"showSpIllust\":false,\"masterInfos\":null,\"inst\":{\"characterKey\":null,\"level\":0,\"phase\":\"PHASE_0\",\"favorBattlePhase\":0,\"potentialRank\":0},\"skillIndex\":0,\"mainSkillLvl\":1,\"skinId\":null,\"tmplId\":null,\"overrideSkillBlackboard\":null,\"overrideTalents\":null},\"_specifierSideType\":false,\"_specifierRelativeSideType\":false,\"_spawnedTokenSideType\":\"NONE\",\"_specifierPlayerSideType\":false,\"_playerSide\":\"DEFAULT\",\"_checkBuildableType\":false,\"_doRuneProcess\":false,\"_tileEffect\":null,\"_createEffectOnTokenTile\":false,\"_tileFromBlackboard\":false,\"_tileFromBlackboardFixed\":false,\"_tileFromSnapshot\":false,\"_loadTileFromCharacterSharedData\":true,\"_locatedColBBKey\":\"demetr_located_col\",\"_locatedRowBBKey\":\"demetr_located_row\",\"_ignoreAdvancedBuildableMask\":true,\"_buffs\":null,\"_useDirectionFromSharedData\":false,\"$type\":\"Torappu.Battle.Action.Nodes+SpawnTokenOnTargetTile\"}],\"_failNodes\":[{\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_checkModes\":false,\"_modes\":[],\"_snapshotSourceAsTarget\":true,\"$type\":\"Torappu.Battle.Action.Nodes+KillTokens\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"},{\"$type\":\"Torappu.Battle.Action.Nodes+AlwaysNext\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_interrupt_lock\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":false,\"_valueKey\":\"\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"}],\"_failNodes\":[{\"_targetType\":\"SOURCE\",\"_assignTargetTokenOrHost\":false,\"_assignGridPosition\":true,\"_colKey\":\"cur_col\",\"_rowKey\":\"cur_row\",\"_xKey\":null,\"_yKey\":null,\"_assignAsString\":false,\"_bbKey\":null,\"$type\":\"Torappu.Battle.Action.Nodes+AssignRootTileToBB\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_row\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"cur_row\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_col\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":true,\"_valueKey\":\"cur_col\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_targetType\":\"SOURCE\",\"_checkTargetHost\":false,\"_checkSpShowedBuff\":false,\"$type\":\"Torappu.Battle.Action.Nodes+CheckCharSkillAffecting\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_interrupt_lock\",\"_bbKeyFromBB\":\"\",\"_value\":1.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":false,\"_valueKey\":\"\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"},{\"_conditionNode\":{\"_targetType\":\"SOURCE\",\"_ignoreAdvancedBuildableMask\":false,\"_buildCheckParam\":{\"ignoreBuildableType\":false},\"_canRespawnInPlace\":true,\"_forceRespawnInPlace\":true,\"_rowKey\":\"demetr_row\",\"_colKey\":\"demetr_col\",\"_loadPosFromSharedBlackboard\":true,\"_loadDirectionFromBB\":false,\"_recordRespawnToSharedData\":true,\"_respawnInSameTile\":false,\"_respawnBBKey\":\"demetr_respawn\",\"_respawnInPlaceBBKey\":\"demetr_respawn_in_place\",\"_addSharedBlackboardValueIfExists\":false,\"_assignSkillProgress\":true,\"_skillProgressBBKey\":\"demetr_s3_progress\",\"_respawnBlackboardKeys\":[\"demetr_row\",\"demetr_col\",\"demetr_skill_progress\",\"demetr_respawn\",\"demetr_restore\",\"demetr_located_row\",\"demetr_located_col\",\"demetr_hp_ratio\"],\"_useExternalRespawn\":false,\"_forceSpawn\":false,\"_addBuffToRespawnedCharacter\":false,\"_buff\":{\"attributes\":{\"abnormalFlags\":null,\"abnormalImmunes\":null,\"abnormalAntis\":null,\"abnormalCombos\":null,\"abnormalComboImmunes\":null,\"attributeModifiers\":null},\"buffKey\":null,\"loadFromDB\":false,\"isDurableBuff\":false,\"isDamageMissable\":false,\"isSilenceable\":false,\"isStunnable\":false,\"isFreezable\":false,\"isLevitatable\":false,\"isGroundBoundable\":false,\"statusResistable\":\"AUTOMATIC\",\"templateKey\":\"empty\",\"disableOverride\":false,\"overrideKey\":null,\"overrideType\":\"DEFAULT\",\"maxStackCnt\":1,\"refreshRemainingTimeWhenStackMax\":false,\"clearAllStackCntWhenTimeUp\":false,\"maxValidStackCnt\":-1,\"independentCharacterSource\":false,\"overrideEffectKey\":null,\"overrideOnEventPriority\":false,\"onEventPriority\":\"DEFAULT\",\"audioSignal\":null,\"lifeTimeType\":\"LIMITED\",\"takeSnapshotWhenExtend\":false,\"durationKey\":null,\"remainingTimeKey\":null,\"lifeTime\":0.0,\"triggerLifeType\":\"IMMEDIATELY\",\"triggerCnt\":0,\"triggerInterval\":-1.0,\"waitFirstTriggerInterval\":true,\"firstTriggerInterval\":-1.0,\"priority\":-1,\"priorityBBKeys\":null,\"stripBlackboardParamsWithBuffKey\":false,\"blackboard\":null,\"enableInitDirectionFromSource\":false},\"_buffSourceType\":\"BUFF_SOURCE\",\"$type\":\"Torappu.Battle.Action.Nodes+RespawnCharacter\"},\"_succeedNodes\":[],\"_failNodes\":[{\"_checkContainsBuff\":false,\"_buffKey\":\"\",\"_checkModes\":false,\"_modes\":[],\"_snapshotSourceAsTarget\":true,\"$type\":\"Torappu.Battle.Action.Nodes+KillTokens\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"},{\"$type\":\"Torappu.Battle.Action.Nodes+AlwaysNext\"},{\"_target\":\"SOURCE\",\"_isStringBB\":false,\"_blackboardKey\":\"demetr_interrupt_lock\",\"_bbKeyFromBB\":\"\",\"_value\":0.0,\"_valueStr\":\"\",\"_isOverwrite\":true,\"_useValueKey\":false,\"_valueKey\":\"\",\"$type\":\"Torappu.Battle.Action.Nodes+AddCharacterSharedBlackboard\"}],\"$type\":\"Torappu.Battle.Action.Nodes+IfElse\"}]",
+          "SerializedObjectReferences": {
+            "Array": []
+          }
+        },
+        "_activeBuffs": {
+          "Array": []
+        },
+        "_animKey": "Skill_3_ReStart_Begin",
+        "_attackType": 1
+      },
+      "objectSha256": "5326b36351b25defc34a8646cbe274082f3279c2bc1b1fa4d010eb30fa777d0f"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "1961700862037681531",
+      "hierarchy": [
+        "skchr_demetr_3"
+      ],
+      "script": {
+        "id": "-3698147036665882798",
+        "name": "DemetrS3CastSkill",
+        "cl": "DemetrS3CastSkill",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -3698147036665882798
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_locatedColBBKey": "demetr_located_col",
+        "_locatedRowBBKey": "demetr_located_row",
+        "_restoreBBKey": "demetr_restore",
+        "_respawnBBKey": "demetr_respawn",
+        "_skillProgressBBKey": "demetr_s3_progress",
+        "_addRespawnBlackboard": {
+          "Array": [
+            {
+              "key": "respawn_keep_tile_option",
+              "value": 1.0,
+              "valueStr": ""
+            }
+          ]
+        },
+        "_removeRespawnBlackboard": {
+          "Array": [
+            {
+              "key": "respawn_keep_tile_option",
+              "value": 0.0,
+              "valueStr": ""
+            }
+          ]
+        }
+      },
+      "objectSha256": "2feae4795583eaed348f70cb9f8468882adecdd7c3c27ee7dfdd7c3b69bd0224"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "2660647247979046267",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "RespawnEnd"
+      ],
+      "script": {
+        "id": "8145049199648393782",
+        "name": "EmptyAnimatedAbility",
+        "cl": "EmptyAnimatedAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 8145049199648393782
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_activeBuffs": {
+          "Array": []
+        },
+        "_animKey": "Skill_3_ReStart_Begin"
+      },
+      "objectSha256": "38961f210ac2940bc366853460e2114bcca464abd8946a93b10e25b583218ede"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "7378911043081954683",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "RespawnEnd"
+      ],
+      "script": {
+        "id": "-7755558598337543512",
+        "name": "BuffToOwnerDuringAbility",
+        "cl": "BuffToOwnerDuringAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -7755558598337543512
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    5,
+                    1,
+                    24,
+                    3
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": [
+                    0,
+                    16
+                  ]
+                },
+                "abnormalAntis": {
+                  "Array": [
+                    0,
+                    16
+                  ]
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[respawn_end]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "0f689a946e614cee0a7c50e1ccdb663adc397466f224534757739763edc328dc"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "7627329066687948155",
+      "hierarchy": [
+        "skchr_demetr_3"
+      ],
+      "script": {
+        "id": "-4234909118878081699",
+        "name": "ActiveBuffAbility",
+        "cl": "ActiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -4234909118878081699
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[switch_mode]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[switch_mode]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "mode",
+                    "value": 3.0,
+                    "valueStr": ""
+                  }
+                ]
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "432fae3232d9f773d0af187b971cd0f69da6fee8fd0ead1939647010c5af6190"
+    },
+    {
+      "bundle": "[uc]skills.9ad938.ab",
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "8843390499728221563",
+      "hierarchy": [
+        "skchr_demetr_3",
+        "FlyToTargetSecond",
+        "Selector"
+      ],
+      "script": {
+        "id": "6382189921675395326",
+        "name": "DemetrGridPositionRange",
+        "cl": "DemetrGridPositionRange",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6382189921675395326
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_gridPositions": {
+          "Array": [
+            {
+              "row": -2,
+              "col": -1
+            },
+            {
+              "row": -2,
+              "col": 0
+            },
+            {
+              "row": -2,
+              "col": 1
+            },
+            {
+              "row": -1,
+              "col": -2
+            },
+            {
+              "row": -1,
+              "col": -1
+            },
+            {
+              "row": -1,
+              "col": 0
+            },
+            {
+              "row": -1,
+              "col": 1
+            },
+            {
+              "row": -1,
+              "col": 2
+            },
+            {
+              "row": 0,
+              "col": -2
+            },
+            {
+              "row": 0,
+              "col": -1
+            },
+            {
+              "row": 0,
+              "col": 0
+            },
+            {
+              "row": 0,
+              "col": 1
+            },
+            {
+              "row": 0,
+              "col": 2
+            },
+            {
+              "row": 1,
+              "col": -2
+            },
+            {
+              "row": 1,
+              "col": -1
+            },
+            {
+              "row": 1,
+              "col": 0
+            },
+            {
+              "row": 1,
+              "col": 1
+            },
+            {
+              "row": 1,
+              "col": 2
+            },
+            {
+              "row": 2,
+              "col": -1
+            },
+            {
+              "row": 2,
+              "col": 0
+            },
+            {
+              "row": 2,
+              "col": 1
+            }
+          ]
+        },
+        "_options": {
+          "buildableType": 1,
+          "allowNoneBuildableType": 0,
+          "passableMask": 0,
+          "allowNonePassableMask": 1,
+          "checkBuildableOrPassable": 0,
+          "checkExtraBuildableCheckers": 1,
+          "advancedBuildableMask": 1,
+          "advancedBuildableMaskExcept": 0,
+          "allowAllAdvancedBuildableMask": 0,
+          "heightType": 0,
+          "checkHeightType": 1,
+          "checkTileMode": 0,
+          "modeIndex": -1,
+          "checkTileMoveCost": 0,
+          "moveCostCompareType": 0,
+          "moveCostThreshold": 0,
+          "allowedTileBlackboardKey": "",
+          "excludeTileBlackboardKey": "",
+          "checkTileTypes": 0,
+          "exceptTileTypes": 0,
+          "tileTypesMask": 1,
+          "checkTileHidden": 0
+        },
+        "_checkReachability": 0,
+        "_checkTileEmptyExceptOwnerAndToken": 1,
+        "_locatedColBBKey": "demetr_located_col",
+        "_locatedRowBBKey": "demetr_located_row"
+      },
+      "objectSha256": "36e79c349dcd1bd078f38b44d1582b58405680aca8944598775e01998956bc3b"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-6493344589347497465",
+      "hierarchy": [
+        "f12yin_equip_1_1_p1"
+      ],
+      "script": {
+        "id": "2776920899325723445",
+        "name": "HpRatioToggleChecker",
+        "cl": "HpRatioToggleChecker",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2776920899325723445
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_minHpRatio": 0.5,
+        "_maxHpRatio": 1.0,
+        "_useLTForMax": 0,
+        "_restoreDelay": 0.0,
+        "_toggleOnce": 0,
+        "_setInitialToggle": 0,
+        "_initialToggle": 1,
+        "_loadMinHpRatioFromBlackboard": 0
+      },
+      "objectSha256": "61796026b269e4ff61df1202479f57db8514d1d8cb00293133ebd39232c0c214"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "-2558945852324208205",
+      "hierarchy": [
+        "demetr_equip_1_1_p1"
+      ],
+      "script": {
+        "id": "2776920899325723445",
+        "name": "HpRatioToggleChecker",
+        "cl": "HpRatioToggleChecker",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 2776920899325723445
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_minHpRatio": 0.5,
+        "_maxHpRatio": 1.0,
+        "_useLTForMax": 0,
+        "_restoreDelay": 0.0,
+        "_toggleOnce": 0,
+        "_setInitialToggle": 0,
+        "_initialToggle": 1,
+        "_loadMinHpRatioFromBlackboard": 1
+      },
+      "objectSha256": "1ffd4e2dcf22025cdb2142c489d2e7d5348c27e770c14c0a2ae34b996f5aa44c"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "1102955864255552007",
+      "hierarchy": [
+        "f12yin_equip_1_1_p1"
+      ],
+      "script": {
+        "id": "5578302910068743633",
+        "name": "ToggleablePassiveBuffAbility",
+        "cl": "ToggleablePassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5578302910068743633
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_overrideSignalId": "",
+        "_interruptAbilityOnDetach": 1,
+        "_attachPassiveBuffsOnDummy": 1,
+        "_ignoreIfOwnerDead": 0,
+        "_forceAsDmgOrHealAbility": 0,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 7,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "f12yin_equip_002[atk_speed]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_checker": {
+          "m_FileID": 0,
+          "m_PathID": -6493344589347497465
+        },
+        "_unmanagedBuffsWhenToggleOn": {
+          "Array": []
+        },
+        "_setToggleFalseOnDetached": 0,
+        "_isInverseToggle": 0,
+        "_buffsWhenToggleOff": {
+          "Array": []
+        }
+      },
+      "objectSha256": "f5b189fea73e3e5e49cbfb7c2fba7b0fa255ed0a8b903176cba321258803e479"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "1865514218523993197",
+      "hierarchy": [
+        "f12yin_equip_2_3_p3"
+      ],
+      "script": {
+        "id": "3708862582266294869",
+        "name": "ProbAdditionNextAtkTalent",
+        "cl": "ProbAdditionNextAtkTalent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3708862582266294869
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_probKey": ""
+      },
+      "objectSha256": "61e6d638366bdbf592dd287c60cd1a37ab25b5202f800d4bc4bf672e6a5dc3d0"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "3334816977382614125",
+      "hierarchy": [
+        "f12yin_equip_2_3_p3"
+      ],
+      "script": {
+        "id": "-8004000125733044417",
+        "name": "PassiveAttachmentAbility",
+        "cl": "PassiveAttachmentAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8004000125733044417
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_e_003_t[attachment]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "f12yin_e_003_t[attachment]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_additiveActiveBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_e_003_t[disarm]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 0,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_probKey": ""
+      },
+      "objectSha256": "bb3d04018f58124564143158fddc022bed637aeb47d2c8bbeb46115cd71438a0"
+    },
+    {
+      "bundle": "[uc]equips.77da25.ab",
+      "file": "CAB-7e3af38637f0d056d61e3e709179a7d1",
+      "pathId": "6801283688349802931",
+      "hierarchy": [
+        "demetr_equip_1_1_p1"
+      ],
+      "script": {
+        "id": "5578302910068743633",
+        "name": "ToggleablePassiveBuffAbility",
+        "cl": "ToggleablePassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5578302910068743633
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_selector": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_metadata": {
+          "namedAsAlias": "",
+          "blackboardPrefix": ""
+        },
+        "_overrideSignalId": "",
+        "_interruptAbilityOnDetach": 1,
+        "_attachPassiveBuffsOnDummy": 1,
+        "_ignoreIfOwnerDead": 0,
+        "_forceAsDmgOrHealAbility": 0,
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 7,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "demetr_e1[atk_speed]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_checker": {
+          "m_FileID": 0,
+          "m_PathID": -2558945852324208205
+        },
+        "_unmanagedBuffsWhenToggleOn": {
+          "Array": []
+        },
+        "_setToggleFalseOnDetached": 1,
+        "_isInverseToggle": 0,
+        "_buffsWhenToggleOff": {
+          "Array": []
+        }
+      },
+      "objectSha256": "fb16bcd9b7e4aaff92492e21ab8841bca2f956d403f07725040ab7338ee2ed51"
+    },
+    {
+      "bundle": "char_264_f12yin.67d791.ab",
+      "file": "CAB-7560772edda2c03b24fcd50e926f63ef",
+      "pathId": "-8554580669528947534",
+      "hierarchy": [
+        "char_264_f12yin",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack"
+      ],
+      "script": {
+        "id": "-5349745400011864685",
+        "name": "MultiMeleeAttack",
+        "cl": "MultiMeleeAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -5349745400011864685
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_animKey": "Skill_3",
+        "_activeBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_s_3[knockback]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "knockback[relative]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 0,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_additionalTimes": 1,
+        "_onlyFeedActiveBuffToLastOne": 1,
+        "_waitAttackEventForAllAttacks": 1
+      },
+      "objectSha256": "dcca6e96e7f4deaf988e6f161c9fd6bb305eef8f279f756c43941f24f665079c"
+    },
+    {
+      "bundle": "char_264_f12yin.67d791.ab",
+      "file": "CAB-7560772edda2c03b24fcd50e926f63ef",
+      "pathId": "-7712598535618116430",
+      "hierarchy": [
+        "char_264_f12yin",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack",
+        "Talents",
+        "1"
+      ],
+      "script": {
+        "id": "3708862582266294869",
+        "name": "ProbAdditionNextAtkTalent",
+        "cl": "ProbAdditionNextAtkTalent",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3708862582266294869
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_probKey": "prob"
+      },
+      "objectSha256": "276d3d436850cfd4277eda223e23be12621614c41650496e888ac0cdcf99792c"
+    },
+    {
+      "bundle": "char_264_f12yin.67d791.ab",
+      "file": "CAB-7560772edda2c03b24fcd50e926f63ef",
+      "pathId": "-7064565847473601358",
+      "hierarchy": [
+        "char_264_f12yin",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack",
+        "Talents",
+        "1"
+      ],
+      "script": {
+        "id": "-8004000125733044417",
+        "name": "PassiveAttachmentAbility",
+        "cl": "PassiveAttachmentAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8004000125733044417
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_t_1[atkScale]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "f12yin_t_atk_scale",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_additiveActiveBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 3,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "f12yin_t_1[reduceAtk]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "buff_weak",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": [
+                  "atk"
+                ]
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_probKey": ""
+      },
+      "objectSha256": "24b52a9f4dd7fa53af1a4858f6e185b1bc0386102336a066754e06ee4cc1e957"
+    },
+    {
+      "bundle": "char_264_f12yin.67d791.ab",
+      "file": "CAB-7560772edda2c03b24fcd50e926f63ef",
+      "pathId": "-5247104276313946958",
+      "hierarchy": [
+        "char_264_f12yin",
+        "Modes",
+        "S3",
+        "Body",
+        "Attack"
+      ],
+      "script": {
+        "id": "6838209345780682387",
+        "name": "BuffDuringCasting",
+        "cl": "BuffDuringCasting",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 6838209345780682387
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "f12yin_s_3[audio]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "f12yin_s_3[audio]",
+              "lifeTimeType": 0,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "2e53c3c2f997f4de72fe8ced954f352d56e329654507b91bc62e1127bf3a57f3"
+    },
+    {
+      "bundle": "char_264_f12yin.67d791.ab",
+      "file": "CAB-7560772edda2c03b24fcd50e926f63ef",
+      "pathId": "-1391340380731489102",
+      "hierarchy": [
+        "char_264_f12yin",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack",
+        "Trigger"
+      ],
+      "script": {
+        "id": "840206743537877183",
+        "name": "BlockedOrAdvancedSelector",
+        "cl": "BlockedOrAdvancedSelector",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 840206743537877183
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_postFilter": 4,
+        "_limitTargetNum": 0,
+        "_maxNum": 2,
+        "_limitedMaxTargetNumToBlockedCnt": 1,
+        "_allowZeroBlockCntLimit": 0
+      },
+      "objectSha256": "791708966ce6e7b4cf6e35b61fa103237be21fe1fda5e377d4f99c531ca5b087"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "-5293121416514393888",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Modes",
+        "S3_Resapwn",
+        "Body",
+        "GeneralAbilities",
+        "Passive"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": [
+                    {
+                      "attributeType": 7,
+                      "formulaItem": 0,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    },
+                    {
+                      "attributeType": 1,
+                      "formulaItem": 1,
+                      "value": 0.0,
+                      "loadFromBlackboard": 1,
+                      "fetchBaseValueFromSourceEntity": 0
+                    }
+                  ]
+                }
+              },
+              "buffKey": "demetr_s3[bonus]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[bonus]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 1,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[disable_sp]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[disable_sp]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "demetr_skill3_buff_01",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[target_holder]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[target_holder]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[target_timer]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[target_timer]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 1,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            },
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3[undeadable]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3[undeadable]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "7f8d4f5ade4fb38ad95b1c1bb854beb695daa9de88195498d9cd969f1b1ca9bf"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "-4613219570955409184",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Others",
+        "Direction",
+        "Talents",
+        "-1"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s3_t[born_sync]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_s3_t[born_sync]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "25a61c1dbbc5de020be5631a57385129437d1922f163f903248e7b59fb61d089"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "-1559666564720449312",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack"
+      ],
+      "script": {
+        "id": "-8109327635834973011",
+        "name": "BuffToOwner",
+        "cl": "BuffToOwner",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8109327635834973011
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_s2[audio]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "empty",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "demetr_s2_attack_spell_on_audio",
+              "lifeTimeType": 0,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "ed9dcb1ff6eda8e672af05720ec429839da72b2476d02eea414b7215feecefc1"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "-1156935147970123552",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Modes",
+        "S2",
+        "Body",
+        "Attack"
+      ],
+      "script": {
+        "id": "4156651312234227407",
+        "name": "RangedAttack",
+        "cl": "RangedAttack",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 4156651312234227407
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_activeBuffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_t1[def_dec]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_t1[def_dec]",
+              "disableOverride": 1,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 1,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "def_dec_duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 2,
+              "triggerCnt": 0,
+              "triggerInterval": 0.10000000149011612,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        },
+        "_projectileKey": "projectile_chr_demetr_s2",
+        "_animKey": "Skill_2_Loop",
+        "_attackType": 1
+      },
+      "objectSha256": "a5de68ddb83672173fe417e5bc44200451b23066f36c08739054b45b99613374"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "4784199217538771168",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Others",
+        "Direction",
+        "Talents",
+        "1"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_t1[dmg_inc]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_t1[dmg_inc]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "298a0f7b66891710a41bfbb1d4b2c1e8645f43b8e8f1e8f6cbe0c2b21a6c0a55"
+    },
+    {
+      "bundle": "char_4037_demetr.339cd3.ab",
+      "file": "CAB-41e45201d06f741f83a454290c295c62",
+      "pathId": "7921483591458662624",
+      "hierarchy": [
+        "char_4037_demetr",
+        "Others",
+        "Direction",
+        "Talents",
+        "2"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": []
+                },
+                "abnormalImmunes": {
+                  "Array": []
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": []
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "demetr_t2[evade]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "demetr_t2[evade]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 1,
+              "triggerCnt": 0,
+              "triggerInterval": 1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": 1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "b04e9a11fe632b2bc15fe3edf5543a49d932421aa662b581f7f4575e12569849"
+    },
+    {
+      "bundle": "btl_pfb_tokens_4.636c11.ab",
+      "file": "CAB-425a845ff37dbe17e203e6b341c4f664",
+      "pathId": "-8792786391460500797",
+      "hierarchy": [
+        "token_10065_demetr_dmtpos",
+        "Modes",
+        "Default"
+      ],
+      "script": {
+        "id": "5390319429299248724",
+        "name": "UnitMode",
+        "cl": "UnitMode",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 5390319429299248724
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_attack": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "_combat": {
+          "m_FileID": 0,
+          "m_PathID": 5890855483875699395
+        }
+      },
+      "objectSha256": "3ffea8fc9d48fd83362d07120afb334561f92d75d336f30a798f63e58c3eebed"
+    },
+    {
+      "bundle": "btl_pfb_tokens_4.636c11.ab",
+      "file": "CAB-425a845ff37dbe17e203e6b341c4f664",
+      "pathId": "2998144060575165123",
+      "hierarchy": [
+        "token_10065_demetr_dmtpos",
+        "Others",
+        "Direction",
+        "CommonAbilities",
+        "Passive"
+      ],
+      "script": {
+        "id": "3800760148018415462",
+        "name": "PassiveBuffAbility",
+        "cl": "PassiveBuffAbility",
+        "ns": "Torappu.Battle.Abilities",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": 3800760148018415462
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_buffs": {
+          "Array": [
+            {
+              "attributes": {
+                "abnormalFlags": {
+                  "Array": [
+                    5,
+                    15
+                  ]
+                },
+                "abnormalImmunes": {
+                  "Array": [
+                    0,
+                    16,
+                    23
+                  ]
+                },
+                "abnormalAntis": {
+                  "Array": []
+                },
+                "abnormalCombos": {
+                  "Array": []
+                },
+                "abnormalComboImmunes": {
+                  "Array": [
+                    0
+                  ]
+                },
+                "attributeModifiers": {
+                  "Array": []
+                }
+              },
+              "buffKey": "dmtpos_a[passive]",
+              "loadFromDB": 0,
+              "isDurableBuff": 0,
+              "isDamageMissable": 0,
+              "isSilenceable": 0,
+              "isStunnable": 0,
+              "isFreezable": 0,
+              "isLevitatable": 0,
+              "isGroundBoundable": 0,
+              "statusResistable": 2,
+              "templateKey": "dmtpos_a[passive]",
+              "disableOverride": 0,
+              "overrideKey": "",
+              "overrideType": 0,
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": 0,
+              "clearAllStackCntWhenTimeUp": 0,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": 0,
+              "overrideEffectKey": "demetr_skill3_token_01",
+              "overrideOnEventPriority": 0,
+              "onEventPriority": 0,
+              "audioSignal": "",
+              "lifeTimeType": 2,
+              "takeSnapshotWhenExtend": 0,
+              "durationKey": "duration",
+              "remainingTimeKey": "",
+              "lifeTime": 0.0,
+              "triggerLifeType": 0,
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": 1,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": {
+                "Array": []
+              },
+              "stripBlackboardParamsWithBuffKey": 0,
+              "blackboard": {
+                "Array": []
+              },
+              "enableInitDirectionFromSource": 0
+            }
+          ]
+        }
+      },
+      "objectSha256": "d557f49304bce7bb94204bde5fd0ae17a6518c906a944955de80140f2d1a766a"
+    },
+    {
+      "bundle": "btl_pfb_tokens_4.636c11.ab",
+      "file": "CAB-425a845ff37dbe17e203e6b341c4f664",
+      "pathId": "6820163501037890243",
+      "hierarchy": [
+        "token_10065_demetr_dmtpos"
+      ],
+      "script": {
+        "id": "-795855429403065218",
+        "name": "Token",
+        "cl": "Token",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -795855429403065218
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_category": 2,
+        "_disableClickCharacterInfo": 1,
+        "_occupiedRemainingCharacterCnt": 0,
+        "_buildCondition": {
+          "buildableType": 3,
+          "isTryingOverlapCharacater": 0,
+          "needSpecifyDirection": 0,
+          "limitByHostAttackRange": 0,
+          "limitByHostAbilityRange": 0,
+          "canNotBuildInHostAttackRange": 0,
+          "abilityName": "",
+          "tileKey": "",
+          "ignoreBuildableTypeTileTypes": 0,
+          "extraBuildConditionArray": {
+            "SerializedState": "[]",
+            "SerializedObjectReferences": {
+              "Array": []
+            }
+          },
+          "advancedBuildableMask": 1,
+          "overlapOptions": {
+            "_verifySourceId": 0,
+            "_verifySourceIds": {
+              "Array": []
+            },
+            "_verifySourceProfession": 0,
+            "_verifySourceProfessions": 0,
+            "_isAllConditionOR": 1,
+            "_overlapPriority": 0,
+            "_changeTargetGraphicColor": 0,
+            "_excludeSourceId": 0,
+            "_excludeSourceIds": {
+              "Array": []
+            },
+            "_verifySourceTargetTokenRelationship": 0
+          },
+          "excludeNoTargetTile": 0,
+          "extraLocateRange": "",
+          "checkManuallyBuildableType": 0,
+          "manuallyBuildableType": 0,
+          "_excludeOccupiedByWalkEnemy": 0,
+          "allowWalkEnemyInHostRange": 0,
+          "_checkUpdateBuildable": 0
+        }
+      },
+      "objectSha256": "a84a5cd7ec86f50c1e745398ecbdb33e891e4f46a5e7d6a9d520c126ec3cdccd"
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-7683601775771919568",
+      "hierarchy": [
+        "projectile_chr_demetr_s2"
+      ],
+      "script": {
+        "id": "-1429203677512073985",
+        "name": "AdvancedMovement",
+        "cl": "AdvancedMovement",
+        "ns": "Torappu.Battle.Projectiles",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -1429203677512073985
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_speed": 10.0,
+        "_moveType": 1
+      },
+      "objectSha256": "e46d8ca8d6d238070cfd69a9e2d040893c90f5755c3735896b77539872e25056"
+    },
+    {
+      "bundle": "[uc]projectiles.c4ef20.ab",
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "1542072378168761136",
+      "hierarchy": [
+        "projectile_chr_demetr_s2"
+      ],
+      "script": {
+        "id": "-8797129986015012478",
+        "name": "SimpleProjectile",
+        "cl": "SimpleProjectile",
+        "ns": "Torappu.Battle",
+        "asm": "Assembly-CSharp.dll"
+      },
+      "scriptPPtr": {
+        "m_FileID": 1,
+        "m_PathID": -8797129986015012478
+      },
+      "scriptFile": "CAB-658d74aab777086fc32b93f385be999a",
+      "value": {
+        "_maxHitNum": 1,
+        "_alwaysHitTraceTargetInTheEnd": 1,
+        "_stopWhenSourceInvalid": 0,
+        "_lifeTime": 10.0
+      },
+      "objectSha256": "27888fb484f6e1c066d7262c2e83242d135794c8045a974ec789a06a37ea5599"
+    }
+  ]
+}

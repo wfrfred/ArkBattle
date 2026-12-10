@@ -159,6 +159,9 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [route-operations-20261107](route-operations-20261107/README.md) | Route／Enemy／Cursor 全集与槽写入审查、创建后操作调用者、内容正例及主／临时执行状态保留 |
 | [insert-patrol-20261107](insert-patrol-20261107/README.md) | Insert 目标策略与完整关卡巡逻交叉；区分算法反例、模板候选和实际配置交集 |
 | [targeting-pipeline-20261109](targeting-pipeline-20261109/README.md) | 通用目标选择的配置、资格来源、排序、触发缓存、绑定／复核与最终作用；复用既有案例并补真实非默认样本 |
+| [counsellor-deck-20261211](counsellor-deck-20261211/README.md) | 策士当前手牌资格、CSR-X、实际换费基数与风雪之眼配置 |
+| [counsellor-audit-20261211](counsellor-audit-20261211/README.md) | 重叠投放返回空 Unit、余额门槛、Card.Draw 冷却与附加清理 |
 | [tactician-support-and-copy-20261211](tactician-support-and-copy-20261211/README.md) | 战术家援军、流形实际场下复制、侵蚀 EP、召唤物绑定 |
 | [arts-fighter-20261211](arts-fighter-20261211/README.md) | 维娜、薇薇安娜、史尔特尔真实技能与模组、生命及伤害路径 |
 | [dreadnought-block-and-sword-20261211](dreadnought-block-and-sword-20261211/README.md) | 无畏者阻挡倍率、免死恢复、耀阳借攻、临光退场倍率 |
+| [fighter-20261211](fighter-20261211/README.md) | 半血门槛、山技能与贝洛内跨实例接续、牵绊及平台 |

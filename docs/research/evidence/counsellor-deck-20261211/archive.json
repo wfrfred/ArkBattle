@@ -1,0 +1,1049 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-methods.json#/provenance/client/dll",
+          "native-swap-helper.json#/provenance/client/dll",
+          "native-swap-tail.json#/provenance/client/dll",
+          "native-tails.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-methods.json#/provenance/client/metadata",
+          "native-swap-helper.json#/provenance/client/metadata",
+          "native-swap-tail.json#/provenance/client/metadata",
+          "native-tails.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "animations.json",
+      "config.json",
+      "native-call-names.json",
+      "native-methods.json",
+      "native-swap-helper.json",
+      "native-swap-tail.json",
+      "native-tails.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "animations.json",
+        "kind": "record",
+        "bytes": 20232,
+        "sha256": "3fb1328e9adf55ba024c898f2e597c1ea8ab427491bdf8cb094084bc21c579fc"
+      },
+      {
+        "path": "config.json",
+        "kind": "record",
+        "bytes": 622860,
+        "sha256": "ff5b6efc4ec64a5e244e06753adb9458f4b03254a2e850ab8bc7260844e866fc"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 4861,
+        "sha256": "283c0dd35cbf34c8854b031021334ef6dfe1796e26a342667a4fb0fed941714c"
+      },
+      {
+        "path": "extract_animation.py",
+        "kind": "historical-script",
+        "bytes": 3417,
+        "sha256": "6c94b41c4e60987e007e41721a2d5c634ce5d65b6f7b236c869b35818ee35391"
+      },
+      {
+        "path": "native-call-names.json",
+        "kind": "record",
+        "bytes": 1342,
+        "sha256": "09dbad8944a7d5d05c6af1457c172590c6bd83b95de3e3db6fe62e998edff809"
+      },
+      {
+        "path": "native-methods.json",
+        "kind": "record",
+        "bytes": 38281,
+        "sha256": "fbfbc49f71308d7445089134fb1951e401ba1f63443e0634a648c96be3329dd9"
+      },
+      {
+        "path": "native-swap-helper.json",
+        "kind": "record",
+        "bytes": 1251250,
+        "sha256": "2d7d7e57e4cde6be60e1a20cdeca74f84125db914fc3639e5d2d83dd8176e6bb"
+      },
+      {
+        "path": "native-swap-tail.json",
+        "kind": "record",
+        "bytes": 23537,
+        "sha256": "9f5eef1d7299a0777b3185b1727cfe939e3eed6ccb79ba8ec914a302a8bed36b"
+      },
+      {
+        "path": "native-tails.json",
+        "kind": "record",
+        "bytes": 41882,
+        "sha256": "4ee0e638d03444dbcfeb87c1c88ef11a856f52497bb940165d8352c37a1b6c11"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 97486,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/0",
+            "native-methods.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.Svash2DeckAuraBehaviour._IsCardValid",
+          "address": "0x181079220"
+        },
+        {
+          "index": 99916,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/1",
+            "native-methods.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.Execute",
+          "address": "0x1811196e0"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1045_svash2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1045_svash2.ab",
+          "sha256": "d0293701e7ecd855a33a2b249c91c4eccd4824ff66a846a141951d28e0ab3781",
+          "records": [
+            "animations.json#/provenance/source"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "config.json#/provenance/inputs/battle~1prefabs~1[uc]skills.9ad938.ab"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "config.json#/provenance/inputs/battle~1prefabs~1[uc]equips.77da25.ab"
+          ],
+          "bytes": 756668
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "config.json#/provenance/inputs/battle~1prefabs~1[uc]projectiles.c4ef20.ab"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "58316081ec0f1e181cd56d03974238e3af6126c3ff51c0feb5403ce07fadd5af",
+          "records": [
+            "config.json#/provenance/inputs/charpack~1char_1045_svash2.4b3912.ab"
+          ],
+          "bytes": 34154
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_0.d11d90.ab"
+          ],
+          "bytes": 5092044
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_1.6ce989.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_1.6ce989.ab",
+          "sha256": "88027f8f1ad8fc795426184ba8f6cdf29b4fd9ec8c5297110fddc8ed1aa42954",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_1.6ce989.ab"
+          ],
+          "bytes": 1955948
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_2.9face3.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_2.9face3.ab",
+          "sha256": "c7d9bb30df3feef4dfe01056fb4fe4b0024e78a70553c68a342275710d384a81",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_2.9face3.ab"
+          ],
+          "bytes": 4890723
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_3.f733c2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_3.f733c2.ab",
+          "sha256": "8ccd6c5ecadda86a360cbbdbd4543a7a44ca5306d29c228660fd8818f8aeb2fa",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_3.f733c2.ab"
+          ],
+          "bytes": 2042801
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "90acdb02494a049aa8793b0781bd68421863773adbcc6f697b260a84e589b8d5",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_4.636c11.ab"
+          ],
+          "bytes": 3215638
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_5.301c87.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_5.301c87.ab",
+          "sha256": "7433a2992df66d32f0184c8871356ebd43ae17b5e78aab8acd1c479d46daa8a3",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_5.301c87.ab"
+          ],
+          "bytes": 2811883
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_6.957fc0.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_6.957fc0.ab",
+          "sha256": "b3d6814d9dee52c3ae6d66e1099834390b5fb719ffac2849715f25accc71cd11",
+          "records": [
+            "config.json#/provenance/inputs/pkgrps~1btl_pfb_tokens_6.957fc0.ab"
+          ],
+          "bytes": 3509807
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "bdef6c9c47d9d70582a83e3ffa3d641f7ef2086354bddc072c98ac78af4da323",
+          "records": [
+            "config.json#/components/0"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "c1acdb0f03f5c776fb05b745259c44744ac0aee53248492237c837490df7f7d5",
+          "records": [
+            "config.json#/components/1"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "2270212b336baaeb1db8fa017b5a5efd6f00bca97fa6e047602e250d0616821a",
+          "records": [
+            "config.json#/components/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "801fff98dad9e5959a2d0a9b8d9f552bdc706c1138c90cd85458172606a283a6",
+          "records": [
+            "config.json#/components/3"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "4b3fa5224e07f5a17b4e1e325a654864cab3646a61f20caa14c0cdd1ee187c96",
+          "records": [
+            "config.json#/components/4"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "0076baf252ce14b373460d6b4167d59a7a3e38e55ce5751df4c59606db6fd1d4",
+          "records": [
+            "config.json#/components/5"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "13a4b0170339794ebb316ddb8c33ea0423aff97aab5c494836d6573a9331ca83",
+          "records": [
+            "config.json#/components/6"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "d73a8ade45856570f91d27f2dd7b942d5776cd1664014773b59e8e39be690d27",
+          "records": [
+            "config.json#/components/7"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "6b85d8f9977c5e2a432944c56bef710da975a1ff02231f1a4827767ceedd1fc0",
+          "records": [
+            "config.json#/components/8"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "8d6763a230d1cabf1e20bc239a3cb07e89997566336f0d4b2a8acdd642962875",
+          "records": [
+            "config.json#/components/9"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "34256f32e8f16f02e4b76de1e27641f54c14b333cd0565af5bbed8570267736f",
+          "records": [
+            "config.json#/components/10"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "1e111b0a019334b093d8f09d9f0d0c33896d00b89ae5967abd6ec80d7e3a0f3f",
+          "records": [
+            "config.json#/components/11"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "50d8d9f847050820e3e17e4ec894502cc5369a0668f852000b1925992ff89f5a",
+          "records": [
+            "config.json#/components/12"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "e16d9493660d36163e773c8259f8ea26aabcb66716c04131b4272c845e5121df",
+          "records": [
+            "config.json#/components/13"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "68449fd2a6a55c1c73843fa26f4e48f1d52866477d872864176e5e37ba018039",
+          "records": [
+            "config.json#/components/14"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "aab730b4016f4363f73ead1879ac9811a5442f3c0e610fda5b8a61ed7bf56187",
+          "records": [
+            "config.json#/components/15"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "3c0d671c5eb00917b848caa0c89475553cd8efb514eb3a4de7c198f2c5106158",
+          "records": [
+            "config.json#/components/16"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "f6d084b23b8c4a306dd7037f53ccfd04623bde1c35497a4b8491e49f83fa0013",
+          "records": [
+            "config.json#/components/17"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "383c9b893a057c68581fd40241614fbeab3508ec3ce6d26315ef869ef8abe5a8",
+          "records": [
+            "config.json#/components/18"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "298e9f1619649fe2161b8d0f97a73e2d3e2ad83ba8e06ac9d56d4be970a8ed69",
+          "records": [
+            "config.json#/components/19"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "750de2bc878c6ed75e708f41c36d2fcbfd097e60e51d457ca04bea76844b742c",
+          "records": [
+            "config.json#/components/20"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "5ebff819e4da46d8b3bdd403300f51e5a30dcc1b3440279e420b21c193ec8234",
+          "records": [
+            "config.json#/components/21"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "02aee4afcd286eec7f6cfbdd4da45a9bbad6ed08be96499ac55e6c869c657600",
+          "records": [
+            "config.json#/components/22"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "377bd990311ce7977bb6c62ea4f9ed8daf49e74e89033437ed15c17358e1dae2",
+          "records": [
+            "config.json#/components/23"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "3a5ac1497e4d35154a8a9888cda45656bad2463b692c54526cd719a2408bc0b7",
+          "records": [
+            "config.json#/components/24"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "60d29a40ec1c598fb8a270f935c450c396d345c248df89e9d524578a35fd8302",
+          "records": [
+            "config.json#/components/25"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "1d8471d9c3e65eac9a9d98ce255cd9b4eddd05c797ed6dfc8b7be0fe8de2c4de",
+          "records": [
+            "config.json#/components/26"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "97e231d4af4575aa4ce27142eb657417da860d18102936a1bc78c31a40bb01a3",
+          "records": [
+            "config.json#/components/27"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "3200655dd25243881e42349d7d3e25218d6490aa7561a6dcac03e2df78632754",
+          "records": [
+            "config.json#/components/28"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "80b49538fec557f73fe859021a1da46c62286199b476bb87827a34b892e32463",
+          "records": [
+            "config.json#/components/29"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "40fc0c19f59fb79e4b6e505951374505c3ab68df2d95698f6a42ffb33587fdcb",
+          "records": [
+            "config.json#/components/30"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "5be6677eaea0676f470b924055faee28f08e62d35b72fd29617dc62115ffc3dd",
+          "records": [
+            "config.json#/components/31"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "b13050a0c4b561fca6916077a0b3754e896716786b875ea446fb7d104fa7ecf9",
+          "records": [
+            "config.json#/components/32"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "339b6d5a5c35eed8e8c4307e3bb4d5bd747693af6c41f85fe01695b48424c9ee",
+          "records": [
+            "config.json#/components/33"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "c258dffbad160cc0af7abfad58485a6891c1d82f4e77744aa23c1706d908cac0",
+          "records": [
+            "config.json#/components/34"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "6ddc98629261fc11a5ac42013ce6663ed02c3907765ab7b06fc3ed0aa9e21d6d",
+          "records": [
+            "config.json#/components/35"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "1aecf1765a52c87c5421416dc15278b3415133a1ab7b0444949b2bfbb3a48e16",
+          "records": [
+            "config.json#/components/36"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "83a5b2fe148988af6ad30ae377008afa8108fc853327e923c790938978645f91",
+          "records": [
+            "config.json#/components/37"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "23ca969a7be77420e6fe002ce0c028fd5fae0f01a0d519d3e1c563e2eb1ce945",
+          "records": [
+            "config.json#/components/38"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "a735730ef33160ad72842fd5ad6220428d4ae0355c6b30a2b8a332e869e9c34b",
+          "records": [
+            "config.json#/components/39"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "66786d476ea109864c046c1d4c109b6eeabdb27e2eb53003a1d8e32a81b483c0",
+          "records": [
+            "config.json#/components/40"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "441f8a0cea40e7eab367f7e679d0e81af3a43df52c249f80693514e0e7b4f5b5",
+          "records": [
+            "config.json#/components/41"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "c76ca9ece7b187fbba99e55b7a00c10b8beb9904937dcc41f21cef9796ee7435",
+          "records": [
+            "config.json#/components/42"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "0e64621b6f466846d5f30d5ee1572b77d37a127d0d92587add5e4710a1c8a242",
+          "records": [
+            "config.json#/components/43"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "37a91a11f624b0e6577711ac97c9b6830f7f1a231656b7a125bd655d7d933247",
+          "records": [
+            "config.json#/components/44"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "aae763c143b0b5874cdead074941a992cccedcf0591ff3f4590c1bd76935bbcb",
+          "records": [
+            "config.json#/components/45"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "8e086a0ff32a8fa0f8d952476b9d3556bc53180c8cd9507134a00113fc8be8b1",
+          "records": [
+            "config.json#/components/46"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "9619ed57ec6eef44568d9958403aa4824f57fcadda834883f062a0443a5223e5",
+          "records": [
+            "config.json#/components/47"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "9725c574a80f72fb337d7fc2bcc394dfbb03e0d8decb1368ce22f99c805a5c85",
+          "records": [
+            "config.json#/components/48"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "012910e4ce4062b42f6a23e4f03c61174a1d460ba761f833697017af3af89d02",
+          "records": [
+            "config.json#/components/49"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "cbbd3dd9fdb2664bbe6d9421545db9d4392c69a1243b98a90b2fa6ee3cf61bc9",
+          "records": [
+            "config.json#/components/50"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "b527923aee6313348b6ebfbaf0b685c2bdca5fa9600ce10b0c8f9dc40368b715",
+          "records": [
+            "config.json#/components/51"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "dd4b7859b365ee8cd00a0fffa8752521b4abd3f5356fdab0e93bd76c5429ae06",
+          "records": [
+            "config.json#/components/52"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "1b55f24e54551d7abb908fca8c9c6bd5863ff8cfbd94e1b5d2304695ddf0748b",
+          "records": [
+            "config.json#/components/53"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "279303b973478a2ddf41ed1cbc751e642d6d53eebc8348e4e95432410c2a7c1a",
+          "records": [
+            "config.json#/components/54"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "c2f14eb2d25c89b3411697137a901cb23582ad4460c39af5021b457a352d0d79",
+          "records": [
+            "config.json#/components/55"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "651b270c2d50eb74bce56d12729ea362cd4b4ba126ab97d961be5bbd25797f52",
+          "records": [
+            "config.json#/components/56"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "e540c6432bf4bf14dffb350384c2c7145dba1d483043334e79d4f10b6c08af7e",
+          "records": [
+            "config.json#/components/57"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "e923f540ee06d281489e506234aa8a1ae54f675a38c88e813c01a10c69e4ead3",
+          "records": [
+            "config.json#/components/58"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "28b9459640edfafe30080744c0bf8a13397a9e7e9c8fced77de176f374783e6d",
+          "records": [
+            "config.json#/components/59"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "6bca30a5bd1061f5fce1a202448cb81553f87ecfe3558b153c2aaadc82ab8a48",
+          "records": [
+            "config.json#/components/60"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "ffb6643787f930b6b7013a1ecdc2c141f95c5ed4d6447e53b8bd586a08836b44",
+          "records": [
+            "config.json#/components/61"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "cf06f1e2a2469d23eaa44629a4f81e242a4b5873dfd5659d2fcfd710590d1a97",
+          "records": [
+            "config.json#/components/62"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "69d8a7005e8d8a3312ed2061019ed7176d4c767701df5d75d5abd779c512af5f",
+          "records": [
+            "config.json#/components/63"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "83cae1b1ec0b26bceea0834ba240b4a272f0aca38807eb39c5ee21635eb415aa",
+          "records": [
+            "config.json#/components/64"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_1045_svash2.4b3912.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1045_svash2.4b3912.ab",
+          "sha256": "75aa6d075488c940f30e5be3002a54e96ed582e4ecd9d14ca92e91c910967733",
+          "records": [
+            "config.json#/components/65"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "3b505dfe013cbdeac243b860038fd0adf76c0c3af78183c51df146a53452b37c",
+          "records": [
+            "config.json#/components/66"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "136780839a00eef29252585dd6ad337b98b15fb62aecd788e4f9f714827b184b",
+          "records": [
+            "config.json#/components/67"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "4249a860e2510270a88b1f8c0bae4cbe02b9783f2b6ae678ccbdce70c6bc8971",
+          "records": [
+            "config.json#/components/68"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "5bbf295cf80407b73db7dcce7eafabf5f911bba4f14e27cf975ccdb2bc3458e3",
+          "records": [
+            "config.json#/components/69"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "3245f43194cd7729dfa9186cfe68e5d966659c3eb12cbc116f077ba9b9072adc",
+          "records": [
+            "config.json#/components/70"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "15dcbbf336cf5c7e07c0fbaf608351ebbc01da33de5590e439e0790c747fda19",
+          "records": [
+            "config.json#/components/71"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "03b7dcdbb57250635c4b1d2580605c8da6f6c98f8eaa74eb662ae1e7ca7892bb",
+          "records": [
+            "config.json#/components/72"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "c4877d21eb65768b95758dbaedd6793d66cbe368fe03fe4065fd534254482509",
+          "records": [
+            "config.json#/components/73"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "ff36b5757feaca0ea17b0a3e69e4d87e2bc4844ed0a8e465b90002ad763c7c53",
+          "records": [
+            "config.json#/components/74"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "9b08bab0aeb3eec4d55d84524f155a60680cd02f2c10aef10b06122bac21f05b",
+          "records": [
+            "config.json#/components/75"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "5bb6e4e032dd1293a2e0c2e8a28df5960e919a64b81825a9b14ccb116323fce9",
+          "records": [
+            "config.json#/components/76"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "36bd24199af85309b818365979086eff3d4ca27f02c045d098d4574cc5aeee5e",
+          "records": [
+            "config.json#/components/77"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "5cbcdcdcc708e6b45669a2da10f0a3de518364c6702539de0d7b7104760c6bc3",
+          "records": [
+            "config.json#/components/78"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "b4a2e19554a0ff1336c0cab4e3d68519e317d13a8fbf5e42143e3b45e1d94a68",
+          "records": [
+            "config.json#/components/79"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "db0b79904b668731fdd32d246e23dee310ef2c69d3739a6ffe516b636219c3c7",
+          "records": [
+            "config.json#/components/80"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "7007824e06f990f9d1ee94b95ac0fc05f0a939da678f0ded95bbad0b147509ab",
+          "records": [
+            "config.json#/components/81"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "c2e2ab5d2baeb278ded7a6e2092cff87fa3aba3c81edd4b9a159b81eb728ce26",
+          "records": [
+            "config.json#/components/82"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "bec79e7cc683d64c979f7be529b1dba1479e62c3d22e085d4252bc7f089c685d",
+          "records": [
+            "config.json#/components/83"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "8035378d0991e1c2e8d0f6bbbfdfec0c01a010ce876638b98c573ff2df01a902",
+          "records": [
+            "config.json#/components/84"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "4a36e19fd286656557cdaf3003f259ac64d1c615fef6c52f333baa2b771207a8",
+          "records": [
+            "config.json#/components/85"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_4.636c11.ab",
+          "sha256": "a538ab438d544e1137d226cf1ddd22e817ebe5da2d8684e2bb5bf13a0221ed15",
+          "records": [
+            "config.json#/components/86"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

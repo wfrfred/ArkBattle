@@ -1,0 +1,56 @@
+{
+  "0x180704b00": [
+    "Torappu.Battle.Deck/Card.get_isShowInCardList"
+  ],
+  "0x180704150": [
+    "Torappu.Battle.Deck/Card.get_data"
+  ],
+  "0x180704fa0": [
+    "Torappu.Battle.Deck/Card.get_playerSide"
+  ],
+  "0x18065b4f0": [
+    "Torappu.Battle.BattleController.GetDeck"
+  ],
+  "0x1807110c0": [
+    "Torappu.Battle.Deck.get_cards"
+  ],
+  "0x180acd760": [
+    "Torappu.Battle.Character.get_tokenOrHostUid"
+  ],
+  "0x18070f7f0": [
+    "Torappu.Battle.Deck.TryGetTokenCardIndex"
+  ],
+  "0x18111a0b0": [
+    "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap._SwapCardByCount"
+  ],
+  "0x18070aa60": [
+    "Torappu.Battle.Deck.AllowOverrideRawCost"
+  ],
+  "0x1811199e0": [
+    "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.GenerateCostDic"
+  ],
+  "0x18071e7e0": [
+    "Torappu.Battle.Deck/DeckRawCostOverrideData..ctor"
+  ],
+  "0x18070a950": [
+    "Torappu.Battle.Deck.AddRawCostOverrider"
+  ],
+  "0x18070b990": [
+    "Torappu.Battle.Deck.FindCard"
+  ],
+  "0x1806fbe90": [
+    "Torappu.Battle.Deck/Card.AddDeckBuffWithKey"
+  ],
+  "0x180711420": [
+    "Torappu.Battle.Deck.get_playerSide"
+  ],
+  "0x180668af0": [
+    "Torappu.Battle.BattleController.SortDeckRuntime"
+  ],
+  "0x18070c420": [
+    "Torappu.Battle.Deck.OnCardListChanged"
+  ],
+  "0x180662940": [
+    "Torappu.Battle.BattleController.OnPredefinedLocationReached"
+  ]
+}
