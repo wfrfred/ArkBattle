@@ -3,7 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "../action.js";
+import { createNormal } from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1, createS2 } from "./skill.js";
 import { createHooks } from "./talent.js";
@@ -12,7 +12,7 @@ export type Estelle = Operator & ActionCapability<Estelle> & SkillCapability<Est
 
 export function create(parameters: Parameters) {
     const { attributes, skill } = parameters;
-    const normal = createAttack({
+    const normal = createNormal({
         type: "SCALED",
         beginTicks: 0,
         durationTicks: 30,

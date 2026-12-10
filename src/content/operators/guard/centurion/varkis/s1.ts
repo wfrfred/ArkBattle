@@ -3,7 +3,7 @@ import * as replacement from "../../../../common/actions/replacement.js";
 
 import { hatred, hasMelee } from "../../../../common/targeting.js";
 import { selectTargets } from "../action.js";
-import { normal, normalTiming, slot, strikeTargets } from "./attack.js";
+import { normal, normalTiming, slot, strikeIfAlive } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Varkis } from "./unit.js";
 
@@ -17,7 +17,7 @@ const s1Timing: ScaledAttackTiming = {
 };
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    const selected = replacement.create<object, object, Varkis>({
+    return replacement.create<object, object, Varkis>({
         ...slot,
         skill,
         normal,
@@ -35,9 +35,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 };
             },
             onStart: faceTarget,
-            output: (battle, host, self) => strikeTargets(battle, host, self, skill.attackScale),
+            output: (battle, host, self) => strikeIfAlive(battle, host, self, skill.attackScale),
         },
     });
-
-    return { ...selected, definitions: [selected.action] };
 }

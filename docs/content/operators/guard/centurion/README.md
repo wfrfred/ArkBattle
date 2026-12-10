@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/guard/centurion/action.ts) 的 `selectTargets`、`createAttack` 组织名额、补足及绑定名单物理输出；项目普通补足以 UID 近似创建顺序，具体技能可选择仇恨排序，并独立决定时序、轮次与模式。
+- [action.ts](../../../../../src/content/operators/guard/centurion/action.ts) 的 `selectTargets` 组织名额与补足，`createNormal` 构造标准普通攻击，`strikeTargets` 以绑定名单和本轮倍率逐目标读取当前来源、攻击力及生命接收资格，并在原执行结束后停止输出。项目普通补足以 UID 近似创建顺序，具体技能可选择仇恨排序，并独立决定时序、轮次、前置行为与模式。
 - [module.ts](../../../../../src/content/operators/guard/centurion/module.ts) 的 `blockedAttack` 在来源公式阶段逐目标求倍率，`physicalResistance` 在正常伤害接收阶段判断严格生命门槛。不同角色的技能输出类型、目标数与时序按实际绑定确定；不把某人的攻击模式或个人模组升级推广到全分支。
 
 ## 已接入干员

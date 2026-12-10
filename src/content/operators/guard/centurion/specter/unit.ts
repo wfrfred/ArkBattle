@@ -3,7 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createAttack } from "../action.js";
+import { createNormal } from "../action.js";
 import { blockedAttack } from "../module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1, createS2 } from "./skill.js";
@@ -20,7 +20,7 @@ export function create(parameters: Parameters): Specter["definition"] {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [
-                createAttack({
+                createNormal({
                     type: "SCALED",
                     beginTicks: 0,
                     durationTicks: 30,

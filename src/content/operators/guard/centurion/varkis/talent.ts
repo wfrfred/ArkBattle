@@ -3,7 +3,11 @@ import { ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";
-import { hasVitality, hpRatio } from "../../../../../core/unit/capability/vitality/index.js";
+import {
+    hasVitality,
+    hpRatio,
+    type Vitality,
+} from "../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import { entryAura } from "../../../../common/aura.js";
@@ -32,7 +36,6 @@ function aura(scale: number) {
                         const target = request.target.get(state);
                         if (
                             owner === undefined ||
-                            !hasVitality(owner) ||
                             target === undefined ||
                             hpRatio(target) > hpRatio(owner)
                         ) {
@@ -59,13 +62,13 @@ function aura(scale: number) {
                 self.ref.host,
                 units.removeHook(damage.sourceFormula, `@effect/${self.id}/damage`),
             ),
-    } satisfies Definition<object, units.Unit>;
+    } satisfies Definition<object, units.Unit & Vitality>;
 
     return entryAura(
         `${id}/aura`,
         child,
-        (_battle, _source, target): target is units.Unit =>
-            isPresent(target) && allySide(target) && minosGroup(target),
+        (_battle, _source, target): target is units.Unit & Vitality =>
+            hasVitality(target) && isPresent(target) && allySide(target) && minosGroup(target),
     );
 }
 

@@ -103,16 +103,27 @@ test("Varkis's global Minos talent affects newly deployed allies, then disappear
     assert.equal(after.value.application.before.hp - after.value.application.after.hp, 100);
 });
 
-test("Varkis S2 heals once before a multitarget hit; all ordinary healing overflow accumulates into a capped shield", () => {
+test("Varkis S2 switches attack modes, heals before a group attack, and keeps a capped overflow shield", () => {
     const host = setup({ skillIndex: 1 });
     const first = enemy(host.state, [3,1]);
     const second = enemy(first.state, [3.1,1]);
-    let state = setHpRatio(second.state, host.ref, 0.5);
-    state = setHpRatio(state, first.ref, 0.55);
-    state = activate(state, host.ref);
-    assert.equal(host.ref.get(state).skill.activation, null);
     const max = host.parameters.attributes.maxHp;
     const attack = host.parameters.attributes.attack;
+    let state = setHpRatio(second.state, host.ref, 0.5);
+    state = advanceUntil(state, current => first.ref.get(current).vitality.health.hp < 10000, 35);
+    near(first.ref.get(state).vitality.health.hp, 10000 - attack);
+    near(second.ref.get(state).vitality.health.hp, 10000 - attack);
+    near(host.ref.get(state).vitality.health.hp, max * 0.5);
+    state = setHpRatio(state, first.ref, 0.55);
+    state = setHpRatio(state, second.ref, 1);
+
+    state = activate(state, host.ref);
+    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.ref.id));
+    state = advanceTo(state, state.tick + 9);
+    assert.equal(host.ref.get(state).skill.activation, null);
+    assert.equal(host.ref.get(state).skill.sp.value, host.parameters.skill.cost);
+    near(first.ref.get(state).vitality.health.hp, 5500);
+    near(second.ref.get(state).vitality.health.hp, 10000);
     state = advanceUntil(state, current => first.ref.get(current).vitality.health.hp < 5500, 35);
     assert.ok(Math.abs(host.ref.get(state).vitality.health.hp - max * 0.58) < 1e-7);
     assert.ok(Math.abs(first.ref.get(state).vitality.health.hp - (5500 - attack * 2 * 1.1)) < 1e-7);
@@ -125,10 +136,19 @@ test("Varkis S2 heals once before a multitarget hit; all ordinary healing overfl
     assert.equal(absorbed.value.type, "CANCELLED");
     assert.equal(barrierAmount(state, host.ref), max - 250);
     state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
+    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.ref.id));
     state = heal(state, host.ref, 250);
     assert.equal(barrierAmount(state, host.ref), max - 250);
-    state = advanceTo(state, state.tick + 30);
+
+    const finishTick = state.tick;
+    const secondHp = second.ref.get(state).vitality.health.hp;
+    state = setHpRatio(state, host.ref, 0.5);
+    state = advanceUntil(state, current => second.ref.get(current).vitality.health.hp < secondHp, 30);
+    near(second.ref.get(state).vitality.health.hp, secondHp - attack);
+    near(host.ref.get(state).vitality.health.hp, max * 0.5);
+    state = advanceTo(state, finishTick + 30);
     assert.equal(barrierAmount(state, host.ref), max - 350);
+    state = setHpRatio(state, host.ref, 1);
 
     const nextDecay = Math.ceil((state.tick + 6) / 30) * 30;
     state = advanceTo(state, nextDecay - 5);

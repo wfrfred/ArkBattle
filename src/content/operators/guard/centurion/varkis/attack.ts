@@ -1,23 +1,16 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { isAlive, canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { ref } from "../../../../../core/unit/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import {
-    roundHit,
+    createPrepared,
     faceTarget,
     type State,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { selectTargets } from "../action.js";
+import { selectTargets, strikeTargets } from "../action.js";
 import type { Varkis } from "./unit.js";
 
 export const normalTiming: ScaledAttackTiming = {
@@ -37,58 +30,32 @@ export const slot = {
     initialize: (battle: BattleState) => ({ state: battle, value: {} }),
 };
 
-export function strikeTargets(
+export function strikeIfAlive(
     battle: BattleState,
     host: Ref<Varkis>,
     self: actions.Execution<State>,
     scale: number,
-) {
-    const source = host.get(battle)!;
-    if (!isAlive(source)) {
-        return battle;
-    }
-
-    for (const target of self.state.round.targets) {
-        const attacker = host.get(battle);
-        if (ref(self).get(battle)?.lifecycle !== "ACTIVE" || attacker?.lifecycle !== "ACTIVE") {
-            break;
-        }
-
-        if (!canReceiveHp(battle, target)) {
-            continue;
-        }
-
-        const request = createRequest({
-            attackHit: roundHit(self.state.round),
-            source: host,
-            target,
-            applyWay: "MELEE",
-            parameters: {
-                type: "PHYSICAL",
-                attack: { power: resolveAttack(battle, attacker), multiplier: scale },
-            },
-        });
-        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
-    }
-
-    return battle;
+): BattleState {
+    return canReceiveHp(battle, host) ? strikeTargets(battle, host, self, scale) : battle;
 }
 
 export const normal = {
-    prepare(battle, host) {
-        return {
-            state: battle,
-            value: {
-                hitType: "PHYSICAL",
-                targets: selectTargets(battle, host.get(battle)!),
-                timing: normalTiming,
-                data: {},
-            },
-        };
-    },
+    prepare: (battle, host) => ({
+        state: battle,
+        value: {
+            hitType: "PHYSICAL",
+            targets: selectTargets(battle, host.get(battle)!),
+            timing: normalTiming,
+            data: {},
+        },
+    }),
     onStart: faceTarget,
-    output: (battle, host, self) => strikeTargets(battle, host, self, 1),
+    output: (battle, host, self) => strikeIfAlive(battle, host, self, 1),
 } satisfies Pick<
     PreparedAttackDefinition<object, object, Varkis>,
     "prepare" | "onStart" | "output"
 >;
+
+export function createNormal() {
+    return createPrepared<object, object, Varkis>({ ...slot, ...normal });
+}
