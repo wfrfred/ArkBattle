@@ -12,7 +12,7 @@ import {
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../../core/unit/index.js";
 import type { Attachment } from "../../projectile.js";
-import { isHealFree, type Target } from "../../targeting.js";
+import type { Target } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
 
 interface Recovery {
@@ -45,11 +45,7 @@ const recovery: effects.Definition<Recovery, Target> = {
             nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
         });
 
-        if (
-            attack === null ||
-            !canReceiveHp(battle, self.ref.host) ||
-            isHealFree(battle, self.ref.host)
-        ) {
+        if (attack === null || !canReceiveHp(battle, self.ref.host)) {
             return battle;
         }
 

@@ -88,6 +88,7 @@ test("Independent cast loses current HP, then heals and attaches persistent snap
     state = advanceUntil(state,current=>active.value.get(current)===undefined,45);
     assert.equal(active.value.get(state),undefined);
     state = remove(state,host.ref,{reason:"RETREAT"});
+    state = effects.install(state,bridge.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}}).state;
     const damaged = hp(state,bridge.ref);
     state = advanceTo(state,arrival+29);
     near(hp(state,bridge.ref),damaged);

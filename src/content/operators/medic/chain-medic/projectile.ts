@@ -98,7 +98,7 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                 targets,
                 config.jumpMultiplier,
                 (battle, receiver, multiplier) => {
-                    if (!canReceiveHp(battle, receiver) || isHealFree(battle, receiver)) {
+                    if (!canReceiveHp(battle, receiver)) {
                         return battle;
                     }
 
@@ -106,7 +106,15 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                     const attacker = current === undefined ? null : source;
                     const attack =
                         current === undefined ? snapshot.attack : resolveAttack(battle, current);
-                    battle = attach(battle, attacker, receiver, attack, snapshot.selectionSource);
+                    if (!isHealFree(battle, receiver)) {
+                        battle = attach(
+                            battle,
+                            attacker,
+                            receiver,
+                            attack,
+                            snapshot.selectionSource,
+                        );
+                    }
 
                     if (!canReceiveHp(battle, receiver)) {
                         return battle;

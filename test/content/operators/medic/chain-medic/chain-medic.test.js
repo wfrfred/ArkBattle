@@ -1,4 +1,4 @@
-// Contract: [Chain medic](../../../../../docs/content/operators/medic/chain-medic/papyrus.md#关键机制与依据).
+// Contract: [Chain medic](../../../../../docs/content/operators/medic/chain-medic/README.md#共享程序与边界).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
@@ -13,17 +13,24 @@ import { healFree } from "../../../../../dist/core/effects/protection.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 
 const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:null };
+const healFreeInitial = {source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}};
 const ally = (state, position) => target(state, position, { side:{ value:"ALLY" } });
 const hit = (state, receiver, amount) => {
     const request = damage.createRequest({attackHit: null,source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
     return damage.applyDamage(request, damage.calculateDamage(state,request,null),null).state;
 };
 
-test("Chain healing selects a new primary on arrival and jumps through a full-HP airborne ally", () => {
+test("Chain healing selects a new primary on arrival, jumps through a full-HP airborne ally, and heals bound targets despite later healFree", () => {
     const p = resolve(configuration,tables);
     const host = placeOperator(battle(),create(p),[0,1]);
     const original = ally(host.state,[3,1]);
-    const launch = launcher("test-chain", p.chain, 1, state=>state);
+    const attached = [];
+    const launch = launcher("test-chain", p.chain, 1, (state, _source, receiver) => {
+        attached.push(receiver.id);
+        return receiver === first.ref
+            ? install(state,last.ref,healFree,healFreeInitial).state
+            : state;
+    });
     const shot = launch(original.state,host.ref,original.ref);
     const first = ally(remove(shot.state,original.ref,{reason:"RETREAT"}),[3,1]);
     const denied = ally(first.state,[3,0]);
@@ -31,11 +38,12 @@ test("Chain healing selects a new primary on arrival and jumps through a full-HP
     const bridge = target(old.state,[4,2],{side:{value:"ALLY"},layer:{type:"AIR"}});
     const last = ally(bridge.state,[5,2]);
     let state = hit(hit(hit(last.state,first.ref,1000),denied.ref,2000),last.ref,1000);
-    state = install(state,denied.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}}).state;
+    state = install(state,denied.ref,healFree,healFreeInitial).state;
 
     state = advanceUntil(state,current=>shot.value.get(current)===undefined,40);
     const healing = state.events.filter(event=>event.type==="HEAL");
     assert.deepEqual(healing.map(event=>event.targetUnitId),[first.ref.id,bridge.ref.id,last.ref.id]);
+    assert.deepEqual(attached,[first.ref.id,bridge.ref.id]);
     near(healing[0].amount,p.attributes.attack);
     near(healing[1].amount,0);
     near(healing[2].amount,p.attributes.attack * 0.75 ** 2);
