@@ -89,11 +89,14 @@ export function shooting<H extends Hunter>(
     },
 ) {
     const launch = launcher<H>(id, () => scale);
+    const modeFor: (battle: BattleState, unit: H) => Shot = replacement
+        ? () => "REPLACEMENT"
+        : magazine.normalMode;
 
     return {
         prepare(battle, host) {
             const unit = host.get(battle)!;
-            const mode = replacement ? "REPLACEMENT" : magazine.normalMode(battle, unit);
+            const mode = modeFor(battle, unit);
 
             return {
                 state: battle,
