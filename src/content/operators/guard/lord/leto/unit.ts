@@ -33,7 +33,11 @@ function combat(parameters: Parameters): Pick<Leto["definition"], "action" | "sk
                     definitions: [normal, selected.attack],
                     select: (battle, self) => ({
                         state: battle,
-                        value: [self.skill.activation === null ? normal.id : selected.attack.id],
+                        value: [
+                            self.skill.activation?.lifecycle === "ACTIVE"
+                                ? selected.attack.id
+                                : normal.id,
+                        ],
                     }),
                 },
                 skill: { definition: selected.skill },

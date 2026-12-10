@@ -35,7 +35,11 @@ function combat(parameters: Parameters): Pick<Lappland["definition"], "action" |
                     definitions: [normal, wolves.attack],
                     select: (battle, self) => ({
                         state: battle,
-                        value: [self.skill.activation === null ? normal.id : wolves.attack.id],
+                        value: [
+                            self.skill.activation?.lifecycle === "ACTIVE"
+                                ? wolves.attack.id
+                                : normal.id,
+                        ],
                     }),
                 },
                 skill: { definition: wolves.skill },
