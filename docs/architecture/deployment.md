@@ -36,7 +36,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 
 Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)及[有效部署类型与自主移动复核](../research/evidence/placement-20261209/README.md)。
 
-`card.initialize(battle, { definition, unitDefinition })` 检查 Definition 与私有状态和策略的配对，创建 Ref、运行 Card Definition 的初始化并返回完整实例。`card.add(battle, self)` 接收已合法构造的 `Card`，将完整实例按 Ref 登记，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`card.all(battle)` 与 `deck.ordered(battle)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
+`card.initialize(battle, { definition, unitDefinition })` 检查 Definition 与私有状态和策略的配对，创建 Ref、运行 Card Definition 的初始化并返回完整实例。`card.add(battle, self)` 接收已合法构造的 `Card`，将完整实例按 Ref 登记，同时登记 Lifetime；当前有供给的卡追加到待部署区末尾。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`card.all(battle)` 查询所有持久登记，`deck.ordered(battle)` 只查询当前待部署区成员；二者返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
 
 `Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例持有以公共 `EraseCallbacks` 擦除输入的 Definition；精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
@@ -58,11 +58,13 @@ Card 的 `dp.parameters` 必须提供数值费用。`card.dp.create` 补齐参�
 
 `card.dp.resolveCost(battle, card)` 根据当前 Deck 的费用上限计算牌价。牌价的基数取费用覆写或定义费用加基础增量。先用 `min(1 + stage × step, max(1, maxMultiplier))` 乘基数并向下取整，再乘 `costScale` 并向下取整，最后加 `finalAddition` 并按 Deck 的费用上限截断。部署时从 Card 采样两笔金额，基础费用取定义费用加基础增量，本次 COST 取牌价。 [算价查询](../../src/core/battle/deployment/deck/card/dp/query.ts) · [原生参数修改](../research/cases/24-deployment-cost-and-supply.md#各费用参数的修改时点)
 
-## 待部署区顺序
+## 待部署区与顺序
 
-`deck.ordered(battle)` 读取已保存的牌序。开场按传入顺序登记卡牌，卡牌写回和部署结算各自提交业务变化。`deck.setOrdering(battle, rule)` 接受比较器 `(battle, left: Card, right: Card) => number`，只设置后续使用的排序规则，传入 `null` 停止重排并保留当前顺序。
+`deck.cards` 保存所有持久 Card，`deck.order` 仅保存当前待部署区的有序唯一 Ref。`deck.contains(battle, card)` 查询成员资格；`deck.enter` 对已登记但不在区的卡追加到队尾，`deck.leave` 仅移出队列。均保留卡的身份、库存、计时、贡献和私有状态，无额外 UI 布尔字段。普通部署资格、部署入口及 `card.positions` 要求当前成员资格；特殊重部署复用原结算，只跳过这项普通玩家区域限制。
 
-Deck 每 Tick 推进所有 Card 后调用一次 `deck.sort(battle)`。有排序规则时，按最新 BattleState 稳定排序现有全部牌，同分保留原顺序，并保存结果。需要在同一次操作内按新牌序选目标时，例如凛御银灰 S2 减费后，内容可以显式调用 `deck.sort(battle)` 再读取顺序。[原生排序样本](../research/cases/24-deployment-cost-and-supply.md#四手牌顺序与目标选择)
+持有供给定义为 stock > 0、QUEUED 尚有 pending，或合法不消耗库存（consumption = 0）。初次登记和供给变化边沿负责自动进出：UNIQUE 部署耗尽离区，正常回收重新入队尾；DEFAULT 或 QUEUED 无库存且无 pending 时离区，恢复供给时入区。冷却、在场上限、费用不足不改变成员；区外卡继续照常推进持久时钟。显式离区后的非供给相关写回不恢复成员，主人关联的特殊召唤牌由其 Content 显式管理进出及补库。
+
+`deck.setOrderingContribution(battle, entry)` 与 `deck.removeOrderingContribution(battle, id)` 登记及撤销 `Contribution<Ordering>`，比较函数为 `(battle, left: Card, right: Card) => number`。沿通用贡献协议解析竞争组后，在已有效规则顺序中取首个非零比较结果；同分保留现有顺序。登记本身不重排，最后来源撤销保留当前顺序。Deck 每 Tick 推进全部持久 Card 后调用 `deck.sort(battle)`，只重排当前成员。需要同次操作按新顺序选取时显式调用 sort 再查询 ordered。此为项目有序成员契约，不声称全部原生隐牌派生标志复现。见[原生排序样本](../research/cases/24-deployment-cost-and-supply.md#四手牌顺序与目标选择)。
 
 ## 部署历史
 
@@ -118,7 +120,7 @@ DEATH 传入 `TICKS_PER_SECOND` 作为归还延迟，其他离场立即归还占
 
 `deployment.redeploy(battle, reference: Ref<Unit & Deployable>, tilePosition: TilePosition, direction: Direction | null, kind: "SELF" | "EXTERNAL")` 返回 `Result<Ref<Unit & Deployable> | null>`。Unit 不存在、已进入 ENDING 或无来源 Card 时返回原状态及 null。direction 为 null 时沿用旧实例的 occupancy.direction。
 
-先完整结束旧 Unit（SELF 对应 REDEPLOY_SELF，EXTERNAL 对应 REDEPLOY_EXTERNAL），两种原因均立即归还旧部署位，不返还 DP。旧 Unit 离场后，使用原 Card 执行正常 `card.deploy`，本次报价为 `{ dp: null, stock: 0, slots: card.definition.slot }`，本次覆盖冷却限制，其他普通部署资格仍然有效。落点资格在旧 Unit 离场后判定，原地部署也不额外豁免地块限制。
+先完整结束旧 Unit（SELF 对应 REDEPLOY_SELF，EXTERNAL 对应 REDEPLOY_EXTERNAL），两种原因均立即归还旧部署位，不返还 DP。旧 Unit 离场后，通过内部特殊部署入口使用原 Card 复用正常部署流程（仅跳过待部署区成员资格），本次报价为 `{ dp: null, stock: 0, slots: card.definition.slot }`，本次覆盖冷却限制，其他普通部署资格仍然有效。落点资格在旧 Unit 离场后判定，原地部署也不额外豁免地块限制。
 
 成功使用当前 Card 基础费用、COST、Unit 的返费配置和本次额度，生成新 Unit 身份、关联和历史记录，正常派发 entered；不复制旧实例的部署事实。失败不恢复旧 Unit，SELF 补做一次 Card 回收，EXTERNAL 已在旧 Unit 离场时回收，不重复执行。HP、SP 和技能状态等具体接续由 Content 通过离场和部署流程处理。
 
@@ -172,6 +174,6 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 特殊移动的 Core 操作已接入，具体 Content 的 HP／技能接续、待投放及特殊消费者仍未实现。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
 
-待部署区成员模型尚待调整；手牌重排竞争、隐藏／锁定和特殊回收仍未完整实现。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
+待部署区成员与排序贡献已实现；待部署属性面板、更细原生可见性派生、锁定及特殊回收策略仍未完整实现。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
 
 机制依据见[部署与供给研究](../research/cases/24-deployment-cost-and-supply.md)，必要验收和未闭合范围分别集中于 [Verification](verification.md)与 [Tactical 语义](semantics.md)。

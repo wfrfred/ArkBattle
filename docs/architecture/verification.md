@@ -75,7 +75,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Deployment](deployment.md) | Card／Unit 身份、消耗与费用、部署位置和退出清理、库存和再部署政策；通过撤退资格后的专属完整业务接管；部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../test/core/deployment.test.js) |
+| [Deployment](deployment.md) | Card／Unit 身份、消耗与费用、部署位置和退出清理、库存与再部署政策、有序待部署区成员与排序贡献；通过撤退资格后的专属完整业务接管；部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../test/core/deployment.test.js) |
 | [Occupancy](occupancy.md) | 配对发布与通知一致，旧配对结束不能清除新配对 | [Occupancy](../../test/core/occupancy.test.js) |
 | [Projectile](projectile.md) | 弹道登记、固定阶段候选、消除及结束身份，回调重入不会重复推进或结束 | [Projectile](../../test/core/projectile.test.js) |
 | [Terrain](terrain.md) | 地格接触与业务周期独立，地图和地形状态变更清理实际作用；CLEARED 后精确接触重连，净化不重连 | [Terrain](../../test/content/terrain.test.js) |

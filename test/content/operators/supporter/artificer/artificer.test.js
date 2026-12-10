@@ -6,6 +6,7 @@ import * as robertaParameters from "../../../../../dist/content/operators/suppor
 import * as catherineUnit from "../../../../../dist/content/operators/supporter/artificer/catherine/unit.js";
 import * as catherineParameters from "../../../../../dist/content/operators/supporter/artificer/catherine/parameters.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { contains } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { advanceTo } from "../../../../helpers/scenario.js";
 import { deploy, setup } from "./scenario.js";
@@ -29,11 +30,13 @@ test("Owner departure clears machines and disables their supply until her next d
     assert.equal(deviceCard.get(state).supply.stock, 2);
     state = remove(state, owner, { reason: "RETREAT" });
     assert.equal(placed.value.get(state), undefined);
-    assert.equal(deviceCard.get(state).supply.stock, 0);
+    assert.equal(deviceCard.get(state).supply.stock, 2);
+    assert.equal(contains(state, deviceCard), false);
     assert.equal(cards.canDeploy(state, { card: deviceCard, tilePosition: [0, 0], direction: "RIGHT", restrictions: [], quote: null }), false);
     state = waitForCooldown(state, ownerCard);
     state = deploy(state, ownerCard, [1, 0]).state;
     assert.equal(deviceCard.get(state).supply.stock, 3);
+    assert.equal(contains(state, deviceCard), true);
 });
 
 test("Finite device supply consumes stock, enforces deployment cooldown and active limit, and does not refund or recharge on withdrawal", () => {

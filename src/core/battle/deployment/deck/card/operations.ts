@@ -16,7 +16,7 @@ import { resolveBaseCost, resolveCost, resolveIncrease } from "./dp/query.js";
 import { consume, enqueue, recharge, setCooldown } from "./supply/operations.js";
 import { resolveCooldown } from "./supply/query.js";
 import type { DeployRequest } from "./request.js";
-import { canDeploy } from "./query.js";
+import { canDeployRequest } from "./query.js";
 import { dispatch as prepareDeployment } from "./hook.js";
 import * as dp from "../../dp/operations.js";
 import * as slot from "../../slot/operations.js";
@@ -35,7 +35,22 @@ export function deploy(
     battle: BattleState,
     request: DeployRequest,
 ): Result<Ref<Unit & Deployable> | null> {
-    if (!canDeploy(battle, request)) {
+    return executeDeployment(battle, request, true);
+}
+
+export function deployForRedeployment(
+    battle: BattleState,
+    request: DeployRequest,
+): Result<Ref<Unit & Deployable> | null> {
+    return executeDeployment(battle, request, false);
+}
+
+function executeDeployment(
+    battle: BattleState,
+    request: DeployRequest,
+    requireMembership: boolean,
+): Result<Ref<Unit & Deployable> | null> {
+    if (!canDeployRequest(battle, request, requireMembership)) {
         return { state: battle, value: null };
     }
 

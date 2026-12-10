@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { retreat, slot } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { contains } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { calculateDamage, createRequest } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { at } from "../../../../../dist/core/battlefield/occupancy.js";
@@ -52,9 +53,14 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     assert.equal(tokenCard.get(state).supply.stock, 0);
     state = advanceTo(state, state.tick + ownerCard.get(state).supply.cooldown);
     assert.equal(wrecks(state).length, 0);
-    state = deploy(state, ownerCard, [2, 1], "LEFT").state;
+    const returned = deploy(state, ownerCard, [2, 1], "LEFT");
+    state = returned.state;
     assert.equal(tokenCard.get(state).supply.stock, 1);
+    assert.equal(contains(state, tokenCard), true);
     assert.ok(cards.positions(state, tokenCard).some(([x, y]) => x === 1 && y === 1));
+    state = retreat(state, returned.value);
+    assert.equal(tokenCard.get(state).supply.stock, 1);
+    assert.equal(contains(state, tokenCard), false);
 });
 
 test("TAC-Y increases the target's taunt while blocked and only its own owner receives the damage multiplier", () => {

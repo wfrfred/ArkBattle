@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
+import { enter, leave } from "../../../../core/battle/deployment/deck/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/operations.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { at } from "../../../../core/battlefield/occupancy.js";
@@ -89,9 +90,12 @@ export function supplyHooks(
                     const empty = card.supply.consume(existing, existing.supply.stock);
 
                     return {
-                        state: replace(
-                            battle,
-                            card.supply.setCooldown(card.supply.recharge(empty, 1), 0),
+                        state: enter(
+                            replace(
+                                battle,
+                                card.supply.setCooldown(card.supply.recharge(empty, 1), 0),
+                            ),
+                            card.ref(existing),
                         ),
                         value: undefined,
                     };
@@ -112,7 +116,7 @@ export function supplyHooks(
                 const host = ref(unit);
                 const existing = findCard(battle, ownerOf(battle, host));
                 if (existing !== undefined) {
-                    battle = replace(battle, card.supply.consume(existing, existing.supply.stock));
+                    battle = leave(battle, card.ref(existing));
                 }
                 for (const reinforcement of reinforcements(battle, host).map(ref)) {
                     battle = remove(battle, reinforcement, { reason: "SCRIPT" });

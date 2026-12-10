@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
+import { enter, leave } from "../../../../core/battle/deployment/deck/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/operations.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { Hooks } from "../../../../core/hook.js";
@@ -43,9 +44,7 @@ export function recharge(
 function endSupply(battle: BattleState, host: Ref<Unit>, tokenId: string): BattleState {
     const current = deviceCard(battle, ownerOf(battle, host), tokenId);
 
-    return current === undefined
-        ? battle
-        : replace(battle, card.supply.consume(current, current.supply.stock));
+    return current === undefined ? battle : leave(battle, card.ref(current));
 }
 
 function initializeSupply(
@@ -60,10 +59,12 @@ function initializeSupply(
     if (existing !== undefined) {
         const empty = card.supply.consume(existing, existing.supply.stock);
 
-        return replace(
+        battle = replace(
             battle,
             card.supply.setCooldown(card.supply.recharge(empty, parameters.initialStock), 0),
         );
+
+        return enter(battle, card.ref(existing));
     }
 
     const initialized = card.initialize(battle, {

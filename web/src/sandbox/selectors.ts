@@ -1,6 +1,7 @@
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
 import { canPay } from "arkbattle/core/battle/deployment/dp/query.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
+import { ordered as orderedCards } from "arkbattle/core/battle/deployment/deck/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
@@ -111,13 +112,18 @@ export function selectUiSnapshot(
     const slotsRemaining = deployment.slot.remaining(battle);
 
     const deck: DeckCardSummary[] = [];
-    let index = 0;
+    const keys = new Map(
+        Array.from(cards.all(battle), (card, index) => [
+            cards.ref(card),
+            `${card.unitDefinition.id}-${index}`,
+        ] as const),
+    );
 
-    for (const card of cards.all(battle)) {
+    for (const card of orderedCards(battle)) {
         const cardRef = cards.ref(card);
         const cost = cards.dp.resolveCost(battle, card);
         deck.push({
-            key: `${card.unitDefinition.id}-${index++}`,
+            key: keys.get(cardRef)!,
             ref: cardRef,
             unitDefId: card.unitDefinition.id,
             label: scenario.resolveLabel(card.unitDefinition.id),
