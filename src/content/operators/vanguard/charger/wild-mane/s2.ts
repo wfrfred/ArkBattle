@@ -57,7 +57,7 @@ function directionalPush(
 
 function chargeAttack(force: number) {
     return createAttack<WildMane>({
-        id: "charge-attack",
+        id: "wild-mane/charge-attack",
         hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },

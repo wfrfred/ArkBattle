@@ -72,7 +72,7 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
     });
 
     return createPrepared<object, CastRound, Meteorite>({
-        id: "cast-high-explosive",
+        id: "meteorite/cast-high-explosive",
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "FIXED", ticks: 0 },

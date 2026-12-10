@@ -51,7 +51,7 @@ export function createFlight(
         const attack = landing ? groundAttack : airAttack;
 
         return {
-            id: start.toLowerCase(),
+            id: `cloudtrail/${start.toLowerCase()}`,
             normalAttack: false,
             period: { type: "FIXED", ticks: transitionTicks },
             applyWay: "NONE",

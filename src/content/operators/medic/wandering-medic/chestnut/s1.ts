@@ -14,7 +14,7 @@ export function createS1(
     restore: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
     const action = createAttack<Chestnut>({
-        id: "restore",
+        id: "chestnut/restore",
         normalAttack: false,
         hitType: null,
         period: { type: "FIXED", ticks: 0 },

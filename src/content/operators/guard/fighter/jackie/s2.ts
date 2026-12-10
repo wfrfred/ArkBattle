@@ -107,7 +107,7 @@ function createFocus(
 function createCounter(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     return createPrepared<object, object, Jackie>({
         ...normalSlot,
-        id: "strike-back",
+        id: "jackie/strike-back",
         ...punch(skill.attackScale, 20, (unit) => unit.skill.activation?.lifecycle === "ACTIVE"),
     });
 }

@@ -80,7 +80,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         createImpact(skill.sluggishTicks),
     );
     const airAttack = ranged(
-        "flight-attack",
+        "cloudtrail/flight-attack",
         (battle, self) => multi(battle, self, skill.groundLimit, skill.totalLimit),
         launchMulti,
     );

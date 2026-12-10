@@ -95,7 +95,7 @@ test("Meteorite S2 clearance hits only the living main target and leaves an olde
     const held = projectiles.setMoveContribution(ordinary.state, ordinary.ref, {id:"hold",group:null,value:0});
     const shot = launched(activateS2(held, host.ref));
     const skill = host.ref.get(shot.state).skill.activation.ref;
-    const cast = host.ref.get(shot.state).action.actions.get("cast-high-explosive").execution.ref;
+    const cast = host.ref.get(shot.state).action.actions.get("meteorite/cast-high-explosive").execution.ref;
     const state = actions.cancel(shot.state, cast, "INTERRUPTED");
     assert.equal(shot.ref.get(state), undefined);
     assert.equal(skill.get(state), undefined);
