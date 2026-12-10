@@ -278,50 +278,44 @@ test("capacity shrink releases the newest relation and observes callback changes
     assert.equal(blockerCapability.resolveCapacity(get(state, 0).definition.blocker, get(state, 0).blocker), 0);
 });
 
-test("layer and blocking rule settlements release current relations acquired by earlier settlements", () => {
-    for (const [change, targetLayer] of [
-        [layer.setType("GROUND"), "GROUND"],
-        [blockerCapability.setRule({ ...blockerCapability.air, radius: 1 }), "AIR"],
-    ]) {
-        let state = battle([
-            { definition: {
-                ...blocker,
-                blocker: { ...blocker.blocker, rule: { ...blockerCapability.ground, radius: 1 } },
-                layer: { type: "GROUND" },
-            }, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
-            { definition: { ...enemy, side: { value: "NEUTRAL" } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
-            { definition: { ...enemy, layer: { type: targetLayer } }, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
-        ]);
-        const owner = units.ref(get(state, 0));
-        const first = units.ref(get(state, 1));
-        const next = units.ref(get(state, 2));
-        state = blocking.acquire(state, owner, first);
-        const released = [];
-        state = unit.update(state, owner, units.setHook(blockerCapability.released, {
-            id: "acquire-next", priority: 0,
-            invoke(current, { relation }) {
-                released.push(relation.blocked.id);
-                return {
-                    state: relation.blocked === first
-                        ? blocking.acquire(current, owner, next)
-                        : current,
-                    value: undefined,
-                };
-            },
-        }));
+test("blocking rule settlement releases current relations acquired by earlier settlements", () => {
+    let state = battle([
+        { definition: {
+            ...blocker,
+            blocker: { ...blocker.blocker, rule: { ...blockerCapability.ground, radius: 1 } },
+        }, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
+        { definition: { ...enemy, side: { value: "NEUTRAL" } }, hooks: Hooks.empty(), initial: {}, position: [2.1, 1] },
+        { definition: { ...enemy, layer: { type: "AIR" } }, hooks: Hooks.empty(), initial: {}, position: [2.2, 1] },
+    ]);
+    const owner = units.ref(get(state, 0));
+    const first = units.ref(get(state, 1));
+    const next = units.ref(get(state, 2));
+    state = blocking.acquire(state, owner, first);
+    const released = [];
+    state = unit.update(state, owner, units.setHook(blockerCapability.released, {
+        id: "acquire-next", priority: 0,
+        invoke(current, { relation }) {
+            released.push(relation.blocked.id);
+            return {
+                state: relation.blocked === first
+                    ? blocking.acquire(current, owner, next)
+                    : current,
+                value: undefined,
+            };
+        },
+    }));
 
-        state = unit.update(state, owner, compose(
-            blockerCapability.setRestriction({ id: "opposing-side", group: null, value: sides("ENEMY") }),
-            change,
-        ));
+    state = unit.update(state, owner, compose(
+        blockerCapability.setRestriction({ id: "opposing-side", group: null, value: sides("ENEMY") }),
+        blockerCapability.setRule({ ...blockerCapability.air, radius: 1 }),
+    ));
 
-        assert.deepEqual(released, [first.id, next.id]);
-        assert.deepEqual(blocking.blocked(state, owner), []);
-        assert.equal(blocking.blockerOf(state, next), undefined);
-    }
+    assert.deepEqual(released, [first.id, next.id]);
+    assert.deepEqual(blocking.blocked(state, owner), []);
+    assert.equal(blocking.blockerOf(state, next), undefined);
 });
 
-test("own layer requests release current relations before hooks, including same-value requests", () => {
+test("layer contributions publish without releasing relations; explicit release detaches the batch before hooks", () => {
     let removalObserved = false;
     let state = battle([
         { definition: { ...blocker, layer: { type: "GROUND" } }, hooks: Hooks.empty().set(units.removing, {
@@ -352,7 +346,7 @@ test("own layer requests release current relations before hooks, including same-
                     assert.equal(relation, original[notifications - 1]);
                 }
                 if (notifications === 1) {
-                    assert.equal(get(current, 0).layer.type, "AIR");
+                    assert.equal(layer.resolveType(get(current, 0)), "AIR");
                     assert.equal(get(current, 0).blocker.rule, blockerCapability.ground);
                     assert.deepEqual(blocking.blocked(current, owner), []);
                     assert.ok(
@@ -366,7 +360,16 @@ test("own layer requests release current relations before hooks, including same-
                 return { state: current, value: undefined };
             },
         }));
-    state = unit.update(state, owner, layer.setType("AIR"));
+    state = unit.update(state, owner, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
+    assert.equal(layer.resolveType(get(state, 0)), "AIR");
+    assert.deepEqual(blocking.relations(state, owner), original);
+    assert.equal(notifications, 0);
+    state = unit.update(state, owner, layer.removeContribution("test/layer"));
+    assert.equal(layer.resolveType(get(state, 0)), "GROUND");
+    assert.deepEqual(blocking.relations(state, owner), original);
+    assert.equal(notifications, 0);
+    state = unit.update(state, owner, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
+    state = blockerCapability.releaseAll(state, owner);
     assert.equal(notifications, 2);
     assert.deepEqual(
         blocking.blocked(state, owner).map(({ id }) => id),
@@ -380,7 +383,10 @@ test("own layer requests release current relations before hooks, including same-
     );
     assert.equal(notifications, 2);
 
-    state = unit.update(state, owner, layer.setType("AIR"));
+    state = unit.update(state, owner, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
+    assert.equal(notifications, 2);
+    assert.deepEqual(blocking.blocked(state, owner).map(({ id }) => id), [1, 2]);
+    state = blockerCapability.releaseAll(state, owner);
     assert.equal(notifications, 4);
     assert.deepEqual(blocking.blocked(state, owner), []);
     state = blocking.search(state, owner);
@@ -422,7 +428,11 @@ test("block offsets survive relation release while active departure and spatial 
     assert.deepEqual(get(state, 2).position, [2.3, 1]);
     assert.notDeepEqual(separated, get(state, 1).blockable.offset.to);
     assert.ok(Math.abs(Vec2.distanceSquared(separated, get(state, 0).position) - 0.25) < 1e-12);
-    state = unit.update(state, departing, layer.setType("AIR"));
+    state = unit.update(state, departing, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
+    assert.equal(layer.resolveType(get(state, 2)), "AIR");
+    assert.equal(blocking.blockerOf(state, departing), owner);
+    assert.equal(get(state, 2).blockable.offset.to, separated);
+    state = blockable.release(state, departing);
     assert.equal(blocking.blockerOf(state, departing), undefined);
     assert.equal(get(state, 2).blockable.offset, null);
 
@@ -434,7 +444,7 @@ test("block offsets survive relation release while active departure and spatial 
     assert.deepEqual(get(state, 1).position, [2.5, 1]);
     assert.equal(get(state, 1).blockable.offset, null);
 
-    state = unit.update(state, departing, layer.setType("GROUND"));
+    state = unit.update(state, departing, layer.removeContribution("test/layer"));
     state = blocking.acquire(state, owner, departing);
     assert.notEqual(get(state, 2).blockable.offset, null);
     const independentPlan = get(state, 2).blockable.offset;

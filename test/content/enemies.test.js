@@ -19,7 +19,7 @@ import { update, remove as removeUnit } from '../../dist/core/unit/operations.js
 import { start as startAction, ref as actionRef, resolveApplyWay } from '../../dist/core/unit/capability/action/index.js';
 import { all } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
-import { setType } from '../../dist/core/unit/capability/layer/index.js';
+import { setContribution } from '../../dist/core/unit/capability/layer/index.js';
 import { invisibleRestriction } from '../../dist/core/effects/visibility.js';
 import { invincible } from '../../dist/core/effects/protection.js';
 import { install } from '../../dist/core/effect/index.js';
@@ -172,7 +172,7 @@ test('crossbow selects melee for its actual blocker while ranged targeting keeps
   ]);
   const distantBow = spawn(hidden.state, definition, [2, 2.5], routeInitial([2, 2.5]));
   const aerial = guard(distantBow.state, [2, 2.5], 0);
-  const unblocked = update(aerial.state, aerial.ref, setType("AIR"));
+  const unblocked = update(aerial.state, aerial.ref, setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
   const enemy = distantBow.ref.get(unblocked);
   assert.deepEqual(blockingQueries.relations(unblocked).map(({ blocker, blocked }) => ({ blockerUnitId: blocker.id, blockedUnitId: blocked.id })), []);
   assert.equal(inRange(enemy.position, narrow)(hidden.ref.get(unblocked)), true);

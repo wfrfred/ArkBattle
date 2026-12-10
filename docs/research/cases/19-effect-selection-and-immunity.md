@@ -208,3 +208,5 @@ R_b = max(0, 各 raw flag 的 S_f)
 [当前 P1-G 原生证据](../evidence/p1g-groundbound-20261210/README.md) 补足 [Case15](15-locomotion-native-semantics.md) 已有的层竞争规则。GROUND_BOUND(45) 与 LEVITATE(25) 分别查询普通 Immune，并非对方的 Anti；实际竞争按宿主最近开始的**有效旗标连续存在期**，而不是最近 Buff 的安装时间。普通 Immune 使相应 raw flag 贡献失效却不结束实例；dirty 更新清零原存在期序号，撤销最后一份普通免疫时尚存的 raw 来源恢复有效、分配新序号。多份同旗标有效重叠仍共享原存在期，未出现 false 边沿便不重排。Anti 拒装／结束匹配 raw 实例仍按 §3 独立处理。
 
 实际获胜旗标决定层及各自状态边沿，未获胜但仍有效的 LEVITATE 还参与普通 `canMove`；LevitateState 附带的 BLOCK_FREE、UNBALANCE_IMMUNE、DISARMED 在该状态退出时撤销，不能把这三枚普通旗标、LEVITATE 和 GROUND_BOUND 合成具有共同 Immune 的单一枚举。选择／应用路径的独立过滤、FORCE_LEVITATE 的特例及具体地缚模板未补查；以上限定已核普通原生分支，未实机验证。
+
+**实例启用条件**：既有 Buff `_UpdateIsEnabledIfNotFinished` #66249 的普通分支对 `isLevitatable` 检查 isActuallyLevitate（0x1806dcbbc–cc00），对 `isGroundBoundable` 检查 isActuallyGroundBound（0x1806dcc02–cc46），见[已有原生方法记录](../evidence/elemental-zero-duration-20261105/buff/native.json)。两者不能由 raw flag 或单独 AIR／GROUND 推导；项目 `suppressWhile` 在有效竞争边沿同步按实际获胜控制判断，不变更原实例期限。

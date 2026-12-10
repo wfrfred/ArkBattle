@@ -26,7 +26,7 @@ import { resolveAttack } from "../../dist/core/unit/capability/offense/index.js"
 import { resolveSpeed } from "../../dist/core/unit/capability/action/timing.js";
 import { damage } from "../../dist/core/battle/targeting/index.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { setType } from "../../dist/core/unit/capability/layer/index.js";
+import { setContribution } from "../../dist/core/unit/capability/layer/index.js";
 import { shiftable, unbalance } from "../../dist/core/unit/capability/shifting/index.js";
 import { create as createModifier } from "../../dist/core/common/modifier.js";
 import { battleEffectInitial } from "../helpers/effect.js";
@@ -297,7 +297,7 @@ test("deepsea checks contact every tick while damage keeps its one-second cycle"
     battle = step(battle, []);
     assert.equal(hp(battle), 880);
     battle = step(battle, []);
-    battle = step(update(battle, units.ref(current(battle)), setType("AIR")), []);
+    battle = step(update(battle, units.ref(current(battle)), setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" })), []);
     assert.equal(attackSpeed(battle), 100);
     battle = until(battle, 67);
     assert.equal(hp(battle), 880);
@@ -339,7 +339,7 @@ test("deepsea and holes affect ground enemies, including a unit pushed into a ho
     assert.equal(current(battle, 0), undefined);
     assert.ok(current(battle, 1));
     assert.ok(current(battle, 2));
-    battle = update(battle, units.ref(current(battle, 2)), setType("GROUND"));
+    battle = update(battle, units.ref(current(battle, 2)), setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "GROUND" }));
     battle = step(battle, []);
     assert.equal(current(battle, 2), undefined);
 });

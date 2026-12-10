@@ -5,7 +5,7 @@ import { create } from "../../../../../core/common/query.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
-import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
+import { hasLayer, resolveType } from "../../../../../core/unit/capability/layer/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
@@ -30,12 +30,12 @@ function multi(battle: BattleState, self: Cloudtrail, groundLimit: number, total
     );
 
     const ground = topK(
-        candidatesInRange.filter((target) => target.layer.type === "GROUND"),
+        candidatesInRange.filter((target) => resolveType(target) === "GROUND"),
         groundLimit,
         compare,
     );
     const air = topK(
-        candidatesInRange.filter((target) => target.layer.type === "AIR"),
+        candidatesInRange.filter((target) => resolveType(target) === "AIR"),
         totalLimit,
         compare,
     );
@@ -58,7 +58,7 @@ function createImpact(slowTicks: number) {
         if (
             receiver?.lifecycle === "ACTIVE" &&
             hasLayer(receiver) &&
-            receiver.layer.type === "AIR"
+            resolveType(receiver) === "AIR"
         ) {
             battle = install(battle, target, sluggish, {
                 source: host.get(battle) === undefined ? null : host,

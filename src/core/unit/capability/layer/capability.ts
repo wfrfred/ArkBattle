@@ -1,11 +1,9 @@
-import { createChange, type Change } from "../../change.js";
-import { ref } from "../../query.js";
-import { hasBlocker } from "../blocking/blocker/blocker.js";
-import { releaseAll } from "../blocking/blocker/operations.js";
-import { hasBlockable } from "../blocking/blockable/blockable.js";
-import { release } from "../blocking/blockable/operations.js";
+import type { Change } from "../../change.js";
+import { createRegistrationOperations } from "../../registration.js";
 import type { Unit } from "../../unit.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
+import { assert } from "../../../common/assert.js";
+import { resolveEntries, type Contribution } from "../../../common/contribution.js";
 
 export type Type = "GROUND" | "AIR";
 
@@ -14,7 +12,7 @@ export interface Definition {
 }
 
 export interface State {
-    readonly type: Type;
+    readonly contributions: readonly Contribution<Type>[];
 }
 
 export interface Layer {
@@ -30,21 +28,26 @@ export function initialize<U extends Unit & Pick<Layer, "definition">>(
     battle: BattleState,
     unit: U,
 ): Result<U & Layer> {
-    return { state: battle, value: { ...unit, layer: { type: unit.definition.layer.type } } };
+    return {
+        state: battle,
+        value: { ...unit, layer: { contributions: [] } },
+    };
 }
 
-export function setType(type: Type): Change<Unit & Layer> {
-    return createChange<Unit & Layer>(
-        (unit) => ({ ...unit, layer: { type } }),
-        (battle, previous) => {
-            if (hasBlocker(previous)) {
-                return releaseAll(battle, ref(previous));
-            }
-            if (hasBlockable(previous)) {
-                return release(battle, ref(previous));
-            }
-
-            return battle;
-        },
-    );
+export function resolveContribution(self: Layer): Contribution<Type> | null {
+    return resolveEntries(self.layer.contributions)[0] ?? null;
 }
+
+export function resolveType(self: Layer): Type {
+    return resolveContribution(self)?.value ?? self.definition.layer.type;
+}
+
+const registration = createRegistrationOperations<Unit & Layer>()("layer", "contributions");
+
+export function setContribution(entry: Contribution<Type>): Change<Unit & Layer> {
+    assert(entry.group?.id === "layer", "layer contributions must use the layer group", TypeError);
+
+    return registration.set(entry);
+}
+
+export const removeContribution = registration.remove;

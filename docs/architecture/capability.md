@@ -87,7 +87,9 @@ sampleHit 是接续 BattleState 的采样操作，按本轮主伤害类型选择
 
 ## Layer 与 Hitbox
 
-Unit.position 是身体坐标，Layer 是 GROUND／AIR，Locomotion.State.mode 是 WALK／FLY；它们互相独立。Layer.setType 主动脱离当前阻挡，同值也清理：先发布身份，Settlement 按能力调用 `blocker.releaseAll` 或 `blockable.release`，后者取消自身计划。它不改路径、自身阻挡规则或自动搜索；依据见[运动模式调查](../research/cases/15-locomotion-native-semantics.md)。
+Unit.position 是身体坐标，Layer 是 GROUND／AIR，Locomotion.State.mode 是 WALK／FLY；它们互相独立。Layer Definition.type 是无有效贡献时的默认身份；State 只保存 `contributions: readonly Contribution<Type>[]`。所有身份贡献共享唯一 `layer` 竞争组，直接使用标准 Contribution 的最高 priority 胜出规则；无贡献时回退 Definition.type。`resolveContribution` 查询胜出项，`resolveType(self)` 解析实效层；不另存派生类型。
+
+`setContribution`／`removeContribution` 按具体来源身份登记、撤销，是纯 Change，不执行阻挡解除、移动、路径或异常附加控制。长期和有限期身份变化均通过实际来源的 Contribution 表达，不设无来源的 setter、额外基础状态或临时层通道。普通显式原生切层节点的主动解除属于调用方业务；普通非控制身份贡献保持低于实际异常控制的竞争优先级，由具体机制选择登记／撤销时机。浮空／地缚按各自实际状态边沿协调控制与解除关系，见 [Effect](effect.md#支持范围)。新竞争机制按实际消费者审查，不自动为裸 Layer 写入附加异常语义。依据见[运动模式与有效层竞争](../research/cases/15-locomotion-native-semantics.md)和[显式切层调用点](../research/evidence/g1-layer-callers-20261210/README.md)。
 
 Hitbox Definition 保存单个静态 Shape，State 为空，不复制几何或提供运行时改形接口。它与阻挡半径、Locomotion 半身宽分别用于受击、接敌和避障，不能替代。[Spatial](spatial.md)提供战场几何查询。
 

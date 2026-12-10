@@ -15,7 +15,7 @@ import {
     resolveVolume,
     type Blockable,
 } from "../../unit/capability/blocking/blockable/blockable.js";
-import { hasLayer } from "../../unit/capability/layer/capability.js";
+import { hasLayer, resolveType } from "../../unit/capability/layer/capability.js";
 import { isUnbalanced } from "../../unit/capability/shifting/shiftable.js";
 import { hasOccupancy } from "../../unit/capability/occupancy/capability.js";
 import { hasVitality } from "../../unit/capability/vitality/capability.js";
@@ -59,7 +59,7 @@ function canRetain(
         !isUnbalanced(target) &&
         allowsTile(battle, blocker) &&
         hasLayer(target) &&
-        blocker.blocker.rule.layers.includes(target.layer.type) &&
+        blocker.blocker.rule.layers.includes(resolveType(target)) &&
         allows(battle, { blocker, blockable: target }, blocker.blocker.restrictions) &&
         allows(battle, { blocker, blockable: target }, target.blockable.restrictions)
     );

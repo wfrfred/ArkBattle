@@ -11,7 +11,7 @@ import { inCategories } from "../../core/battle/targeting/index.js";
 import * as effects from "../../core/effect/index.js";
 import type { Definition as EffectDefinition, Effect } from "../../core/effect/index.js";
 
-import { hasLayer } from "../../core/unit/capability/layer/capability.js";
+import { hasLayer, resolveType } from "../../core/unit/capability/layer/capability.js";
 import * as presence from "../../core/unit/capability/presence/index.js";
 import { side } from "../../core/unit/capability/classification/index.js";
 import { hasTargetable } from "../../core/unit/capability/targetable/capability.js";
@@ -48,7 +48,7 @@ interface Behaviour<P extends object> {
 }
 
 function onGround(unit: Unit): boolean {
-    return !hasLayer(unit) || unit.layer.type === "GROUND";
+    return !hasLayer(unit) || resolveType(unit) === "GROUND";
 }
 
 function create<P extends object>(

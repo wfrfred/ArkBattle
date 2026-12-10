@@ -384,3 +384,5 @@ MoveController.OnTick 不是普通路线速度积分的第二次入口；普通�
 **配置：** 既有 Case31 的模板已经给出普通节点在内容中的三个阶段样本：`enemy_cjstel_fly` 的 ON_BUFF_START 显式切 FLY 并换寻路方式；`vampir[dive]` 的 ON_BUFF_FINISH 显式切 WALK 并换寻路方式；`enemy_bqthie_move[passive]` 开始显式 FLY、ON_BUFF_TRIGGER 的条件分支显式 WALK。这是各模板选择执行节点，不是 Buff 贡献的普适安装／删除副作用。未找到该有限样本中的 Reset=true 正例，不宣称无实际消费者。
 
 **I：** 显式 Change/Reset 可在同值调用时产生主动脱离；地缚／浮空则走前节的异常存在期、有效身份 getter 与状态控制器，不以显式节点写 raw 身份。不能从显式入口的 release 推导所有 Layer contribution add/remove 都需 release；应分别保持已证明的实际状态边沿及各显式业务命令的副作用。结论不覆盖运行时 XLua／特化调用。
+
+**项目落地裁决（2026-12-10）：** Layer 统一使用有来源的 Contribution 与派生实效层，Definition 为默认值；普通贡献操作本身不附带阻挡清理。长期身份变化由具体内容登记低于实际异常控制的普通贡献，显式切层节点另行组合原生已证的主动解除；浮空进入及地缚进出在异常层按实际状态边沿处理。该方案取代本案较早的 raw 单值 setType／基础状态候选，不修改原生证据。具体契约见 [Layer](../../architecture/capability.md#layer-与-hitbox) 与 [Effect](../../architecture/effect.md#支持范围)。

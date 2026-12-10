@@ -1,6 +1,7 @@
 // Contract: [Taraxacum](../../../../../docs/content/operators/medic/watchman/taraxacum.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as layer from "../../../../../dist/core/unit/capability/layer/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -58,7 +59,7 @@ test("S1 pays time through takeoff, uses direct random healing and keeps FLY unt
     const activatedAt = state.tick;
     state = advanceTo(state, activatedAt + 1);
     assert.deepEqual(live().blocker.rule.layers, ["AIR"]);
-    assert.equal(live().layer.type, "GROUND");
+    assert.equal(layer.resolveType(live()), "GROUND");
     near(resolveBaseInterval(live()), host.parameters.attributes.baseAttackTime * 30 * skill.intervalScale);
     const injuredDuringTakeoff = advanceTo(hit(state, first.ref, 2000), activatedAt + 29);
     assert.equal(hp(injuredDuringTakeoff, first.ref), 8000);

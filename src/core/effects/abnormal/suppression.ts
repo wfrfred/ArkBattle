@@ -6,12 +6,14 @@ import {
 import type { Effect, StackEffect } from "../../effect/effect.js";
 import type { Unit } from "../../unit/unit.js";
 import { frozenForAlly, frozenForEnemy } from "./cold.js";
+import { groundBound } from "./ground-bound.js";
+import { GROUND_BOUND_ID, LEVITATE_ID, winningLayerControl } from "./layer-control.js";
 import { levitate } from "./levitate.js";
 import { hasEffectiveEffect } from "./rules.js";
 import { silence } from "./silence.js";
 import { stun } from "./stun.js";
 
-export type SuppressionControl = "SILENCE" | "STUN" | "FROZEN" | "LEVITATE";
+export type SuppressionControl = "SILENCE" | "STUN" | "FROZEN" | "LEVITATE" | "GROUND_BOUND";
 
 function controlDefinitions(control: SuppressionControl): readonly Effect["definition"][] {
     switch (control) {
@@ -26,6 +28,9 @@ function controlDefinitions(control: SuppressionControl): readonly Effect["defin
 
         case "LEVITATE":
             return [levitate];
+
+        case "GROUND_BOUND":
+            return [groundBound];
     }
 }
 
@@ -50,7 +55,15 @@ export function suppressWhile<S extends object, H extends Unit, Self extends Eff
     return {
         ...definition,
         canEnable: (battle, self) =>
-            !mechanisms.some((mechanism) => hasEffectiveEffect(battle, self.ref.host, mechanism)) &&
+            !mechanisms.some((mechanism) => {
+                if (mechanism.id === LEVITATE_ID || mechanism.id === GROUND_BOUND_ID) {
+                    const host = self.ref.host.get(battle);
+
+                    return host !== undefined && winningLayerControl(host, mechanism.id);
+                }
+
+                return hasEffectiveEffect(battle, self.ref.host, mechanism);
+            }) &&
             (definition.canEnable?.(battle, self) ?? true),
     };
 }

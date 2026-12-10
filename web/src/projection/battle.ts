@@ -20,7 +20,7 @@ import {
 } from "arkbattle/core/unit/capability/elemental/index.js";
 import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
-import { hasLayer } from "arkbattle/core/unit/capability/layer/index.js";
+import { hasLayer, resolveType } from "arkbattle/core/unit/capability/layer/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "arkbattle/core/effect/index.js";
@@ -372,7 +372,7 @@ export function projectBattleSnapshot(
             visualKind: resolveVisualKind(unit, role),
             occupancySlot,
             profession,
-            layer: hasLayer(unit) ? unit.layer.type : "GROUND",
+            layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
             position: unit.position,
             tile: hasOccupancy(unit) ? [unit.occupancy.tile[0], unit.occupancy.tile[1]] : null,
             deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,

@@ -42,6 +42,22 @@ export function controlRestrictions(
     enabled: boolean,
     restriction: Restriction<unknown>,
 ): Change<Unit> {
+    return compose(
+        controlRestrictionsWithoutMovement(id, enabled, restriction),
+        optional(
+            locomotion.hasLocomotion,
+            enabled
+                ? locomotion.setRestriction({ id, value: restriction, group: null })
+                : locomotion.removeRestriction(id),
+        ),
+    );
+}
+
+export function controlRestrictionsWithoutMovement(
+    id: string,
+    enabled: boolean,
+    restriction: Restriction<unknown>,
+): Change<Unit> {
     const entry = { id, value: restriction, group: null };
 
     return compose(
@@ -52,10 +68,6 @@ export function controlRestrictions(
         optional(
             facing.hasFacing,
             enabled ? facing.setRestriction(entry) : facing.removeRestriction(id),
-        ),
-        optional(
-            locomotion.hasLocomotion,
-            enabled ? locomotion.setRestriction(entry) : locomotion.removeRestriction(id),
         ),
         optional(
             skill.hasSkill,

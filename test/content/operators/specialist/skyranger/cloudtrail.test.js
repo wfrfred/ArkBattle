@@ -7,7 +7,7 @@ import { resolve } from "../../../../../dist/content/operators/specialist/skyran
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { sluggish } from "../../../../../dist/core/effects/abnormal/index.js";
-import { setType } from "../../../../../dist/core/unit/capability/layer/index.js";
+import { setContribution } from "../../../../../dist/core/unit/capability/layer/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { liftoff } from "../../../../../dist/core/effects/liftoff.js";
@@ -80,8 +80,8 @@ test("S2 attacks at most two ground targets and three total and slows only airbo
     state = skill.modify(state, host.ref, 100, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
     state = advanceUntil(state, current => projectiles.all(current).some(p => p.definition.id === "projectile_chr_ctrail_s2"), 100);
-    state = update(state, ground[0], setType("AIR"));
-    state = update(state, airborne[0], setType("GROUND"));
+    state = update(state, ground[0], setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
+    state = update(state, airborne[0], setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "GROUND" }));
     state = advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 100);
     const changed = refs => refs.filter(ref => ref.get(state).vitality.health.hp < 20000);
     assert.equal(changed(ground).length, 2);

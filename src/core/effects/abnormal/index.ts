@@ -10,6 +10,8 @@ export * from "./sleep.js";
 
 export * from "./levitate.js";
 
+export * from "./ground-bound.js";
+
 export * from "./tremble.js";
 
 export * from "./bind.js";

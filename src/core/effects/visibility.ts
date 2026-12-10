@@ -4,7 +4,7 @@ import type { Definition } from "../effect/index.js";
 import type { Unit } from "../unit/index.js";
 import { blocker } from "../unit/capability/blocking/index.js";
 import { areHostile, hasSide } from "../unit/capability/classification/index.js";
-import { hasLayer } from "../unit/capability/layer/index.js";
+import { hasLayer, resolveType } from "../unit/capability/layer/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import { anti, immunity } from "./abnormal/rules.js";
 
@@ -71,8 +71,8 @@ export const motionTargetFreeRestriction: targetable.Restriction = {
         }
 
         return blocker.hasBlocker(target)
-            ? target.blocker.rule.layers.includes(source.layer.type)
-            : hasLayer(target) && target.layer.type === source.layer.type;
+            ? target.blocker.rule.layers.includes(resolveType(source))
+            : hasLayer(target) && resolveType(target) === resolveType(source);
     },
 };
 

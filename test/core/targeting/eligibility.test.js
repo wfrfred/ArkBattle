@@ -15,7 +15,7 @@ import * as elemental from "../../../dist/core/unit/capability/elemental/index.j
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { setType } from "../../../dist/core/unit/capability/layer/index.js";
+import { setContribution } from "../../../dist/core/unit/capability/layer/index.js";
 import { disappear } from "../../../dist/core/unit/capability/presence/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { healFree } from "../../../dist/core/effects/protection.js";
@@ -51,7 +51,7 @@ test("standard HP eligibility is independent of the chosen range origin and uses
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, presence: {} }, position: [2.6, 1] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, side: { value: "ALLY" }, hitbox }, position: [1, 1] },
     ]);
-    state = update(state, units.ref(get(state, 2)), setType("AIR"));
+    state = update(state, units.ref(get(state, 2)), setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
     const source = get(state, 0);
     const within = targeting.inRange([1, 1], [{ type: "CIRCLE", offset: [0, 0], radius: 1 }]);
     const damageFilter = targeting.damage(source);

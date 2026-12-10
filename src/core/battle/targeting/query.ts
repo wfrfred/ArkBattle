@@ -1,7 +1,12 @@
 import type { Unit } from "../../unit/unit.js";
 import { areHostile, hasSide, type Sided } from "../../unit/capability/classification/index.js";
 import { hasHitbox } from "../../unit/capability/hitbox/capability.js";
-import { hasLayer, type Layer, type Type as LayerType } from "../../unit/capability/layer/index.js";
+import {
+    hasLayer,
+    resolveType,
+    type Layer,
+    type Type as LayerType,
+} from "../../unit/capability/layer/index.js";
 import * as presence from "../../unit/capability/presence/capability.js";
 import {
     allowsRestrictions,
@@ -37,7 +42,7 @@ export function inLayers(
     layers: readonly LayerType[],
 ): <U extends Unit>(target: U) => target is U & Layer {
     return <U extends Unit>(target: U): target is U & Layer =>
-        hasLayer(target) && layers.includes(target.layer.type);
+        hasLayer(target) && layers.includes(resolveType(target));
 }
 
 export function damage(

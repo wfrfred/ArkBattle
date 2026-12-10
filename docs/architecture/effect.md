@@ -200,7 +200,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 | 机制 | Immune | Anti |
 | --- | --- | --- |
-| 眩晕、寒冷、冻结、浮空、沉默、战栗、束缚、恐惧、诱导 | 有 | 有 |
+| 眩晕、寒冷、冻结、浮空、地缚、沉默、战栗、束缚、恐惧、诱导 | 有 | 有 |
 | 麻痹（PALSY）／麻痹震颤（PALSYING） | 分别独立 | 分别独立 |
 | 沉睡（SLEEPING 组合） | `sleepImmunity` | 无对应组合 Anti |
 | 停顿（sluggish） | `sluggishImmunity`（同族高优先级无减速贡献） | 无对应普通异常身份 |
@@ -248,11 +248,17 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 [sleep](../../src/core/effects/abnormal/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 
-[levitate](../../src/core/effects/abnormal/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 要求 ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及重复施加，按本次有效重量大于 3 将期限减半（保留小数 Tick）。独立 levitate Definition 供效果身份及相应行为使用，标准施加应走上述入口。有效期间 Layer 为 AIR，但 Locomotion.mode 不变；解除当前阻挡及插值、阻止两端新关系、停止自主移动和普通行动启动、中断已有 Action、终止 Unbalance 及其依赖牵引、拒绝新施力。恢复 GROUND 并撤销自身限制，保留其他来源。身份切换结算先释放原关系，重入后继续使用实际有效状态，不再次解除回调建立的合法新关系。浮空免疫及 Anti 使用标准机制匹配；地缚、特殊主动切层的冲突仍按实际内容另行接入。见[普通浮空补核](../research/cases/15-locomotion-native-semantics.md#2026-12-04-补核普通浮空与起飞的边界)。
+[levitate](../../src/core/effects/abnormal/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 保留既有资格：ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及仍有非 ENDING 的同名 raw 浮空实例；本次有效重量大于 3 则期限减半（保留小数 Tick）。底层 levitate 与 [groundBound](../../src/core/effects/abnormal/ground-bound.ts) 是独立标准 Definition，ID 为 `control/levitate`、`control/ground-bound`，允许多个 raw 来源各自计时。普通地缚要求 Layer，不额外假定 Shiftable、普适缴械或 BLOCK_FREE。两者各有同名普通免疫和 Anti，免疫停用、Anti 拒装／清除不互相混同。
+
+- 每种有效旗标在 Layer 中只登记一项同名 Contribution，共用 `layer` 组。首次 ACTIVE 生效边沿取当前最大优先级 +1；重叠有效来源不重排；最后 ACTIVE 实例停用时撤销。被普通免疫停用的实例保留 Ref 及独立时钟，恢复有效时重新参与竞争。当前胜出项决定 AIR 或 GROUND；两类贡献均无时回退其余普通层贡献或 Definition.type。长期身份变化也用有明确来源的普通贡献表达，不另设 base。
+- raw levitate 的每个有效实例独立禁止自主移动，不改 Locomotion.mode；只有实际胜出的浮空状态才登记共享的 Action／技能发动／转向／双向阻挡／受力限制。进入该状态时释放关系与偏移、终止 Unbalance 及依赖牵引，并按实际胜出身份中断现有 Action；失去胜出即撤销共享限制，不解除仍有效 raw 浮空的自主移动限制。
+- 实际地缚进入与退出均释放入向阻挡及偏移，即使实效层未改变。不因普通 Layer Contribution 变更自动清理。实际浮空进入与实际地缚边沿若在同一转移中发生，合并为一次适用的解除（浮空进入覆盖入向解除）；只移除落败来源不清关系。贡献及派生限制先一起发布，再按实际边沿结算关系与中断；同步回调后以当前实际胜出贡献／登记身份复验，不再次取消已失效的进入结算或回调新建的合法关系。共享协调程序只表达这两种已证层控制；Layer 自身不产生异常副作用。
+
+浮空与地缚竞争不改变独立 `liftoff`。依据 [Case 15](../research/cases/15-locomotion-native-semantics.md) 与 [Case 19](../research/cases/19-effect-selection-and-immunity.md#12-地缚与浮空的有效旗标存在期2026-12-10)。
 
 [induced-movement](../../src/core/effects/abnormal/induced-movement.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
-`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE（FROZEN 识别两个冻结变体）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。地缚尚未接入。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
+`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE／GROUND_BOUND（FROZEN 识别两个冻结变体，LEVITATE／GROUND_BOUND 检查实际胜出的层控制而非 raw 来源或 AIR／GROUND 层值）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
 ### 标准不死
 

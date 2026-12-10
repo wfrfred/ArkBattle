@@ -1,6 +1,7 @@
 // Contract: [Cloudtrail](../../../../../docs/content/operators/specialist/skyranger/cloudtrail.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as layer from "../../../../../dist/core/unit/capability/layer/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/unit.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
@@ -45,7 +46,7 @@ test("Skyranger liftoff keeps physical layer and switches blocking until landing
     const host = placeOperator(battle(), create(parameters), [2, 1]);
     const flying = state => forHost(state, host.ref).some(effect => effect.definition === liftoff && effect.lifecycle === "ACTIVE");
     let state = host.state;
-    assert.equal(host.ref.get(state).layer.type, "GROUND");
+    assert.equal(layer.resolveType(host.ref.get(state)), "GROUND");
     assert.equal(host.ref.get(state).blocker.rule.layers[0], "AIR");
     assert.ok(flying(state));
     state = advanceTo(state, state.tick + 35);

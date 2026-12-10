@@ -46,7 +46,7 @@
 | [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立 | [抵抗](../../test/core/effects/resistance.test.js) |
 | [Effect](effect.md) | 标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，寒冷两套转换及派生历史独立 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 寒冷与冻结的专属抗性作用于对应期限，不把派生项的抗性错误传播到父项 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |
-| [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空改变层级及施力资格 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
+| [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空／地缚有效旗标存在期竞争，低优先普通贡献／Definition 默认恢复、实际胜出限制、地缚边沿解除及 raw 浮空禁移独立 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |
 | [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
 | [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序；分类型脆弱竞争、公共单次抵挡成功消费；持续不死多来源及 HP／债务保底而不拦显式离场 | [保护](../../test/core/effects/protection.test.js) |

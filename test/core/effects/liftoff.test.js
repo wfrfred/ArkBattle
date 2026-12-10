@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
+import * as layer from "../../../dist/core/unit/capability/layer/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { liftoff } from "../../../dist/core/effects/liftoff.js";
 import { motionTargetFreeRestriction } from "../../../dist/core/effects/visibility.js";
@@ -50,7 +51,7 @@ test("liftoff switches blocking without changing Layer, and overlapping sources 
     assert.equal(blocking.blockerOf(state, ground), host);
     const first = effects.install(state, host, liftoff, effectInitial);
     state = first.state;
-    assert.equal(host.get(state).layer.type, "GROUND");
+    assert.equal(layer.resolveType(host.get(state)), "GROUND");
     assert.equal(host.get(state).blocker.rule, blocker.air);
     assert.equal(blocking.blockerOf(state, ground), undefined);
     assert.equal(canSelect(ground), false);

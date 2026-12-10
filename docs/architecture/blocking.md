@@ -60,7 +60,7 @@ release 接受原 Relation 集合，按入口当前有效对象去重并保留�
 
 `blockable.release` 先取消自身偏移，再解除当前入向关系；两者之间无回调，首个 RELEASED 已可见两项结果。
 
-`blocker.setRule` 的真实变化先发布完整规则，Settlement 再释放当时全部出向关系；同一规则请求无变更。`blocker.setRadiusContribution`／`blocker.removeRadiusContribution` 只修改有效半径，不解除关系或自动搜索；后续搜索和取得读取该半径。Unit 自身 Layer.setType 采用主动脱离政策，同值调用也清理关系，原生依据见[运动身份调查](../research/cases/15-locomotion-native-semantics.md)。自身 Layer 与 Rule 分别表达宿主身份和阻挡资格，不能混用。
+`blocker.setRule` 的真实变化先发布完整规则，Settlement 再释放当时全部出向关系；同一规则请求无变更。`blocker.setRadiusContribution`／`blocker.removeRadiusContribution` 只修改有效半径，不解除关系或自动搜索；后续搜索和取得读取该半径。Layer Contribution 的登记／撤销只发布实效层，不附带解除关系。具体显式切层节点执行其原生解除业务（Enemy Change／Reset 同值也 ReleaseBlock，Character 清出向）；实际浮空进入和地缚进入／退出各自结算解除，联合边沿不重复解除回调建立的新关系。原生依据见[运动身份调查](../research/cases/15-locomotion-native-semantics.md)。自身 Layer 与 Rule 分别表达宿主身份和阻挡资格，不能混用。
 
 ## 主动解除阻挡的空间操作
 
