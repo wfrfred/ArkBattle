@@ -1,10 +1,9 @@
 import * as modifier from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
-import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, type Unit } from "../../../../../core/unit/index.js";
+import { compose } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
@@ -32,11 +31,7 @@ export function createS1(
     const switchMode = modeChange(compose(add, setTiles(skill.range)), (unit) =>
         compose(remove, setTiles(unit.definition.range.tiles)),
     );
-    const definition: skills.Definition<
-        object,
-        ReadonlyMap<Ref<Unit & Vitality>, number>,
-        Indigo
-    > = {
+    const definition: skills.Definition<object, object, Indigo> = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: {} }),
@@ -47,7 +42,7 @@ export function createS1(
             requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
-                state: new Map(),
+                state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart: (battle, host, self) => switchMode(battle, host, ref(self)),
