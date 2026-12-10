@@ -7,7 +7,7 @@
 
 ## 关键机制与依据
 
-- **装置供给**：与[罗比菈塔](roberta.md)共享独立有限 DEFAULT 卡、主人入场刷新库存、离场清理关联装置并将牌移出待部署区（持久库存保留）、普通占格、全部位、需朝向、不占部署人数、部署起冷却、不返费、无敌禁疗。防护单元无自然期限，不会自行补货。依据 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md) 及[装置屏障证据](../../../../research/evidence/artificer-barrier-20261209/README.md)。
+- **装置供给**：与[罗比菈塔](roberta.md)共享独立有限 DEFAULT 卡、主人入场刷新库存、离场清理关联装置及清空牌库存、普通占格、全部位、需朝向、不占部署人数、部署起冷却、不返费、无敌禁疗。防护单元无自然期限，不会自行补货。依据 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md) 及[装置屏障证据](../../../../research/evidence/artificer-barrier-20261209/README.md)。
 - **防护单元**：朝向接触同阵营 DEFAULT 普通八职业干员，排除 TOKEN／TRAP；不要求近战根格，高台也可。父项 `catsld_t_1` 同名 DEFAULT 先到竞争，仅启用父项拥有标准 barrier 子项。子屏障初始取对应主人实时 MAX_HP ×比例，零盾不结束；断开接触销毁，候补接替与重新接触均按当时属性重新满盾。依据[装置屏障证据](../../../../research/evidence/artificer-barrier-20261209/README.md)。
 - **补盾**：进入正常 HP 伤害接收的尝试（含取消、完全挡住）重设恢复时钟，不要求实扣；LOSS 不耗盾也不重设。首次约伤判后 6 秒（5+1），随后每 1 秒；每次取主人当下 MAX_HP ×恢复比并限制到该次上限。普通伤害分类、固定量与抵挡许可由[标准屏障](../../../../architecture/effect.md#标准伤判效果)和 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md) 约定。
 - **S1**（`skchr_cathy_1`）：被动无 SP，自身恒定 ATK／DEF 提升；全域每 0.2 秒重新判定队友的防护单元有效父项及正额度子盾，非任意 barrier。破盾后撤销，恢复后再施加，同名增益不叠。依据实际 `cathy_s_1[attr]`、`catsld_t_1[shield_mark]` 绑定。
@@ -17,4 +17,4 @@
 ## 取舍与未核实项
 
 - [PRTS](https://prts.wiki/w/凯瑟琳) 描述实时盾量上限；实际绑定仅证初始化／补盾重新采样并 clamp。本项目按后者，主人 MAX_HP 下降时，已有盾量可保留至下次补盾才缩回；首补不追客户端同帧差异。普通初始零伤害的 Apply 拒绝沿用现有契约。
-- 待部署区成员由主人入离场显式管理；原生更细的隐牌显示标志不单独模拟。未绑定的 `cathy_s_2[recycle]` 不实现。多同名主人时技能全域不按所有者过滤，只有对应主人的普通恢复被抑制；未复现实机罕见重叠 S2 或 XLua 覆盖。
+- 原生普通装置卡隐牌、主人离场保留库存显示的内部处理不模拟。未绑定的 `cathy_s_2[recycle]` 不实现。多同名主人时技能全域不按所有者过滤，只有对应主人的普通恢复被抑制；未复现实机罕见重叠 S2 或 XLua 覆盖。

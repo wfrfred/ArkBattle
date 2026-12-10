@@ -10,7 +10,6 @@ import { resolveCost } from "./dp/query.js";
 import type { Restriction } from "./restriction.js";
 import { validateRequest, type DeployRequest, type Quote } from "./request.js";
 import { canPay } from "../../dp/query.js";
-import { contains } from "../order.js";
 
 function allowsDeployment(
     battle: BattleState,
@@ -42,18 +41,10 @@ function allowsDeployment(
 }
 
 export function canDeploy(battle: BattleState, request: DeployRequest): boolean {
-    return canDeployRequest(battle, request, true);
-}
-
-export function canDeployRequest(
-    battle: BattleState,
-    request: DeployRequest,
-    requireMembership: boolean,
-): boolean {
     validateRequest(request);
 
     const self = request.card.get(battle);
-    if (self === undefined || (requireMembership && !contains(battle, request.card))) {
+    if (self === undefined) {
         return false;
     }
 
@@ -71,7 +62,7 @@ export function canDeployRequest(
 export function positions(battle: BattleState, reference: Ref<Card>): readonly TilePosition[] {
     const result: TilePosition[] = [];
     const self = reference.get(battle);
-    if (self === undefined || !contains(battle, reference)) {
+    if (self === undefined) {
         return result;
     }
 

@@ -7,7 +7,7 @@ import type { State as BattleState, Result } from "../state.js";
 import type { TilePosition } from "../../geometry/coordinate.js";
 import type { Direction } from "../../geometry/direction.js";
 import type { Card } from "./deck/card/card.js";
-import { deploy, deployForRedeployment, recycle } from "./deck/card/operations.js";
+import { deploy, recycle } from "./deck/card/operations.js";
 import * as deck from "./deck/operations.js";
 import * as dp from "./dp/operations.js";
 import * as slot from "./slot/operations.js";
@@ -92,7 +92,7 @@ export function redeploy(
         );
     }
 
-    const result = deployForRedeployment(battle, {
+    const result = deploy(battle, {
         card,
         tilePosition,
         direction: nextDirection,

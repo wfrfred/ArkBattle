@@ -1,11 +1,5 @@
 export { initialize, type Definition, type State } from "./deck.js";
 
-export { replace, sort, enter, leave } from "./operations.js";
+export { replace, sort } from "./operations.js";
 
-export {
-    ordered,
-    contains,
-    setOrderingContribution,
-    removeOrderingContribution,
-    type Ordering,
-} from "./order.js";
+export { ordered, setOrdering, type Ordering } from "./order.js";

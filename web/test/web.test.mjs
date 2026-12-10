@@ -1474,34 +1474,3 @@ test("SandboxController clears stale unit selection on seek/fork and sandboxData
         rmSync(emptyRepo, { recursive: true, force: true });
     }
 });
-
-
-test("hand projection follows Deck members and sorting without changing persistent card keys", async () => {
-    const deck = await import("arkbattle/core/battle/deployment/deck/index.js");
-    const { BattleRunner } = await import("arkbattle-web/integration");
-    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
-    const scenario = createSandboxScenario({
-        squadSeed: 20261129,
-        pinnedIds: ["char_208_melan", "char_311_mudrok"],
-    });
-    const snapshot = state => selectUiSnapshot(new BattleRunner(state), scenario, null, null, null).deck;
-    let state = scenario.createInitialState();
-    const initial = snapshot(state);
-    const first = initial[0];
-    assert.ok(initial.length >= 2);
-
-    state = deck.leave(state, first.ref);
-    assert.deepEqual(snapshot(state).map(card => card.key), initial.slice(1).map(card => card.key));
-    state = deck.enter(state, first.ref);
-    const returned = snapshot(state);
-    assert.equal(returned.at(-1).ref, first.ref);
-    assert.equal(returned.at(-1).key, first.key);
-
-    state = deck.setOrderingContribution(state, {
-        id: "test/first", group: null,
-        value: (_battle, left, right) => Number(right.ref === first.ref) - Number(left.ref === first.ref),
-    });
-    state = deck.sort(state);
-    assert.deepEqual(snapshot(state).map(card => card.key), initial.map(card => card.key));
-});

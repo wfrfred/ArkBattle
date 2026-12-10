@@ -69,53 +69,16 @@ test("Card initialization reserves identity before Deck registration", () => {
     assert.equal(available(second.state, firstRef), false);
     assert.equal(secondRef.get(second.state), undefined);
     assert.deepEqual([...deck.ordered(second.state)], []);
-    assert.equal(deck.contains(second.state, firstRef), false);
 
     state = cards.add(second.state, first.value);
     state = cards.add(state, second.value);
     assert.strictEqual(firstRef.get(state), first.value);
     assert.equal(available(state, firstRef), true);
     assertRefOrder([...cards.all(state)].map(cards.ref), [firstRef, secondRef]);
-    const originalOrder = deck.ordered(state);
-    const hidden = deck.leave(state, firstRef);
-    assert.equal(deck.contains(hidden, firstRef), false);
-    assert.strictEqual(deck.leave(hidden, firstRef), hidden);
-    assert.strictEqual(firstRef.get(hidden), first.value);
-    assert.equal(available(hidden, firstRef), true);
-    assertRefOrder([...cards.all(hidden)].map(cards.ref), [firstRef, secondRef]);
-    assertRefOrder([...deck.ordered(hidden)].map(cards.ref), [secondRef]);
-    assertRefOrder([...originalOrder].map(cards.ref), [firstRef, secondRef]);
-
-    const request = { card: firstRef, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
-    assert.equal(cards.canDeploy(state, request), true);
-    const changed = deck.replace(hidden, cards.supply.setCooldown(firstRef.get(hidden), 1));
-    const advanced = step(changed, [{ type: "DEPLOY_UNIT", ref: firstRef, tilePosition: request.tilePosition, direction: null }]);
-    assert.equal(firstRef.get(advanced).supply.cooldown, 0);
-    assert.equal(deck.contains(advanced, firstRef), false);
-    assert.deepEqual(advanced.deployment.history, []);
-    assert.equal(cards.canDeploy(advanced, request), false);
-    assert.deepEqual(cards.positions(advanced, firstRef), []);
-    assert.deepEqual(cards.deploy(advanced, request), { state: advanced, value: null });
-    const entered = deck.enter(advanced, firstRef);
-    assert.strictEqual(deck.enter(entered, firstRef), entered);
-    assertRefOrder([...deck.ordered(entered)].map(cards.ref), [secondRef, firstRef]);
-    assert.equal(cards.canDeploy(entered, request), true);
-
-    const empty = cards.initialize(entered, {
-        unitDefinition: operator,
-        definition: { ...commonCard, policy: "DEFAULT", supply: { ...commonCard.supply, stock: 0 } },
-    });
-    state = cards.add(empty.state, empty.value);
-    assert.equal(deck.contains(state, cards.ref(empty.value)), false);
-    const pending = cards.initialize(state, {
-        unitDefinition: operator,
-        definition: { ...commonCard, policy: "QUEUED", supply: { ...commonCard.supply, stock: 0, pending: 1 } },
-    });
-    state = cards.add(pending.state, pending.value);
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [secondRef, firstRef, cards.ref(pending.value)]);
+    assertRefOrder([...deck.ordered(state)].map(cards.ref), [firstRef, secondRef]);
 });
 
-test("Deck sorts by effective ordering contributions and keeps the last order after their removal", () => {
+test("Deck uses the updated fees to sort and keeps the last order after the rule is cleared", () => {
     const input = (cost, adjustment) => {
         const contribution = { group: null, id: "tick-fee", value: cards.dp.create({ finalAddition: adjustment }) };
         return {
@@ -134,14 +97,14 @@ test("Deck sorts by effective ordering contributions and keeps the last order af
     const ordering = (state, left, right) =>
         cards.dp.resolveCost(state, left) - cards.dp.resolveCost(state, right);
 
-    const fee = { id: "fee", group: { id: "ordering", priority: 1 }, value: ordering };
-    const override = { id: "override", group: { id: "ordering", priority: 2 }, value: () => 0 };
-    state = deck.setOrderingContribution(state, fee);
+    state = deck.setOrdering(state, ordering);
     state = step(state, []);
     assertRefOrder(ordered(state), [second, first]);
     assertRefOrder([...cards.all(state)].map(cards.ref), [first, second]);
 
-    state = deck.setOrderingContribution(state, override);
+    state = deck.sort(deck.setOrdering(state, () => 0));
+    assertRefOrder(ordered(state), [second, first]);
+    state = deck.setOrdering(state, ordering);
 
     const surcharged = cards.dp.setCostContribution(second.get(state), {
         group: null,
@@ -150,24 +113,14 @@ test("Deck sorts by effective ordering contributions and keeps the last order af
     });
     state = deck.replace(state, surcharged);
     assertRefOrder(ordered(state), [second, first]);
-    state = deck.sort(state);
-    assertRefOrder(ordered(state), [second, first]);
-
-    state = deck.removeOrderingContribution(state, override.id);
-    assertRefOrder(ordered(state), [second, first]);
-    state = deck.sort(state);
-    assertRefOrder(ordered(state), [first, second]);
-    state = deck.removeOrderingContribution(state, fee.id);
-    state = deck.replace(state, cards.dp.removeCostContribution(second.get(state), "surcharge"));
+    state = deck.setOrdering(state, null);
     state = step(state, []);
-    assertRefOrder(ordered(state), [first, second]);
+    assertRefOrder(ordered(state), [second, first]);
 
-    state = deck.setOrderingContribution(state, fee);
-    state = deck.leave(state, second);
-    assertRefOrder(ordered(deck.sort(state)), [first]);
-    state = deck.enter(state, second);
+    state = deck.setOrdering(state, ordering);
+    assertRefOrder(ordered(state), [second, first]);
+    state = deck.sort(state);
     assertRefOrder(ordered(state), [first, second]);
-    assertRefOrder(ordered(deck.sort(state)), [second, first]);
 });
 
 test("different Card definitions can deploy the same Unit Definition used by an initial unit", () => {
@@ -539,12 +492,7 @@ test("retreat refunds before removal, and death delays global slot release indep
     const [card, nextCard] = [...cards.all(state)].map(cards.ref);
     const first = cards.deploy(state, { card, tilePosition, direction: null, quote: null, restrictions: [] });
     const firstUnit = first.value;
-    assert.equal(deck.contains(first.state, card), false);
-    assert.equal(available(first.state, card), true);
-    assertRefOrder([...cards.all(first.state)].map(cards.ref), [card, nextCard]);
-    assertRefOrder([...deck.ordered(first.state)].map(cards.ref), [nextCard]);
     state = deployment.retreat(first.state, firstUnit);
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [nextCard, card]);
     assert.equal(first.value.get(state), undefined);
     assert.deepEqual(card.get(state).units, []);
     assert.deepEqual(retreats, [{ dp: 45, stage: 0, stock: 0, cooldown: 0 }]);
@@ -711,7 +659,6 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.equal(moved.value.get(state).deployable.refund.limit, 18);
     assert.equal(moved.value.get(state).deployable.slots, 1);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [0, 0, 0]);
-    assert.equal(deck.contains(state, card), false);
 
     const movedAgain = deployment.redeploy(state, moved.value, [4, 1], "RIGHT", "EXTERNAL");
     assert.notEqual(movedAgain.value, null);
@@ -726,7 +673,6 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.equal(state.deployment.slot.used, 1);
     assert.deepEqual(state.deployment.slot.pending, []);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
-    assert.equal(deck.contains(state, card), true);
     assert.deepEqual(departures.map(({ reason }) => reason), ["REDEPLOY_SELF", "REDEPLOY_EXTERNAL"]);
     assertRefOrder(departures.map(({ unit }) => unit), [original, moved.value]);
     assertRefOrder(entered, [original, moved.value, movedAgain.value]);
@@ -755,7 +701,6 @@ test("rejected movement ends the old Unit and recycles its Card exactly once wit
         assert.equal(at(state.battlefield, [2, 1])?.occupant ?? null, null);
         assert.deepEqual(card.get(state).units, []);
         assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
-        assert.equal(deck.contains(state, card), true);
         assert.equal(state.deployment.dp.balance, 40);
         assert.equal(state.deployment.slot.used, 0);
         assert.deepEqual(state.deployment.slot.pending, []);
@@ -784,7 +729,6 @@ test("scripts and expiry unlink without recycling or refund", () => {
 
 test("default cards start cooldown even without stock consumption and only explicit recharge restores stock", () => {
     for (const consumption of [1, 0]) {
-        const observed = [];
         const initial = battle([], {
             deployment: account,
             initialCards: [{
@@ -793,38 +737,28 @@ test("default cards start cooldown even without stock consumption and only expli
                     ...commonCard,
                     policy: "DEFAULT",
                     supply: { ...commonCard.supply, consumption, stock: consumption, cooldown: 2 },
-                    onTick(current, self) {
-                        observed.push(self.supply.cooldown);
-                        return current;
-                    },
                 },
             }],
         });
         const card = cards.ref([...cards.all(initial)][0]);
         const request = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
-        assert.equal(deck.contains(initial, card), true);
         const deployed = cards.deploy(initial, request);
         assert.notEqual(deployed.value, null);
         const reference = deployed.value;
         assert.equal(card.get(deployed.state).supply.cooldown, 2);
         assert.equal(card.get(deployed.state).supply.stock, 0);
-        assert.equal(deck.contains(deployed.state, card), consumption === 0);
         let state = deployment.retreat(step(deployed.state, []), reference);
         assert.equal(card.get(state).supply.stock, 0);
-        assert.deepEqual(observed, [1]);
-        assert.equal(deck.contains(state, card), consumption === 0);
 
         if (consumption > 0) {
             state = deck.replace(state, cards.supply.recharge(card.get(state), 1));
         }
-        assert.equal(deck.contains(state, card), true);
         assert.equal(cards.canDeploy(state, request), false);
         state = step(state, []);
         const redeployed = cards.deploy(state, request);
         assert.notEqual(redeployed.value, null);
         assert.equal(card.get(redeployed.state).supply.stock, 0);
         assert.equal(card.get(redeployed.state).supply.cooldown, 2);
-        assert.equal(deck.contains(redeployed.state, card), consumption === 0);
     }
 });
 
@@ -852,18 +786,16 @@ test("queued recovery preserves the current interval and transfers at most one a
                     return current;
                 },
             },
-        }, { definition: operatorCard, unitDefinition: operator }],
+        }],
     });
-    const [card, other] = [...cards.all(state)].map(cards.ref);
+    const card = cards.ref([...cards.all(state)][0]);
     const assertSupply = (expected) => {
         const { stock, pending, cooldown } = card.get(state).supply;
         assert.deepEqual({ stock, pending, cooldown }, expected);
     };
     const first = cards.deploy(state, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
     assert.notEqual(first.value, null);
-    assertRefOrder([...deck.ordered(first.state)].map(cards.ref), [other]);
     state = deployment.retreat(first.state, first.value);
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [other, card]);
     assertSupply({ stock: 0, pending: 1, cooldown: 2 });
     state = step(state, []);
     state = deck.replace(state, cards.supply.enqueue(card.get(state), 2));
@@ -904,7 +836,6 @@ test("queued recovery preserves the current interval and transfers at most one a
     assertSupply({ stock: 1, pending: 1, cooldown: 0 });
     state = step(state, []);
     assertSupply({ stock: 2, pending: 0, cooldown: 0 });
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [other, card]);
 });
 
 test("stock limit includes pending recovery and active limit only gates new deployments", () => {
@@ -943,10 +874,7 @@ test("stock limit includes pending recovery and active limit only gates new depl
         id: "no-stock",
         value: modifier.create({ addition: -2 }),
     });
-    const emptied = deck.replace(state, depleted);
-    assert.equal(deck.contains(emptied, card), false);
-    assert.strictEqual(deck.replace(emptied, cards.supply.recharge(card.get(emptied), 1)), emptied);
-    const empty = card.get(emptied).supply;
+    const empty = depleted.supply;
     assert.deepEqual(
         [empty.stock, empty.pending, empty.cooldown, empty.paused],
         [0, 0, 0, false],
