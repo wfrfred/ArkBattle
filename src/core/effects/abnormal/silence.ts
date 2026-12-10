@@ -25,6 +25,15 @@ export interface SilenceableAction {
     readonly silenceResponse: SilenceResponse;
 }
 
+export type SilenceDefinition = Definition<object, Unit>;
+
+const silenceActionRestriction: action.Restriction = {
+    allows: (battle, { self, definition }) =>
+        !isSilenceableAction(definition) ||
+        definition.silenceResponse === "INTERRUPT" ||
+        !isSilenced(battle, units.ref(self)),
+};
+
 export function silenceableAction<D extends ActionDefinition<any, any, never>>(
     definition: D,
     response: SilenceResponse,
@@ -47,18 +56,9 @@ export const silenceRestriction: ActivationRestriction = {
     allows: (battle, { self }) => !isSilenced(battle, units.ref(self)),
 };
 
-const silenceActionRestriction: action.Restriction = {
-    allows: (battle, { self, definition }) =>
-        !isSilenceableAction(definition) ||
-        definition.silenceResponse === "INTERRUPT" ||
-        !isSilenced(battle, units.ref(self)),
-};
-
 export function isSilenced(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, silence);
 }
-
-export type SilenceDefinition = Definition<object, Unit>;
 
 export const silence: SilenceDefinition = {
     id: "control/silence",

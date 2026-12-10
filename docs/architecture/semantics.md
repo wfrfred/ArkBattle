@@ -16,7 +16,7 @@ ArkBattle 面向通用明日方舟战斗，卫戍协议是实现重点，不是 
 
 已提供机制而仅待具体内容消费的事项不单列为缺口；现有属性范围仍遵守原生单槽政策，参见 [Attribute](attribute.md) 和[属性研究](../research/cases/39-death-attribution-and-attribute-ranges.md)。伤害及环境 EP 分类参见 [Resource](resource.md) 和[分类调查](../research/cases/38-damage-classification-and-permissions.md)。技能发动变化的既有组合见 [Skill](skill.md#6-覆盖边界) 及[发动变化研究](../research/cases/09-skill-mechanisms-and-requirements.md#10-发动变化的数量与表达范围2026-11-17)，已有地形的支持范围见 [Terrain](terrain.md)。
 
-P1-F 底座已提供 [Action 的选择性时间速率周期](action.md#5-capability-与冷却)、[Range 的基础格与有效前向扩展](capability.md#range)、[Offense 物法固定／比例穿透](capability.md#offense)。时间速率不改全局时钟、固定普通周期、SP 或未显式选用的 Effect/敌方特化时钟；范围扩展不自动作用于独立范围与格归属；穿透按 HP Damage 最终类型读取当前有效来源，保留单笔参数。特定内容与效果消费按实际机制接入。P1-G1 已提供浮空／地缚的实际状态竞争与五类控制抑制；G2 已提供 [标准弹药免耗](effect.md#标准弹药免耗) 和名义／实扣计数，具体消费资格显式声明。G3 已提供 [按类型固定伤害抵减](effect.md#标准伤判效果) 与 [来源法术增幅](effect.md#标准来源伤害效果)，保留既有 Calculate／Apply 及工作值权限；具体消费者按实际资格接入。P1-H 不纳入真 0 HP 复活扩充。
+P1-F 底座已提供 [Action 的选择性时间速率周期](action.md#5-capability-与冷却)、[Range 的基础格与有效前向扩展](capability.md#range)、[Offense 物法固定／比例穿透](capability.md#offense)。时间速率不改全局时钟、固定普通周期、SP 或未显式选用的 Effect/敌方特化时钟；范围扩展不自动作用于独立范围与格归属；穿透按 HP Damage 最终类型读取当前有效来源，保留单笔参数。特定内容与效果消费按实际机制接入。P1-G1 已提供浮空／地缚的实际状态竞争与五类控制抑制；G2 已提供 [标准弹药免耗](effect.md#标准弹药免耗) 和名义／实扣计数，具体消费资格显式声明。G3 已提供 [按类型固定伤害抵减](effect.md#标准伤判效果) 与 [来源法术增幅](effect.md#标准伤害增幅)，保留既有 Calculate／Apply 及工作值权限；具体消费者按实际资格接入。P1-H 不纳入真 0 HP 复活扩充。
 
 ## 逐项目标与缺口
 

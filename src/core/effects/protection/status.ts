@@ -28,6 +28,29 @@ export type UndeadDefinition = Definition<object, Unit & vitality.Vitality>;
 
 export type HealFreeDefinition = Definition<object, Unit>;
 
+const forceImmunity: shiftable.Restriction = { allows: () => false };
+
+function receptionRestrictions(id: string, enabled: boolean): Change<Unit> {
+    return compose(
+        optional(
+            elemental.hasElemental,
+            enabled
+                ? elemental.setRestriction("damageRestrictions", {
+                      id,
+                      value: invincibleEpDamageRestriction,
+                      group: null,
+                  })
+                : elemental.removeRestriction("damageRestrictions", id),
+        ),
+        optional(
+            vitality.hasVitality,
+            enabled
+                ? vitality.setRestriction({ id, value: invincibleHpDamageRestriction, group: null })
+                : vitality.removeRestriction(id),
+        ),
+    );
+}
+
 export const invincibleRestriction: targetable.Restriction = {
     allows: untargetableRestriction.allows,
 };
@@ -39,8 +62,6 @@ export const invincibleHpDamageRestriction: VitalityRestriction = {
 export const invincibleEpDamageRestriction: DamageRestriction = {
     allows: () => false,
 };
-
-const forceImmunity: shiftable.Restriction = { allows: () => false };
 
 export const unbalanceImmunity: UnbalanceImmunityDefinition = {
     id: "protection/unbalance-immunity",
@@ -158,24 +179,3 @@ export const healFree: HealFreeDefinition = {
     group: null,
     initialize: () => ({}),
 };
-
-function receptionRestrictions(id: string, enabled: boolean): Change<Unit> {
-    return compose(
-        optional(
-            elemental.hasElemental,
-            enabled
-                ? elemental.setRestriction("damageRestrictions", {
-                      id,
-                      value: invincibleEpDamageRestriction,
-                      group: null,
-                  })
-                : elemental.removeRestriction("damageRestrictions", id),
-        ),
-        optional(
-            vitality.hasVitality,
-            enabled
-                ? vitality.setRestriction({ id, value: invincibleHpDamageRestriction, group: null })
-                : vitality.removeRestriction(id),
-        ),
-    );
-}

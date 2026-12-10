@@ -8,6 +8,14 @@ import { hasLayer, resolveType } from "../unit/capability/layer/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
 import { anti, immunity, type AntiDefinition, type ImmunityDefinition } from "./abnormal/rules.js";
 
+export type InvisibleDefinition = Definition<object, Unit & targetable.Targetable>;
+
+export type CamouflageDefinition = Definition<object, Unit & targetable.Targetable>;
+
+export type UntargetableDefinition = Definition<object, Unit & targetable.Targetable>;
+
+export type AllyUntargetableDefinition = Definition<object, Unit & targetable.Targetable>;
+
 function restriction(
     id: string,
     value: targetable.Restriction,
@@ -76,18 +84,24 @@ export const motionTargetFreeRestriction: targetable.Restriction = {
     },
 };
 
-export type InvisibleDefinition = Definition<object, Unit & targetable.Targetable>;
-
 export const invisible: InvisibleDefinition = restriction(
     "visibility/invisible",
     invisibleRestriction,
 );
 
-export type CamouflageDefinition = Definition<object, Unit & targetable.Targetable>;
-
 export const camouflage: CamouflageDefinition = restriction(
     "visibility/camouflage",
     camouflageRestriction,
+);
+
+export const untargetable: UntargetableDefinition = restriction(
+    "visibility/untargetable",
+    untargetableRestriction,
+);
+
+export const allyUntargetable: AllyUntargetableDefinition = restriction(
+    "visibility/ally-untargetable",
+    allyUntargetableRestriction,
 );
 
 export const invisibleImmunity: ImmunityDefinition = immunity("immunity/invisible", [
@@ -96,17 +110,3 @@ export const invisibleImmunity: ImmunityDefinition = immunity("immunity/invisibl
 ]);
 
 export const invisibleAnti: AntiDefinition = anti("anti/invisible", [invisible.id]);
-
-export type UntargetableDefinition = Definition<object, Unit & targetable.Targetable>;
-
-export const untargetable: UntargetableDefinition = restriction(
-    "visibility/untargetable",
-    untargetableRestriction,
-);
-
-export type AllyUntargetableDefinition = Definition<object, Unit & targetable.Targetable>;
-
-export const allyUntargetable: AllyUntargetableDefinition = restriction(
-    "visibility/ally-untargetable",
-    allyUntargetableRestriction,
-);

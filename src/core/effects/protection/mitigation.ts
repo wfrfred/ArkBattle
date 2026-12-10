@@ -15,6 +15,14 @@ export type ShelterDefinition = Definition<object, DamageReceivingHost>;
 
 export type DamageReductionDefinition = Definition<object, DamageReceivingHost>;
 
+function assertRatio(value: number, name: string): void {
+    assert(
+        Number.isFinite(value) && value >= 0 && value <= 1,
+        `${name} must be in [0, 1]`,
+        RangeError,
+    );
+}
+
 export function dodge(
     chance: number,
     damageTypes: readonly DamageType[],
@@ -111,13 +119,5 @@ export function damageReduction(
                 value: { ...pending, amount: Math.max(0, pending.amount - amount) },
             };
         },
-    );
-}
-
-function assertRatio(value: number, name: string): void {
-    assert(
-        Number.isFinite(value) && value >= 0 && value <= 1,
-        `${name} must be in [0, 1]`,
-        RangeError,
     );
 }

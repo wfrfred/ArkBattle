@@ -16,16 +16,16 @@ import {
     type ImmunityDefinition,
 } from "./rules.js";
 
-export const disarmRestriction: action.Restriction = {
-    allows: (battle, { self, definition }) =>
-        !definition.normalAttack || !isDisarmed(battle, units.ref(self)),
-};
+export type DisarmDefinition = Definition<object, Unit>;
 
 function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, disarm) && !isInvincible(battle, host);
 }
 
-export type DisarmDefinition = Definition<object, Unit>;
+export const disarmRestriction: action.Restriction = {
+    allows: (battle, { self, definition }) =>
+        !definition.normalAttack || !isDisarmed(battle, units.ref(self)),
+};
 
 export const disarm: DisarmDefinition = {
     id: "control/disarm",

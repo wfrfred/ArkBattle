@@ -16,6 +16,15 @@ import {
 import { available } from "../../lifetime/index.js";
 import type { Unit } from "../../unit/unit.js";
 
+export type ImmunityDefinition = Definition<object, Unit>;
+
+export type AntiDefinition = Definition<object, Unit>;
+
+function matchesAny(mechanisms: readonly string[]) {
+    return (definition: Effect["definition"]) =>
+        mechanisms.some((mechanism) => containsDefinition(definition, mechanism));
+}
+
 export function hasImmunity(
     battle: BattleState,
     host: Ref<Unit>,
@@ -42,8 +51,6 @@ export function removeImmunity(battle: BattleState, self: Effect<object, Unit>):
     return removeEnableRestriction(battle, self.ref.host, `@effect/${self.id}/immunity`);
 }
 
-export type ImmunityDefinition = Definition<object, Unit>;
-
 export function immunity(id: string, mechanisms: readonly string[]): ImmunityDefinition {
     return {
         id,
@@ -62,13 +69,6 @@ export function purify(
 ): BattleState {
     return removeMatching(battle, host, matches, "PURIFIED", continuing);
 }
-
-function matchesAny(mechanisms: readonly string[]) {
-    return (definition: Effect["definition"]) =>
-        mechanisms.some((mechanism) => containsDefinition(definition, mechanism));
-}
-
-export type AntiDefinition = Definition<object, Unit>;
 
 export function anti(id: string, mechanisms: readonly string[]): AntiDefinition {
     const matches = matchesAny(mechanisms);

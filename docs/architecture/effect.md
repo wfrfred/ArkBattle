@@ -218,7 +218,7 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)：control、immunity、resistance、sleep、levitate、induced-movement、protection、visibility、liftoff、attribute、damage、skill、berserk 和 elemental。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../src/core/effects)。[abnormal](../../src/core/effects/abnormal/index.ts) 按控制机制及其免疫、Anti 内聚，寒冷／冻结与恐惧／诱导各有独立子域；[protection](../../src/core/effects/protection/index.ts) 分为屏障、减免、保护状态，[damage](../../src/core/effects/damage.ts) 提供受击脆弱及来源伤害增幅。两者共用内部 HP 伤害接收程序 [damage-receiving.ts](../../src/core/effects/damage-receiving.ts)，该内部辅助不作为公开 Effect 工厂。其他领域为 visibility、liftoff、attribute、skill、berserk 和 elemental。多文件领域通过其 index 显式公开类型及成品；Core 内部精准依赖实际实现模块。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 **标准效果归属判据**：凡跨干员、敌人、装置等来源必须共享唯一竞争组或标准机制身份，否则会发生错误叠加、反制或识别失效的效果，必须由 `core/effects/` 提供统一契约；发现新增或变更该标准效果的需求，先暂停受影响部分并进行架构评审。仅提供可选实现复用、并不承担全局竞争或身份契约的程序，归 Content 公共配方，具体施加对象、参数和生命周期仍由各消费者决定。
 
@@ -240,7 +240,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 详见 [Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核)。
 
-control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
+abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
 `disarm` 限制及中断`normalAttack` 为 true 的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
 
@@ -266,19 +266,22 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 ### 标准伤判效果
 
-[protection](../../src/core/effects/protection/index.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
+[protection](../../src/core/effects/protection/index.ts) 提供下列成品。它们与 Damage 的受击脆弱共享 HP decrease 的 receiving Hook 封装，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
 
 - `dodge(chance, damageTypes, priority)` 对符合类型的伤害独立抽样并尝试 MISS 取消，不合并多来源的概率。已进入 Receiving 的未取消工作值即使被前置伤判归零，仍可抽样；禁止 MISS 只阻止取消，不阻止抽样。零计算输出仍由 Apply 拒绝。依据[零工作值补核](../research/evidence/evade-zero-20261206/README.md)。
 - `damageBlockOnce(priority)` 是跨来源共用的单次抵挡（`protection/damage-block-once` DEFAULT 等优先级先登记者胜出）。对符合普通 HP Receiving 的正工作值（包括 FIXED、HP 元素伤害）尝试 BLOCKED，实际成功才结束本实例；禁止 BLOCKED 不消耗，候补独立保留并在赢家结束后补位。正值门槛沿项目标准护盾政策；原生共组及 BlockDamage→FinishBuff 配置见 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
 - 非公共竞争组的计次抵挡仍由具体 Content 的 Effect 通过 HP decrease receiving Hook 与 `BLOCKED` 取消协议实现。泥岩的恢复库存和罗比菈塔造型仪的来源库存各自拥有自己的 State、消耗程序和覆盖政策；目前没有实际内容需要统一的计次盾库存接口。成功抵挡先提交消耗，再执行可能重入的具体后继；独立观察者使用 HP damage Completed。不把专属库存或独立组的盾迁入公共单次抵挡组。
 - `barrier(amount, endWhenDepleted?, priority)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。非正工作值跳过；禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
 - `shelter(ratio, priority)` 仅对正数 NORMAL 物理／法术伤害工作值减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
-- `fragile(type, ratio, priority)` 表达标准脆弱，在正数 NORMAL HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。`FragileType` 包含 GENERAL（物理／法术／真实）、PHYSICAL、ARTS、ELEMENTAL（各匹配对应 HP 类型，不含 EP）。四者各自独立 DEFAULT 竞争组，键分别为 `damage/fragile`、`damage/physical-fragile`、`damage/arts-fragile`、`damage/elemental-fragile`，同组取最高比例。各组与其他接收效果按登记优先级及顺序正常结算，不响应 LOSS、FIXED、Adjustment 或已取消工作值，不另区分攻击方式、环境来源。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)、[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)及 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
 - `damageReduction(type, amount, priority)` 按最终 HP 伤害类型（PHYSICAL／ARTS／TRUE／ELEMENTAL）进入独立 DEFAULT 组 `damage/{type}-reduction`（type 小写），同组取最高非负固定抵减量。只对匹配类型的 NORMAL 工作值计算 `max(0, amountBefore - amount)`；不响应 FIXED、LOSS、Adjustment、取消或 EP。归零仍是非取消的工作值，不消耗护盾额度、不重走伤害公式保底。依据 [Case 38 固定值抵减补核](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
-### 标准来源伤害效果
+### 标准伤害增幅
 
-[damage](../../src/core/effects/damage.ts) 提供 `artsDamageEnhance(ratio, priority)`。共享 `damage/arts-enhance` DEFAULT 组内选择最高有限非负比例；在来源 `damage.output` 阶段，按最终 ARTS 类型将工作值乘 `1 + ratio`，排除 LOSS。安装时登记、结束时撤除，只有当前 ACTIVE 实例参与；与目标侧 ARTS 脆弱及固定抵减独立。来源按现有派发宿主确定，遵循 [Resource](resource.md) 的 Calculate→Apply 顺序，后续接收阶段固定或取消不回溯重算来源输出。具体内容的额外攻击资格不由共享竞争组推定。依据 [Case 38 固定值抵减与来源法术倍率许可](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
+[damage](../../src/core/effects/damage.ts) 提供受击脆弱与来源法术增幅。
+
+- `fragile(type, ratio, priority)` 表达标准脆弱，在正数 NORMAL HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。`FragileType` 包含 GENERAL（物理／法术／真实）、PHYSICAL、ARTS、ELEMENTAL（各匹配对应 HP 类型，不含 EP）。四者各自独立 DEFAULT 竞争组，键分别为 `damage/fragile`、`damage/physical-fragile`、`damage/arts-fragile`、`damage/elemental-fragile`，同组取最高比例。各组与其他接收效果按登记优先级及顺序正常结算，不响应 LOSS、FIXED、Adjustment 或已取消工作值，不另区分攻击方式、环境来源。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)、[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)及 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
+
+- `artsDamageEnhance(ratio, priority)` 共享 `damage/arts-enhance` DEFAULT 组内选择最高有限非负比例；在来源 `damage.output` 阶段，按最终 ARTS 类型将工作值乘 `1 + ratio`，排除 LOSS。安装时登记、结束时撤除，只有当前 ACTIVE 实例参与；与目标侧 ARTS 脆弱及固定抵减独立。来源按现有派发宿主确定，遵循 [Resource](resource.md) 的 Calculate→Apply 顺序，后续接收阶段固定或取消不回溯重算来源输出。具体内容的额外攻击资格不由共享竞争组推定。依据 [Case 38 固定值抵减与来源法术倍率许可](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
 ### 标准属性效果
 

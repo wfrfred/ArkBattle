@@ -14,6 +14,47 @@ import { hasEffectiveEffect } from "./abnormal/rules.js";
 
 export type WeakenDefinition = Definition<object, Unit & offense.Offense>;
 
+export type EncourageAttackDefinition = Definition<object, Unit & offense.Offense>;
+
+export type EncourageDefenseDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export type EncourageMaxHpDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export type EncourageImmunityDefinition = Definition<object, Unit>;
+
+export type MassLossDefinition = Definition<object, Unit & Shiftable>;
+
+export type PeakPerformanceAttackDefinition = Definition<object, Unit & offense.Offense>;
+
+export type PeakPerformanceAttackSpeedDefinition = Definition<
+    object,
+    Unit & action.ActionCapability
+>;
+
+export type SpRecoverDefinition = Definition<object, Unit & skill.SkillCapability>;
+
+function competingAttribute<H extends Unit>(
+    id: string,
+    priority: number,
+    value: Modifier,
+    set: (entry: Contribution<readonly Modifier[]>) => Change<H>,
+    remove: (id: string) => Change<H>,
+): Definition<object, H> {
+    return {
+        id,
+        group: { id, type: "DEFAULT", priority },
+        initialize: () => ({}),
+        onEnable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                set({ id: `@effect/${self.id}/attribute`, group: null, value: [value] }),
+            ),
+        onDisable: (battle, self) =>
+            update(battle, self.ref.host, remove(`@effect/${self.id}/attribute`)),
+    };
+}
+
 export function weaken(ratio: number): WeakenDefinition {
     assert(
         Number.isFinite(ratio) && ratio >= 0 && ratio <= 1,
@@ -44,30 +85,6 @@ export function weaken(ratio: number): WeakenDefinition {
     };
 }
 
-function competingAttribute<H extends Unit>(
-    id: string,
-    priority: number,
-    value: Modifier,
-    set: (entry: Contribution<readonly Modifier[]>) => Change<H>,
-    remove: (id: string) => Change<H>,
-): Definition<object, H> {
-    return {
-        id,
-        group: { id, type: "DEFAULT", priority },
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                set({ id: `@effect/${self.id}/attribute`, group: null, value: [value] }),
-            ),
-        onDisable: (battle, self) =>
-            update(battle, self.ref.host, remove(`@effect/${self.id}/attribute`)),
-    };
-}
-
-export type EncourageAttackDefinition = Definition<object, Unit & offense.Offense>;
-
 export function encourageAttack(amount: number): EncourageAttackDefinition {
     assertNonnegativeNumber(amount, "attack encourage amount");
 
@@ -79,8 +96,6 @@ export function encourageAttack(amount: number): EncourageAttackDefinition {
         offense.removeAttackContribution,
     );
 }
-
-export type EncourageDefenseDefinition = Definition<object, Unit & vitality.Vitality>;
 
 export function encourageDefense(amount: number): EncourageDefenseDefinition {
     assertNonnegativeNumber(amount, "defense encourage amount");
@@ -94,8 +109,6 @@ export function encourageDefense(amount: number): EncourageDefenseDefinition {
     );
 }
 
-export type EncourageMaxHpDefinition = Definition<object, Unit & vitality.Vitality>;
-
 export function encourageMaxHp(amount: number): EncourageMaxHpDefinition {
     assertNonnegativeNumber(amount, "maximum HP encourage amount");
 
@@ -108,8 +121,6 @@ export function encourageMaxHp(amount: number): EncourageMaxHpDefinition {
     );
 }
 
-export type EncourageImmunityDefinition = Definition<object, Unit>;
-
 export const encourageImmunity: EncourageImmunityDefinition = {
     id: "attribute/encourage-immunity",
     group: null,
@@ -120,8 +131,6 @@ export function isEncourageImmune(battle: BattleState, host: Ref<Unit>): boolean
     return hasEffectiveEffect(battle, host, encourageImmunity);
 }
 
-export type MassLossDefinition = Definition<object, Unit & Shiftable>;
-
 export const massLoss: MassLossDefinition = competingAttribute(
     "attribute/mass-loss",
     0,
@@ -129,8 +138,6 @@ export const massLoss: MassLossDefinition = competingAttribute(
     shiftable.setMassLevelContribution,
     shiftable.removeMassLevelContribution,
 );
-
-export type PeakPerformanceAttackDefinition = Definition<object, Unit & offense.Offense>;
 
 export function peakPerformanceAttack(ratio: number): PeakPerformanceAttackDefinition {
     assertNonnegativeNumber(ratio, "peak performance attack bonus");
@@ -144,11 +151,6 @@ export function peakPerformanceAttack(ratio: number): PeakPerformanceAttackDefin
     );
 }
 
-export type PeakPerformanceAttackSpeedDefinition = Definition<
-    object,
-    Unit & action.ActionCapability
->;
-
 export function peakPerformanceAttackSpeed(amount: number): PeakPerformanceAttackSpeedDefinition {
     assertNonnegativeNumber(amount, "peak performance attack speed bonus");
 
@@ -160,8 +162,6 @@ export function peakPerformanceAttackSpeed(amount: number): PeakPerformanceAttac
         action.removeSpeedContribution,
     );
 }
-
-export type SpRecoverDefinition = Definition<object, Unit & skill.SkillCapability>;
 
 export function spRecover(amount: number): SpRecoverDefinition {
     assertNonnegativeNumber(amount, "SP recovery speed bonus");
