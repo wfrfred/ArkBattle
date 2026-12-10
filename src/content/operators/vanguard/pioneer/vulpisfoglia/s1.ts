@@ -38,8 +38,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     },
                 };
             },
-            onStart: faceTarget,
-            onRelease: (battle) => dp.modify(battle, skill.dp),
+            onStart: (battle, host, self) => dp.modify(faceTarget(battle, host, self), skill.dp),
             output(battle, host, self) {
                 const target = self.state.round.targets[0];
                 if (!canReceiveHp(battle, target)) {

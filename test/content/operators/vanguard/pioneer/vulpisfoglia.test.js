@@ -78,6 +78,8 @@ test("S1 makes ordinary and extra Arts output in each charged round, sharing a s
         }),
     }));
     state = skills.modify(state, source.ref, p.skill.cost * 3, false).state;
+    state = advanceUntil(state, current => current.deployment.dp.balance === p.skill.dp, 10);
+    near(hp(state, victim.ref), 10000);
     state = advanceUntil(state, current => release(current, source.ref), 50);
     near(10000 - hp(state, victim.ref), 1.2 * p.attributes.attack * (1 + p.skill.damageScale + 2 * p.pursuit.scale));
     assert.deepEqual(state.events.filter(e => e.type === "DAMAGE").map(e => e.damageType), ["ARTS", "ARTS", "ARTS", "PHYSICAL"]);
