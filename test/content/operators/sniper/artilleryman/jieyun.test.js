@@ -53,6 +53,22 @@ function hitIds(state) {
     return state.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId);
 }
 
+test("S1 selects its enhanced attack and an early Stop hits only the locked target", () => {
+    const parameters = resolve(profile, tables);
+    const host = placeOperator(battle(), create(parameters), [2, 1]);
+    const main = target(host.state, [5, 1], {
+        targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(2, -2, 2), restrictions: [] },
+    });
+    const nearby = target(main.state, [5.7, 1]);
+    const active = chargeAndActivate(nearby.state, host.ref, parameters.skill.cost).state;
+    const shell = state => projectiles.all(state).find(shot => shot.definition.id === "projectile_chr_bdhkgt_s1");
+    const launched = advanceUntil(active, state => shell(state) !== undefined, 60);
+    assert.equal(shell(launched).state.target, main.ref);
+
+    const stopped = projectiles.remove(launched, shell(launched).ref, "EXPLICIT");
+    assert.deepEqual(hitIds(stopped), [main.ref.id]);
+});
+
 test("S2 hits along flight and on the enlarged stationary field with independent target clocks, then releases its occupied cast", () => {
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
     const host = placeOperator(battle(), create(parameters), [2, 1]);

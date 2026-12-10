@@ -1,10 +1,5 @@
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
@@ -12,7 +7,8 @@ import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
-import { blastTargets, NORMAL_SPLASH_RADIUS } from "../targeting.js";
+import { damageTargets, splashTargets, type Snapshot as ShellSnapshot } from "../projectile.js";
+import { NORMAL_SPLASH_RADIUS } from "../targeting.js";
 import type { Meteorite } from "./unit.js";
 
 type Target = Unit & vitality.Vitality;
@@ -31,11 +27,8 @@ interface Shell {
     ) => BattleState;
 }
 
-interface Snapshot {
-    readonly selectionSource: Meteorite;
-    readonly cachedAttack: number;
+interface Snapshot extends ShellSnapshot<Meteorite> {
     readonly attackBonus: number;
-    readonly attackHit: AttackHit;
 }
 
 type Shot = tracking.Shot<Meteorite, Target, Snapshot>;
@@ -56,51 +49,22 @@ function attack(battle: BattleState, source: Meteorite, bonus: number) {
 
 function explode(shell: Shell) {
     return function (battle: BattleState, self: Shot, mode: "SPLASH" | "MAIN") {
-        const { target: main, source, snapshot } = self.state;
-        const { selectionSource, cachedAttack, attackBonus } = snapshot;
-        const target = main.get(battle);
-        // Normal splash (including S1) survives loss of the selected target.
-        // The S2 program requires that the original target is still available.
-        const direct = target?.lifecycle === "ACTIVE" && vitality.isAlive(target);
-        if (shell.needsMain && !direct) {
+        const { target: main, snapshot } = self.state;
+        if (shell.needsMain && !vitality.canReceiveHp(battle, main)) {
             return battle;
         }
 
-        const origin = target?.position ?? self.state.destination;
-        const selector = source.get(battle) ?? selectionSource;
         const candidates =
-            mode === "SPLASH"
-                ? blastTargets(battle, selector, origin, main, direct, shell.radius)
-                : [main];
+            mode === "SPLASH" ? splashTargets(battle, self.state, shell.radius) : [main];
 
-        for (const receiver of candidates) {
-            const current = receiver.get(battle);
-            if (current?.lifecycle !== "ACTIVE" || !vitality.isAlive(current)) {
-                continue;
-            }
-
-            battle = shell.beforeImpact?.(battle, source, receiver) ?? battle;
-
-            const owner = source.get(battle);
-            const identity = owner === undefined ? null : source;
-            const request = createRequest({
-                attackHit: snapshot.attackHit,
-                source: identity,
-                target: receiver,
-                applyWay: "RANGED",
-                parameters: {
-                    type: "PHYSICAL",
-                    attack: {
-                        power:
-                            owner === undefined ? cachedAttack : attack(battle, owner, attackBonus),
-                        multiplier: shell.scale,
-                    },
-                },
-            });
-            battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
-        }
-
-        return battle;
+        return damageTargets(
+            battle,
+            self.state,
+            candidates,
+            (state, owner) => attack(state, owner, snapshot.attackBonus),
+            shell.scale,
+            shell.beforeImpact,
+        );
     };
 }
 

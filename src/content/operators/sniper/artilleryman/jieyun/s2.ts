@@ -283,11 +283,7 @@ function createWheel(skill: Skill) {
     };
 }
 
-export function createS2(
-    skill: Skill,
-    normal: { readonly id: string },
-    range: Operator["range"]["tiles"],
-) {
+export function createS2(skill: Skill, normal: string, range: Operator["range"]["tiles"]) {
     const launch = createWheel(skill);
     const action = createRelease<object, CastRound, Jieyun>({
         id: "jieyun/cast-wheel",

@@ -8,8 +8,9 @@
 
 ## 共享程序与边界
 
-- [targeting.ts](../../../../../src/content/operators/sniper/artilleryman/targeting.ts)：`selectTargets` 按仇恨取一个目标，可显式配置空中优先；`blastTargets` 独立查询落点圆域，溅射忽略迷彩而非一概忽略受选资格，可加入有效主目标；`NORMAL_SPLASH_RADIUS` 为普通半径。来源失效时用发射样本提供选敌身份。
-- [module.ts](../../../../../src/content/operators/sniper/artilleryman/module.ts) 的 `fixedDefensePenetration` 提供 Y 来源物理公式贡献。具体炮弹速度、半径、对主目标存活的要求、正常停止保底和消除行为由实际模式绑定，不能把某个普通弹或技能的终止策略强制推广到整个分支；X 的个体绑定尚待证。
+- [targeting.ts](../../../../../src/content/operators/sniper/artilleryman/targeting.ts)：`attackCandidates` 提供普通攻击候选，`selectTargets` 按仇恨取一个目标，可显式配置空中优先；`blastTargets` 独立查询落点圆域，溅射忽略迷彩而非一概忽略受选资格，可加入有效主目标；`NORMAL_SPLASH_RADIUS` 为普通半径。
+- [projectile.ts](../../../../../src/content/operators/sniper/artilleryman/projectile.ts)：`splashTargets` 根据追踪弹道的当前锁定目标位置或末次目的地查溅射候选，来源失效时用发射样本提供选敌身份；`damageTargets` 按名单顺序重新检查 HP 接收资格，执行可选的命中前程序，再按当前来源计算 ATK、来源失效则使用发射快照且无来源身份；倍率及攻击轮特殊 ATK 采样由具体内容指定。
+- [module.ts](../../../../../src/content/operators/sniper/artilleryman/module.ts) 的 `fixedDefensePenetration` 提供 Y 来源物理公式贡献。具体炮弹速度、半径、对主目标存活的要求、正常停止保底和消除行为由实际模式绑定：陨星普通/S1 仅抵达溅射，S2 要求存活主目标，抵达溅射、显式停止/超时只伤主目标，并在逐个目标结算前减防；截云普通/S1 抵达溅射、非消除的停止尝试主目标保底。不能将任一终止策略推广到整个分支；X 的个体绑定尚待证。
 
 ## 已接入干员
 

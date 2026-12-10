@@ -1,4 +1,4 @@
-// Contract: [Meteorite](../../../../../docs/content/operators/sniper/artilleryman/meteorite.md).
+// Contract: [Artilleryman](../../../../../docs/content/operators/sniper/artilleryman/README.md#分支验收).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";

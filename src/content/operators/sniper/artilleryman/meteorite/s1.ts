@@ -1,6 +1,3 @@
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { fromTiles } from "../../../../../core/geometry/range.js";
-import { all } from "../../../../../core/unit/index.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 
 import type { Parameters } from "./parameters.js";
@@ -9,6 +6,7 @@ import * as projectile from "./projectile.js";
 import { sampler } from "./talent.js";
 
 import { normalSlot, shot } from "./attack.js";
+import { attackCandidates } from "../targeting.js";
 
 export function createS1(
     parameters: Parameters,
@@ -29,18 +27,7 @@ export function createS1(
         normal: shot(projectile.normal(), sampleTalent),
         enhanced: {
             ...shot(enhanced, sampleTalent),
-            hasTarget: (battle, unit) =>
-                all(battle)
-                    .filter(targeting.damage(unit)(battle))
-                    .filter(targeting.inCategories(["DEFAULT"]))
-                    .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(
-                        targeting.inRange(
-                            unit.position,
-                            fromTiles(unit.range.tiles, unit.occupancy.direction),
-                        ),
-                    )
-                    .some(() => true),
+            hasTarget: (battle, unit) => attackCandidates(battle, unit).some(() => true),
         },
     });
 }

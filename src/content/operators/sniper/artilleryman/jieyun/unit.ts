@@ -15,7 +15,10 @@ export function create(parameters: Parameters): Jieyun["definition"] {
     const { attributes, skill } = parameters;
     const normal = createNormal();
     const selected =
-        skill.type === "S1" ? createS1(skill, normal) : createS2(skill, normal, parameters.range);
+        skill.type === "S1"
+            ? createS1(skill, normal.id)
+            : createS2(skill, normal.id, parameters.range);
+    const activeActions = skill.type === "S1" ? [selected.action.id] : [];
 
     return {
         ...baseUnit(operatorId, { base: "SNIPER", sub: "ARTILLERYMAN" }, parameters),
@@ -31,7 +34,7 @@ export function create(parameters: Parameters): Jieyun["definition"] {
                     return { state: battle, value: [normal.id] };
                 }
 
-                return { state: battle, value: skill.type === "S1" ? [selected.action.id] : [] };
+                return { state: battle, value: activeActions };
             },
         },
         skill: { definition: selected.skill },

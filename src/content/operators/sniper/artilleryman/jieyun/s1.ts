@@ -8,10 +8,7 @@ import { createNormal } from "./attack.js";
 import type { Jieyun } from "./unit.js";
 import type { Parameters } from "./parameters.js";
 
-export function createS1(
-    skill: Extract<Parameters["skill"], { type: "S1" }>,
-    normal: { readonly id: string },
-) {
+export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, normal: string) {
     const { id } = skill;
     const attack = createNormal("jieyun/enhanced-attack", "projectile_chr_bdhkgt_s1");
     const bonus = compose(
