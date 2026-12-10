@@ -88,7 +88,7 @@ export function createS2(
             };
         },
         output: output<Focus, object, Papyrus>({
-            projectileId: "papyrus/focused-healing-chain",
+            projectileId: "projectile_chr_papyrs_s1",
             chain: {
                 ...parameters.chain,
                 maxTargets: parameters.chain.maxTargets + skill.extraTargets,

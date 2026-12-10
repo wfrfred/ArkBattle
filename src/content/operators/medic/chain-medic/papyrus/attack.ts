@@ -28,7 +28,7 @@ export const slot = {
 export function normal<E extends object>(parameters: Parameters) {
     return behavior<E, Papyrus>(
         {
-            projectileId: "papyrus/healing-chain",
+            projectileId: "projectile_chr_papyrs",
             chain: parameters.chain,
             healingScale: 1,
             attach: attachment(parameters.talent, 1),

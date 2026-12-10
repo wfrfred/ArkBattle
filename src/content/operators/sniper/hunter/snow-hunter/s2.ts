@@ -34,7 +34,7 @@ const timing: AttackTiming = {
 const isTrap = profession(["TRAP"], true);
 
 function createCast(skill: Skill, traitScale: number) {
-    const launch = launcher<SnowHunter>("snow-hunter/special-arrow", (battle, target) => {
+    const launch = launcher<SnowHunter>("projectile_chr_snhunt_02", (battle, target) => {
         // Ranked identifies the currently supported Enemy base, not every stationary unit.
         const still =
             hasRank(target) &&

@@ -37,7 +37,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
 
     const definition: projectiles.Definition<Shot, projectiles.Eliminatable> &
         projectiles.Eliminatable["definition"] = {
-        id: "snow-hunter/cloud-splitter",
+        id: "projectile_chr_snhunt_animal",
         eliminatable: true,
         onTick: (battle, self) =>
             battle.tick < self.state.impactTick
@@ -78,7 +78,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
     };
 
     return Hooks.empty().set(activationStarted, {
-        id: definition.id,
+        id: "snow-hunter/cloud-splitter",
         priority: 0,
         invoke(battle: BattleState, { host, event }) {
             const source = host.get(battle);

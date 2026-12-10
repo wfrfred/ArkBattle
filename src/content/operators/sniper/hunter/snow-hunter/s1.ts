@@ -16,7 +16,7 @@ export function createS1(
         normal: normal(magazine, scale),
         enhanced: {
             ...shooting(magazine, {
-                id: "snow-hunter/s1-arrow",
+                id: "projectile_chr_snhunt_01",
                 scale: scale * skill.scale,
                 replacement: true,
                 timing: {

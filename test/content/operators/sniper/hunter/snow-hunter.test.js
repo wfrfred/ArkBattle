@@ -49,7 +49,7 @@ test("T1 launches once on actual skill activation and applies cold with its inde
     let state = skills.modify(victim.state, source.ref, p.skill.cost, false).state;
     state = step(state, []);
     const activationTick = state.events.find(e => e.type === "SKILL_ACTIVATED").tick;
-    assert.equal(Array.from(projectiles.all(state).filter(shot => shot.definition.id === "snow-hunter/cloud-splitter")).length, 1);
+    assert.equal(Array.from(projectiles.all(state).filter(shot => shot.definition.id === "projectile_chr_snhunt_animal")).length, 1);
     state = advanceTo(state, activationTick + 3);
     assert.equal(victim.ref.get(state).vitality.health.hp, 10000);
     state = step(state, []);
@@ -77,7 +77,7 @@ test("S2 fires from an empty magazine, sampling the non-moving multiplier indepe
     state = advanceUntil(state, s => hits(s, victim.ref).some(e => e.amount > p.attributes.attack * 2), 45);
     near(hits(state, victim.ref).find(e => e.amount > p.attributes.attack * 2).amount,
         p.attributes.attack * p.magazine.scale * p.skill.movingScale);
-    assert.ok(projectiles.all(state).some(shot => shot.definition.id === "snow-hunter/special-arrow"));
+    assert.ok(projectiles.all(state).some(shot => shot.definition.id === "projectile_chr_snhunt_02"));
     state = update(state, victim.ref, locomotion.setTarget(null));
     state = advanceUntil(state, s => hits(s, victim.ref).some(e => e.amount > p.attributes.attack * 2), 45);
     near(hits(state, victim.ref).find(e => e.amount > p.attributes.attack * 2).amount,

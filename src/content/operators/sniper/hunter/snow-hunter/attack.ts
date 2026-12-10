@@ -4,7 +4,7 @@ import type { SnowHunter } from "./unit.js";
 
 export function normal(magazine: Program<SnowHunter>, scale: number) {
     return shooting(magazine, {
-        id: "hunter/arrow",
+        id: "projectile_chr_snhunt",
         scale,
         replacement: false,
         timing: {

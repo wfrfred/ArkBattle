@@ -17,7 +17,7 @@ export function createS1(
         enhanced: {
             ...behavior<replacement.Round, Papyrus>(
                 {
-                    projectileId: "papyrus/enhanced-healing-chain",
+                    projectileId: "projectile_chr_papyrs",
                     chain: parameters.chain,
                     healingScale: skill.healingScale,
                     attach: attachment(parameters.talent, skill.shieldScale),
