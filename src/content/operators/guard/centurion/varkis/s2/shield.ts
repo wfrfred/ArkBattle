@@ -5,7 +5,7 @@ import {
     barrier,
     setBarrierAmount,
     type BarrierEffect,
-} from "../../../../../../core/effects/protection.js";
+} from "../../../../../../core/effects/protection/index.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import {

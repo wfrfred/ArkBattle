@@ -1,7 +1,7 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { dodge } from "../../../../../core/effects/protection/damage.js";
+import { dodge } from "../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
     setAttackContribution,

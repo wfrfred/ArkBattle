@@ -11,7 +11,7 @@ import { attachment } from "../../../../../dist/content/operators/medic/chain-me
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { isBarrier, barrier } from "../../../../../dist/core/effects/protection.js";
+import { isBarrier, barrier } from "../../../../../dist/core/effects/protection/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 

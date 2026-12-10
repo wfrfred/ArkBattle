@@ -11,7 +11,7 @@ import {
     isBarrier,
     invincible,
     healFree,
-} from "../../../../../../../core/effects/protection.js";
+} from "../../../../../../../core/effects/protection/index.js";
 import { Tile } from "../../../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../../../core/hook.js";
 import {

@@ -6,7 +6,7 @@ import * as healing from "../../../dist/core/battle/resource/hp/healing/index.js
 import * as increase from "../../../dist/core/battle/resource/hp/increase.js";
 import * as targeting from "../../../dist/core/battle/targeting/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { healFree } from "../../../dist/core/effects/protection.js";
+import { healFree } from "../../../dist/core/effects/protection/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import * as projectiles from "../../../dist/core/projectile/index.js";

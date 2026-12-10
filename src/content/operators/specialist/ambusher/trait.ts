@@ -1,5 +1,5 @@
 import { install } from "../../../../core/effect/index.js";
-import { dodge } from "../../../../core/effects/protection.js";
+import { dodge } from "../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { hasVitality } from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref } from "../../../../core/unit/index.js";

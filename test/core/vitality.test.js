@@ -17,7 +17,7 @@ import * as modifier from "../../dist/core/common/modifier.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
-import { healFree } from "../../dist/core/effects/protection.js";
+import { healFree } from "../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../helpers/effect.js";
 
 const damageRequest = (source, target, power) => ({

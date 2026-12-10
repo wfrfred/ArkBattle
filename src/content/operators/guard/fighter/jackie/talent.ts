@@ -8,7 +8,7 @@ import { Hooks } from "../../../../../core/hook.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { hasVitality, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { dodge } from "../../../../../core/effects/protection/damage.js";
+import { dodge } from "../../../../../core/effects/protection/index.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = Unit & Vitality & actions.ActionCapability & skills.SkillCapability;

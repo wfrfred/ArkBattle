@@ -15,8 +15,8 @@ import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustmen
 import * as rng from "../../../dist/core/common/rng.js";
 import { setMaxMinusHpRatio } from "../../../dist/core/unit/capability/vitality/index.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { artsDamageEnhance } from "../../../dist/core/effects/damage.js";
-import { barrier, damageBlockOnce, damageReduction, dodge, fragile, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection.js";
+import { artsDamageEnhance, fragile } from "../../../dist/core/effects/damage.js";
+import { barrier, damageBlockOnce, damageReduction, dodge, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection/index.js";
 
 function fixture(overrides = {}, extraDefinition = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({

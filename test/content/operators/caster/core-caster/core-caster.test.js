@@ -8,7 +8,7 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { invincible } from "../../../../../dist/core/effects/protection.js";
+import { invincible } from "../../../../../dist/core/effects/protection/index.js";
 import { create } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 

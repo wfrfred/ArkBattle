@@ -18,7 +18,7 @@ import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { resolveResistance } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { camouflage, invisible, allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
-import { invincible } from "../../../../../dist/core/effects/protection.js";
+import { invincible } from "../../../../../dist/core/effects/protection/index.js";
 import { install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import * as rng from "../../../../../dist/core/common/rng.js";

@@ -10,7 +10,12 @@ import {
     frozenImmunity,
     sleepImmunity,
 } from "../../../../core/effects/abnormal/index.js";
-import { healFree, invincible, isUndead, undead } from "../../../../core/effects/protection.js";
+import {
+    healFree,
+    invincible,
+    isUndead,
+    undead,
+} from "../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../core/unit/capability/blocking/index.js";

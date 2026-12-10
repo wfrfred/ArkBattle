@@ -9,7 +9,7 @@ import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { battle } from "../../../../helpers/battle.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";

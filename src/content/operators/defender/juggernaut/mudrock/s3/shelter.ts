@@ -8,7 +8,7 @@ import {
     silenceAnti,
     stunAnti,
 } from "../../../../../../core/effects/abnormal/index.js";
-import { invincible } from "../../../../../../core/effects/protection.js";
+import { invincible } from "../../../../../../core/effects/protection/index.js";
 import { camouflageRestriction } from "../../../../../../core/effects/visibility.js";
 import * as action from "../../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";

@@ -9,7 +9,7 @@ import {
     type Definition,
     type Effect,
 } from "../../../../../core/effect/index.js";
-import { shelter } from "../../../../../core/effects/protection.js";
+import { shelter } from "../../../../../core/effects/protection/index.js";
 import {
     hasSide,
     side,

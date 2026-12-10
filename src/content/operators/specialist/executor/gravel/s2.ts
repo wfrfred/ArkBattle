@@ -5,7 +5,7 @@ import {
     barrier,
     setBarrierAmount,
     type BarrierDefinition,
-} from "../../../../../core/effects/protection.js";
+} from "../../../../../core/effects/protection/index.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { passive, timedEffect } from "./deployment-skill.js";

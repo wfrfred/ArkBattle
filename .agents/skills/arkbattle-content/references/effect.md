@@ -13,7 +13,8 @@
 | 需要哪类机制 | 从这里找 |
 | --- | --- |
 | 控制异常、抵抗、免疫、Anti | [abnormal/index.ts](../../../../src/core/effects/abnormal/index.ts) |
-| 保护、无敌、不死、禁疗选择等 | [protection.ts](../../../../src/core/effects/protection.ts) |
+| 保护、无敌、不死、禁疗选择等 | [protection/index.ts](../../../../src/core/effects/protection/index.ts) |
+| 来源伤害增幅、受击脆弱 | [damage.ts](../../../../src/core/effects/damage.ts) |
 | 标准属性竞争效果 | [attribute.ts](../../../../src/core/effects/attribute.ts) |
 | 隐匿、迷彩与受选限制 | [visibility.ts](../../../../src/core/effects/visibility.ts) |
 | 元素损伤与爆发相关标准效果 | [elemental/](../../../../src/core/effects/elemental/) |

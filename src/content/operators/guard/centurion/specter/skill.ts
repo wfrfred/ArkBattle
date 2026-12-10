@@ -1,7 +1,7 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
-import { undead } from "../../../../../core/effects/protection.js";
+import { undead } from "../../../../../core/effects/protection/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { update } from "../../../../../core/unit/index.js";

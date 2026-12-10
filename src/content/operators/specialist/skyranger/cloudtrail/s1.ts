@@ -1,6 +1,6 @@
 import { ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
-import { dodge } from "../../../../../core/effects/protection.js";
+import { dodge } from "../../../../../core/effects/protection/index.js";
 import { createNormal } from "./attack.js";
 import { createFlight } from "./flight.js";
 import type { Parameters } from "./parameters.js";

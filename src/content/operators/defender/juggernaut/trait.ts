@@ -2,7 +2,7 @@ import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { blocked } from "../../../../core/battle/blocking/index.js";
 import { blocker } from "../../../../core/unit/capability/blocking/index.js";
 import { install } from "../../../../core/effect/index.js";
-import { healFree } from "../../../../core/effects/protection.js";
+import { healFree } from "../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, ref } from "../../../../core/unit/index.js";
 

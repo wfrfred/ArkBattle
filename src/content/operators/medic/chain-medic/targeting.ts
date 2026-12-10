@@ -3,7 +3,7 @@ import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { forHost } from "../../../../core/effect/index.js";
-import { healFree } from "../../../../core/effects/protection.js";
+import { healFree } from "../../../../core/effects/protection/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { hasSide, type Sided } from "../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";

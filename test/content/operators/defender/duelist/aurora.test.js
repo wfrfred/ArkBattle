@@ -8,7 +8,7 @@ import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/v
 import { forHost, install, removeEnableRestriction, setEnableRestriction } from "../../../../../dist/core/effect/index.js";
 import { coldForEnemy, disarm, frozenForEnemy, resolveResistance, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../../../dist/core/effects/abnormal/rules.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { enemy, setup, moduleX } from "./scenario.js";

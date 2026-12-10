@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { undead, isUndead, isInvincible } from "../../../../../dist/core/effects/protection.js";
+import { undead, isUndead, isInvincible } from "../../../../../dist/core/effects/protection/index.js";
 import { encourageMaxHp, encourageAttack, weaken } from "../../../../../dist/core/effects/attribute.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";

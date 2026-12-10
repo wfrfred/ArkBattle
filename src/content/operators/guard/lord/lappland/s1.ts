@@ -1,7 +1,7 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { install } from "../../../../../core/effect/index.js";
-import { dodge } from "../../../../../core/effects/protection/damage.js";
+import { dodge } from "../../../../../core/effects/protection/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";

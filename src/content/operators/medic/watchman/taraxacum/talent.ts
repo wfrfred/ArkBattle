@@ -8,7 +8,7 @@ import {
     type Effect,
     type Definition,
 } from "../../../../../core/effect/index.js";
-import { shelter } from "../../../../../core/effects/protection.js";
+import { shelter } from "../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import {

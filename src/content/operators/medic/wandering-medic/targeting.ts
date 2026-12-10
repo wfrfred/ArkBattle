@@ -2,7 +2,7 @@ import type { State } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
 import { forHost } from "../../../../core/effect/index.js";
-import { healFree } from "../../../../core/effects/protection.js";
+import { healFree } from "../../../../core/effects/protection/index.js";
 import type { Range } from "../../../../core/geometry/range.js";
 import {
     hasElemental,

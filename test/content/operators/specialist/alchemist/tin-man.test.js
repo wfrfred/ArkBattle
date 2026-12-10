@@ -14,7 +14,7 @@ import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/v
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 
 const config = {elite:2, level:80, potential:1, trust:100, skillIndex:0, skillLevel:10,
     module:{id:"uniequip_002_tinman",level:3}};

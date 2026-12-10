@@ -2,7 +2,7 @@ import * as hp from "../../../../../core/battle/resource/hp/healing/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, ref, type Definition } from "../../../../../core/effect/index.js";
-import { dodge } from "../../../../../core/effects/protection.js";
+import { dodge } from "../../../../../core/effects/protection/index.js";
 import {
     all,
     removing,

@@ -9,7 +9,7 @@ import { create } from "../../../../../dist/content/operators/medic/chain-medic/
 import { launcher } from "../../../../../dist/content/operators/medic/chain-medic/projectile.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 
 const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:null };

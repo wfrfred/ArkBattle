@@ -20,7 +20,7 @@ import { remove } from "../../../../../dist/core/unit/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { disarm } from "../../../../../dist/core/effects/abnormal/index.js";
-import { barrier, invincible } from "../../../../../dist/core/effects/protection.js";
+import { barrier, invincible } from "../../../../../dist/core/effects/protection/index.js";
 
 const configuration = {
     elite: 2,

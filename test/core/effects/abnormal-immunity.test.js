@@ -19,7 +19,7 @@ import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.j
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { invisible, camouflage, invisibleAnti } from "../../../dist/core/effects/visibility.js";
-import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
+import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import {
     bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, disarm, disarmImmunity, disarmAnti,
     sleep, sleepImmunity, isSleeping,

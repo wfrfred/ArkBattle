@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- 尚无独立分支共享程序；阻挡使用标准 Blocker，近战选择使用 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee`，X 直接安装标准 [dodge](../../../../../src/core/effects/protection/damage.ts)（物理），无需额外封装。
+- 尚无独立分支共享程序；阻挡使用标准 Blocker，近战选择使用 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee`，X 直接安装标准 [dodge](../../../../../src/core/effects/protection/index.ts)（物理），无需额外封装。
 - [杰克](jackie.md) 的成功闪避后攻速奖励、S2 反击属于个体机制，不是 X 所有角色自带的后继。未来按 Y 的条件攻速及实际配置核实生命门槛更新，不从个体受击天赋推出共性。
 
 ## 已接入干员

@@ -19,7 +19,7 @@ import * as vitality from "../../../dist/core/unit/capability/vitality/index.js"
 import * as modifier from "../../../dist/core/common/modifier.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { dodge, invincible, invincibleHpDamageRestriction } from "../../../dist/core/effects/protection.js";
+import { dodge, invincible, invincibleHpDamageRestriction } from "../../../dist/core/effects/protection/index.js";
 import * as offense from "../../../dist/core/unit/capability/offense/index.js";
 import * as rng from "../../../dist/core/common/rng.js";
 import * as presence from "../../../dist/core/unit/capability/presence/index.js";

@@ -1,4 +1,4 @@
-import { shelter } from "../../../../core/effects/protection.js";
+import { shelter } from "../../../../core/effects/protection/index.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, ref } from "../../../../core/unit/index.js";

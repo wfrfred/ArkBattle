@@ -6,7 +6,7 @@ import { at as occupancyAt } from "../../../../../../../core/battlefield/occupan
 import { create as modifier } from "../../../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../../../core/common/ref.js";
 import * as effects from "../../../../../../../core/effect/index.js";
-import { invincible, healFree } from "../../../../../../../core/effects/protection.js";
+import { invincible, healFree } from "../../../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../../../core/hook.js";
 import { Tile } from "../../../../../../../core/geometry/coordinate.js";
 import { available } from "../../../../../../../core/lifetime/index.js";

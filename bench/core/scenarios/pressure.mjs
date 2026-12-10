@@ -4,7 +4,7 @@ import { entered, tick } from "../../../dist/core/unit/hook.js";
 import { ref, update } from "../../../dist/core/unit/index.js";
 import { setTarget } from "../../../dist/core/unit/capability/locomotion/index.js";
 import { install } from "../../../dist/core/effect/index.js";
-import { shelter } from "../../../dist/core/effects/protection.js";
+import { shelter } from "../../../dist/core/effects/protection/index.js";
 import { hurt } from "../../../dist/core/effects/elemental/damage.js";
 import { attribute, vitality } from "../../../test/helpers/attribute.js";
 import { battle } from "../../../test/helpers/battle.js";

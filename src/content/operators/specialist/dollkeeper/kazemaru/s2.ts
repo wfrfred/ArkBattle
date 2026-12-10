@@ -8,7 +8,7 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { undead } from "../../../../../core/effects/protection.js";
+import { undead } from "../../../../../core/effects/protection/index.js";
 import { Tile, World, type TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {

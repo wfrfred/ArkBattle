@@ -21,7 +21,7 @@ import { all } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
 import { setContribution } from '../../dist/core/unit/capability/layer/index.js';
 import { invisibleRestriction } from '../../dist/core/effects/visibility.js';
-import { invincible } from '../../dist/core/effects/protection.js';
+import { invincible } from '../../dist/core/effects/protection/index.js';
 import { install } from '../../dist/core/effect/index.js';
 import { inRange } from '../../dist/core/battle/targeting/index.js';
 import { advance as advanceAction } from '../../dist/core/unit/capability/action/index.js';

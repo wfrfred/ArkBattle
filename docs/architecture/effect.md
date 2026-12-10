@@ -262,11 +262,11 @@ control 公开共享的 stunRestriction、bindRestriction、frozenRestriction、
 
 ### 标准不死
 
-[protection](../../src/core/effects/protection.ts) 提供 `undead`（`protection/undead`），无覆盖组、各来源独立，`isUndead(battle, host)` 按标准机制 ID 和有效生命周期查询。实际启停独立登记／撤销 `vitality.lossCommitting`；普通归零前干预优先级为 `0`，持续不死保底使用 `-10000`，遵守 [Vitality 生命提交](vitality.md#hp-减少提交前后) 的 HP 与负生命容量余量政策。这是减少提交干预而不是 receiving 取消，无敌、免死消耗和显式离场仍各自独立。具体来源、期限、作用域和耐久由调用者声明。
+[protection](../../src/core/effects/protection/index.ts) 提供 `undead`（`protection/undead`），无覆盖组、各来源独立，`isUndead(battle, host)` 按标准机制 ID 和有效生命周期查询。实际启停独立登记／撤销 `vitality.lossCommitting`；普通归零前干预优先级为 `0`，持续不死保底使用 `-10000`，遵守 [Vitality 生命提交](vitality.md#hp-减少提交前后) 的 HP 与负生命容量余量政策。这是减少提交干预而不是 receiving 取消，无敌、免死消耗和显式离场仍各自独立。具体来源、期限、作用域和耐久由调用者声明。
 
 ### 标准伤判效果
 
-[protection](../../src/core/effects/protection.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
+[protection](../../src/core/effects/protection/index.ts) 提供下列成品。它们使用 HP decrease 的 receiving Hook，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
 
 - `dodge(chance, damageTypes, priority)` 对符合类型的伤害独立抽样并尝试 MISS 取消，不合并多来源的概率。已进入 Receiving 的未取消工作值即使被前置伤判归零，仍可抽样；禁止 MISS 只阻止取消，不阻止抽样。零计算输出仍由 Apply 拒绝。依据[零工作值补核](../research/evidence/evade-zero-20261206/README.md)。
 - `damageBlockOnce(priority)` 是跨来源共用的单次抵挡（`protection/damage-block-once` DEFAULT 等优先级先登记者胜出）。对符合普通 HP Receiving 的正工作值（包括 FIXED、HP 元素伤害）尝试 BLOCKED，实际成功才结束本实例；禁止 BLOCKED 不消耗，候补独立保留并在赢家结束后补位。正值门槛沿项目标准护盾政策；原生共组及 BlockDamage→FinishBuff 配置见 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。

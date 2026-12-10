@@ -23,7 +23,7 @@ import {
     isRecovering,
     resolveDamageRatio,
 } from "../../unit/capability/elemental/query.js";
-import { healFree } from "../../effects/protection.js";
+import { healFree } from "../../effects/protection/status.js";
 import { overlaps } from "../../geometry/intersection.js";
 import type { WorldPosition } from "../../geometry/coordinate.js";
 import type { Range } from "../../geometry/range.js";

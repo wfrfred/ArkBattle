@@ -132,9 +132,9 @@ export interface BarrierState {
     readonly endWhenDepleted: boolean;
 }
 
-export type DamageProtectionHost = Unit & Vitality;
-export type BarrierEffect = Effect<BarrierState, DamageProtectionHost>;
-export type BarrierDefinition = Definition<BarrierState, DamageProtectionHost>;
+export type DamageReceivingHost = Unit & Vitality;
+export type BarrierEffect = Effect<BarrierState, DamageReceivingHost>;
+export type BarrierDefinition = Definition<BarrierState, DamageReceivingHost>;
 ```
 
 工厂、类型守卫与专属操作分别引用其对应的公开类型；Stack 机制使用配对的 StackEffect／StackDefinition。无状态机制直接声明如 `FragileDefinition = Definition<object, Unit & Vitality>`，不另建空状态或无消费者的实例类型。具名契约用于表达职责和便于阅读，保留 TypeScript 结构化类型及既有 Effect 身份查询，不提供名义或运行期隔离。Definition 不从已擦除回调的实例 definition 反推。仅暴露施加器的机制以具名施加函数为公开契约，内部 Definition 与状态不因此公开；透明通用组合器保留其实际泛型契约。

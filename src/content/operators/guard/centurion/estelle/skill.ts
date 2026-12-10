@@ -1,6 +1,6 @@
 import * as modifier from "../../../../../core/common/modifier.js";
 import { install } from "../../../../../core/effect/index.js";
-import { healFree } from "../../../../../core/effects/protection.js";
+import { healFree } from "../../../../../core/effects/protection/index.js";
 import {
     removeAttackContribution,
     setAttackContribution,

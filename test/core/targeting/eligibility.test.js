@@ -18,7 +18,7 @@ import * as effects from "../../../dist/core/effect/index.js";
 import { setContribution } from "../../../dist/core/unit/capability/layer/index.js";
 import { disappear } from "../../../dist/core/unit/capability/presence/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { healFree } from "../../../dist/core/effects/protection.js";
+import { healFree } from "../../../dist/core/effects/protection/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 

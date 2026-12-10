@@ -12,7 +12,7 @@ import { replace as replaceCard } from "../../../../../dist/core/battle/deployme
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { isBarrier } from "../../../../../dist/core/effects/protection.js";
+import { isBarrier } from "../../../../../dist/core/effects/protection/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { battle } from "../../../../helpers/battle.js";
 import { target, advanceTo, near } from "../../../../helpers/scenario.js";

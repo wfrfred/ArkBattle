@@ -1,9 +1,20 @@
-import { output } from "../battle/resource/hp/damage/index.js";
+import { output } from "../battle/resource/hp/damage/hook.js";
+import type { DamageType } from "../battle/resource/hp/damage/contract.js";
 import { assertNonnegativeNumber } from "../common/assert.js";
-import { ref, type Definition } from "../effect/index.js";
-import { removeHook, setHook, update, type Unit } from "../unit/index.js";
+import { ref } from "../effect/effect.js";
+import type { Definition } from "../effect/definition.js";
+import { removeHook, setHook } from "../unit/hook.js";
+import { update } from "../unit/operations.js";
+import type { Unit } from "../unit/unit.js";
+import { receivingEffect, type DamageReceivingHost } from "./damage-receiving.js";
+
+export type { DamageReceivingHost } from "./damage-receiving.js";
 
 export type ArtsDamageEnhanceDefinition = Definition<object, Unit>;
+
+export type FragileType = "GENERAL" | "PHYSICAL" | "ARTS" | "ELEMENTAL";
+
+export type FragileDefinition = Definition<object, DamageReceivingHost>;
 
 export function artsDamageEnhance(ratio: number, priority = 0): ArtsDamageEnhanceDefinition {
     assertNonnegativeNumber(ratio, "arts damage enhance ratio");
@@ -40,4 +51,30 @@ export function artsDamageEnhance(ratio: number, priority = 0): ArtsDamageEnhanc
         onEnd: (battle, self) =>
             update(battle, self.ref.host, removeHook(output, `@effect/${self.id}/${id}`)),
     };
+}
+
+export function fragile(type: FragileType, ratio: number, priority = 0): FragileDefinition {
+    assertNonnegativeNumber(ratio, "fragile ratio");
+
+    const id = type === "GENERAL" ? "damage/fragile" : `damage/${type.toLowerCase()}-fragile`;
+    const damageTypes: readonly DamageType[] =
+        type === "GENERAL" ? ["PHYSICAL", "ARTS", "TRUE"] : [type];
+
+    return receivingEffect(
+        id,
+        { id, type: "DEFAULT", priority: ratio },
+        () => ({}),
+        priority,
+        (battle, _self, context, pending) => {
+            if (
+                pending.type !== "NORMAL" ||
+                pending.amount <= 0 ||
+                !damageTypes.includes(context.calculated.type)
+            ) {
+                return { state: battle, value: pending };
+            }
+
+            return { state: battle, value: { ...pending, amount: pending.amount * (1 + ratio) } };
+        },
+    );
 }

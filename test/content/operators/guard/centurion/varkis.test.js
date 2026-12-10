@@ -9,7 +9,7 @@ import { damage, parameters as damageParameters } from "../../../../helpers/vita
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
-import { isBarrier } from "../../../../../dist/core/effects/protection.js";
+import { isBarrier } from "../../../../../dist/core/effects/protection/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";

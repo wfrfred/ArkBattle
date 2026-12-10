@@ -3,7 +3,7 @@ import {
     applyHealing,
     calculateHealing,
 } from "../../../../core/battle/resource/hp/healing/index.js";
-import { healFree } from "../../../../core/effects/protection.js";
+import { healFree } from "../../../../core/effects/protection/index.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as units from "../../../../core/unit/index.js";

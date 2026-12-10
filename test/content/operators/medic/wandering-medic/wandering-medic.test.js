@@ -9,7 +9,7 @@ import { get as tileAt } from "../../../../../dist/core/battlefield/map/map.js";
 import { update as changeTile } from "../../../../../dist/core/battlefield/tile.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { isRecovering } from "../../../../../dist/core/unit/capability/elemental/index.js";
 import { resolveRange } from "../../../../../dist/core/unit/capability/range/index.js";
 import { allyBursts } from "../../../../../dist/core/effects/elemental/index.js";

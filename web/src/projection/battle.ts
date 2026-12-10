@@ -38,7 +38,7 @@ import {
     hasImmunity,
 } from "arkbattle/core/effects/abnormal/index.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import { BARRIER, healFree, invincible, isBarrier } from "arkbattle/core/effects/protection.js";
+import { BARRIER, healFree, invincible, isBarrier } from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import {

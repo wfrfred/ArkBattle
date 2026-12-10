@@ -8,7 +8,7 @@ import {
     remove,
     type Definition,
 } from "../../../../../core/effect/index.js";
-import { barrier, isBarrier } from "../../../../../core/effects/protection.js";
+import { barrier, isBarrier } from "../../../../../core/effects/protection/index.js";
 import { hasProfession } from "../../../../../core/unit/capability/classification/index.js";
 import type { Attachment } from "../projectile.js";
 import type { Target } from "../targeting.js";

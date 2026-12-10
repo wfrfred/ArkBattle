@@ -13,7 +13,7 @@ import { modify } from "../../../../../dist/core/unit/capability/skill/index.js"
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
-import { isInvincible } from "../../../../../dist/core/effects/protection.js";
+import { isInvincible } from "../../../../../dist/core/effects/protection/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 
 const base = { module: null, elite: 2, level: 90, potential: 1, skillIndex: 1, skillLevel: 7, trust: 100 };

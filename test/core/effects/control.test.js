@@ -18,7 +18,7 @@ import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.j
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti } from "../../../dist/core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../dist/core/effects/abnormal/rules.js";
-import { invincible, isInvincible } from "../../../dist/core/effects/protection.js";
+import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
 function actor(ignoreRestrictions, onEnd = state => state) {

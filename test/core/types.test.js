@@ -24,7 +24,7 @@ import * as skills from ${module("unit/capability/skill/index")};
 import * as ranges from ${module("unit/capability/range/index")};
 import * as effects from ${module("effect/index")};
 import { silenceableAction, isSilenceableAction, type SilenceableAction, type SilenceResponse, paralysisExemptAction, type ParalysisExemptAction } from ${module("effects/abnormal/index")};
-import { isBarrier } from ${module("effects/protection")};
+import { isBarrier } from ${module("effects/protection/index")};
 import * as vitality from ${module("unit/capability/vitality/index")};
 import * as elemental from ${module("unit/capability/elemental/index")};
 import * as classification from ${module("unit/capability/classification/index")};

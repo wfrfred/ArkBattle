@@ -6,7 +6,7 @@ import type { Unit } from "../../unit/unit.js";
 import * as action from "../../unit/capability/action/capability.js";
 import { optional } from "../../unit/change.js";
 import * as units from "../../unit/query.js";
-import { isInvincible } from "../protection.js";
+import { isInvincible } from "../protection/status.js";
 import { interruptActions } from "./restrictions.js";
 import {
     anti,

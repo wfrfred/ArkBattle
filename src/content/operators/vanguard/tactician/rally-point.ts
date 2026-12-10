@@ -3,7 +3,7 @@ import { applyAdjustment } from "../../../../core/battle/resource/hp/adjustment/
 import type { Ref } from "../../../../core/common/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { frozenAnti, silenceAnti, stunAnti } from "../../../../core/effects/abnormal/index.js";
-import { invincible, healFree } from "../../../../core/effects/protection.js";
+import { invincible, healFree } from "../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../core/unit/capability/blocking/index.js";

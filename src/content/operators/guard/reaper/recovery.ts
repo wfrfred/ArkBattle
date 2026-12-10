@@ -3,7 +3,7 @@ import { output } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition, type Effect } from "../../../../core/effect/index.js";
-import { healFree } from "../../../../core/effects/protection.js";
+import { healFree } from "../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import {

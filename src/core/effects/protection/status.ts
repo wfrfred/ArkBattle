@@ -1,56 +1,46 @@
-import { compose, optional, type Change } from "../unit/change.js";
-import { removeHook, setHook } from "../unit/hook.js";
-import { update as updateUnit } from "../unit/operations.js";
+import { compose, optional, type Change } from "../../unit/change.js";
+import { removeHook, setHook } from "../../unit/hook.js";
+import { update as updateUnit } from "../../unit/operations.js";
 
-import type { State as BattleState } from "../battle/state.js";
-import type { Ref } from "../common/ref.js";
-import { forHost, reconcile, ref, type Definition } from "../effect/index.js";
-import * as vitality from "../unit/capability/vitality/index.js";
-import * as elemental from "../unit/capability/elemental/index.js";
-import * as shiftable from "../unit/capability/shifting/shiftable.js";
-import * as targetable from "../unit/capability/targetable/capability.js";
-import type { Unit } from "../unit/index.js";
-import { untargetableRestriction } from "./visibility.js";
-import { isSleeping } from "./abnormal/sleep.js";
-import { hasEffectiveEffect, isEffectiveEffect } from "./abnormal/rules.js";
+import type { State as BattleState } from "../../battle/state.js";
+import type { Ref } from "../../common/ref.js";
+import { forHost } from "../../effect/query.js";
+import { reconcile } from "../../effect/operations.js";
+import { ref } from "../../effect/effect.js";
+import type { Definition } from "../../effect/definition.js";
+import * as vitality from "../../unit/capability/vitality/capability.js";
+import { lossCommitting } from "../../unit/capability/vitality/hook.js";
+import type { Restriction as VitalityRestriction } from "../../unit/capability/vitality/restriction.js";
+import * as elemental from "../../unit/capability/elemental/capability.js";
+import type { DamageRestriction } from "../../unit/capability/elemental/restriction.js";
+import * as shiftable from "../../unit/capability/shifting/shiftable.js";
+import * as targetable from "../../unit/capability/targetable/capability.js";
+import type { Unit } from "../../unit/unit.js";
+import { untargetableRestriction } from "../visibility.js";
+import { isSleeping } from "../abnormal/sleep.js";
+import { hasEffectiveEffect, isEffectiveEffect } from "../abnormal/rules.js";
 
-export {
-    BARRIER,
-    dodge,
-    damageBlockOnce,
-    barrier,
-    isBarrier,
-    setBarrierAmount,
-    shelter,
-    fragile,
-    damageReduction,
-    type BarrierState,
-    type BarrierEffect,
-    type BarrierDefinition,
-    type DamageProtectionHost,
-    type DodgeDefinition,
-    type DamageBlockOnceDefinition,
-    type ShelterDefinition,
-    type FragileType,
-    type FragileDefinition,
-    type DamageReductionDefinition,
-} from "./protection/damage.js";
+export type UnbalanceImmunityDefinition = Definition<object, Unit & shiftable.Shiftable>;
+
+export type InvincibleDefinition = Definition<object, Unit & targetable.Targetable>;
+
+export type UndeadDefinition = Definition<object, Unit & vitality.Vitality>;
+
+export type HealFreeDefinition = Definition<object, Unit>;
 
 export const invincibleRestriction: targetable.Restriction = {
     allows: untargetableRestriction.allows,
 };
 
-export const invincibleHpDamageRestriction: vitality.Restriction = {
+export const invincibleHpDamageRestriction: VitalityRestriction = {
     allows: (_battle, { request }) => request.nature === "LOSS",
 };
 
-export const invincibleEpDamageRestriction: elemental.DamageRestriction = {
+export const invincibleEpDamageRestriction: DamageRestriction = {
     allows: () => false,
 };
 
 const forceImmunity: shiftable.Restriction = { allows: () => false };
-
-export type UnbalanceImmunityDefinition = Definition<object, Unit & shiftable.Shiftable>;
 
 export const unbalanceImmunity: UnbalanceImmunityDefinition = {
     id: "protection/unbalance-immunity",
@@ -75,8 +65,6 @@ export const unbalanceImmunity: UnbalanceImmunityDefinition = {
         );
     },
 };
-
-export type InvincibleDefinition = Definition<object, Unit & targetable.Targetable>;
 
 export const invincible: InvincibleDefinition = {
     id: "protection/invincible",
@@ -118,8 +106,6 @@ export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
     );
 }
 
-export type UndeadDefinition = Definition<object, Unit & vitality.Vitality>;
-
 export const undead: UndeadDefinition = {
     id: "protection/undead",
     group: null,
@@ -130,7 +116,7 @@ export const undead: UndeadDefinition = {
         return updateUnit(
             battle,
             self.ref.host,
-            setHook(vitality.lossCommitting, {
+            setHook(lossCommitting, {
                 id: `@effect/${self.id}/undead`,
                 priority: -10000,
                 accepts(current) {
@@ -160,18 +146,12 @@ export const undead: UndeadDefinition = {
         );
     },
     onDisable: (battle, self) =>
-        updateUnit(
-            battle,
-            self.ref.host,
-            removeHook(vitality.lossCommitting, `@effect/${self.id}/undead`),
-        ),
+        updateUnit(battle, self.ref.host, removeHook(lossCommitting, `@effect/${self.id}/undead`)),
 };
 
 export function isUndead(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, undead);
 }
-
-export type HealFreeDefinition = Definition<object, Unit>;
 
 export const healFree: HealFreeDefinition = {
     id: "protection/heal-free",

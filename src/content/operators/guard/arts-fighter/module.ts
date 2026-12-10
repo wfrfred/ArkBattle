@@ -8,7 +8,7 @@ import {
     type Definition,
     type Effect,
 } from "../../../../core/effect/index.js";
-import { fragile } from "../../../../core/effects/protection.js";
+import { fragile } from "../../../../core/effects/damage.js";
 import { Hooks } from "../../../../core/hook.js";
 import {
     compose,

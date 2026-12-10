@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { setup } from "./scenario.js";
 import { advanceTo, advanceUntil, target } from "../../../../helpers/scenario.js";
 import { install } from "../../../../../dist/core/effect/index.js";
-import { dodge } from "../../../../../dist/core/effects/protection.js";
+import { dodge } from "../../../../../dist/core/effects/protection/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 
 test("Reaper attacks all targets but restores only its capacity per output window, including dodged outputs", () => {

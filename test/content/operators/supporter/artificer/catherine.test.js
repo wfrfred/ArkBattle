@@ -11,7 +11,7 @@ import { create as createRoberta } from "../../../../../dist/content/operators/s
 import { resolve as resolveEyja } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 import { create as createEyja } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { barrier, isBarrier, invincible } from "../../../../../dist/core/effects/protection.js";
+import { barrier, isBarrier, invincible } from "../../../../../dist/core/effects/protection/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveMaxHp, resolveDefense, setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";

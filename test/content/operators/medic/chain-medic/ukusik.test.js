@@ -14,7 +14,7 @@ import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/in
 import { setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { camouflage } from "../../../../../dist/core/effects/visibility.js";
-import { healFree } from "../../../../../dist/core/effects/protection.js";
+import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 
 const config = {elite:2,level:80,potential:5,trust:100,skillIndex:0,skillLevel:10,module:{id:"uniequip_002_turdus",level:3}};

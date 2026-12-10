@@ -14,7 +14,7 @@ import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { healFree } from "../../../dist/core/effects/protection.js";
+import { healFree } from "../../../dist/core/effects/protection/index.js";
 import { battle as createBattle } from "../../helpers/battle.js";
 import { spawn } from "../../helpers/unit.js";
 import { target } from "../../helpers/scenario.js";

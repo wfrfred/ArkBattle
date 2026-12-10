@@ -16,7 +16,7 @@ import * as units from "../../../dist/core/unit/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { pull, push, shifter, shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { isMoving, setTarget } from "../../../dist/core/unit/capability/locomotion/index.js";
-import { unbalanceImmunity } from "../../../dist/core/effects/protection.js";
+import { unbalanceImmunity } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
 const body = { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 };
