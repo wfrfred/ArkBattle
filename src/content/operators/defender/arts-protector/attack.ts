@@ -3,6 +3,7 @@ import {
     applyDamage,
     calculateDamage,
     createRequest,
+    type Request,
 } from "../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
@@ -24,62 +25,79 @@ export interface MeleeAttackParameters {
     readonly id: string;
     readonly timing: AttackTiming;
     readonly damageType: "PHYSICAL" | "ARTS";
-    readonly additionalArtsScale?: number;
+    readonly additionalArtsScale: number | null;
 }
 
-export function strike(
-    battle: BattleState,
-    host: Ref<Operator>,
-    target: Ref<Unit & Vitality>,
+function withAdditionalArts(scale: number) {
+    return (battle: BattleState, request: Request, source: Operator) => {
+        const host = ref(source);
+        const active =
+            hasSkill(source) && source.skill.activation?.lifecycle === "ACTIVE"
+                ? ref(source.skill.activation)
+                : null;
+        const calculated = calculateDamage(battle, request, null);
+        battle = calculated.state;
+        const current = host.get(battle);
+        if (
+            current?.lifecycle === "ACTIVE" &&
+            active?.get(battle)?.lifecycle === "ACTIVE" &&
+            calculated.value !== undefined
+        ) {
+            battle = artsDamageWithoutSourceFormula(
+                battle,
+                host,
+                request.target,
+                resolveAttack(battle, current),
+                scale,
+                "ADDITION",
+                request.attackHit,
+            );
+        }
+
+        return applyDamage(request, { ...calculated, state: battle }, null).state;
+    };
+}
+
+export function createStrike(
     damageType: "PHYSICAL" | "ARTS",
     multiplier: number,
-    attackHit: AttackHit,
-    additionalArtsScale?: number,
-): BattleState {
-    const source = host.get(battle);
-    if (source?.lifecycle !== "ACTIVE" || !canReceiveHp(battle, target)) {
-        return battle;
-    }
+    additionalArtsScale: number | null,
+) {
+    const settle =
+        additionalArtsScale === null
+            ? (battle: BattleState, request: Request) =>
+                  applyDamage(request, calculateDamage(battle, request, null), null).state
+            : withAdditionalArts(additionalArtsScale);
 
-    const active =
-        hasSkill(source) && source.skill.activation?.lifecycle === "ACTIVE"
-            ? ref(source.skill.activation)
-            : null;
-    const request = createRequest({
-        attackHit,
-        source: host,
-        target,
-        applyWay: "MELEE",
-        parameters: {
-            type: damageType,
-            attack: { power: resolveAttack(battle, source), multiplier },
-        },
-    });
-    const calculated = calculateDamage(battle, request, null);
-    battle = calculated.state;
-    const current = host.get(battle);
-    if (
-        additionalArtsScale !== undefined &&
-        current?.lifecycle === "ACTIVE" &&
-        active?.get(battle)?.lifecycle === "ACTIVE" &&
-        calculated.value !== undefined
-    ) {
-        battle = artsDamageWithoutSourceFormula(
-            battle,
-            host,
-            target,
-            resolveAttack(battle, current),
-            additionalArtsScale,
-            "ADDITION",
+    return (
+        battle: BattleState,
+        host: Ref<Operator>,
+        target: Ref<Unit & Vitality>,
+        attackHit: AttackHit,
+    ): BattleState => {
+        const source = host.get(battle);
+        if (source?.lifecycle !== "ACTIVE" || !canReceiveHp(battle, target)) {
+            return battle;
+        }
+
+        const request = createRequest({
             attackHit,
-        );
-    }
+            source: host,
+            target,
+            applyWay: "MELEE",
+            parameters: {
+                type: damageType,
+                attack: { power: resolveAttack(battle, source), multiplier },
+            },
+        });
 
-    return applyDamage(request, { ...calculated, state: battle }, null).state;
+        return settle(battle, request, source);
+    };
 }
 
 export function createMeleeAttack(parameters: MeleeAttackParameters) {
     const { id, timing, damageType, additionalArtsScale } = parameters;
+    const strike = createStrike(damageType, 1, additionalArtsScale);
 
     return createAttack<Operator>({
         id,
@@ -100,15 +118,7 @@ export function createMeleeAttack(parameters: MeleeAttackParameters) {
         output(battle, host, self) {
             const target = self.state.round.targets[0];
 
-            return strike(
-                battle,
-                host,
-                target,
-                damageType,
-                1,
-                roundHit(self.state.round),
-                additionalArtsScale,
-            );
+            return strike(battle, host, target, roundHit(self.state.round));
         },
     });
 }

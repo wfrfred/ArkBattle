@@ -18,8 +18,8 @@ import {
     type Unit,
 } from "../../../../../core/unit/index.js";
 import { createRelease, resetAttack, roundHit } from "../../../../common/actions/attack.js";
-import { strike } from "../attack.js";
-import { moduleHookId, reflectArts } from "../trait.js";
+import { createStrike } from "../attack.js";
+import type { ModuleReflection } from "../trait.js";
 import type { Parameters } from "./parameters.js";
 import type { Czerny } from "./unit.js";
 
@@ -35,10 +35,12 @@ const stackId = "czerny/received-stack";
 
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
-    moduleScale: number | undefined,
+    reflection: ModuleReflection,
+    moduleScale: number | null,
     normal: string,
     special: string,
 ) {
+    const strike = createStrike("ARTS", skill.finalScale, moduleScale);
     const final = createRelease<object, Round, Czerny>({
         id: "czerny/final-attack",
         normalAttack: false,
@@ -79,15 +81,7 @@ export function createS2(
                     break;
                 }
 
-                battle = strike(
-                    battle,
-                    host,
-                    target,
-                    "ARTS",
-                    skill.finalScale,
-                    roundHit(self.state.round),
-                    moduleScale,
-                );
+                battle = strike(battle, host, target, roundHit(self.state.round));
             }
 
             return battle;
@@ -147,7 +141,7 @@ export function createS2(
         targetable.removeTauntContribution(skill.id),
         offense.removeAttackContribution(stackId),
         removeHook(receiving, stackId),
-        removeHook(receiving, moduleHookId),
+        reflection.remove,
     );
 
     const definition: skills.Definition<object, State, Czerny> = {
@@ -167,13 +161,7 @@ export function createS2(
             onStart(battle, host, active) {
                 battle = update(battle, host, begin);
 
-                if (moduleScale !== undefined) {
-                    battle = update(
-                        battle,
-                        host,
-                        setHook(receiving, reflectArts(moduleHookId, moduleScale)),
-                    );
-                }
+                battle = update(battle, host, reflection.install);
 
                 battle = update(battle, host, setHook(receiving, stack(host, ref(active))));
 

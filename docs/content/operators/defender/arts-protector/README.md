@@ -8,8 +8,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/defender/arts-protector/attack.ts)：`createMeleeAttack` 构造普通单目标近战，显式输入物理／法术类型、时序和可选附伤倍率，`strike` 也供实际同族技能输出调用；技能切换及其时钟由具体技能管理。
-- [trait.ts](../../../../../src/content/operators/defender/arts-protector/trait.ts)：`reflectArts` 提供技能期受击反伤 Hook，`moduleHookId` 用于同一 Hook 的安装／清理；`artsDamageWithoutSourceFormula` 结算独立法伤、保留来源身份并经目标公式，不经过来源公式，不取代主伤结算。
+- [attack.ts](../../../../../src/content/operators/defender/arts-protector/attack.ts)：`createMeleeAttack` 构造普通单目标近战，显式输入物理／法术类型、时序和附伤倍率（无附伤时为 null）；`createStrike` 在构造时选择普通结算或带 AST-X 附伤的结算，亦供实际同族技能输出调用。带附伤的程序保留主计算前的激活 Ref，主计算后仍须该次激活有效才结算附伤，而后应用主计算结果。技能切换及其时钟由具体技能管理。
+- [trait.ts](../../../../../src/content/operators/defender/arts-protector/trait.ts)：`createModuleReflection` 在构造时选择有无 AST-X 受击反伤，提供成对的安装／移除 Change，由具体技能在生效／结束时使用；`artsDamageWithoutSourceFormula` 结算独立法伤、保留来源身份并经目标公式，不经过来源公式，不取代主伤结算。
 - 普通容量与属性直接使用标准配置；普通近战选择与行动时序复用[公共配方](../../../common/README.md)，个人天赋反击、技能阶段及特殊范围仍由各干员负责。
 
 ## 已接入干员

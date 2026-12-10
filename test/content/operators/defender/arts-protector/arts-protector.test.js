@@ -1,9 +1,10 @@
-// Contract: [车尔尼](../../../../../docs/content/operators/defender/arts-protector/czerny.md).
+// Contract: [驭法铁卫](../../../../../docs/content/operators/defender/arts-protector/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "../../../../../dist/content/operators/defender/arts-protector/czerny/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/arts-protector/czerny/unit.js";
 import { receiving, cancel } from "../../../../../dist/core/battle/resource/hp/decrease.js";
+import { sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { resolveAttack, setHitRateContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -12,10 +13,10 @@ import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters as hit } from "../../../../helpers/vitality.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
-import { update } from "../../../../../dist/core/unit/index.js";
+import { setHook, update } from "../../../../../dist/core/unit/index.js";
 import { finish } from "../../../../../dist/core/unit/capability/skill/index.js";
 
-test("AST-X adds a separate strike sharing the attack hit result, while reflection is independent", () => {
+test("AST-X bypasses the source formula, sharing the attack hit only for the additional strike", () => {
     const p = resolve({ elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10,
         module: { id: "uniequip_002_pianst", level: 1 } }, tables);
     const host = placeOperator(battle(), create(p), [1, 1]);
@@ -33,6 +34,13 @@ test("AST-X adds a separate strike sharing the attack hit result, while reflecti
     const hp = (state) => victim.ref.get(state).vitality.health.hp;
     let state = advanceUntil(victim.state, current => hp(current) < 10000, 70);
     near(hp(state), 9900);
+    state = update(state, host.ref, setHook(sourceFormula, {
+        id: "scenario/double-attack-power", priority: 0,
+        invoke: (battle, _context, parameters) => ({
+            state: battle,
+            value: { ...parameters, attack: { ...parameters.attack, power: parameters.attack.power * 2 } },
+        }),
+    }));
     const started = chargeAndActivate(state, host.ref, p.skill.cost);
     const attack = resolveAttack(started.state, host.ref.get(started.state));
     state = advanceUntil(started.state, current => hp(current) < 9900, 70);

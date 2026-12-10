@@ -54,7 +54,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags,
         position,
         range,
-        moduleScale: module === null ? undefined : value(trait, "atk_scale"),
+        moduleScale: module === null ? null : value(trait, "atk_scale"),
         talent:
             talent === undefined
                 ? null

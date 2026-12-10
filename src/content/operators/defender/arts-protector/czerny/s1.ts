@@ -1,17 +1,16 @@
-import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, removeHook, setHook, update } from "../../../../../core/unit/index.js";
+import { compose, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
-import { moduleHookId, reflectArts } from "../trait.js";
+import type { ModuleReflection } from "../trait.js";
 import type { Parameters } from "./parameters.js";
 import type { Czerny } from "./unit.js";
 
 export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
-    moduleScale: number | undefined,
+    reflection: ModuleReflection,
     normal: string,
     special: string,
 ) {
@@ -27,7 +26,7 @@ export function createS1(
     const end = compose(
         offense.removeAttackContribution(skill.id),
         vitality.removeContribution("resistance", skill.id),
-        removeHook(receiving, moduleHookId),
+        reflection.remove,
     );
 
     return {
@@ -47,13 +46,7 @@ export function createS1(
             onStart(battle, host) {
                 battle = update(battle, host, start);
 
-                if (moduleScale !== undefined) {
-                    battle = update(
-                        battle,
-                        host,
-                        setHook(receiving, reflectArts(moduleHookId, moduleScale)),
-                    );
-                }
+                battle = update(battle, host, reflection.install);
 
                 return resetAttack(battle, host, special);
             },

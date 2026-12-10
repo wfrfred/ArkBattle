@@ -7,9 +7,9 @@ import {
     sourceFormula,
     type AttackType,
 } from "../../../../core/battle/resource/hp/damage/index.js";
-import type { ReceivingHook } from "../../../../core/battle/resource/hp/decrease.js";
+import { receiving, type ReceivingHook } from "../../../../core/battle/resource/hp/decrease.js";
 import type { Ref } from "../../../../core/common/ref.js";
-import { ref, type Unit } from "../../../../core/unit/index.js";
+import { ref, removeHook, setHook, type Change, type Unit } from "../../../../core/unit/index.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
 import { hasSkill } from "../../../../core/unit/capability/skill/index.js";
 import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offense/index.js";
@@ -21,7 +21,7 @@ import {
 
 const enemySide = side("ENEMY");
 
-export const moduleHookId = "arts-protector/module-received";
+const moduleHookId = "arts-protector/module-received";
 
 export function artsDamageWithoutSourceFormula(
     battle: BattleState,
@@ -48,9 +48,9 @@ export function artsDamageWithoutSourceFormula(
     ).state;
 }
 
-export function reflectArts(id: string, scale: number): ReceivingHook {
+function reflectArts(scale: number): ReceivingHook {
     return {
-        id,
+        id: moduleHookId,
         priority: 0,
         invoke(battle, context, pending) {
             if (context.type !== "DAMAGE" || context.request.nature === "LOSS") {
@@ -85,5 +85,23 @@ export function reflectArts(id: string, scale: number): ReceivingHook {
                 value: pending,
             };
         },
+    };
+}
+
+export interface ModuleReflection {
+    readonly install: Change<Unit & Vitality>;
+    readonly remove: Change<Unit & Vitality>;
+}
+
+export function createModuleReflection(scale: number | null): ModuleReflection {
+    if (scale === null) {
+        const unchanged: Change<Unit> = (self) => ({ next: self, settlements: [] });
+
+        return { install: unchanged, remove: unchanged };
+    }
+
+    return {
+        install: setHook(receiving, reflectArts(scale)),
+        remove: removeHook(receiving, moduleHookId),
     };
 }
