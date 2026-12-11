@@ -25,7 +25,7 @@
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 已落地 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 已落地 | 复用现有限制和查询 |
 | | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
-| **第 2 档** 单能力窄口原语 | **#12** | `Presence` 在场原位坐标变更（不主动解绑 / 不改路线） | Presence | 待讨论 | 独立 |
+| **第 2 档** 单能力窄口原语 | **#12** | 更新已有 Unit 的世界坐标 | Unit | 待讨论 | 独立 |
 | | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 待讨论 | 独立 |
 | | **#7** | 新 Unit 静默恢复已生效技能活动期 | Skill | 待讨论 | 独立 |
 | | **#20** | 冻结组成拆分（根 / 配对 Holder / 独立减抗）与按身份清洗 | Effect (`cold`) | 待讨论 | 配合 **#15**（老鲤） |
@@ -89,9 +89,10 @@
 
 ### 第 2 档：单 Capability 窄口原语与局部状态机
 
-#### #12 `Presence` 在场原位坐标变更
-- **位置**：[presence.md](presence.md)、[presence/operations.ts](../../src/core/unit/capability/presence/operations.ts)
-- **目标与现态**：当前 `presence.appear` 会主动解绑阻挡。在场坐标变更应发布新坐标并保留已有阻挡、偏移、路线进度及速度，后续由既有阶段处理。黍的回传先写坐标，再禁止当时的牵引来源续拉。这一步归技能后继，现有 `pull.remove` 作为近似会提前终结实例。公共位置操作的归属待裁决。
+#### #12 更新已有 Unit 的世界坐标
+- `Unit.position` 保存世界坐标，`unit.update` 发布位置变更。[Unit 定义](../../src/core/unit/unit.ts) · [Unit 操作](../../src/core/unit/operations.ts)
+- 提供 `unit.setPosition(position): Change<Unit>`，给 ACTIVE 单位发布有限的世界坐标。调用方负责需要的在场资格和落点判断。阻挡、偏移、路线进度及速度由各自的既有阶段处理。`presence.appear` 自行恢复空间参与资格并处理其阻挡后继。
+- 黍的回传先写坐标，再禁止当时的牵引来源续拉。这一步归技能后继，现有 `pull.remove` 作为近似会提前终结实例。
 - **消费者**：干员 1（黍）；敌人 1（冲击之械 `9027` 实损退行）。
 - **依据**：[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
 
