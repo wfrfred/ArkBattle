@@ -4,7 +4,7 @@
 
 ## 1. 次数生命不是伤害接收次数盾
 
-假想敌：再生 `enemy_9010_acpupp` 实际 `PropLikeEnemy` 根 -4896621178531360393，`_onlyAffectSpecificModeIndex=1`、`_specificModeIndex=1`、`_acceptSpecificDamageType=0`；余音 `enemy_9023_acdums` 根 8005990904743166768 不限定模式。沿 [Case11](11-damage-apply-and-hp-application.md) 的 HP 提交语义，已准入负向 HP Modifier 保留 received，特殊提交实扣1；正向恢复不增加次数生命。原生模式切回不应继续以次数减血。刺胄之弹 `enemy_9016_acstmr` **不是同一机制**：实际 `BObjectFollowerEnemy`、Holder4435 event10/41 取消普通外来伤害而嵌套自身固定1的 skip 伤害，并拒外来 skip。此前 [Case71](71-reaper-heartcandle.md) 的隐德来希实际排除当前特殊生命身份，不是所有有低血量的敌人。
+假想敌：再生 `enemy_9010_acpupp` 实际 `PropLikeEnemy` 根 -4896621178531360393，`_onlyAffectSpecificModeIndex=1`、`_specificModeIndex=1`、`_acceptSpecificDamageType=0`；余音 `enemy_9023_acdums` 根 8005990904743166768 不限定模式。沿 [Case11](11-damage-apply-and-hp-application.md) 的 HP 提交语义，已准入负向 HP Modifier 保留 received，特殊提交实扣1；正向恢复不增加次数生命。原生模式切回不应继续以次数减血。 9010 复生过渡投影实际 flags[5,8,3]，其中 BLOCK_FREE 是 #9 独立真实身份，不等于整个次数生命阶段禁挡；普通复生的同实例提交方案不变。刺胄之弹 `enemy_9016_acstmr` **不是同一机制**：实际 `BObjectFollowerEnemy`、Holder4435 event10/41 取消普通外来伤害而嵌套自身固定1的 skip 伤害，并拒外来 skip。此前 [Case71](71-reaper-heartcandle.md) 的隐德来希实际排除当前特殊生命身份，不是所有有低血量的敌人。
 
 项目组合：`vitality.lossCommitting` 实际扣量、精确 Effect 生命周期及 `hasEffectiveEffect`、回复接收 Hook 足以表达；共享 Content 提供实际启停的次数生命身份及共同读取，不把它冒充僵直、不必新建 Core 生命 FSM。区分例：普通伤害100已经准入，目标扣1但接收报告仍100；结束 special mode 后，同一对象再受100不扣1；次数盾取消整笔伤害则不同。
 
@@ -26,7 +26,7 @@
 
 ## 4. 盾、同源转伤和按身份解冻（#14 / #20）
 
-碎铳之簧 `9018` 实际术伤容量盾是 #14 的按最终HP伤害类别准入；`9019` 元素爆发开始后解除原盾一段时间，不能按元素普攻次数决定；`9020` 次数盾 Holder4468 的 BlockDamage `_filterDamageType=false`，当前原生 `0x18116dd2c..dd69` false 跳过虽存在的 PHYSICAL_AND_MAGICAL mask，普通未取消HP damage进入抵挡，不能按社区描述直接限制物法；未验证热更。三者共向铳传递，9018 的 event7 成功应用时、9019/9020 event10 未取消接收时，`AssignModifierValueIntoBlackboard` 取 Modifier.value，不取 realDelta（见 B 定向证据）。胄的剑锤同样从未取消接收读当前值向父敌施无源 skip 伤害；不能将一切传伤改为实损或初始 FIXED (#8)。
+再生 `9010` 的复生 born 链（4359）实际向半径1.8内其他敌人授予 Holder4356（`enemy_acpupp[aura][interval]`），`BlockDamage._filterDamageType=true`、mask=PHYSICAL_AND_MAGICAL，成功后计数+1达上限结束（五次）。此为 #14 类型限定**次数盾**的真实生产者，后续 [Case113](113-enemy-rebirth-typed-count-shields-and-inheritance.md) 与莱茵样本同号收敛；不是 9010 本体 PropLike 次数生命。碎铳之簧 `9018` 实际术伤容量盾是 #14 的按最终HP伤害类别准入；`9019` 元素爆发开始后解除原盾一段时间，不能按元素普攻次数决定；`9020` 次数盾 Holder4468 的 BlockDamage `_filterDamageType=false`，当前原生 `0x18116dd2c..dd69` false 跳过虽存在的 PHYSICAL_AND_MAGICAL mask，普通未取消HP damage进入抵挡，不能按社区描述直接限制物法；未验证热更。三者共向铳传递，9018 的 event7 成功应用时、9019/9020 event10 未取消接收时，`AssignModifierValueIntoBlackboard` 取 Modifier.value，不取 realDelta（见 B 定向证据）。胄的剑锤同样从未取消接收读当前值向父敌施无源 skip 伤害；不能将一切传伤改为实损或初始 FIXED (#8)。
 
 不眠雪山 `9024` 实际 FrozenBreak -2268781580722157126、Holder4383 event14 先 CheckAbnormalFlag(FROZEN) 后威力及 FinishAllBuffsWithCertainAbnormalFlag；属于 #20 的标准冻结配对/真实身份定向清洗，不另立统一驱散 API。区分例：只有寒冷的一层与已经形成冻结的目标，在解除/额外伤害资格上不同。
 
