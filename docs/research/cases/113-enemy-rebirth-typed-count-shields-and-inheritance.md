@@ -2,11 +2,13 @@
 
 2026-12-11。`act3autochess V3_1_1` 40家族/63题定 ID，另实际和条件派生；固定镜像 `9a71210244df6a1db918b9637a43418c4727a5fd`，对应当期 manifest/Prefab/Ability/Buff/Holder。[A 猎狗至囚犯](../evidence/enemy-e5-a-20261211/README.md)、[B 重犯至暴虐兵长](../evidence/enemy-e5-b-20261211/README.md)、[C 猎狗、血裔、集养者](../evidence/enemy-e5-c-20261211/README.md)。静态出生、活动随队/生成及共享 lookup 不混同；有关外地图机制的实际绑定存在，但若本模式缺条件生产者，结论限定条件。无运行时/热更执行验证。
 
-## 1. #14 同号扩展：按类型准入的次数盾
+## 1. 私有次数盾的类型准入（不扩 #14 标准额度盾）
 
-莱茵生命防卫科高级成员 `enemy_1249_lysdb_2` 实际 Shield PassiveBuff 2241554086718559515，Holder6907 event10 先 PHYSICAL filter、后 MAGICAL filter，BlockDamage 成功才 count+1、max1结束，不接纳 TRUE/ELEMENTAL。不同于 Case109/110/86 额度盾扣剩余容量，也不同 PropLike 次数生命实扣1。 [Case109](109-stronghold-enemy-mechanism-contracts.md) 中再生 9010 的 Holder4356 是同类别的五次物法盾（复生时授予其他敌人，成功抵挡才计数），同样列 #14；本体特殊次数生命不归该号。公共准入仍是 **当前最终 HP damage type，先筛选、成功才消费**。现 `src/core/effects/protection/mitigation.ts` 的标准 `damageBlockOnce(priority)` 只依据正额与 BLOCKED 许可，不支持类型输入；已有 `receivingEffect` 与 `context.calculated.type` 承载所需最小条件，不修改/重建 HP 管线。归 #14 的标准盾类别扩展，不起 #E 编号；具体敌人的各份盾和Ref 独立，符合 disableOverride=1。
+莱茵生命防卫科高级成员 `enemy_1249_lysdb_2` 实际 Shield PassiveBuff 2241554086718559515，Holder6907 event10 先 PHYSICAL filter、后 MAGICAL filter，BlockDamage 成功才 count+1、max1结束，不接纳 TRUE/ELEMENTAL。实际 `lysdb[damage_block_once]` → Holder `enemy_lysdb[damage_block_fixed]`，disableOverride=1，是独立私有 key，并非标准 `damage_block_once` 公共竞争组。不同于 Case109/110/86 额度盾扣剩余容量，也不同 PropLike 次数生命实扣1。 [Case109](109-stronghold-enemy-mechanism-contracts.md) 中再生 9010 的 Holder4356 是自己的 DEFAULT key（非 disableOverride），当前复生时向其他敌人授五次物法盾。两者都需要 **当前最终 HP damage type，先筛选、成功才消费**，但相同底层 BlockDamage 节点不证明标准组或统一库存。
 
-区分：真伤1→物伤10，应先实扣真伤并不耗盾，第二笔物伤抵挡且结束；若直接用现标准一次盾，首笔可能消耗状态。频次盾是否按类型消费取决于实际配置，E1 9020 `_filterDamageType=false` 则不同，不能给所有次数盾默认物法限定。
+12-12 回查 [Case38 §15](38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09) 与 [既定成品及私有计次边界](../../architecture/effect.md#标准伤判效果)，撤回原报告将其扩为 #14 标准次数盾的设计判断。现 HP decrease receiving、`context.calculated.type` 与 `decrease.cancel(..., BLOCKED)` 可合法组合，作用于具体 Effect 的 count、独立组及耗尽后继，不新增标准次数盾工厂或独立 Core 缺口。普通公共 `damageBlockOnce` 仅星源/年的实际同名 DEFAULT 无类型筛选，保持不变。
+
+区分：真伤1→物伤10，应先实扣真伤并不耗盾，第二笔物伤抵挡且结束；不能套无类型筛选的公共一次盾。频次盾是否按类型消费取决于实际配置，E1 9020 `_filterDamageType=false` 则不同，不给所有次数盾默认物法限定。普通 BlockDamage 最终类型、取消、数值和容量边界已 [定向补核](../evidence/protection-type-admission-20261212/README.md)，不借静态零值差异改变已定项目接收政策。
 
 ## 2. 复生、离场原因及派生生命
 

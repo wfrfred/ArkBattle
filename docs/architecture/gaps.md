@@ -10,7 +10,7 @@
 | 维度 | 统计 | 说明 |
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
-| 敌人侧独立新增 | **0 项（`#E = 0`）** | 33 家族 / 40 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`，在 `#14` 将最终类型准入扩到标准次数盾 |
+| 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
 | 已落地 | **3 项（`#4`、`#13`、`#24`）** | 目标端属性偷取竞争、共享链式纯函数与静态凸区域 |
 | 待讨论 / 待落地 | **21 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
@@ -21,7 +21,7 @@
 | **已落地** | **#4** | 标准属性偷取目标端竞争（ATK/DEF/ASPD/MAX_HP） | Effect (`attribute`) | 已落地 | — |
 | **第 1 档** 零 Core 架构改动 | **#13** | 共享 Content 单步选敌、固定路径与独立倍率；分支管理免费名额 | 共享 Content (`chain`) | 已落地 | 无 Core 依赖 |
 | | **#24** | Geometry 静态凸区域 / 任意方向平端矩形与命中体相交 | Geometry | 已裁决 / 待落地 | 纯数学函数 |
-| | **#14** | 额度盾 + 标准次数盾按最终 HP 伤害类型准入 | Effect (`protection`) | 待讨论 | 无管线改动 |
+| | **#14** | 标准额度盾按最终 HP 伤害类型准入 | Effect (`protection`) | 待讨论 | 无管线改动 |
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 待讨论 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 待讨论 | 按 Scheme A 接入 |
 | | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
@@ -62,11 +62,12 @@
 - **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[2026-12-12 几何补核](../research/evidence/convex-region-laser-20261212/README.md)。
 - **裁决（2026-12-12）**：Geometry 提供纯静态凸边界计算（凸包、bevel 外偏、凸区域与既有 Shape 静态相交）；有序顶点集合表达空、点、线及凸多边形，两个不同端点外偏可构造平端矩形。现有圆、盒、胶囊按点/矩形/线段的凸核心及扩张半径理解；以凸集合最短距离的数学边界支持相交。不新增 Shape 变体，不改变 Range、Sweep 或移动碰撞。Targeting 提供薄 `inConvexRegion` 查询适配，读取真实命中形状及位置/offset，不混入资格筛选或具体 Content。点选、锚点维护、外偏量、端点、脉冲归具体内容；闭集相切规则沿 geometry.md，单点粗选原生 U 与零长度激光不伪称实机精确。**已落地**：Geometry 的 `convexHull`、`bevelExpand`、`overlapsConvex` 与 Targeting 的 `inConvexRegion`；[L1 代表场景](../../test/core/geometry/convex.test.js)。
 
-#### #14 标准额度盾与次数盾按最终 HP 伤害类型准入
+#### #14 标准额度盾按最终 HP 伤害类型准入
 - **位置**：[effect.md](effect.md)、[barrier.ts](../../src/core/effects/protection/barrier.ts)、[mitigation.ts](../../src/core/effects/protection/mitigation.ts)
-- **目标与现态**：当前 `barrier` 与 `damageBlockOnce` 均无最终 HP 伤害类型筛选。需为标准额度盾及标准次数盾（含可配置次数，与走 `vitality.lossCommitting` 的 PropLike 次数生命严格区分）增加按最终 HP 伤害类型的先筛后扣准入，默认不限；普通 `LOSS` / `FIXED` / 取消权限不变。
-- **消费者**：干员 3（夜莺 ARTS、烛煌物法真、冻河类型选择；名单外砾）；敌人 6（额度盾：碎铳之簧 `9018`、鼠王 `1509`、泥岩 `1511`、自在 `1517`；次数盾：再生 `9010` 复生授五次物法盾、莱茵生命防卫科高级成员 `1249_2` 一次物法盾）。
-- **依据**：[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[Case 110](../research/cases/110-bounty-boss-protection-phase-and-movement.md)、[Case 113](../research/cases/113-enemy-rebirth-typed-count-shields-and-inheritance.md)。
+- **目标与现态**：当前 `barrier` 无最终 HP 伤害类型筛选。需增加按 `context.calculated.type` 先筛后扣的准入，默认不限；普通 `LOSS` / `FIXED` / 取消权限及独立额度、耗尽政策不变。具体接口待讨论。
+- **既定边界（12-12 复核）**：沿 [effect.md](effect.md#标准伤判效果) 与 [Case38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)，标准 `damageBlockOnce` 仅实际公共 DEFAULT 组（星源、年，无类型筛选）。9010 五次物法盾为其独有 DEFAULT key `enemy_acpupp[aura][interval]`；1249_2 一次物法盾为独立私有 `lysdb[damage_block_once]`（disableOverride=1）。两者复用现 HP receiving、实际类型判断与 `BLOCKED` 取消协议、各自私有计数及结束后继，不新增标准次数盾工厂，也不计本号直接缺口。泥岩干员、罗比菈塔的既定私有库存策略不变。PropLike 次数生命也仍在提交层。
+- **消费者**：干员 3（夜莺 ARTS、烛煌与冻河物法真）；敌人 4（碎铳之簧 `9018`、鼠王 `1509`、敌方泥岩 `1511` 为法术额度盾，自在 `1517` 为物法额度盾）。砾为普通无类型筛选额度盾回归对照；异质裂兽·α `10127_2` 的来源条件尚无本模式真实生产者。
+- **依据**：[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[Case 110](../research/cases/110-bounty-boss-protection-phase-and-movement.md)、[Case 113](../research/cases/113-enemy-rebirth-typed-count-shields-and-inheritance.md)、[12-12 类型准入补核](../research/evidence/protection-type-admission-20261212/README.md)。
 
 #### #18 标准鼓舞竞争倍率与采样加值分离
 - **位置**：[attribute.ts](../../src/core/effects/attribute.ts)
