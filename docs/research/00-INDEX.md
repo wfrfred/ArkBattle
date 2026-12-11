@@ -13,6 +13,7 @@
 | [领域主题索引](04-domain-boundaries-and-gaps.md) | 原生研究与当前领域文档的对应 |
 | [来源与未决项](05-evidence-and-open-questions.md) | 证据等级、版本、归档与具体待核实内容 |
 | [调用协议索引](06-runtime-protocol.md) | 安装、派发、生命变化、行动与在途过程 |
+| [跨案例实名消费者](07-cross-case-consumers.md) | 已证公共契约的名单外直接消费者及同场实际供给／消费方 |
 | [证据批次](evidence/README.md) | 输入指纹、选择范围、复跑方式与归档文件 |
 
 ## 范围与证据纪律
