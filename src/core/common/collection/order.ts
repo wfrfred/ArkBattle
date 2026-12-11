@@ -41,6 +41,18 @@ export function topK<T>(
         return [];
     }
 
+    if (k === 1) {
+        const result: T[] = [];
+
+        for (const value of candidates) {
+            if (result.length === 0 || compare(value, result[0]!) < 0) {
+                result[0] = value;
+            }
+        }
+
+        return result;
+    }
+
     const heap: { readonly value: T; readonly index: number }[] = [];
     const order = (left: (typeof heap)[number], right: (typeof heap)[number]) =>
         compare(left.value, right.value) || left.index - right.index;

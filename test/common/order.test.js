@@ -19,6 +19,8 @@ test("sorting and TopK use chained priorities and preserve stable source order a
         ["nearest", "first tie", "second tie", "later"]);
     assert.deepEqual(topK(candidates, 2, compare).map(value => value.id),
         ["nearest", "first tie"]);
+    assert.deepEqual(topK(candidates, 1, (a, b) => a.priority - b.priority).map(value => value.id),
+        ["first tie"]);
     assert.deepEqual(candidates.map(value => value.id), ["later", "first tie", "nearest", "second tie"]);
 });
 
