@@ -92,7 +92,7 @@
 
 #### #12 `Presence` 在场原位坐标变更
 - **位置**：[presence.md](presence.md)、[presence/operations.ts](../../src/core/unit/capability/presence/operations.ts)
-- **目标与现态**：当前 `presence.appear` 总是主动解绑阻挡。需补在场坐标变更操作：更新坐标时不主动解绑、不重置路线进度与速度；由具体内容显式解除牵引，阻挡与空间后续仍交既有阶段处理。
+- **目标与现态**：当前 `presence.appear` 会主动解绑阻挡。在场坐标变更应发布新坐标并保留已有阻挡、偏移、路线进度及速度，后续由既有阶段处理。黍的回传先写坐标，再禁止当时的牵引来源续拉。这一步归技能后继，现有 `pull.remove` 作为近似会提前终结实例。公共位置操作的归属待裁决。
 - **消费者**：干员 1（黍）；敌人 1（冲击之械 `9027` 实损退行）。
 - **依据**：[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
 
