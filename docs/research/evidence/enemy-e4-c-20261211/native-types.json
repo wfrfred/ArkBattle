@@ -1,0 +1,1186 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": [
+    {
+      "nameIndex": 3369201,
+      "namespaceIndex": 3361087,
+      "byvalTypeIndex": 62456,
+      "declaringTypeIndex": -1,
+      "parentIndex": 69008,
+      "elementTypeIndex": 62456,
+      "genericContainerIndex": -1,
+      "flags": 1048577,
+      "fieldStart": 108185,
+      "methodStart": 93619,
+      "eventStart": -1,
+      "propertyStart": 12355,
+      "nestedTypesStart": -1,
+      "interfacesStart": -1,
+      "vtableStart": 138116,
+      "interfaceOffsetsStart": 14738,
+      "reserved": 147,
+      "methodCount": 13,
+      "propertyCount": 1,
+      "fieldCount": 15,
+      "eventCount": 0,
+      "nestedTypeCount": 0,
+      "vtableCount": 124,
+      "interfacesCount": 0,
+      "interfaceOffsetsCount": 9,
+      "bitfield": 3072,
+      "token": 33567889,
+      "index": 13456,
+      "name": "LrwzrdRangedAttack",
+      "namespace": "Torappu.Battle.Abilities",
+      "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack",
+      "fields": [
+        {
+          "nameIndex": 3369239,
+          "typeIndex": 79314,
+          "token": 67217050,
+          "index": 108185,
+          "name": "_rightProjectile",
+          "typeName": "string",
+          "static": false,
+          "offset": 688,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369256,
+          "typeIndex": 79314,
+          "token": 67217051,
+          "index": 108186,
+          "name": "_leftProjectile",
+          "typeName": "string",
+          "static": false,
+          "offset": 696,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369272,
+          "typeIndex": 79314,
+          "token": 67217052,
+          "index": 108187,
+          "name": "_upProjectile",
+          "typeName": "string",
+          "static": false,
+          "offset": 704,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369286,
+          "typeIndex": 79314,
+          "token": 67217053,
+          "index": 108188,
+          "name": "_downProjectile",
+          "typeName": "string",
+          "static": false,
+          "offset": 712,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369302,
+          "typeIndex": 46496,
+          "token": 67217054,
+          "index": 108189,
+          "name": "_useOwnerDirection",
+          "typeName": "bool",
+          "static": false,
+          "offset": 720,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369321,
+          "typeIndex": 46496,
+          "token": 67217055,
+          "index": 108190,
+          "name": "_hasExtraAction",
+          "typeName": "bool",
+          "static": false,
+          "offset": 721,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369337,
+          "typeIndex": 41171,
+          "token": 67217056,
+          "index": 108191,
+          "name": "_extraActions",
+          "typeName": "ActionArray",
+          "static": false,
+          "offset": 728,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3369351,
+          "typeIndex": 52860,
+          "token": 67217057,
+          "index": 108192,
+          "name": "__Hotfix0_get_hasExtraAction",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2447603,
+          "typeIndex": 52860,
+          "token": 67217058,
+          "index": 108193,
+          "name": "__Hotfix0_DoSetData",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2455377,
+          "typeIndex": 52860,
+          "token": 67217059,
+          "index": 108194,
+          "name": "__Hotfix0_DoCastOnTargets",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2455185,
+          "typeIndex": 52860,
+          "token": 67217060,
+          "index": 108195,
+          "name": "__Hotfix0_OnCastEnd",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2640181,
+          "typeIndex": 52860,
+          "token": 67217061,
+          "index": 108196,
+          "name": "__Hotfix0__CreateProjectile",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2454964,
+          "typeIndex": 52860,
+          "token": 67217062,
+          "index": 108197,
+          "name": "__Hotfix0_GatherActionNodes",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2451630,
+          "typeIndex": 52860,
+          "token": 67217063,
+          "index": 108198,
+          "name": "__Hotfix0_GatherProjectiles",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 48,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67217064,
+          "index": 108199,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 56,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": [
+        {
+          "nameIndex": 3369220,
+          "declaringType": 13456,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100756916,
+          "flags": 2182,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 93619,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458696080,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.get_hasExtraAction",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2447567,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90479,
+          "genericContainerIndex": -1,
+          "token": 100756917,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 27,
+          "parameterCount": 2,
+          "index": 93620,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458694064,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.DoSetData",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 492070,
+              "token": 134308224,
+              "typeIndex": 54419,
+              "index": 90479,
+              "name": "owner",
+              "typeName": "Torappu.Battle.Entity"
+            },
+            {
+              "nameIndex": 19027,
+              "token": 134308225,
+              "typeIndex": 88419,
+              "index": 90480,
+              "name": "options",
+              "typeName": "Torappu.Battle.Ability/Options"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2453405,
+          "declaringType": 13456,
+          "returnType": 46495,
+          "parameterStart": 90481,
+          "genericContainerIndex": -1,
+          "token": 100756918,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 92,
+          "parameterCount": 3,
+          "index": 93621,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458692080,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.DoCastOnTargets",
+          "returnTypeName": "bool",
+          "parameters": [
+            {
+              "nameIndex": 1058528,
+              "token": 134308226,
+              "typeIndex": 17800,
+              "index": 90481,
+              "name": "actions",
+              "typeName": "type(kind=0x15, data=0x188fd79c0)"
+            },
+            {
+              "nameIndex": 1201799,
+              "token": 134308227,
+              "typeIndex": 17823,
+              "index": 90482,
+              "name": "buffs",
+              "typeName": "type(kind=0x15, data=0x188fdc8a0)"
+            },
+            {
+              "nameIndex": 2452780,
+              "token": 134308228,
+              "typeIndex": 17871,
+              "index": 90483,
+              "name": "attachments",
+              "typeName": "type(kind=0x15, data=0x188fe96a0)"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2449342,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90484,
+          "genericContainerIndex": -1,
+          "token": 100756919,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 56,
+          "parameterCount": 1,
+          "index": 93622,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458694848,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.OnCastEnd",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 16605,
+              "token": 134308229,
+              "typeIndex": 88414,
+              "index": 90484,
+              "name": "reason",
+              "typeName": "Torappu.Battle.Ability/FinishReason"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2639055,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90485,
+          "genericContainerIndex": -1,
+          "token": 100756920,
+          "flags": 129,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 3,
+          "index": 93623,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458695312,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack._CreateProjectile",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2499499,
+              "token": 134308230,
+              "typeIndex": 79313,
+              "index": 90485,
+              "name": "projectileKey",
+              "typeName": "string"
+            },
+            {
+              "nameIndex": 70900,
+              "token": 134308231,
+              "typeIndex": 55540,
+              "index": 90486,
+              "name": "start",
+              "typeName": "Torappu.Battle.FixedPosition"
+            },
+            {
+              "nameIndex": 6862,
+              "token": 134308232,
+              "typeIndex": 55540,
+              "index": 90487,
+              "name": "target",
+              "typeName": "Torappu.Battle.FixedPosition"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2449281,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90488,
+          "genericContainerIndex": -1,
+          "token": 100756921,
+          "flags": 198,
+          "iflags": 0,
+          "slot": 52,
+          "parameterCount": 1,
+          "index": 93624,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458694352,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.GatherActionNodes",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 1068627,
+              "token": 134308233,
+              "typeIndex": 21823,
+              "index": 90488,
+              "name": "results",
+              "typeName": "type(kind=0x15, data=0x188f7c9f0)"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2449263,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90489,
+          "genericContainerIndex": -1,
+          "token": 100756922,
+          "flags": 198,
+          "iflags": 0,
+          "slot": 51,
+          "parameterCount": 1,
+          "index": 93625,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458694512,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.GatherProjectiles",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2449251,
+              "token": 134308234,
+              "typeIndex": 24674,
+              "index": 90489,
+              "name": "projectiles",
+              "typeName": "type(kind=0x15, data=0x188fc25b0)"
+            }
+          ]
+        },
+        {
+          "nameIndex": 107,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100756923,
+          "flags": 6278,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 93626,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458695904,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack..ctor",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2447577,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90490,
+          "genericContainerIndex": -1,
+          "token": 100756924,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 2,
+          "index": 93627,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458639872,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.<>xLuaBaseProxy_DoSetData",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134308235,
+              "typeIndex": 54419,
+              "index": 90490,
+              "name": "P0",
+              "typeName": "Torappu.Battle.Entity"
+            },
+            {
+              "nameIndex": 2175,
+              "token": 134308236,
+              "typeIndex": 88419,
+              "index": 90491,
+              "name": "P1",
+              "typeName": "Torappu.Battle.Ability/Options"
+            }
+          ]
+        },
+        {
+          "nameIndex": 3363740,
+          "declaringType": 13456,
+          "returnType": 46495,
+          "parameterStart": 90492,
+          "genericContainerIndex": -1,
+          "token": 100756925,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 3,
+          "index": 93628,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458661536,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.<>xLuaBaseProxy_DoCastOnTargets",
+          "returnTypeName": "bool",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134308237,
+              "typeIndex": 17800,
+              "index": 90492,
+              "name": "P0",
+              "typeName": "type(kind=0x15, data=0x188fd79c0)"
+            },
+            {
+              "nameIndex": 2175,
+              "token": 134308238,
+              "typeIndex": 17823,
+              "index": 90493,
+              "name": "P1",
+              "typeName": "type(kind=0x15, data=0x188fdc8a0)"
+            },
+            {
+              "nameIndex": 1979211,
+              "token": 134308239,
+              "typeIndex": 17871,
+              "index": 90494,
+              "name": "P2",
+              "typeName": "type(kind=0x15, data=0x188fe96a0)"
+            }
+          ]
+        },
+        {
+          "nameIndex": 3362453,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90495,
+          "genericContainerIndex": -1,
+          "token": 100756926,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 93629,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458646944,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.<>xLuaBaseProxy_OnCastEnd",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134308240,
+              "typeIndex": 88414,
+              "index": 90495,
+              "name": "P0",
+              "typeName": "Torappu.Battle.Ability/FinishReason"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2619332,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90496,
+          "genericContainerIndex": -1,
+          "token": 100756927,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 93630,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458635552,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.<>xLuaBaseProxy_GatherActionNodes",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134308241,
+              "typeIndex": 21823,
+              "index": 90496,
+              "name": "P0",
+              "typeName": "type(kind=0x15, data=0x188f7c9f0)"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2453917,
+          "declaringType": 13456,
+          "returnType": 85307,
+          "parameterStart": 90497,
+          "genericContainerIndex": -1,
+          "token": 100756928,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 93631,
+          "image": "Assembly-CSharp.dll",
+          "address": 6458639920,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.Abilities.LrwzrdRangedAttack.<>xLuaBaseProxy_GatherProjectiles",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134308242,
+              "typeIndex": 24674,
+              "index": 90497,
+              "name": "P0",
+              "typeName": "type(kind=0x15, data=0x188fc25b0)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
