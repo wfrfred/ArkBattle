@@ -20,7 +20,7 @@
 | --- | --- | --- | --- | --- | --- |
 | **已落地** | **#4** | 标准属性偷取目标端竞争（ATK/DEF/ASPD/MAX_HP） | Effect (`attribute`) | 已落地 | — |
 | **第 1 档** 零 Core 架构改动 | **#13** | 共享 Content 单步选敌、固定路径与独立倍率；分支管理免费名额 | 共享 Content (`chain`) | 已落地 | 无 Core 依赖 |
-| | **#24** | Geometry 静态凸区域 / 任意方向线段与圆相交谓词 | Geometry | 待讨论 | 纯数学函数 |
+| | **#24** | Geometry 静态凸区域 / 任意方向平端矩形与命中体相交 | Geometry | 待讨论 | 纯数学函数 |
 | | **#14** | 额度盾 + 标准次数盾按最终 HP 伤害类型准入 | Effect (`protection`) | 待讨论 | 无管线改动 |
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 待讨论 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 待讨论 | 按 Scheme A 接入 |
@@ -55,11 +55,11 @@
 - **消费者**：干员 2（Mon3tr、溯光星源）；异客为普通付费段回归对照。
 - **依据**：[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 93](../research/cases/93-passenger-storm-and-chain.md)。
 
-#### #24 Geometry 静态凸区域 / 任意方向线段与圆相交谓词
+#### #24 Geometry 静态凸区域 / 任意方向平端矩形与命中体相交
 - **位置**：[geometry.md](geometry.md)、[shape.ts](../../src/core/geometry/shape.ts)
-- **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需补充最小静态凸多边形 / 任意方向线段（亦含点）与单位命中圆的纯数学相交谓词；业务凸包构造、端点锚、脉冲与生命周期归 Content，不扩张 Shape / Sweep / Collider DSL。
+- **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需表达固定点、线段、凸多边形与任意方向平端矩形，并与实际目标命中圆/矩形执行静态相交。2026-12-12 补证：引星棘刺按凸包边外偏端点构成 bevel 切角区域（非 miter）；激光全宽0.5/2.9、端点不延长（非 capsule）；假想敌：管真实 BOX 属 hitColliders，不能仅按圆近似。点选、端点锚、脉冲与生命周期归 Content；数学函数及现有 Shape/Targeting 的静态查询接口待讨论，不要求扩展扫掠/移动碰撞。
 - **消费者**：干员 1（引星棘刺 S3）；敌人 2（假想敌：铳强化 `9017_2`、冲击之械 `9027`）。
-- **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+- **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[2026-12-12 几何补核](../research/evidence/convex-region-laser-20261212/README.md)。
 
 #### #14 标准额度盾与次数盾按最终 HP 伤害类型准入
 - **位置**：[effect.md](effect.md)、[barrier.ts](../../src/core/effects/protection/barrier.ts)、[mitigation.ts](../../src/core/effects/protection/mitigation.ts)

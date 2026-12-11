@@ -1,0 +1,250 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-12"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-12",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "constants.json#/provenance/client/dll",
+          "fields.json#/provenance/client/dll",
+          "hitcolliders.json#/provenance/client/dll",
+          "laser.json#/provenance/client/dll",
+          "polygon.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "constants.json#/provenance/client/metadata",
+          "fields.json#/provenance/client/metadata",
+          "hitcolliders.json#/provenance/client/metadata",
+          "laser.json#/provenance/client/metadata",
+          "polygon.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "constants.json",
+      "fields.json",
+      "hitcolliders.json",
+      "laser.json",
+      "polygon.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "constants.json",
+        "kind": "record",
+        "bytes": 11337,
+        "sha256": "37fc19cb2913e709e75d74a32e9e7f83d04c2a9e913bed4e0d5c590ef231acb3"
+      },
+      {
+        "path": "fields.json",
+        "kind": "record",
+        "bytes": 17175,
+        "sha256": "167c6258af00dbdbb5a8a7714afac0ceae96949e9149e803c5782cabf9eddc23"
+      },
+      {
+        "path": "hitcolliders.json",
+        "kind": "record",
+        "bytes": 51512,
+        "sha256": "20ee952290caa1c90290c54082914175039d8d6042bcb6e4fe57fc97189a40e6"
+      },
+      {
+        "path": "laser.json",
+        "kind": "record",
+        "bytes": 62307,
+        "sha256": "79ad26fae86f327601e1480b6c5ce035db61a04e830528a0f552bbbb4b60abf6"
+      },
+      {
+        "path": "polygon.json",
+        "kind": "record",
+        "bytes": 196082,
+        "sha256": "0861bcbfb391a6b911254b9ceb749476d39b845a71b1544508521a5875e8855e"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 76224,
+          "mode": "disasm",
+          "records": [
+            "hitcolliders.json#/result/5",
+            "hitcolliders.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.EntityLocateRange.FetchColliders",
+          "address": "0x180a1cf80"
+        },
+        {
+          "index": 76340,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/25",
+            "polygon.json#/result/25/method"
+          ],
+          "fullname": "Torappu.Battle.Polygon2DPhysicsUtil.CircleLine",
+          "address": "0x180a3d000"
+        },
+        {
+          "index": 76341,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/30",
+            "polygon.json#/result/30/method"
+          ],
+          "fullname": "Torappu.Battle.Polygon2DPhysicsUtil.CirclePoint",
+          "address": "0x180a3d300"
+        },
+        {
+          "index": 76368,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/14",
+            "polygon.json#/result/14/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonRange.DoFindTargets_DISPOSE",
+          "address": "0x180a3e4f0"
+        },
+        {
+          "index": 76369,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/0",
+            "polygon.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonRange.InitPolygonCollidersIfNot",
+          "address": "0x180a3eca0"
+        },
+        {
+          "index": 76371,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/10",
+            "polygon.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonRange._OptimizeLineCollider",
+          "address": "0x180a3fee0"
+        },
+        {
+          "index": 79982,
+          "mode": "disasm",
+          "records": [
+            "hitcolliders.json#/result/0",
+            "hitcolliders.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Unit.OnAwake",
+          "address": "0x180b45330"
+        },
+        {
+          "index": 79990,
+          "mode": "disasm",
+          "records": [
+            "hitcolliders.json#/result/4",
+            "hitcolliders.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Unit.get_hitColliders",
+          "address": "0x180b4e830"
+        },
+        {
+          "index": 89193,
+          "mode": "disasm",
+          "records": [
+            "laser.json#/result/0",
+            "laser.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.LaserHitBehaviour.Init",
+          "address": "0x180e0a610"
+        },
+        {
+          "index": 89194,
+          "mode": "disasm",
+          "records": [
+            "laser.json#/result/4",
+            "laser.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.LaserHitBehaviour._UpdateBoxCollider",
+          "address": "0x180e0b2c0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Projectiles.LaserHitBehaviour",
+          "records": [
+            "fields.json#/result/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Thorn2PolygonRange",
+          "records": [
+            "fields.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Unit",
+          "records": [
+            "fields.json#/result/1"
+          ]
+        }
+      ],
+      "constants": [
+        {
+          "address": "0x1871b7e04",
+          "format": "<f",
+          "records": [
+            "constants.json#/result/2"
+          ]
+        },
+        {
+          "address": "0x1871b7e24",
+          "format": "<f",
+          "records": [
+            "constants.json#/result/0"
+          ]
+        },
+        {
+          "address": "0x1871b7e38",
+          "format": "<f",
+          "records": [
+            "constants.json#/result/3"
+          ]
+        },
+        {
+          "address": "0x1871b7eb0",
+          "format": "<f",
+          "records": [
+            "constants.json#/result/1"
+          ]
+        }
+      ],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

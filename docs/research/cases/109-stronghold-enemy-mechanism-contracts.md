@@ -22,7 +22,9 @@
 
 `targetApplied.application.hpLoss` 是足够的输入，#12 的在场位置 Change 保留正常速度/路线进度、不主动解绑的公共边界，余量/通行反射归具体 Content。区别：受到500的 received 而实损10，与实损500不能得到相同退行余额。`9016` 的弹道/Unit 同步是关联位置变更用例，不把 BObjectFollowerEnemy 整体复制成 Core 类型。见 [B](../evidence/enemy-e1-b-20261211/README.md) 与 [C](../evidence/enemy-e1-c-20261211/README.md) 的方法及对象锚点。
 
-铳强化 `9017_2` 的 `projectile_enemy_achunt_ray` 实际 LaserHitBehaviour 宽0.5，9027 对侧甲的连线实际 LaserHitBehaviour 宽2.9，两端为单位位置、方向非四向固定。沿 #24（[Case107](107-alchemist-moving-fields-and-polygon.md)）线段/区域与命中圆几何谓词，业务决定端点、宽度、作用寿命及效果。铳配置 lifeTime=60 字段的消费资格未独立闭合，不推出固定或无限时长。
+铳强化 `9017_2` 的 `projectile_enemy_achunt_ray` 实际 LaserHitBehaviour 全宽0.5，9027 对侧甲的连线实际 LaserHitBehaviour 全宽2.9。2026-12-12 [补核](../evidence/convex-region-laser-20261212/README.md) #89193/#89194 直接设置 BoxCollider2D.size=(宽,两端距离)、offset=(0,-length/2)，铳使用源与当前弹体位置，9027 的配置维护 startMapPos；项目二维按对应实际端点。为任意方向 **有限平端矩形**，既不延长端点、不加圆端帽，也不按障碍裁剪，不是 capsule 或无限射线。沿 #24（[Case107](107-alchemist-moving-fields-and-polygon.md)），业务决定端点、宽度、作用寿命及效果，零长度 Unity 物理行为未实测。铳配置 lifeTime=60 字段的消费资格未独立闭合，不推出固定或无限时长。
+
+同批管 `enemy_9021_acduml` 两形的实际根 BOX 4.95×2.95、offset=(0,1)/(1,1)，与 EnemyGiantBoss/EntityLocateRange 同对象。#79982 `Unit.OnAwake` 经 `GameObject.GetComponentsInternal` 的非递归同根取件写 m_hitColliers，#79990 返回该数组；故 BOX 是真实受击几何，不只是地图定位。S3 PolygonRectangle 的实际窄选可消费该类 BOX，不应宣称静态凸区只需单位圆。见上述补核。
 
 ## 4. 盾、同源转伤和按身份解冻（#14 / #20）
 
