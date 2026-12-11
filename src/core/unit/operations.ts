@@ -1,12 +1,15 @@
 import * as battlefield from "../battlefield/unit.js";
+import { assert } from "../common/assert.js";
 import { replaceIn } from "../common/object.js";
+import { Vec2 } from "../common/vector.js";
+import type { WorldPosition } from "../geometry/coordinate.js";
 import type { End, Unit } from "./unit.js";
 import * as units from "./query.js";
 import { appendEvents, type State as BattleState } from "../battle/state.js";
 import { end as endLifetime, register } from "../lifetime/operations.js";
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
-import type { Change } from "./change.js";
+import { createChange, type Change } from "./change.js";
 import * as lifecycle from "./hook.js";
 import { dispatch } from "../hook.js";
 
@@ -65,6 +68,16 @@ export function replace<U extends Unit>(battle: BattleState, updates: readonly U
     return replaceIn(battle, ["battlefield"], battlefield.update(battle.battlefield, updates));
 }
 /* eslint-enable @typescript-eslint/no-unnecessary-type-parameters */
+
+export function setPosition(position: WorldPosition): Change<Unit> {
+    assert(Vec2.is(position), "unit position must have two finite coordinates", TypeError);
+
+    return createChange<Unit>((self) =>
+        self.lifecycle === "ACTIVE" && !Vec2.equal(self.position, position)
+            ? { ...self, position }
+            : self,
+    );
+}
 
 export const config: Unit["config"] = {
     end: {

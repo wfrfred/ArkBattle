@@ -27,4 +27,4 @@ export { initialize } from "./initialize.js";
 
 export { ref, all } from "./query.js";
 
-export { add, update, remove } from "./operations.js";
+export { add, update, remove, setPosition } from "./operations.js";

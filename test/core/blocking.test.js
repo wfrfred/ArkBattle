@@ -12,8 +12,10 @@ import { blockable, blocker as blockerCapability, sides } from "../../dist/core/
 import * as layer from "../../dist/core/unit/capability/layer/index.js";
 import { updateTile } from "../../dist/core/battle/battlefield.js";
 import * as maps from "../../dist/core/battlefield/map/map.js";
+import { within } from "../../dist/core/battlefield/spatial/query.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { advanceMovement } from "../../dist/core/battle/step.js";
+import { fromTiles } from "../../dist/core/geometry/range.js";
 import { Vec2 } from "../../dist/core/common/vector.js";
 import { create as createModifier } from "../../dist/core/common/modifier.js";
 import * as rng from "../../dist/core/common/rng.js";
@@ -473,6 +475,33 @@ test("block offsets survive relation release while active departure and spatial 
         }));
     state = unit.update(state, departing, presence.appear([5, 1]));
     assert.equal(observed, true);
+});
+
+test("writing a blocked unit's position is visible immediately and the original offset resumes", () => {
+    let state = battle([
+        { definition: blocker, hooks: Hooks.empty(), initial: {}, position: [2, 1] },
+        { definition: enemy, hooks: Hooks.empty(), initial: {}, position: [2.25, 1] },
+    ]);
+    const owner = units.ref(get(state, 0));
+    const target = units.ref(get(state, 1));
+    state = blocking.acquire(state, owner, target);
+    state = advanceMovement({ ...state, tick: 2 });
+    const { relation, offset } = target.get(state).blockable;
+    assert.ok(offset);
+
+    const destination = [5, 1];
+    const range = fromTiles([[0, 0]], "RIGHT");
+    const relocated = units.update(state, target, units.setPosition(destination));
+    assert.deepEqual(target.get(relocated).position, destination);
+    assert.deepEqual(within(relocated.battlefield, range, destination), [target]);
+    assert.deepEqual(within(state.battlefield, range, destination), []);
+    assert.equal(target.get(relocated).blockable.relation, relation);
+    assert.equal(target.get(relocated).blockable.offset, offset);
+    assert.equal(blocking.blockerOf(relocated, target), owner);
+
+    const advanced = advanceMovement({ ...relocated, tick: 3 });
+    assert.deepEqual(target.get(advanced).position, [2.375, 1]);
+    assert.equal(target.get(advanced).blockable.offset, offset);
 });
 
 test("a blocker-defined offset determines the destination reached by Movement", () => {

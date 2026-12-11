@@ -42,6 +42,8 @@ Map 保存矩形地块布局、标记和阻隔边；构造时必须明确提供�
 
 Content 提交 Capability Change 或调用完整领域操作。`unit.update` 组织全批转换、一次发布与后续 Settlement；`unit.add`／`remove` 组织生命周期。纯 Field 写回不是这些操作的替代入口，完整协议见 [Unit 批量变更](api-conventions.md#51-unit-完整操作与批量变更)。
 
+`unit.setPosition(position)` 返回只更新 ACTIVE 单位世界坐标的 Change，要求两个有限分量。通过 `unit.update` 提交后，空间查询立即使用新坐标。既有阻挡关系、偏移、路线进度、速度和占格仍由各自的领域处理。调用方决定在场资格、落点及有关后继。
+
 ## Navigation 与 Spatial
 
 地块按移动方式投影通行资格：WALK 使用当前 walkCost，FLY 的基础代价为 1；阻隔边按其适用的移动方式限制出口。Overlay 只能增加禁止或提高代价，必须指定 cost，1 表示不提高代价；撤销一项不会解除其他来源的限制。Navigation 提供格图查询，Route 构造连续运动目标，实际位置推进由 Locomotion 处理，详见 [Navigation](navigation.md#职责与状态归属)。
