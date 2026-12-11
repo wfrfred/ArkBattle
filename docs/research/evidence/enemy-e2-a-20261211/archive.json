@@ -1,0 +1,247 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "blink-fragments.json#/provenance/client/dll",
+          "blink-methods.json#/provenance/client/dll",
+          "blink-type.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "blink-fragments.json#/provenance/client/metadata",
+          "blink-methods.json#/provenance/client/metadata",
+          "blink-type.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "blink-fragments.json",
+      "blink-methods.json",
+      "blink-type.json",
+      "config.json",
+      "event-names.json",
+      "tables.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "blink-fragments.json",
+        "kind": "record",
+        "bytes": 143311,
+        "sha256": "142c66c17184602dd7a9b9fbb6a5b9fe0c67a0a773eb62623a3abeb60646b2ea"
+      },
+      {
+        "path": "blink-methods.json",
+        "kind": "record",
+        "bytes": 46968,
+        "sha256": "a11461c8bec91ba8521b5b0732d19305db447ba0cb0df910efb3608b588fa1bd"
+      },
+      {
+        "path": "blink-type.json",
+        "kind": "record",
+        "bytes": 27332,
+        "sha256": "7bf488ba14cd77fc2cde5ad92bbd5fa5b8b6727c46ee097e299ed1d11e7c30ff"
+      },
+      {
+        "path": "config.json",
+        "kind": "record",
+        "bytes": 560660,
+        "sha256": "f0ebfa00cb608d6998c3191bd09a8c36852917c8e38dbbf48e65552677fed0bf"
+      },
+      {
+        "path": "event-names.json",
+        "kind": "record",
+        "bytes": 1629,
+        "sha256": "a10be6e35d402e0b75f4644acf46ce5c308f6923a98b850c5223eb602827df08"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 6308,
+        "sha256": "2dbac09a8106976d9a1d286c554b037f0ab59c820d63ba4c22ce5331c5022a33"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 146798,
+        "sha256": "f39cc6ede98de7d01ca82f7c7a246905b23b379c706ed87420aaf840e97f784d"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 78707,
+          "mode": "disasm",
+          "records": [
+            "blink-methods.json#/result/1",
+            "blink-methods.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Enemy.Blink",
+          "address": "0x180ae47f0"
+        },
+        {
+          "index": 103894,
+          "mode": "metadata",
+          "records": [
+            "blink-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlinkNode.get_skipDisappearCheckpoint",
+          "address": "0x18126c9f0"
+        },
+        {
+          "index": 103895,
+          "mode": "metadata",
+          "records": [
+            "blink-type.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlinkNode.get_allowedSource",
+          "address": "0x18126c990"
+        },
+        {
+          "index": 103896,
+          "mode": "disasm",
+          "records": [
+            "blink-methods.json#/result/0",
+            "blink-methods.json#/result/0/method",
+            "blink-type.json#/result/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlinkNode.Execute",
+          "address": "0x18126c120"
+        },
+        {
+          "index": 103897,
+          "mode": "metadata",
+          "records": [
+            "blink-type.json#/result/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlinkNode..ctor",
+          "address": "0x18126c930"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/BlinkNode",
+          "records": [
+            "blink-type.json#/result/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "config.json#/provenance/scriptBundle"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_0.663745.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_0.663745.ab",
+          "sha256": "aa23340714574a819419d5c685d244ddc28a613092fd8ee5a46a98981f4ffe41",
+          "records": [
+            "config.json#/prefabs/0/source"
+          ],
+          "bytes": 358492
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_4.8e1a7c.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_4.8e1a7c.ab",
+          "sha256": "1cd310d87e9d47158a27c4d24f3fe0ebaa0fd8b73becacab035dc4b8a6a60212",
+          "records": [
+            "config.json#/prefabs/1/source"
+          ],
+          "bytes": 212200
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "sha256": "e1340ad8eca0229dbd47f00606d6a498a5949c7d46d0f16e9a637002eec5073a",
+          "records": [
+            "config.json#/prefabs/2/source"
+          ],
+          "bytes": 148250
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_17.371f3c.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_17.371f3c.ab",
+          "sha256": "6138553817fcf0ac01a5b45f76b8934836e3e9a427495ba22ac4cce696abba8f",
+          "records": [
+            "config.json#/prefabs/3/source"
+          ],
+          "bytes": 371682
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_18.884ca5.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_18.884ca5.ab",
+          "sha256": "7e5b36e7a5fd0f39fe35cfe9d6fffa228c12b0a27f1bba363c789a3c4c618ec7",
+          "records": [
+            "config.json#/prefabs/4/source"
+          ],
+          "bytes": 895826
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "config.json#/projectiles/source"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "records": [
+            "config.json#/holder/source"
+          ],
+          "bytes": 2255959
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

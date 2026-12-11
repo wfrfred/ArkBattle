@@ -1,0 +1,74 @@
+{
+  "source": {
+    "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+    "bytes": 31640923,
+    "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+  },
+  "selection": {
+    "cqbw_t_1": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "damage_scale[out]": [
+      "ON_OUTPUT_DAMAGE"
+    ],
+    "empty": [],
+    "enemy_mdrock_s_1": [
+      "ON_BUFF_START"
+    ],
+    "enemy_mdrock_s_1[effect_a_creator]": [
+      "ON_BUFF_START"
+    ],
+    "enemy_mdrock_s_1[effect_b_creator]": [
+      "ON_BUFF_START"
+    ],
+    "enemy_mdrock_s_1[effect_c_creator]": [
+      "ON_BUFF_START"
+    ],
+    "enemy_mdrock_s_1[persistent]": [
+      "ON_BEFORE_ATTACK"
+    ],
+    "enemy_mdrock_s_2[shield][refresh]": [
+      "ON_BUFF_START"
+    ],
+    "enemy_mdrock_s_2[shield_last]": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "enemy_mdrock_s_2[shield_normal]": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "evade": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "instant_damage_magic[buff]": [
+      "ON_BUFF_START"
+    ],
+    "instant_damage_magic[splash]": [
+      "ON_BUFF_START"
+    ],
+    "instant_damage_physical[splash]": [
+      "ON_BUFF_START"
+    ],
+    "lslime_t_damage[self]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "mousek_shield": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "mousek_shield_end": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "periodic_magic_damage": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "shield": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "switch_mode_restart_fsm": [
+      "ON_BUFF_START",
+      "ON_BUFF_FINISH"
+    ],
+    "tower_t_3[be_enemy_instant]": [
+      "ON_BUFF_START"
+    ]
+  }
+}

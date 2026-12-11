@@ -1,0 +1,3242 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "sources": [
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/enemy_handbook_table.json",
+      "bytes": 1942381,
+      "sha256": "fac8ac3c16498f599bec979ec781e556c3879972d8cb0ee53c03586f56dfe625"
+    },
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/enemydata/enemy_database.json",
+      "bytes": 15985024,
+      "sha256": "0636e2c7b50826227868a6824cfef29947aba08cf7cb7d4ade1b646744aec3ce"
+    },
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json",
+      "bytes": 18422220,
+      "sha256": "354058e773ef2b88fea593b521bc3cbc0f03d2d19867a0545c128a015d7cc457"
+    },
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+      "bytes": 181081,
+      "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+    },
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "bytes": 31640923,
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+    },
+    {
+      "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+      "bytes": 53865,
+      "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+    }
+  ],
+  "handbook": {
+    "enemy_2004_balloon": {
+      "enemyId": "enemy_2004_balloon",
+      "enemyIndex": "JTM",
+      "enemyTags": null,
+      "sortId": 1564,
+      "name": "喷气人",
+      "enemyLevel": "BOSS",
+      "description": "哥伦比亚人茶余饭后的笑话之一，一个背着自制喷气背包，自称“超级神偷”的怪人，偷过最值钱的东西是一头驮兽。不过他能自制喷气背包，说不定是个高手。",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "被阻挡后会升空一段时间（有冷却时间），期间不会被阻挡",
+          "textFormat": "NORMAL"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "PHYSIC"
+      ],
+      "invisibleDetail": false
+    },
+    "enemy_2005_axetro": {
+      "enemyId": "enemy_2005_axetro",
+      "enemyIndex": "FSK",
+      "enemyTags": null,
+      "sortId": 1565,
+      "name": "“遗弃者”",
+      "enemyLevel": "BOSS",
+      "description": "“救援人员发现了一位被源石严重侵蚀的保安...已经变成了一个恐怖的怪物...现场一片狼藉...伤亡无法统计...去向不明”——雷姆必拓矿业记录",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "持续进行攻击时提高攻击力和攻击速度（有上限），停止攻击数秒后复原",
+          "textFormat": "NORMAL"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "PHYSIC"
+      ],
+      "invisibleDetail": false
+    },
+    "enemy_2008_flking": {
+      "enemyId": "enemy_2008_flking",
+      "enemyIndex": "GST",
+      "enemyTags": null,
+      "sortId": 1568,
+      "name": "“墓碑”",
+      "enemyLevel": "BOSS",
+      "description": "一位残忍、对你穷追不舍的杀手，这片大地孕育的暴力最终会降生到每一个施暴者身上。",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "使全战场我方所有单位攻击力、防御力减半，部署费用回复速度减半，再部署时间加倍",
+          "textFormat": "NORMAL"
+        },
+        {
+          "text": "周期性地添加正比于自身最大生命值的伤害防护<$ba.barrier>屏障</>",
+          "textFormat": "NORMAL"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "PHYSIC"
+      ],
+      "invisibleDetail": false
+    },
+    "enemy_2048_smgrd": {
+      "enemyId": "enemy_2048_smgrd",
+      "enemyIndex": "DB",
+      "enemyTags": null,
+      "sortId": 1588,
+      "name": "“邪魔的利刃”",
+      "enemyLevel": "BOSS",
+      "description": "“皇帝的利刃”生要见人，死要见国度，决不允许以此等失控的状态存在于世。它将被生前所有同僚猎杀，直至彻底消亡。",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "对【国度】中的我方单位造成高额物理伤害",
+          "textFormat": "NORMAL"
+        },
+        {
+          "text": "持续在自身周围8格生成【国度】，大幅降低其中我方单位的攻击速度",
+          "textFormat": "NORMAL"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "PHYSIC"
+      ],
+      "invisibleDetail": false
+    },
+    "enemy_2050_smsha": {
+      "enemyId": "enemy_2050_smsha",
+      "enemyIndex": "FSP",
+      "enemyTags": null,
+      "sortId": 1590,
+      "name": "陷落雪祀",
+      "enemyLevel": "BOSS",
+      "description": "肉体被转化，脱离人类范畴的萨米部落酋长。若是放任它继续游荡，便会成为“寒灾”。",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "攻击施加<$ba.cold>寒冷</>，且会在3个目标间跳跃，每次跳跃伤害降低",
+          "textFormat": "NORMAL"
+        },
+        {
+          "text": "【反自然馈赠】攻击其他敌人并在3个敌人间跳跃，提升它们的移动和攻击速度",
+          "textFormat": "SILENCE"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "MAGIC"
+      ],
+      "invisibleDetail": false
+    },
+    "enemy_2052_smgia": {
+      "enemyId": "enemy_2052_smgia",
+      "enemyIndex": "WVC",
+      "enemyTags": null,
+      "sortId": 1592,
+      "name": "纠缠藤蔓",
+      "enemyLevel": "BOSS",
+      "description": "受到自然呼唤而活化的植物傀儡，会对任何非萨米实体产生强烈反应。但由于藤蔓结构不稳定，很容易受到火焰影响。",
+      "attackType": null,
+      "ability": null,
+      "isInvalidKilled": false,
+      "overrideKillCntInfos": {},
+      "hideInHandbook": false,
+      "hideInStage": true,
+      "abilityList": [
+        {
+          "text": "受到来自自然环境的伤害时，自身在短时间内获得高额<$ba.fragile>脆弱</>",
+          "textFormat": "NORMAL"
+        },
+        {
+          "text": "能在数次攻击后<$ba.stun>晕眩</>我方单位",
+          "textFormat": "NORMAL"
+        }
+      ],
+      "linkEnemies": [],
+      "damageType": [
+        "PHYSIC"
+      ],
+      "invisibleDetail": false
+    }
+  },
+  "database": [
+    {
+      "pointer": "/enemies/1591",
+      "value": {
+        "Key": "enemy_2004_balloon",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "喷气人"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "一个背着自制喷气背包的怪人，被阻挡后会<@eb.key>飞起来</>一段时间"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2004_balloon"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 58000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 400
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 280
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 30.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 0.8
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 2.0
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 3
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": true,
+                  "m_value": false
+                },
+                "silenceImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "MELEE"
+              },
+              "motion": {
+                "m_defined": true,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": false,
+                "m_value": null
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 5
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": null,
+              "skills": [
+                {
+                  "prefabKey": "TakeOff",
+                  "priority": 0,
+                  "cooldown": 25.0,
+                  "initCooldown": 1.0,
+                  "spCost": 0,
+                  "blackboard": [
+                    {
+                      "key": "duration",
+                      "value": 7.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "balloon_s[fly].move_speed",
+                      "value": 0.5,
+                      "valueStr": null
+                    }
+                  ]
+                }
+              ],
+              "spData": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pointer": "/enemies/1592",
+      "value": {
+        "Key": "enemy_2005_axetro",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "“遗弃者”"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "一位被源石严重侵蚀的保安，<@eb.key>连续攻击</>时会提高攻击力和攻击速度，4秒不攻击后<@eb.key>清空</>"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2005_axetro"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 50000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 500
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 300
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 30.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 0.6
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 3.0
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 3
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": true,
+                  "m_value": false
+                },
+                "silenceImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "ALL"
+              },
+              "motion": {
+                "m_defined": true,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": false,
+                "m_value": null
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 5
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": true,
+                "m_value": 2.5
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": [
+                {
+                  "key": "atkup.atk",
+                  "value": 0.07,
+                  "valueStr": null
+                },
+                {
+                  "key": "atkup.attack_speed",
+                  "value": 5.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "atkup.max_stack_cnt",
+                  "value": 28.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "checker.delay",
+                  "value": 4.0,
+                  "valueStr": null
+                }
+              ],
+              "skills": null,
+              "spData": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pointer": "/enemies/1595",
+      "value": {
+        "Key": "enemy_2008_flking",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "“墓碑”"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "大幅度削弱我方单位的作战能力，会周期性地为自己添加抵御伤害的<@eb.key>护盾</>"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2008_flking"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 60000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 2000
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 330
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 55.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 0.5
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 3.5
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": true,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 6
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": true,
+                  "m_value": false
+                },
+                "silenceImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "ALL"
+              },
+              "motion": {
+                "m_defined": true,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": false,
+                "m_value": null
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 30
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": true,
+                "m_value": 2.2
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": [
+                {
+                  "key": "atkdown.atk_scale",
+                  "value": 0.4,
+                  "valueStr": null
+                }
+              ],
+              "skills": [
+                {
+                  "prefabKey": "refreshshield",
+                  "priority": 0,
+                  "cooldown": 30.0,
+                  "initCooldown": 10.0,
+                  "spCost": 0,
+                  "blackboard": [
+                    {
+                      "key": "hp_ratio",
+                      "value": 0.1,
+                      "valueStr": null
+                    }
+                  ]
+                }
+              ],
+              "spData": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pointer": "/enemies/1636",
+      "value": {
+        "Key": "enemy_2048_smgrd",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "“邪魔的利刃”"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "对【国度】内的单位造成高额物理伤害；持续在自身中心一定范围生成【国度】"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2048_smgrd"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 50000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 800
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 300
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 30.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 0.6
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 4.0
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 4
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "silenceImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "RANGED"
+              },
+              "motion": {
+                "m_defined": false,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": false,
+                "m_value": []
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 5
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": true,
+                "m_value": 2.4
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": [
+                {
+                  "key": "DamageUp.atk_scale",
+                  "value": 2.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "BlackFog.attack_speed",
+                  "value": -50.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "BlackFog.range_id",
+                  "value": 0.0,
+                  "valueStr": "x-4"
+                }
+              ],
+              "skills": null,
+              "spData": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pointer": "/enemies/1638",
+      "value": {
+        "Key": "enemy_2050_smsha",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "陷落雪祀"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "攻击会在3个目标间跳跃并附带寒冷，每次跳跃伤害降低；能攻击敌人并在敌人间跳跃，提升它们的移动和攻击速度"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2050_smsha"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 40000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 600
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 300
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 60.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 2.5
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 5.0
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 3
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "silenceImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "RANGED"
+              },
+              "motion": {
+                "m_defined": false,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": true,
+                "m_value": [
+                  "collapsal"
+                ]
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 5
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": true,
+                "m_value": 3.5
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": [
+                {
+                  "key": "Attack.attack@freeze",
+                  "value": 4.5,
+                  "valueStr": null
+                },
+                {
+                  "key": "Attack.attack@chain.max_target",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "Attack.attack@chain.atk_scale",
+                  "value": 0.85,
+                  "valueStr": null
+                },
+                {
+                  "key": "Attack.attack@projectile_range",
+                  "value": 1.6,
+                  "valueStr": null
+                }
+              ],
+              "skills": [
+                {
+                  "prefabKey": "ChainBuff",
+                  "priority": 0,
+                  "cooldown": 15.0,
+                  "initCooldown": 15.0,
+                  "spCost": 0,
+                  "blackboard": [
+                    {
+                      "key": "duration",
+                      "value": 10.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "move_speed",
+                      "value": 1.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "attack_speed",
+                      "value": 100.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "chain.max_target",
+                      "value": 3.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "projectile_range",
+                      "value": 1.6,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "chain.atk_scale",
+                      "value": 1.0,
+                      "valueStr": null
+                    },
+                    {
+                      "key": "atk_scale",
+                      "value": 0.1,
+                      "valueStr": null
+                    }
+                  ]
+                }
+              ],
+              "spData": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "pointer": "/enemies/1640",
+      "value": {
+        "Key": "enemy_2052_smgia",
+        "Value": [
+          {
+            "level": 0,
+            "enemyData": {
+              "name": {
+                "m_defined": true,
+                "m_value": "纠缠藤蔓"
+              },
+              "description": {
+                "m_defined": true,
+                "m_value": "数次攻击后<@eb.key>晕眩</>我方单位，由于藤蔓结构不稳定，很容易受到火焰影响"
+              },
+              "prefabKey": {
+                "m_defined": true,
+                "m_value": "enemy_2052_smgia"
+              },
+              "attributes": {
+                "maxHp": {
+                  "m_defined": true,
+                  "m_value": 90000
+                },
+                "atk": {
+                  "m_defined": true,
+                  "m_value": 1200
+                },
+                "def": {
+                  "m_defined": true,
+                  "m_value": 700
+                },
+                "magicResistance": {
+                  "m_defined": true,
+                  "m_value": 30.0
+                },
+                "cost": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "blockCnt": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "moveSpeed": {
+                  "m_defined": true,
+                  "m_value": 0.5
+                },
+                "attackSpeed": {
+                  "m_defined": true,
+                  "m_value": 100.0
+                },
+                "baseAttackTime": {
+                  "m_defined": true,
+                  "m_value": 3.0
+                },
+                "respawnTime": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "hpRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "spRecoveryPerSec": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "maxDeployCount": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "massLevel": {
+                  "m_defined": true,
+                  "m_value": 5
+                },
+                "baseForceLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "tauntLevel": {
+                  "m_defined": false,
+                  "m_value": 0
+                },
+                "epDamageResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epResistance": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitratePhysical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "damageHitrateMagical": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "epBreakRecoverSpeed": {
+                  "m_defined": false,
+                  "m_value": 0.0
+                },
+                "blockVolume": {
+                  "m_defined": false,
+                  "m_value": -1
+                },
+                "stunImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "silenceImmune": {
+                  "m_defined": true,
+                  "m_value": true
+                },
+                "sleepImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "frozenImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "levitateImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "disarmedCombatImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "fearedImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "palsyImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "attractImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "teleportImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                },
+                "groundBoundImmune": {
+                  "m_defined": false,
+                  "m_value": false
+                }
+              },
+              "applyWay": {
+                "m_defined": true,
+                "m_value": "MELEE"
+              },
+              "motion": {
+                "m_defined": false,
+                "m_value": "WALK"
+              },
+              "enemyTags": {
+                "m_defined": true,
+                "m_value": [
+                  "originiumartscraft"
+                ]
+              },
+              "lifePointReduce": {
+                "m_defined": true,
+                "m_value": 5
+              },
+              "levelType": {
+                "m_defined": true,
+                "m_value": "BOSS"
+              },
+              "rangeRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "numOfExtraDrops": {
+                "m_defined": false,
+                "m_value": 0
+              },
+              "viewRadius": {
+                "m_defined": false,
+                "m_value": 0.0
+              },
+              "notCountInTotal": {
+                "m_defined": false,
+                "m_value": false
+              },
+              "talentBlackboard": [
+                {
+                  "key": "Weak.weak[limit]",
+                  "value": 10.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "Weak.damage_scale",
+                  "value": 2.0,
+                  "valueStr": null
+                }
+              ],
+              "skills": [
+                {
+                  "prefabKey": "StunAttack",
+                  "priority": 0,
+                  "cooldown": 0.0,
+                  "initCooldown": 0.0,
+                  "spCost": 2,
+                  "blackboard": [
+                    {
+                      "key": "stun",
+                      "value": 15.0,
+                      "valueStr": null
+                    }
+                  ]
+                }
+              ],
+              "spData": {
+                "spType": "INCREASE_WHEN_ATTACK",
+                "maxSp": 2,
+                "initSp": 0,
+                "increment": 1.0
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "activityPointer": "/activity/AUTOCHESS/act3autochess/V3_1_1",
+  "activity": {
+    "effectInfoDataDict": {
+      "enemyeffect_b_7": {
+        "effectId": "enemyeffect_b_7",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "“遗弃者”·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个“遗弃者”，将其击倒者获得<@ba.vup>4</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 4,
+        "showTag": null,
+        "displayInHUD": false
+      },
+      "enemyeffect_b_8": {
+        "effectId": "enemyeffect_b_8",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "喷气人·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个喷气人，将其击倒者获得<@ba.vup>3</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 3,
+        "showTag": null,
+        "displayInHUD": false
+      },
+      "enemyeffect_b_17": {
+        "effectId": "enemyeffect_b_17",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "“墓碑”·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个“墓碑”，将其击倒者获得<@ba.vup>4</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 4,
+        "showTag": null,
+        "displayInHUD": false
+      },
+      "enemyeffect_b_22": {
+        "effectId": "enemyeffect_b_22",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "“邪魔的利刃”·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个“邪魔的利刃”，将其击倒者获得<@ba.vup>3</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 3,
+        "showTag": null,
+        "displayInHUD": false
+      },
+      "enemyeffect_b_23": {
+        "effectId": "enemyeffect_b_23",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "陷落雪祀·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个陷落雪祀，将其击倒者获得<@ba.vup>3</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 3,
+        "showTag": null,
+        "displayInHUD": false
+      },
+      "enemyeffect_b_24": {
+        "effectId": "enemyeffect_b_24",
+        "effectType": "ENEMY_GAIN",
+        "effectCounterType": "NONE",
+        "continuedRound": -1,
+        "effectName": "纠缠藤蔓·悬赏",
+        "effectDesc": "为自身<@ba.vup>下场作战</>添加1个纠缠藤蔓，将其击倒者获得<@ba.vup>3</>资金",
+        "effectDecoIconId": null,
+        "enemyPrice": 3,
+        "showTag": null,
+        "displayInHUD": false
+      }
+    },
+    "effectBuffInfoDataDict": {
+      "enemyeffect_b_7": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2005_axetro"
+            },
+            {
+              "key": "coin",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "enemyeffect_b_8": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2004_balloon"
+            },
+            {
+              "key": "coin",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "enemyeffect_b_17": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2008_flking"
+            },
+            {
+              "key": "coin",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "enemyeffect_b_22": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2048_smgrd"
+            },
+            {
+              "key": "coin",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "enemyeffect_b_23": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2050_smsha"
+            },
+            {
+              "key": "coin",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "enemyeffect_b_24": [
+        {
+          "key": "add_enemy_kill_gain_coin",
+          "blackboard": [
+            {
+              "key": "count",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "enemy_id",
+              "value": 0.0,
+              "valueStr": "enemy_2052_smgia"
+            },
+            {
+              "key": "coin",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "round",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "activityIdMatches": [
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_7/0/blackboard/1/valueStr",
+      "value": "enemy_2005_axetro"
+    },
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_8/0/blackboard/1/valueStr",
+      "value": "enemy_2004_balloon"
+    },
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_17/0/blackboard/1/valueStr",
+      "value": "enemy_2008_flking"
+    },
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_22/0/blackboard/1/valueStr",
+      "value": "enemy_2048_smgrd"
+    },
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_23/0/blackboard/1/valueStr",
+      "value": "enemy_2050_smsha"
+    },
+    {
+      "pointer": "/effectBuffInfoDataDict/enemyeffect_b_24/0/blackboard/1/valueStr",
+      "value": "enemy_2052_smgia"
+    }
+  ],
+  "effectReferences": [
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_7/effectId",
+      "value": "enemyeffect_b_7"
+    },
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_8/effectId",
+      "value": "enemyeffect_b_8"
+    },
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_17/effectId",
+      "value": "enemyeffect_b_17"
+    },
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_22/effectId",
+      "value": "enemyeffect_b_22"
+    },
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_23/effectId",
+      "value": "enemyeffect_b_23"
+    },
+    {
+      "pointer": "/effectInfoDataDict/enemyeffect_b_24/effectId",
+      "value": "enemyeffect_b_24"
+    }
+  ],
+  "levels": [
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_01.json",
+        "bytes": 22431,
+        "sha256": "098675f9bb9594181c0f174daebe4aa482a60bf94b77e354ca316e8962ae25b3"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_02.json",
+        "bytes": 26011,
+        "sha256": "121ab045b8672041a41b4385a9f9d5abd542e21243e46ec8bd75018e42cd2078"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_03.json",
+        "bytes": 26245,
+        "sha256": "e74e76b2932d3b3ffb46b50a10516143be475e3d4633648fe9066c5f46f0421d"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_04.json",
+        "bytes": 40657,
+        "sha256": "39f0221f5b6c550e9c2e465a13ee6d935f1e64b590fd9fc146e19dd7d928cfc9"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_05.json",
+        "bytes": 47457,
+        "sha256": "2efe9738ace2ddc487da4a521fa9798029063285c3640e6dfb8d8a152571fa2a"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_06.json",
+        "bytes": 46848,
+        "sha256": "9fb8b4565388bba80ce6f6a9978be1a5dd464158cc313cc981787031deeb6a3e"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_07.json",
+        "bytes": 56099,
+        "sha256": "e88e1b90d71bc2b8dbb31da70f365115ae0974c83c4c088119664d46e75d05fc"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_escaped_multi.json",
+        "bytes": 55051,
+        "sha256": "a3b39d66890bc64d04c026da754ce2696fa12ef2e114d7c92446acf96140aea3"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_escaped_single.json",
+        "bytes": 45247,
+        "sha256": "aa5ee75586b04a67c11ac2dd6d905089ea35df6cab9701550a785533367a556e"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h01.json",
+        "bytes": 60460,
+        "sha256": "18c60358798e8c59c7ebe6d36760013db6b54289e84d920a62c1aed347a73ed0"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h02.json",
+        "bytes": 62948,
+        "sha256": "00cf2bdb2c834c3a2c7d726a16de756760edb3563e6c452f6a848b67fa97e8f7"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h03.json",
+        "bytes": 62629,
+        "sha256": "fede046fa8c181f1027da37337ab04b305ab00378586a4dcf6ee7b1d1765eccf"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h04.json",
+        "bytes": 73138,
+        "sha256": "043463f127bb1279dcf26b5c22bd8e74de0a0b58715c8476c77b9708914c2ee1"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h05.json",
+        "bytes": 93824,
+        "sha256": "d101316039b9f008c62236804b72055e91939005bdaccf07de731068d04fbb13"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h06.json",
+        "bytes": 84264,
+        "sha256": "e5eb8d8030d7c1be9f819293f11b6f3eb83110852610b51c071cdd0df80f958d"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_01.json",
+        "bytes": 134298,
+        "sha256": "f649747800651199e1f5122286196a0875fa2944cc4a55920e31f77aaf93c7d4"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_01_s.json",
+        "bytes": 62291,
+        "sha256": "f6fc6d71232450c2d4f3d1aef1b575cfc6f405ea7309c4af9028ad127dfcddaf"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_02.json",
+        "bytes": 131643,
+        "sha256": "a86afff0a756bda96de247f071c33e2920117a97470da4c899f28ad3651430c7"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_02_s.json",
+        "bytes": 65009,
+        "sha256": "2ff010f5f1deadfc588368e23417b5313e685407c84c0a821364fd10f10dabb1"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_03.json",
+        "bytes": 194242,
+        "sha256": "758c38c3aba291e82bc84a5a79ef0ef1596c4bce4f80eb3e2556fe5e7183e2f8"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_03_s.json",
+        "bytes": 74663,
+        "sha256": "f53ae8490ecbff2569d90d556b6750e3d08476f9b8c95e9b1d31baacd4dd6c90"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_04.json",
+        "bytes": 209709,
+        "sha256": "931d26fa5f25aed30f7a83ea0f39b3a83a0f1b246e2bc417b52f0cf9ac1d36b2"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_04_s.json",
+        "bytes": 86369,
+        "sha256": "bec43556d4deea8b6d41fe18c163c889407e54e0a5261a89fe356ee4f33d8788"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_06.json",
+        "bytes": 191595,
+        "sha256": "be923c8ea523ee2534a9a9602cfe198dcaa5573d7adb5cbf35f98e15a5e5194a"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_06_s.json",
+        "bytes": 84456,
+        "sha256": "01aa57a26e7dc23e7176937540ac499f9cee566ee3b443d90a0d8c360f861cf3"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_07.json",
+        "bytes": 188786,
+        "sha256": "70fc43856e1d29270f241b222f8391f1e0546f66af2b45849c6c2bdb26b74f3c"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_07_s.json",
+        "bytes": 65444,
+        "sha256": "66d50eba35464b8c373229b2a374b7baf8db94eb5cb471820c56f19a1bc294d3"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_08.json",
+        "bytes": 127692,
+        "sha256": "ca8f1a2a337d5378029624ae7324b05323c19bbcc4a5f2f4cf9499f77f596919"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_08_s.json",
+        "bytes": 68130,
+        "sha256": "5b6077fe83cdddc11afdf42486c88913085d507e4ec2c121d130e4b0a1f6e876"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_09.json",
+        "bytes": 182254,
+        "sha256": "d3b8661824a40d78215477bed099086c24eb8be2ad9e2b30f872d85e2e75193b"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_09_s.json",
+        "bytes": 76922,
+        "sha256": "71e8e8700ff1e605d9c8601fea19f5155e7021d383f2d886ee09f87855c3e14f"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_10.json",
+        "bytes": 123529,
+        "sha256": "6326cdfa8674bf014e0e2bc57514e46f1cec82b6c135eb822d49ce3562fc898d"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_10_s.json",
+        "bytes": 63223,
+        "sha256": "1752f15be4e6cfac4d3ed49ee7843a7ce612ec649fda1607ca4f606558c4da7c"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_11.json",
+        "bytes": 125910,
+        "sha256": "1e1452403e9bede2275b5c91b781a9ba77758ff12ebd785c9531aefa61ca30c7"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_11_s.json",
+        "bytes": 65843,
+        "sha256": "90252edaa22beaf9af6de5afb6a5f074449a817c61b586d51d040d72cfff9170"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_01.json",
+        "bytes": 191187,
+        "sha256": "0ea8928af6a4ca6459419dbabdd9f370d1eaeef33c91284a0391e4ef5047b1d3"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_01_s.json",
+        "bytes": 82931,
+        "sha256": "0f2ccaded63e01ad5842c975ee09ab6a68470e3683b8406d002495702b344147"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_02.json",
+        "bytes": 136873,
+        "sha256": "171318d31a3d3f8cc376eaea6e40ff0769cf0b7ebfa9093d328001afcc1f563f"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_02_s.json",
+        "bytes": 64897,
+        "sha256": "dd26ff7474f7e30499137e4eef2b33335899f54da84e130c39e3fa7dff0cd0e1"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_03.json",
+        "bytes": 186605,
+        "sha256": "7c0916e885a97d380ff88df6636d0532e83fda87645a23c3d8c7e5d9c83beba8"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_03_s.json",
+        "bytes": 77009,
+        "sha256": "8201d5eef4d3fdf9e3fd56913f80c208bc95547f035f71292a067787a58b359f"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_04.json",
+        "bytes": 132465,
+        "sha256": "bb5db71356cca72b1a1cd25942fdee5e7d008147a41d97ac907a520a3824ebe1"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_04_s.json",
+        "bytes": 74430,
+        "sha256": "23969a48867f5555ade3b04d80a824c95de6e4ff6a240a99b6925dd4bd1c9cf5"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_05.json",
+        "bytes": 177370,
+        "sha256": "1f84535834fbd366223b9f5045ebf9659b48fc6a535a2ec9fd5ad64b0bccd116"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_05_s.json",
+        "bytes": 71553,
+        "sha256": "bb39eb12e270cce2a33505e36c2831ba71c1be4b16df43bb1d92ec0b6593d31c"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_06.json",
+        "bytes": 119876,
+        "sha256": "3632c06785639d977bf41b32bd9a83da2c7d1212296e3500b42bcb50546ba5fc"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_06_s.json",
+        "bytes": 57969,
+        "sha256": "c7989071edc9183f916d5882c285aac383e15abf2d8d39c93c2dc1c37ac3c52d"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m01.json",
+        "bytes": 542007,
+        "sha256": "e8328bc89df3e9133626d97d7d80a5aa89d5c72b1759bb318b0789ee0e79fedd"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m02.json",
+        "bytes": 574027,
+        "sha256": "5c593bb93ccb4cd9035fd3eae2e76aa8ae6af00deec2c494058b66d2bc3438fc"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m03.json",
+        "bytes": 563008,
+        "sha256": "e5e269e0fc67315d6bc243554eb211af4094c6229885eba5f24432ffb4264a52"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m04.json",
+        "bytes": 551922,
+        "sha256": "907b0036372fd3ffd5f7e8123cdec7e02ae8bf2111d9b32de1d2e8f2ae996f71"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m05.json",
+        "bytes": 536867,
+        "sha256": "0001e11c5fad8e34263a00110f62fb485891b579da08bc98c823115e1e8d0c7b"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m06.json",
+        "bytes": 539567,
+        "sha256": "4edc42e48905becd131b58d0cef11aeb7945f35cd7350e59b3f1dd6236bfd119"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m07.json",
+        "bytes": 540445,
+        "sha256": "66dc7bc68e30dbb7355f02ff6004c4e9434b5a80e1269346de42185caa1c12e0"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m08.json",
+        "bytes": 535974,
+        "sha256": "d2cf28a67f260aa925899b1c7c49819f9efec5701d774a72f1e12138692bfc2c"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m09.json",
+        "bytes": 531495,
+        "sha256": "8164228c18f7aab384f0f01b554acd668fe347099afe16016a5bed20ac013793"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m10.json",
+        "bytes": 531913,
+        "sha256": "b078d6954e8d67cde48aac01400d67b50d893c09ba2ce6f5793f9feb4238cb5c"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m11.json",
+        "bytes": 523997,
+        "sha256": "3c5f2706546e4e2c6e2dd245d60e1a043ab25a8fd0ae1f0050186aab19c4f33f"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m12.json",
+        "bytes": 531027,
+        "sha256": "bc577eb2ba9a75257af371145175f33d0269086a16aa1e47dce713860ca5dca1"
+      },
+      "hits": []
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_autochess_enemy_data.json",
+        "bytes": 216176,
+        "sha256": "7d9979a40cfc9b4e9b63eea2b734cb3857e59ff1888b32c38c3454e292d96789"
+      },
+      "hits": []
+    }
+  ],
+  "ranges": {
+    "x-4": {
+      "id": "x-4",
+      "direction": 1,
+      "grids": [
+        {
+          "row": 1,
+          "col": -1
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": -1
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": -1,
+          "col": -1
+        },
+        {
+          "row": -1,
+          "col": 0
+        },
+        {
+          "row": -1,
+          "col": 1
+        }
+      ]
+    }
+  },
+  "buffAliases": {
+    "e2c_cold": {
+      "attributes": {
+        "abnormalFlags": [
+          "COLD"
+        ],
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": [
+          {
+            "attributeType": "ATTACK_SPEED",
+            "formulaItem": "ADDITION",
+            "value": -30.0,
+            "loadFromBlackboard": false,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      },
+      "buffKey": "e2c_cold",
+      "loadFromDB": false,
+      "isDurableBuff": false,
+      "isDamageMissable": true,
+      "isSilenceable": false,
+      "isStunnable": false,
+      "isFreezable": false,
+      "isLevitatable": false,
+      "isGroundBoundable": false,
+      "statusResistable": "YES",
+      "templateKey": "e2c_cold",
+      "disableOverride": false,
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "refreshRemainingTimeWhenStackMax": false,
+      "clearAllStackCntWhenTimeUp": false,
+      "maxValidStackCnt": -1,
+      "independentCharacterSource": false,
+      "overrideEffectKey": "buff_cold",
+      "overrideOnEventPriority": false,
+      "onEventPriority": "DEFAULT",
+      "audioSignal": null,
+      "lifeTimeType": "LIMITED",
+      "takeSnapshotWhenExtend": false,
+      "durationKey": "freeze",
+      "remainingTimeKey": null,
+      "lifeTime": 0.0,
+      "triggerLifeType": "IMMEDIATELY",
+      "triggerCnt": 0,
+      "triggerInterval": -1.0,
+      "waitFirstTriggerInterval": true,
+      "firstTriggerInterval": -1.0,
+      "priority": -1,
+      "priorityBBKeys": null,
+      "stripBlackboardParamsWithBuffKey": false,
+      "blackboard": null,
+      "enableInitDirectionFromSource": false
+    },
+    "e2c_freeze": {
+      "attributes": {
+        "abnormalFlags": [
+          "FROZEN"
+        ],
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": null
+      },
+      "buffKey": "e2c_freeze",
+      "loadFromDB": false,
+      "isDurableBuff": false,
+      "isDamageMissable": true,
+      "isSilenceable": false,
+      "isStunnable": false,
+      "isFreezable": false,
+      "isLevitatable": false,
+      "isGroundBoundable": false,
+      "statusResistable": "AUTOMATIC",
+      "templateKey": "empty",
+      "disableOverride": false,
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "refreshRemainingTimeWhenStackMax": false,
+      "clearAllStackCntWhenTimeUp": false,
+      "maxValidStackCnt": -1,
+      "independentCharacterSource": false,
+      "overrideEffectKey": "buff_frozen",
+      "overrideOnEventPriority": false,
+      "onEventPriority": "DEFAULT",
+      "audioSignal": null,
+      "lifeTimeType": "LIMITED",
+      "takeSnapshotWhenExtend": false,
+      "durationKey": "freeze",
+      "remainingTimeKey": null,
+      "lifeTime": 0.0,
+      "triggerLifeType": "IMMEDIATELY",
+      "triggerCnt": 0,
+      "triggerInterval": -1.0,
+      "waitFirstTriggerInterval": true,
+      "firstTriggerInterval": -1.0,
+      "priority": -1,
+      "priorityBBKeys": null,
+      "stripBlackboardParamsWithBuffKey": false,
+      "blackboard": null,
+      "enableInitDirectionFromSource": false
+    },
+    "weak[limit]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": null
+      },
+      "buffKey": "weak",
+      "loadFromDB": false,
+      "isDurableBuff": false,
+      "isDamageMissable": true,
+      "isSilenceable": false,
+      "isStunnable": false,
+      "isFreezable": false,
+      "isLevitatable": false,
+      "isGroundBoundable": false,
+      "statusResistable": "AUTOMATIC",
+      "templateKey": "damage_scale[input]",
+      "disableOverride": false,
+      "overrideKey": "weak[bonus]",
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "refreshRemainingTimeWhenStackMax": false,
+      "clearAllStackCntWhenTimeUp": false,
+      "maxValidStackCnt": -1,
+      "independentCharacterSource": false,
+      "overrideEffectKey": "buff_weak[limit]",
+      "overrideOnEventPriority": false,
+      "onEventPriority": "DEFAULT",
+      "audioSignal": null,
+      "lifeTimeType": "LIMITED",
+      "takeSnapshotWhenExtend": false,
+      "durationKey": "weak[limit]",
+      "remainingTimeKey": null,
+      "lifeTime": 0.0,
+      "triggerLifeType": "IMMEDIATELY",
+      "triggerCnt": 0,
+      "triggerInterval": -1.0,
+      "waitFirstTriggerInterval": true,
+      "firstTriggerInterval": -1.0,
+      "priority": -1,
+      "priorityBBKeys": [
+        "damage_scale"
+      ],
+      "stripBlackboardParamsWithBuffKey": false,
+      "blackboard": null,
+      "enableInitDirectionFromSource": false
+    },
+    "stun": {
+      "attributes": {
+        "abnormalFlags": [
+          "STUNNED"
+        ],
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": null
+      },
+      "buffKey": "stun",
+      "loadFromDB": false,
+      "isDurableBuff": false,
+      "isDamageMissable": true,
+      "isSilenceable": false,
+      "isStunnable": false,
+      "isFreezable": false,
+      "isLevitatable": false,
+      "isGroundBoundable": false,
+      "statusResistable": "AUTOMATIC",
+      "templateKey": "empty",
+      "disableOverride": false,
+      "overrideKey": null,
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "refreshRemainingTimeWhenStackMax": false,
+      "clearAllStackCntWhenTimeUp": false,
+      "maxValidStackCnt": -1,
+      "independentCharacterSource": false,
+      "overrideEffectKey": "buff_stun",
+      "overrideOnEventPriority": false,
+      "onEventPriority": "DEFAULT",
+      "audioSignal": null,
+      "lifeTimeType": "LIMITED",
+      "takeSnapshotWhenExtend": false,
+      "durationKey": "stun",
+      "remainingTimeKey": null,
+      "lifeTime": 0.0,
+      "triggerLifeType": "IMMEDIATELY",
+      "triggerCnt": 0,
+      "triggerInterval": -1.0,
+      "waitFirstTriggerInterval": true,
+      "firstTriggerInterval": -1.0,
+      "priority": -1,
+      "priorityBBKeys": null,
+      "stripBlackboardParamsWithBuffKey": false,
+      "blackboard": null,
+      "enableInitDirectionFromSource": false
+    },
+    "status_resistance[inf]": {
+      "attributes": {
+        "abnormalFlags": null,
+        "abnormalImmunes": null,
+        "abnormalAntis": null,
+        "abnormalCombos": null,
+        "abnormalComboImmunes": null,
+        "attributeModifiers": [
+          {
+            "attributeType": "ONE_MINUS_STATUS_RESISTANCE",
+            "formulaItem": "FINAL_SCALER",
+            "value": 0.0,
+            "loadFromBlackboard": true,
+            "fetchBaseValueFromSourceEntity": false
+          }
+        ]
+      },
+      "buffKey": "status_resistance[inf]",
+      "loadFromDB": false,
+      "isDurableBuff": false,
+      "isDamageMissable": false,
+      "isSilenceable": false,
+      "isStunnable": false,
+      "isFreezable": false,
+      "isLevitatable": false,
+      "isGroundBoundable": false,
+      "statusResistable": "AUTOMATIC",
+      "templateKey": "empty",
+      "disableOverride": false,
+      "overrideKey": "status_resistance[bonus]",
+      "overrideType": "DEFAULT",
+      "maxStackCnt": 1,
+      "refreshRemainingTimeWhenStackMax": false,
+      "clearAllStackCntWhenTimeUp": false,
+      "maxValidStackCnt": -1,
+      "independentCharacterSource": false,
+      "overrideEffectKey": null,
+      "overrideOnEventPriority": false,
+      "onEventPriority": "DEFAULT",
+      "audioSignal": null,
+      "lifeTimeType": "INFINITY",
+      "takeSnapshotWhenExtend": false,
+      "durationKey": null,
+      "remainingTimeKey": null,
+      "lifeTime": 0.0,
+      "triggerLifeType": "IMMEDIATELY",
+      "triggerCnt": 0,
+      "triggerInterval": -1.0,
+      "waitFirstTriggerInterval": true,
+      "firstTriggerInterval": -1.0,
+      "priority": -1,
+      "priorityBBKeys": [
+        "one_minus_status_resistance"
+      ],
+      "stripBlackboardParamsWithBuffKey": false,
+      "blackboard": [],
+      "enableInitDirectionFromSource": false
+    }
+  },
+  "mirrorTemplates": {
+    "e2c_cold": {
+      "templateKey": "e2c_cold",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_buffKeys": [
+              "e2c_cold",
+              "e2c_freeze"
+            ],
+            "isAND": false,
+            "_loadFromBlackboard": false,
+            "_checkBuffSource": false,
+            "_buffSourceType": "BUFF_SOURCE",
+            "_checkSourceHost": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+CheckAbnormalImmune, Assembly-CSharp",
+              "_abnormalFlag": "FROZEN",
+              "_targetType": "BUFF_OWNER",
+              "_isUnset": true
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffById, Assembly-CSharp",
+                "_buffKey": "e2c_freeze",
+                "_buffOwner": "BUFF_OWNER",
+                "_isDerivedBuff": false,
+                "_loadFromBlackboard": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_failIfNotAdded": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                "_buffKey": "e2c_cold",
+                "_loadFromBlackboard": false,
+                "_decCntIfStack": false,
+                "_updateOverrideMap": true,
+                "_targetType": "BUFF_OWNER",
+                "_checkBuffSource": false,
+                "_sourceType": "BUFF_SOURCE",
+                "_alsoClearNullSource": false,
+                "_finishHostBuff": false,
+                "_excludeThisBuff": false,
+                "_decCntKey": null,
+                "_decCnt": 1
+              }
+            ],
+            "_failNodes": null
+          }
+        ]
+      }
+    },
+    "damage_scale[input]": {
+      "templateKey": "damage_scale[input]",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+DamageScale, Assembly-CSharp",
+            "_filterDamageType": true,
+            "_damageMask": "ANY_ATTACK_EXCEPT_ELEMENT",
+            "_filterApplyWay": false,
+            "_applyWayFilter": "NONE",
+            "_filterModifierKey": false,
+            "_modifierKey": "",
+            "_isOneMinus": false,
+            "_isStackable": false,
+            "_isValidStackCnt": false,
+            "_cachedDeltaValueToBBKey": "",
+            "_customKey": ""
+          }
+        ]
+      }
+    },
+    "shield_all": {
+      "templateKey": "shield_all",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+BlockDamage, Assembly-CSharp",
+            "_filterDamageType": false,
+            "_damageMask": "PHYSICAL",
+            "_useDynamicVar": true,
+            "_allowNegativeDynamicVar": false,
+            "_useFixedValue": false,
+            "_showDamageNumber": false,
+            "_specifyBlockEffect": null,
+            "_useSource": false,
+            "_sourceType": "SOURCE",
+            "_filterApplyWay": false,
+            "_applyWayFilter": "NONE",
+            "_showShieldUI": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero, Assembly-CSharp",
+            "_var": "dynamic",
+            "_noVarShowWarning": true
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+            "_decCntIfStack": false,
+            "_updateOverrideMap": true
+          }
+        ]
+      }
+    },
+    "enemy_smgia_t_weak": {
+      "templateKey": "enemy_smgia_t_weak",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_TAKE_DAMAGE": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer, Assembly-CSharp",
+            "_filterAttackType": false,
+            "_attackTypeFilter": "NONE",
+            "_filterDamageType": false,
+            "_damageMask": "NONE",
+            "_filterSharedMask": true,
+            "_sharedFlag": "IS_ENVIRONMENT_DAMAGE",
+            "_filterModifierSource": false,
+            "_source": "BUFF_OWNER",
+            "_filterBySourceId": false,
+            "_sourceId": null,
+            "_checkHasScource": false,
+            "_isNoSource": false,
+            "_filterModifierCancelled": false,
+            "_filterApplyWay": false,
+            "_applyWay": "NONE"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [],
+                "abnormalImmunes": [],
+                "abnormalAntis": [],
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": []
+              },
+              "buffKey": "weak[limit]",
+              "loadFromDB": true,
+              "isDurableBuff": false,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "empty",
+              "disableOverride": false,
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": null,
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": null,
+              "lifeTimeType": "LIMITED",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": null,
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "IMMEDIATELY",
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": [],
+              "stripBlackboardParamsWithBuffKey": false,
+              "blackboard": [],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": true,
+            "_finishDerivedBuffIfParentFinish": true,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [],
+                "abnormalImmunes": [],
+                "abnormalAntis": [],
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": []
+              },
+              "buffKey": "enemy_smgia_weak[effect]",
+              "loadFromDB": false,
+              "isDurableBuff": false,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "empty",
+              "disableOverride": false,
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": "enemy_smgia_debuff",
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": null,
+              "lifeTimeType": "LIMITED",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": "weak[limit]",
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "IMMEDIATELY",
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": [],
+              "stripBlackboardParamsWithBuffKey": false,
+              "blackboard": [],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": true,
+            "_finishDerivedBuffIfParentFinish": true,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          }
+        ]
+      }
+    },
+    "enemy_balloon_s[fly]": {
+      "templateKey": "enemy_balloon_s[fly]",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_FINISH": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ChangeMotionMode, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_resetToDefault": true,
+            "_motionMode": "WALK"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+            "_modeIndex": 0,
+            "_loadModeFromBlackboard": false,
+            "_restoreDefault": true,
+            "_restartFSM": true,
+            "_targetType": "TARGET"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+            "_buff": {
+              "attributes": {
+                "abnormalFlags": [
+                  "BLOCK_FREE"
+                ],
+                "abnormalImmunes": [],
+                "abnormalAntis": null,
+                "abnormalCombos": [],
+                "abnormalComboImmunes": [],
+                "attributeModifiers": [
+                  {
+                    "attributeType": "MOVE_SPEED",
+                    "formulaItem": "FINAL_SCALER",
+                    "value": -0.8999999761581421,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              },
+              "buffKey": "balloon_s[land]",
+              "loadFromDB": false,
+              "isDurableBuff": false,
+              "isDamageMissable": false,
+              "isSilenceable": false,
+              "isStunnable": false,
+              "isFreezable": false,
+              "isLevitatable": false,
+              "isGroundBoundable": false,
+              "statusResistable": "AUTOMATIC",
+              "templateKey": "empty",
+              "disableOverride": false,
+              "overrideKey": null,
+              "overrideType": "DEFAULT",
+              "maxStackCnt": 1,
+              "refreshRemainingTimeWhenStackMax": false,
+              "clearAllStackCntWhenTimeUp": false,
+              "maxValidStackCnt": -1,
+              "independentCharacterSource": false,
+              "overrideEffectKey": "",
+              "overrideOnEventPriority": false,
+              "onEventPriority": "DEFAULT",
+              "audioSignal": "balloon_s[land]",
+              "lifeTimeType": "LIMITED",
+              "takeSnapshotWhenExtend": false,
+              "durationKey": "land_time",
+              "remainingTimeKey": null,
+              "lifeTime": 0.0,
+              "triggerLifeType": "IMMEDIATELY",
+              "triggerCnt": 0,
+              "triggerInterval": -1.0,
+              "waitFirstTriggerInterval": true,
+              "firstTriggerInterval": -1.0,
+              "priority": -1,
+              "priorityBBKeys": [],
+              "stripBlackboardParamsWithBuffKey": true,
+              "blackboard": [
+                {
+                  "key": "land_time",
+                  "value": 1.3329999446868896,
+                  "valueStr": null
+                }
+              ],
+              "enableInitDirectionFromSource": false
+            },
+            "_buffOwner": "BUFF_OWNER",
+            "_useSpecialBuffSource": false,
+            "_specialBuffSource": "BUFF_SOURCE",
+            "_isDerivedBuff": false,
+            "_finishDerivedBuffIfParentFinish": false,
+            "_inherateSourceProjectileFromParentBuff": false,
+            "_hookEffectKeyFromSourceProjectile": false
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_OWNER",
+            "_effectKey": "enemy_balloon_land_01_start_l",
+            "_useSourceFaceVactor": false,
+            "_useSourceToTargetDirection": false,
+            "_useConstDirection": false,
+            "_constDirection": "UP",
+            "_createEffectHoldBySource": false,
+            "_createEffectConstDirectionHoldBySource": false,
+            "_useAttackPlaybackSpeed": false,
+            "_manualSetPlaybackSpeed": false,
+            "_blackboardKey": "",
+            "_playbackSpeed": 1.0
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_OWNER",
+            "_effectKey": "enemy_balloon_land_01_start_r",
+            "_useSourceFaceVactor": false,
+            "_useSourceToTargetDirection": false,
+            "_useConstDirection": false,
+            "_constDirection": "UP",
+            "_createEffectHoldBySource": false,
+            "_createEffectConstDirectionHoldBySource": false,
+            "_useAttackPlaybackSpeed": false,
+            "_manualSetPlaybackSpeed": false,
+            "_blackboardKey": "",
+            "_playbackSpeed": 1.0
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+            "_targetType": "BUFF_OWNER",
+            "_sourceType": "BUFF_OWNER",
+            "_effectKey": "enemy_balloon_land_01_start_02",
+            "_useSourceFaceVactor": false,
+            "_useSourceToTargetDirection": false,
+            "_useConstDirection": false,
+            "_constDirection": "UP",
+            "_createEffectHoldBySource": false,
+            "_createEffectConstDirectionHoldBySource": false,
+            "_useAttackPlaybackSpeed": false,
+            "_manualSetPlaybackSpeed": false,
+            "_blackboardKey": "",
+            "_playbackSpeed": 1.0
+          }
+        ],
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+ChangeMotionMode, Assembly-CSharp",
+            "_target": "BUFF_OWNER",
+            "_resetToDefault": false,
+            "_motionMode": "WALK"
+          },
+          {
+            "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+            "_modeIndex": 1,
+            "_loadModeFromBlackboard": false,
+            "_restoreDefault": false,
+            "_restartFSM": true,
+            "_targetType": "TARGET"
+          }
+        ]
+      }
+    },
+    "rogue_3_blackfog": {
+      "templateKey": "rogue_3_blackfog",
+      "effectKey": "",
+      "onEventPriority": "DEFAULT",
+      "eventToActions": {
+        "ON_BUFF_START": [
+          {
+            "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+            "_conditionNode": {
+              "$type": "Torappu.Battle.Action.Nodes+IfTargetSide, Assembly-CSharp",
+              "_sideMask": "ALLY",
+              "_targetType": "BUFF_OWNER"
+            },
+            "_succeedNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": [
+                      {
+                        "attributeType": "ATTACK_SPEED",
+                        "formulaItem": "ADDITION",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      }
+                    ]
+                  },
+                  "buffKey": "rogue_3_blackfog[ally]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "empty",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "UNIQUE",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "INFINITY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false
+              }
+            ],
+            "_failNodes": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": [
+                      {
+                        "attributeType": "ATTACK_SPEED",
+                        "formulaItem": "ADDITION",
+                        "value": 0.0,
+                        "loadFromBlackboard": true,
+                        "fetchBaseValueFromSourceEntity": false
+                      }
+                    ]
+                  },
+                  "buffKey": "rogue_3_blackfog[enemy]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "empty",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "UNIQUE",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "INFINITY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": true,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_buffOwner": "BUFF_OWNER",
+                "_useSpecialBuffSource": false,
+                "_specialBuffSource": "BUFF_SOURCE",
+                "_isDerivedBuff": true,
+                "_finishDerivedBuffIfParentFinish": true,
+                "_inherateSourceProjectileFromParentBuff": false,
+                "_hookEffectKeyFromSourceProjectile": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
