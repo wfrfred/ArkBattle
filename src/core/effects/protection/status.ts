@@ -1,4 +1,3 @@
-import { compose, optional, type Change } from "../../unit/change.js";
 import { removeHook, setHook } from "../../unit/hook.js";
 import { update as updateUnit } from "../../unit/operations.js";
 
@@ -10,58 +9,29 @@ import { ref } from "../../effect/effect.js";
 import type { Definition } from "../../effect/definition.js";
 import * as vitality from "../../unit/capability/vitality/capability.js";
 import { lossCommitting } from "../../unit/capability/vitality/hook.js";
-import type { Restriction as VitalityRestriction } from "../../unit/capability/vitality/restriction.js";
-import * as elemental from "../../unit/capability/elemental/capability.js";
-import type { DamageRestriction } from "../../unit/capability/elemental/restriction.js";
 import * as shiftable from "../../unit/capability/shifting/shiftable.js";
-import * as targetable from "../../unit/capability/targetable/capability.js";
+import type { Targetable } from "../../unit/capability/targetable/capability.js";
 import type { Unit } from "../../unit/unit.js";
-import { untargetableRestriction } from "../visibility.js";
+import { isIsolated } from "../abnormal/isolate.js";
 import { isSleeping } from "../abnormal/sleep.js";
 import { hasEffectiveEffect, isEffectiveEffect } from "../abnormal/rules.js";
+import { invincibilityRestrictions } from "./invincibility-restrictions.js";
+
+export {
+    invincibleRestriction,
+    invincibleHpDamageRestriction,
+    invincibleEpDamageRestriction,
+} from "./invincibility-restrictions.js";
 
 export type UnbalanceImmunityDefinition = Definition<object, Unit & shiftable.Shiftable>;
 
-export type InvincibleDefinition = Definition<object, Unit & targetable.Targetable>;
+export type InvincibleDefinition = Definition<object, Unit & Targetable>;
 
 export type UndeadDefinition = Definition<object, Unit & vitality.Vitality>;
 
 export type HealFreeDefinition = Definition<object, Unit>;
 
 const forceImmunity: shiftable.Restriction = { allows: () => false };
-
-function receptionRestrictions(id: string, enabled: boolean): Change<Unit> {
-    return compose(
-        optional(
-            elemental.hasElemental,
-            enabled
-                ? elemental.setRestriction("damageRestrictions", {
-                      id,
-                      value: invincibleEpDamageRestriction,
-                      group: null,
-                  })
-                : elemental.removeRestriction("damageRestrictions", id),
-        ),
-        optional(
-            vitality.hasVitality,
-            enabled
-                ? vitality.setRestriction({ id, value: invincibleHpDamageRestriction, group: null })
-                : vitality.removeRestriction(id),
-        ),
-    );
-}
-
-export const invincibleRestriction: targetable.Restriction = {
-    allows: untargetableRestriction.allows,
-};
-
-export const invincibleHpDamageRestriction: VitalityRestriction = {
-    allows: (_battle, { request }) => request.nature === "LOSS",
-};
-
-export const invincibleEpDamageRestriction: DamageRestriction = {
-    allows: () => false,
-};
 
 export const unbalanceImmunity: UnbalanceImmunityDefinition = {
     id: "protection/unbalance-immunity",
@@ -94,25 +64,14 @@ export const invincible: InvincibleDefinition = {
     onEnable(state, self) {
         const id = `@effect/${self.id}/invincible`;
 
-        state = updateUnit(
-            state,
-            self.ref.host,
-            compose(
-                targetable.setRestriction({ id, value: invincibleRestriction, group: null }),
-                receptionRestrictions(id, true),
-            ),
-        );
+        state = updateUnit(state, self.ref.host, invincibilityRestrictions(id, true));
 
         return reconcile(state, self.ref.host);
     },
     onDisable(state, self) {
         const id = `@effect/${self.id}/invincible`;
 
-        state = updateUnit(
-            state,
-            self.ref.host,
-            compose(targetable.removeRestriction(id), receptionRestrictions(id, false)),
-        );
+        state = updateUnit(state, self.ref.host, invincibilityRestrictions(id, false));
 
         return reconcile(state, self.ref.host);
     },
@@ -121,6 +80,7 @@ export const invincible: InvincibleDefinition = {
 export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
     return (
         isSleeping(battle, host) ||
+        isIsolated(battle, host) ||
         forHost(battle, host).some(
             (effect) => effect.definition === invincible && effect.lifecycle === "ACTIVE",
         )

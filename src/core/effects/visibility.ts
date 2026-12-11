@@ -1,12 +1,19 @@
-import { update as updateUnit } from "../unit/operations.js";
-
+import type { State as BattleState } from "../battle/state.js";
+import type { Ref } from "../common/ref.js";
 import type { Definition } from "../effect/index.js";
+import { update as updateUnit } from "../unit/operations.js";
 import type { Unit } from "../unit/index.js";
 import { blocker } from "../unit/capability/blocking/index.js";
 import { areHostile, hasSide } from "../unit/capability/classification/index.js";
 import { hasLayer, resolveType } from "../unit/capability/layer/index.js";
 import * as targetable from "../unit/capability/targetable/capability.js";
-import { anti, immunity, type AntiDefinition, type ImmunityDefinition } from "./abnormal/rules.js";
+import {
+    anti,
+    hasEffectiveEffect,
+    immunity,
+    type AntiDefinition,
+    type ImmunityDefinition,
+} from "./abnormal/rules.js";
 
 export type InvisibleDefinition = Definition<object, Unit & targetable.Targetable>;
 
@@ -103,6 +110,14 @@ export const allyUntargetable: AllyUntargetableDefinition = restriction(
     "visibility/ally-untargetable",
     allyUntargetableRestriction,
 );
+
+export function isAllyUntargetable(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, allyUntargetable);
+}
+
+export const allyUntargetableImmunity: ImmunityDefinition = immunity("immunity/ally-untargetable", [
+    allyUntargetable.id,
+]);
 
 export const invisibleImmunity: ImmunityDefinition = immunity("immunity/invisible", [
     invisible.id,

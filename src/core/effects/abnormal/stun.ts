@@ -18,6 +18,8 @@ export type StunDefinition = Definition<object, Unit>;
 
 export type StunPurificationDefinition = Definition<object, Unit>;
 
+export const UNABLE_TO_ACT_ID = "control/unable-to-act";
+
 export const stunRestriction: Restriction<unknown> = { allows: () => false };
 
 export const stun: StunDefinition = {
@@ -59,3 +61,9 @@ export const stunPurification: StunPurificationDefinition = {
             () => true,
         ),
 };
+
+export const unableToActImmunity: ImmunityDefinition = immunity("immunity/unable-to-act", [
+    UNABLE_TO_ACT_ID,
+]);
+
+export const unableToActAnti: AntiDefinition = anti("anti/unable-to-act", [UNABLE_TO_ACT_ID]);

@@ -22,47 +22,65 @@ export function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, disarm) && !isInvincible(battle, host);
 }
 
+export function isForceDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, forceDisarm);
+}
+
 export const disarmRestriction: action.Restriction = {
     allows: (battle, { self, definition }) =>
         !definition.normalAttack || !isDisarmed(battle, units.ref(self)),
 };
 
-export const disarm: DisarmDefinition = {
-    id: "control/disarm",
-    group: null,
-    initialize: () => ({}),
-    canEnable: (battle, self) => !isInvincible(battle, self.ref.host),
-    onEnable(state, self) {
-        const host = self.ref.host;
-        state = updateUnit(
-            state,
-            host,
-            optional(
-                action.hasAction,
-                action.setRestriction({
-                    id: `@effect/${self.id}/disarm`,
-                    value: disarmRestriction,
-                    group: null,
-                }),
-            ),
-        );
-
-        return interruptActions(
-            state,
-            host,
-            (battle, { self: current, definition }) =>
-                current.lifecycle === "ACTIVE" &&
-                isDisarmed(battle, host) &&
-                definition.normalAttack,
-        );
-    },
-    onDisable: (state, self) =>
-        updateUnit(
-            state,
-            self.ref.host,
-            optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/disarm`)),
-        ),
+const forceDisarmRestriction: action.Restriction = {
+    allows: (battle, { self, definition }) =>
+        !definition.normalAttack || !isForceDisarmed(battle, units.ref(self)),
 };
+
+function createDisarm(id: string, restriction: action.Restriction): DisarmDefinition {
+    return {
+        id,
+        group: null,
+        initialize: () => ({}),
+        onEnable(state, self) {
+            const host = self.ref.host;
+            state = updateUnit(
+                state,
+                host,
+                optional(
+                    action.hasAction,
+                    action.setRestriction({
+                        id: `@effect/${self.id}/disarm`,
+                        value: restriction,
+                        group: null,
+                    }),
+                ),
+            );
+
+            return interruptActions(
+                state,
+                host,
+                (battle, context) =>
+                    context.self.lifecycle === "ACTIVE" && !restriction.allows(battle, context),
+            );
+        },
+        onDisable: (state, self) =>
+            updateUnit(
+                state,
+                self.ref.host,
+                optional(action.hasAction, action.removeRestriction(`@effect/${self.id}/disarm`)),
+            ),
+    };
+}
+
+export const disarm: DisarmDefinition = {
+    ...createDisarm("control/disarm", disarmRestriction),
+    canEnable: (battle, self) => !isInvincible(battle, self.ref.host),
+};
+
+export const forceDisarm: DisarmDefinition = createDisarm(
+    "control/force-disarm",
+    forceDisarmRestriction,
+);
 
 export const disarmImmunity: ImmunityDefinition = immunity("immunity/disarm", [disarm.id]);
 

@@ -16,7 +16,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -118,6 +118,27 @@ test("disarm interrupts only normal attacks and overlapping sources withdraw ind
     assert.equal(actions.start(state, actionRef(state, host, attack)).value, null);
     state = effects.remove(state, second.value);
     assert.notEqual(actions.start(state, actionRef(state, host, attack)).value, null);
+});
+
+test("small sleep blocks attack and ability starts until its own immunity suppresses it", () => {
+    const content = actor([]);
+    const attack = { ...content.action, id: "attack", normalAttack: true };
+    const ability = { ...content.action, id: "ability" };
+    const state = controlBattle(withActions(content, [attack, ability]));
+    const host = units.ref(get(state, 0));
+    const sleeping = effects.install(state, host, doze, effectInitial);
+    const attackRef = actionRef(sleeping.state, host, attack);
+    const abilityRef = actionRef(sleeping.state, host, ability);
+    assert.equal(isDozing(sleeping.state, host), true);
+    assert.equal(actions.start(sleeping.state, attackRef).value, null);
+    assert.equal(actions.start(sleeping.state, abilityRef).value, null);
+
+    const immune = effects.install(sleeping.state, host, dozeImmunity, effectInitial);
+    assert.equal(sleeping.value.get(immune.state).lifecycle, "INACTIVE");
+    assert.equal(isDozing(immune.state, host), false);
+    assert.notEqual(actions.start(immune.state, attackRef).value, null);
+    assert.notEqual(actions.start(immune.state, abilityRef).value, null);
+    assert.equal(isDozing(effects.remove(immune.state, immune.value), host), true);
 });
 
 test("tremble restricts new normal attacks only while blocked, without interrupting existing executions", () => {

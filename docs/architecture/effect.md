@@ -203,6 +203,9 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 | 眩晕、寒冷、冻结、浮空、地缚、沉默、战栗、束缚、恐惧、诱导 | 有 | 有 |
 | 麻痹（PALSY）／麻痹震颤（PALSYING） | 分别独立 | 分别独立 |
 | 沉睡（SLEEPING 组合） | `sleepImmunity` | 无对应组合 Anti |
+| 放逐（ISOLATE 组合） | `isolateImmunity` | — |
+| 小睡（DOZE） | `dozeImmunity` | — |
+| 无法行动（`UNABLE_TO_ACT_ID`） | `unableToActImmunity` | `unableToActAnti` |
 | 停顿（sluggish） | `sluggishImmunity`（同一 DEFAULT 覆盖组的高优先级空 Effect） | 无对应普通异常身份 |
 | 缴械（disarm） | `disarmImmunity`（另有无敌的生效条件） | `disarmAnti` |
 
@@ -248,7 +251,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 `tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制`normalAttack` 为 true 的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及宿主 `engagementAttack` 绑定判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗，折桠开场使用其独立固定期限。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
-[sleep](../../src/core/effects/abnormal/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 按有效标准无敌或沉睡 Definition 身份查询，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
+[sleep](../../src/core/effects/abnormal/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 查询有效的标准无敌、沉睡或放逐，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 
 [levitate](../../src/core/effects/abnormal/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 保留既有资格：ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及仍有非 ENDING 的同名 raw 浮空实例；本次有效重量大于 3 则期限减半（保留小数 Tick）。底层 levitate 与 [groundBound](../../src/core/effects/abnormal/ground-bound.ts) 是独立标准 Definition，ID 为 `control/levitate`、`control/ground-bound`，允许多个 raw 来源各自计时。普通地缚要求 Layer，不额外假定 Shiftable、普适缴械或 BLOCK_FREE。两者各有同名普通免疫和 Anti，免疫停用、Anti 拒装／清除不互相混同。
 
@@ -261,6 +264,17 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 [induced-movement](../../src/core/effects/abnormal/induced-movement/index.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
 `silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE／GROUND_BOUND（FROZEN 识别两个冻结变体，LEVITATE／GROUND_BOUND 检查实际胜出的层控制而非 raw 来源或 AIR／GROUND 层值）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
+
+### 禁挡、放逐与其他标准身份
+
+- `blockFree` 和 `isBlockFree` 提供禁挡身份。启用时先发布取得与维持关系的双端限制。被挡方走 `blockable.release`，在关系解除通知前清掉剩余偏移。主动挡人一侧走普通限制维护。结束撤销该实例的限制，后续由正常搜索重接。[阻挡契约](blocking.md)
+- `isolate`、`isIsolated` 和 `isolateImmunity` 提供在场放逐。有效组合登记行动、移动、转向、技能发动和双向阻挡限制，取消既有 Action，复用无敌的选敌及 HP／EP 伤害准入规则，并为放逐登记独立的受选和伤害限制身份。普通无敌查询包含放逐。组合免疫只抑制放逐实例，保留其计时。具体搬运、回传及范围由 Content 决定。[Case 72](../research/cases/72-primguard-transport-and-retaliation.md) · [Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)
+- `forceDisarm` 与 `isForceDisarmed` 提供强制缴械。宿主无敌时它仍限制并中断普攻。普通缴械免疫只抑制普通缴械组件。同根有普通和强制两种缴械时，普通缴械 Anti 匹配整根，结束根及其所有组件。[Case 19](../research/cases/19-effect-selection-and-immunity.md) · [Case 72](../research/cases/72-primguard-transport-and-retaliation.md)
+- `selfBind` 和 `isSelfBound` 提供自缚，限制自主移动及普通转向。普通束缚免疫与 Anti 匹配普通束缚，推拉按位移领域的资格结算。`teleportImmunity` 和 `isTeleportImmune` 提供共享免传资格，由具体传送入口读取。[Case 35](../research/cases/35-facing-and-turning-conditions.md) · [Case 78](../research/cases/78-yu-firewall-and-teleport.md)
+- `doze`、`isDozing` 和 `dozeImmunity` 提供小睡及其免疫。限制普通攻击与其他 Action 的启动。按实际需要排除小睡单位的触发器查询有效身份。受击唤醒、执行中的动作及一般伤疗接收仍待取证。[Case 33](../research/cases/33-targeting-and-targetable-pipeline.md) · [Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)
+- `UNABLE_TO_ACT_ID` 对应 `STUNNED_NO_AMPLIFY_DAMAGE`。`unableToActImmunity` 按该身份抑制，`unableToActAnti` 按该身份拒装或结束整份效果。烛煌的过渡普通免疫与重燃主效果 Anti 分开装配。已证公开契约是匹配身份，施加程序及伤害修正待取证。[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)
+- `allyUntargetableImmunity` 仅抑制已有 `allyUntargetable` 效果。`isAllyUntargetable` 读取有效状态，选择器可按 `allyUntargetableRestriction` 的身份豁免该限制。[Case 33](../research/cases/33-targeting-and-targetable-pipeline.md) · [Case 99](../research/cases/99-stainless-devices-and-host-attack.md)
+- `applyForceLevitate` 允许向原始层为 GROUND 或具备有效地缚的宿主追加浮空，保留普通浮空免疫的施加门槛与重量减半规则。复合效果包含普通浮空和独立强化标记，共用普通浮空的层竞争。普通浮空 Anti 匹配普通浮空子项并结束整根，普通免疫只抑制该子项。`hasEffectiveLevitate` 查询有效的普通或强化标记。`isLevitated` 查询实际胜出的浮空层控制。[Case 90](../research/cases/90-core-caster-winds-and-spells.md) · [Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)
 
 ### 标准不死
 

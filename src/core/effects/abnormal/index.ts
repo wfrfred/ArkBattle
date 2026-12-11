@@ -1,12 +1,15 @@
 export {
     type StunDefinition,
     type StunPurificationDefinition,
+    UNABLE_TO_ACT_ID,
     isStunned,
     stunRestriction,
     stun,
     stunImmunity,
     stunAnti,
     stunPurification,
+    unableToActImmunity,
+    unableToActAnti,
 } from "./stun.js";
 
 export {
@@ -58,11 +61,21 @@ export {
     sleepImmunity,
 } from "./sleep.js";
 
+export { type DozeDefinition, isDozing, doze, dozeImmunity } from "./doze.js";
+
+export { type BlockFreeDefinition, blockFree, isBlockFree } from "./block-free.js";
+
+export { type IsolateDefinition, isolate, isIsolated, isolateImmunity } from "./isolate.js";
+
+export { teleportImmunity, isTeleportImmune } from "./teleport-immunity.js";
+
 export {
     type LevitateHost,
     type LevitateDefinition,
     isLevitated,
     applyLevitate,
+    applyForceLevitate,
+    hasEffectiveLevitate,
     levitateRestriction,
     levitate,
     levitateImmunity,
@@ -94,6 +107,8 @@ export {
     bindImmunity,
     bindAnti,
 } from "./bind.js";
+
+export { type SelfBindDefinition, selfBind, isSelfBound } from "./self-bind.js";
 
 export {
     type SluggishDefinition,
@@ -130,6 +145,8 @@ export {
     disarm,
     disarmImmunity,
     disarmAnti,
+    forceDisarm,
+    isForceDisarmed,
 } from "./disarm.js";
 
 export {

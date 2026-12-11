@@ -26,4 +26,4 @@
 
 ## 公共边界
 
-沿用 #9 标准异常身份，补上独立的 **ALLY_TARGET_FREE（孤立，同阵营不可选择）**。已有 Targetable.restrictions 能承载限制，选择器也能按 Definition 身份豁免；当前标准 Effect 集合缺可共享的这一个身份。受选者与来源同阵营才受限，它没有放逐的消失、停机及伤害拒收等语义。普通免疫仅抑制对应旗标。铁钳号是实际提供者与定向忽略者；空弦「兰登战术」也明确忽略，迷迭香天赋保留限制。私有布尔或无条件允许所有受选限制都会改变其他光环／选择器。两套模组的属性、有限卡发放、定向光环、独立物理减伤、受击取消后维修及同卡补给分别归已有领域或白铁个人，未据此增加独立裁决编号。[目标侧 getter](33-targeting-and-targetable-pipeline.md) · [独立免疫](19-effect-selection-and-immunity.md) · [空弦](85-archetto-scatter-and-bounce.md) · [迷迭香](81-flinger-first-hit-and-aftershocks.md) · [归档与复跑](../evidence/b6-artificer-20261211/README.md)
+**ALLY_TARGET_FREE（孤立，同阵营不可选择）** 由标准 `allyUntargetable` 登记同阵营受选限制，选择器可按限制对象定向豁免。普通免疫仅抑制该独立身份。铁钳号是实际提供者与定向忽略者，空弦「兰登战术」也明确忽略，迷迭香天赋保留限制。两套模组的属性、有限卡发放、定向光环、独立物理减伤、受击取消后维修及同卡补给分别归已有领域或白铁个人。[标准效果](../../architecture/effect.md#禁挡放逐与其他标准身份) · [目标侧 getter](33-targeting-and-targetable-pipeline.md) · [独立免疫](19-effect-selection-and-immunity.md) · [空弦](85-archetto-scatter-and-bounce.md) · [迷迭香](81-flinger-first-hit-and-aftershocks.md) · [归档与复跑](../evidence/b6-artificer-20261211/README.md)

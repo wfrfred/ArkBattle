@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **5 项（`#4`、`#13`、`#24`、`#14`、`#18`）** | 目标端属性偷取竞争、共享链式纯函数、静态凸区域、额度盾类型准入与鼓舞倍率竞争 |
-| 待讨论 / 待落地 | **19 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **6 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`）** | 目标端属性偷取竞争、共享链式纯函数、静态凸区域、额度盾类型准入、鼓舞倍率竞争与标准异常身份 |
+| 待讨论 / 待落地 | **18 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -23,7 +23,7 @@
 | | **#24** | Geometry 静态凸区域 / 任意方向平端矩形与命中体相交 | Geometry | 已落地 | 纯数学函数 |
 | | **#14** | 标准额度盾按最终 HP 伤害类型准入 | Effect (`protection`) | 已落地 | 无管线改动 |
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 已落地 | 无引擎改动 |
-| | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 待讨论 | 按 Scheme A 接入 |
+| | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 已落地 | 复用现有限制和查询 |
 | | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
 | **第 2 档** 单能力窄口原语 | **#12** | `Presence` 在场原位坐标变更（不主动解绑 / 不改路线） | Presence | 待讨论 | 独立 |
 | | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 待讨论 | 独立 |
@@ -74,9 +74,8 @@
 - **消费者**：干员 2（浊心斯卡蒂、魔王）+ 名单外 1（空）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)。
 
-#### #9 标准异常 / 限制 / 免疫子身份（9 项明细见 §4）
-- **位置**：[effect.md](effect.md)、`src/core/effects/`
-- **目标与现态**：在既有 Effect / Restriction / Targetable 骨架内按 Scheme A 补齐精确标准身份、有效状态查询及对应免疫 / Anti，严禁把所有控制压成笼统布尔值，亦不重建异常域或 Blocking 域。
+#### #9 标准异常 / 限制 / 免疫子身份（已落地，9 项明细见 §4）
+- 标准效果库按各项已证行为提供相应限制、身份查询、免疫或 Anti。限制通过现有 Action、Facing、Locomotion、Blocking、Layer 和 Targetable 操作登记。[Effect 契约](effect.md#禁挡放逐与其他标准身份)
 - **消费者**：干员 10（克莱门莎、黍、余、暴躁铁皮、烛煌、白铁、酒神、遥、隐德来希、安洁莉娜）+ 名单外 1（缇缇）+ 模式生产者 2（霍尔海雅 / 安洁莉娜 ISW）；敌人 27 家族 / 34 ID（另含名单外派生血珀 `1367`）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)、[Case 99](../research/cases/99-stainless-devices-and-host-attack.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)–[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
@@ -213,15 +212,15 @@
 
 | 标准身份 | 干员侧消费者 / 佐证 | 敌人侧消费者（27 家族 / 34 ID + 血珀） | 边界说明 |
 | --- | --- | --- | --- |
-| `BLOCK_FREE`（敌人侧补出） | — | 茧 `9035/_2`、再生 `9010`、胄 `9013/_2`、斩胄之剑 `9014`、破胄之锤 `9015`、管 `9021/_2`、弦 `9022`、械 `9029/_2`、阿利斯泰尔 `9032`、萨米的意志 `9033`、弑君者 `1502`、锏 `1525`、喷气人 `2004`、深池逐火战士/护卫 `1288/_2`/`1292`、守墓石像 `1172/_2`、简饲源石虫 `10001`、转译基底·α `10081`、拥霜羽兽 `10141_2` | 独立于「无 Combat 拒挡」，与 `TELEPORTED` / `UNMOVABLE_PRIVATE` / `FORCE_DISARMED` 正交；基于现有双端阻挡限制承载，不重写 Blocking |
-| `ISOLATE` | 克莱门莎、黍；烛煌组合免疫涉及无法行动组件 | — | 非 `SLEEPING` 或 `disappear` |
-| `FORCE_DISARMED` | 克莱门莎、隐德来希 S2、安洁莉娜 S2/S3 非技能期；烛煌关联 | 锏 `1525`、卷心籽 `10065`（条件触发：奇美拉 `1425/_2`） | 与普通 `DISARMED` 的免疫 / 反制资格区分 |
-| `UNMOVABLE_PRIVATE` | 克莱门莎、余（传送准入） | 淤困 `9007`、不眠雪山 `9024`、冲击之械 `9027`、淤困之茧 `9036`、守墓石像 `1172/_2`、集养者 `1436/_2`、暴走食人花 `10003_2`、派生血珀 `1367` | 自缚，非普通 `bind` |
-| `TELEPORTED` | 克莱门莎、黍、余（传送检查） | 水遁忍者 `10116`（及茧 `9035` 等含 `raw 18` 组合） | 与各干员私有免传标记独立 |
-| `DOZE` | 暴躁铁皮 S1（独立免疫）+ 名单外缇缇 S3（生产者） | — | 小睡，不用 `SLEEPING` 顶替 |
-| `STUNNED_NO_AMPLIFY_DAMAGE` | 烛煌（重燃独立免疫与 Anti） | — | 非一般 `STUN` / `SLEEP` |
-| `ALLY_TARGET_FREE` | 白铁（铁钳号）、酒神（牢笼）；归溟幽灵鲨过渡身份待定界 | 炎佑 `9012`、模拟宝藏 `9038` 等关联（现有 `allyUntargetable` + restriction 可表达） | 与 `ISOLATE` 不同 |
-| `FORCE_LEVITATE` | 遥 S3（查询识别）；模式生产者霍尔海雅 / 安洁莉娜 ISW-α | — | 普通施加仍为普通浮空，遥需能识别强化浮空 |
+| `BLOCK_FREE` | — | 茧 `9035/_2`、淤困之茧 `9036`、再生 `9010`、胄 `9013/_2`、斩胄之剑 `9014`、破胄之锤 `9015`、械 `9029/_2`、不眠雪山 `9024`、冲击之械 `9027`、萨米的意志 `9033`、弑君者 `1502`、锏 `1525`、喷气人 `2004`、深池逐火战士/护卫 `1288/_2`/`1292`、守墓石像 `1172/_2`、简饲源石虫 `10001`、转译基底·α `10081`、拥霜羽兽 `10141_2` | `blockFree` 限制双方取得和维持阻挡，解除入向关系时取消剩余偏移 |
+| `ISOLATE` | 克莱门莎施加，黍回传查询 | — | `isolate` 使在场单位停机、无敌和禁挡，`isolateImmunity` 匹配该组合 |
+| `FORCE_DISARMED` | 克莱门莎、隐德来希 S2、安洁莉娜 S2/S3 非技能期、烛煌过渡 | 茧 `9035/_2`、淤困之茧 `9036`、锏 `1525`、卷心籽 `10065`、水遁忍者 `10116`（条件触发另有奇美拉 `1425/_2`） | `forceDisarm` 保留独立匹配身份，宿主无敌时仍限制普攻 |
+| `UNMOVABLE_PRIVATE` | 克莱门莎、余（传送准入） | 淤困 `9007`、管 `9021/_2`、弦 `9022`、阿利斯泰尔 `9032`、茧 `9035/_2`、不眠雪山 `9024`、冲击之械 `9027`、守墓石像 `1172/_2`、集养者 `1436/_2`、暴走食人花 `10003_2`、派生血珀 `1367` | `selfBind` 限制自主移动与普通转向，强制位移使用自己的资格 |
+| `TELEPORTED` | 克莱门莎、黍、余（传送检查） | 械 `9029/_2` 提供 `raw 44` 免疫 | `teleportImmunity` 供实际传送入口查询 |
+| `DOZE` | 暴躁铁皮 S1 免疫，名单外缇缇 S3 施加 | — | `doze` 限制 Action 启动，`isDozing` 供指定触发器读取 |
+| `STUNNED_NO_AMPLIFY_DAMAGE` | 烛煌切入与返身过渡普通免疫，重燃主效果 Anti | — | `UNABLE_TO_ACT_ID` 供免疫与 Anti 精确匹配 |
+| `ALLY_TARGET_FREE` | 白铁原型机、酒神牢笼、幽灵鲨入替身／返身过渡、烛煌无敌过渡 | 炎佑 `9012`、模拟宝藏 `9038` 等关联 | `allyUntargetable` 提供同阵营受选限制，独立普通免疫压制对应实例 |
+| `FORCE_LEVITATE` | 遥 S3 查询，霍尔海雅与安洁莉娜 ISW-α 施加 | — | `applyForceLevitate` 放宽重复浮空准入，复用普通浮空的层竞争，保留有效旗标查询 |
 
 ## 5. 附表 B：`#15` 真实开始通知的统一约束
 

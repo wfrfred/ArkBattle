@@ -16,7 +16,11 @@ import * as skills from "../../../dist/core/unit/capability/skill/index.js";
 import { blocker, blockable } from "../../../dist/core/unit/capability/blocking/index.js";
 import { pull, shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { applyLevitate, levitate, stun, levitateImmunity, groundBound, groundBoundAnti, groundBoundImmunity, suppressWhile, isLevitated, isGroundBound } from "../../../dist/core/effects/abnormal/index.js";
+import {
+    applyForceLevitate, applyLevitate, groundBound, groundBoundAnti, groundBoundImmunity,
+    hasEffectiveLevitate, isGroundBound, isLevitated, levitate, levitateAnti, levitateImmunity,
+    stun, suppressWhile,
+} from "../../../dist/core/effects/abnormal/index.js";
 
 function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions = false, asBlocker = false } = {}) {
     const action = {
@@ -347,6 +351,40 @@ test("ground-bound wins over raw levitate until re-enabled, and only raw movemen
     assert.equal(host.get(next).blockable.offset, offset);
     next = blockable.release(next, host);
     assert.notEqual(locomotion.advance(next, host), next);
+});
+
+test("force levitate reapplies to a qualifying target and keeps its effective flag when ground-bound wins", () => {
+    const { state, host, ground } = setup({ type: "AIR", mass: 4 });
+    assert.equal(applyForceLevitate(state, host, ground, 8), state);
+
+    const rawGround = { id: "ordinary-layer", group: { id: "layer", priority: 0 }, value: "GROUND" };
+    const walking = units.update(state, host, layer.setContribution(rawGround));
+    const lifted = applyLevitate(walking, host, ground, 2);
+    assert.equal(hasEffectiveLevitate(lifted, host), true);
+    let next = applyForceLevitate(lifted, host, ground, 8);
+    assert.notEqual(next, lifted);
+
+    const held = effects.install(next, host, groundBound, effectInitial);
+    next = units.update(held.state, host, layer.removeContribution(rawGround.id));
+    next = advance(next, 1);
+    assert.equal(isGroundBound(next, host), true);
+    assert.equal(isLevitated(next, host), false);
+    assert.equal(hasEffectiveLevitate(next, host), true);
+
+    const immune = effects.install(next, host, levitateImmunity, effectInitial);
+    assert.equal(hasEffectiveLevitate(immune.state, host), true);
+    assert.equal(applyForceLevitate(immune.state, host, ground, 8), immune.state);
+    next = effects.remove(immune.state, immune.value);
+    assert.equal(isLevitated(next, host), true);
+    next = advance(next, 3);
+    assert.equal(hasEffectiveLevitate(next, host), false);
+    assert.equal(isGroundBound(next, host), true);
+
+    next = applyForceLevitate(next, host, ground, 8);
+    assert.equal(isLevitated(next, host), true);
+    const anti = effects.install(next, host, levitateAnti, effectInitial);
+    assert.equal(hasEffectiveLevitate(anti.state, host), false);
+    assert.equal(applyForceLevitate(anti.state, host, ground, 8), anti.state);
 });
 
 test("layer restoration uses the definition fallback or an independent lower-priority contribution", () => {

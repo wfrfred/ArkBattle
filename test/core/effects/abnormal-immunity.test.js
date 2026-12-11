@@ -18,11 +18,16 @@ import { setSpeedContribution } from "../../../dist/core/unit/capability/locomot
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { invisible, camouflage, invisibleAnti } from "../../../dist/core/effects/visibility.js";
+import {
+    invisible, camouflage, invisibleAnti, allyUntargetable, allyUntargetableImmunity,
+    allyUntargetableRestriction, isAllyUntargetable,
+} from "../../../dist/core/effects/visibility.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import {
     bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, isSluggish, disarm, disarmImmunity, disarmAnti,
     sleep, sleepImmunity, isSleeping,
+    teleportImmunity, isTeleportImmune,
+    stun, isStunned, UNABLE_TO_ACT_ID, unableToActImmunity, unableToActAnti,
     createFear, fearImmunity, fearAnti, isFeared, createAttract, attractImmunity, attractAnti, isAttracted,
     paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, isPalsying, resistance,
 } from "../../../dist/core/effects/abnormal/index.js";
@@ -137,6 +142,55 @@ test("raw invisible Anti clears and rejects invisibility without purging camoufl
     assert.ok(effects.install(anti.state, host, camouflage, effectInitial).value);
     const ended = effects.remove(anti.state, anti.value);
     assert.ok(effects.install(ended, host, invisible, effectInitial).value);
+});
+
+test("teleport immunity follows the effective provider on its own host", () => {
+    const { state, host, other } = fixture();
+    const immune = effects.install(state, host, teleportImmunity, effectInitial);
+    assert.equal(isTeleportImmune(immune.state, host), true);
+    assert.equal(isTeleportImmune(immune.state, other), false);
+    assert.equal(isTeleportImmune(effects.remove(immune.state, immune.value), host), false);
+});
+
+test("unable-to-act immunity suppresses its component and Anti clears its root", () => {
+    const { state, host } = fixture();
+    const ordinary = effects.install(state, host, stun, effectInitial);
+    const input = effects.composeEffect(
+        { id: "test/compound-control", group: null, initialize: () => ({}) },
+        [{ id: UNABLE_TO_ACT_ID, group: null, initialize: () => ({}) }, bind],
+    );
+    const combined = effects.install(ordinary.state, host, input, effectInitial);
+    const component = effects.componentsOf(combined.state, combined.value)
+        .find(effect => effect.definition.id === UNABLE_TO_ACT_ID).ref;
+
+    const immune = effects.install(combined.state, host, unableToActImmunity, effectInitial);
+    assert.equal(component.get(immune.state).lifecycle, "INACTIVE");
+    assert.equal(isBound(immune.state, host), true);
+    assert.equal(isStunned(immune.state, host), true);
+
+    const anti = effects.install(immune.state, host, unableToActAnti, effectInitial);
+    assert.equal(combined.value.get(anti.state), undefined);
+    assert.equal(isBound(anti.state, host), false);
+    assert.equal(isStunned(anti.state, host), true);
+    assert.equal(effects.install(anti.state, host, input, effectInitial).value, null);
+});
+
+test("ally untargetable permits exact selection bypass and immunity", () => {
+    const { state, host, other } = fixture();
+    const hidden = effects.install(state, host, invisible, effectInitial);
+    const isolated = effects.install(hidden.state, host, allyUntargetable, effectInitial);
+    const selected = (current, source, ignore) =>
+        allowsRestrictions(current, source.get(current), ignore)(host.get(current));
+    assert.equal(isAllyUntargetable(isolated.state, host), true);
+    assert.equal(selected(isolated.state, host), false);
+    assert.equal(selected(isolated.state, host, restriction => restriction === allyUntargetableRestriction), true);
+    assert.equal(selected(isolated.state, other), false);
+
+    const immune = effects.install(isolated.state, host, allyUntargetableImmunity, effectInitial);
+    assert.equal(isAllyUntargetable(immune.state, host), false);
+    assert.equal(selected(immune.state, host), true);
+    assert.equal(selected(immune.state, other), false);
+    assert.equal(isAllyUntargetable(effects.remove(immune.state, immune.value), host), true);
 });
 
 test("induced-movement interventions cover different factory instances; fear Anti clears its composite root but preserves attraction", () => {
