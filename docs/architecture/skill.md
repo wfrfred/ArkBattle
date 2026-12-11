@@ -101,6 +101,14 @@ Skill 通知包括 SP 回复／支付／修改、耗弹／普通补弹和激活�
 
 宿主离场时，本轮 Activation 以 `DEPENDENCY` 取消。结束等待其依赖者清理，调用本轮 onEnd，随后只清空同一 activation、保留最新持久状态和 SP，再通知 activationEnded。ENDING 持续占位；嵌套 finish／cancel 返回时槽位可能仍被占用，需要下一轮的业务在结束通知中继续。 [Lifetime](lifetime.md)
 
+### 接续 TIME 激活
+
+`resume(battle, skillRef, { elapsedTicks, remainingTicks, state })` 接续一轮已经发动的 TIME 技能。宿主必须已登记且为 ACTIVE，具有 Activation Definition、空激活槽及空闲的绑定开场。两个时钟量使用非负安全整数，剩余为零时返回 null。调用者从原 TIME 激活保存当轮私有状态与时钟。
+
+新 Activation 使用新的 Ref 和新宿主的 Lifetime 依赖。开始 Tick 为当前 Tick 减去已过 Tick，截止 Tick 为当前 Tick 加上保存的剩余 Tick。等待重部署的时间因此留在两段激活之间。Core 发布新激活后调用可选的 `onResume`，回调参数与 `onStart` 相同。该入口跳过普通资格、开场、初始化、SP 支付和发动通知，只标记已有一轮激活。返回的 Ref 表示创建事实，回调可以同步结束本轮。
+
+Content 在离场或更早的指定时点保存 Card 业务记录，旧宿主及依附旧激活的效果照常清理。新宿主的 Skill `onEnter` 先取走待恢复记录再调用 `resume`。被拒绝时可按业务规则还原记录。接续时的同步回调可以结束技能并触发返程，返程入场只读取尚待接续的记录。持续效果、攻击替换与监听由 `onResume` 安装，手停、推进和到期复用本轮常规操作。真正结束后的返程按普通入场处理，Content 管理跨移动的标记、待投放记录、HP 与 SP。[特殊移动](deployment.md#特殊移动)
+
 ## 6. 覆盖边界
 
 普通未支付开场通过绑定 Action 表达，不占用 Activation 或消耗持续预算。实际控制及 SP 回复证据见[开场调查](../research/evidence/skill-begin-20261208/README.md)。唱咏、后继 Ability 前摇等特殊行为按具体机制另行编排。

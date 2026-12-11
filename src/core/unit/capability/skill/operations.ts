@@ -24,6 +24,7 @@ import {
     type ActivationRef,
     type Definition as ActivationDefinition,
     type Parameters as ActivationParameters,
+    type Resume as ActivationResume,
     type Operation,
 } from "./activation.js";
 import type { Definition as DurationDefinition, State as DurationState } from "./duration.js";
@@ -245,6 +246,57 @@ export function activate<S extends object, A extends object>(
         : commitActivation(battle, reference, candidate);
 }
 
+export function resume<S extends object, A extends object>(
+    battle: BattleState,
+    reference: Ref<Skill<S, A>>,
+    { elapsedTicks, remainingTicks, state }: ActivationResume<NoInfer<A>>,
+): Result<Ref<Activation<A>> | null> {
+    assertNonnegativeSafeInteger(elapsedTicks, "elapsed skill ticks");
+    assertNonnegativeSafeInteger(remainingTicks, "remaining skill ticks");
+    const source = reference.host;
+    const unit = source.get(battle);
+    const self = reference.get(battle);
+    if (
+        remainingTicks === 0 ||
+        unit?.lifecycle !== "ACTIVE" ||
+        self?.activation !== null ||
+        startupExecution(unit) !== null
+    ) {
+        return { state: battle, value: null };
+    }
+
+    const definition = self.definition.activation as ActivationDefinition<S, A> | null;
+    if (definition === null) {
+        return { state: battle, value: null };
+    }
+
+    const active = createActivation(
+        source,
+        battle.tick - elapsedTicks,
+        { type: "TIME", endsAtTick: battle.tick + remainingTicks },
+        state,
+    );
+    battle = publishActivation(battle, unit, active, self.sp);
+
+    return {
+        state: definition.onResume?.(battle, source, active, reference) ?? battle,
+        value: ref(active),
+    };
+}
+
+function publishActivation(
+    battle: BattleState,
+    unit: Unit & SkillCapability,
+    active: Activation,
+    nextSp: sp.State | null,
+): BattleState {
+    battle = replaceUnits(battle, [
+        { ...unit, skill: { ...unit.skill, sp: nextSp, activated: true, activation: active } },
+    ]);
+
+    return register(battle, ref(active), [active.ref.host]);
+}
+
 function commitActivation<S extends object, A extends object>(
     battle: BattleState,
     reference: Ref<Skill<S, A>>,
@@ -255,19 +307,9 @@ function commitActivation<S extends object, A extends object>(
     const duration = initialDuration(battle, unit, initialized.duration);
     const active = createActivation(source, battle.tick, duration, initialized.state);
 
-    battle = replaceUnits(battle, [
-        {
-            ...unit,
-            skill: {
-                ...unit.skill,
-                sp: previousSp === null ? null : { ...previousSp, value: previousSp.value - cost },
-                activated: true,
-                activation: active,
-            },
-        },
-    ]);
+    const paidSp = previousSp === null ? null : { ...previousSp, value: previousSp.value - cost };
+    battle = publishActivation(battle, unit, active, paidSp);
     const activatedRef = ref(active);
-    battle = register(battle, activatedRef, [source]);
     battle = appendEvents(battle, [
         {
             type: "SKILL_ACTIVATED",

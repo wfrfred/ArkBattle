@@ -118,6 +118,12 @@ const skill: skills.Definition<{ completed: number }, { remaining: number }, Arm
                 duration: { type: 'INFINITE' },
             };
         },
+        onResume(state, host, self, reference) {
+            host.get(state)!.facing.direction satisfies string;
+            self.state.remaining satisfies number;
+            reference.get(state)!.state.completed satisfies number;
+            return state;
+        },
         operations: {
             STOP(state, source, self, skillRef) {
                 state = skills.setState(state, skillRef, { completed: skillRef.get(state)!.state.completed + 1 });
@@ -128,6 +134,11 @@ const skill: skills.Definition<{ completed: number }, { remaining: number }, Arm
         },
     },
 };
+declare const preciseSkill: Ref<skills.Skill<{ completed: number }, { remaining: number }>>;
+const resumed = skills.resume(battle, preciseSkill, { elapsedTicks: 5, remainingTicks: 10, state: { remaining: 2 } });
+resumed.value?.get(resumed.state)?.state.remaining satisfies number | undefined;
+// @ts-expect-error resumed data must match the Skill Ref's activation state.
+skills.resume(battle, preciseSkill, { elapsedTicks: 5, remainingTicks: 10, state: { completed: 2 } });
 const armedDefinition = {
     id: 'armed', hooks: Hooks.empty(), offense: { attack: attribute(100) }, layer: { type: 'GROUND' },
     occupancy: { slot: 'OCCUPANT' }, facing: { restrictions: [] },

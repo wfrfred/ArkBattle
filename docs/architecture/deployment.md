@@ -170,7 +170,7 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 ## 支持范围
 
-特殊移动的 Core 操作已接入，具体 Content 的 HP／技能接续、待投放及特殊消费者仍未实现。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
+特殊移动的 Core 操作已接入。已发动的 TIME 技能可在新宿主入场时调用 [Skill.resume](skill.md#接续-time-激活)。HP、接续记录、待投放许可及实际消费者的程序由 Content 管理。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
 
 待部署区成员模型尚待调整；手牌重排竞争、隐藏／锁定和特殊回收仍未完整实现。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
 

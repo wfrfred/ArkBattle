@@ -22,6 +22,12 @@ export interface Initial<A extends object = object> {
     readonly duration: DurationDefinition;
 }
 
+export interface Resume<A extends object = object> {
+    readonly elapsedTicks: number;
+    readonly remainingTicks: number;
+    readonly state: A;
+}
+
 export interface Parameters {
     readonly requirement: number;
     readonly cost: number;
@@ -45,6 +51,7 @@ export interface Definition<
     readonly initialize: SkillCallback<S, A, H, Initial<A>>;
     readonly accepts?: SkillCallback<S, A, H, boolean>;
     readonly onStart?: ActivationCallback<S, A, H>;
+    readonly onResume?: ActivationCallback<S, A, H>;
     readonly onTick?: ActivationCallback<S, A, H>;
     readonly operations?: Readonly<Partial<Record<Operation, ActivationCallback<S, A, H>>>>;
     readonly onEnd?: (
