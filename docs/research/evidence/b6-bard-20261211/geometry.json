@@ -1,0 +1,158 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+    }
+  },
+  "result": [
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-7754047399032594426",
+      "hierarchy": [
+        "projectile_chr_cetsyr_talent_s1"
+      ],
+      "sha256": "921c981be7fb54ad10bd1b4cb7d24fcd0dac4167fb8e8ed4af393fe4193fd329",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": 8307539484196265990
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.4000000059604645
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-5781838840106254538",
+      "hierarchy": [
+        "projectile_chr_cetsyr_talent_s2"
+      ],
+      "sha256": "a8a61ce8d6ce1f47f687fc011ba71c0ccce23fbfec833840ef8c64dafa83bc0e",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": -8959708614780125386
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.4000000059604645
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-4246039770854253175",
+      "hierarchy": [
+        "projectile_chr_cetsyr_talent"
+      ],
+      "sha256": "c3c3734fb4e23e3ce0a0916905a2e943314a2a92f6cf40847ffb2c5dda257d70",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": -4702771200130998903
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.4000000059604645
+      }
+    },
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "6765249445247848286",
+      "hierarchy": [
+        "projectile_chr_cetsyr_talent_s3"
+      ],
+      "sha256": "f90c6ff3c1e674ae5d5c54f6231af2971397897e77906da81b05a2edec0a28f0",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": -3008256164521373858
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 0.4000000059604645
+      }
+    }
+  ]
+}

@@ -88,6 +88,13 @@
 | [93 异客雷暴与弹链](93-passenger-storm-and-chain.md) | 异客、链术师 X/Y | 多段脉冲、强停、锁目标与弹速 |
 | [94 荒芜拉普兰德浮游槽与狼](94-lappland-funnel-locks-and-wolves.md) | 拉普兰德、浮游 | 多槽轮次、倍率推进与附着/盘旋 |
 | [95 阵法术师蓄力与积雪](95-phalanx-charge-and-snow.md) | 卡涅利安、圣聆初雪、冻结目标 | 非攻击模式、充能技能、积雪层与蓝门独立 Token |
+| [96 凝滞师连锁及传导](96-decel-binder-chain-and-link.md) | 安洁莉娜、溯光星源、铃兰 | 回访名单、状态开始、双公式防抗前威力 |
+| [97 护佑者庇护及泡泡](97-abjurer-sanctuary-and-bubbles.md) | 淬羽赫默、遥、夜灯 | 庇护竞争、同笔屏障、接收治疗与破泡 |
+| [98 吟游者鼓舞及共鸣](98-bard-inspiration-seaborn-and-dust.md) | 浊心斯卡蒂、魔王、海嗣、微尘 | 竞争比例与实际采样、双源范围/自然回复 |
+| [99 白铁装置及主人借攻](99-stainless-devices-and-host-attack.md) | 白铁、专属装置 | 孤立身份、库存、受击回技与借攻来源 |
+| [100 灵知寒冷、冻结及脆弱](100-gnosis-cold-freeze-and-fragility.md) | 灵知、UMD-X/Y/ISW | 各标准冻结组件身份及 S3 精确清洗 |
+| [101 巫役神经脉冲及牢笼](101-ritualist-neural-pulse-and-cage.md) | 酒神、迷狂牢笼、专属召唤物 | 释放前 EP 观察和最终门禁、捕获关系 |
+| [102 冻河付费切换及触发效果](102-tocka-trigger-effects.md) | 冻河 | 弱触发资格、同笔盾、真实功率/快照 |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

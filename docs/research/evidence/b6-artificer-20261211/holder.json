@@ -1,0 +1,592 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    },
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03"
+  },
+  "result": [
+    {
+      "index": 105,
+      "key": "charge_token[born]",
+      "meta": {
+        "templateKey": "charge_token[born]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 12,
+          "actions": [
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 132,
+      "key": "die_to_kill_token",
+      "meta": {
+        "templateKey": "die_to_kill_token",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 4,
+          "actions": [
+            {
+              "_checkContainsBuff": false,
+              "_buffKey": "",
+              "_checkModes": false,
+              "_modes": [],
+              "_snapshotSourceAsTarget": false,
+              "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 267,
+      "key": "modify_sp[trigger]",
+      "meta": {
+        "templateKey": "modify_sp[trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "TARGET",
+              "_modifyByRatio": false,
+              "_modifyRatio": 0.0,
+              "_modifyByRatioBasedOnCurSP": false,
+              "_modifyBySpCost": false,
+              "_dontCheckSpType": false,
+              "_spMask": "ALL",
+              "_forceFlag": false,
+              "_dontShowSpUI": false,
+              "_modifyValue": 0,
+              "_spString": "sp",
+              "_isMinis": false,
+              "_customModifierKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+            },
+            {
+              "_targetType": "TARGET",
+              "_sourceType": "SOURCE",
+              "_effectKey": "",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 333,
+      "key": "switch_mode",
+      "meta": {
+        "templateKey": "switch_mode",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": false,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": false,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 396,
+      "key": "trigger_charge_token",
+      "meta": {
+        "templateKey": "trigger_charge_token",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1160,
+      "key": "damage_resistance[phy]",
+      "meta": {
+        "templateKey": "damage_resistance[phy]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_filterModifierKey": false,
+              "_modifierKey": "",
+              "_isOneMinus": true,
+              "_isStackable": false,
+              "_isValidStackCnt": false,
+              "_cachedDeltaValueToBBKey": "",
+              "_customKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5566,
+      "key": "ironmn_pile3_bleed",
+      "meta": {
+        "templateKey": "ironmn_pile3_bleed",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_damageType": "PURE",
+              "_applyWay": "NONE",
+              "_ignoreForSp": true,
+              "_isUndeadable": false,
+              "_attackType": "NORMAL",
+              "_skipModifierEvent": true,
+              "_multiplyByKey": false,
+              "_multiplierKey": "cnt",
+              "_noSourceDamage": false,
+              "$type": "Torappu.Battle.Action.Nodes+DamageViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5567,
+      "key": "ironmn_s_2",
+      "meta": {
+        "templateKey": "ironmn_s_2",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5568,
+      "key": "ironmn_s_3",
+      "meta": {
+        "templateKey": "ironmn_s_3",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5569,
+      "key": "ironmn_pile3_s[splash]",
+      "meta": {
+        "templateKey": "ironmn_pile3_s[splash]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_damageType": "PHYSICAL",
+              "_atkScaleVar": "atk_scale_2",
+              "_defaultAtkScale": 1.0,
+              "_applyWay": "RANGED",
+              "_baseOnHostAtk": true,
+              "_emitSourceOnCalculateDamage": true,
+              "_attackType": "NORMAL",
+              "_forceUseProjectileCachedAtk": false,
+              "_ignoreForSp": false,
+              "_ignoreMissFlag": "NONE",
+              "_ignoreCancelReasonMask": "NONE",
+              "_modifierKey": "",
+              "_assignRealDamageToBB": false,
+              "_assignFinalDamageToBB": false,
+              "_skipModifierEvent": false,
+              "_noSource": false,
+              "_onlyUseSourceOnCalculateDamage": false,
+              "_getCachedAtkFromBlackboard": false,
+              "_cachedAtkKey": "atk",
+              "_useSourceWhenUseCachedAtk": false,
+              "_setSharedFlag": false,
+              "_sharedFlagIndex": "IS_CONTINUOUS",
+              "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5570,
+      "key": "ironmn_pile3_trait",
+      "meta": {
+        "templateKey": "ironmn_pile3_trait",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_reason": "UNHURTABLE",
+              "$type": "Torappu.Battle.Action.Nodes+CancelModifier"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_targetType": "MODIFIER_SOURCE",
+              "_profession": [
+                "NONE,SUPPORT"
+              ],
+              "_readProfessionFromBlackboard": false,
+              "_checkSubProfession": true,
+              "_subProfessions": "craftsman",
+              "$type": "Torappu.Battle.Action.Nodes+CheckTargetProfession"
+            },
+            {
+              "_healTarget": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_ignoreHealFree": true,
+              "_skipModifierEvent": false,
+              "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5571,
+      "key": "ironmn_pile3_s[main]",
+      "meta": {
+        "templateKey": "ironmn_pile3_s[main]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_damageType": "PHYSICAL",
+              "_atkScaleVar": "atk_scale",
+              "_defaultAtkScale": 1.0,
+              "_applyWay": "RANGED",
+              "_baseOnHostAtk": true,
+              "_emitSourceOnCalculateDamage": true,
+              "_attackType": "NORMAL",
+              "_forceUseProjectileCachedAtk": false,
+              "_ignoreForSp": false,
+              "_ignoreMissFlag": "NONE",
+              "_ignoreCancelReasonMask": "NONE",
+              "_modifierKey": "",
+              "_assignRealDamageToBB": false,
+              "_assignFinalDamageToBB": false,
+              "_skipModifierEvent": false,
+              "_noSource": false,
+              "_onlyUseSourceOnCalculateDamage": false,
+              "_getCachedAtkFromBlackboard": false,
+              "_cachedAtkKey": "atk",
+              "_useSourceWhenUseCachedAtk": false,
+              "_setSharedFlag": false,
+              "_sharedFlagIndex": "IS_CONTINUOUS",
+              "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_effectKey": "token_ironmn_pile3_skill_03_hit",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5572,
+      "key": "ironmn_pile_bleed",
+      "meta": {
+        "templateKey": "ironmn_pile_bleed",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_damageType": "PURE",
+              "_applyWay": "NONE",
+              "_ignoreForSp": true,
+              "_isUndeadable": false,
+              "_attackType": "NORMAL",
+              "_skipModifierEvent": true,
+              "_multiplyByKey": false,
+              "_multiplierKey": "cnt",
+              "_noSourceDamage": false,
+              "$type": "Torappu.Battle.Action.Nodes+DamageViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5573,
+      "key": "ironmn_s_1",
+      "meta": {
+        "templateKey": "ironmn_s_1",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_checkContainsBuff": false,
+              "_buffKey": "",
+              "_checkModes": false,
+              "_modes": [],
+              "_snapshotSourceAsTarget": false,
+              "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 5574,
+      "key": "ironmn_t_2",
+      "meta": {
+        "templateKey": "ironmn_t_2",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 4,
+          "actions": [
+            {
+              "_probKey": "prob",
+              "$type": "Torappu.Battle.Action.Nodes+Dice"
+            },
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "ON_FINISH",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_sourceType": "BUFF_OWNER",
+              "_effectKey": "ironmn_beidong_buff",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

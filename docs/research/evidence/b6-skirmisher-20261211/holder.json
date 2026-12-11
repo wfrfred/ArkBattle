@@ -1,0 +1,2951 @@
+{
+  "source": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+  "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+  "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+  "pathId": "6070581171229484677",
+  "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+  "rows": [
+    {
+      "index": 6470,
+      "key": "tocka_s3[skill_add_sp]",
+      "meta": {
+        "templateKey": "tocka_s3[skill_add_sp]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "SOURCE",
+              "_checkTargetHost": false,
+              "_checkSpShowedBuff": false,
+              "$type": "Torappu.Battle.Action.Nodes+CheckCharSkillAffecting"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_modifyByRatio": false,
+              "_modifyRatio": 0.0,
+              "_modifyByRatioBasedOnCurSP": false,
+              "_modifyBySpCost": false,
+              "_dontCheckSpType": false,
+              "_spMask": "ALL",
+              "_forceFlag": false,
+              "_dontShowSpUI": false,
+              "_modifyValue": 0,
+              "_spString": "bonus_sp",
+              "_isMinis": false,
+              "_customModifierKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6471,
+      "key": "tocka_s3[switch_mode]",
+      "meta": {
+        "templateKey": "tocka_s3[switch_mode]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "tocka_s3[add_trigger]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s3[add_trigger]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "IMMEDIATELY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "tocka_s3[attack_speed]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_buffKey": "tocka_s3[attack_speed]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6472,
+      "key": "tocka_s3[bonus]",
+      "meta": {
+        "templateKey": "tocka_s3[bonus]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_blackboardKeys": "atk",
+              "_fromBlackboardKeys": "bonus_init_atk",
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_value": 0.0,
+              "_useBlackboard": true,
+              "_attributeType": "ATK",
+              "_formulaType": "MULTIPLIER",
+              "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier"
+            },
+            {
+              "_blackboardKeys": "integer_zero",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            }
+          ]
+        },
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_inputKey": "atk",
+              "_outputKey": "atk",
+              "_multiplyParamKey": null,
+              "_dividedParamKey": null,
+              "_useRemainder": false,
+              "_addParamKey": null,
+              "_minusParamKey": "bonus_atk_dec_per_sec",
+              "_minValueKey": "integer_zero",
+              "_maxValueKey": null,
+              "_finalAbs": false,
+              "_finalCeil": false,
+              "_finalFloor": false,
+              "_finalRound": false,
+              "_useAbilityBlackboard": false,
+              "_abilityName": "",
+              "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+            },
+            {
+              "_value": 0.0,
+              "_useBlackboard": true,
+              "_attributeType": "ATK",
+              "_formulaType": "MULTIPLIER",
+              "$type": "Torappu.Battle.Action.Nodes+UpdateBuffAttributeModifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6473,
+      "key": "tocka_s3[delay_trigger]",
+      "meta": {
+        "templateKey": "tocka_s3[delay_trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_blackboardKey": "skill_start",
+              "_valueKey": "skill_start",
+              "_buffKey": "tocka_s3[trigger]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_var": "skill_start",
+              "_noVarShowWarning": true,
+              "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_s3[trigger]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": true,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6474,
+      "key": "tocka_s3[bonus][old]",
+      "meta": {
+        "templateKey": "tocka_s3[bonus][old]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_ownerType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "is_tocka_use_skill",
+              "_valueKey": null,
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6475,
+      "key": "tocka_s3[trigger]",
+      "meta": {
+        "templateKey": "tocka_s3[trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 33,
+          "actions": [
+            {
+              "_target1": "BUFF_OWNER",
+              "_target2": "BUFF_SOURCE",
+              "_equalIfBothNull": false,
+              "$type": "Torappu.Battle.Action.Nodes+IfTargetEqual"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot"
+            },
+            {
+              "_blackboardKeys": "skill_start",
+              "_fromBlackboardKeys": null,
+              "_value": 1.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_force": true,
+              "_triggerDerivedBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "tocka_s3[skill_add_sp]",
+                "loadFromDB": false,
+                "isDurableBuff": true,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s3[skill_add_sp]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": true,
+              "_finishDerivedBuffIfParentFinish": true,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_blackboardKeys": "bonus_valid",
+              "_fromBlackboardKeys": null,
+              "_value": 1.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_blackboardKeys": "skill_start",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "trigger_cnt",
+              "_valueKey": "trigger_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_blackboardKey": "trigger_cnt",
+              "_blackboardKeyFromBb": null,
+              "_addition": 1,
+              "_additionKey": null,
+              "_isFloat": false,
+              "_outputKey": null,
+              "_maxKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+            },
+            {
+              "_targetType": "TARGET",
+              "_sourceType": "SOURCE",
+              "_effectKey": "tocka_skill_03_buff_start_02",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            },
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "tocka_s3[trigger_effect_a]"
+                ],
+                "isAND": true,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": false,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+              },
+              "_succeedNodes": [
+                {
+                  "_conditionNode": {
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "tocka_s3[trigger_effect_b]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false,
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_conditionNode": {
+                        "_targetType": "BUFF_OWNER",
+                        "_buffKeys": [
+                          "tocka_s3[trigger_effect_c]"
+                        ],
+                        "isAND": true,
+                        "_loadFromBlackboard": false,
+                        "_checkBuffSource": false,
+                        "_buffSourceType": "BUFF_SOURCE",
+                        "_checkSourceHost": false,
+                        "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+                      },
+                      "_succeedNodes": null,
+                      "_failNodes": [
+                        {
+                          "_buff": {
+                            "attributes": {
+                              "abnormalFlags": [],
+                              "abnormalImmunes": [],
+                              "abnormalAntis": [],
+                              "abnormalCombos": [],
+                              "abnormalComboImmunes": [],
+                              "attributeModifiers": []
+                            },
+                            "buffKey": "tocka_s3[trigger_effect_c]",
+                            "loadFromDB": false,
+                            "isDurableBuff": true,
+                            "isDamageMissable": false,
+                            "isSilenceable": false,
+                            "isStunnable": false,
+                            "isFreezable": false,
+                            "isLevitatable": false,
+                            "isGroundBoundable": false,
+                            "statusResistable": "AUTOMATIC",
+                            "templateKey": "empty",
+                            "disableOverride": false,
+                            "overrideKey": null,
+                            "overrideType": "UNIQUE",
+                            "maxStackCnt": 1,
+                            "refreshRemainingTimeWhenStackMax": false,
+                            "clearAllStackCntWhenTimeUp": false,
+                            "maxValidStackCnt": -1,
+                            "independentCharacterSource": false,
+                            "overrideEffectKey": "tocka_skill_03_buff_03",
+                            "overrideOnEventPriority": false,
+                            "onEventPriority": "DEFAULT",
+                            "audioSignal": null,
+                            "lifeTimeType": "INFINITY",
+                            "takeSnapshotWhenExtend": false,
+                            "durationKey": null,
+                            "remainingTimeKey": null,
+                            "lifeTime": 0.0,
+                            "triggerLifeType": "IMMEDIATELY",
+                            "triggerCnt": 0,
+                            "triggerInterval": -1.0,
+                            "waitFirstTriggerInterval": true,
+                            "firstTriggerInterval": -1.0,
+                            "priority": -1,
+                            "priorityBBKeys": [],
+                            "stripBlackboardParamsWithBuffKey": false,
+                            "blackboard": [],
+                            "enableInitDirectionFromSource": false
+                          },
+                          "_buffOwner": "BUFF_OWNER",
+                          "_useSpecialBuffSource": false,
+                          "_specialBuffSource": "BUFF_SOURCE",
+                          "_isDerivedBuff": true,
+                          "_finishDerivedBuffIfParentFinish": true,
+                          "_inherateSourceProjectileFromParentBuff": false,
+                          "_hookEffectKeyFromSourceProjectile": false,
+                          "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                        }
+                      ],
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": []
+                        },
+                        "buffKey": "tocka_s3[trigger_effect_b]",
+                        "loadFromDB": false,
+                        "isDurableBuff": true,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "empty",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "UNIQUE",
+                        "maxStackCnt": 1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": "tocka_skill_03_buff_02",
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": false,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_useSpecialBuffSource": false,
+                      "_specialBuffSource": "BUFF_SOURCE",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": true,
+                      "_inherateSourceProjectileFromParentBuff": false,
+                      "_hookEffectKeyFromSourceProjectile": false,
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                    }
+                  ],
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "tocka_s3[trigger_effect_a]",
+                    "loadFromDB": false,
+                    "isDurableBuff": true,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "UNIQUE",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "tocka_skill_03_buff_01",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "trigger_cnt",
+              "_valueKey": "trigger_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t2[aoe_mark_listener]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_var": "is_tocka_use_skill",
+              "_noVarShowWarning": true,
+              "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+            },
+            {
+              "_targetType": "TARGET",
+              "_XKey": "new_x",
+              "_YKey": "new_y",
+              "$type": "Torappu.Battle.Action.Nodes+AssignMapPositionToBlackboard"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "new_x",
+              "_valueKey": "new_x",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "new_y",
+              "_valueKey": "new_y",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            }
+          ]
+        },
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_anotherBuff": false,
+              "_buffKey": null,
+              "_blackboardKey": "bonus_valid",
+              "_blackboardKeyFromBb": null,
+              "_valueToCompare": 1,
+              "_anotherKeyToCompare": null,
+              "_condType": "EQUALS",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+            },
+            {
+              "_buffKey": "tocka_s3[bonus]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": true,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATK",
+                      "formulaItem": "MULTIPLIER",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "tocka_s3[bonus]",
+                "loadFromDB": false,
+                "isDurableBuff": true,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s3[bonus]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": "tocka_skill_03_buff_04",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "tocka_s3_bonus_start_audio",
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "bonus_duration",
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_blackboardKeys": "bonus_valid",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "is_tocka_use_skill",
+              "_valueKey": null,
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_s3[trigger_listener]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_buffKey": "tocka_s3[trigger]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": true,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "last_trigger_succeed",
+              "_valueKey": "last_trigger_succeed",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_conditionNode": {
+                "_var": "last_trigger_succeed",
+                "_noVarShowWarning": true,
+                "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+              },
+              "_succeedNodes": null,
+              "_failNodes": [
+                {
+                  "_targetType": "BUFF_SOURCE",
+                  "_blackboardKey": "col",
+                  "_valueKey": "new_x",
+                  "_buffKey": "tocka_s3[trigger_listener]",
+                  "_filterBuffSource": false,
+                  "_sourceType": "TARGET",
+                  "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+                },
+                {
+                  "_targetType": "BUFF_SOURCE",
+                  "_blackboardKey": "row",
+                  "_valueKey": "new_y",
+                  "_buffKey": "tocka_s3[trigger_listener]",
+                  "_filterBuffSource": false,
+                  "_sourceType": "TARGET",
+                  "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+                },
+                {
+                  "_mountPoint": "HIT",
+                  "_emitOnRootTile": false,
+                  "_ev": "ON_HIT_OBJECT",
+                  "_actions": null,
+                  "_overwriteActions": true,
+                  "_buffDataList": [],
+                  "_overwriteBuffs": true,
+                  "_sourceType": "SOURCE",
+                  "_targetType": "TARGET",
+                  "_targetPosFromBB": true,
+                  "_projectileKey": "projectile_tocka_s3_effect",
+                  "_useSourceAsProjectileSource": false,
+                  "_useProjectileAsTarget": false,
+                  "_useTargetAsStartPoint": true,
+                  "_useSourceProjectileAsStartPoint": false,
+                  "_startPosFromBB": false,
+                  "_startPosRowKey": "",
+                  "_startPosColKey": "",
+                  "_checkPosAsTile": true,
+                  "_extraBlackboard": false,
+                  "_overwriteBlackboard": false,
+                  "_useTileAsTarget": false,
+                  "_cacheAtkToActions": false,
+                  "_useSnapshotAbilityWhenFromBuff": false,
+                  "_useTargetRootTile": false,
+                  "_useAbilityTileSelector": false,
+                  "_abilityName": "",
+                  "_useAbilityFromOther": false,
+                  "_abilityOwner": "SOURCE",
+                  "_dealHitTargetAfterCreate": false,
+                  "_forceDealHitTarget": true,
+                  "$type": "Torappu.Battle.Action.Nodes+EmitProjectile"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_buffKey": "tocka_s3[trigger_effect]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": true,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "current_skill_use_cnt",
+              "_valueKey": "current_skill_use_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_conditionNode": {
+                "_target1": "BUFF_OWNER",
+                "_target2": "BUFF_SOURCE",
+                "_equalIfBothNull": false,
+                "$type": "Torappu.Battle.Action.Nodes+IfTargetEqual"
+              },
+              "_succeedNodes": null,
+              "_failNodes": [
+                {
+                  "_buffKey": "tocka_s3[bonus]",
+                  "_loadFromBlackboard": false,
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "_targetType": "BUFF_SOURCE",
+                  "_checkBuffSource": true,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_alsoClearNullSource": false,
+                  "_finishHostBuff": false,
+                  "_excludeThisBuff": false,
+                  "_decCntKey": null,
+                  "_decCnt": 1,
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+                },
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": [
+                        {
+                          "attributeType": "ATK",
+                          "formulaItem": "MULTIPLIER",
+                          "value": 0.0,
+                          "loadFromBlackboard": true,
+                          "fetchBaseValueFromSourceEntity": false
+                        }
+                      ]
+                    },
+                    "buffKey": "tocka_s3[bonus]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "tocka_s3[bonus]",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": true,
+                    "overrideEffectKey": "tocka_skill_03_buff_04",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": "tocka_s3_bonus_start_audio",
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "bonus_duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "INFINITY",
+                    "triggerCnt": 0,
+                    "triggerInterval": 1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_SOURCE",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t1[sp_and_heal]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "trigger_cnt",
+              "_valueKey": "trigger_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_blackboardKey": "trigger_cnt",
+              "_blackboardKeyFromBb": null,
+              "_addition": -1,
+              "_additionKey": null,
+              "_isFloat": false,
+              "_outputKey": null,
+              "_maxKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_blackboardKey": "trigger_cnt",
+              "_valueKey": "trigger_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            }
+          ]
+        },
+        {
+          "event": 80,
+          "actions": [
+            {
+              "_target1": "BUFF_OWNER",
+              "_target2": "BUFF_SOURCE",
+              "_equalIfBothNull": false,
+              "$type": "Torappu.Battle.Action.Nodes+IfTargetEqual"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot"
+            },
+            {
+              "_blackboardKeys": "skill_start",
+              "_fromBlackboardKeys": null,
+              "_value": 1.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_force": true,
+              "_triggerDerivedBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6476,
+      "key": "tocka_s3[trigger_listener]",
+      "meta": {
+        "templateKey": "tocka_s3[trigger_listener]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_blackboardKeys": "trigger_cnt",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_blackboardKeys": "current_skill_use_cnt",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_blackboardKeys": "last_trigger_succeed",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            }
+          ]
+        },
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_anotherBuff": false,
+                "_buffKey": null,
+                "_blackboardKey": "is_tocka_use_skill",
+                "_blackboardKeyFromBb": null,
+                "_valueToCompare": 1,
+                "_anotherKeyToCompare": null,
+                "_condType": "EQUALS",
+                "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+              },
+              "_succeedNodes": [
+                {
+                  "_conditionNode": {
+                    "_var": "trigger_cnt",
+                    "_noVarShowWarning": true,
+                    "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_sourceType": "SOURCE",
+                      "_targetType": "TARGET",
+                      "_useAbilityFromTarget": false,
+                      "_abilityFromTargetType": "SOURCE",
+                      "_abilityName": "SelectCharacter",
+                      "_excludeTarget": false,
+                      "_excludeTargetType": "SOURCE",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": null,
+                          "abnormalImmunes": null,
+                          "abnormalAntis": null,
+                          "abnormalCombos": null,
+                          "abnormalComboImmunes": null,
+                          "attributeModifiers": null
+                        },
+                        "buffKey": "tocka_s3[trigger]",
+                        "loadFromDB": false,
+                        "isDurableBuff": true,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "tocka_s3[trigger]",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "DEFAULT",
+                        "maxStackCnt": 1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": true,
+                        "overrideEffectKey": "",
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": "tocka_s3_trigger_start_audio",
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": false,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": true,
+                      "_actionFailedIfNoTarget": false,
+                      "_overrideBuffSourceType": false,
+                      "_buffSourceType": "SOURCE",
+                      "_assignTargetCntToBB": false,
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "_force": true,
+                      "_triggerDerivedBuffs": true,
+                      "$type": "Torappu.Battle.Action.Nodes+TriggerBuff"
+                    }
+                  ],
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_blackboardKeys": "last_trigger_succeed",
+                  "_fromBlackboardKeys": null,
+                  "_value": 0.0,
+                  "_addBasedOriginValue": false,
+                  "_checkFromBlackboardValue": false,
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+                },
+                {
+                  "_sourceType": "SOURCE",
+                  "_targetType": "TARGET",
+                  "_useAbilityFromTarget": false,
+                  "_abilityFromTargetType": "SOURCE",
+                  "_abilityName": "SelectCharacter",
+                  "_excludeTarget": false,
+                  "_excludeTargetType": "SOURCE",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "tocka_s3[trigger]",
+                    "loadFromDB": false,
+                    "isDurableBuff": true,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "tocka_s3[trigger]",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": true,
+                    "overrideEffectKey": "",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": "tocka_s3_trigger_start_audio",
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": true,
+                  "_actionFailedIfNoTarget": true,
+                  "_overrideBuffSourceType": false,
+                  "_buffSourceType": "SOURCE",
+                  "_assignTargetCntToBB": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector"
+                },
+                {
+                  "_blackboardKeys": "last_trigger_succeed",
+                  "_fromBlackboardKeys": null,
+                  "_value": 1.0,
+                  "_addBasedOriginValue": false,
+                  "_checkFromBlackboardValue": false,
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "_blackboardKeys": "is_tocka_use_skill",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6477,
+      "key": "tocka_s3[add_trigger]",
+      "meta": {
+        "templateKey": "tocka_s3[add_trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_blackboardKey": "is_tocka_use_skill",
+              "_valueKey": "",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 1.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_blackboardKey": "current_skill_use_cnt",
+              "_valueKey": "current_skill_use_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_filterBuffSource": false,
+              "_sourceType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+            },
+            {
+              "_blackboardKey": "current_skill_use_cnt",
+              "_blackboardKeyFromBb": null,
+              "_addition": 1,
+              "_additionKey": null,
+              "_isFloat": false,
+              "_outputKey": null,
+              "_maxKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+BlackboardAdd"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_blackboardKey": "current_skill_use_cnt",
+              "_valueKey": "current_skill_use_cnt",
+              "_buffKey": "tocka_s3[trigger_listener]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": true,
+              "_checkAssignToBuffSource": false,
+              "_assignToBuffSourceType": "TARGET",
+              "_assignMode": "OVERRIDE",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_s3[trigger_listener]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6478,
+      "key": "tocka_s2[auto_skill]",
+      "meta": {
+        "templateKey": "tocka_s2[auto_skill]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_skillType": "MANUAL",
+              "_targetType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+CheckCharacterSkillType"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_checkBeforeTrigger": true,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerSkill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6479,
+      "key": "tocka_s2[trigger]",
+      "meta": {
+        "templateKey": "tocka_s2[trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+CheckCharSkillAvailable"
+            },
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "tocka_s2[auto_skill]",
+                "loadFromDB": false,
+                "isDurableBuff": true,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s2[auto_skill]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "EXTEND",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": "tocka_skill_02_buff_01",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "tocka_s2_auto_skill_audio",
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "buff_duration",
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 0.2,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t1[sp_and_heal]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "TARGET",
+              "_sourceType": "SOURCE",
+              "_effectKey": "tocka_skill_02_buff_02_start_01",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t2[aoe_mark_listener]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            }
+          ]
+        },
+        {
+          "event": 33,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "tocka_s2[auto_skill]",
+                "loadFromDB": false,
+                "isDurableBuff": true,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s2[auto_skill]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "EXTEND",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": "tocka_skill_02_buff_01",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "tocka_s2_auto_skill_audio",
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "buff_duration",
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 0.2,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t1[sp_and_heal]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        },
+        {
+          "event": 80,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATTACK_SPEED",
+                      "formulaItem": "ADDITION",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "tocka_s2[auto_skill]",
+                "loadFromDB": false,
+                "isDurableBuff": true,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_s2[auto_skill]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "EXTEND",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": true,
+                "overrideEffectKey": "tocka_skill_02_buff_01",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "tocka_s2_auto_skill_audio",
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": "buff_duration",
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 0.2,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t1[sp_and_heal]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6480,
+      "key": "tocka_t2[aoe_mark_listener]",
+      "meta": {
+        "templateKey": "tocka_t2[aoe_mark_listener]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "tocka_t2[aoe_mark]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "UNIQUE",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6481,
+      "key": "tocka_mx_a[t2_dot]",
+      "meta": {
+        "templateKey": "tocka_mx_a[t2_dot]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_damageType": "MAGICAL",
+              "_damageKey": "dot_value",
+              "_atkScaleKey": "none_atk_scale",
+              "_ignoreForSp": false,
+              "_attackType": "BUFF",
+              "_skipModifierEvent": false,
+              "_considerUnhurtable": false,
+              "_noSourceDamage": false,
+              "_targetType": "TARGET",
+              "_assignRealDamageToBB": false,
+              "_assignFinalDamageToBB": false,
+              "_multiplierByKey": false,
+              "_multiplierKey": "cnt",
+              "_damageSourceType": "SOURCE",
+              "_damageTargetType": "TARGET",
+              "_triggerOnCalculateDamage": false,
+              "_isEnvDamage": false,
+              "_ignoreCancelReasonMask": "NONE",
+              "_forceDisplayDamageNum": false,
+              "_undeadable": false,
+              "_modifierKey": "",
+              "_devideDamageFromAbilityCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+FixedValueDamage"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_inputKey": "cached_atk",
+              "_outputKey": "dot_value",
+              "_multiplyParamKey": "t2_magic_atk_scale",
+              "_dividedParamKey": null,
+              "_useRemainder": false,
+              "_addParamKey": null,
+              "_minusParamKey": null,
+              "_minValueKey": null,
+              "_maxValueKey": null,
+              "_finalAbs": true,
+              "_finalCeil": false,
+              "_finalFloor": false,
+              "_finalRound": false,
+              "_useAbilityBlackboard": false,
+              "_abilityName": "",
+              "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_blackboardKey": "dot_value",
+              "_valueKey": "dot_value",
+              "_buffKey": "tocka_mx_a[t2_dot]",
+              "_useBlackboardBuffKey": false,
+              "_buffKeyAssignFrom": null,
+              "_useCurBuffBB": false,
+              "_assignString": false,
+              "_defaultValue": 0.0,
+              "_assignFirstBuff": false,
+              "_checkAssignToBuffSource": true,
+              "_assignToBuffSourceType": "BUFF_SOURCE",
+              "_assignMode": "MAX",
+              "_assignToMainBuff": false,
+              "_includeDisableBuffs": true,
+              "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6482,
+      "key": "tocka_mx_a[t2_aoe]",
+      "meta": {
+        "templateKey": "tocka_mx_a[t2_aoe]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_ownerType": "BUFF_SOURCE",
+              "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_buffKeys": [
+                "tocka_t2[aoe_mark]"
+              ],
+              "isAND": true,
+              "_loadFromBlackboard": false,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE",
+              "_checkSourceHost": false,
+              "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+            },
+            {
+              "_buffKey": "tocka_t2[aoe_mark]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_SOURCE",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            },
+            {
+              "_blackboardKeys": "range_radius",
+              "_fromBlackboardKeys": "t2_range_radius",
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            },
+            {
+              "_sourceType": "BUFF_SOURCE",
+              "_targetType": "BUFF_OWNER",
+              "_targetOptions": {
+                "targetSide": "ENEMY",
+                "targetMotion": "ALL",
+                "targetCategory": "NONE,DEFAULT",
+                "enableAdvancedOptions": true,
+                "ignoreTargetFree": false,
+                "ignoreAllyTargetFree": false,
+                "ignoreHealFree": false,
+                "ignoreMotionMode": false,
+                "ignoreTargetSide": false,
+                "excludeSomeAbnormalFlags": false,
+                "containSomeAbnormalFlags": false,
+                "excludeAbnormalFlag": "STUNNED",
+                "containAbnormalFlag": "STUNNED",
+                "excludedBuffKeys": null,
+                "purposeMask": "NONE",
+                "professionMask": "NONE",
+                "checkUnitType": false,
+                "unitTypeMask": "NONE",
+                "onlyIgnoreSomeOfTargetFreeCase": false,
+                "abnormalFlag": "STUNNED",
+                "abnormalCombo": "SLEEPING"
+              },
+              "_useCentainSide": false,
+              "_side": "NONE",
+              "_useHostAsSource": false,
+              "_excludeTarget": false,
+              "_excludeCurAtkTarget": false,
+              "_alwaysIncudeCurAtkTarget": false,
+              "_alwaysIncludeSourceBlocker": false,
+              "_randomTarget": false,
+              "_limitMaxTarget": false,
+              "_useAttackRange": false,
+              "_useCurrentModeRange": false,
+              "_useRangeToShow": false,
+              "_rangeTargetSideType": "ALLY",
+              "_rangeModeIndex": -1,
+              "_useTargetRangeInsteadOfSource": false,
+              "_rangeId": null,
+              "_useRadius": true,
+              "_useGlobalRange": false,
+              "_radius": 0.0,
+              "_filterByBuildableType": false,
+              "_allowedBuildableType": "NONE",
+              "_filterByTags": false,
+              "_allowFilterTags": [],
+              "_checkGiantTrapAllLocateTiles": false,
+              "_buffs": [
+                {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "tocka_mx_a[t2_dot]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "tocka_mx_a[t2_dot]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "EXTEND",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": true,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "LIMITED",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": "weak[limit]",
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "INFINITY",
+                  "triggerCnt": 0,
+                  "triggerInterval": 1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                {
+                  "attributes": {
+                    "abnormalFlags": null,
+                    "abnormalImmunes": null,
+                    "abnormalAntis": null,
+                    "abnormalCombos": null,
+                    "abnormalComboImmunes": null,
+                    "attributeModifiers": null
+                  },
+                  "buffKey": "weak[limit]",
+                  "loadFromDB": true,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "empty",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "LIMITED",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                }
+              ],
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_removeExcludeTargetBeforeShrink": false,
+              "_filterTargets": false,
+              "_filterType": "ALL",
+              "_maxTargetKey": "max_target",
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuffInRange"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6483,
+      "key": "tocka_t1[heal_core]",
+      "meta": {
+        "templateKey": "tocka_t1[heal_core]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_sourceType": "SOURCE",
+              "_healScaleKey": "heal_scale",
+              "_useDynamicVar": false,
+              "_targetType": "TARGET",
+              "_scaleUpIfUnderHpRatio": false,
+              "_scaleUpByBlackboardKey": null,
+              "_customModifierKey": "",
+              "_useInputTargetAsHealTarget": false,
+              "_ignoreHealFree": false,
+              "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyHeal"
+            },
+            {
+              "_targetType": "TARGET",
+              "_sourceType": "SOURCE",
+              "_effectKey": "tocka_heal_01_hit_01",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6484,
+      "key": "tocka_t1[sp_and_heal]",
+      "meta": {
+        "templateKey": "tocka_t1[sp_and_heal]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_modifyByRatio": false,
+              "_modifyRatio": 0.0,
+              "_modifyByRatioBasedOnCurSP": false,
+              "_modifyBySpCost": false,
+              "_dontCheckSpType": false,
+              "_spMask": "ALL",
+              "_forceFlag": false,
+              "_dontShowSpUI": false,
+              "_modifyValue": 0,
+              "_spString": "sp",
+              "_isMinis": false,
+              "_customModifierKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+            },
+            {
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_useAbilityFromTarget": false,
+              "_abilityFromTargetType": "SOURCE",
+              "_abilityName": "SelectHealTarget",
+              "_excludeTarget": false,
+              "_excludeTargetType": "SOURCE",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": null,
+                  "abnormalImmunes": null,
+                  "abnormalAntis": null,
+                  "abnormalCombos": null,
+                  "abnormalComboImmunes": null,
+                  "attributeModifiers": null
+                },
+                "buffKey": "tocka_t1[heal_core]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "tocka_t1[heal_core]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "IMMEDIATELY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_actionFailedIfNoTarget": false,
+              "_overrideBuffSourceType": false,
+              "_buffSourceType": "SOURCE",
+              "_assignTargetCntToBB": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6485,
+      "key": "tocka_s1[shield]",
+      "meta": {
+        "templateKey": "tocka_s1[shield]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_inputKey": "dynamic",
+              "_outputKey": "dynamic",
+              "_multiplyParamKey": null,
+              "_dividedParamKey": null,
+              "_useRemainder": false,
+              "_addParamKey": null,
+              "_minusParamKey": "dynamic_dec_per_sec",
+              "_minValueKey": "int_zero",
+              "_maxValueKey": null,
+              "_finalAbs": false,
+              "_finalCeil": false,
+              "_finalFloor": false,
+              "_finalRound": false,
+              "_useAbilityBlackboard": false,
+              "_abilityName": "",
+              "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+            },
+            {
+              "_var": "dynamic",
+              "_noVarShowWarning": true,
+              "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_blackboardKeys": "int_zero",
+              "_fromBlackboardKeys": null,
+              "_value": 0.0,
+              "_addBasedOriginValue": false,
+              "_checkFromBlackboardValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+            }
+          ]
+        },
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_filterDamageType": true,
+              "_damageMask": "ANY_ATTACK_EXCEPT_ELEMENT",
+              "_useDynamicVar": true,
+              "_allowNegativeDynamicVar": false,
+              "_useFixedValue": false,
+              "_showDamageNumber": false,
+              "_specifyBlockEffect": "",
+              "_useSource": true,
+              "_sourceType": "SOURCE",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_showShieldUI": true,
+              "$type": "Torappu.Battle.Action.Nodes+BlockDamage"
+            },
+            {
+              "_var": "dynamic",
+              "_noVarShowWarning": true,
+              "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6486,
+      "key": "tocka_s1[trigger]",
+      "meta": {
+        "templateKey": "tocka_s1[trigger]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 5,
+          "actions": [
+            {
+              "_filterAttackType": false,
+              "_attackTypeFilter": "NONE",
+              "_filterDamageType": true,
+              "_damageMask": "ELEMENT",
+              "_filterSharedMask": false,
+              "_sharedFlag": "IS_CONTINUOUS",
+              "_filterModifierSource": false,
+              "_source": "BUFF_OWNER",
+              "_filterBySourceId": false,
+              "_sourceId": null,
+              "_checkHasScource": false,
+              "_isNoSource": false,
+              "_filterModifierCancelled": true,
+              "_filterApplyWay": false,
+              "_applyWay": "NONE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterDamageModifer"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IsDamage"
+            },
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "tocka_s1[shield]"
+                ],
+                "isAND": true,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": true,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff"
+              },
+              "_succeedNodes": [
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_blackboardKey": "dynamic",
+                  "_valueKey": "old_dynamic",
+                  "_buffKey": "tocka_s1[shield]",
+                  "_filterBuffSource": false,
+                  "_sourceType": "TARGET",
+                  "$type": "Torappu.Battle.Action.Nodes+AssignBuffBlackboardFromOthers"
+                },
+                {
+                  "_inputKey": "base_atk",
+                  "_outputKey": "dynamic",
+                  "_multiplyParamKey": "shield_atk_scale",
+                  "_dividedParamKey": null,
+                  "_useRemainder": false,
+                  "_addParamKey": null,
+                  "_minusParamKey": null,
+                  "_minValueKey": null,
+                  "_maxValueKey": null,
+                  "_finalAbs": true,
+                  "_finalCeil": false,
+                  "_finalFloor": false,
+                  "_finalRound": false,
+                  "_useAbilityBlackboard": false,
+                  "_abilityName": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                },
+                {
+                  "_conditionNode": {
+                    "_targetType": "BUFF_OWNER",
+                    "_anotherBuff": false,
+                    "_buffKey": null,
+                    "_blackboardKey": "dynamic",
+                    "_blackboardKeyFromBb": null,
+                    "_valueToCompare": 0,
+                    "_anotherKeyToCompare": "old_dynamic",
+                    "_condType": "LT",
+                    "$type": "Torappu.Battle.Action.Nodes+FilterByBlackboardValue"
+                  },
+                  "_succeedNodes": [
+                    {
+                      "_blackboardKeys": "dynamic",
+                      "_fromBlackboardKeys": "old_dynamic",
+                      "_value": 0.0,
+                      "_addBasedOriginValue": false,
+                      "_checkFromBlackboardValue": false,
+                      "$type": "Torappu.Battle.Action.Nodes+ModifyBlackboard"
+                    }
+                  ],
+                  "_failNodes": null,
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse"
+                },
+                {
+                  "_inputKey": "dynamic",
+                  "_outputKey": "dynamic_dec_per_sec",
+                  "_multiplyParamKey": null,
+                  "_dividedParamKey": "shield_time",
+                  "_useRemainder": false,
+                  "_addParamKey": null,
+                  "_minusParamKey": null,
+                  "_minValueKey": null,
+                  "_maxValueKey": null,
+                  "_finalAbs": true,
+                  "_finalCeil": false,
+                  "_finalFloor": false,
+                  "_finalRound": false,
+                  "_useAbilityBlackboard": false,
+                  "_abilityName": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                },
+                {
+                  "_buffKey": "tocka_s1[shield]",
+                  "_loadFromBlackboard": false,
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "_targetType": "BUFF_OWNER",
+                  "_checkBuffSource": true,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_alsoClearNullSource": false,
+                  "_finishHostBuff": false,
+                  "_excludeThisBuff": false,
+                  "_decCntKey": null,
+                  "_decCnt": 1,
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+                },
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "tocka_s1[shield]",
+                    "loadFromDB": false,
+                    "isDurableBuff": true,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "tocka_s1[shield]",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": true,
+                    "overrideEffectKey": "tocka_skill_01_buff_01",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": "tocka_s1_shield_start_audio",
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "INFINITY",
+                    "triggerCnt": 0,
+                    "triggerInterval": 1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_inputKey": "base_atk",
+                  "_outputKey": "dynamic",
+                  "_multiplyParamKey": "shield_atk_scale",
+                  "_dividedParamKey": null,
+                  "_useRemainder": false,
+                  "_addParamKey": null,
+                  "_minusParamKey": null,
+                  "_minValueKey": null,
+                  "_maxValueKey": null,
+                  "_finalAbs": true,
+                  "_finalCeil": false,
+                  "_finalFloor": false,
+                  "_finalRound": false,
+                  "_useAbilityBlackboard": false,
+                  "_abilityName": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                },
+                {
+                  "_inputKey": "dynamic",
+                  "_outputKey": "dynamic_dec_per_sec",
+                  "_multiplyParamKey": null,
+                  "_dividedParamKey": "shield_time",
+                  "_useRemainder": false,
+                  "_addParamKey": null,
+                  "_minusParamKey": null,
+                  "_minValueKey": null,
+                  "_maxValueKey": null,
+                  "_finalAbs": true,
+                  "_finalCeil": false,
+                  "_finalFloor": false,
+                  "_finalRound": false,
+                  "_useAbilityBlackboard": false,
+                  "_abilityName": "",
+                  "$type": "Torappu.Battle.Action.Nodes+CalculateBlackboardValueViaParams"
+                },
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "tocka_s1[shield]",
+                    "loadFromDB": false,
+                    "isDurableBuff": true,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "tocka_s1[shield]",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": true,
+                    "overrideEffectKey": "tocka_skill_01_buff_01",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": "tocka_s1_shield_start_audio",
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "INFINITY",
+                    "triggerCnt": 0,
+                    "triggerInterval": 1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_conditionNode": {
+                "_ownerType": "MODIFIER_SOURCE",
+                "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive"
+              },
+              "_succeedNodes": [
+                {
+                  "_sideMask": "ALLY",
+                  "_targetType": "MODIFIER_SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+IfTargetSide"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "stun",
+                    "loadFromDB": true,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "MODIFIER_SOURCE",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "_failNodes": null,
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t1[sp_and_heal]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_ownerType": "BUFF_SOURCE",
+              "$type": "Torappu.Battle.Action.Nodes+CheckUnitAlive"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_attributeType": "ATK",
+              "_scaleVar": "atk_scale",
+              "_blackboardKey": "base_atk",
+              "_useRawValue": false,
+              "$type": "Torappu.Battle.Action.Nodes+AssignAttributeToBB"
+            },
+            {
+              "_targetType": "TARGET",
+              "_sourceType": "SOURCE",
+              "_effectKey": "tocka_skill_01_buff_02_start_01",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            },
+            {
+              "_targetType": "BUFF_SOURCE",
+              "_excludeThisBuff": false,
+              "_excludeInTriggerAll": false,
+              "_buffKeys": [
+                "tocka_t2[aoe_mark_listener]"
+              ],
+              "_forceTrigger": true,
+              "_triggerAllBuffs": false,
+              "$type": "Torappu.Battle.Action.Nodes+TriggerBuffsByKeys"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

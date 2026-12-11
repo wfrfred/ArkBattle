@@ -196,3 +196,10 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [b5-chain-caster-20261211](b5-chain-caster-20261211/README.md) | 多段脉冲、强停、锁目标与弹速 |
 | [b5-mech-accord-caster-20261211](b5-mech-accord-caster-20261211/README.md) | 多槽轮次、倍率推进与附着/盘旋 |
 | [b5-phalanx-20261211](b5-phalanx-20261211/README.md) | 非攻击模式、充能技能、积雪层与蓝门独立 Token |
+| [b6-decel-binder-20261211](b6-decel-binder-20261211/README.md) | 回访名单、状态开始、双公式防抗前威力 |
+| [b6-abjurer-20261211](b6-abjurer-20261211/README.md) | 庇护竞争、同笔屏障、接收治疗与破泡 |
+| [b6-bard-20261211](b6-bard-20261211/README.md) | 竞争比例与实际采样、双源范围/自然回复 |
+| [b6-artificer-20261211](b6-artificer-20261211/README.md) | 孤立身份、库存、受击回技与借攻来源 |
+| [b6-hexer-20261211](b6-hexer-20261211/README.md) | 各标准冻结组件身份及 S3 精确清洗 |
+| [b6-ritualist-20261211](b6-ritualist-20261211/README.md) | 释放前 EP 观察和最终门禁、捕获关系 |
+| [b6-skirmisher-20261211](b6-skirmisher-20261211/README.md) | 弱触发资格、同笔盾、真实功率/快照 |

@@ -1,0 +1,344 @@
+{
+  "provenance": {
+    "collectedOn": "2026-12-11"
+  },
+  "result": {
+    "char_1012_skadi2": {
+      "provenance": {
+        "collectedOn": "2026-12-11",
+        "scope": "One charart bundle, selected animation durations and event names",
+        "source": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1012_skadi2.ab",
+          "sha256": "a99b543f8391f60cc46cdc326f5c7040b9adcfa903309fbc39ce576b474cf075"
+        },
+        "decoder": {
+          "path": "/home/wfrfred/workspace/Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+          "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+        }
+      },
+      "result": {
+        "skeletons": [
+          {
+            "file": "CAB-e53da307758ef62010dda81c52dc69dd",
+            "pathId": "-616070740437220603",
+            "name": "char_1012_skadi2.skel",
+            "payloadSha256": "cc7ff0619d1988c2e5b24727f8d35573a8110411c5f3213453322fe83b38cd1b",
+            "animations": [
+              {
+                "name": "Skill_1_Begin",
+                "duration": 3.200000047683716,
+                "frames": 96.00000143051147,
+                "events": []
+              },
+              {
+                "name": "Skill_1_Loop",
+                "duration": 8.766666412353516,
+                "frames": 262.99999237060547,
+                "events": []
+              },
+              {
+                "name": "Skill_2_Begin",
+                "duration": 3.933333396911621,
+                "frames": 118.00000190734863,
+                "events": []
+              },
+              {
+                "name": "Skill_2_Loop",
+                "duration": 3.3333332538604736,
+                "frames": 99.99999761581421,
+                "events": []
+              },
+              {
+                "name": "Skill_3_Begin",
+                "duration": 4.400000095367432,
+                "frames": 132.00000286102295,
+                "events": []
+              },
+              {
+                "name": "Skill_3_Loop",
+                "duration": 8.766666412353516,
+                "frames": 262.99999237060547,
+                "events": []
+              },
+              {
+                "name": "Start",
+                "duration": 1,
+                "frames": 30,
+                "events": [
+                  {
+                    "name": "OnStart",
+                    "time": 0.5,
+                    "event": 1,
+                    "int": 0,
+                    "float": 0,
+                    "string": "",
+                    "frames": 15
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "file": "CAB-e53da307758ef62010dda81c52dc69dd",
+            "pathId": "5029899084376804703",
+            "name": "build_char_1012_skadi2.skel",
+            "payloadSha256": "9a3bc5f39304c5e55d14aac1cb96e36fa40c05fbdc3ec6de4278ee48066e852a",
+            "animations": []
+          }
+        ],
+        "mappers": [
+          {
+            "file": "CAB-e53da307758ef62010dda81c52dc69dd",
+            "pathId": "-7614107427555923210",
+            "hash": "98d37c4faa9f91d2733371db4f016c1d11bf18fd0a87c9d101fca13123953873",
+            "animations": [
+              {
+                "animKey": "Skill_1_Begin",
+                "animName": "Skill_1_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              },
+              {
+                "animKey": "Skill_1_Loop",
+                "animName": "Skill_1_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              },
+              {
+                "animKey": "Skill_2_Begin",
+                "animName": "Skill_2_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              },
+              {
+                "animKey": "Skill_2_Loop",
+                "animName": "Skill_2_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              },
+              {
+                "animKey": "Skill_3_Begin",
+                "animName": "Skill_3_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              },
+              {
+                "animKey": "Skill_3_Loop",
+                "animName": "Skill_3_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 0
+              }
+            ],
+            "skeleton": {
+              "m_FileID": 0,
+              "m_PathID": -2040545106773759242
+            },
+            "script": {
+              "m_FileID": 1,
+              "m_PathID": 6360585277869116281
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "file": "CAB-e53da307758ef62010dda81c52dc69dd",
+            "side": "single",
+            "mapper": "-7614107427555923210",
+            "component": "-2040545106773759242",
+            "asset": "3029177629447104315",
+            "skeleton": "-616070740437220603"
+          }
+        ]
+      }
+    },
+    "char_4134_cetsyr": {
+      "provenance": {
+        "collectedOn": "2026-12-11",
+        "scope": "One charart bundle, selected animation durations and event names",
+        "source": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_4134_cetsyr.ab",
+          "sha256": "8fde80a6741d6bb7fbec8767a0f620b84f35dd352e5edfa04368a1462b7d725b"
+        },
+        "decoder": {
+          "path": "/home/wfrfred/workspace/Arknights-Universal-Engine/packages/spine/src/skeleton.js",
+          "sha256": "37e740e95402cc6fe38b7c7603d1a4c3ccf6f41798a9ad488ce56eccfd867d2a"
+        }
+      },
+      "result": {
+        "skeletons": [
+          {
+            "file": "CAB-6e8586f87b9a6cf984c15b273278e535",
+            "pathId": "-9064517397430232610",
+            "name": "char_4134_cetsyr.skel",
+            "payloadSha256": "937e5814c827f8af18d07cc9f5e4fabd6f920c291ec99bf022f182bdb6978926",
+            "animations": [
+              {
+                "name": "Skill_1_Begin",
+                "duration": 0.8333333134651184,
+                "frames": 24.999999403953552,
+                "events": []
+              },
+              {
+                "name": "Skill_1_End",
+                "duration": 1,
+                "frames": 30,
+                "events": []
+              },
+              {
+                "name": "Skill_1_Loop",
+                "duration": 2,
+                "frames": 60,
+                "events": []
+              },
+              {
+                "name": "Skill_2_Begin",
+                "duration": 1,
+                "frames": 30,
+                "events": []
+              },
+              {
+                "name": "Skill_2_End",
+                "duration": 1,
+                "frames": 30,
+                "events": []
+              },
+              {
+                "name": "Skill_2_Loop",
+                "duration": 5.566666603088379,
+                "frames": 166.99999809265137,
+                "events": []
+              },
+              {
+                "name": "Skill_3_Begin",
+                "duration": 1.2000000476837158,
+                "frames": 36.000001430511475,
+                "events": []
+              },
+              {
+                "name": "Skill_3_End",
+                "duration": 2.2333333492279053,
+                "frames": 67.00000047683716,
+                "events": []
+              },
+              {
+                "name": "Skill_3_Loop",
+                "duration": 5.333333492279053,
+                "frames": 160.00000476837158,
+                "events": []
+              },
+              {
+                "name": "Start",
+                "duration": 1,
+                "frames": 30,
+                "events": []
+              }
+            ]
+          },
+          {
+            "file": "CAB-6e8586f87b9a6cf984c15b273278e535",
+            "pathId": "173698447795589410",
+            "name": "build_char_4134_cetsyr.skel",
+            "payloadSha256": "12ff7f33163b6eb28cef4601eb372350704e20f919c0c662e0e0971109de182f",
+            "animations": []
+          }
+        ],
+        "mappers": [
+          {
+            "file": "CAB-6e8586f87b9a6cf984c15b273278e535",
+            "pathId": "2976034210316170930",
+            "hash": "ffd8206b9b60241e25832b33cd77ffcbd0171427eec2ee775830d1c190a71f1e",
+            "animations": [
+              {
+                "animKey": "Skill_1_Begin",
+                "animName": "Skill_1_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_1_End",
+                "animName": "Skill_1_End",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_1_Loop",
+                "animName": "Skill_1_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_2_Begin",
+                "animName": "Skill_2_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_2_End",
+                "animName": "Skill_2_End",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_2_Loop",
+                "animName": "Skill_2_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_3_Begin",
+                "animName": "Skill_3_Begin",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_3_End",
+                "animName": "Skill_3_End",
+                "loop": 0,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              },
+              {
+                "animKey": "Skill_3_Loop",
+                "animName": "Skill_3_Loop",
+                "loop": 1,
+                "speed": 1.0,
+                "ignoreMissing": 1
+              }
+            ],
+            "skeleton": {
+              "m_FileID": 0,
+              "m_PathID": -7660042171554580814
+            },
+            "script": {
+              "m_FileID": 1,
+              "m_PathID": 6360585277869116281
+            }
+          }
+        ],
+        "bindings": [
+          {
+            "file": "CAB-6e8586f87b9a6cf984c15b273278e535",
+            "side": "single",
+            "mapper": "2976034210316170930",
+            "component": "-7660042171554580814",
+            "asset": "-1170418846027482249",
+            "skeleton": "-9064517397430232610"
+          }
+        ]
+      }
+    }
+  }
+}

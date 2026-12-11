@@ -1,0 +1,4381 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "inputs": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "bytes": 3473882,
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "bytes": 5926229,
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "bytes": 53865,
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      }
+    ]
+  },
+  "result": {
+    "branch": {
+      "char_174_slbell": {
+        "name": "初雪",
+        "trait": null,
+        "charEquip": [
+          "uniequip_001_slbell",
+          "uniequip_002_slbell"
+        ],
+        "range": [
+          "y-2",
+          "y-6",
+          "y-6"
+        ]
+      },
+      "char_254_vodfox": {
+        "name": "巫恋",
+        "trait": null,
+        "charEquip": [
+          "uniequip_001_vodfox",
+          "uniequip_002_vodfox"
+        ],
+        "range": [
+          "y-2",
+          "y-6",
+          "y-6"
+        ]
+      },
+      "char_4079_haini": {
+        "name": "海霓",
+        "trait": null,
+        "charEquip": [
+          "uniequip_001_haini",
+          "uniequip_002_haini"
+        ],
+        "range": [
+          "y-2",
+          "y-6",
+          "y-6"
+        ]
+      },
+      "char_393_toledo": {
+        "name": "德·托莱多",
+        "trait": null,
+        "charEquip": [
+          "uniequip_001_toledo",
+          "uniequip_002_toledo"
+        ],
+        "range": [
+          "y-2",
+          "y-6",
+          "y-6"
+        ]
+      },
+      "char_206_gnosis": {
+        "name": "灵知",
+        "trait": null,
+        "charEquip": [
+          "uniequip_001_gnosis",
+          "uniequip_002_gnosis",
+          "uniequip_003_gnosis",
+          "uniequip_004_gnosis"
+        ],
+        "range": [
+          "y-2",
+          "y-6",
+          "y-6"
+        ]
+      }
+    },
+    "characters": {
+      "char_206_gnosis": {
+        "name": "灵知",
+        "appellation": "Gnosis",
+        "profession": "SUPPORT",
+        "subProfessionId": "underminer",
+        "position": "RANGED",
+        "description": "攻击造成<@ba.kw>法术伤害</>",
+        "trait": null,
+        "phases": [
+          {
+            "characterPrefabKey": "char_206_gnosis",
+            "rangeId": "y-2",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 798,
+                  "atk": 205,
+                  "def": 61,
+                  "magicResistance": 15.0,
+                  "cost": 11,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1174,
+                  "atk": 294,
+                  "def": 88,
+                  "magicResistance": 15.0,
+                  "cost": 11,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_206_gnosis",
+            "rangeId": "y-6",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1174,
+                  "atk": 294,
+                  "def": 88,
+                  "magicResistance": 20.0,
+                  "cost": 13,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1587,
+                  "atk": 377,
+                  "def": 116,
+                  "magicResistance": 20.0,
+                  "cost": 13,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3271",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 5,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_206_gnosis",
+            "rangeId": "y-6",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1587,
+                  "atk": 377,
+                  "def": 116,
+                  "magicResistance": 25.0,
+                  "cost": 13,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2035,
+                  "atk": 455,
+                  "def": 132,
+                  "magicResistance": 25.0,
+                  "cost": 13,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.6,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3273",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 3,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31024",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 80,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+33",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 33.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "坚冰",
+                "description": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到15%的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cold",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_cold",
+                    "value": 1.15,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_freeze",
+                    "value": 1.3,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "坚冰",
+                "description": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到17%<@ba.talpu>（+2%）</>的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cold",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_cold",
+                    "value": 1.17,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_freeze",
+                    "value": 1.34,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "坚冰",
+                "description": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到25%的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cold",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_cold",
+                    "value": 1.25,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_freeze",
+                    "value": 1.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "坚冰",
+                "description": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到27%<@ba.talpu>（+2%）</>的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cold",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_cold",
+                    "value": 1.27,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_scale_freeze",
+                    "value": 1.54,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "殊途同归",
+                "description": "灵知在场且部署后经过10秒时，使所有【谢拉格】干员获得<$ba.buffres>抵抗</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "interval",
+                    "value": 10.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "one_minus_status_resistance",
+                    "value": -0.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_gnosis_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30083",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_gnosis_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31013",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_gnosis_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30063",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "displayTokenDict": null
+      }
+    },
+    "skills": {
+      "skchr_gnosis_1": [
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.25,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.35,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.45,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.55,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.6,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "高速思考",
+          "skillType": "AUTO",
+          "rangeId": null,
+          "description": "下次攻击<@ba.vup>连续攻击两次</>，每次造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        }
+      ],
+      "skchr_gnosis_2": [
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 9,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 9,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "零度爆发",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "对范围内所有敌人造成<@ba.vup>{cold}</>秒<$ba.cold>寒冷</>和相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害；<$ba.charged>蓄力</>：额外造成一层<$ba.cold>寒冷</>",
+          "durationType": "NONE",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "cold",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          }
+        }
+      ],
+      "skchr_gnosis_3": [
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 49,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 48,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 47,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 3.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 46,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 9.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 3.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 10.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 122.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 44,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 11.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 4.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 124.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 43,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 12.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 126.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 42,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        },
+        {
+          "name": "失温症",
+          "skillType": "MANUAL",
+          "rangeId": null,
+          "description": "攻击速度<@ba.vup>+{attack_speed}</>，同时攻击<@ba.vup>{max_target}</>个敌人；范围内所有敌人的<$ba.frozen>冻结</>延长至技能结束，且技能结束时对所有<$ba.frozen>冻结</>的敌人造成<@ba.vup>{atk_scale:0%}</>的法术伤害并结束<$ba.frozen>冻结</>；优先攻击未<$ba.frozen>冻结</>的单位",
+          "durationType": "NONE",
+          "duration": 13.0,
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 130.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_target",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ],
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 40,
+            "initSp": 25,
+            "increment": 1.0
+          }
+        }
+      ]
+    },
+    "equipment": {
+      "uniequip_001_slbell": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "初雪证章",
+        "charId": "char_174_slbell",
+        "type": "INITIAL",
+        "isSpecialEquip": false
+      },
+      "uniequip_002_slbell": {
+        "typeName1": "UMD",
+        "typeName2": "X",
+        "uniEquipName": "“续针”",
+        "charId": "char_174_slbell",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_001_vodfox": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "巫恋证章",
+        "charId": "char_254_vodfox",
+        "type": "INITIAL",
+        "isSpecialEquip": false
+      },
+      "uniequip_002_vodfox": {
+        "typeName1": "UMD",
+        "typeName2": "X",
+        "uniEquipName": "布艺苹果",
+        "charId": "char_254_vodfox",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_001_haini": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "海霓证章",
+        "charId": "char_4079_haini",
+        "type": "INITIAL",
+        "isSpecialEquip": false
+      },
+      "uniequip_002_haini": {
+        "typeName1": "UMD",
+        "typeName2": "X",
+        "uniEquipName": "多功能测绘仪-改良版",
+        "charId": "char_4079_haini",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_001_toledo": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "德·托莱多证章",
+        "charId": "char_393_toledo",
+        "type": "INITIAL",
+        "isSpecialEquip": false
+      },
+      "uniequip_002_toledo": {
+        "typeName1": "UMD",
+        "typeName2": "Y",
+        "uniEquipName": "贵族义务",
+        "charId": "char_393_toledo",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_001_gnosis": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "灵知证章",
+        "charId": "char_206_gnosis",
+        "type": "INITIAL",
+        "isSpecialEquip": false
+      },
+      "uniequip_002_gnosis": {
+        "typeName1": "UMD",
+        "typeName2": "X",
+        "uniEquipName": "“誓言”",
+        "charId": "char_206_gnosis",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_003_gnosis": {
+        "typeName1": "UMD",
+        "typeName2": "Y",
+        "uniEquipName": "一号项目模型",
+        "charId": "char_206_gnosis",
+        "type": "ADVANCED",
+        "isSpecialEquip": false
+      },
+      "uniequip_004_gnosis": {
+        "typeName1": "ISW",
+        "typeName2": "A",
+        "uniEquipName": "灵知特限证章",
+        "charId": "char_206_gnosis",
+        "type": "ADVANCED",
+        "isSpecialEquip": true
+      }
+    },
+    "battleEquip": {
+      "uniequip_002_slbell": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "slbell_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 4.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_vodfox": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "vodfox_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 10.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_haini": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "haini_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 13.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 13.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_toledo": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在精英或领袖敌人时技力自然恢复速度+0.25/秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "toledo_equip_1_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 135.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 13.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_gnosis": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "gnosis_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 105.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 15.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 15.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "gnosis_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到28%的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.28,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_freeze",
+                          "value": 1.56,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到30%<@ba.talpu>（+2%）</>的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.3,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_freeze",
+                          "value": 1.6,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 125.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 20.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 20.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "gnosis_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "并对目标造成10％<$ba.weaken>虚弱</>效果，持续2秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": -0.1,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "duration",
+                          "value": 2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到30%的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.3,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_freeze",
+                          "value": 1.6,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；范围内<$ba.cold>寒冷</>的敌人受到32%<@ba.talpu>（+2%）</>的<$ba.fragile>脆弱</>，范围内<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.32,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_scale_freeze",
+                          "value": 1.64,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 145.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 25.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 30.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_gnosis": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在精英或领袖敌人时技力自然恢复速度+0.25/秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 90.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在精英或领袖敌人时技力自然恢复速度+0.25/秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "灵知在场且部署后经过10秒时，使所有【谢拉格】干员获得<$ba.buffres>抵抗</>，且攻击力+10%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "殊途同归",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 10.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 110.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "攻击范围内存在精英或领袖敌人时技力自然恢复速度+0.25/秒",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.25,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "灵知在场且部署后经过10秒时，使所有【谢拉格】干员获得<$ba.buffres>抵抗</>，且攻击力+15%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "殊途同归",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 10.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "one_minus_status_resistance",
+                          "value": -0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 120.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_004_gnosis": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，自身在场时，处于<$ba.cold>寒冷</>、<$ba.frozen>冻结</>的敌人每0.5秒受到灵知攻击力50%的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 80.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，自身在场时，处于<$ba.cold>寒冷</>、<$ba.frozen>冻结</>的敌人每0.5秒受到灵知攻击力50%的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；在<@ba.kw>集成战略</>中，在场时全场<$ba.cold>寒冷</>的敌人受到25%的<$ba.fragile>脆弱</>，<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍；其他【谢拉格】干员每次开启技能后，对攻击范围内的敌人造成3秒的<$ba.cold>寒冷</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "#",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；在<@ba.kw>集成战略</>中，在场时全场<$ba.cold>寒冷</>的敌人受到27%<@ba.talpu>（+2%）</>的<$ba.fragile>脆弱</>，<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍；其他【谢拉格】干员每次开启技能后，对攻击范围内的敌人造成3秒的<$ba.cold>寒冷</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "#",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.25,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add",
+                          "value": 0.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max",
+                          "value": 1.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.27,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add",
+                          "value": 0.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max",
+                          "value": 1.54,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_2_p3",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 0.8,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "10_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 0.8,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_2_p4",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "11_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "11_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 90.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "在<@ba.kw>集成战略</>中，自身在场时，处于<$ba.cold>寒冷</>、<$ba.frozen>冻结</>的敌人每0.5秒受到灵知攻击力50%的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 0.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；在<@ba.kw>集成战略</>中，在场时全场<$ba.cold>寒冷</>的敌人受到30%的<$ba.fragile>脆弱</>，<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍，<$ba.cold>寒冷</>或<$ba.frozen>冻结</>状态下的敌人每秒受到的<$ba.fragile>脆弱</>提升5%，最高提升至80%；其他【谢拉格】干员每次开启技能后，对攻击范围内的敌人造成4秒的<$ba.cold>寒冷</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "#",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击造成1秒<$ba.cold>寒冷</>；在<@ba.kw>集成战略</>中，在场时全场<$ba.cold>寒冷</>的敌人受到32%的<$ba.fragile>脆弱</>，<$ba.frozen>冻结</>的敌人<$ba.fragile>脆弱</>效果提升至2倍，<$ba.cold>寒冷</>或<$ba.frozen>冻结</>状态下的敌人每秒受到的<$ba.fragile>脆弱</>提升5%，最高提升至82%；其他【谢拉格】干员每次开启技能后，对攻击范围内的敌人造成4秒的<$ba.cold>寒冷</>",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "#",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.3,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add",
+                          "value": 0.05,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max",
+                          "value": 1.8,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "damage_scale_cold",
+                          "value": 1.32,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "multi",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "add",
+                          "value": 0.05,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max",
+                          "value": 1.82,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_3_p3",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 0.8,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "10_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "delay",
+                          "value": 0.8,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "gnosis_equip_3_3_p4",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": "roguelike",
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "11_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "11_root",
+                      "name": "坚冰",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cold",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "y-2": {
+        "id": "y-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      },
+      "y-6": {
+        "id": "y-6",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 2,
+            "col": 0
+          },
+          {
+            "row": 2,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -2,
+            "col": 0
+          },
+          {
+            "row": -2,
+            "col": 1
+          }
+        ]
+      }
+    },
+    "standardBuffs": {
+      "c2e_cold": {
+        "attributes": {
+          "abnormalFlags": [
+            "COLD"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "c2e_cold",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "c2e_cold",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "cold",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "LIMITED",
+        "triggerCnt": 1,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "c2e_cold[debuff]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ATTACK_SPEED",
+              "formulaItem": "ADDITION",
+              "value": -30.0,
+              "loadFromBlackboard": false,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "c2e_cold[debuff]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_cold",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "c2e_freeze": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "DEF",
+              "formulaItem": "FINAL_ADDITION",
+              "value": 0.0,
+              "loadFromBlackboard": false,
+              "fetchBaseValueFromSourceEntity": false
+            },
+            {
+              "attributeType": "MAGIC_RESISTANCE",
+              "formulaItem": "ADDITION",
+              "value": -15.0,
+              "loadFromBlackboard": false,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "c2e_freeze",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": "buff_frozen_to_enemy",
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": "c2e_freeze",
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "c2e_freeze[holder]": {
+        "attributes": {
+          "abnormalFlags": [
+            "FROZEN"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "c2e_freeze[holder]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "c2e_freeze[holder]",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "c2e_freeze[double_cold]": {
+        "attributes": {
+          "abnormalFlags": [
+            "FROZEN"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "c2e_freeze[double_cold]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "c2e_freeze[double_cold]",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "cold",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "weak[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "weak",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "damage_scale[input]",
+        "disableOverride": false,
+        "overrideKey": "weak[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "damage_scale"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "attr_down[atk]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ATK",
+              "formulaItem": "FINAL_SCALER",
+              "value": 0.0,
+              "loadFromBlackboard": true,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "attr_down[atk]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "atk"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      },
+      "status_resistance[inf]": {
+        "attributes": {
+          "abnormalFlags": null,
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": [
+            {
+              "attributeType": "ONE_MINUS_STATUS_RESISTANCE",
+              "formulaItem": "FINAL_SCALER",
+              "value": 0.0,
+              "loadFromBlackboard": true,
+              "fetchBaseValueFromSourceEntity": false
+            }
+          ]
+        },
+        "buffKey": "status_resistance[inf]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": false,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "AUTOMATIC",
+        "templateKey": "empty",
+        "disableOverride": false,
+        "overrideKey": "status_resistance[bonus]",
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "INFINITY",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": null,
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": [
+          "one_minus_status_resistance"
+        ],
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": [],
+        "enableInitDirectionFromSource": false
+      },
+      "c2e_freeze[double_cold][freeze_key]": {
+        "attributes": {
+          "abnormalFlags": [
+            "FROZEN"
+          ],
+          "abnormalImmunes": null,
+          "abnormalAntis": null,
+          "abnormalCombos": null,
+          "abnormalComboImmunes": null,
+          "attributeModifiers": null
+        },
+        "buffKey": "c2e_freeze[double_cold]",
+        "loadFromDB": false,
+        "isDurableBuff": false,
+        "isDamageMissable": true,
+        "isSilenceable": false,
+        "isStunnable": false,
+        "isFreezable": false,
+        "isLevitatable": false,
+        "isGroundBoundable": false,
+        "statusResistable": "YES",
+        "templateKey": "c2e_freeze[double_cold]",
+        "disableOverride": true,
+        "overrideKey": null,
+        "overrideType": "DEFAULT",
+        "maxStackCnt": 1,
+        "refreshRemainingTimeWhenStackMax": false,
+        "clearAllStackCntWhenTimeUp": false,
+        "maxValidStackCnt": -1,
+        "independentCharacterSource": false,
+        "overrideEffectKey": null,
+        "overrideOnEventPriority": false,
+        "onEventPriority": "DEFAULT",
+        "audioSignal": null,
+        "lifeTimeType": "LIMITED",
+        "takeSnapshotWhenExtend": false,
+        "durationKey": "c2e_freeze",
+        "remainingTimeKey": null,
+        "lifeTime": 0.0,
+        "triggerLifeType": "IMMEDIATELY",
+        "triggerCnt": 0,
+        "triggerInterval": -1.0,
+        "waitFirstTriggerInterval": true,
+        "firstTriggerInterval": -1.0,
+        "priority": -1,
+        "priorityBBKeys": null,
+        "stripBlackboardParamsWithBuffKey": false,
+        "blackboard": null,
+        "enableInitDirectionFromSource": false
+      }
+    },
+    "eventNames": {
+      "damage_scale[out]": [
+        "ON_OUTPUT_DAMAGE"
+      ],
+      "empty": [],
+      "switch_mode": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "switch_mode_restart_fsm": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "triggerability_tick_trigger": [
+        "ON_BUFF_TRIGGER"
+      ],
+      "c2e_cold": [
+        "ON_BUFF_ENABLE",
+        "ON_BUFF_TRIGGER",
+        "ON_ABNORMAL_FLAG_DIRTY",
+        "ON_BUFF_LATE_ENABLE"
+      ],
+      "c2e_freeze[holder]": [
+        "ON_ABNORMAL_FLAG_DIRTY",
+        "ON_BUFF_ENABLE"
+      ],
+      "c2e_freeze[double_cold]": [
+        "ON_ABNORMAL_FLAG_DIRTY",
+        "ON_BUFF_ENABLE"
+      ],
+      "gnosis_t_1[weak]": [
+        "ON_BUFF_START",
+        "ON_ABNORMAL_FLAG_DIRTY"
+      ],
+      "gnosis_s_3[clear_freeze]": [
+        "ON_BUFF_FINISH"
+      ],
+      "gnosis_s_3": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH",
+        "ON_SKILL_FINISH"
+      ],
+      "gnosis_s_3[check_freeze]": [
+        "ON_BUFF_START",
+        "ON_ABNORMAL_FLAG_DIRTY"
+      ],
+      "gnosis_s_2": [
+        "ON_BUFF_START"
+      ],
+      "gnosis_s_2[eff_cond]": [
+        "ON_BUFF_TRIGGER"
+      ],
+      "gnosis_s_2_enhance_judge": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "output_attr_down[atk]": [
+        "ON_OUTPUT_DAMAGE"
+      ],
+      "gnosis_e_003": [
+        "ON_BUFF_START"
+      ],
+      "gnosis_e_004_t_weak": [
+        "ON_BUFF_START",
+        "ON_ABNORMAL_FLAG_DIRTY",
+        "ON_BUFF_TRIGGER"
+      ],
+      "gnosis_e_004_t_cold[delay]": [
+        "ON_BUFF_FINISH"
+      ],
+      "gnosis_e_004_t_cold": [
+        "ON_SKILL_START"
+      ],
+      "gnosis_e_004_tr": [
+        "ON_BUFF_TRIGGER"
+      ]
+    },
+    "directFreezeWitness": {
+      "source": "docs/research/evidence/b5-phalanx-20261211/holder.json",
+      "key": "sbell2_t2[escape_dead]",
+      "index": 5207,
+      "sourceDBAlias": "c2e_freeze[double_cold][freeze_key]"
+    }
+  }
+}

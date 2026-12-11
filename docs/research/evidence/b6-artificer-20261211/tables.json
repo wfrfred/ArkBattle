@@ -1,0 +1,4937 @@
+{
+  "provenance": {
+    "inputs": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      }
+    ],
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "wiki": {
+      "白铁": 446383,
+      "白铁™多功能平台(极致火力)": 445850,
+      "白铁™多功能平台(高效补给)": 445851,
+      "铁钳号·原型机": 456657
+    }
+  },
+  "result": {
+    "characters": {
+      "char_4072_ironmn": {
+        "name": "白铁",
+        "position": "MELEE",
+        "subProfessionId": "craftsman",
+        "displayTokenDict": {
+          "token_10027_ironmn_pile1": true,
+          "token_10027_ironmn_pile2": true,
+          "token_10027_ironmn_pile3": true
+        },
+        "phases": [
+          {
+            "characterPrefabKey": "char_4072_ironmn",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1043,
+                  "atk": 236,
+                  "def": 190,
+                  "magicResistance": 0.0,
+                  "cost": 15,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1490,
+                  "atk": 369,
+                  "def": 274,
+                  "magicResistance": 0.0,
+                  "cost": 15,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_4072_ironmn",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1490,
+                  "atk": 369,
+                  "def": 274,
+                  "magicResistance": 0.0,
+                  "cost": 17,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2042,
+                  "atk": 492,
+                  "def": 354,
+                  "magicResistance": 0.0,
+                  "cost": 17,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3271",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 7,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 5,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_4072_ironmn",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2042,
+                  "atk": 492,
+                  "def": 354,
+                  "magicResistance": 0.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2723,
+                  "atk": 593,
+                  "def": 421,
+                  "magicResistance": 0.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.5,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3273",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31044",
+                "count": 6,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_ironmn_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": "token_10027_ironmn_pile1",
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31013",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_ironmn_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": "token_10027_ironmn_pile2",
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30093",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_ironmn_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": "token_10027_ironmn_pile3",
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30023",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 10,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "战地工程师",
+                "description": "可以携带2个<支援装置>(最多可部署1个)，效果根据技能改变而改变",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "战地工程师",
+                "description": "可以携带2个<支援装置>(最多可部署2个)，效果根据技能改变而改变",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "战地工程师",
+                "description": "可以携带3个<支援装置>(最多可部署2个)，效果根据技能改变而改变",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "节约经费",
+                "description": "当白铁周围8格的自身装置损毁时，有70%的几率回收使白铁额外获得1个装置",
+                "rangeId": "x-4",
+                "blackboard": [
+                  {
+                    "key": "prob",
+                    "value": 0.7,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "节约经费",
+                "description": "当白铁周围8格的自身装置损毁时，有80%<@ba.talpu>（+10%）</>的几率回收使白铁额外获得1个装置",
+                "rangeId": "x-4",
+                "blackboard": [
+                  {
+                    "key": "prob",
+                    "value": 0.8,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-6秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -6.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+25",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 25.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 40,
+              "def": 40,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ]
+      },
+      "token_10027_ironmn_pile1": {
+        "name": "白铁™多功能平台",
+        "position": "ALL",
+        "subProfessionId": "notchar1",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile1",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile1",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile1",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "sktok_ironmn_pile1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "支援火力",
+                "description": "使攻击范围内一名友方干员的攻击力+12%，持续时间无限",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "atk",
+                    "value": 0.12,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [],
+        "favorKeyFrames": null
+      },
+      "token_10027_ironmn_pile2": {
+        "name": "白铁™多功能平台",
+        "position": "ALL",
+        "subProfessionId": "notchar1",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile2",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile2",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile2",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2000,
+                  "atk": 0,
+                  "def": 0,
+                  "magicResistance": 0.0,
+                  "cost": 3,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 10,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "sktok_ironmn_pile2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "战地补给",
+                "description": "使攻击范围内一名友方干员每3.5秒额外获得1点技力，每秒流失0.4%生命，持续时间无限",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "default.interval",
+                    "value": 3.5,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "3",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "hp_ratio",
+                    "value": 0.004,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          }
+        ],
+        "trait": null,
+        "potentialRanks": [],
+        "favorKeyFrames": null
+      },
+      "token_10027_ironmn_pile3": {
+        "name": "铁钳号·原型机",
+        "position": "MELEE",
+        "subProfessionId": "notchar1",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile3",
+            "rangeId": "3-13",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile3",
+            "rangeId": "3-13",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10027_ironmn_pile3",
+            "rangeId": "3-13",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 6000,
+                  "atk": 100,
+                  "def": 2000,
+                  "magicResistance": 0.0,
+                  "cost": 10,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 20,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": -2,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "sktok_ironmn_pile3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_ironmn_pile3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "团结的力量",
+                "description": "使身后一格友方干员受到的物理伤害减少20%，持续时间无限",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.2,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_0",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 0.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 2.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": null,
+                "description": null,
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "max_deck_stack_cnt",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "max_deploy_count",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": true
+              }
+            ]
+          }
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "hp_ratio",
+                  "value": 0.01,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": "可被我方干员攻击但不受伤害，受到工匠干员攻击时回复生命",
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        },
+        "potentialRanks": [],
+        "favorKeyFrames": null
+      }
+    },
+    "skills": {
+      "skchr_ironmn_1": [
+        {
+          "duration": 15.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 15.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 15.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 16.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 16.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 16.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 17.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 18.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 3.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 19.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 1.9,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 3.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 20.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "attack@atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "fake_scale",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "sktok_ironmn_pile1": [
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 3.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 3.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "talent_scale",
+              "value": 4.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_ironmn_2": [
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 65,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 65,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 65,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 55,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 53,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 51,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 25,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "fake_interval",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "sktok_ironmn_pile2": [
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.5,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.5,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.5,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": -1.0,
+          "skillType": "PASSIVE",
+          "durationType": "NONE",
+          "spData": {
+            "spType": 8,
+            "levelUpCost": null,
+            "maxChargeTime": 0,
+            "spCost": 0,
+            "initSp": 0,
+            "increment": 0.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "s2.interval",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "s2.hp_ratio",
+              "value": 0.008,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_ironmn_3": [
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 50,
+            "initSp": 10,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 25.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 30.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 35.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 40,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 40.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 45.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 50.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 30.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 55.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "sktok_ironmn_pile3": [
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.1,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.2,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.4,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.5,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.6,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.7,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.85,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "duration": 0.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WHEN_TAKEN_DAMAGE",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "3-13",
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_2",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_ratio",
+              "value": 0.025,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "uniequip_001_ironmn": {
+        "uniEquipName": "白铁证章",
+        "type": "INITIAL",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "isSpecialEquip": false
+      },
+      "uniequip_002_ironmn": {
+        "uniEquipName": "铁钳号·爬行者",
+        "type": "ADVANCED",
+        "typeName1": "CRA",
+        "typeName2": "X",
+        "isSpecialEquip": false
+      },
+      "uniequip_003_ironmn": {
+        "uniEquipName": "海布里印记",
+        "type": "ADVANCED",
+        "typeName1": "CRA",
+        "typeName2": "Y",
+        "isSpecialEquip": false
+      }
+    },
+    "battleEquipment": {
+      "uniequip_002_ironmn": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "ironmn_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的持有上限<@ba.kw>+{cnt}</>且部署费用<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 25.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 25.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "cost",
+                  "value": -4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "ironmn_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的持有上限<@ba.kw>+{cnt}</>且部署费用<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "当白铁周围8格存在自身装置时技力回复速度+0.1/秒，当这些装置损毁时有80%的几率回收使白铁额外获得1个装置",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "节约经费",
+                      "description": null,
+                      "rangeId": "x-4",
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.8,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "当白铁周围8格存在自身装置时技力回复速度+0.1/秒，当这些装置损毁时有90%<@ba.talpu>（+10%）</>的几率回收使白铁额外获得1个装置",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "节约经费",
+                      "description": null,
+                      "rangeId": "x-4",
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.9,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "ironmn_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.1,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 35.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "cost",
+                  "value": -4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "ironmn_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的持有上限<@ba.kw>+{cnt}</>且部署费用<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "当白铁周围8格存在自身装置时技力回复速度+0.2/秒，当这些装置损毁时有90%的几率回收使白铁额外获得1个装置",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "节约经费",
+                      "description": null,
+                      "rangeId": "x-4",
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 0.9,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "当白铁周围8格存在自身装置时技力回复速度+0.2/秒，当这些装置损毁时有100%<@ba.talpu>（+10%）</>的几率回收使白铁额外获得1个装置",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "节约经费",
+                      "description": null,
+                      "rangeId": "x-4",
+                      "blackboard": [
+                        {
+                          "key": "prob",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "ironmn_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "sp_recovery_per_sec",
+                          "value": 0.2,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 45.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "cost",
+                  "value": -1.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "cost",
+                  "value": -4.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "max_deck_stack_cnt",
+                  "value": 1.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "uniequip_003_ironmn": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的再部署时间<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 260.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "respawn_time",
+                  "value": -10.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的再部署时间<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "ironmn_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "ironmn_equip_2_2_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "11_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "可以携带3个<支援装置>(最多可部署2个)，效果根据技能改变而改变，自身装置天赋生效的干员攻击速度+4（此效果不受技能影响）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "战地工程师",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 340.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 54.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "respawn_time",
+                  "value": -10.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "<支援装置>的再部署时间<@ba.kw>减少</>",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "ironmn_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": "ironmn_equip_2_3_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "11_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "attack_speed",
+                          "value": 6.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "可以携带3个<支援装置>(最多可部署2个)，效果根据技能改变而改变，自身装置天赋生效的干员攻击速度+6（此效果不受技能影响）",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "战地工程师",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 400.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 60.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10027_ironmn_pile1": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile2": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ],
+              "token_10027_ironmn_pile3": [
+                {
+                  "key": "respawn_time",
+                  "value": -10.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "x-4": {
+        "id": "x-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      },
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "b-1": {
+        "id": "b-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          }
+        ]
+      },
+      "3-13": {
+        "id": "3-13",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          }
+        ]
+      }
+    }
+  }
+}
