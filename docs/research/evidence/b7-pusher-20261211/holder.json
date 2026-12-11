@@ -1,0 +1,340 @@
+{
+  "source": {
+    "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+    "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+  },
+  "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+  "pathId": "6070581171229484677",
+  "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+  "rows": [
+    {
+      "index": 105,
+      "key": "charge_token[born]",
+      "meta": {
+        "templateKey": "charge_token[born]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 12,
+          "actions": [
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "NORMAL",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 106,
+      "key": "charge_token[finish]",
+      "meta": {
+        "templateKey": "charge_token[finish]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 4,
+          "actions": [
+            {
+              "_cntKey": "cnt",
+              "_rechargeTiming": "ON_FINISH",
+              "_refreshRemainingCnt": false,
+              "$type": "Torappu.Battle.Action.Nodes+RechargeToken"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 132,
+      "key": "die_to_kill_token",
+      "meta": {
+        "templateKey": "die_to_kill_token",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 4,
+          "actions": [
+            {
+              "_checkContainsBuff": false,
+              "_buffKey": "",
+              "_checkModes": false,
+              "_modes": [],
+              "_snapshotSourceAsTarget": false,
+              "$type": "Torappu.Battle.Action.Nodes+KillTokens"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 239,
+      "key": "knockback[dir]",
+      "meta": {
+        "templateKey": "knockback[dir]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_source": "SOURCE",
+              "_target": "TARGET",
+              "_useSourceDirection": true,
+              "_decreaseForceLevelWhenNotInDirection": 2,
+              "$type": "Torappu.Battle.Action.Nodes+Knockback"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 285,
+      "key": "periodic_sp",
+      "meta": {
+        "templateKey": "periodic_sp",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_targetType": "TARGET",
+              "_modifyByRatio": false,
+              "_modifyRatio": 0.0,
+              "_modifyByRatioBasedOnCurSP": false,
+              "_modifyBySpCost": false,
+              "_dontCheckSpType": false,
+              "_spMask": "ALL",
+              "_forceFlag": false,
+              "_dontShowSpUI": false,
+              "_modifyValue": 0,
+              "_spString": "sp",
+              "_isMinis": false,
+              "_customModifierKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+ModifySp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 294,
+      "key": "rupture",
+      "meta": {
+        "templateKey": "rupture",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_isInit": true,
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_attackType": "BUFF",
+              "_damageType": "PURE",
+              "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+            }
+          ]
+        },
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_isInit": false,
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_attackType": "BUFF",
+              "_damageType": "PURE",
+              "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_isInit": false,
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_attackType": "BUFF",
+              "_damageType": "PURE",
+              "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 323,
+      "key": "suicide_after_buff[switch_to_dead]",
+      "meta": {
+        "templateKey": "suicide_after_buff[switch_to_dead]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_withdrawSource": true,
+              "_switchToDeadState": true,
+              "_force": true,
+              "_needLog": false,
+              "$type": "Torappu.Battle.Action.Nodes+Withdraw"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 335,
+      "key": "switch_mode_restart_fsm",
+      "meta": {
+        "templateKey": "switch_mode_restart_fsm",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 351,
+      "key": "trigger_token_skill_within_range",
+      "meta": {
+        "templateKey": "trigger_token_skill_within_range",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_hostType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+TriggerTokenSkillWithinManhattanDistance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6981,
+      "key": "return_deploy_cost",
+      "meta": {
+        "templateKey": "return_deploy_cost",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 13,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_buildableType": "ALL",
+                "_filterAllUnit": false,
+                "$type": "Torappu.Battle.Action.Nodes+CheckBuildableTypeOfCharacterRootTile"
+              },
+              "_succeedNodes": [
+                {
+                  "_forceToDisplayNumber": true,
+                  "_forceToDisplayNegativeNumber": true,
+                  "_blackboardKey": "value",
+                  "_targetType": "SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+ReturnDeployCost"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_targetType": "BUFF_OWNER",
+                  "_buildableType": "RANGED",
+                  "_filterAllUnit": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckBuildableTypeOfCharacterRootTile"
+                },
+                {
+                  "_forceToDisplayNumber": true,
+                  "_forceToDisplayNegativeNumber": true,
+                  "_blackboardKey": "value",
+                  "_targetType": "SOURCE",
+                  "$type": "Torappu.Battle.Action.Nodes+ReturnDeployCost"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 7057,
+      "key": "weedy_e_003_t",
+      "meta": {
+        "templateKey": "weedy_e_003_t",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_target": "BUFF_OWNER",
+              "_donotInheritBlackboard": false,
+              "_lifeType": "UNTIL_NEXT_SPAWN",
+              "_isRatio": false,
+              "_enableMaxStackCount": false,
+              "_filterIsInHand": false,
+              "_useCardBuffKey": false,
+              "_cardBuffKey": null,
+              "$type": "Torappu.Battle.Action.Nodes+CreateCardBuff"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -203,3 +203,9 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [b6-hexer-20261211](b6-hexer-20261211/README.md) | 各标准冻结组件身份及 S3 精确清洗 |
 | [b6-ritualist-20261211](b6-ritualist-20261211/README.md) | 释放前 EP 观察和最终门禁、捕获关系 |
 | [b6-skirmisher-20261211](b6-skirmisher-20261211/README.md) | 弱触发资格、同笔盾、真实功率/快照 |
+| [b7-dollkeeper-20261211](b7-dollkeeper-20261211/README.md) | 预采样生命比例、逐笔附伤、形态后继 |
+| [b7-merchant-20261211](b7-merchant-20261211/README.md) | 异常开始阶段反制、扣费及实际标记和推击 |
+| [b7-hookmaster-20261211](b7-hookmaster-20261211/README.md) | 无来源公式与实际源输出分离、牵引和控制 |
+| [b7-pusher-20261211](b7-pusher-20261211/README.md) | 标准 rupture、真实距离伤及调炮范围 |
+| [b7-alchemist-20261211](b7-alchemist-20261211/README.md) | 动态药剂区域、实际凸包交查询和层/快照 |
+| [b7-ambusher-20261211](b7-ambusher-20261211/README.md) | 释放前锁附伤目标、缓存条件与事后自损 |

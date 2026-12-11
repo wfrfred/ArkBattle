@@ -1,0 +1,4385 @@
+{
+  "collectedOn": "2026-12-11",
+  "scope": "固定镜像原表选区，角色与技能引用及模组阶段，非客户端内存",
+  "inputs": [
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+      "bytes": 15698022
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+      "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+      "bytes": 11916803
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+      "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+      "bytes": 5926229
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+      "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+      "bytes": 3473882
+    },
+    {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+      "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+      "bytes": 53865
+    }
+  ],
+  "character": {
+    "name": "引星棘刺",
+    "description": "可以投掷<@ba.kw>炼金单元</>协助作战",
+    "sortIndex": 1270,
+    "spTargetType": "NONE",
+    "spTargetId": null,
+    "canUseGeneralPotentialItem": true,
+    "canUseActivityPotentialItem": false,
+    "potentialItemId": "p_char_1039_thorn2",
+    "activityPotentialItemId": null,
+    "classicPotentialItemId": null,
+    "nationId": "iberia",
+    "groupId": null,
+    "teamId": null,
+    "mainPower": {
+      "nationId": "iberia",
+      "groupId": null,
+      "teamId": null
+    },
+    "subPower": null,
+    "displayNumber": "II02",
+    "appellation": "Thorns the Lodestar",
+    "position": "RANGED",
+    "tagList": [
+      "输出",
+      "支援",
+      "削弱"
+    ],
+    "itemUsage": "“宝宝摇篮”号的船长棘刺，从桅杆之上回首，伸出手邀你同行。",
+    "itemDesc": "他知道自己要航向何方。",
+    "itemObtainApproach": "招募寻访",
+    "isNotObtainable": false,
+    "isSpChar": true,
+    "maxPotentialLevel": 5,
+    "rarity": "TIER_6",
+    "profession": "SPECIAL",
+    "subProfessionId": "alchemist",
+    "trait": null,
+    "phases": [
+      {
+        "characterPrefabKey": "char_1039_thorn2",
+        "rangeId": "2-1",
+        "maxLevel": 50,
+        "attributesKeyFrames": [
+          {
+            "level": 1,
+            "data": {
+              "maxHp": 527,
+              "atk": 221,
+              "def": 47,
+              "magicResistance": 20.0,
+              "cost": 14,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 713,
+              "atk": 307,
+              "def": 70,
+              "magicResistance": 20.0,
+              "cost": 14,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "evolveCost": null
+      },
+      {
+        "characterPrefabKey": "char_1039_thorn2",
+        "rangeId": "2-1",
+        "maxLevel": 80,
+        "attributesKeyFrames": [
+          {
+            "level": 1,
+            "data": {
+              "maxHp": 713,
+              "atk": 307,
+              "def": 70,
+              "magicResistance": 25.0,
+              "cost": 16,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 80,
+            "data": {
+              "maxHp": 926,
+              "atk": 405,
+              "def": 89,
+              "magicResistance": 25.0,
+              "cost": 16,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "evolveCost": [
+          {
+            "id": "3281",
+            "count": 5,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30052",
+            "count": 7,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30012",
+            "count": 7,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "characterPrefabKey": "char_1039_thorn2",
+        "rangeId": "3-5",
+        "maxLevel": 90,
+        "attributesKeyFrames": [
+          {
+            "level": 1,
+            "data": {
+              "maxHp": 926,
+              "atk": 405,
+              "def": 89,
+              "magicResistance": 30.0,
+              "cost": 18,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 90,
+            "data": {
+              "maxHp": 1173,
+              "atk": 501,
+              "def": 106,
+              "magicResistance": 30.0,
+              "cost": 18,
+              "blockCnt": 1,
+              "moveSpeed": 1.0,
+              "attackSpeed": 100.0,
+              "baseAttackTime": 1.5,
+              "respawnTime": 70,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 1.0,
+              "maxDeployCount": 1,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "evolveCost": [
+          {
+            "id": "3283",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30115",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "31044",
+            "count": 7,
+            "type": "MATERIAL"
+          }
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "skillId": "skchr_thorn2_1",
+        "overridePrefabKey": null,
+        "overrideTokenKey": null,
+        "levelUpCostCond": [
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 28800,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31034",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31023",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 57600,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 12,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30054",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31044",
+                "count": 8,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 86400,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 15,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30155",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31054",
+                "count": 2,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "unlockCond": {
+          "phase": "PHASE_0",
+          "level": 1
+        }
+      },
+      {
+        "skillId": "skchr_thorn2_2",
+        "overridePrefabKey": null,
+        "overrideTokenKey": null,
+        "levelUpCostCond": [
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 28800,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30084",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30033",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 57600,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 12,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31064",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31074",
+                "count": 8,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 86400,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 15,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31014",
+                "count": 1,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "unlockCond": {
+          "phase": "PHASE_1",
+          "level": 1
+        }
+      },
+      {
+        "skillId": "skchr_thorn2_3",
+        "overridePrefabKey": null,
+        "overrideTokenKey": null,
+        "levelUpCostCond": [
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 28800,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31084",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31063",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 57600,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 12,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30044",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30094",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "lvlUpTime": 86400,
+            "levelUpCost": [
+              {
+                "id": "3303",
+                "count": 15,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30014",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "unlockCond": {
+          "phase": "PHASE_2",
+          "level": 1
+        }
+      }
+    ],
+    "displayTokenDict": null,
+    "talents": [
+      {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+3%，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长1秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.03,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "requiredPotentialRank": 4,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+7%<@ba.talpu>（+4%）</>，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长2<@ba.talpu>（+1）</>秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.07,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+6%，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长2秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.06,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "requiredPotentialRank": 4,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+10%<@ba.talpu>（+4%）</>，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长3<@ba.talpu>（+1）</>秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+10%，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长3秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.1,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          },
+          {
+            "unlockCondition": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "requiredPotentialRank": 4,
+            "prefabKey": "1",
+            "name": "心相",
+            "description": "攻击力+14%<@ba.talpu>（+4%）</>，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长4<@ba.talpu>（+1）</>秒",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "projectile_extend",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "projectile_extend_max",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 0.14,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          }
+        ]
+      },
+      {
+        "candidates": [
+          {
+            "unlockCondition": {
+              "phase": "PHASE_2",
+              "level": 1
+            },
+            "requiredPotentialRank": 0,
+            "prefabKey": "2",
+            "name": "视界",
+            "description": "在场时，所有友方单位攻击速度+5，敌方单位攻击速度-5；位于连续6格或以上直线道路的友方和敌方单位受到的效果翻倍",
+            "rangeId": null,
+            "blackboard": [
+              {
+                "key": "attack_speed_ally",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed_enemy",
+                "value": -5.0,
+                "valueStr": null
+              },
+              {
+                "key": "cnt",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed_ally_extra",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "attack_speed_enemy_extra",
+                "value": -5.0,
+                "valueStr": null
+              }
+            ],
+            "tokenKey": null,
+            "isHideTalent": false
+          }
+        ]
+      }
+    ],
+    "potentialRanks": [
+      {
+        "type": "BUFF",
+        "description": "部署费用-1",
+        "buff": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "COST",
+                "formulaItem": "ADDITION",
+                "value": -1.0,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          }
+        },
+        "equivalentCost": null
+      },
+      {
+        "type": "BUFF",
+        "description": "再部署时间-4秒",
+        "buff": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "RESPAWN_TIME",
+                "formulaItem": "ADDITION",
+                "value": -4.0,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          }
+        },
+        "equivalentCost": null
+      },
+      {
+        "type": "BUFF",
+        "description": "法术抗性+12",
+        "buff": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "MAGIC_RESISTANCE",
+                "formulaItem": "ADDITION",
+                "value": 12.0,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          }
+        },
+        "equivalentCost": null
+      },
+      {
+        "type": "CUSTOM",
+        "description": "第一天赋效果增强",
+        "buff": null,
+        "equivalentCost": null
+      },
+      {
+        "type": "BUFF",
+        "description": "部署费用-1",
+        "buff": {
+          "attributes": {
+            "abnormalFlags": null,
+            "abnormalImmunes": null,
+            "abnormalAntis": null,
+            "abnormalCombos": null,
+            "abnormalComboImmunes": null,
+            "attributeModifiers": [
+              {
+                "attributeType": "COST",
+                "formulaItem": "ADDITION",
+                "value": -1.0,
+                "loadFromBlackboard": false,
+                "fetchBaseValueFromSourceEntity": false
+              }
+            ]
+          }
+        },
+        "equivalentCost": null
+      }
+    ],
+    "favorKeyFrames": [
+      {
+        "level": 0,
+        "data": {
+          "maxHp": 0,
+          "atk": 0,
+          "def": 0,
+          "magicResistance": 0.0,
+          "cost": 0,
+          "blockCnt": 0,
+          "moveSpeed": 0.0,
+          "attackSpeed": 0.0,
+          "baseAttackTime": 0.0,
+          "respawnTime": 0,
+          "hpRecoveryPerSec": 0.0,
+          "spRecoveryPerSec": 0.0,
+          "maxDeployCount": 0,
+          "maxDeckStackCnt": 0,
+          "tauntLevel": 0,
+          "massLevel": 0,
+          "baseForceLevel": 0,
+          "blockVolume": -1,
+          "stunImmune": false,
+          "silenceImmune": false,
+          "sleepImmune": false,
+          "frozenImmune": false,
+          "levitateImmune": false,
+          "disarmedCombatImmune": false,
+          "fearedImmune": false,
+          "palsyImmune": false,
+          "attractImmune": false,
+          "teleportImmune": false,
+          "groundBoundImmune": false
+        }
+      },
+      {
+        "level": 50,
+        "data": {
+          "maxHp": 200,
+          "atk": 40,
+          "def": 0,
+          "magicResistance": 0.0,
+          "cost": 0,
+          "blockCnt": 0,
+          "moveSpeed": 0.0,
+          "attackSpeed": 0.0,
+          "baseAttackTime": 0.0,
+          "respawnTime": 0,
+          "hpRecoveryPerSec": 0.0,
+          "spRecoveryPerSec": 0.0,
+          "maxDeployCount": 0,
+          "maxDeckStackCnt": 0,
+          "tauntLevel": 0,
+          "massLevel": 0,
+          "baseForceLevel": 0,
+          "blockVolume": -1,
+          "stunImmune": false,
+          "silenceImmune": false,
+          "sleepImmune": false,
+          "frozenImmune": false,
+          "levitateImmune": false,
+          "disarmedCombatImmune": false,
+          "fearedImmune": false,
+          "palsyImmune": false,
+          "attractImmune": false,
+          "teleportImmune": false,
+          "groundBoundImmune": false
+        }
+      }
+    ],
+    "allSkillLvlup": [
+      {
+        "unlockCond": {
+          "phase": "PHASE_0",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3301",
+            "count": 5,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "unlockCond": {
+          "phase": "PHASE_0",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3301",
+            "count": 5,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30011",
+            "count": 6,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30061",
+            "count": 4,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "unlockCond": {
+          "phase": "PHASE_0",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3302",
+            "count": 8,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30022",
+            "count": 5,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "unlockCond": {
+          "phase": "PHASE_1",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3302",
+            "count": 8,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30032",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30042",
+            "count": 4,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "unlockCond": {
+          "phase": "PHASE_1",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3302",
+            "count": 8,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "31013",
+            "count": 5,
+            "type": "MATERIAL"
+          }
+        ]
+      },
+      {
+        "unlockCond": {
+          "phase": "PHASE_1",
+          "level": 1
+        },
+        "lvlUpCost": [
+          {
+            "id": "3303",
+            "count": 8,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "31053",
+            "count": 5,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "31023",
+            "count": 3,
+            "type": "MATERIAL"
+          }
+        ]
+      }
+    ]
+  },
+  "skills": {
+    "skchr_thorn2_1": {
+      "skillId": "skchr_thorn2_1",
+      "iconId": null,
+      "hidden": false,
+      "levels": [
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.08,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 45.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.09,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 50.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 55.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 1,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.11,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 60.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 1,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 65.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 1,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 6.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 70.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 2,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.14,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 7.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 75.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 3,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.16,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 7.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 80.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 6,
+            "initSp": 4,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.18,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 7.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 90.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        },
+        {
+          "name": "度算浪波",
+          "rangeId": null,
+          "description": "向友方单位投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点和周围8格的友方单位防御力<@ba.vup>+{def}</>，每秒回复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio:0%}</>的生命值",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 5,
+            "initSp": 5,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_1",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "hp_recovery_per_sec_ratio",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 8.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 100.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 0.0,
+              "valueStr": "x-4"
+            }
+          ]
+        }
+      ]
+    },
+    "skchr_thorn2_2": {
+      "skillId": "skchr_thorn2_2",
+      "iconId": null,
+      "hidden": false,
+      "levels": [
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 11,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.09,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 29,
+            "initSp": 11,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.05,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.1,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 11,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 10.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.11,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 27,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.12,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 26,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.25,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.13,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能1次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 25,
+            "initSp": 12,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 12.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.14,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能2次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 24,
+            "initSp": 13,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.15,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能2次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 23,
+            "initSp": 13,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.16,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能2次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 22,
+            "initSp": 13,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.65,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.17,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "解构涌潮",
+          "rangeId": null,
+          "description": "投掷一个炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使落点周围的地面敌人受到的治疗和回复效果降低<@ba.vup>{heal_scale:0%}</>，每秒受到相当于攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，友方单位每秒恢复相当于攻击力<@ba.vup>{hp_recovery_per_sec_ratio_chr:0%}</>的生命；炼金单元能在<@ba.vup>{remaining_time}</>秒内缓慢沿投掷方向移动且影响范围持续扩大\\n<@ba.rem>可充能2次</>",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 20,
+            "initSp": 14,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_2",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "heal_scale",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_by_max_hp_ratio",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "value",
+              "value": 0.13,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_move_speed",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_range",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "remaining_time",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "hp_recovery_per_sec_ratio_chr",
+              "value": 0.18,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "skchr_thorn2_3": {
+      "skillId": "skchr_thorn2_3",
+      "iconId": null,
+      "hidden": false,
+      "levels": [
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 70,
+            "initSp": 32,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 18.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 2.7,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.11,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.17,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 70,
+            "initSp": 33,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 18.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 2.8,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.11,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.17,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 70,
+            "initSp": 34,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 18.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 2.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.11,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.17,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.31,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.37,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.004,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 67,
+            "initSp": 36,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 19.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.12,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.21,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 67,
+            "initSp": 37,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 19.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.1,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.12,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.21,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 67,
+            "initSp": 38,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 19.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.2,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.12,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.21,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.32,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.41,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.006,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 64,
+            "initSp": 40,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.13,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.25,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.33,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.45,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.33,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.45,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 64,
+            "initSp": 42,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 21.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.5,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.14,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.26,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.34,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.46,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.34,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.46,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 64,
+            "initSp": 45,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 22.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 1.9,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.7,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.15,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.27,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.35,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.47,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.35,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.47,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.008,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "“我的海疆”",
+          "rangeId": "3-9",
+          "description": "被动效果：攻击范围扩大\n主动开启：向阻挡数最低的<@ba.vup>{max_target_token}</>名干员投掷炼金单元，在<@ba.vup>{projectile_delay_time}</>秒内使围绕区域内的敌人攻击力<@ba.vup>-{-atk:0%}</>，防御力<@ba.vup>-{-def:0%}</>，法术抗性<@ba.vup>-{-magic_resistance:0%}</>（不叠加），每秒受到攻击力<@ba.vup>{atk_scale:0%}</>的法术伤害，效果逐渐提升（<@ba.vup>{max_stack_cnt}</>秒后达到最大，攻击力<@ba.vup>-{-max_atk:0%}</>，防御力<@ba.vup>-{-max_def:0%}</>，法术抗性<@ba.vup>-{-max_magic_resistance:0%}</>，每秒伤害<@ba.vup>{max_atk_scale:0%}</>）",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 60,
+            "initSp": 48,
+            "increment": 1.0
+          },
+          "prefabId": "skchr_thorn2_3",
+          "duration": -1.0,
+          "blackboard": [
+            {
+              "key": "max_target_token",
+              "value": 4.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 23.0,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 15.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale",
+              "value": 2.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk_scale",
+              "value": 3.9,
+              "valueStr": null
+            },
+            {
+              "key": "atk_scale_per_interval",
+              "value": 0.12,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": -0.15,
+              "valueStr": null
+            },
+            {
+              "key": "max_atk",
+              "value": -0.3,
+              "valueStr": null
+            },
+            {
+              "key": "atk_per_interval",
+              "value": -0.01,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": -0.35,
+              "valueStr": null
+            },
+            {
+              "key": "max_def",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "def_per_interval",
+              "value": -0.01,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance",
+              "value": -0.35,
+              "valueStr": null
+            },
+            {
+              "key": "max_magic_resistance",
+              "value": -0.5,
+              "valueStr": null
+            },
+            {
+              "key": "magic_resistance_per_interval",
+              "value": -0.01,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "equip": {
+    "uniequip_002_thorn2": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "DISPLAY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "场上存在炼金单元时，技力自然恢复速度+0.1/秒",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "thorn2_equip_1_1_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": -1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "sp_recovery_per_sec",
+                        "value": 0.1,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 80.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 30.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "DISPLAY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "场上存在炼金单元时，技力自然恢复速度+0.1/秒",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "thorn2_equip_1_2_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": -1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "sp_recovery_per_sec",
+                        "value": 0.1,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击力+10%，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长4秒",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "心相",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk",
+                        "value": 0.1,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend",
+                        "value": 4.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend_max",
+                        "value": 4.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击力+14%<@ba.talpu>（+4%）</>，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长5<@ba.talpu>（+1）</>秒",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "1",
+                    "name": "心相",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk",
+                        "value": 0.14,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend",
+                        "value": 5.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend_max",
+                        "value": 5.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 100.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 40.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": null,
+              "target": "DISPLAY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "场上存在炼金单元时，技力自然恢复速度+0.1/秒",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": "thorn2_equip_1_3_p1",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": -1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10",
+                    "name": null,
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "sp_recovery_per_sec",
+                        "value": 0.1,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击力+15%，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长4秒",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "1",
+                    "name": "心相",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk",
+                        "value": 0.15,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend",
+                        "value": 4.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend_max",
+                        "value": 4.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  },
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "攻击力+19%<@ba.talpu>（+4%）</>，攻击范围内存在其他干员时，自身投掷的炼金单元持续时间延长5<@ba.talpu>（+1）</>秒",
+                    "talentIndex": 0,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 4,
+                    "prefabKey": "1",
+                    "name": "心相",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "atk",
+                        "value": 0.19,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend",
+                        "value": 5.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "projectile_extend_max",
+                        "value": 5.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "max_hp",
+              "value": 120.0,
+              "valueStr": null
+            },
+            {
+              "key": "atk",
+              "value": 50.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    },
+    "uniequip_003_thorn2": {
+      "phases": [
+        {
+          "equipLevel": 1,
+          "parts": [
+            {
+              "resKey": "thorn2_equip_2_1_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "每次投掷炼金单元的瞬间，攻击力提升至<@ba.kw>115%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "atk_up",
+                        "value": 1.15,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 45.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 2,
+          "parts": [
+            {
+              "resKey": "thorn2_equip_2_2_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "每次投掷炼金单元的瞬间，攻击力提升至<@ba.kw>115%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "atk_up",
+                        "value": 1.15,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "在场时，所有友方单位攻击速度+8，敌方单位攻击速度-8；自身部署时向攻击范围内正前方最远地块投掷一个特殊炼金单元，处于特殊炼金单元落点与周围8格内，以及位于连续6格或以上直线道路的友方和敌方单位受到的攻击速度效果翻倍；自身离场时，未构成围绕区域的特殊炼金单元消失",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "2",
+                    "name": "视界",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "attack_speed_ally",
+                        "value": 8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_enemy",
+                        "value": -8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cnt",
+                        "value": 6.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_ally_extra",
+                        "value": 8.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_enemy_extra",
+                        "value": -8.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": "thorn2_equip_2_2_p2",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": -1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10_root",
+                    "name": "视界",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 55.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 13.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        },
+        {
+          "equipLevel": 3,
+          "parts": [
+            {
+              "resKey": "thorn2_equip_2_3_p1",
+              "target": "TRAIT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": null
+              },
+              "overrideTraitDataBundle": {
+                "candidates": [
+                  {
+                    "additionalDescription": "每次投掷炼金单元的瞬间，攻击力提升至<@ba.kw>115%</>",
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "blackboard": [
+                      {
+                        "key": "atk_up",
+                        "value": 1.15,
+                        "valueStr": null
+                      }
+                    ],
+                    "overrideDescripton": null,
+                    "prefabKey": null,
+                    "rangeId": null
+                  }
+                ]
+              }
+            },
+            {
+              "resKey": null,
+              "target": "TALENT_DATA_ONLY",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "在场时，所有友方单位攻击速度+10，敌方单位攻击速度-10；自身部署时向攻击范围内正前方最远地块投掷一个特殊炼金单元，处于特殊炼金单元落点与周围8格内，以及位于连续5格或以上直线道路的友方和敌方单位受到的攻击速度效果翻倍；自身离场时，未构成围绕区域的特殊炼金单元消失",
+                    "talentIndex": 1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "2",
+                    "name": "视界",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [
+                      {
+                        "key": "attack_speed_ally",
+                        "value": 10.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_enemy",
+                        "value": -10.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "cnt",
+                        "value": 5.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_ally_extra",
+                        "value": 10.0,
+                        "valueStr": null
+                      },
+                      {
+                        "key": "attack_speed_enemy_extra",
+                        "value": -10.0,
+                        "valueStr": null
+                      }
+                    ],
+                    "tokenKey": null,
+                    "isHideTalent": false
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            },
+            {
+              "resKey": "thorn2_equip_2_3_p2",
+              "target": "TALENT",
+              "isToken": false,
+              "validInGameTag": null,
+              "validInMapTag": null,
+              "addOrOverrideTalentDataBundle": {
+                "candidates": [
+                  {
+                    "displayRangeId": false,
+                    "upgradeDescription": "",
+                    "talentIndex": -1,
+                    "validModeIndices": null,
+                    "unlockCondition": {
+                      "phase": "PHASE_2",
+                      "level": 60
+                    },
+                    "requiredPotentialRank": 0,
+                    "prefabKey": "10_root",
+                    "name": "视界",
+                    "description": null,
+                    "rangeId": null,
+                    "blackboard": [],
+                    "tokenKey": null,
+                    "isHideTalent": true
+                  }
+                ]
+              },
+              "overrideTraitDataBundle": {
+                "candidates": null
+              }
+            }
+          ],
+          "attributeBlackboard": [
+            {
+              "key": "atk",
+              "value": 65.0,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 16.0,
+              "valueStr": null
+            }
+          ],
+          "tokenAttributeBlackboard": {}
+        }
+      ]
+    }
+  },
+  "equipMeta": {
+    "uniequip_001_thorn2": {
+      "uniEquipId": "uniequip_001_thorn2",
+      "uniEquipName": "引星棘刺证章",
+      "uniEquipIcon": "uniequip_001_thorn2",
+      "uniEquipDesc": "干员引星棘刺擅长投掷炼金单元灵活调整战场局势\n根据外勤部门决议\n在外勤任务中划分为特种干员，行使炼金师职责\n特别颁发此证章\n以兹证明",
+      "typeIcon": "original",
+      "typeName1": "ORIGINAL",
+      "typeName2": null,
+      "equipShiningColor": "grey",
+      "showEvolvePhase": "PHASE_2",
+      "unlockEvolvePhase": "PHASE_0",
+      "charId": "char_1039_thorn2",
+      "tmplId": null,
+      "showLevel": 1,
+      "unlockLevel": 0,
+      "missionList": [],
+      "unlockFavors": null,
+      "itemCost": null,
+      "type": "INITIAL",
+      "uniEquipGetTime": 1741320000,
+      "uniEquipShowEnd": 1743998400,
+      "charEquipOrder": 0,
+      "hasUnlockMission": false,
+      "isSpecialEquip": false,
+      "specialEquipDesc": null,
+      "specialEquipColor": null,
+      "charColor": "#684430"
+    },
+    "uniequip_002_thorn2": {
+      "uniEquipId": "uniequip_002_thorn2",
+      "uniEquipName": "三面的金币",
+      "uniEquipIcon": "uniequip_002_thorn2",
+      "uniEquipDesc": "“快靠岸了吧，船长，我都闻到片鳞镇晒的麦子香味了。”\n“我们当初给片鳞镇带去的是甘蔗种子，晒不出麦子香味。”\n“呃，船长，我就是想说……这次靠岸之后，我能不能不干了？”\n“我明白了。伸手。”\n“……金币？长着手和脚的……金币？！船长，您这是什么意思？”\n“听我讲。”\n\n十几年前，幽暗的小教堂里，一个男孩警觉地瞥向柔声细语的教士。曾经，在教士怀里，他会仰头扒开教士的眼皮，试图搞清教士总是眯着的眼睛里藏着怎样的秘密。而此刻，只是教士眼缝中透出的一丝寒光，就足以让他毛骨悚然。\n“你能听见我说话，伊西多。”\n男孩一言不发。教士脸颊上的伤口滴出血来，男孩恐惧地向后缩了缩。\n“你尝试杀我，说明你决心已定。那么，你的同窗们做过的选择，你也该做了。”\n男孩紧攥着手中的施术单元，别过头去。他记得某位同窗曾以令人作呕的姿势在地上蠕动，而后从颅腔深处抽出一只陌生的、冰冷的眼。\n“你很清楚，伊西多，那些选择成为我的同胞的孩子，无不是发乎本心。你若不愿如此，便不会受到强迫。”\n男孩仍未开口。他记得那位同窗生前吐出的最后一句人言：“为什么，老师？为什么您不能像教伊西多那样，教我剑术和炼金术？为什么我只能选择这样的道路？”早在那时，男孩就意识到，教士所谓的选择从来都不是选择。毕竟，就连每个人的选项，也是他规定好的。\n“若你不愿选择，”教士递上一枚金币，“也可以试着考虑，你是否愿意用一次偶然事件来定夺自己人生的走向。”\n男孩没有接。等教士把金币放在地上，他才伸手去捡。他知道自己已经无力反抗，他只能去做教士给他的选择——又或者，想办法拒绝他给出的选项。\n男孩抛起金币。冷冽的光划过昏暗的房间，他握紧施术单元，对着金币轻轻一点。纤细的银色金属缠住金币，变成了金币的“手”与“脚”，让金币稳稳地立在了地上——既不是正面，也不是反面，而是金币的“第三面”。\n“呵……我明白了。你以为自己还有别的选项。无妨，若你如此确信，就自己去证实。我会将问题和选择的权利都留在你身上……总有一天，你会用自己的意志回应我。”\n\n“所以，船长您的意思是……让我也做个选择？选项呢？”\n“……不是。我讲这些，只是为了让你知道你是自由的。”\n“那，这枚金币？”\n“以防你后悔走之前没和宝宝多玩一会儿……宝宝喜欢玩这枚金币，你拿着，去和它玩。等你们玩够了，金币会自己跑回来找我。”",
+      "typeIcon": "alc-x",
+      "typeName1": "ALC",
+      "typeName2": "X",
+      "equipShiningColor": "grey",
+      "showEvolvePhase": "PHASE_2",
+      "unlockEvolvePhase": "PHASE_2",
+      "charId": "char_1039_thorn2",
+      "tmplId": null,
+      "showLevel": 1,
+      "unlockLevel": 60,
+      "missionList": [
+        "uniequip_002_thorn2_1",
+        "uniequip_002_thorn2_2"
+      ],
+      "unlockFavors": {
+        "1": 0,
+        "2": 2732,
+        "3": 10070
+      },
+      "itemCost": {
+        "1": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30115",
+            "count": 2,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 80000,
+            "type": "GOLD"
+          }
+        ],
+        "2": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "mod_update_token_1",
+            "count": 60,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30135",
+            "count": 3,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 100000,
+            "type": "GOLD"
+          }
+        ],
+        "3": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "mod_update_token_2",
+            "count": 20,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30155",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 120000,
+            "type": "GOLD"
+          }
+        ]
+      },
+      "type": "ADVANCED",
+      "uniEquipGetTime": 1741320000,
+      "uniEquipShowEnd": 1743998400,
+      "charEquipOrder": 1,
+      "hasUnlockMission": true,
+      "isSpecialEquip": false,
+      "specialEquipDesc": null,
+      "specialEquipColor": null,
+      "charColor": "#684430"
+    },
+    "uniequip_003_thorn2": {
+      "uniEquipId": "uniequip_003_thorn2",
+      "uniEquipName": "“边界感”",
+      "uniEquipIcon": "uniequip_003_thorn2",
+      "uniEquipDesc": "对，他现在是个正经船长了。尽管之前在盐漠上发生了那些事，审判庭最终还是默许了他的存在。对我们而言，他那个“罗德岛驻泰拉海洋办事处负责人”的名号绝不是玩笑，在通过阿戈尔官方途径不便触及的海域上，我们有很多事得靠他来办。\n所以？没有所以。很多人干了大事以后都会变得循规蹈矩，但他，绝无可能。带那些“大人物”去见他之前，该预警的可都要预警明白了。\n见面时，就别指望他会说“您好”“初次见面”“很荣幸见到您”之类的客套话了；点烟、倒酒那样的常见举动一概不会有，也别想着他能用天气啊、新闻啦之类的话题缓和气氛。\n和他握手的时候，听到的大概会是这种东西：\n“给，擦手。”\n“哦，那我也站着。”\n“我们最近晒了不辣的咸鳞干。”\n“后门出去左转是厕所。”\n如果他握手的时候，用的是那只心相原质做的手，那就放心好了，他一定没有冒犯的意思，说出这种莫名其妙的话，算是那只手的副作用。\n简单来说，心相原质会以肉眼几乎不可见的丝线模样进入你的身体，加入你的血液循环，再回到他的手臂。他可能还不认识你，但你身体上有什么状况，他都已经一清二楚了。\n是他在用法术操控着心相原质没错，但别把这当成是他想要窥探你的隐私。心相原质不是什么温良的造物，一旦撤掉法术，它们恐怕会在几秒内接管他的心脏。所以，不管愿不愿意，他都要接收心相原质给他带来的一切信息，不论那是远海的风向，还是……呃，你的一些小状况。\n给你擦手巾，估计是知道你摸完宝宝没洗手；说他也站着，大概是知道你腰不好，坐不了船上那个又硬又矮又歪腿的凳子；说他们有不辣的咸鳞干，多半是知道你最近肠胃敏感，吃不得辛辣食物；至于告知厕所的位置……嗯，你猜得出他是知道什么了吧。\n如果能让你好接受一点的话，我可以告诉你，他对别人是这样，对自己也一样。他有个木头摆件，专门用来存放备用的心相原质。他提醒别人的时候有多欠缺边界感，那些心相原质提醒他的时候就有多不客气。我上次见那个摆件的时候，它正被心相原质操控着，以一副欠揍模样指着自己的脑袋呢，多半是在提醒他头发又炸了吧。\n你看，至少他现在知道在意自己的发型了，他以前可从来不这样。",
+      "typeIcon": "alc-y",
+      "typeName1": "ALC",
+      "typeName2": "Y",
+      "equipShiningColor": "red",
+      "showEvolvePhase": "PHASE_2",
+      "unlockEvolvePhase": "PHASE_2",
+      "charId": "char_1039_thorn2",
+      "tmplId": null,
+      "showLevel": 1,
+      "unlockLevel": 60,
+      "missionList": [
+        "uniequip_003_thorn2_1",
+        "uniequip_003_thorn2_2"
+      ],
+      "unlockFavors": {
+        "1": 0,
+        "2": 2732,
+        "3": 10070
+      },
+      "itemCost": {
+        "1": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30155",
+            "count": 2,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 80000,
+            "type": "GOLD"
+          }
+        ],
+        "2": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "mod_update_token_1",
+            "count": 60,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30145",
+            "count": 3,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 100000,
+            "type": "GOLD"
+          }
+        ],
+        "3": [
+          {
+            "id": "mod_unlock_token",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "mod_update_token_2",
+            "count": 20,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "30165",
+            "count": 4,
+            "type": "MATERIAL"
+          },
+          {
+            "id": "4001",
+            "count": 120000,
+            "type": "GOLD"
+          }
+        ]
+      },
+      "type": "ADVANCED",
+      "uniEquipGetTime": 1796166000,
+      "uniEquipShowEnd": -62135625600,
+      "charEquipOrder": 2,
+      "hasUnlockMission": true,
+      "isSpecialEquip": false,
+      "specialEquipDesc": null,
+      "specialEquipColor": null,
+      "charColor": "#684430"
+    }
+  },
+  "ranges": {
+    "2-1": {
+      "id": "2-1",
+      "direction": 1,
+      "grids": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": -1,
+          "col": 0
+        },
+        {
+          "row": -1,
+          "col": 1
+        },
+        {
+          "row": -2,
+          "col": 0
+        }
+      ]
+    },
+    "3-5": {
+      "id": "3-5",
+      "direction": 1,
+      "grids": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": -1,
+          "col": 0
+        },
+        {
+          "row": -1,
+          "col": 1
+        },
+        {
+          "row": -1,
+          "col": 2
+        },
+        {
+          "row": -2,
+          "col": 0
+        },
+        {
+          "row": -2,
+          "col": 1
+        }
+      ]
+    },
+    "3-9": {
+      "id": "3-9",
+      "direction": 1,
+      "grids": [
+        {
+          "row": 2,
+          "col": 0
+        },
+        {
+          "row": 2,
+          "col": 1
+        },
+        {
+          "row": 2,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 0
+        },
+        {
+          "row": 1,
+          "col": 1
+        },
+        {
+          "row": 1,
+          "col": 2
+        },
+        {
+          "row": 1,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 0
+        },
+        {
+          "row": 0,
+          "col": 1
+        },
+        {
+          "row": 0,
+          "col": 2
+        },
+        {
+          "row": 0,
+          "col": 3
+        },
+        {
+          "row": 0,
+          "col": 4
+        },
+        {
+          "row": -1,
+          "col": 0
+        },
+        {
+          "row": -1,
+          "col": 1
+        },
+        {
+          "row": -1,
+          "col": 2
+        },
+        {
+          "row": -1,
+          "col": 3
+        },
+        {
+          "row": -2,
+          "col": 0
+        },
+        {
+          "row": -2,
+          "col": 1
+        },
+        {
+          "row": -2,
+          "col": 2
+        }
+      ]
+    }
+  },
+  "tokenReferences": [
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "1",
+      "tokenKey": null
+    },
+    {
+      "key": "2",
+      "tokenKey": null
+    }
+  ]
+}

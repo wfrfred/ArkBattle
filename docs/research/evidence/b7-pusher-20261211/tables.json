@@ -1,0 +1,4775 @@
+{
+  "character": {
+    "source": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+    "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+    "selection": {
+      "char_400_weedy": {
+        "name": "温蒂",
+        "description": "同时攻击阻挡的<@ba.kw>所有敌人</>\\n可以放置于远程位",
+        "sortIndex": 1075,
+        "spTargetType": "NONE",
+        "spTargetId": null,
+        "canUseGeneralPotentialItem": true,
+        "canUseActivityPotentialItem": false,
+        "potentialItemId": "p_char_400_weedy",
+        "activityPotentialItemId": null,
+        "classicPotentialItemId": "class_p_char_400_weedy",
+        "nationId": "rhodes",
+        "groupId": null,
+        "teamId": null,
+        "mainPower": {
+          "nationId": "rhodes",
+          "groupId": null,
+          "teamId": null
+        },
+        "subPower": [
+          {
+            "nationId": "iberia",
+            "groupId": null,
+            "teamId": null
+          }
+        ],
+        "displayNumber": "R117",
+        "appellation": "Weedy",
+        "position": "MELEE",
+        "tagList": [
+          "位移",
+          "输出",
+          "控场"
+        ],
+        "itemUsage": "罗德岛生物工程研究员温蒂，研究之余踏上战场。",
+        "itemDesc": "在她面前要注意仪表仪态！",
+        "itemObtainApproach": "招募寻访",
+        "isNotObtainable": false,
+        "isSpChar": false,
+        "maxPotentialLevel": 5,
+        "rarity": "TIER_6",
+        "profession": "SPECIAL",
+        "subProfessionId": "pusher",
+        "trait": null,
+        "phases": [
+          {
+            "characterPrefabKey": "char_400_weedy",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 984,
+                  "atk": 295,
+                  "def": 163,
+                  "magicResistance": 0.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1313,
+                  "atk": 411,
+                  "def": 248,
+                  "magicResistance": 0.0,
+                  "cost": 19,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_400_weedy",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1313,
+                  "atk": 411,
+                  "def": 248,
+                  "magicResistance": 0.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1663,
+                  "atk": 548,
+                  "def": 327,
+                  "magicResistance": 0.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3281",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 6,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_400_weedy",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1663,
+                  "atk": 548,
+                  "def": 327,
+                  "magicResistance": 0.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2133,
+                  "atk": 677,
+                  "def": 394,
+                  "magicResistance": 0.0,
+                  "cost": 21,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.2,
+                  "respawnTime": 70,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3283",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30135",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30084",
+                "count": 6,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_weedy_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30063",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_weedy_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30073",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_weedy_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30083",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30115",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "displayTokenDict": {
+          "token_10009_weedy_cannon": true
+        },
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工程蓄水炮",
+                "description": "可以使用一个持续15秒的蓄水炮，能攻击单个敌人并将其小力度地推开",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": "token_10009_weedy_cannon",
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工程蓄水炮",
+                "description": "可以使用一个持续20秒的蓄水炮，能攻击单个敌人并将其小力度地推开",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": "token_10009_weedy_cannon",
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "蓄水炮强化",
+                "description": "蓄水炮普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每3秒获得1点技力",
+                "rangeId": null,
+                "blackboard": [],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击速度+8",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATTACK_SPEED",
+                    "formulaItem": "ADDITION",
+                    "value": 8.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "生命上限+140",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "MAX_HP",
+                    "formulaItem": "ADDITION",
+                    "value": 140.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 45,
+              "def": 45,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "allSkillLvlup": [
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3301",
+                "count": 5,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3301",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30061",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30031",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3302",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30012",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3302",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3302",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30073",
+                "count": 7,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": [
+              {
+                "id": "3303",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30013",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30063",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ]
+      },
+      "token_10009_weedy_cannon": {
+        "name": "工程蓄水炮",
+        "description": "不会受到攻击",
+        "sortIndex": 350,
+        "spTargetType": "NONE",
+        "spTargetId": null,
+        "canUseGeneralPotentialItem": true,
+        "canUseActivityPotentialItem": false,
+        "potentialItemId": null,
+        "activityPotentialItemId": null,
+        "classicPotentialItemId": null,
+        "nationId": null,
+        "groupId": null,
+        "teamId": null,
+        "mainPower": {
+          "nationId": null,
+          "groupId": null,
+          "teamId": null
+        },
+        "subPower": null,
+        "displayNumber": null,
+        "appellation": "Cannon",
+        "position": "ALL",
+        "tagList": null,
+        "itemUsage": null,
+        "itemDesc": null,
+        "itemObtainApproach": null,
+        "isNotObtainable": false,
+        "isSpChar": false,
+        "maxPotentialLevel": 0,
+        "rarity": "TIER_6",
+        "profession": "TOKEN",
+        "subProfessionId": "notchar1",
+        "trait": null,
+        "phases": [
+          {
+            "characterPrefabKey": "token_10009_weedy_cannon",
+            "rangeId": "3-2",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 264,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 373,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10009_weedy_cannon",
+            "rangeId": "3-2",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 373,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 479,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "token_10009_weedy_cannon",
+            "rangeId": "3-2",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 479,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 100,
+                  "atk": 585,
+                  "def": 100,
+                  "magicResistance": 0.0,
+                  "cost": 5,
+                  "blockCnt": 0,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 2.4,
+                  "respawnTime": 35,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          }
+        ],
+        "skills": [
+          {
+            "skillId": null,
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": null,
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "sktok_weedy_token",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 0,
+                "levelUpCost": null
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工程蓄水炮",
+                "description": "攻击时会将目标小力度地推开，部署后持续15秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "duration",
+                    "value": 15.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "工程蓄水炮",
+                "description": "攻击时会将目标小力度地推开，部署后持续20秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "duration",
+                    "value": 20.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "蓄水炮强化",
+                "description": "普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每3秒获得1点技力",
+                "rangeId": "x-5",
+                "blackboard": [
+                  {
+                    "key": "base_force_level",
+                    "value": 1.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "interval",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "sp",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "potentialRanks": [],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "allSkillLvlup": [
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": null
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": null
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            },
+            "lvlUpCost": null
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": null
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": null
+          },
+          {
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            },
+            "lvlUpCost": null
+          }
+        ]
+      }
+    }
+  },
+  "skill": {
+    "source": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+    "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+    "selection": {
+      "skchr_weedy_1": {
+        "skillId": "skchr_weedy_1",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>小力地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.05,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>小力地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>小力地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.15,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.25,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.8,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 6,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.35,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.9,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>中等力度地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.45,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 1.1,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "炮管敲击",
+            "rangeId": null,
+            "description": "下次攻击会把目标往攻击方向<@ba.vup>较大力地</>推开，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的物理伤害并令其<$ba.stun>晕眩</><@ba.vup>{stun}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 5,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_1",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk_scale",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 1.2,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_weedy_2": {
+        "skillId": "skchr_weedy_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>稍微</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 90,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.1,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": -1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>稍微</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 88,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.2,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": -1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>稍微</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 86,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.3,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": -1.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 84,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.4,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 82,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.5,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 80,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.6,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 78,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.7,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 76,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.8,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>小力地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 74,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 1.9,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 0.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "水炮模式",
+            "rangeId": null,
+            "description": "攻击间隔<@ba.vdown>增大</>，攻击力<@ba.vup>+{atk:0%}</>，攻击距离<@ba.vup>+{ability_range_forward_extend}</>格且切换为远程群体攻击，且会把击中目标<@ba.vup>中等力度地</>推开\\n<@ba.rem>持续时间无限</>",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 70,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_2",
+            "duration": 0.0,
+            "blackboard": [
+              {
+                "key": "atk",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "ability_range_forward_extend",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "base_attack_time",
+                "value": 2.2,
+                "valueStr": null
+              },
+              {
+                "key": "base_force_level",
+                "value": 1.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_weedy_3": {
+        "skillId": "skchr_weedy_3",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 43,
+              "initSp": 10,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.6,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 42,
+              "initSp": 11,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 41,
+              "initSp": 12,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.8,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 40,
+              "initSp": 13,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 39,
+              "initSp": 14,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 38,
+              "initSp": 15,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.1,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 37,
+              "initSp": 16,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.2,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 36,
+              "initSp": 17,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.3,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 35,
+              "initSp": 18,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.4,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 7.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 33,
+              "initSp": 20,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_weedy_3",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "sktok_weedy_token": {
+        "skillId": "sktok_weedy_token",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.6,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.7,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.8,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 2.9,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>中等力度地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.1,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.2,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.3,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>较大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 2.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.4,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 7.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "液氮大炮",
+            "rangeId": "4-1",
+            "description": "立即发射一个压缩液氮炮，造成相当于攻击力<@ba.vup>{atk_scale:0%}</>的群体法术伤害并将敌人<@ba.vup>大力地</>推开，令其<@ba.vup>{duration}</>秒内移动时受到正比于距离的<@ba.vup>真实</>伤害；<@ba.rem>如果蓄水炮在周围4格内的话也会同样进行发射</>",
+            "skillType": "MANUAL",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 0,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "sktok_weedy_token",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "force",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "stun",
+                "value": 0.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk_scale",
+                "value": 3.5,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 8.0,
+                "valueStr": null
+              },
+              {
+                "key": "dist",
+                "value": 1.0,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      },
+      "skchr_nightm_2": {
+        "skillId": "skchr_nightm_2",
+        "iconId": null,
+        "hidden": false,
+        "levels": [
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 30,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 29,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 28,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 5.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 27,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 26,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 25,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 6.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 24,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 3.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 7.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 23,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 8.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 22,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 4.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 9.0,
+                "valueStr": null
+              }
+            ]
+          },
+          {
+            "name": "夜魇魔影",
+            "rangeId": null,
+            "description": "立即对攻击范围内最多<@ba.vup>{max_target}</>名敌人施加梦魇效果：\\n敌人的移动速度<@ba.vup>-{-move_speed:0%}</>，并令其在移动时受到正比于距离的<@ba.vup>真实</>伤害，持续<@ba.vup>{duration}</>秒",
+            "skillType": "AUTO",
+            "durationType": "NONE",
+            "spData": {
+              "spType": "INCREASE_WITH_TIME",
+              "levelUpCost": null,
+              "maxChargeTime": 1,
+              "spCost": 20,
+              "initSp": 0,
+              "increment": 1.0
+            },
+            "prefabId": "skchr_nightm_2",
+            "duration": -1.0,
+            "blackboard": [
+              {
+                "key": "move_speed",
+                "value": -0.6,
+                "valueStr": null
+              },
+              {
+                "key": "max_target",
+                "value": 5.0,
+                "valueStr": null
+              },
+              {
+                "key": "interval",
+                "value": 0.066,
+                "valueStr": null
+              },
+              {
+                "key": "value",
+                "value": 1200.0,
+                "valueStr": null
+              },
+              {
+                "key": "duration",
+                "value": 10.0,
+                "valueStr": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "battle_equip": {
+    "source": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+    "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+    "selection": {
+      "uniequip_002_weedy": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "weedy_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>\\n可以放置于远程位，并返还该次部署费用的一半",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 140.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 50.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "weedy_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>\\n可以放置于远程位，并返还该次部署费用的一半",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "weedy_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.15,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每2.5秒获得1点技力，攻击力额外+15%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "蓄水炮强化",
+                      "description": null,
+                      "rangeId": "x-5",
+                      "blackboard": [
+                        {
+                          "key": "base_force_level",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "蓄水炮普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每2.5秒获得1点技力，攻击力额外+15%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "蓄水炮强化",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 180.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 64.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "weedy_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "value",
+                          "value": 0.5,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>\\n可以放置于远程位，并返还该次部署费用的一半",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "weedy_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk",
+                          "value": 0.2,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": true,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每2秒获得1点技力，攻击力额外+20%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "蓄水炮强化",
+                      "description": null,
+                      "rangeId": "x-5",
+                      "blackboard": [
+                        {
+                          "key": "base_force_level",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "sp",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "蓄水炮普通攻击和技能的推力增加一级，且在温蒂周围4格内时令其每2秒获得1点技力，攻击力额外+20%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "蓄水炮强化",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 210.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 72.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_weedy": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "weedy_equip_2_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "base_force_level",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>，阻挡2个及以上敌人时自身推力增加一级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 46.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 30.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "weedy_equip_2_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "base_force_level",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>，阻挡2个及以上敌人时自身推力增加一级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "可以使用一个持续20秒的蓄水炮，能攻击单个敌人并将其小力度地推开，蓄水炮的再部署时间减少5秒",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "工程蓄水炮",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": "token_10009_weedy_cannon",
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 60.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 36.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10009_weedy_cannon": [
+                {
+                  "key": "respawn_time",
+                  "value": -5.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "weedy_equip_2_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "cnt",
+                          "value": 2.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "base_force_level",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "同时攻击阻挡的<@ba.kw>所有敌人</>，阻挡2个及以上敌人时自身推力增加一级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "可以使用一个持续20秒的蓄水炮，能攻击单个敌人并将其小力度地推开，蓄水炮的再部署时间减少8秒",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "工程蓄水炮",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [],
+                      "tokenKey": "token_10009_weedy_cannon",
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 68.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 40.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {
+              "token_10009_weedy_cannon": [
+                {
+                  "key": "respawn_time",
+                  "value": -8.0,
+                  "valueStr": null
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "uniequip": {
+    "source": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+    "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+    "selection": {
+      "charEquip": {
+        "char_400_weedy": [
+          "uniequip_001_weedy",
+          "uniequip_002_weedy",
+          "uniequip_003_weedy"
+        ]
+      },
+      "equipDict": {
+        "uniequip_001_weedy": {
+          "uniEquipId": "uniequip_001_weedy",
+          "uniEquipName": "温蒂证章",
+          "uniEquipIcon": "uniequip_001_weedy",
+          "uniEquipDesc": "干员温蒂擅长将敌人推至远方以维持战线\n根据外勤部门决议\n在外勤任务中划分为特种干员，行使推击手职责\n特别颁发此证章\n以兹证明",
+          "typeIcon": "original",
+          "typeName1": "ORIGINAL",
+          "typeName2": null,
+          "equipShiningColor": "grey",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_0",
+          "charId": "char_400_weedy",
+          "tmplId": null,
+          "showLevel": 1,
+          "unlockLevel": 0,
+          "missionList": [],
+          "unlockFavors": null,
+          "itemCost": null,
+          "type": "INITIAL",
+          "uniEquipGetTime": 1678161600,
+          "uniEquipShowEnd": 1678161600,
+          "charEquipOrder": 0,
+          "hasUnlockMission": false,
+          "isSpecialEquip": false,
+          "specialEquipDesc": null,
+          "specialEquipColor": null,
+          "charColor": "#f8d65a"
+        },
+        "uniequip_002_weedy": {
+          "uniEquipId": "uniequip_002_weedy",
+          "uniEquipName": "仿生海龙改型",
+          "uniEquipIcon": "uniequip_002_weedy",
+          "uniEquipDesc": "仿生海龙研发日志02\n研究室在进行新型生物材料的反应实验，收集数据还需要等待五个小时。趁这个时间，我尝试改造了仿生海龙，加强了内部的感应组件与蓄水炮锁敌系统的关联度，以后在战场上，有小叶它们辅助，蓄水炮的精度就能提高啦。\n\n仿生海龙研发日志04\n再一次被干员问到了名字的问题，真的只是为了区分它们而已，本质上说，用“-1”“-X”“-β”之类的编号也可以，但小叶这样的名字叫起来更方便一点……不太明白大家好奇的点在哪里。\n\n仿生海龙研发日志06\n有两只仿生海龙的核心元件毁损，无法再投入使用，似乎应该考虑对它们整体进行迭代了。可露希尔想要趁机对仿生海龙进行客制化，我拒绝了她，Lancet-2、Castle-3他们很可爱，梅尔干员与咪波的相处模式也很有意思，但我很难想象小叶它们安装了语音模块的样子，它们现在表现得很好。\n\n仿生海龙研发日志09\n与刚来罗德岛的艾丽妮干员和流明干员有过交流，大致了解了伊比利亚已经发生的事情和正在发生的事情。那些上锁的抽屉已经打开，当禁区开始扩张的时候，所谓的秘密便自动显露在了人们面前，成为需要所有人齐力应对的危机，或者难以脱身的噩梦……封锁不再有意义，没有人能永远站在岸上。\n艾丽妮干员注意到了小叶——当然不是因为它的功能。年轻的审判官很敏锐，仿生海龙，确实是我参考家族内流传的图案制作的。我以前也猜测过，那图案是因何形成，指代的是什么，有什么特殊的意义，隐藏了什么信息，或者说，它的原型是什么……当然，在离开伊比利亚之后，这些猜测意义不大，也都不了了之。如果它真的跟家族、伊比利亚、海洋的过去有关系呢？更重要的是，海潮已经涌上大地，它有没有可能，关乎未来？\n……\n或许应该找艾丽妮干员再聊聊，或许应该在仿生海龙的研发计划上添加一些新的事项。",
+          "typeIcon": "pus-x",
+          "typeName1": "PUS",
+          "typeName2": "X",
+          "equipShiningColor": "grey",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "charId": "char_400_weedy",
+          "tmplId": null,
+          "showLevel": 1,
+          "unlockLevel": 60,
+          "missionList": [
+            "uniequip_002_weedy_1",
+            "uniequip_002_weedy_2"
+          ],
+          "unlockFavors": {
+            "1": 0,
+            "2": 2732,
+            "3": 10070
+          },
+          "itemCost": {
+            "1": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 2,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 80000,
+                "type": "GOLD"
+              }
+            ],
+            "2": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "mod_update_token_1",
+                "count": 60,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30125",
+                "count": 3,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 100000,
+                "type": "GOLD"
+              }
+            ],
+            "3": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "mod_update_token_2",
+                "count": 20,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30135",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 120000,
+                "type": "GOLD"
+              }
+            ]
+          },
+          "type": "ADVANCED",
+          "uniEquipGetTime": 1678161600,
+          "uniEquipShowEnd": 1678161600,
+          "charEquipOrder": 1,
+          "hasUnlockMission": true,
+          "isSpecialEquip": false,
+          "specialEquipDesc": null,
+          "specialEquipColor": null,
+          "charColor": "#f8d65a"
+        },
+        "uniequip_003_weedy": {
+          "uniEquipId": "uniequip_003_weedy",
+          "uniEquipName": "新型仿生原型",
+          "uniEquipIcon": "uniequip_003_weedy",
+          "uniEquipDesc": "“从科学的角度来看，我们如今所生活的这片大地充盈着混杂各种成分的介质，在泰拉，这类介质被统称作空气，和被液体介质充满的海洋没有什么本质区别。生活在伊比利亚内陆的阿戈尔，常会利用对介质的相似认知，制作这种可以在空气中随波逐流的小玩具。”\n当罗德岛的干员们发现N.B.P.在舱室中飘来飘去的时候，温蒂用这样的回答来解释这种意义不明的设备的来历。\n“这是一种海洋中特有的风俗吗？”\n温蒂沉默地看着缓缓荡回地面的设备。她突然有一种冲动，想告诉所有人，伊比利亚不完全如大多数人所想的那样只拥有海洋，它还拥有着广袤的、干燥的陆地。但即便在罗德岛，这个高度紧张且封锁的国度也已经给一些人留下了刻板的印象。\n她将N.B.P.柔软的“羽翼”收拢起来并将N.B.P.塞回箱子：“其实我从未回到过海洋，也不那么了解阿戈尔。和你们一样，我也没有去过阿戈尔。虽然我是阿戈尔人，但比起海边的礁石，我更熟悉内陆的风沙、晨雾和灌木。在我还是个孩子的时候，我就跟着母亲用生物工程技术去治理那些荒漠化的土地。在野外工作的闲暇，她便会放飞这些玩具，让我们跟在后面追来追去。这并没有什么特殊的含义，只是用来消磨时间。”\n她回想起了自己的故土伊比利亚。“大静谧”无情地改变了他们在伊比利亚的地位，登门“拜访”的审判庭禁止了她的家族“散布危险的阿戈尔技术”。但是对如今生活在伊比利亚的大多数阿戈尔人来说，“阿戈尔”只是一个愈发模糊的烙印。\n“那个时候你们的仿生技术就已经达到这样的水平了吗？”\n“你们看到的这个其实是我这些天做的仿生改进型，现在，它有在流沙里‘漂流’推进的能力，而且……多了一些缺点。”温蒂提起箱子离开了舱室。\n只有温蒂自己知道，这个看起来像极了水中生物的改进型，已经失去了入水的能力。",
+          "typeIcon": "pus-y",
+          "typeName1": "PUS",
+          "typeName2": "Y",
+          "equipShiningColor": "grey",
+          "showEvolvePhase": "PHASE_2",
+          "unlockEvolvePhase": "PHASE_2",
+          "charId": "char_400_weedy",
+          "tmplId": null,
+          "showLevel": 1,
+          "unlockLevel": 60,
+          "missionList": [
+            "uniequip_003_weedy_1",
+            "uniequip_003_weedy_2"
+          ],
+          "unlockFavors": {
+            "1": 0,
+            "2": 2732,
+            "3": 10070
+          },
+          "itemCost": {
+            "1": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 2,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 80000,
+                "type": "GOLD"
+              }
+            ],
+            "2": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "mod_update_token_1",
+                "count": 60,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 3,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 100000,
+                "type": "GOLD"
+              }
+            ],
+            "3": [
+              {
+                "id": "mod_unlock_token",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "mod_update_token_2",
+                "count": 20,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30125",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "4001",
+                "count": 120000,
+                "type": "GOLD"
+              }
+            ]
+          },
+          "type": "ADVANCED",
+          "uniEquipGetTime": 1701748800,
+          "uniEquipShowEnd": 1706760000,
+          "charEquipOrder": 2,
+          "hasUnlockMission": true,
+          "isSpecialEquip": false,
+          "specialEquipDesc": null,
+          "specialEquipColor": null,
+          "charColor": "#f8d65a"
+        }
+      }
+    }
+  },
+  "range": {
+    "source": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+    "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+    "selection": {
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "3-2": {
+        "id": "3-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      },
+      "4-1": {
+        "id": "4-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 4
+          }
+        ]
+      },
+      "x-5": {
+        "id": "x-5",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 0
+          }
+        ]
+      }
+    }
+  }
+}

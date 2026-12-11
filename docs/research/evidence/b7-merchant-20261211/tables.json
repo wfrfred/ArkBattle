@@ -1,0 +1,4477 @@
+{
+  "provenance": {
+    "inputs": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5",
+        "bytes": 15698022
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092",
+        "bytes": 11916803
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+        "bytes": 3473882
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4",
+        "bytes": 5926229
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+        "bytes": 53865
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+        "bytes": 31640923
+      }
+    ],
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd"
+  },
+  "result": {
+    "characters": {
+      "char_322_lmlee": {
+        "name": "老鲤",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "position": "MELEE",
+        "profession": "SPECIAL",
+        "rarity": "TIER_6",
+        "subProfessionId": "merchant",
+        "displayTokenDict": null,
+        "phases": [
+          {
+            "characterPrefabKey": "char_322_lmlee",
+            "rangeId": "1-1",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1179,
+                  "atk": 376,
+                  "def": 240,
+                  "magicResistance": 0.0,
+                  "cost": 7,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1552,
+                  "atk": 516,
+                  "def": 308,
+                  "magicResistance": 0.0,
+                  "cost": 7,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_322_lmlee",
+            "rangeId": "1-1",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1552,
+                  "atk": 516,
+                  "def": 308,
+                  "magicResistance": 0.0,
+                  "cost": 9,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1917,
+                  "atk": 654,
+                  "def": 395,
+                  "magicResistance": 0.0,
+                  "cost": 9,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3281",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30042",
+                "count": 8,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30062",
+                "count": 3,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_322_lmlee",
+            "rangeId": "1-1",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1917,
+                  "atk": 654,
+                  "def": 395,
+                  "magicResistance": 0.0,
+                  "cost": 9,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2427,
+                  "atk": 789,
+                  "def": 465,
+                  "magicResistance": 0.0,
+                  "cost": 9,
+                  "blockCnt": 1,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.0,
+                  "respawnTime": 25,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3283",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30115",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30074",
+                "count": 9,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_lmlee_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31023",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30094",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 9,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_lmlee_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30093",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30104",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 7,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_lmlee_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30013",
+                    "count": 11,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31034",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31054",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "和气生财",
+                "description": "老鲤阻挡目标时，使其攻击速度-7，且自身攻击速度+7；当周围八格内仅存在一个敌人时效果翻倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "lmlee_t_1[enemy].attack_speed",
+                    "value": -7.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "lmlee_t_1[self].attack_speed",
+                    "value": 7.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "和气生财",
+                "description": "老鲤阻挡目标时，使其攻击速度-8<@ba.talpu>（+1）</>，且自身攻击速度+8<@ba.talpu>（+1）</>；当周围八格内仅存在一个敌人时效果翻倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "lmlee_t_1[enemy].attack_speed",
+                    "value": -8.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "lmlee_t_1[self].attack_speed",
+                    "value": 8.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "和气生财",
+                "description": "老鲤阻挡目标时，使其攻击速度-14，且自身攻击速度+14；当周围八格内仅存在一个敌人时效果翻倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "lmlee_t_1[enemy].attack_speed",
+                    "value": -14.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "lmlee_t_1[self].attack_speed",
+                    "value": 14.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "1",
+                "name": "和气生财",
+                "description": "老鲤阻挡目标时，使其攻击速度-15<@ba.talpu>（+1）</>，且自身攻击速度+15<@ba.talpu>（+1）</>；当周围八格内仅存在一个敌人时效果翻倍",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "lmlee_t_1[enemy].attack_speed",
+                    "value": -15.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "lmlee_t_1[self].attack_speed",
+                    "value": 15.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "cnt",
+                    "value": 1.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "有备无患",
+                "description": "特性消耗费用时，若费用足够则改为消耗5费用，抵消自身受到的下一次<$ba.stun>晕眩</>/<$ba.frozen>冻结</>，并使攻击来源晕眩3秒",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "extra_cost",
+                    "value": -5.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "stun",
+                    "value": 3.0,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        },
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-4秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -4.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "攻击力+30",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "ATK",
+                    "formulaItem": "ADDITION",
+                    "value": 30.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第一天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 300,
+              "atk": 55,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ]
+      }
+    },
+    "skills": {
+      "skchr_lmlee_1": [
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.15,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.15,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.15,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.3,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.2,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.25,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 9,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.3,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.35,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "小惩大诫",
+          "description": "攻击力<@ba.vup>+{atk:0%}</>，并获得<@ba.vup>{prob:0%}</>的法术闪避\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.4,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_lmlee_2": [
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.05,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.1,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.05,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.2,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.05,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 10.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.3,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.4,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.5,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.1,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 20.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 15.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.6,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 25.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 9,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.7,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 25.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 2.8,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.15,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 25.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 20.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "驱凶辟邪",
+          "description": "被动效果：攻击速度<@ba.vup>+{attack_speed}</>；主动开启：标记目标使其更易受我方攻击，<@ba.vup>{paper_duration}</>秒后标记爆炸对周围造成<@ba.vup>{default_atk_scale:0%}</>的法术伤害。期间我方每对目标造成一次伤害，爆炸伤害增加老鲤攻击力的<@ba.vup>{factor_atk_scale:0%}</>（最多增加<@ba.vup>{max_stack_cnt}</>次，达到上限或目标被击倒时提前爆炸）",
+          "duration": 0.0,
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": null,
+          "blackboard": [
+            {
+              "key": "default_atk_scale",
+              "value": 3.0,
+              "valueStr": null
+            },
+            {
+              "key": "factor_atk_scale",
+              "value": 0.2,
+              "valueStr": null
+            },
+            {
+              "key": "max_stack_cnt",
+              "value": 30.0,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "paper_duration",
+              "value": 5.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack_speed",
+              "value": 30.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_lmlee_3": [
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.25,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.27,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.27,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 12,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.29,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.29,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.31,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.31,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.33,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.33,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 11,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.35,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.55,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 10,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.37,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.37,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 9,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.4,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 8,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.45,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "贵客盈门",
+          "description": "攻击范围<@ba.vup>扩大</>，攻击力和防御力<@ba.vup>+{atk:0%}</>；攻击<@ba.vup>小力度</>推开范围内除当前目标外的敌人。自身容易成为攻击目标，且有<@ba.vup>{prob:0%}</>概率闪避来自范围外的物理或法术伤害\\n<@ba.rem>持续时间无限</>",
+          "duration": -1.0,
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "rangeId": "x-4",
+          "blackboard": [
+            {
+              "key": "atk",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "def",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "taunt_level",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "prob",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@prob_knockback",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "uniequip_001_lmlee": {
+        "uniEquipName": "老鲤证章",
+        "type": "INITIAL",
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "isSpecialEquip": false
+      },
+      "uniequip_002_lmlee": {
+        "uniEquipName": "“无问吉凶”",
+        "type": "ADVANCED",
+        "typeName1": "MER",
+        "typeName2": "X",
+        "isSpecialEquip": false
+      },
+      "uniequip_003_lmlee": {
+        "uniEquipName": "“但思善恶”",
+        "type": "ADVANCED",
+        "typeName1": "MER",
+        "typeName2": "Y",
+        "isSpecialEquip": false
+      }
+    },
+    "battleEquipment": {
+      "uniequip_002_lmlee": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cost",
+                          "value": -2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒消耗<@ba.kw>2</>点部署费用（不足时自动撤退）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 200.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 55.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cost",
+                          "value": -2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒消耗<@ba.kw>2</>点部署费用（不足时自动撤退）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "特性消耗费用时，若费用足够则改为消耗5费用，抵消自身受到的下一次<$ba.stun>晕眩</>/<$ba.frozen>冻结</>，并使攻击来源<$ba.stun>晕眩</>4秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "有备无患",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "extra_cost",
+                          "value": -5.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "stun",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 260.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 67.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "TRAIT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cost",
+                          "value": -2.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒消耗<@ba.kw>2</>点部署费用（不足时自动撤退）",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "特性消耗费用时，若费用足够则改为消耗4费用，抵消自身受到的下一次<$ba.stun>晕眩</>/<$ba.frozen>冻结</>，并使攻击来源<$ba.stun>晕眩</>4秒",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "有备无患",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "extra_cost",
+                          "value": -4.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "stun",
+                          "value": 4.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 300.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 74.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_lmlee": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "每次特性消耗费用时攻击力+4%，最多可以叠加5次",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lmlee_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.04,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 57.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 35.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "每次特性消耗费用时攻击力+4%，最多可以叠加5次",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lmlee_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.04,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "老鲤阻挡目标时，使其攻击速度-17，且自身攻击速度+17；当周围八格内仅存在一个敌人时效果翻倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "和气生财",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "lmlee_t_1[enemy].attack_speed",
+                          "value": -17.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lmlee_t_1[self].attack_speed",
+                          "value": 17.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "老鲤阻挡目标时，使其攻击速度-18<@ba.talpu>（+1）</>，且自身攻击速度+18<@ba.talpu>（+1）</>；当周围八格内仅存在一个敌人时效果翻倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "和气生财",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "lmlee_t_1[enemy].attack_speed",
+                          "value": -18.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lmlee_t_1[self].attack_speed",
+                          "value": 18.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 69.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 43.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "每次特性消耗费用时攻击力+4%，最多可以叠加5次",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "lmlee_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "interval",
+                          "value": 3.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "atk",
+                          "value": 0.04,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "max_stack_cnt",
+                          "value": 5.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "老鲤阻挡目标时，使其攻击速度-20，且自身攻击速度+20；当周围八格内仅存在一个敌人时效果翻倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "和气生财",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "lmlee_t_1[enemy].attack_speed",
+                          "value": -20.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lmlee_t_1[self].attack_speed",
+                          "value": 20.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "老鲤阻挡目标时，使其攻击速度-21<@ba.talpu>（+1）</>，且自身攻击速度+21<@ba.talpu>（+1）</>；当周围八格内仅存在一个敌人时效果翻倍",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "1",
+                      "name": "和气生财",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "lmlee_t_1[enemy].attack_speed",
+                          "value": -21.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "lmlee_t_1[self].attack_speed",
+                          "value": 21.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "cnt",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 76.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 50.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "1-1": {
+        "id": "1-1",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          }
+        ]
+      },
+      "x-4": {
+        "id": "x-4",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": -1
+          },
+          {
+            "row": 1,
+            "col": 0
+          },
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": -1
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": -1
+          },
+          {
+            "row": -1,
+            "col": 0
+          },
+          {
+            "row": -1,
+            "col": 1
+          }
+        ]
+      }
+    },
+    "branchSamples": {
+      "char_272_strong": {
+        "name": "孑",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "respawnTime": 25,
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_455_nothin": {
+        "name": "乌有",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "respawnTime": 25,
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_4155_talr": {
+        "name": "裁度",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "respawnTime": 25,
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_322_lmlee": {
+        "name": "老鲤",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "respawnTime": 25,
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      },
+      "char_1033_swire2": {
+        "name": "琳琅诗怀雅",
+        "description": "再部署时间<@ba.kw>减少</>，撤退时不返还<@ba.kw>部署费用</>，在场时每3秒<@ba.kw>消耗</>3点部署费用（不足时自动撤退）",
+        "respawnTime": 25,
+        "trait": {
+          "candidates": [
+            {
+              "unlockCondition": {
+                "phase": "PHASE_0",
+                "level": 1
+              },
+              "requiredPotentialRank": 0,
+              "blackboard": [
+                {
+                  "key": "interval",
+                  "value": 3.0,
+                  "valueStr": null
+                },
+                {
+                  "key": "cost",
+                  "value": -3.0,
+                  "valueStr": null
+                }
+              ],
+              "overrideDescripton": null,
+              "prefabKey": null,
+              "rangeId": null
+            }
+          ]
+        }
+      }
+    },
+    "relatedTokens": {},
+    "buffs": {
+      "evade_magic": {
+        "templateKey": "evade_magic",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_TAKE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+Evade, Assembly-CSharp",
+              "_damageMask": "MAGICAL",
+              "_applyWayFilter": "ALL"
+            }
+          ]
+        }
+      },
+      "knockback[relative]": {
+        "templateKey": "knockback[relative]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+Knockback, Assembly-CSharp",
+              "_source": "SOURCE",
+              "_target": "TARGET",
+              "_useSourceDirection": false,
+              "_decreaseForceLevelWhenNotInDirection": 2
+            }
+          ]
+        }
+      },
+      "switch_mode_restart_fsm": {
+        "templateKey": "switch_mode_restart_fsm",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET"
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode, Assembly-CSharp",
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET"
+            }
+          ]
+        }
+      },
+      "lmlee_s_2[end]": {
+        "templateKey": "lmlee_s_2[end]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuffToCertainSideUnits, Assembly-CSharp",
+              "_sideMask": "ENEMY",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": null,
+                  "abnormalImmunes": null,
+                  "abnormalAntis": null,
+                  "abnormalCombos": null,
+                  "abnormalComboImmunes": null,
+                  "attributeModifiers": null
+                },
+                "buffKey": "lmlee_s_2[remove]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "lmlee_s_2[remove]",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "IMMEDIATELY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_isDerivedBuff": false,
+              "_noSource": false,
+              "_finishDerivedBuffIfParentFinish": false
+            }
+          ]
+        }
+      },
+      "lmlee_s_2[remove]": {
+        "templateKey": "lmlee_s_2[remove]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+              "_buffKey": "lmlee_s_2[paper]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1
+            }
+          ]
+        }
+      },
+      "lmlee_s_3[atk]": {
+        "templateKey": "lmlee_s_3[atk]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+              "_buffKey": "lmlee_s_3[starteff]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "lmlee_s_3[starteff]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": "lmlee_skill_03_buff_idle",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ]
+        }
+      },
+      "lmlee_t_1": {
+        "templateKey": "lmlee_t_1",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+CheckHasEnemyInRange, Assembly-CSharp",
+                "_soureceType": "BUFF_OWNER",
+                "_rangeId": "x-4",
+                "_useAttackRange": false,
+                "_needCheckCount": true,
+                "_assignToBB": false,
+                "_assignBBKey": "value",
+                "_condType": "EQUALS",
+                "_countKey": "cnt",
+                "_checkRadius": false,
+                "_rangeRadius": 0.0,
+                "_excludeSource": false,
+                "_checkId": false,
+                "_includedBuffIds": null,
+                "_excludedBuffIds": null
+              },
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "lmlee_t_1[mark]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false
+                  },
+                  "_succeedNodes": null,
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": []
+                        },
+                        "buffKey": "lmlee_t_1[mark]",
+                        "loadFromDB": false,
+                        "isDurableBuff": false,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "empty",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "DEFAULT",
+                        "maxStackCnt": 1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": null,
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": false,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_useSpecialBuffSource": false,
+                      "_specialBuffSource": "BUFF_SOURCE",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": false,
+                      "_inherateSourceProjectileFromParentBuff": false,
+                      "_hookEffectKeyFromSourceProjectile": false
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": [
+                            {
+                              "attributeType": "ATTACK_SPEED",
+                              "formulaItem": "ADDITION",
+                              "value": 0.0,
+                              "loadFromBlackboard": true,
+                              "fetchBaseValueFromSourceEntity": false
+                            }
+                          ]
+                        },
+                        "buffKey": "lmlee_t_1[self]",
+                        "loadFromDB": false,
+                        "isDurableBuff": false,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "empty",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "STACK",
+                        "maxStackCnt": -1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": "lmlee_buff_01_start",
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": true,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_useSpecialBuffSource": false,
+                      "_specialBuffSource": "BUFF_SOURCE",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": false,
+                      "_inherateSourceProjectileFromParentBuff": false,
+                      "_hookEffectKeyFromSourceProjectile": false
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+CreateBuffToBlockee, Assembly-CSharp",
+                      "_buff": {
+                        "attributes": {
+                          "abnormalFlags": [],
+                          "abnormalImmunes": [],
+                          "abnormalAntis": [],
+                          "abnormalCombos": [],
+                          "abnormalComboImmunes": [],
+                          "attributeModifiers": [
+                            {
+                              "attributeType": "ATTACK_SPEED",
+                              "formulaItem": "ADDITION",
+                              "value": 0.0,
+                              "loadFromBlackboard": true,
+                              "fetchBaseValueFromSourceEntity": false
+                            }
+                          ]
+                        },
+                        "buffKey": "lmlee_t_1[enemy]",
+                        "loadFromDB": false,
+                        "isDurableBuff": false,
+                        "isDamageMissable": false,
+                        "isSilenceable": false,
+                        "isStunnable": false,
+                        "isFreezable": false,
+                        "isLevitatable": false,
+                        "isGroundBoundable": false,
+                        "statusResistable": "AUTOMATIC",
+                        "templateKey": "empty",
+                        "disableOverride": false,
+                        "overrideKey": null,
+                        "overrideType": "STACK",
+                        "maxStackCnt": -1,
+                        "refreshRemainingTimeWhenStackMax": false,
+                        "clearAllStackCntWhenTimeUp": false,
+                        "maxValidStackCnt": -1,
+                        "independentCharacterSource": false,
+                        "overrideEffectKey": "lmlee_debuff_01_start",
+                        "overrideOnEventPriority": false,
+                        "onEventPriority": "DEFAULT",
+                        "audioSignal": null,
+                        "lifeTimeType": "INFINITY",
+                        "takeSnapshotWhenExtend": false,
+                        "durationKey": null,
+                        "remainingTimeKey": null,
+                        "lifeTime": 0.0,
+                        "triggerLifeType": "IMMEDIATELY",
+                        "triggerCnt": 0,
+                        "triggerInterval": -1.0,
+                        "waitFirstTriggerInterval": true,
+                        "firstTriggerInterval": -1.0,
+                        "priority": -1,
+                        "priorityBBKeys": [],
+                        "stripBlackboardParamsWithBuffKey": true,
+                        "blackboard": [],
+                        "enableInitDirectionFromSource": false
+                      },
+                      "_buffOwner": "BUFF_OWNER",
+                      "_isDerivedBuff": true,
+                      "_finishDerivedBuffIfParentFinish": false,
+                      "_considerEnemyAsBlocker": false
+                    }
+                  ]
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                    "_targetType": "BUFF_OWNER",
+                    "_buffKeys": [
+                      "lmlee_t_1[mark]"
+                    ],
+                    "isAND": true,
+                    "_loadFromBlackboard": false,
+                    "_checkBuffSource": false,
+                    "_buffSourceType": "BUFF_SOURCE",
+                    "_checkSourceHost": false
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                      "_buffKey": "lmlee_t_1[mark]",
+                      "_loadFromBlackboard": false,
+                      "_decCntIfStack": false,
+                      "_updateOverrideMap": true,
+                      "_targetType": "BUFF_OWNER",
+                      "_checkBuffSource": false,
+                      "_sourceType": "BUFF_SOURCE",
+                      "_alsoClearNullSource": false,
+                      "_finishHostBuff": false,
+                      "_excludeThisBuff": false,
+                      "_decCntKey": null,
+                      "_decCnt": 1
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+                      "_buffKey": "lmlee_t_1[self]",
+                      "_loadFromBlackboard": false,
+                      "_decCntIfStack": true,
+                      "_updateOverrideMap": true,
+                      "_targetType": "BUFF_OWNER",
+                      "_checkBuffSource": false,
+                      "_sourceType": "BUFF_SOURCE",
+                      "_alsoClearNullSource": false,
+                      "_finishHostBuff": false,
+                      "_excludeThisBuff": false,
+                      "_decCntKey": null,
+                      "_decCnt": 1
+                    },
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+FinishBuffsByIdFromBlockee, Assembly-CSharp",
+                      "_buffKey": "lmlee_t_1[enemy]",
+                      "_loadFromBlackboard": false,
+                      "_decCntIfStack": true,
+                      "_updateOverrideMap": true,
+                      "_targetType": "BUFF_OWNER",
+                      "_considerEnemyAsBlocker": false
+                    }
+                  ],
+                  "_failNodes": null
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "lmlee_s_2": {
+        "templateKey": "lmlee_s_2",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+TriggerAbility, Assembly-CSharp",
+              "_ownerType": "BUFF_OWNER",
+              "_targetType": "BUFF_OWNER",
+              "_abilityName": "RunePaper",
+              "_checkCanUseAblityFlag": false,
+              "_castDirectly": true,
+              "_useFirstActiveAbility": false,
+              "_useCastResult": false,
+              "_triggerHostAbility": false,
+              "_notInterruptAbilityIfCasting": false
+            }
+          ]
+        }
+      },
+      "lmlee_s_2[paper]": {
+        "templateKey": "lmlee_s_2[paper]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_TAKE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "lmlee_s_2[count]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "STACK",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": "",
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "SOURCE",
+              "_effectKey": "lmlee_skill_02_debuff_hit",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0
+            }
+          ],
+          "ON_BUFF_FINISH": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+ResetBuffAbilityAtkScaleWithBuffCnt, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_defaultValue": "default_atk_scale",
+              "_factorValue": "factor_atk_scale",
+              "_buffKey": "lmlee_s_2[count]",
+              "_overwriteAtkScale": true,
+              "_checkBuffSource": false,
+              "_buffSourceType": "BUFF_SOURCE"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+EmitProjectile, Assembly-CSharp",
+              "_mountPoint": "FOOT",
+              "_emitOnRootTile": false,
+              "_ev": "ON_HIT_OBJECT",
+              "_actions": null,
+              "_overwriteActions": false,
+              "_buffDataList": [],
+              "_overwriteBuffs": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_targetType": "BUFF_OWNER",
+              "_targetPosFromBB": false,
+              "_projectileKey": "",
+              "_useSourceAsProjectileSource": false,
+              "_useProjectileAsTarget": false,
+              "_useTargetAsStartPoint": false,
+              "_useSourceProjectileAsStartPoint": false,
+              "_startPosFromBB": false,
+              "_startPosRowKey": "",
+              "_startPosColKey": "",
+              "_checkPosAsTile": true,
+              "_extraBlackboard": false,
+              "_overwriteBlackboard": false,
+              "_useTileAsTarget": false,
+              "_cacheAtkToActions": false,
+              "_useSnapshotAbilityWhenFromBuff": false,
+              "_useTargetRootTile": false,
+              "_useAbilityTileSelector": false,
+              "_abilityName": "",
+              "_useAbilityFromOther": false,
+              "_abilityOwner": "SOURCE",
+              "_dealHitTargetAfterCreate": false,
+              "_forceDealHitTarget": true
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById, Assembly-CSharp",
+              "_buffKey": "lmlee_s_2[count]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1
+            }
+          ],
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FilterByBuffStackCount, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_buffKey": "lmlee_s_2[count]",
+              "_stackCount": 0,
+              "_stackCountKey": "max_stack_cnt",
+              "_stackCountPeeling": 0,
+              "_condType": "GE",
+              "_checkFromUnoverridableBuffCount": false,
+              "_checkSnapshotBuff": false,
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_OWNER",
+              "_checkTargetHost": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true
+            }
+          ]
+        }
+      },
+      "lmlee_s_3[knockback]": {
+        "templateKey": "lmlee_s_3[knockback]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+Dice, Assembly-CSharp",
+              "_probKey": "prob_knockback"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect, Assembly-CSharp",
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_OWNER",
+              "_effectKey": "lmlee_skill_03_range_hit",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "lmlee_skill_3_audio[knockback]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": "lmlee_skill_3_knockback",
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.009999999776482582,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuffInRange, Assembly-CSharp",
+              "_sourceType": "BUFF_SOURCE",
+              "_targetType": "TARGET",
+              "_targetOptions": {
+                "targetSide": "ENEMY",
+                "targetMotion": "WALK_ONLY",
+                "targetCategory": "DEFAULT",
+                "enableAdvancedOptions": true,
+                "ignoreTargetFree": false,
+                "ignoreAllyTargetFree": false,
+                "ignoreHealFree": false,
+                "ignoreMotionMode": false,
+                "ignoreTargetSide": false,
+                "excludeSomeAbnormalFlags": false,
+                "containSomeAbnormalFlags": false,
+                "excludeAbnormalFlag": "STUNNED",
+                "containAbnormalFlag": "STUNNED",
+                "excludedBuffKeys": null,
+                "purposeMask": "NONE",
+                "professionMask": "NONE",
+                "checkUnitType": false,
+                "unitTypeMask": "NONE",
+                "onlyIgnoreSomeOfTargetFreeCase": false,
+                "abnormalFlag": "E_NUM",
+                "abnormalCombo": "E_NUM"
+              },
+              "_useCentainSide": false,
+              "_side": "NONE",
+              "_useHostAsSource": false,
+              "_excludeTarget": false,
+              "_excludeCurAtkTarget": true,
+              "_alwaysIncudeCurAtkTarget": false,
+              "_alwaysIncludeSourceBlocker": false,
+              "_randomTarget": false,
+              "_limitMaxTarget": false,
+              "_useAttackRange": true,
+              "_useCurrentModeRange": false,
+              "_useRangeToShow": false,
+              "_rangeTargetSideType": "ALLY",
+              "_rangeModeIndex": -1,
+              "_useTargetRangeInsteadOfSource": false,
+              "_rangeId": null,
+              "_useRadius": false,
+              "_useGlobalRange": false,
+              "_radius": 0.0,
+              "_filterByBuildableType": false,
+              "_allowedBuildableType": "NONE",
+              "_filterByTags": false,
+              "_allowFilterTags": null,
+              "_checkGiantTrapAllLocateTiles": false,
+              "_buffs": [
+                {
+                  "attributes": {
+                    "abnormalFlags": null,
+                    "abnormalImmunes": null,
+                    "abnormalAntis": null,
+                    "abnormalCombos": null,
+                    "abnormalComboImmunes": null,
+                    "attributeModifiers": null
+                  },
+                  "buffKey": "lmlee_s_3[knockback]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "knockback[relative]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": "",
+                  "lifeTimeType": "IMMEDIATELY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                }
+              ],
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_removeExcludeTargetBeforeShrink": false,
+              "_filterTargets": false,
+              "_filterType": "ALL",
+              "_maxTargetKey": "max_target"
+            }
+          ]
+        }
+      },
+      "lmlee_s_3[evade]": {
+        "templateKey": "lmlee_s_3[evade]",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_TAKE_DAMAGE": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+CheckTargetInRange, Assembly-CSharp",
+                "_targetType": "MODIFIER_SOURCE",
+                "_soureceType": "MODIFIER_TARGET",
+                "_rangeId": "",
+                "_autoRange": false,
+                "_checkRadius": false,
+                "_rangeRadius": 0.0,
+                "_customDirection": false,
+                "_direction": 0,
+                "_directionKey": "direction"
+              },
+              "_succeedNodes": null,
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+Evade, Assembly-CSharp",
+                  "_damageMask": "PHYSICAL_AND_MAGICAL",
+                  "_applyWayFilter": "ALL"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "lmlee_t_2[bounce]": {
+        "templateKey": "lmlee_t_2[bounce]",
+        "effectKey": "",
+        "onEventPriority": "HIGH_PRIORITY",
+        "eventToActions": {
+          "ON_OTHER_BUFF_START": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CheckAndBlockBuffByAbnormalFlags, Assembly-CSharp",
+              "_abnormalFlags": [
+                "STUNNED",
+                "FROZEN"
+              ]
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+VertifyTarget, Assembly-CSharp",
+                "_source": "BUFF_OWNER",
+                "_target": "MAINBUFF_SOURCE",
+                "_targetOptions": {
+                  "targetSide": "ENEMY",
+                  "targetMotion": "ALL",
+                  "targetCategory": "DEFAULT",
+                  "enableAdvancedOptions": false,
+                  "ignoreTargetFree": false,
+                  "ignoreAllyTargetFree": false,
+                  "ignoreHealFree": false,
+                  "ignoreMotionMode": false,
+                  "ignoreTargetSide": false,
+                  "excludeSomeAbnormalFlags": false,
+                  "containSomeAbnormalFlags": false,
+                  "excludeAbnormalFlag": "STUNNED",
+                  "containAbnormalFlag": "STUNNED",
+                  "excludedBuffKeys": null,
+                  "purposeMask": "NONE",
+                  "professionMask": "NONE",
+                  "checkUnitType": false,
+                  "unitTypeMask": "NONE",
+                  "onlyIgnoreSomeOfTargetFreeCase": false,
+                  "abnormalFlag": "STUNNED",
+                  "abnormalCombo": "SLEEPING"
+                }
+              },
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": null,
+                      "abnormalImmunes": null,
+                      "abnormalAntis": null,
+                      "abnormalCombos": null,
+                      "abnormalComboImmunes": null,
+                      "attributeModifiers": null
+                    },
+                    "buffKey": "lmlee_t_2[stuneff]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "lmlee_buff_02_hit",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "stun",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "MAINBUFF_SOURCE",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": null,
+                      "abnormalImmunes": null,
+                      "abnormalAntis": null,
+                      "abnormalCombos": null,
+                      "abnormalComboImmunes": null,
+                      "attributeModifiers": null
+                    },
+                    "buffKey": "stun",
+                    "loadFromDB": true,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "empty",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": null,
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "MAINBUFF_SOURCE",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff, Assembly-CSharp",
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "lmlee_tr": {
+        "templateKey": "lmlee_tr",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "lmlee_t_2"
+                ],
+                "isAND": true,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": false,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false
+              },
+              "_succeedNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckCost, Assembly-CSharp",
+                    "_compareType": "GE",
+                    "_blackboardKey": "extra_cost",
+                    "_considerNegativeCost": false
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                      "_conditionNode": {
+                        "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                        "_targetType": "BUFF_OWNER",
+                        "_buffKeys": [
+                          "lmlee_t_2[bounce]"
+                        ],
+                        "isAND": true,
+                        "_loadFromBlackboard": false,
+                        "_checkBuffSource": false,
+                        "_buffSourceType": "BUFF_SOURCE",
+                        "_checkSourceHost": false
+                      },
+                      "_succeedNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+ModifyCost, Assembly-CSharp",
+                          "_sourceType": "BUFF_OWNER",
+                          "_forceToDisplayNumber": true,
+                          "_forceToDisplayNegativeNumber": true,
+                          "_blackboardKey": "cost"
+                        }
+                      ],
+                      "_failNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+ModifyCost, Assembly-CSharp",
+                          "_sourceType": "BUFF_OWNER",
+                          "_forceToDisplayNumber": true,
+                          "_forceToDisplayNegativeNumber": true,
+                          "_blackboardKey": "extra_cost"
+                        },
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                          "_buff": {
+                            "attributes": {
+                              "abnormalFlags": [],
+                              "abnormalImmunes": [],
+                              "abnormalAntis": [],
+                              "abnormalCombos": [],
+                              "abnormalComboImmunes": [],
+                              "attributeModifiers": []
+                            },
+                            "buffKey": "lmlee_t_2[bounce]",
+                            "loadFromDB": false,
+                            "isDurableBuff": false,
+                            "isDamageMissable": false,
+                            "isSilenceable": false,
+                            "isStunnable": false,
+                            "isFreezable": false,
+                            "isLevitatable": false,
+                            "isGroundBoundable": false,
+                            "statusResistable": "AUTOMATIC",
+                            "templateKey": "lmlee_t_2[bounce]",
+                            "disableOverride": false,
+                            "overrideKey": null,
+                            "overrideType": "DEFAULT",
+                            "maxStackCnt": 1,
+                            "refreshRemainingTimeWhenStackMax": false,
+                            "clearAllStackCntWhenTimeUp": false,
+                            "maxValidStackCnt": -1,
+                            "independentCharacterSource": false,
+                            "overrideEffectKey": "lmlee_buff_02_start",
+                            "overrideOnEventPriority": false,
+                            "onEventPriority": "DEFAULT",
+                            "audioSignal": "lmlee_telent_2_start",
+                            "lifeTimeType": "INFINITY",
+                            "takeSnapshotWhenExtend": false,
+                            "durationKey": null,
+                            "remainingTimeKey": null,
+                            "lifeTime": 0.0,
+                            "triggerLifeType": "IMMEDIATELY",
+                            "triggerCnt": 0,
+                            "triggerInterval": -1.0,
+                            "waitFirstTriggerInterval": true,
+                            "firstTriggerInterval": -1.0,
+                            "priority": -1,
+                            "priorityBBKeys": [],
+                            "stripBlackboardParamsWithBuffKey": false,
+                            "blackboard": [],
+                            "enableInitDirectionFromSource": false
+                          },
+                          "_buffOwner": "BUFF_OWNER",
+                          "_useSpecialBuffSource": false,
+                          "_specialBuffSource": "BUFF_SOURCE",
+                          "_isDerivedBuff": false,
+                          "_finishDerivedBuffIfParentFinish": false,
+                          "_inherateSourceProjectileFromParentBuff": false,
+                          "_hookEffectKeyFromSourceProjectile": false
+                        }
+                      ]
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                      "_conditionNode": {
+                        "$type": "Torappu.Battle.Action.Nodes+CheckCost, Assembly-CSharp",
+                        "_compareType": "GE",
+                        "_blackboardKey": "cost",
+                        "_considerNegativeCost": true
+                      },
+                      "_succeedNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+ModifyCost, Assembly-CSharp",
+                          "_sourceType": "BUFF_OWNER",
+                          "_forceToDisplayNumber": true,
+                          "_forceToDisplayNegativeNumber": true,
+                          "_blackboardKey": "cost"
+                        }
+                      ],
+                      "_failNodes": [
+                        {
+                          "$type": "Torappu.Battle.Action.Nodes+Withdraw, Assembly-CSharp",
+                          "_withdrawSource": true,
+                          "_switchToDeadState": false,
+                          "_force": true,
+                          "_needLog": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+                  "_conditionNode": {
+                    "$type": "Torappu.Battle.Action.Nodes+CheckCost, Assembly-CSharp",
+                    "_compareType": "GE",
+                    "_blackboardKey": "cost",
+                    "_considerNegativeCost": true
+                  },
+                  "_succeedNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+ModifyCost, Assembly-CSharp",
+                      "_sourceType": "BUFF_OWNER",
+                      "_forceToDisplayNumber": true,
+                      "_forceToDisplayNegativeNumber": true,
+                      "_blackboardKey": "cost"
+                    }
+                  ],
+                  "_failNodes": [
+                    {
+                      "$type": "Torappu.Battle.Action.Nodes+Withdraw, Assembly-CSharp",
+                      "_withdrawSource": true,
+                      "_switchToDeadState": false,
+                      "_force": true,
+                      "_needLog": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "lmlee_e_003_t": {
+        "templateKey": "lmlee_e_003_t",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATK",
+                      "formulaItem": "MULTIPLIER",
+                      "value": 0.03999999910593033,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "lmlee_e_003_t[atk]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "STACK",
+                "maxStackCnt": 5,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

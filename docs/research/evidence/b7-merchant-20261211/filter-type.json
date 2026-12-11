@@ -1,0 +1,1534 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": [
+    {
+      "nameIndex": 1903100,
+      "namespaceIndex": 16,
+      "byvalTypeIndex": 99385,
+      "declaringTypeIndex": 55373,
+      "parentIndex": 54457,
+      "elementTypeIndex": 60859,
+      "genericContainerIndex": -1,
+      "flags": 258,
+      "fieldStart": 86544,
+      "methodStart": -1,
+      "eventStart": -1,
+      "propertyStart": -1,
+      "nestedTypesStart": -1,
+      "interfacesStart": -1,
+      "vtableStart": 98560,
+      "interfaceOffsetsStart": 11181,
+      "reserved": 446,
+      "methodCount": 0,
+      "propertyCount": 0,
+      "fieldCount": 84,
+      "eventCount": 0,
+      "nestedTypeCount": 0,
+      "vtableCount": 23,
+      "interfacesCount": 0,
+      "interfaceOffsetsCount": 3,
+      "bitfield": 3091,
+      "token": 33565838,
+      "index": 11404,
+      "name": "FilterType",
+      "namespace": "",
+      "fullname": "Torappu.Battle.FilterUtil/FilterType",
+      "fields": [
+        {
+          "nameIndex": 3995,
+          "typeIndex": 60883,
+          "token": 67195409,
+          "index": 86544,
+          "name": "value__",
+          "typeName": "int",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": 0
+        },
+        {
+          "nameIndex": 1067468,
+          "typeIndex": 99390,
+          "token": 67195410,
+          "index": 86545,
+          "name": "ALL",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882004,
+          "typeIndex": 99390,
+          "token": 67195411,
+          "index": 86546,
+          "name": "DIST_TO_EXIT_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882021,
+          "typeIndex": 99390,
+          "token": 67195412,
+          "index": 86547,
+          "name": "HP_RATIO_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882034,
+          "typeIndex": 99390,
+          "token": 67195413,
+          "index": 86548,
+          "name": "HP_RATIO_NOT_FULL_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882056,
+          "typeIndex": 99390,
+          "token": 67195414,
+          "index": 86549,
+          "name": "HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882067,
+          "typeIndex": 99390,
+          "token": 67195415,
+          "index": 86550,
+          "name": "HP_RATIO_NOT_FULL",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882085,
+          "typeIndex": 99390,
+          "token": 67195416,
+          "index": 86551,
+          "name": "HATRED_DES_FLY_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882106,
+          "typeIndex": 99390,
+          "token": 67195417,
+          "index": 86552,
+          "name": "HATRED_DES_RANGED_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882130,
+          "typeIndex": 99390,
+          "token": 67195418,
+          "index": 86553,
+          "name": "DEF_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882138,
+          "typeIndex": 99390,
+          "token": 67195419,
+          "index": 86554,
+          "name": "DEF_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882146,
+          "typeIndex": 99390,
+          "token": 67195420,
+          "index": 86555,
+          "name": "DIST_TO_SOURCE_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882165,
+          "typeIndex": 99390,
+          "token": 67195421,
+          "index": 86556,
+          "name": "DIST_TO_SOURCE_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882184,
+          "typeIndex": 99390,
+          "token": 67195422,
+          "index": 86557,
+          "name": "NOT_STUNNED_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882207,
+          "typeIndex": 99390,
+          "token": 67195423,
+          "index": 86558,
+          "name": "DIRECTIONAL_DIST_TO_SOURCE_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 1157167,
+          "typeIndex": 99390,
+          "token": 67195424,
+          "index": 86559,
+          "name": "RANDOM",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882238,
+          "typeIndex": 99390,
+          "token": 67195425,
+          "index": 86560,
+          "name": "HP_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882245,
+          "typeIndex": 99390,
+          "token": 67195426,
+          "index": 86561,
+          "name": "HP_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882252,
+          "typeIndex": 99390,
+          "token": 67195427,
+          "index": 86562,
+          "name": "ATK_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882260,
+          "typeIndex": 99390,
+          "token": 67195428,
+          "index": 86563,
+          "name": "ATK_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882268,
+          "typeIndex": 99390,
+          "token": 67195429,
+          "index": 86564,
+          "name": "MAX_HP_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882279,
+          "typeIndex": 99390,
+          "token": 67195430,
+          "index": 86565,
+          "name": "MAX_HP_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882290,
+          "typeIndex": 99390,
+          "token": 67195431,
+          "index": 86566,
+          "name": "HAAK_ONLY_FORWARD_FIRST_MANHATTAN_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882328,
+          "typeIndex": 99390,
+          "token": 67195432,
+          "index": 86567,
+          "name": "HATRED_DES_UNBLOCKED_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882355,
+          "typeIndex": 99390,
+          "token": 67195433,
+          "index": 86568,
+          "name": "HP_NOT_FULL_RANDOM",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882374,
+          "typeIndex": 99390,
+          "token": 67195434,
+          "index": 86569,
+          "name": "HATRED_DES_INVISIBLE_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882401,
+          "typeIndex": 99390,
+          "token": 67195435,
+          "index": 86570,
+          "name": "HATRED_DES_DIST_FARTHER_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882431,
+          "typeIndex": 99390,
+          "token": 67195436,
+          "index": 86571,
+          "name": "HATRED_DES_DIST_NEARER_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882460,
+          "typeIndex": 99390,
+          "token": 67195437,
+          "index": 86572,
+          "name": "MASS_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882469,
+          "typeIndex": 99390,
+          "token": 67195438,
+          "index": 86573,
+          "name": "MASS_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882478,
+          "typeIndex": 99390,
+          "token": 67195439,
+          "index": 86574,
+          "name": "HATRED_DES_SLEEPING_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882504,
+          "typeIndex": 99390,
+          "token": 67195440,
+          "index": 86575,
+          "name": "HP_RATIO_ASC_CONTAINS_STATUS_RESISTABLE_BUFF_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882555,
+          "typeIndex": 99390,
+          "token": 67195441,
+          "index": 86576,
+          "name": "HATRED_DES_IMMUNE_SLEEPING_EXCLUDE",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882590,
+          "typeIndex": 99390,
+          "token": 67195442,
+          "index": 86577,
+          "name": "EP_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882597,
+          "typeIndex": 99390,
+          "token": 67195443,
+          "index": 86578,
+          "name": "HATRED_DES_BLOCKED_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882622,
+          "typeIndex": 99390,
+          "token": 67195444,
+          "index": 86579,
+          "name": "CREATED_TIME_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882639,
+          "typeIndex": 99390,
+          "token": 67195445,
+          "index": 86580,
+          "name": "CREATED_TIME_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882656,
+          "typeIndex": 99390,
+          "token": 67195446,
+          "index": 86581,
+          "name": "HP_RATIO_NOT_FULL_ASC_MY_TOKEN_OR_ME_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882699,
+          "typeIndex": 99390,
+          "token": 67195447,
+          "index": 86582,
+          "name": "EP_MIN_ASC_HP_RATIO_ASC_FIRST_NOT_ALL_FULL",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882742,
+          "typeIndex": 99390,
+          "token": 67195448,
+          "index": 86583,
+          "name": "HP_RATIO_ASC_EP_MIN_ASC_FIRST_NOT_ALL_FULL",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882785,
+          "typeIndex": 99390,
+          "token": 67195449,
+          "index": 86584,
+          "name": "HP_RATIO_ASC_CREATED_TIME_DES_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882821,
+          "typeIndex": 99390,
+          "token": 67195450,
+          "index": 86585,
+          "name": "HATRED_DES_COLD_FIRST_THEN_NOT_FROZEN",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882859,
+          "typeIndex": 99390,
+          "token": 67195451,
+          "index": 86586,
+          "name": "GRIDPOS_BY_SMALL_COL_BIG_ROW",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882888,
+          "typeIndex": 99390,
+          "token": 67195452,
+          "index": 86587,
+          "name": "BLOCK_COUNT_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882904,
+          "typeIndex": 99390,
+          "token": 67195453,
+          "index": 86588,
+          "name": "HP_RATIO_ASC_CONTAINS_STATUS_RESISTABLE_BUFF",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882949,
+          "typeIndex": 99390,
+          "token": 67195454,
+          "index": 86589,
+          "name": "MASS_DES_SLEEPING_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882973,
+          "typeIndex": 99390,
+          "token": 67195455,
+          "index": 86590,
+          "name": "HP_RATIO_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882986,
+          "typeIndex": 99390,
+          "token": 67195456,
+          "index": 86591,
+          "name": "HATRED_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2882997,
+          "typeIndex": 99390,
+          "token": 67195457,
+          "index": 86592,
+          "name": "LOWLAND_FIRST_CREATED_TIME_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883028,
+          "typeIndex": 99390,
+          "token": 67195458,
+          "index": 86593,
+          "name": "TILE_HEIGHT_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883044,
+          "typeIndex": 99390,
+          "token": 67195459,
+          "index": 86594,
+          "name": "ONLY_LEVITATED_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883070,
+          "typeIndex": 99390,
+          "token": 67195460,
+          "index": 86595,
+          "name": "ENEMY_FIRST_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883093,
+          "typeIndex": 99390,
+          "token": 67195461,
+          "index": 86596,
+          "name": "HATRED_DES_LOWLAND_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883118,
+          "typeIndex": 99390,
+          "token": 67195462,
+          "index": 86597,
+          "name": "HATRED_DES_HIGHLAND_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883144,
+          "typeIndex": 99390,
+          "token": 67195463,
+          "index": 86598,
+          "name": "HATRED_DES_ELITE_BOSS_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883172,
+          "typeIndex": 99390,
+          "token": 67195464,
+          "index": 86599,
+          "name": "CROSS_ONLY_WITH_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883199,
+          "typeIndex": 99390,
+          "token": 67195465,
+          "index": 86600,
+          "name": "FOOTBALL_SEARCH_TEAMMATE",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883224,
+          "typeIndex": 99390,
+          "token": 67195466,
+          "index": 86601,
+          "name": "BLOCK_CNT_NO_ZERO_DIST_TO_SOURCE_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883261,
+          "typeIndex": 99390,
+          "token": 67195467,
+          "index": 86602,
+          "name": "PREFER_NOT_IN_EP_BREAK_AND_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883299,
+          "typeIndex": 99390,
+          "token": 67195468,
+          "index": 86603,
+          "name": "STAY_STILL_RANDOM",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883317,
+          "typeIndex": 99390,
+          "token": 67195469,
+          "index": 86604,
+          "name": "HATRED_DES_BLOCKED_BY_OWNER_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883351,
+          "typeIndex": 99390,
+          "token": 67195470,
+          "index": 86605,
+          "name": "EP_WATER_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883364,
+          "typeIndex": 99390,
+          "token": 67195471,
+          "index": 86606,
+          "name": "BLOCK_COUNT_ASC_CREATED_TIME_DES_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883403,
+          "typeIndex": 99390,
+          "token": 67195472,
+          "index": 86607,
+          "name": "HATRED_DES_CHARACTER_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883430,
+          "typeIndex": 99390,
+          "token": 67195473,
+          "index": 86608,
+          "name": "HP_RATIO_ASC_CONTAINS_STATUS_RESISTABLE_BUFF_FIRST_EVEN_HP_FULL",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883494,
+          "typeIndex": 99390,
+          "token": 67195474,
+          "index": 86609,
+          "name": "KALSIT_M3_SELECTOR",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883513,
+          "typeIndex": 99390,
+          "token": 67195475,
+          "index": 86610,
+          "name": "HP_RATIO_ASC_BUT_SP_LOSS_DES_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883548,
+          "typeIndex": 99390,
+          "token": 67195476,
+          "index": 86611,
+          "name": "AMMO_NOT_FULL_ASC_CREATED_TIME_DES_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883589,
+          "typeIndex": 99390,
+          "token": 67195477,
+          "index": 86612,
+          "name": "MAGIC_RESIST_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883606,
+          "typeIndex": 99390,
+          "token": 67195478,
+          "index": 86613,
+          "name": "MAGIC_RESIST_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883623,
+          "typeIndex": 99390,
+          "token": 67195479,
+          "index": 86614,
+          "name": "PREFER_IN_EP_BREAK_AND_MIN_EP_THEN_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883669,
+          "typeIndex": 99390,
+          "token": 67195480,
+          "index": 86615,
+          "name": "DIST_TO_EXIT_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883686,
+          "typeIndex": 99390,
+          "token": 67195481,
+          "index": 86616,
+          "name": "FILTER_CHAR_BUILDABLE_TYPE_MELEE_FIRST_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883736,
+          "typeIndex": 99390,
+          "token": 67195482,
+          "index": 86617,
+          "name": "HATRED_DES_SLEEPING_LAST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883761,
+          "typeIndex": 99390,
+          "token": 67195483,
+          "index": 86618,
+          "name": "HATRED_DES_SLEEPING_LAST_EXCLUDE_SLEEP_IMMUNE",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883807,
+          "typeIndex": 99390,
+          "token": 67195484,
+          "index": 86619,
+          "name": "HP_RATIO_ASC_HATRED_DES",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883831,
+          "typeIndex": 99390,
+          "token": 67195485,
+          "index": 86620,
+          "name": "HP_RATIO_NOT_FULL_ASC_FLY_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883863,
+          "typeIndex": 99390,
+          "token": 67195486,
+          "index": 86621,
+          "name": "PATH_DIST_TO_SOURCE_ASC",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883887,
+          "typeIndex": 99390,
+          "token": 67195487,
+          "index": 86622,
+          "name": "DIST_TO_SOURCE_ASC_LOWLAND_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883920,
+          "typeIndex": 99390,
+          "token": 67195488,
+          "index": 86623,
+          "name": "HP_RATIO_ASC_DIST_TO_SOURCE_ASC_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2883958,
+          "typeIndex": 99390,
+          "token": 67195489,
+          "index": 86624,
+          "name": "MAGIC_RESIST_ASC_DIST_TO_SOURCE_ASC_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2884000,
+          "typeIndex": 99390,
+          "token": 67195490,
+          "index": 86625,
+          "name": "ATK_DES_ELITE_BOSS_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2884025,
+          "typeIndex": 99390,
+          "token": 67195491,
+          "index": 86626,
+          "name": "SP_RATIO_DES_CREATED_TIME_DES_MAX_SP_NON_ZERO_FIRST",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2884077,
+          "typeIndex": 99390,
+          "token": 67195492,
+          "index": 86627,
+          "name": "HATRED_DES_NIGHTMARE_FIRST_THEN_SLEEPING",
+          "typeName": "Torappu.Battle.FilterUtil/FilterType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": []
+    }
+  ]
+}

@@ -1,0 +1,505 @@
+{
+  "source": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+  "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+  "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+  "pathId": "6070581171229484677",
+  "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03",
+  "rows": [
+    {
+      "index": 335,
+      "key": "switch_mode_restart_fsm",
+      "meta": {
+        "templateKey": "switch_mode_restart_fsm",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 918,
+      "key": "mizuki_s_3[damage]",
+      "meta": {
+        "templateKey": "mizuki_s_3[damage]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_OWNER",
+              "_effectKey": "common_magic_hit_01",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            },
+            {
+              "_targetType": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_damageType": "PURE",
+              "_applyWay": "NONE",
+              "_ignoreForSp": true,
+              "_isUndeadable": false,
+              "_attackType": "NORMAL",
+              "_skipModifierEvent": true,
+              "_multiplyByKey": false,
+              "_multiplierKey": "cnt",
+              "_noSourceDamage": false,
+              "$type": "Torappu.Battle.Action.Nodes+DamageViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 919,
+      "key": "mizuki_t_1",
+      "meta": {
+        "templateKey": "mizuki_t_1",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_effectKey": "",
+              "_useSourceFaceVactor": false,
+              "_useSourceToTargetDirection": false,
+              "_useConstDirection": false,
+              "_constDirection": "UP",
+              "_createEffectHoldBySource": false,
+              "_createEffectConstDirectionHoldBySource": false,
+              "_useAttackPlaybackSpeed": false,
+              "_manualSetPlaybackSpeed": false,
+              "_blackboardKey": "",
+              "_playbackSpeed": 1.0,
+              "$type": "Torappu.Battle.Action.Nodes+CreateEffect"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+AlwaysNext"
+            },
+            {
+              "_sourceType": "SOURCE",
+              "_targetType": "TARGET",
+              "_damageType": "MAGICAL",
+              "_atkScaleVar": "atk_scale",
+              "_defaultAtkScale": 1.0,
+              "_applyWay": "NONE",
+              "_baseOnHostAtk": false,
+              "_emitSourceOnCalculateDamage": false,
+              "_attackType": "NORMAL",
+              "_forceUseProjectileCachedAtk": false,
+              "_ignoreForSp": false,
+              "_ignoreMissFlag": "NONE",
+              "_ignoreCancelReasonMask": "NONE",
+              "_modifierKey": "",
+              "_assignRealDamageToBB": false,
+              "_assignFinalDamageToBB": false,
+              "_skipModifierEvent": false,
+              "_noSource": false,
+              "_onlyUseSourceOnCalculateDamage": false,
+              "_getCachedAtkFromBlackboard": false,
+              "_cachedAtkKey": "atk",
+              "_useSourceWhenUseCachedAtk": false,
+              "_setSharedFlag": false,
+              "_sharedFlagIndex": "IS_CONTINUOUS",
+              "$type": "Torappu.Battle.Action.Nodes+AdvancedApplyDamage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 920,
+      "key": "mizuki_t_2",
+      "meta": {
+        "templateKey": "mizuki_t_2",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "_condType": "LE",
+                "_value": 0.0,
+                "_useSourceHpRatio": false,
+                "_sourceType": "SOURCE",
+                "_blackboardPrefix": null,
+                "$type": "Torappu.Battle.Action.Nodes+FilterByTargetHpRatio"
+              },
+              "_succeedNodes": [
+                {
+                  "_derviedBuffKey": null,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckContainsDerviedBuff"
+                },
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+IfNot"
+                },
+                {
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": [
+                        {
+                          "attributeType": "ATK",
+                          "formulaItem": "MULTIPLIER",
+                          "value": 0.0,
+                          "loadFromBlackboard": true,
+                          "fetchBaseValueFromSourceEntity": false
+                        }
+                      ]
+                    },
+                    "buffKey": "mizuki_t_2[atk]",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "AUTOMATIC",
+                    "templateKey": "mizuki_t_2[atk]",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "mizuki_buff_01",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "INFINITY",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": null,
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "IMMEDIATELY",
+                    "triggerCnt": 0,
+                    "triggerInterval": -1.0,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": -1.0,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": false,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_SOURCE",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": true,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_updateOverrideMap": true,
+                  "$type": "Torappu.Battle.Action.Nodes+FinishDerivedBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 921,
+      "key": "mizuki_t_2[atk]",
+      "meta": {
+        "templateKey": "mizuki_t_2[atk]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": [
+                    {
+                      "attributeType": "ATK",
+                      "formulaItem": "MULTIPLIER",
+                      "value": 0.0,
+                      "loadFromBlackboard": true,
+                      "fetchBaseValueFromSourceEntity": false
+                    }
+                  ]
+                },
+                "buffKey": "mizuki_t_2[atk]",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "empty",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "DEFAULT",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "LIMITED",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.02,
+                "triggerLifeType": "IMMEDIATELY",
+                "triggerCnt": 0,
+                "triggerInterval": -1.0,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "BUFF_OWNER",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6966,
+      "key": "mizuki_e_003[t]",
+      "meta": {
+        "templateKey": "mizuki_e_003[t]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 9,
+          "actions": [
+            {
+              "_healTarget": "BUFF_OWNER",
+              "_getMaxHpFromTarget": false,
+              "_ignoreHealFree": false,
+              "_skipModifierEvent": false,
+              "$type": "Torappu.Battle.Action.Nodes+HealViaMaxHpRatio"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 7204,
+      "key": "mizuki_e_004_t",
+      "meta": {
+        "templateKey": "mizuki_e_004_t",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 36,
+          "actions": [
+            {
+              "_key": "mizuki_t_1",
+              "_mainBuff": true,
+              "$type": "Torappu.Battle.Action.Nodes+FilterBuffKeyInSnapshot"
+            },
+            {
+              "_conditionsNode": [
+                {
+                  "_targetType": "BUFF_SOURCE",
+                  "_checkTargetHost": false,
+                  "_checkSpShowedBuff": false,
+                  "$type": "Torappu.Battle.Action.Nodes+CheckCharSkillAffecting"
+                }
+              ],
+              "_succeedNodes": [
+                {
+                  "_blackboardKeys": "force",
+                  "_fromBlackboardKeys": "force_in_skill",
+                  "fromAbilityBlackBoard": false,
+                  "_fromBuffBlackboard": false,
+                  "_buffKey": null,
+                  "_value": 0.0,
+                  "_useSnapshotAbility": false,
+                  "_useOtherAbility": false,
+                  "_abilityName": "",
+                  "_abilityOwnerType": "BUFF_OWNER",
+                  "_isUpdateSelector": false,
+                  "_assignString": false,
+                  "_stringValue": null,
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard"
+                },
+                {
+                  "_mountPoint": "MUZZLE",
+                  "_emitOnRootTile": false,
+                  "_ev": "ON_HIT_OBJECT",
+                  "_actions": null,
+                  "_overwriteActions": false,
+                  "_buffDataList": [],
+                  "_overwriteBuffs": false,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_targetType": "BUFF_OWNER",
+                  "_targetPosFromBB": false,
+                  "_projectileKey": "projectile_mizuki_uniequip_004",
+                  "_useSourceAsProjectileSource": false,
+                  "_useProjectileAsTarget": false,
+                  "_useTargetAsStartPoint": false,
+                  "_useSourceProjectileAsStartPoint": false,
+                  "_startPosFromBB": false,
+                  "_startPosRowKey": "",
+                  "_startPosColKey": "",
+                  "_checkPosAsTile": true,
+                  "_extraBlackboard": false,
+                  "_overwriteBlackboard": false,
+                  "_useTileAsTarget": false,
+                  "_cacheAtkToActions": false,
+                  "_useSnapshotAbilityWhenFromBuff": false,
+                  "_useTargetRootTile": false,
+                  "_useAbilityTileSelector": false,
+                  "_abilityName": "",
+                  "_useAbilityFromOther": false,
+                  "_abilityOwner": "SOURCE",
+                  "_dealHitTargetAfterCreate": false,
+                  "_forceDealHitTarget": true,
+                  "$type": "Torappu.Battle.Action.Nodes+EmitProjectile"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_blackboardKeys": "force",
+                  "_fromBlackboardKeys": "force_base",
+                  "fromAbilityBlackBoard": false,
+                  "_fromBuffBlackboard": false,
+                  "_buffKey": null,
+                  "_value": 0.0,
+                  "_useSnapshotAbility": false,
+                  "_useOtherAbility": false,
+                  "_abilityName": "",
+                  "_abilityOwnerType": "BUFF_OWNER",
+                  "_isUpdateSelector": false,
+                  "_assignString": false,
+                  "_stringValue": null,
+                  "$type": "Torappu.Battle.Action.Nodes+ModifyAbilityBlackboard"
+                },
+                {
+                  "_mountPoint": "MUZZLE",
+                  "_emitOnRootTile": false,
+                  "_ev": "ON_HIT_OBJECT",
+                  "_actions": null,
+                  "_overwriteActions": false,
+                  "_buffDataList": [],
+                  "_overwriteBuffs": false,
+                  "_sourceType": "BUFF_SOURCE",
+                  "_targetType": "BUFF_OWNER",
+                  "_targetPosFromBB": false,
+                  "_projectileKey": "projectile_mizuki_uniequip_004",
+                  "_useSourceAsProjectileSource": false,
+                  "_useProjectileAsTarget": false,
+                  "_useTargetAsStartPoint": false,
+                  "_useSourceProjectileAsStartPoint": false,
+                  "_startPosFromBB": false,
+                  "_startPosRowKey": "",
+                  "_startPosColKey": "",
+                  "_checkPosAsTile": true,
+                  "_extraBlackboard": false,
+                  "_overwriteBlackboard": false,
+                  "_useTileAsTarget": false,
+                  "_cacheAtkToActions": false,
+                  "_useSnapshotAbilityWhenFromBuff": false,
+                  "_useTargetRootTile": false,
+                  "_useAbilityTileSelector": false,
+                  "_abilityName": "",
+                  "_useAbilityFromOther": false,
+                  "_abilityOwner": "SOURCE",
+                  "_dealHitTargetAfterCreate": false,
+                  "_forceDealHitTarget": true,
+                  "$type": "Torappu.Battle.Action.Nodes+EmitProjectile"
+                }
+              ],
+              "_isAnd": false,
+              "$type": "Torappu.Battle.Action.Nodes+IfConditions"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3325 @@
+{
+  "provenance": {
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "inputs": [
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json",
+        "bytes": 11916803,
+        "sha256": "7703a230943cace0494f7afcca33cb80cf2b33dd06da4ce1f217489f8c90a092"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json",
+        "bytes": 3473882,
+        "sha256": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/battle_equip_table.json",
+        "bytes": 5926229,
+        "sha256": "9442f13c6266e31e0fdfa952972ef876683e8a335879a461483da08499561cf4"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json",
+        "bytes": 53865,
+        "sha256": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/buff_table.json",
+        "bytes": 181081,
+        "sha256": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54"
+      },
+      {
+        "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      }
+    ]
+  },
+  "result": {
+    "branch": {
+      "char_236_rope": {
+        "name": "暗索",
+        "trait": null,
+        "position": "MELEE",
+        "rangeIds": [
+          "2-2",
+          "3-2",
+          "3-2"
+        ],
+        "baseAttackTime": 1.8,
+        "equipment": [
+          "uniequip_001_rope",
+          "uniequip_002_rope"
+        ]
+      },
+      "char_173_slchan": {
+        "name": "崖心",
+        "trait": null,
+        "position": "MELEE",
+        "rangeIds": [
+          "2-2",
+          "3-2",
+          "3-2"
+        ],
+        "baseAttackTime": 1.8,
+        "equipment": [
+          "uniequip_001_slchan",
+          "uniequip_002_slchan"
+        ]
+      },
+      "char_383_snsant": {
+        "name": "雪雉",
+        "trait": null,
+        "position": "MELEE",
+        "rangeIds": [
+          "2-2",
+          "3-2",
+          "3-2"
+        ],
+        "baseAttackTime": 1.8,
+        "equipment": [
+          "uniequip_001_snsant",
+          "uniequip_002_snsant"
+        ]
+      },
+      "char_4105_almond": {
+        "name": "杏仁",
+        "trait": null,
+        "position": "MELEE",
+        "rangeIds": [
+          "2-2",
+          "3-2",
+          "3-2"
+        ],
+        "baseAttackTime": 1.8,
+        "equipment": [
+          "uniequip_001_almond",
+          "uniequip_002_almond"
+        ]
+      },
+      "char_474_glady": {
+        "name": "歌蕾蒂娅",
+        "trait": null,
+        "position": "MELEE",
+        "rangeIds": [
+          "2-2",
+          "3-2",
+          "3-2"
+        ],
+        "baseAttackTime": 1.8,
+        "equipment": [
+          "uniequip_001_glady",
+          "uniequip_002_glady",
+          "uniequip_003_glady"
+        ]
+      }
+    },
+    "characters": {
+      "char_474_glady": {
+        "name": "歌蕾蒂娅",
+        "appellation": "Gladiia",
+        "profession": "SPECIAL",
+        "subProfessionId": "hookmaster",
+        "trait": null,
+        "position": "MELEE",
+        "phases": [
+          {
+            "characterPrefabKey": "char_474_glady",
+            "rangeId": "2-2",
+            "maxLevel": 50,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 999,
+                  "atk": 344,
+                  "def": 144,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 50,
+                "data": {
+                  "maxHp": 1350,
+                  "atk": 492,
+                  "def": 213,
+                  "magicResistance": 0.0,
+                  "cost": 14,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": null
+          },
+          {
+            "characterPrefabKey": "char_474_glady",
+            "rangeId": "3-2",
+            "maxLevel": 80,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1350,
+                  "atk": 492,
+                  "def": 213,
+                  "magicResistance": 0.0,
+                  "cost": 16,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 80,
+                "data": {
+                  "maxHp": 1754,
+                  "atk": 640,
+                  "def": 281,
+                  "magicResistance": 0.0,
+                  "cost": 16,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3281",
+                "count": 5,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30052",
+                "count": 7,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30022",
+                "count": 4,
+                "type": "MATERIAL"
+              }
+            ]
+          },
+          {
+            "characterPrefabKey": "char_474_glady",
+            "rangeId": "3-2",
+            "maxLevel": 90,
+            "attributesKeyFrames": [
+              {
+                "level": 1,
+                "data": {
+                  "maxHp": 1754,
+                  "atk": 640,
+                  "def": 281,
+                  "magicResistance": 0.0,
+                  "cost": 16,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              },
+              {
+                "level": 90,
+                "data": {
+                  "maxHp": 2309,
+                  "atk": 801,
+                  "def": 331,
+                  "magicResistance": 0.0,
+                  "cost": 16,
+                  "blockCnt": 2,
+                  "moveSpeed": 1.0,
+                  "attackSpeed": 100.0,
+                  "baseAttackTime": 1.8,
+                  "respawnTime": 80,
+                  "hpRecoveryPerSec": 0.0,
+                  "spRecoveryPerSec": 1.0,
+                  "maxDeployCount": 1,
+                  "maxDeckStackCnt": 0,
+                  "tauntLevel": 0,
+                  "massLevel": 0,
+                  "baseForceLevel": 0,
+                  "blockVolume": -1,
+                  "stunImmune": false,
+                  "silenceImmune": false,
+                  "sleepImmune": false,
+                  "frozenImmune": false,
+                  "levitateImmune": false,
+                  "disarmedCombatImmune": false,
+                  "fearedImmune": false,
+                  "palsyImmune": false,
+                  "attractImmune": false,
+                  "teleportImmune": false,
+                  "groundBoundImmune": false
+                }
+              }
+            ],
+            "evolveCost": [
+              {
+                "id": "3283",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "30145",
+                "count": 4,
+                "type": "MATERIAL"
+              },
+              {
+                "id": "31014",
+                "count": 6,
+                "type": "MATERIAL"
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_1",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "阿戈尔的波涛",
+                "description": "在场时，所有【深海猎人】干员每秒回复1.5%最大生命值且受到【海怪】敌人的物理与法术伤害降低15%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.015,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.15,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "1",
+                "name": "阿戈尔的波涛",
+                "description": "在场时，所有【深海猎人】干员每秒回复2.5%最大生命值且受到【海怪】敌人的物理与法术伤害降低25%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                    "value": 0.025,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "damage_resistance",
+                    "value": 0.25,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          },
+          {
+            "candidates": [
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 0,
+                "prefabKey": "2",
+                "name": "弱肉强食",
+                "description": "攻击重量小于等于3的敌人时攻击力提升至130%",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "atk_scale",
+                    "value": 1.3,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              },
+              {
+                "unlockCondition": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "requiredPotentialRank": 4,
+                "prefabKey": "2",
+                "name": "弱肉强食",
+                "description": "攻击重量小于等于3的敌人时攻击力提升至136%<@ba.talpu>（+6%）</>",
+                "rangeId": null,
+                "blackboard": [
+                  {
+                    "key": "value",
+                    "value": 3.0,
+                    "valueStr": null
+                  },
+                  {
+                    "key": "atk_scale",
+                    "value": 1.36,
+                    "valueStr": null
+                  }
+                ],
+                "tokenKey": null,
+                "isHideTalent": false
+              }
+            ]
+          }
+        ],
+        "skills": [
+          {
+            "skillId": "skchr_glady_1",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30013",
+                    "count": 11,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 3,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30135",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31014",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_0",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_glady_2",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31024",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30103",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30074",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30145",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30014",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_1",
+              "level": 1
+            }
+          },
+          {
+            "skillId": "skchr_glady_3",
+            "overridePrefabKey": null,
+            "overrideTokenKey": null,
+            "levelUpCostCond": [
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 28800,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 8,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30044",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "31023",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 57600,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 12,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30084",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30054",
+                    "count": 5,
+                    "type": "MATERIAL"
+                  }
+                ]
+              },
+              {
+                "unlockCond": {
+                  "phase": "PHASE_2",
+                  "level": 1
+                },
+                "lvlUpTime": 86400,
+                "levelUpCost": [
+                  {
+                    "id": "3303",
+                    "count": 15,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30125",
+                    "count": 6,
+                    "type": "MATERIAL"
+                  },
+                  {
+                    "id": "30064",
+                    "count": 4,
+                    "type": "MATERIAL"
+                  }
+                ]
+              }
+            ],
+            "unlockCond": {
+              "phase": "PHASE_2",
+              "level": 1
+            }
+          }
+        ],
+        "potentialRanks": [
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "再部署时间-10秒",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "RESPAWN_TIME",
+                    "formulaItem": "ADDITION",
+                    "value": -10.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          },
+          {
+            "type": "CUSTOM",
+            "description": "第二天赋效果增强",
+            "buff": null,
+            "equivalentCost": null
+          },
+          {
+            "type": "BUFF",
+            "description": "部署费用-1",
+            "buff": {
+              "attributes": {
+                "abnormalFlags": null,
+                "abnormalImmunes": null,
+                "abnormalAntis": null,
+                "abnormalCombos": null,
+                "abnormalComboImmunes": null,
+                "attributeModifiers": [
+                  {
+                    "attributeType": "COST",
+                    "formulaItem": "ADDITION",
+                    "value": -1.0,
+                    "loadFromBlackboard": false,
+                    "fetchBaseValueFromSourceEntity": false
+                  }
+                ]
+              }
+            },
+            "equivalentCost": null
+          }
+        ],
+        "favorKeyFrames": [
+          {
+            "level": 0,
+            "data": {
+              "maxHp": 0,
+              "atk": 0,
+              "def": 0,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          },
+          {
+            "level": 50,
+            "data": {
+              "maxHp": 0,
+              "atk": 50,
+              "def": 50,
+              "magicResistance": 0.0,
+              "cost": 0,
+              "blockCnt": 0,
+              "moveSpeed": 0.0,
+              "attackSpeed": 0.0,
+              "baseAttackTime": 0.0,
+              "respawnTime": 0,
+              "hpRecoveryPerSec": 0.0,
+              "spRecoveryPerSec": 0.0,
+              "maxDeployCount": 0,
+              "maxDeckStackCnt": 0,
+              "tauntLevel": 0,
+              "massLevel": 0,
+              "baseForceLevel": 0,
+              "blockVolume": -1,
+              "stunImmune": false,
+              "silenceImmune": false,
+              "sleepImmune": false,
+              "frozenImmune": false,
+              "levitateImmune": false,
+              "disarmedCombatImmune": false,
+              "fearedImmune": false,
+              "palsyImmune": false,
+              "attractImmune": false,
+              "teleportImmune": false,
+              "groundBoundImmune": false
+            }
+          }
+        ],
+        "displayTokenDict": null,
+        "mainPower": {
+          "nationId": "egir",
+          "groupId": "abyssal",
+          "teamId": null
+        },
+        "subPower": null
+      }
+    },
+    "skills": {
+      "skchr_glady_1": [
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 7,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 6,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 2,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.9,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 5,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的大洋裂断",
+          "skillType": "AUTO",
+          "durationType": "NONE",
+          "duration": 0.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 3,
+            "spCost": 4,
+            "initSp": 0,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 2.1,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "cnt",
+              "value": 3.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_glady_2": [
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 34,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.25,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 33,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 32,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.35,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 31,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.4,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 30,
+            "initSp": 15,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.45,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 29,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 28,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.6,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 27,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的掌握怒海",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 20.0,
+          "rangeId": "3-14",
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 25,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "base_attack_time",
+              "value": 0.5,
+              "valueStr": null
+            },
+            {
+              "key": "attack@max_target",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@atk_scale",
+              "value": 1.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 2.0,
+              "valueStr": null
+            }
+          ]
+        }
+      ],
+      "skchr_glady_3": [
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 45,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.7,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 44,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.75,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 43,
+            "initSp": 20,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.8,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 42,
+            "initSp": 22,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.85,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 41,
+            "initSp": 22,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.9,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 40,
+            "initSp": 22,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 0.95,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 0.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 39,
+            "initSp": 24,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 38,
+            "initSp": 24,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.1,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 37,
+            "initSp": 26,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.2,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 1.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        },
+        {
+          "name": "缺水的碎漩狂舞",
+          "skillType": "MANUAL",
+          "durationType": "NONE",
+          "duration": 8.0,
+          "rangeId": null,
+          "spData": {
+            "spType": "INCREASE_WITH_TIME",
+            "levelUpCost": null,
+            "maxChargeTime": 1,
+            "spCost": 35,
+            "initSp": 26,
+            "increment": 1.0
+          },
+          "blackboard": [
+            {
+              "key": "atk_scale",
+              "value": 1.3,
+              "valueStr": null
+            },
+            {
+              "key": "attack@force",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "force",
+              "value": 2.0,
+              "valueStr": null
+            },
+            {
+              "key": "projectile_delay_time",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "interval",
+              "value": 1.5,
+              "valueStr": null
+            },
+            {
+              "key": "hit_duration",
+              "value": 9.0,
+              "valueStr": null
+            },
+            {
+              "key": "move_speed",
+              "value": -0.5,
+              "valueStr": null
+            }
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "uniequip_001_rope": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "暗索证章",
+        "type": "INITIAL",
+        "isSpecialEquip": false,
+        "charId": "char_236_rope"
+      },
+      "uniequip_002_rope": {
+        "typeName1": "HOK",
+        "typeName2": "X",
+        "uniEquipName": "铁皮首饰盒",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_236_rope"
+      },
+      "uniequip_001_slchan": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "崖心证章",
+        "type": "INITIAL",
+        "isSpecialEquip": false,
+        "charId": "char_173_slchan"
+      },
+      "uniequip_002_slchan": {
+        "typeName1": "HOK",
+        "typeName2": "X",
+        "uniEquipName": "“凌绝顶”",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_173_slchan"
+      },
+      "uniequip_001_snsant": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "雪雉证章",
+        "type": "INITIAL",
+        "isSpecialEquip": false,
+        "charId": "char_383_snsant"
+      },
+      "uniequip_002_snsant": {
+        "typeName1": "HOK",
+        "typeName2": "X",
+        "uniEquipName": "雪雉的宝贝存钱罐",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_383_snsant"
+      },
+      "uniequip_001_almond": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "杏仁证章",
+        "type": "INITIAL",
+        "isSpecialEquip": false,
+        "charId": "char_4105_almond"
+      },
+      "uniequip_002_almond": {
+        "typeName1": "HOK",
+        "typeName2": "X",
+        "uniEquipName": "“毕业设计”",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_4105_almond"
+      },
+      "uniequip_001_glady": {
+        "typeName1": "ORIGINAL",
+        "typeName2": null,
+        "uniEquipName": "歌蕾蒂娅证章",
+        "type": "INITIAL",
+        "isSpecialEquip": false,
+        "charId": "char_474_glady"
+      },
+      "uniequip_002_glady": {
+        "typeName1": "HOK",
+        "typeName2": "X",
+        "uniEquipName": "执政官手镜",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_474_glady"
+      },
+      "uniequip_003_glady": {
+        "typeName1": "HOK",
+        "typeName2": "Y",
+        "uniEquipName": "淡金坠饰",
+        "type": "ADVANCED",
+        "isSpecialEquip": false,
+        "charId": "char_474_glady"
+      }
+    },
+    "battleEquipment": {
+      "uniequip_002_rope": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "rope_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 40
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 100.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 22.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_slchan": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "slchan_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 25.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 22.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_snsant": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "snsant_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 110.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 22.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_almond": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "almond_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 50
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 130.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 17.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_002_glady": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": "glady_equip_1_1_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 110.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": "glady_equip_1_2_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "glady_equip_1_2_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时，所有【深海猎人】干员每秒回复3%最大生命值且受到敌人的物理与法术伤害降低28%",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "阿戈尔的波涛",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.03,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_resistance",
+                          "value": 0.28,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 170.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 59.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": "glady_equip_1_3_p1",
+                "target": "TRAIT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": "拖拽期间敌人受到正比于距离的法术伤害",
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [
+                        {
+                          "key": "dist",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 800.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "interval",
+                          "value": 0.066,
+                          "valueStr": null
+                        }
+                      ],
+                      "overrideDescripton": null,
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "glady_equip_1_3_p2",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "在场时，所有【深海猎人】干员每秒回复3.5%最大生命值且受到敌人的物理与法术伤害降低30%",
+                      "talentIndex": 0,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "1",
+                      "name": "阿戈尔的波涛",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "hp_recovery_per_sec_by_max_hp_ratio",
+                          "value": 0.035,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "damage_resistance",
+                          "value": 0.3,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "max_hp",
+                "value": 210.0,
+                "valueStr": null
+              },
+              {
+                "key": "atk",
+                "value": 70.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      },
+      "uniequip_003_glady": {
+        "phases": [
+          {
+            "equipLevel": 1,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": "技能可以使敌人产生<@ba.kw>位移</>，向自身拖拽较远的敌人时力度提升一个等级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "glady_equip_2_1_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "skill@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "skill@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 50.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 30.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 2,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": "技能可以使敌人产生<@ba.kw>位移</>，向自身拖拽较远的敌人时力度提升一个等级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "glady_equip_2_2_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "skill@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "skill@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击重量小于等于3的敌人时攻击力提升至140%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "弱肉强食",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.4,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击重量小于等于3的敌人时攻击力提升至146%<@ba.talpu>（+6%）</>",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "弱肉强食",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.46,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 63.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 40.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          },
+          {
+            "equipLevel": 3,
+            "parts": [
+              {
+                "resKey": null,
+                "target": "DISPLAY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": null
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": [
+                    {
+                      "additionalDescription": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "blackboard": [],
+                      "overrideDescripton": "技能可以使敌人产生<@ba.kw>位移</>，向自身拖拽较远的敌人时力度提升一个等级\\n可以放置于远程位",
+                      "prefabKey": null,
+                      "rangeId": null
+                    }
+                  ]
+                }
+              },
+              {
+                "resKey": "glady_equip_2_3_p1",
+                "target": "TALENT",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "",
+                      "talentIndex": -1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "10_root",
+                      "name": null,
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "skill@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "skill@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@range_radius",
+                          "value": 2.5,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "attack@delta_force",
+                          "value": 1.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": true
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              },
+              {
+                "resKey": null,
+                "target": "TALENT_DATA_ONLY",
+                "isToken": false,
+                "validInGameTag": null,
+                "validInMapTag": null,
+                "addOrOverrideTalentDataBundle": {
+                  "candidates": [
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击重量小于等于3的敌人时攻击力提升至145%",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 0,
+                      "prefabKey": "2",
+                      "name": "弱肉强食",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.45,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    },
+                    {
+                      "displayRangeId": false,
+                      "upgradeDescription": "攻击重量小于等于3的敌人时攻击力提升至151%<@ba.talpu>（+6%）</>",
+                      "talentIndex": 1,
+                      "validModeIndices": null,
+                      "unlockCondition": {
+                        "phase": "PHASE_2",
+                        "level": 60
+                      },
+                      "requiredPotentialRank": 4,
+                      "prefabKey": "2",
+                      "name": "弱肉强食",
+                      "description": null,
+                      "rangeId": null,
+                      "blackboard": [
+                        {
+                          "key": "atk_scale",
+                          "value": 1.51,
+                          "valueStr": null
+                        },
+                        {
+                          "key": "value",
+                          "value": 3.0,
+                          "valueStr": null
+                        }
+                      ],
+                      "tokenKey": null,
+                      "isHideTalent": false
+                    }
+                  ]
+                },
+                "overrideTraitDataBundle": {
+                  "candidates": null
+                }
+              }
+            ],
+            "attributeBlackboard": [
+              {
+                "key": "atk",
+                "value": 74.0,
+                "valueStr": null
+              },
+              {
+                "key": "def",
+                "value": 45.0,
+                "valueStr": null
+              }
+            ],
+            "tokenAttributeBlackboard": {}
+          }
+        ]
+      }
+    },
+    "ranges": {
+      "2-2": {
+        "id": "2-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          }
+        ]
+      },
+      "3-14": {
+        "id": "3-14",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 1,
+            "col": 1
+          },
+          {
+            "row": 1,
+            "col": 2
+          },
+          {
+            "row": 1,
+            "col": 3
+          },
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          },
+          {
+            "row": -1,
+            "col": 1
+          },
+          {
+            "row": -1,
+            "col": 2
+          },
+          {
+            "row": -1,
+            "col": 3
+          }
+        ]
+      },
+      "3-2": {
+        "id": "3-2",
+        "direction": 1,
+        "grids": [
+          {
+            "row": 0,
+            "col": 0
+          },
+          {
+            "row": 0,
+            "col": 1
+          },
+          {
+            "row": 0,
+            "col": 2
+          },
+          {
+            "row": 0,
+            "col": 3
+          }
+        ]
+      }
+    },
+    "eventNames": {
+      "glady_s_3[end]": [
+        "ON_BUFF_START"
+      ],
+      "glady_t_2": [
+        "ON_CALCULATE_DAMAGE"
+      ],
+      "switch_mode_restart_fsm": [
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "switch_mode_no_restore": [
+        "ON_BUFF_START"
+      ],
+      "glady_t_1": [
+        "ON_TAKE_DAMAGE"
+      ],
+      "glady_e_t_1": [
+        "ON_TAKE_DAMAGE"
+      ],
+      "glady_e_rupture": [
+        "ON_BUFF_TRIGGER",
+        "ON_BUFF_START",
+        "ON_BUFF_FINISH"
+      ],
+      "glady_e_trait": [
+        "ON_MAKE_ENEMY_UNBALANCED",
+        "ON_END_PULLING"
+      ]
+    }
+  }
+}

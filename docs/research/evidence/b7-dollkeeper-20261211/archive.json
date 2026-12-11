@@ -1,0 +1,272 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "animations.json",
+      "holder.json",
+      "native.json",
+      "prefabs.json",
+      "tables.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "0x18115dc6c.asm",
+        "kind": "instructions",
+        "bytes": 2323,
+        "sha256": "15d4b9a54062a3acd48032ee0765f8d0dba241cf6308897c32af1bb11c8a4eb8"
+      },
+      {
+        "path": "0x18115dd3e.asm",
+        "kind": "instructions",
+        "bytes": 6393,
+        "sha256": "00030cbc5526fcdf07fc4fb2f41dfa1c0b4fc7feca4dd16b763887143e44ee8e"
+      },
+      {
+        "path": "0x18115df75.asm",
+        "kind": "instructions",
+        "bytes": 1320,
+        "sha256": "b903d1ebf9fcaf8fd89d844168f3c94c2423e192069d2d99c599ce48a118eba3"
+      },
+      {
+        "path": "0x18115df9c.asm",
+        "kind": "instructions",
+        "bytes": 917,
+        "sha256": "8b8d6d566b38b69add1ca3fd2633a34c0e190bf9aa14f8f39a0297cdca726eb8"
+      },
+      {
+        "path": "0x1811fd93e.asm",
+        "kind": "instructions",
+        "bytes": 1529,
+        "sha256": "4cfda11451b3c9ab17ac042d0783be72a10b971ab82576be2e41e9480cefbafc"
+      },
+      {
+        "path": "0x18125d801.asm",
+        "kind": "instructions",
+        "bytes": 8662,
+        "sha256": "200d3ffb5674d134150544d75d171a78fce4827f2fbe42d7cface126e9b90f10"
+      },
+      {
+        "path": "animations.json",
+        "kind": "record",
+        "bytes": 16937,
+        "sha256": "5466cc7d7886a3975b0df89d6ee1586bd330e43ff973c527b78adcd0cfb19a02"
+      },
+      {
+        "path": "holder.json",
+        "kind": "record",
+        "bytes": 48508,
+        "sha256": "0cbb2f4c4ba3d9c2796dcf302b17de93015a7a127e8a4669ea2269998d8441ce"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 139955,
+        "sha256": "6d3fc17cfc7329490b985d85aec3ef1c5295d93c9f1a86c33ff40180fb1e5f71"
+      },
+      {
+        "path": "prefabs.json",
+        "kind": "record",
+        "bytes": 259073,
+        "sha256": "707615c90bf9fb3068f264c661e81cff050b460089af9b5b6edb7cb4949fc892"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 125192,
+        "sha256": "533d2ff45e63bd3923166903a43d3747799438169127a65b7fa648df06dcf4d5"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 100320,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/0",
+            "native.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/DamageViaMaxHpRatio.Execute",
+          "address": "0x18115dbe0"
+        },
+        {
+          "index": 101460,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/10",
+            "native.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ConsumeTrySetHpZeroModifier.Execute",
+          "address": "0x1811b16d0"
+        },
+        {
+          "index": 102540,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/11",
+            "native.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FilterByTargetHpRatio.Execute",
+          "address": "0x1811fd760"
+        },
+        {
+          "index": 103333,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/21",
+            "native.json#/result/21/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ExchangeHpRatio.Execute",
+          "address": "0x18125d720"
+        },
+        {
+          "index": 103553,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/27",
+            "native.json#/result/27/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/OnRallyPointLikeReborn.Execute",
+          "address": "0x181262ee0"
+        }
+      ],
+      "blocks": [
+        {
+          "address": "0x18115dc6c",
+          "records": [
+            "0x18115dc6c.asm"
+          ]
+        },
+        {
+          "address": "0x18115dd3e",
+          "records": [
+            "0x18115dd3e.asm"
+          ]
+        },
+        {
+          "address": "0x18115df75",
+          "records": [
+            "0x18115df75.asm"
+          ]
+        },
+        {
+          "address": "0x18115df9c",
+          "records": [
+            "0x18115df9c.asm"
+          ]
+        },
+        {
+          "address": "0x1811fd93e",
+          "records": [
+            "0x1811fd93e.asm"
+          ]
+        },
+        {
+          "address": "0x18125d801",
+          "records": [
+            "0x18125d801.asm"
+          ]
+        }
+      ],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1023_ghost2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1023_ghost2.ab",
+          "sha256": "0642146d80cbe6b03143151170050b694730b5ec654882e58627a0eff9884b12",
+          "records": [
+            "animations.json#/provenance/source"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "holder.json#"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1023_ghost2.ed6820.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1023_ghost2.ed6820.ab",
+          "sha256": "861115f808d06429ef3e363c0da759f88696c35ddc30c6b8cce97b3f86faf4ef",
+          "records": [
+            "prefabs.json#/sources/0"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "prefabs.json#/sources/1"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "prefabs.json#/sources/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "prefabs.json#/sources/3"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "provenance": {
+    "source": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+      "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+    },
+    "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+    "pathId": "6070581171229484677",
+    "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03"
+  },
+  "result": [
+    {
+      "index": 8,
+      "key": "glady_s_3[end]",
+      "meta": {
+        "templateKey": "glady_s_3[end]",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            },
+            {
+              "_buffKey": "glady_s3[effect]",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "BUFF_OWNER",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "key": "glady_t_2",
+      "meta": {
+        "templateKey": "glady_t_2",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 14,
+          "actions": [
+            {
+              "_target": "TARGET",
+              "_condType": "LE",
+              "$type": "Torappu.Battle.Action.Nodes+FilterByTargetMassLevel"
+            },
+            {
+              "_filterApplyWay": false,
+              "_filterProjectileKey": "",
+              "_applyWay": "NONE",
+              "_defaultValue": 1.0,
+              "_filterNoneApplyWay": false,
+              "_cancelIfAtkScaleZero": false,
+              "_atkScaleKey": "atk_scale",
+              "_overwriteAtkScale": false,
+              "$type": "Torappu.Battle.Action.Nodes+AtkScaleUp"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 335,
+      "key": "switch_mode_restart_fsm",
+      "meta": {
+        "templateKey": "switch_mode_restart_fsm",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 1,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": false,
+              "_restoreDefault": true,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 394,
+      "key": "switch_mode_no_restore",
+      "meta": {
+        "templateKey": "switch_mode_no_restore",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_modeIndex": 0,
+              "_loadModeFromBlackboard": true,
+              "_restoreDefault": false,
+              "_restartFSM": true,
+              "_targetType": "TARGET",
+              "$type": "Torappu.Battle.Action.Nodes+SwitchMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 615,
+      "key": "glady_t_1",
+      "meta": {
+        "templateKey": "glady_t_1",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_targetType": "MODIFIER_SOURCE",
+              "_filterTag": null,
+              "_bbKey": "tag",
+              "$type": "Torappu.Battle.Action.Nodes+CheckFilterTag"
+            },
+            {
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL_AND_MAGICAL",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_filterModifierKey": false,
+              "_modifierKey": "",
+              "_isOneMinus": true,
+              "_isStackable": false,
+              "_isValidStackCnt": false,
+              "_cachedDeltaValueToBBKey": "",
+              "_customKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6911,
+      "key": "glady_e_t_1",
+      "meta": {
+        "templateKey": "glady_e_t_1",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 10,
+          "actions": [
+            {
+              "_sideMask": "ENEMY",
+              "_sourceType": "BUFF_OWNER",
+              "_targetType": "MODIFIER_SOURCE",
+              "$type": "Torappu.Battle.Action.Nodes+IfDamageTargetSide"
+            },
+            {
+              "_filterDamageType": true,
+              "_damageMask": "PHYSICAL_AND_MAGICAL",
+              "_filterApplyWay": false,
+              "_applyWayFilter": "NONE",
+              "_filterModifierKey": false,
+              "_modifierKey": "",
+              "_isOneMinus": true,
+              "_isStackable": false,
+              "_isValidStackCnt": false,
+              "_cachedDeltaValueToBBKey": "",
+              "_customKey": "",
+              "$type": "Torappu.Battle.Action.Nodes+DamageScale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6912,
+      "key": "glady_e_rupture",
+      "meta": {
+        "templateKey": "glady_e_rupture",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 2,
+          "actions": [
+            {
+              "_conditionNode": {
+                "_targetType": "BUFF_OWNER",
+                "$type": "Torappu.Battle.Action.Nodes+CheckEnemyUnbalanced"
+              },
+              "_succeedNodes": [
+                {
+                  "_isInit": false,
+                  "_targetType": "BUFF_OWNER",
+                  "_sourceType": "BUFF_SOURCE",
+                  "_attackType": "BUFF",
+                  "_damageType": "MAGICAL",
+                  "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+                }
+              ],
+              "_failNodes": [
+                {
+                  "_decCntIfStack": false,
+                  "_updateOverrideMap": true,
+                  "$type": "Torappu.Battle.Action.Nodes+FinishBuff"
+                }
+              ],
+              "$type": "Torappu.Battle.Action.Nodes+IfElse"
+            }
+          ]
+        },
+        {
+          "event": 0,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+CheckEnemyUnbalanced"
+            },
+            {
+              "_isInit": false,
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_attackType": "BUFF",
+              "_damageType": "MAGICAL",
+              "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+            }
+          ]
+        },
+        {
+          "event": 1,
+          "actions": [
+            {
+              "_targetType": "BUFF_OWNER",
+              "$type": "Torappu.Battle.Action.Nodes+CheckEnemyUnbalanced"
+            },
+            {
+              "_isInit": false,
+              "_targetType": "BUFF_OWNER",
+              "_sourceType": "BUFF_SOURCE",
+              "_attackType": "BUFF",
+              "_damageType": "MAGICAL",
+              "$type": "Torappu.Battle.Action.Nodes+DamageByDistance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6913,
+      "key": "glady_e_trait",
+      "meta": {
+        "templateKey": "glady_e_trait",
+        "effectKey": "",
+        "onEventPriority": 0
+      },
+      "events": [
+        {
+          "event": 52,
+          "actions": [
+            {
+              "_buff": {
+                "attributes": {
+                  "abnormalFlags": [],
+                  "abnormalImmunes": [],
+                  "abnormalAntis": [],
+                  "abnormalCombos": [],
+                  "abnormalComboImmunes": [],
+                  "attributeModifiers": []
+                },
+                "buffKey": "glady_e_rupture",
+                "loadFromDB": false,
+                "isDurableBuff": false,
+                "isDamageMissable": false,
+                "isSilenceable": false,
+                "isStunnable": false,
+                "isFreezable": false,
+                "isLevitatable": false,
+                "isGroundBoundable": false,
+                "statusResistable": "AUTOMATIC",
+                "templateKey": "glady_e_rupture",
+                "disableOverride": false,
+                "overrideKey": null,
+                "overrideType": "UNIQUE",
+                "maxStackCnt": 1,
+                "refreshRemainingTimeWhenStackMax": false,
+                "clearAllStackCntWhenTimeUp": false,
+                "maxValidStackCnt": -1,
+                "independentCharacterSource": false,
+                "overrideEffectKey": null,
+                "overrideOnEventPriority": false,
+                "onEventPriority": "DEFAULT",
+                "audioSignal": null,
+                "lifeTimeType": "INFINITY",
+                "takeSnapshotWhenExtend": false,
+                "durationKey": null,
+                "remainingTimeKey": null,
+                "lifeTime": 0.0,
+                "triggerLifeType": "INFINITY",
+                "triggerCnt": 0,
+                "triggerInterval": 0.066,
+                "waitFirstTriggerInterval": true,
+                "firstTriggerInterval": -1.0,
+                "priority": -1,
+                "priorityBBKeys": [],
+                "stripBlackboardParamsWithBuffKey": false,
+                "blackboard": [],
+                "enableInitDirectionFromSource": false
+              },
+              "_buffOwner": "TARGET",
+              "_useSpecialBuffSource": false,
+              "_specialBuffSource": "BUFF_SOURCE",
+              "_isDerivedBuff": false,
+              "_finishDerivedBuffIfParentFinish": false,
+              "_inherateSourceProjectileFromParentBuff": false,
+              "_hookEffectKeyFromSourceProjectile": false,
+              "$type": "Torappu.Battle.Action.Nodes+CreateBuff"
+            }
+          ]
+        },
+        {
+          "event": 53,
+          "actions": [
+            {
+              "_buffKey": "glady_e_rupture",
+              "_loadFromBlackboard": false,
+              "_decCntIfStack": false,
+              "_updateOverrideMap": true,
+              "_targetType": "TARGET",
+              "_checkBuffSource": false,
+              "_sourceType": "BUFF_SOURCE",
+              "_alsoClearNullSource": false,
+              "_finishHostBuff": false,
+              "_excludeThisBuff": false,
+              "_decCntKey": null,
+              "_decCnt": 1,
+              "$type": "Torappu.Battle.Action.Nodes+FinishBuffsById"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

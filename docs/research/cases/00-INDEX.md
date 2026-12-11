@@ -95,6 +95,12 @@
 | [100 灵知寒冷、冻结及脆弱](100-gnosis-cold-freeze-and-fragility.md) | 灵知、UMD-X/Y/ISW | 各标准冻结组件身份及 S3 精确清洗 |
 | [101 巫役神经脉冲及牢笼](101-ritualist-neural-pulse-and-cage.md) | 酒神、迷狂牢笼、专属召唤物 | 释放前 EP 观察和最终门禁、捕获关系 |
 | [102 冻河付费切换及触发效果](102-tocka-trigger-effects.md) | 冻河 | 弱触发资格、同笔盾、真实功率/快照 |
+| [103 归溟幽灵鲨生命交换及换形](103-dollkeeper-specter-exchange-and-transform.md) | 归溟幽灵鲨、替身 | 预采样生命比例、逐笔附伤、形态后继 |
+| [104 行商持续费用及老鲤护符](104-merchant-fees-and-lee-charms.md) | 老鲤、MER-X/Y | 异常开始阶段反制、扣费及实际标记和推击 |
+| [105 钩索师捕网、漩涡与距离伤](105-hookmaster-harpoon-and-vortex.md) | 歌蕾蒂娅、HOK-X/Y | 无来源公式与实际源输出分离、牵引和控制 |
+| [106 推击手蓄水炮及破裂](106-pusher-weedy-cannon-and-rupture.md) | 温蒂、工程蓄水炮、夜魔证据 | 标准 rupture、真实距离伤及调炮范围 |
+| [107 引星棘刺药剂区域与凸包](107-alchemist-moving-fields-and-polygon.md) | 引星棘刺、炼金瓶/链接区 | 动态药剂区域、实际凸包交查询和层/快照 |
+| [108 水月附伤选取及生命流失](108-ambusher-mizuki-postfilter-and-loss.md) | 水月、AMB-X/Y/ISW | 释放前锁附伤目标、缓存条件与事后自损 |
 
 证据文件及复现范围见[批次索引](../evidence/README.md)。案例负责维护问题、结论及适用条件、直接证据／调用链推断、未决项和项目关联；批次 README 负责版本、指纹、文件用途和实际复现入口。
 

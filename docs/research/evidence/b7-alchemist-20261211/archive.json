@@ -1,0 +1,636 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "cache-type.json#/provenance/client/dll",
+          "extra-type.json#/provenance/client/dll",
+          "native.json#/provenance/client/dll",
+          "polygon-tails.json#/provenance/client/dll",
+          "polygon.json#/provenance/client/dll",
+          "tails.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "cache-type.json#/provenance/client/metadata",
+          "extra-type.json#/provenance/client/metadata",
+          "native.json#/provenance/client/metadata",
+          "polygon-tails.json#/provenance/client/metadata",
+          "polygon.json#/provenance/client/metadata",
+          "tails.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "animations.json",
+      "cache-type.json",
+      "config.json",
+      "extra-type.json",
+      "holder.json",
+      "native.json",
+      "polygon-tails.json",
+      "polygon.json",
+      "prefabs.json",
+      "tails.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "animations.json",
+        "kind": "record",
+        "bytes": 14683,
+        "sha256": "e473d74b10b0a56c6ddd0cba0f9b935a1860466bb25d12ca8954c92c3ceaf9d7"
+      },
+      {
+        "path": "cache-type.json",
+        "kind": "record",
+        "bytes": 32733,
+        "sha256": "7214624cb8671e84079597a7f26e56e4166405810605894f904f03b9a74f6c26"
+      },
+      {
+        "path": "config.json",
+        "kind": "record",
+        "bytes": 138505,
+        "sha256": "9a57e89b61f4fc9f04996df32bb7c78654956adfa0971e3b44f75446b6bf6c4d"
+      },
+      {
+        "path": "extra-type.json",
+        "kind": "record",
+        "bytes": 38187,
+        "sha256": "45131480757eacc77112c8cf1abf88cfb86cbc585fa672c2d95f706903f53311"
+      },
+      {
+        "path": "holder.json",
+        "kind": "record",
+        "bytes": 64473,
+        "sha256": "833fff4bc63f0db75dc8f262175d21faa5b49aeec1fba3588c252af07df01aea"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 225844,
+        "sha256": "29af3c9f45c396b1b9642e432e06957a1830ad8237b9899ccdc6d56dff97eb9d"
+      },
+      {
+        "path": "polygon-tails.json",
+        "kind": "record",
+        "bytes": 136246,
+        "sha256": "d2e15578916a41e46dcbbdee2c80eff095511469069a66a6e0e4e0d96957ef8c"
+      },
+      {
+        "path": "polygon.json",
+        "kind": "record",
+        "bytes": 139345,
+        "sha256": "86a4dacd0d187644e14325cef2b2cc206d53bebf0b8012600ebd1345576c42ae"
+      },
+      {
+        "path": "prefabs.json",
+        "kind": "record",
+        "bytes": 276612,
+        "sha256": "aa3337deb42db1765c5ccfc14b552364e82cdd01ddcbd0c871effe60141923e1"
+      },
+      {
+        "path": "tails.json",
+        "kind": "record",
+        "bytes": 135612,
+        "sha256": "0fb5d144aba4f41e520007394b95242ee938503d85488b3cbae0d8a86148bd41"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 73127,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.get_increaseByTime",
+          "address": "0x18094cbb0"
+        },
+        {
+          "index": 73128,
+          "mode": "disasm",
+          "records": [
+            "cache-type.json#/result/0/methods/1",
+            "native.json#/result/0",
+            "native.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.Init",
+          "address": "0x18094c3d0"
+        },
+        {
+          "index": 73129,
+          "mode": "disasm",
+          "records": [
+            "cache-type.json#/result/0/methods/2",
+            "native.json#/result/1",
+            "native.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.OnProjectileReached",
+          "address": "0x18094c7a0"
+        },
+        {
+          "index": 73130,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.OnProjectileStop",
+          "address": "0x18094c870"
+        },
+        {
+          "index": 73131,
+          "mode": "disasm",
+          "records": [
+            "cache-type.json#/result/0/methods/4",
+            "native.json#/result/2",
+            "native.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.OnTick",
+          "address": "0x18094c920"
+        },
+        {
+          "index": 73132,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour..ctor",
+          "address": "0x18094cae0"
+        },
+        {
+          "index": 73133,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.<>xLuaBaseProxy_Init",
+          "address": "0x180947c40"
+        },
+        {
+          "index": 73134,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.<>xLuaBaseProxy_OnProjectileReached",
+          "address": "0x180947c50"
+        },
+        {
+          "index": 73135,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/8"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.<>xLuaBaseProxy_OnProjectileStop",
+          "address": "0x180947c60"
+        },
+        {
+          "index": 73136,
+          "mode": "metadata",
+          "records": [
+            "cache-type.json#/result/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.CacheAtkToBBBehaviour.<>xLuaBaseProxy_OnTick",
+          "address": "0x180947c70"
+        },
+        {
+          "index": 73535,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.get_anchorTile",
+          "address": "0x18097af40"
+        },
+        {
+          "index": 73536,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.get_isCurrent",
+          "address": "0x18097b060"
+        },
+        {
+          "index": 73537,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/2",
+            "native.json#/result/3",
+            "native.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.Retire",
+          "address": "0x180979d20"
+        },
+        {
+          "index": 73538,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/3",
+            "native.json#/result/4",
+            "native.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.RegisterLink",
+          "address": "0x180979b30"
+        },
+        {
+          "index": 73539,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/4",
+            "native.json#/result/5",
+            "native.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.UnregisterLink",
+          "address": "0x180979d90"
+        },
+        {
+          "index": 73540,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.OnInit",
+          "address": "0x180979410"
+        },
+        {
+          "index": 73541,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.OnProjectileBorn",
+          "address": "0x180979570"
+        },
+        {
+          "index": 73542,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.OnTick",
+          "address": "0x180979a60"
+        },
+        {
+          "index": 73543,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/8",
+            "native.json#/result/6",
+            "native.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.ExtraCheckToFinish",
+          "address": "0x1809793b0"
+        },
+        {
+          "index": 73544,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.OnProjectileStop",
+          "address": "0x180979940"
+        },
+        {
+          "index": 73545,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile._ClearCurrent",
+          "address": "0x180979e70"
+        },
+        {
+          "index": 73546,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/11",
+            "native.json#/result/7",
+            "native.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile._SetExtraArea",
+          "address": "0x180979f50"
+        },
+        {
+          "index": 73547,
+          "mode": "disasm",
+          "records": [
+            "extra-type.json#/result/0/methods/12",
+            "native.json#/result/8",
+            "native.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile._UpdateState",
+          "address": "0x18097aba0"
+        },
+        {
+          "index": 73548,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile..ctor",
+          "address": "0x18097ae80"
+        },
+        {
+          "index": 73549,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.<>xLuaBaseProxy_OnInit",
+          "address": "0x18054c4d0"
+        },
+        {
+          "index": 73550,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/15"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.<>xLuaBaseProxy_OnProjectileBorn",
+          "address": "0x18094ff50"
+        },
+        {
+          "index": 73551,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.<>xLuaBaseProxy_OnTick",
+          "address": "0x18094ff60"
+        },
+        {
+          "index": 73552,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.<>xLuaBaseProxy_ExtraCheckToFinish",
+          "address": "0x18096c4b0"
+        },
+        {
+          "index": 73553,
+          "mode": "metadata",
+          "records": [
+            "extra-type.json#/result/0/methods/18"
+          ],
+          "fullname": "Torappu.Battle.Thorn2ExtraProjectile.<>xLuaBaseProxy_OnProjectileStop",
+          "address": "0x18094e590"
+        },
+        {
+          "index": 73555,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/9",
+            "native.json#/result/9/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonProjectile.AddRangeTiles",
+          "address": "0x18097b130"
+        },
+        {
+          "index": 73556,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/1",
+            "polygon.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonProjectile._AddTileIfNot",
+          "address": "0x18097b960"
+        },
+        {
+          "index": 73557,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/2",
+            "polygon.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonProjectile.OnProjectileStop",
+          "address": "0x18097b7b0"
+        },
+        {
+          "index": 75612,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/5",
+            "polygon.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2CardTalent/Thorn2CardModifier.PreproccesssTileInfo",
+          "address": "0x180a09270"
+        },
+        {
+          "index": 75613,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/6",
+            "polygon.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2CardTalent/Thorn2CardModifier._CheckTileValidRow",
+          "address": "0x180a09df0"
+        },
+        {
+          "index": 75614,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/7",
+            "polygon.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2CardTalent/Thorn2CardModifier._CheckTileValidCol",
+          "address": "0x180a099a0"
+        },
+        {
+          "index": 76370,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/4",
+            "polygon.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonRange._DoCalculateHull",
+          "address": "0x180a3f370"
+        },
+        {
+          "index": 76373,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/3",
+            "polygon.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Thorn2PolygonRange._GetBoxColliderData",
+          "address": "0x180a3f9d0"
+        },
+        {
+          "index": 89270,
+          "mode": "disasm",
+          "records": [
+            "polygon.json#/result/0",
+            "polygon.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.PolygonSelectorHitBehaviour.OnProjectileReached",
+          "address": "0x180e0f330"
+        },
+        {
+          "index": 89378,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/11",
+            "native.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ScalableAuraHitBehaviour.Init",
+          "address": "0x180e1b9f0"
+        },
+        {
+          "index": 89382,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/12",
+            "native.json#/result/12/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.ScalableAuraHitBehaviour.OnTick",
+          "address": "0x180e1c470"
+        },
+        {
+          "index": 90171,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/13",
+            "native.json#/result/13/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.Thorn2S2AdvancedMovement.Init",
+          "address": "0x180e61520"
+        },
+        {
+          "index": 90172,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/14",
+            "native.json#/result/14/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.Thorn2S2AdvancedMovement.DealReached",
+          "address": "0x180e61390"
+        },
+        {
+          "index": 90174,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/15",
+            "native.json#/result/15/method"
+          ],
+          "fullname": "Torappu.Battle.Projectiles.Thorn2S2AdvancedMovement.OnTick",
+          "address": "0x180e617d0"
+        },
+        {
+          "index": 98287,
+          "mode": "disasm",
+          "records": [
+            "native.json#/result/10",
+            "native.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Abilities.PolygonProjectileToTile.OnEvent",
+          "address": "0x18109e830"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.CacheAtkToBBBehaviour",
+          "records": [
+            "cache-type.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Thorn2ExtraProjectile",
+          "records": [
+            "extra-type.json#/result/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1039_thorn2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/chararts/char_1039_thorn2.ab",
+          "sha256": "8f8eac7cf9ecace8d385612982bafcf5f7a121139c75df7e68c28e9f4ba196ab",
+          "records": [
+            "animations.json#/provenance/source"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "holder.json#"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1039_thorn2.f35ce3.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_1039_thorn2.f35ce3.ab",
+          "sha256": "57c4cbac3d3782d0831ded644851bd7169df980827f8a981b7c927ae5517e028",
+          "records": [
+            "prefabs.json#/sources/0"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "prefabs.json#/sources/1"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "prefabs.json#/sources/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "prefabs.json#/sources/3"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

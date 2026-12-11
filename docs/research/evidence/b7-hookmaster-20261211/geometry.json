@@ -1,0 +1,91 @@
+{
+  "sources": [
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+      "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+    },
+    {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+      "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+    }
+  ],
+  "rows": [
+    {
+      "file": "CAB-34af01ecb5d2ad63aca01b6e0d71279d",
+      "pathId": "-7796969334279020292",
+      "hierarchy": [
+        "projectile_chr_glady_s3_2",
+        "Selector"
+      ],
+      "sha256": "f268620547bf4ae46d579ef6c68855e3fd5a14788ed20812114ef33f86ecee6c",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": -593255924656086788
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.5
+      }
+    },
+    {
+      "file": "CAB-e39773c4d1462aefe0ea30134bbccdbb",
+      "pathId": "-123248052746337667",
+      "hierarchy": [
+        "skchr_glady_3",
+        "FinalAttack",
+        "Selector"
+      ],
+      "sha256": "8cc2d0af4143d2adcd979f309e358ad16188193311b42cf94343939dd6dff4ed",
+      "value": {
+        "common:374": {
+          "m_FileID": 0,
+          "m_PathID": -9193060225705721219
+        },
+        "common:349": 1,
+        "m_Density": 1.0,
+        "m_Material": {
+          "m_FileID": 0,
+          "m_PathID": 0
+        },
+        "m_IsTrigger": {
+          "type": "common:76",
+          "hex": "01"
+        },
+        "m_UsedByEffector": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_UsedByComposite": {
+          "type": "common:76",
+          "hex": "00"
+        },
+        "m_Offset": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "m_Radius": 1.0
+      }
+    }
+  ]
+}
