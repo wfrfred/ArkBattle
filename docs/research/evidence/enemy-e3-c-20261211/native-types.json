@@ -1,0 +1,2418 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        },
+        "Torappu.Common.dll": {
+          "address": 6578948016,
+          "methodPointers": 6593946048,
+          "count": 6299,
+          "fileBacked": true
+        },
+        "ThirdPartyAssembly.dll": {
+          "address": 6578947360,
+          "methodPointers": 6593838176,
+          "count": 12671,
+          "fileBacked": true
+        },
+        "mscorlib.dll": {
+          "address": 6578598064,
+          "methodPointers": 6593514672,
+          "count": 14069,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsModule.dll": {
+          "address": 6579137328,
+          "methodPointers": 6594321056,
+          "count": 6132,
+          "fileBacked": true
+        },
+        "System.dll": {
+          "address": 6578863392,
+          "methodPointers": 6593779952,
+          "count": 7005,
+          "fileBacked": true
+        },
+        "Unity.InputSystem.dll": {
+          "address": 6579012288,
+          "methodPointers": 6594003520,
+          "count": 5703,
+          "fileBacked": true
+        },
+        "Unity.Mathematics.dll": {
+          "address": 6579074880,
+          "methodPointers": 6594069008,
+          "count": 9336,
+          "fileBacked": true
+        },
+        "UnityEngine.CoreModule.dll": {
+          "address": 6579123264,
+          "methodPointers": 6594253344,
+          "count": 4162,
+          "fileBacked": true
+        },
+        "System.Xml.dll": {
+          "address": 6578853440,
+          "methodPointers": 6593751696,
+          "count": 3283,
+          "fileBacked": true
+        },
+        "Newtonsoft.Json.dll": {
+          "address": 6578708352,
+          "methodPointers": 6593643424,
+          "count": 2998,
+          "fileBacked": true
+        },
+        "Unity.TextMeshPro.dll": {
+          "address": 6579088512,
+          "methodPointers": 6594222576,
+          "count": 1618,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.dll": {
+          "address": 6578765584,
+          "methodPointers": 6593693744,
+          "count": 1885,
+          "fileBacked": true
+        },
+        "spine-unity.dll": {
+          "address": 6578795232,
+          "methodPointers": 6593716736,
+          "count": 1988,
+          "fileBacked": true
+        },
+        "protobuf-net.Core.dll": {
+          "address": 6578710624,
+          "methodPointers": 6593669712,
+          "count": 1952,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Runtime.dll": {
+          "address": 6566151040,
+          "methodPointers": 6589042560,
+          "count": 2565,
+          "fileBacked": true
+        },
+        "UnityEngine.UI.dll": {
+          "address": 6579192096,
+          "methodPointers": 6594383152,
+          "count": 2042,
+          "fileBacked": true
+        },
+        "Cinemachine.dll": {
+          "address": 6566128240,
+          "methodPointers": 6589023168,
+          "count": 1160,
+          "fileBacked": true
+        },
+        "ICSharpCode.SharpZipLib.dll": {
+          "address": 6566177280,
+          "methodPointers": 6589088352,
+          "count": 1256,
+          "fileBacked": true
+        },
+        "DOTween.dll": {
+          "address": 6566159760,
+          "methodPointers": 6589066512,
+          "count": 1188,
+          "fileBacked": true
+        },
+        "System.Core.dll": {
+          "address": 6578837824,
+          "methodPointers": 6593739856,
+          "count": 1117,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreTextEngineModule.dll": {
+          "address": 6579136400,
+          "methodPointers": 6594316976,
+          "count": 370,
+          "fileBacked": true
+        },
+        "Unity.Postprocessing.Runtime.dll": {
+          "address": 6579079408,
+          "methodPointers": 6594215728,
+          "count": 810,
+          "fileBacked": true
+        },
+        "Sirenix.Utilities.dll": {
+          "address": 6578784336,
+          "methodPointers": 6593708944,
+          "count": 968,
+          "fileBacked": true
+        },
+        "Mono.Security.dll": {
+          "address": 6578597904,
+          "methodPointers": 6593510176,
+          "count": 562,
+          "fileBacked": true
+        },
+        "UnityEngine.IMGUIModule.dll": {
+          "address": 6579127024,
+          "methodPointers": 6594296000,
+          "count": 724,
+          "fileBacked": true
+        },
+        "Unity.Timeline.dll": {
+          "address": 6579092784,
+          "methodPointers": 6594237280,
+          "count": 876,
+          "fileBacked": true
+        },
+        "Sirenix.OdinInspector.Attributes.dll": {
+          "address": 6578742304,
+          "methodPointers": 6593689760,
+          "count": 462,
+          "fileBacked": true
+        },
+        "Hypergryph.OneChannel.dll": {
+          "address": 6566166960,
+          "methodPointers": 6589080128,
+          "count": 758,
+          "fileBacked": true
+        },
+        "System.Collections.Immutable.dll": {
+          "address": 6578819264,
+          "methodPointers": 6593732960,
+          "count": 825,
+          "fileBacked": true
+        },
+        "ConsolePro.dll": {
+          "address": 6566140304,
+          "methodPointers": 6589036048,
+          "count": 793,
+          "fileBacked": true
+        },
+        "Assembly-CSharp-firstpass.dll": {
+          "address": 6564982464,
+          "methodPointers": 6587158432,
+          "count": 747,
+          "fileBacked": true
+        },
+        "P31RestKit.dll": {
+          "address": 6578710464,
+          "methodPointers": 6593667408,
+          "count": 287,
+          "fileBacked": true
+        },
+        "UnityEngine.ParticleSystemModule.dll": {
+          "address": 6579130144,
+          "methodPointers": 6594303440,
+          "count": 491,
+          "fileBacked": true
+        },
+        "clipper_library.dll": {
+          "address": 6566129264,
+          "methodPointers": 6589034064,
+          "count": 216,
+          "fileBacked": true
+        },
+        "Hypergryph.StateSync.dll": {
+          "address": 6566172080,
+          "methodPointers": 6589086672,
+          "count": 210,
+          "fileBacked": true
+        },
+        "torappu.CrashSight.Standalone.dll": {
+          "address": 6579001056,
+          "methodPointers": 6594000736,
+          "count": 280,
+          "fileBacked": true
+        },
+        "UnityEngine.AnimationModule.dll": {
+          "address": 6579097216,
+          "methodPointers": 6594248432,
+          "count": 368,
+          "fileBacked": true
+        },
+        "UnityEngine.AndroidJNIModule.dll": {
+          "address": 6579095424,
+          "methodPointers": 6594246416,
+          "count": 252,
+          "fileBacked": true
+        },
+        "UnityEngine.UIElementsNativeModule.dll": {
+          "address": 6579181936,
+          "methodPointers": 6594380176,
+          "count": 245,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestModule.dll": {
+          "address": 6579193088,
+          "methodPointers": 6594400768,
+          "count": 143,
+          "fileBacked": true
+        },
+        "DOTween.Modules.dll": {
+          "address": 6566152368,
+          "methodPointers": 6589064432,
+          "count": 235,
+          "fileBacked": true
+        },
+        "System.Xml.Linq.dll": {
+          "address": 6578840016,
+          "methodPointers": 6593749808,
+          "count": 210,
+          "fileBacked": true
+        },
+        "XNode.dll": {
+          "address": 6579196592,
+          "methodPointers": 6594404080,
+          "count": 199,
+          "fileBacked": true
+        },
+        "UnityEngine.PhysicsModule.dll": {
+          "address": 6579131920,
+          "methodPointers": 6594311936,
+          "count": 182,
+          "fileBacked": true
+        },
+        "UnityEngine.Physics2DModule.dll": {
+          "address": 6579131008,
+          "methodPointers": 6594310144,
+          "count": 172,
+          "fileBacked": true
+        },
+        "UnityEngine.TextCoreFontEngineModule.dll": {
+          "address": 6579134496,
+          "methodPointers": 6594314848,
+          "count": 121,
+          "fileBacked": true
+        },
+        "System.Numerics.dll": {
+          "address": 6578838304,
+          "methodPointers": 6593748848,
+          "count": 77,
+          "fileBacked": true
+        },
+        "UnityEngine.AIModule.dll": {
+          "address": 6579093568,
+          "methodPointers": 6594244832,
+          "count": 153,
+          "fileBacked": true
+        },
+        "UnityEngine.AudioModule.dll": {
+          "address": 6579098224,
+          "methodPointers": 6594252352,
+          "count": 96,
+          "fileBacked": true
+        },
+        "UnityEngine.UIModule.dll": {
+          "address": 6579182576,
+          "methodPointers": 6594382224,
+          "count": 116,
+          "fileBacked": true
+        },
+        "Hypergryph.Browser.dll": {
+          "address": 6566161136,
+          "methodPointers": 6589076416,
+          "count": 196,
+          "fileBacked": true
+        },
+        "UnityEngine.XRModule.dll": {
+          "address": 6579195040,
+          "methodPointers": 6594402800,
+          "count": 67,
+          "fileBacked": true
+        },
+        "Torappu.CETest.dll": {
+          "address": 6578947856,
+          "methodPointers": 6593945376,
+          "count": 84,
+          "fileBacked": true
+        },
+        "UnityEngine.TextRenderingModule.dll": {
+          "address": 6579136800,
+          "methodPointers": 6594320176,
+          "count": 50,
+          "fileBacked": true
+        },
+        "UnityEngine.InputLegacyModule.dll": {
+          "address": 6579127488,
+          "methodPointers": 6594302384,
+          "count": 71,
+          "fileBacked": true
+        },
+        "UnityEngine.TerrainModule.dll": {
+          "address": 6579133520,
+          "methodPointers": 6594314496,
+          "count": 41,
+          "fileBacked": true
+        },
+        "UnityEngine.SharedInternalsModule.dll": {
+          "address": 6579132544,
+          "methodPointers": 6594313728,
+          "count": 68,
+          "fileBacked": true
+        },
+        "UnityEngine.TilemapModule.dll": {
+          "address": 6579137152,
+          "methodPointers": 6594320624,
+          "count": 42,
+          "fileBacked": true
+        },
+        "UnityEngine.VFXModule.dll": {
+          "address": 6579193904,
+          "methodPointers": 6594402144,
+          "count": 33,
+          "fileBacked": true
+        },
+        "Sirenix.Serialization.Config.dll": {
+          "address": 6578742576,
+          "methodPointers": 6593693568,
+          "count": 22,
+          "fileBacked": true
+        },
+        "UnityEngine.AssetBundleModule.dll": {
+          "address": 6579097664,
+          "methodPointers": 6594252128,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.SubsystemsModule.dll": {
+          "address": 6579133168,
+          "methodPointers": 6594314272,
+          "count": 28,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestWWWModule.dll": {
+          "address": 6579193568,
+          "methodPointers": 6594402016,
+          "count": 15,
+          "fileBacked": true
+        },
+        "UnityEngine.VideoModule.dll": {
+          "address": 6579194160,
+          "methodPointers": 6594402432,
+          "count": 18,
+          "fileBacked": true
+        },
+        "UnityEngine.DirectorModule.dll": {
+          "address": 6579123584,
+          "methodPointers": 6594295680,
+          "count": 34,
+          "fileBacked": true
+        },
+        "UnityEngine.InputModule.dll": {
+          "address": 6579127744,
+          "methodPointers": 6594303248,
+          "count": 17,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityAnalyticsModule.dll": {
+          "address": 6579192304,
+          "methodPointers": 6594400672,
+          "count": 12,
+          "fileBacked": true
+        },
+        "Hypergryph.EventLogSDK.dll": {
+          "address": 6566162032,
+          "methodPointers": 6589077984,
+          "count": 181,
+          "fileBacked": true
+        },
+        "UnityEngine.JSONSerializeModule.dll": {
+          "address": 6579128000,
+          "methodPointers": 6594303384,
+          "count": 7,
+          "fileBacked": true
+        },
+        "UnityEngine.UnityWebRequestTextureModule.dll": {
+          "address": 6579193312,
+          "methodPointers": 6594401920,
+          "count": 12,
+          "fileBacked": true
+        },
+        "UnityEngine.VRModule.dll": {
+          "address": 6579194368,
+          "methodPointers": 6594402608,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Torappu.Sofdec.dll": {
+          "address": 6579001504,
+          "methodPointers": 6594002976,
+          "count": 66,
+          "fileBacked": true
+        },
+        "UnityEngine.ImageConversionModule.dll": {
+          "address": 6579123952,
+          "methodPointers": 6594295960,
+          "count": 4,
+          "fileBacked": true
+        },
+        "UnityEngine.WindModule.dll": {
+          "address": 6579194592,
+          "methodPointers": 6594402688,
+          "count": 13,
+          "fileBacked": true
+        },
+        "UnityEngine.GridModule.dll": {
+          "address": 6579123760,
+          "methodPointers": 6594295952,
+          "count": 1,
+          "fileBacked": true
+        },
+        "UnityEngine.ScreenCaptureModule.dll": {
+          "address": 6579132096,
+          "methodPointers": 6594313712,
+          "count": 1,
+          "fileBacked": true
+        },
+        "Hypergryph.GameUpdate.dll": {
+          "address": 6566162496,
+          "methodPointers": 6589079440,
+          "count": 71,
+          "fileBacked": true
+        },
+        "Unity.Profiling.Core.dll": {
+          "address": 6579079792,
+          "methodPointers": 6594222240,
+          "count": 41,
+          "fileBacked": true
+        },
+        "System.Configuration.dll": {
+          "address": 6578819584,
+          "methodPointers": 6593739568,
+          "count": 35,
+          "fileBacked": true
+        },
+        "System.Runtime.Serialization.dll": {
+          "address": 6578838688,
+          "methodPointers": 6593749760,
+          "count": 6,
+          "fileBacked": true
+        },
+        "System.Runtime.CompilerServices.Unsafe.dll": {
+          "address": 6578838480,
+          "methodPointers": 6593749744,
+          "count": 2,
+          "fileBacked": true
+        },
+        "Unity.MemoryProfiler.dll": {
+          "address": 6579075072,
+          "methodPointers": 6594215664,
+          "count": 8,
+          "fileBacked": true
+        },
+        "CriMw.CriWare.Vp9.Runtime.dll": {
+          "address": 6566151248,
+          "methodPointers": 6589064352,
+          "count": 10,
+          "fileBacked": true
+        },
+        "Hypergryph.Log.dll": {
+          "address": 6566162720,
+          "methodPointers": 6589080016,
+          "count": 14,
+          "fileBacked": true
+        },
+        "XNode.Groups.dll": {
+          "address": 6579195392,
+          "methodPointers": 6594404048,
+          "count": 3,
+          "fileBacked": true
+        },
+        "AntiSDK.dll": {
+          "address": 6564978624,
+          "methodPointers": 6587158400,
+          "count": 3,
+          "fileBacked": true
+        },
+        "Torappu.UICommonEditor.dll": {
+          "address": 6579001680,
+          "methodPointers": 6594003504,
+          "count": 2,
+          "fileBacked": true
+        },
+        "enum2int.dll": {
+          "address": 6566159920,
+          "methodPointers": 6594669632,
+          "count": 2,
+          "fileBacked": false
+        },
+        "__Generated": {
+          "address": 6579196768,
+          "methodPointers": 6594405672,
+          "count": 3,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": [
+    {
+      "nameIndex": 2776573,
+      "namespaceIndex": 16,
+      "byvalTypeIndex": 101693,
+      "declaringTypeIndex": 61787,
+      "parentIndex": 64999,
+      "elementTypeIndex": 101693,
+      "genericContainerIndex": -1,
+      "flags": 1048835,
+      "fieldStart": 81987,
+      "methodStart": 73203,
+      "eventStart": -1,
+      "propertyStart": 8898,
+      "nestedTypesStart": -1,
+      "interfacesStart": 3569,
+      "vtableStart": 88582,
+      "interfaceOffsetsStart": 10122,
+      "reserved": 4935,
+      "methodCount": 6,
+      "propertyCount": 2,
+      "fieldCount": 4,
+      "eventCount": 0,
+      "nestedTypeCount": 0,
+      "vtableCount": 9,
+      "interfacesCount": 3,
+      "interfaceOffsetsCount": 3,
+      "bitfield": 3072,
+      "token": 33565432,
+      "index": 10998,
+      "name": "<DoLink>d__1",
+      "namespace": "",
+      "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1",
+      "fields": [
+        {
+          "nameIndex": 11659,
+          "typeIndex": 60860,
+          "token": 67190852,
+          "index": 81987,
+          "name": "<>1__state",
+          "typeName": "int",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 11852,
+          "typeIndex": 65000,
+          "token": 67190853,
+          "index": 81988,
+          "name": "<>2__current",
+          "typeName": "object",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 11865,
+          "typeIndex": 61788,
+          "token": 67190854,
+          "index": 81989,
+          "name": "<>4__this",
+          "typeName": "Torappu.Battle.LassoProjectile",
+          "static": false,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 6862,
+          "typeIndex": 54422,
+          "token": 67190855,
+          "index": 81990,
+          "name": "target",
+          "typeName": "Torappu.Battle.Entity",
+          "static": false,
+          "offset": 40,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": [
+        {
+          "nameIndex": 107,
+          "declaringType": 10998,
+          "returnType": 85307,
+          "parameterStart": 73435,
+          "genericContainerIndex": -1,
+          "token": 100736500,
+          "flags": 6278,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73203,
+          "image": "Assembly-CSharp.dll",
+          "address": 6448031840,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1..ctor",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 11659,
+              "token": 134291169,
+              "typeIndex": 60859,
+              "index": 73435,
+              "name": "<>1__state",
+              "typeName": "int"
+            }
+          ]
+        },
+        {
+          "nameIndex": 11670,
+          "declaringType": 10998,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736501,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 5,
+          "parameterCount": 0,
+          "index": 73204,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447857504,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1.System.IDisposable.Dispose",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11697,
+          "declaringType": 10998,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736502,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 6,
+          "parameterCount": 0,
+          "index": 73205,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452284064,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1.MoveNext",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11706,
+          "declaringType": 10998,
+          "returnType": 64999,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736503,
+          "flags": 2529,
+          "iflags": 0,
+          "slot": 4,
+          "parameterCount": 0,
+          "index": 73206,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447840336,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1.System.Collections.Generic.IEnumerator<System.Object>.get_Current",
+          "returnTypeName": "object",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11772,
+          "declaringType": 10998,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736504,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 8,
+          "parameterCount": 0,
+          "index": 73207,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452284592,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1.System.Collections.IEnumerator.Reset",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11809,
+          "declaringType": 10998,
+          "returnType": 64999,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736505,
+          "flags": 2529,
+          "iflags": 0,
+          "slot": 7,
+          "parameterCount": 0,
+          "index": 73208,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447840336,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile/<DoLink>d__1.System.Collections.IEnumerator.get_Current",
+          "returnTypeName": "object",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "nameIndex": 2776409,
+      "namespaceIndex": 2438050,
+      "byvalTypeIndex": 61787,
+      "declaringTypeIndex": -1,
+      "parentIndex": 62091,
+      "elementTypeIndex": 61787,
+      "genericContainerIndex": -1,
+      "flags": 1048577,
+      "fieldStart": 81980,
+      "methodStart": 73193,
+      "eventStart": -1,
+      "propertyStart": -1,
+      "nestedTypesStart": 4828,
+      "interfacesStart": -1,
+      "vtableStart": 88524,
+      "interfaceOffsetsStart": 10110,
+      "reserved": 94,
+      "methodCount": 10,
+      "propertyCount": 0,
+      "fieldCount": 7,
+      "eventCount": 0,
+      "nestedTypeCount": 1,
+      "vtableCount": 58,
+      "interfacesCount": 0,
+      "interfaceOffsetsCount": 12,
+      "bitfield": 3072,
+      "token": 33565431,
+      "index": 10999,
+      "name": "LassoProjectile",
+      "namespace": "Torappu.Battle",
+      "fullname": "Torappu.Battle.LassoProjectile",
+      "fields": [
+        {
+          "nameIndex": 2776474,
+          "typeIndex": 46496,
+          "token": 67190845,
+          "index": 81980,
+          "name": "_keepWhenRallyPointLikeSwitch",
+          "typeName": "bool",
+          "static": false,
+          "offset": 488,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776191,
+          "typeIndex": 52860,
+          "token": 67190846,
+          "index": 81981,
+          "name": "__Hotfix0_DoLink",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776504,
+          "typeIndex": 52860,
+          "token": 67190847,
+          "index": 81982,
+          "name": "__Hotfix0__ValidForLassoProjectile",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2774940,
+          "typeIndex": 52860,
+          "token": 67190848,
+          "index": 81983,
+          "name": "__Hotfix0_OnHitTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2774702,
+          "typeIndex": 52860,
+          "token": 67190849,
+          "index": 81984,
+          "name": "__Hotfix0_OnProjectileStop",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776539,
+          "typeIndex": 52860,
+          "token": 67190850,
+          "index": 81985,
+          "name": "__Hotfix0__OnRallyPointLikeSwitch",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67190851,
+          "index": 81986,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": [
+        {
+          "nameIndex": 2775846,
+          "declaringType": 10999,
+          "returnType": 59066,
+          "parameterStart": 73429,
+          "genericContainerIndex": -1,
+          "token": 100736490,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 57,
+          "parameterCount": 1,
+          "index": 73193,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452210608,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.DoLink",
+          "returnTypeName": "System.Collections.IEnumerator",
+          "parameters": [
+            {
+              "nameIndex": 6862,
+              "token": 134291163,
+              "typeIndex": 54419,
+              "index": 73429,
+              "name": "target",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2776425,
+          "declaringType": 10999,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736491,
+          "flags": 129,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73194,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452211776,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile._ValidForLassoProjectile",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2774820,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": 73430,
+          "genericContainerIndex": -1,
+          "token": 100736492,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 55,
+          "parameterCount": 1,
+          "index": 73195,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452210816,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.OnHitTarget",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 6862,
+              "token": 134291164,
+              "typeIndex": 54419,
+              "index": 73430,
+              "name": "target",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2774351,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736493,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 54,
+          "parameterCount": 0,
+          "index": 73196,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452211120,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.OnProjectileStop",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776450,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": 73431,
+          "genericContainerIndex": -1,
+          "token": 100736494,
+          "flags": 129,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73197,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452211408,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile._OnRallyPointLikeSwitch",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 5240,
+              "token": 134291165,
+              "typeIndex": 64999,
+              "index": 73431,
+              "name": "arg",
+              "typeName": "object"
+            }
+          ]
+        },
+        {
+          "nameIndex": 107,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736495,
+          "flags": 6278,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73198,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452212320,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile..ctor",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 1948348,
+          "declaringType": 10999,
+          "returnType": 59066,
+          "parameterStart": 73432,
+          "genericContainerIndex": -1,
+          "token": 100736496,
+          "flags": 129,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73199,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452209008,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.<>n__0",
+          "returnTypeName": "System.Collections.IEnumerator",
+          "parameters": [
+            {
+              "nameIndex": 6862,
+              "token": 134291166,
+              "typeIndex": 54419,
+              "index": 73432,
+              "name": "target",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2775853,
+          "declaringType": 10999,
+          "returnType": 59066,
+          "parameterStart": 73433,
+          "genericContainerIndex": -1,
+          "token": 100736497,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73200,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452209008,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.<>xLuaBaseProxy_DoLink",
+          "returnTypeName": "System.Collections.IEnumerator",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134291167,
+              "typeIndex": 54419,
+              "index": 73433,
+              "name": "P0",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2774884,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": 73434,
+          "genericContainerIndex": -1,
+          "token": 100736498,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73201,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452210496,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.<>xLuaBaseProxy_OnHitTarget",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134291168,
+              "typeIndex": 54419,
+              "index": 73434,
+              "name": "P0",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2774404,
+          "declaringType": 10999,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736499,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73202,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452209040,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LassoProjectile.<>xLuaBaseProxy_OnProjectileStop",
+          "returnTypeName": "void",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "nameIndex": 2777367,
+      "namespaceIndex": 16,
+      "byvalTypeIndex": 101844,
+      "declaringTypeIndex": 62091,
+      "parentIndex": 64999,
+      "elementTypeIndex": 101844,
+      "genericContainerIndex": -1,
+      "flags": 1048835,
+      "fieldStart": 82029,
+      "methodStart": 73238,
+      "eventStart": -1,
+      "propertyStart": 8911,
+      "nestedTypesStart": -1,
+      "interfacesStart": 3572,
+      "vtableStart": 88649,
+      "interfaceOffsetsStart": 10137,
+      "reserved": 4936,
+      "methodCount": 6,
+      "propertyCount": 2,
+      "fieldCount": 4,
+      "eventCount": 0,
+      "nestedTypeCount": 0,
+      "vtableCount": 9,
+      "interfacesCount": 3,
+      "interfaceOffsetsCount": 3,
+      "bitfield": 3072,
+      "token": 33565434,
+      "index": 11000,
+      "name": "<DoLink>d__46",
+      "namespace": "",
+      "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46",
+      "fields": [
+        {
+          "nameIndex": 11659,
+          "typeIndex": 60860,
+          "token": 67190894,
+          "index": 82029,
+          "name": "<>1__state",
+          "typeName": "int",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 11852,
+          "typeIndex": 65000,
+          "token": 67190895,
+          "index": 82030,
+          "name": "<>2__current",
+          "typeName": "object",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 11865,
+          "typeIndex": 62092,
+          "token": 67190896,
+          "index": 82031,
+          "name": "<>4__this",
+          "typeName": "Torappu.Battle.LinkProjectile",
+          "static": false,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 6862,
+          "typeIndex": 54422,
+          "token": 67190897,
+          "index": 82032,
+          "name": "target",
+          "typeName": "Torappu.Battle.Entity",
+          "static": false,
+          "offset": 40,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": [
+        {
+          "nameIndex": 107,
+          "declaringType": 11000,
+          "returnType": 85307,
+          "parameterStart": 73444,
+          "genericContainerIndex": -1,
+          "token": 100736535,
+          "flags": 6278,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73238,
+          "image": "Assembly-CSharp.dll",
+          "address": 6448031840,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46..ctor",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 11659,
+              "token": 134291178,
+              "typeIndex": 60859,
+              "index": 73444,
+              "name": "<>1__state",
+              "typeName": "int"
+            }
+          ]
+        },
+        {
+          "nameIndex": 11670,
+          "declaringType": 11000,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736536,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 5,
+          "parameterCount": 0,
+          "index": 73239,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447857504,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46.System.IDisposable.Dispose",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11697,
+          "declaringType": 11000,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736537,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 6,
+          "parameterCount": 0,
+          "index": 73240,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452285232,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46.MoveNext",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11706,
+          "declaringType": 11000,
+          "returnType": 64999,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736538,
+          "flags": 2529,
+          "iflags": 0,
+          "slot": 4,
+          "parameterCount": 0,
+          "index": 73241,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447840336,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46.System.Collections.Generic.IEnumerator<System.Object>.get_Current",
+          "returnTypeName": "object",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11772,
+          "declaringType": 11000,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736539,
+          "flags": 481,
+          "iflags": 0,
+          "slot": 8,
+          "parameterCount": 0,
+          "index": 73242,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452285488,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46.System.Collections.IEnumerator.Reset",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 11809,
+          "declaringType": 11000,
+          "returnType": 64999,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736540,
+          "flags": 2529,
+          "iflags": 0,
+          "slot": 7,
+          "parameterCount": 0,
+          "index": 73243,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447840336,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile/<DoLink>d__46.System.Collections.IEnumerator.get_Current",
+          "returnTypeName": "object",
+          "parameters": []
+        }
+      ]
+    },
+    {
+      "nameIndex": 2776586,
+      "namespaceIndex": 2438050,
+      "byvalTypeIndex": 62091,
+      "declaringTypeIndex": -1,
+      "parentIndex": 67211,
+      "elementTypeIndex": 62091,
+      "genericContainerIndex": -1,
+      "flags": 1048705,
+      "fieldStart": 81991,
+      "methodStart": 73209,
+      "eventStart": -1,
+      "propertyStart": 8900,
+      "nestedTypesStart": 4829,
+      "interfacesStart": -1,
+      "vtableStart": 88591,
+      "interfaceOffsetsStart": 10125,
+      "reserved": 94,
+      "methodCount": 29,
+      "propertyCount": 11,
+      "fieldCount": 38,
+      "eventCount": 0,
+      "nestedTypeCount": 1,
+      "vtableCount": 58,
+      "interfacesCount": 0,
+      "interfaceOffsetsCount": 12,
+      "bitfield": 3072,
+      "token": 33565433,
+      "index": 11001,
+      "name": "LinkProjectile",
+      "namespace": "Torappu.Battle",
+      "fullname": "Torappu.Battle.LinkProjectile",
+      "fields": [
+        {
+          "nameIndex": 2775302,
+          "typeIndex": 61995,
+          "token": 67190856,
+          "index": 81991,
+          "name": "_lifeTimeType",
+          "typeName": "Torappu.LifeType",
+          "static": false,
+          "offset": 416,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775316,
+          "typeIndex": 77113,
+          "token": 67190857,
+          "index": 81992,
+          "name": "_lifeTime",
+          "typeName": "float",
+          "static": false,
+          "offset": 420,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776836,
+          "typeIndex": 46496,
+          "token": 67190858,
+          "index": 81993,
+          "name": "_getLifeTimeFromBB",
+          "typeName": "bool",
+          "static": false,
+          "offset": 424,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776855,
+          "typeIndex": 77113,
+          "token": 67190859,
+          "index": 81994,
+          "name": "_linkDuration",
+          "typeName": "float",
+          "static": false,
+          "offset": 428,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776869,
+          "typeIndex": 46496,
+          "token": 67190860,
+          "index": 81995,
+          "name": "_isSilenceable",
+          "typeName": "bool",
+          "static": false,
+          "offset": 432,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776884,
+          "typeIndex": 46498,
+          "token": 67190861,
+          "index": 81996,
+          "name": "_keepHitTarget",
+          "typeName": "bool",
+          "static": false,
+          "offset": 433,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776899,
+          "typeIndex": 46496,
+          "token": 67190862,
+          "index": 81997,
+          "name": "_splitDamage",
+          "typeName": "bool",
+          "static": false,
+          "offset": 434,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776912,
+          "typeIndex": 46496,
+          "token": 67190863,
+          "index": 81998,
+          "name": "_dontHitInvincibleTarget",
+          "typeName": "bool",
+          "static": false,
+          "offset": 435,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776937,
+          "typeIndex": 60860,
+          "token": 67190864,
+          "index": 81999,
+          "name": "_maxHitTimes",
+          "typeName": "int",
+          "static": false,
+          "offset": 436,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776950,
+          "typeIndex": 60860,
+          "token": 67190865,
+          "index": 82000,
+          "name": "m_maxHitTimes",
+          "typeName": "int",
+          "static": false,
+          "offset": 440,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776964,
+          "typeIndex": 60860,
+          "token": 67190866,
+          "index": 82001,
+          "name": "m_curHitTimes",
+          "typeName": "int",
+          "static": false,
+          "offset": 444,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776978,
+          "typeIndex": 54956,
+          "token": 67190867,
+          "index": 82002,
+          "name": "m_linkDuration",
+          "typeName": "Torappu.FP",
+          "static": false,
+          "offset": 448,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776993,
+          "typeIndex": 27557,
+          "token": 67190868,
+          "index": 82003,
+          "name": "m_linkTarget",
+          "typeName": "type(kind=0x15, data=0x188e0d370)",
+          "static": false,
+          "offset": 456,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777006,
+          "typeIndex": 46498,
+          "token": 67190869,
+          "index": 82004,
+          "name": "m_isAttachedToTarget",
+          "typeName": "bool",
+          "static": false,
+          "offset": 472,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777027,
+          "typeIndex": 63250,
+          "token": 67190870,
+          "index": 82005,
+          "name": "m_damageSplitter",
+          "typeName": "Torappu.Battle.MeleeModifierSplitter",
+          "static": false,
+          "offset": 480,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777044,
+          "typeIndex": 52860,
+          "token": 67190871,
+          "index": 82006,
+          "name": "__Hotfix0_get_linkDuration",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777071,
+          "typeIndex": 52860,
+          "token": 67190872,
+          "index": 82007,
+          "name": "__Hotfix0_get_IsLifeTimeLimited",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777103,
+          "typeIndex": 52860,
+          "token": 67190873,
+          "index": 82008,
+          "name": "__Hotfix0_get_linkTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777128,
+          "typeIndex": 52860,
+          "token": 67190874,
+          "index": 82009,
+          "name": "__Hotfix0_set_isAttachedToTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777161,
+          "typeIndex": 52860,
+          "token": 67190875,
+          "index": 82010,
+          "name": "__Hotfix0_get_isAttachedToTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777194,
+          "typeIndex": 52860,
+          "token": 67190876,
+          "index": 82011,
+          "name": "__Hotfix0_get_hasSplittedDamage",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775326,
+          "typeIndex": 52860,
+          "token": 67190877,
+          "index": 82012,
+          "name": "__Hotfix0_get_stopAfterMaxHit",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 48,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775356,
+          "typeIndex": 52860,
+          "token": 67190878,
+          "index": 82013,
+          "name": "__Hotfix0_get_stopAfterFirstHit",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 56,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775388,
+          "typeIndex": 52860,
+          "token": 67190879,
+          "index": 82014,
+          "name": "__Hotfix0_get_stopWhenSourceInvalid",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775424,
+          "typeIndex": 52860,
+          "token": 67190880,
+          "index": 82015,
+          "name": "__Hotfix0_get_alwaysHitTraceTargetInTheEnd",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 72,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775467,
+          "typeIndex": 52860,
+          "token": 67190881,
+          "index": 82016,
+          "name": "__Hotfix0_get_alwaysHitTraceTargetWhenReached",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 80,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775513,
+          "typeIndex": 52860,
+          "token": 67190882,
+          "index": 82017,
+          "name": "__Hotfix0_get_alwaysReachInTheEnd",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 88,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775547,
+          "typeIndex": 52860,
+          "token": 67190883,
+          "index": 82018,
+          "name": "__Hotfix0_GetLifeTime",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 96,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2775569,
+          "typeIndex": 52860,
+          "token": 67190884,
+          "index": 82019,
+          "name": "__Hotfix0_GetMaxHitNum",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 104,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777226,
+          "typeIndex": 52860,
+          "token": 67190885,
+          "index": 82020,
+          "name": "__Hotfix0_GetKeepAlreadyHitTime",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 112,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 1849438,
+          "typeIndex": 52860,
+          "token": 67190886,
+          "index": 82021,
+          "name": "__Hotfix0_OnReset",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 120,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 7854,
+          "typeIndex": 52860,
+          "token": 67190887,
+          "index": 82022,
+          "name": "__Hotfix0_OnInit",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 128,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 63433,
+          "typeIndex": 52860,
+          "token": 67190888,
+          "index": 82023,
+          "name": "__Hotfix0_OnTick",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 136,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2533570,
+          "typeIndex": 52860,
+          "token": 67190889,
+          "index": 82024,
+          "name": "__Hotfix0_OnProjectileBorn",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 144,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2774940,
+          "typeIndex": 52860,
+          "token": 67190890,
+          "index": 82025,
+          "name": "__Hotfix0_OnHitTarget",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 152,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2776191,
+          "typeIndex": 52860,
+          "token": 67190891,
+          "index": 82026,
+          "name": "__Hotfix0_DoLink",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 160,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2777258,
+          "typeIndex": 52860,
+          "token": 67190892,
+          "index": 82027,
+          "name": "__Hotfix0__InitDamageSplitter",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 168,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3062,
+          "typeIndex": 52860,
+          "token": 67190893,
+          "index": 82028,
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 176,
+          "unboxedOffset": null
+        }
+      ],
+      "methods": [
+        {
+          "nameIndex": 2776601,
+          "declaringType": 11001,
+          "returnType": 54955,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736506,
+          "flags": 2182,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73209,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216864,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_linkDuration",
+          "returnTypeName": "Torappu.FP",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776618,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736507,
+          "flags": 2177,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73210,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216288,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_IsLifeTimeLimited",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776640,
+          "declaringType": 11001,
+          "returnType": 27555,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736508,
+          "flags": 2182,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73211,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216960,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_linkTarget",
+          "returnTypeName": "type(kind=0x15, data=0x188e0d370)",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776655,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73436,
+          "genericContainerIndex": -1,
+          "token": 100736509,
+          "flags": 2182,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73212,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452217376,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.set_isAttachedToTarget",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 113,
+              "token": 134291170,
+              "typeIndex": 46495,
+              "index": 73436,
+              "name": "value",
+              "typeName": "bool"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2776678,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736510,
+          "flags": 2182,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73213,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216768,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_isAttachedToTarget",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776701,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736511,
+          "flags": 2180,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73214,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216672,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_hasSplittedDamage",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775038,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736512,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 41,
+          "parameterCount": 0,
+          "index": 73215,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452217184,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_stopAfterMaxHit",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775058,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736513,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 42,
+          "parameterCount": 0,
+          "index": 73216,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452217088,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_stopAfterFirstHit",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775080,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736514,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 43,
+          "parameterCount": 0,
+          "index": 73217,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452217280,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_stopWhenSourceInvalid",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775106,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736515,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 44,
+          "parameterCount": 0,
+          "index": 73218,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216384,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_alwaysHitTraceTargetInTheEnd",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775139,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736516,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 45,
+          "parameterCount": 0,
+          "index": 73219,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216480,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_alwaysHitTraceTargetWhenReached",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775175,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736517,
+          "flags": 2244,
+          "iflags": 0,
+          "slot": 46,
+          "parameterCount": 0,
+          "index": 73220,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216576,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.get_alwaysReachInTheEnd",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775199,
+          "declaringType": 11001,
+          "returnType": 77112,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736518,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 50,
+          "parameterCount": 0,
+          "index": 73221,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452213088,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.GetLifeTime",
+          "returnTypeName": "float",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2775211,
+          "declaringType": 11001,
+          "returnType": 60859,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736519,
+          "flags": 198,
+          "iflags": 0,
+          "slot": 51,
+          "parameterCount": 0,
+          "index": 73222,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452210400,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.GetMaxHitNum",
+          "returnTypeName": "int",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776723,
+          "declaringType": 11001,
+          "returnType": 54955,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736520,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 52,
+          "parameterCount": 0,
+          "index": 73223,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452212624,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.GetKeepAlreadyHitTime",
+          "returnTypeName": "Torappu.FP",
+          "parameters": []
+        },
+        {
+          "nameIndex": 1322741,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736521,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 29,
+          "parameterCount": 0,
+          "index": 73224,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215184,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.OnReset",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 5026,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73437,
+          "genericContainerIndex": -1,
+          "token": 100736522,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 30,
+          "parameterCount": 1,
+          "index": 73225,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452214080,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.OnInit",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2522919,
+              "token": 134291171,
+              "typeIndex": 77112,
+              "index": 73437,
+              "name": "initHeight",
+              "typeName": "float"
+            }
+          ]
+        },
+        {
+          "nameIndex": 3165,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73438,
+          "genericContainerIndex": -1,
+          "token": 100736523,
+          "flags": 198,
+          "iflags": 0,
+          "slot": 27,
+          "parameterCount": 1,
+          "index": 73226,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215360,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.OnTick",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 3876,
+              "token": 134291172,
+              "typeIndex": 54955,
+              "index": 73438,
+              "name": "deltaTime",
+              "typeName": "Torappu.FP"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2526342,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736524,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 53,
+          "parameterCount": 0,
+          "index": 73227,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452214912,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.OnProjectileBorn",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2774820,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73439,
+          "genericContainerIndex": -1,
+          "token": 100736525,
+          "flags": 196,
+          "iflags": 0,
+          "slot": 55,
+          "parameterCount": 1,
+          "index": 73228,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452213440,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.OnHitTarget",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 6862,
+              "token": 134291173,
+              "typeIndex": 54419,
+              "index": 73439,
+              "name": "target",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2775846,
+          "declaringType": 11001,
+          "returnType": 59066,
+          "parameterStart": 73440,
+          "genericContainerIndex": -1,
+          "token": 100736526,
+          "flags": 452,
+          "iflags": 0,
+          "slot": 57,
+          "parameterCount": 1,
+          "index": 73229,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452212416,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.DoLink",
+          "returnTypeName": "System.Collections.IEnumerator",
+          "parameters": [
+            {
+              "nameIndex": 6862,
+              "token": 134291174,
+              "typeIndex": 54419,
+              "index": 73440,
+              "name": "target",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2776745,
+          "declaringType": 11001,
+          "returnType": 46495,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736527,
+          "flags": 129,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73230,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215664,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile._InitDamageSplitter",
+          "returnTypeName": "bool",
+          "parameters": []
+        },
+        {
+          "nameIndex": 107,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736528,
+          "flags": 6276,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73231,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452216160,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile..ctor",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2776765,
+          "declaringType": 11001,
+          "returnType": 54955,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736529,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73232,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215600,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_GetKeepAlreadyHitTime",
+          "returnTypeName": "Torappu.FP",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2141995,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736530,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73233,
+          "image": "Assembly-CSharp.dll",
+          "address": 6447869120,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_OnReset",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 7262,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73441,
+          "genericContainerIndex": -1,
+          "token": 100736531,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73234,
+          "image": "Assembly-CSharp.dll",
+          "address": 6448006352,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_OnInit",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134291175,
+              "typeIndex": 77112,
+              "index": 73441,
+              "name": "P0",
+              "typeName": "float"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2454006,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73442,
+          "genericContainerIndex": -1,
+          "token": 100736532,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73235,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215648,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_OnTick",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134291176,
+              "typeIndex": 54955,
+              "index": 73442,
+              "name": "P0",
+              "typeName": "Torappu.FP"
+            }
+          ]
+        },
+        {
+          "nameIndex": 2776803,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": -1,
+          "genericContainerIndex": -1,
+          "token": 100736533,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 0,
+          "index": 73236,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215632,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_OnProjectileBorn",
+          "returnTypeName": "void",
+          "parameters": []
+        },
+        {
+          "nameIndex": 2774884,
+          "declaringType": 11001,
+          "returnType": 85307,
+          "parameterStart": 73443,
+          "genericContainerIndex": -1,
+          "token": 100736534,
+          "flags": 1,
+          "iflags": 0,
+          "slot": 65535,
+          "parameterCount": 1,
+          "index": 73237,
+          "image": "Assembly-CSharp.dll",
+          "address": 6452215616,
+          "addressStatus": "file-backed",
+          "fullname": "Torappu.Battle.LinkProjectile.<>xLuaBaseProxy_OnHitTarget",
+          "returnTypeName": "void",
+          "parameters": [
+            {
+              "nameIndex": 2172,
+              "token": 134291177,
+              "typeIndex": 54419,
+              "index": 73443,
+              "name": "P0",
+              "typeName": "Torappu.Battle.Entity"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1129 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native-methods.json#/provenance/client/dll",
+          "native-tail.json#/provenance/client/dll",
+          "native-types.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native-methods.json#/provenance/client/metadata",
+          "native-tail.json#/provenance/client/metadata",
+          "native-types.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "config.json",
+      "native-methods.json",
+      "native-tail.json",
+      "native-types.json",
+      "tables.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "config.json",
+        "kind": "record",
+        "bytes": 515339,
+        "sha256": "fd6d1c7558ed1755745214510be1e4116a5f6a8539cb62284873d6018e8e5445"
+      },
+      {
+        "path": "extract-native.py",
+        "kind": "historical-script",
+        "bytes": 1640,
+        "sha256": "6b657c7934d7b244782d016ed78300b015111913be49d1bc2bacdb9a5c40366f"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 9481,
+        "sha256": "66ccda4eaaaf4a0ffa49b79eddc39ad1f0e88c25cbb3035aca09fe7b11a1168c"
+      },
+      {
+        "path": "native-methods.json",
+        "kind": "record",
+        "bytes": 75505,
+        "sha256": "700b2fa158e9f32302ea8e0531cc1928c2881a7f0b543fdc0c7e7c922bebfd80"
+      },
+      {
+        "path": "native-tail.json",
+        "kind": "record",
+        "bytes": 96809,
+        "sha256": "9d0c78995591ffeb8d05b56e0c3a74d8ebc24048eae0e0c0054d4122b575e6e7"
+      },
+      {
+        "path": "native-types.json",
+        "kind": "record",
+        "bytes": 140764,
+        "sha256": "3faeae9d4256c2974ec8ecdfa0337af8987e0893782c7daf556412fc82d20a4e"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 464328,
+        "sha256": "21756c7da47579155e1ca114b52af865cad58a5259f4a152941c133f6705d860"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 75066,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/0"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_isOverloadSkill",
+          "address": "0x1809e2ff0"
+        },
+        {
+          "index": 75067,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/1"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_fetchFromMainAttack",
+          "address": "0x1809e2f00"
+        },
+        {
+          "index": 75068,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/5",
+            "native-methods.json#/result/5/method",
+            "native-types.json#/result/3/methods/2"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_currentProgressSource",
+          "address": "0x1809e2da0"
+        },
+        {
+          "index": 75069,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/3"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_remainingProgress",
+          "address": "0x1809e3640"
+        },
+        {
+          "index": 75070,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/4"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_progressCount",
+          "address": "0x1809e3300"
+        },
+        {
+          "index": 75071,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/4",
+            "native-methods.json#/result/4/method",
+            "native-types.json#/result/3/methods/5"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_remainingCount",
+          "address": "0x1809e3550"
+        },
+        {
+          "index": 75072,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/6"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_maxCount",
+          "address": "0x1809e3050"
+        },
+        {
+          "index": 75073,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/7"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_originalMaxCount",
+          "address": "0x1809e3110"
+        },
+        {
+          "index": 75074,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/8"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_hideProgressFlag",
+          "address": "0x1809e2f60"
+        },
+        {
+          "index": 75075,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/9"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_canUseDiscardAbility",
+          "address": "0x1809e2d40"
+        },
+        {
+          "index": 75076,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/10"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_showSpAsBulletMode",
+          "address": "0x1809e3810"
+        },
+        {
+          "index": 75077,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/11"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_bulletProgressValid",
+          "address": "0x1809e2c70"
+        },
+        {
+          "index": 75078,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/12"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.OnInit",
+          "address": "0x1809e1120"
+        },
+        {
+          "index": 75079,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/13"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.AssignData",
+          "address": "0x1809e0780"
+        },
+        {
+          "index": 75080,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/14"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._GetProgress",
+          "address": "0x1809e2270"
+        },
+        {
+          "index": 75081,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/15"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._FetchCounterSource",
+          "address": "0x1809e1ad0"
+        },
+        {
+          "index": 75082,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/16"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._UpdateMaxAdditionCount",
+          "address": "0x1809e26d0"
+        },
+        {
+          "index": 75083,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/17"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._FetchExtraCounter",
+          "address": "0x1809e1d80"
+        },
+        {
+          "index": 75084,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/18"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._ResetExtraModeCount",
+          "address": "0x1809e23a0"
+        },
+        {
+          "index": 75085,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/19"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes._ExtraModeCanReset",
+          "address": "0x1809e1910"
+        },
+        {
+          "index": 75086,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/20"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.get_ownerIsInBulletMode",
+          "address": "0x1809e31d0"
+        },
+        {
+          "index": 75087,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/21"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.OnTick",
+          "address": "0x1809e1210"
+        },
+        {
+          "index": 75088,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/22"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.IsDiscardable",
+          "address": "0x1809e0f40"
+        },
+        {
+          "index": 75089,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/23"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.UseSkill",
+          "address": "0x1809e1840"
+        },
+        {
+          "index": 75090,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/24"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.DiscardRemainingCountInternal",
+          "address": "0x1809e0940"
+        },
+        {
+          "index": 75091,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/25"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.UseDiscardAbility",
+          "address": "0x1809e17e0"
+        },
+        {
+          "index": 75092,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/26"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.OnDiscard",
+          "address": "0x1809e10c0"
+        },
+        {
+          "index": 75093,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/27"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.GetCountProgress",
+          "address": "0x1809e0e10"
+        },
+        {
+          "index": 75094,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/28"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.NotCountTimes",
+          "address": "0x1809e1020"
+        },
+        {
+          "index": 75095,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/29"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.RecoverEventCount",
+          "address": "0x1809e1410"
+        },
+        {
+          "index": 75096,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/3",
+            "native-methods.json#/result/3/method",
+            "native-types.json#/result/3/methods/30"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.ConsumeEventCount",
+          "address": "0x1809e0890"
+        },
+        {
+          "index": 75097,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/31"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.DiscardRemainingCount",
+          "address": "0x1809e0d60"
+        },
+        {
+          "index": 75098,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/32"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.SetMaxAdditionCount",
+          "address": "0x1809e1620"
+        },
+        {
+          "index": 75099,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/33"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.SetMaxAdditionCountPercent",
+          "address": "0x1809e14d0"
+        },
+        {
+          "index": 75100,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/34"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes..ctor",
+          "address": "0x1809e2ad0"
+        },
+        {
+          "index": 75101,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/35"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_get_isOverloadSkill",
+          "address": "0x1809e17c0"
+        },
+        {
+          "index": 75102,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/36"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_get_remainingProgress",
+          "address": "0x1809c3bf0"
+        },
+        {
+          "index": 75103,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/37"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_get_hideProgressFlag",
+          "address": "0x1809e17b0"
+        },
+        {
+          "index": 75104,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/38"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_get_showSpAsBulletMode",
+          "address": "0x1809e17d0"
+        },
+        {
+          "index": 75105,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/39"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_OnInit",
+          "address": "0x1809d1a00"
+        },
+        {
+          "index": 75106,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/40"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_AssignData",
+          "address": "0x1809e1770"
+        },
+        {
+          "index": 75107,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/41"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_OnTick",
+          "address": "0x1809c5d80"
+        },
+        {
+          "index": 75108,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/42"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_IsDiscardable",
+          "address": "0x1809e17a0"
+        },
+        {
+          "index": 75109,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/3/methods/43"
+          ],
+          "fullname": "Torappu.Battle.CastSkillWithLimitTimes.<>xLuaBaseProxy_UseSkill",
+          "address": "0x1809d1a10"
+        },
+        {
+          "index": 97496,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_countEvent",
+          "address": "0x181065030"
+        },
+        {
+          "index": 97497,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_sharedBlackboard",
+          "address": "0x181065620"
+        },
+        {
+          "index": 97498,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_canPersistRemainingCount",
+          "address": "0x181064f00"
+        },
+        {
+          "index": 97499,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_maxCount",
+          "address": "0x1810651b0"
+        },
+        {
+          "index": 97500,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_remainingCount",
+          "address": "0x1810655c0"
+        },
+        {
+          "index": 97501,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_progressCount",
+          "address": "0x1810652e0"
+        },
+        {
+          "index": 97502,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_readyToReset",
+          "address": "0x181065490"
+        },
+        {
+          "index": 97503,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_reachEnd",
+          "address": "0x181065340"
+        },
+        {
+          "index": 97504,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_expendPerTrigger",
+          "address": "0x181065090"
+        },
+        {
+          "index": 97505,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_notEmitSpareEffectNext",
+          "address": "0x181065220"
+        },
+        {
+          "index": 97506,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_recoverCountLimit",
+          "address": "0x1810654f0"
+        },
+        {
+          "index": 97507,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_remainRecoverCnt",
+          "address": "0x181065560"
+        },
+        {
+          "index": 97508,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_canRecoverCnt",
+          "address": "0x181064f70"
+        },
+        {
+          "index": 97509,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_ignoreTriggerOnce",
+          "address": "0x1810650f0"
+        },
+        {
+          "index": 97510,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_originalMaxCount",
+          "address": "0x181065280"
+        },
+        {
+          "index": 97511,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/15"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.get_isNotCountNext",
+          "address": "0x181065150"
+        },
+        {
+          "index": 97512,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.SetData",
+          "address": "0x1810647e0"
+        },
+        {
+          "index": 97513,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter._TryRestoreRemainingCountFromSharedBlackboard",
+          "address": "0x181064d60"
+        },
+        {
+          "index": 97514,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/18"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter._SyncPersistedCountToSharedBlackboard",
+          "address": "0x181064cb0"
+        },
+        {
+          "index": 97515,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/19"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnEvent",
+          "address": "0x1810642a0"
+        },
+        {
+          "index": 97516,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/20"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnCastStart",
+          "address": "0x181064000"
+        },
+        {
+          "index": 97517,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/21"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.DealCountEvent",
+          "address": "0x1810638d0"
+        },
+        {
+          "index": 97518,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/22"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.GetExpendCount",
+          "address": "0x181063b70"
+        },
+        {
+          "index": 97519,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/23"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.GetConsumedCount",
+          "address": "0x181063b10"
+        },
+        {
+          "index": 97520,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/24"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter._EmitSpareEffect",
+          "address": "0x181064a70"
+        },
+        {
+          "index": 97521,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/25"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.CheckEmitSpareEffect",
+          "address": "0x181063710"
+        },
+        {
+          "index": 97522,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/26"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnTick",
+          "address": "0x1810644a0"
+        },
+        {
+          "index": 97523,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/27"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnCountEvent",
+          "address": "0x181064070"
+        },
+        {
+          "index": 97524,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/28"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.IgnoreCountEventUntilCastEnd",
+          "address": "0x181063d50"
+        },
+        {
+          "index": 97525,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/29"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.ResetCount",
+          "address": "0x181064760"
+        },
+        {
+          "index": 97526,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/30"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.DoResetCount",
+          "address": "0x181063a80"
+        },
+        {
+          "index": 97527,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/31"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnCountReset",
+          "address": "0x181064100"
+        },
+        {
+          "index": 97528,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/32"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.GetProgress",
+          "address": "0x181063be0"
+        },
+        {
+          "index": 97529,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/33"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.DiscardRemainingCount",
+          "address": "0x1810639b0"
+        },
+        {
+          "index": 97530,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/34"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.NotCountTimes",
+          "address": "0x181063e80"
+        },
+        {
+          "index": 97531,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/35"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.NotEmitSpareShotAudioNext",
+          "address": "0x181063f40"
+        },
+        {
+          "index": 97532,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/36"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.RecoverEventCount",
+          "address": "0x181064610"
+        },
+        {
+          "index": 97533,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/2",
+            "native-methods.json#/result/2/method",
+            "native-types.json#/result/2/methods/37"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.ConsumeEventCount",
+          "address": "0x181063780"
+        },
+        {
+          "index": 97534,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/38"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.SetMaxAdditionCount",
+          "address": "0x1810649e0"
+        },
+        {
+          "index": 97535,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/39"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.ManualTriggerCountEvent",
+          "address": "0x181063db0"
+        },
+        {
+          "index": 97536,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/40"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.OnEventCountConsumed",
+          "address": "0x181064160"
+        },
+        {
+          "index": 97537,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/41"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.PreloadSpecialAudioSignals",
+          "address": "0x181064530"
+        },
+        {
+          "index": 97538,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/42"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter..ctor",
+          "address": "0x181064e60"
+        },
+        {
+          "index": 97539,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/43"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.<>xLuaBaseProxy_SetData",
+          "address": "0x180629b70"
+        },
+        {
+          "index": 97540,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/44"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.<>xLuaBaseProxy_OnEvent",
+          "address": "0x18061c8a0"
+        },
+        {
+          "index": 97541,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/45"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.<>xLuaBaseProxy_OnCastStart",
+          "address": "0x18104bde0"
+        },
+        {
+          "index": 97542,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/46"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.<>xLuaBaseProxy_OnTick",
+          "address": "0x1810544a0"
+        },
+        {
+          "index": 97543,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/2/methods/47"
+          ],
+          "fullname": "Torappu.Battle.Abilities.AbilityEventCounter.<>xLuaBaseProxy_PreloadSpecialAudioSignals",
+          "address": "0x181064a60"
+        },
+        {
+          "index": 99367,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignAmmoSkillRemainingCountToBB.get_allowedSource",
+          "address": "0x1810dce00"
+        },
+        {
+          "index": 99368,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/0",
+            "native-methods.json#/result/0/method",
+            "native-types.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignAmmoSkillRemainingCountToBB.Execute",
+          "address": "0x1810dcb50"
+        },
+        {
+          "index": 99369,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignAmmoSkillRemainingCountToBB..ctor",
+          "address": "0x1810dcd70"
+        },
+        {
+          "index": 102099,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/1/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AmmoSkillCountModifier.get_addMaxCount",
+          "address": "0x1811dc860"
+        },
+        {
+          "index": 102100,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/1/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AmmoSkillCountModifier.get_allowedSource",
+          "address": "0x1811dc8d0"
+        },
+        {
+          "index": 102101,
+          "mode": "disasm",
+          "records": [
+            "native-methods.json#/result/1",
+            "native-methods.json#/result/1/method",
+            "native-types.json#/result/1/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AmmoSkillCountModifier.Execute",
+          "address": "0x1811dc390"
+        },
+        {
+          "index": 102102,
+          "mode": "metadata",
+          "records": [
+            "native-types.json#/result/1/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AmmoSkillCountModifier..ctor",
+          "address": "0x1811dc7f0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Abilities.AbilityEventCounter",
+          "records": [
+            "native-types.json#/result/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/AmmoSkillCountModifier",
+          "records": [
+            "native-types.json#/result/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/AssignAmmoSkillRemainingCountToBB",
+          "records": [
+            "native-types.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.CastSkillWithLimitTimes",
+          "records": [
+            "native-types.json#/result/3"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "config.json#/provenance/scripts"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_base_0.67af8e.ab",
+          "sha256": "e1340ad8eca0229dbd47f00606d6a498a5949c7d46d0f16e9a637002eec5073a",
+          "records": [
+            "config.json#/prefabs/0/source"
+          ],
+          "bytes": 148250
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_2.a3c685.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_2.a3c685.ab",
+          "sha256": "d44027bac2d5d05423db8db44d8cbfdfb80efbeb7c3508a50e362beeb802e88f",
+          "records": [
+            "config.json#/prefabs/1/source"
+          ],
+          "bytes": 283494
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_27.05e1d8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_27.05e1d8.ab",
+          "sha256": "59cb573dede8f485cfdcfa1b3621bd9fb9fc4511c79c29b43313198b71d05d41",
+          "records": [
+            "config.json#/prefabs/2/source"
+          ],
+          "bytes": 494340
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_4.8e1a7c.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_4.8e1a7c.ab",
+          "sha256": "1cd310d87e9d47158a27c4d24f3fe0ebaa0fd8b73becacab035dc4b8a6a60212",
+          "records": [
+            "config.json#/prefabs/3/source"
+          ],
+          "bytes": 212200
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_6.9611e7.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_6.9611e7.ab",
+          "sha256": "9fd23598378a34236ec717210a739d43b0c9a3a8f002c8f5cfacc34fad4100eb",
+          "records": [
+            "config.json#/prefabs/4/source"
+          ],
+          "bytes": 288103
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_7.fdbb61.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_7.fdbb61.ab",
+          "sha256": "7062dc1e22d3b6d06544a75acddd7d9f6c5ca5506f7b6ae3e91cdddb73b4fa00",
+          "records": [
+            "config.json#/prefabs/5/source"
+          ],
+          "bytes": 299250
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "config.json#/projectiles/source"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "records": [
+            "config.json#/holder/source"
+          ],
+          "bytes": 2255959
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
