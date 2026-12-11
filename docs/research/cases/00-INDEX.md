@@ -140,3 +140,4 @@
 - [111 · E3 主题池 A：夺弹、次数生命、周期伤害和地形](111-enemy-pools-ammo-rebirth-and-periodic-damage.md)
 - [112 · E4 主题池 B：隐匿、冻结与四向射线](112-enemy-pools-visibility-freeze-and-cardinal-rays.md)
 - [113 · E5 主题池 C：类型次数盾、复生及派生](113-enemy-rebirth-typed-count-shields-and-inheritance.md)
+- [114 · E6 其余敌人：吞噬 Card、计数准入、嵌套转伤](114-enemy-devour-counted-damage-and-transfer.md)
