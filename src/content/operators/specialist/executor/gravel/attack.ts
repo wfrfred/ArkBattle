@@ -65,7 +65,13 @@ function hit(
             value:
                 calculated.value === undefined
                     ? undefined
-                    : { ...calculated.value, amount: calculated.value.amount * 0.5 },
+                    : {
+                          ...calculated.value,
+                          output: {
+                              ...calculated.value.output,
+                              amount: calculated.value.output.amount * 0.5,
+                          },
+                      },
         },
         null,
     ).state;

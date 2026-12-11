@@ -13,15 +13,21 @@ import type { Parameters } from "./parameters.js";
 import type { Ripresa } from "./unit.js";
 
 export function createSplashDamage(talent: Parameters["talent"]) {
-    type Output = ReturnType<typeof damage.calculateDamage>["value"];
+    type Calculated = ReturnType<typeof damage.calculateDamage>["value"];
 
     const amplify =
         talent === null
-            ? (output: Output) => output
-            : (output: Output, targetCount: number) =>
-                  output?.type === "ARTS" && targetCount >= talent.minimumTargets
-                      ? { ...output, amount: output.amount * talent.scale }
-                      : output;
+            ? (calculated: Calculated) => calculated
+            : (calculated: Calculated, targetCount: number) =>
+                  calculated?.type === "ARTS" && targetCount >= talent.minimumTargets
+                      ? {
+                            ...calculated,
+                            output: {
+                                ...calculated.output,
+                                amount: calculated.output.amount * talent.scale,
+                            },
+                        }
+                      : calculated;
 
     return function splashDamage(
         battle: BattleState,
@@ -48,13 +54,12 @@ export function createSplashDamage(talent: Parameters["talent"]) {
             },
         });
         const calculated = damage.calculateDamage(battle, request, null);
-        const output = calculated.value;
 
         return damage.applyDamage(
             request,
             {
                 state: calculated.state,
-                value: amplify(output, targetCount),
+                value: amplify(calculated.value, targetCount),
             },
             null,
         ).state;

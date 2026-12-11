@@ -93,7 +93,15 @@ export function createS2(parameters: Parameters, skill: Skill) {
                 });
                 battle = damage.applyDamage(
                     request,
-                    { state: battle, value: { type: "TRUE", amount } },
+                    {
+                        state: battle,
+                        value: {
+                            type: "TRUE",
+                            power: amount,
+                            formulaAmount: amount,
+                            output: { type: "NORMAL", amount },
+                        },
+                    },
                     null,
                 ).state;
 

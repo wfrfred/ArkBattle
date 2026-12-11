@@ -32,7 +32,7 @@ export function applyDamage(
     const calculation = calculated.value;
     if (
         calculation === undefined ||
-        calculation.amount === 0 ||
+        calculation.output.amount === 0 ||
         !canReceiveHp(battle, request.target)
     ) {
         return complete(battle, request, calculation, { type: "REJECTED" }, options);
@@ -48,7 +48,7 @@ export function applyDamage(
         request.target,
         beforeReceive,
         context,
-        { amount: calculation.amount, type: "NORMAL" },
+        calculation.output,
         options,
     );
     battle = before.state;

@@ -69,7 +69,7 @@ test("TAC-Y increases the target's taunt while blocked and only its own owner re
     const calculate = (source) => calculateDamage(state, createRequest({
         attackHit: null, source, target: enemy.ref, applyWay: "RANGED",
         parameters: { type: "PHYSICAL", attack: { power: 100 } },
-    }), null).value.amount;
+    }), null).value.output.amount;
     near(calculate(owner), 165);
     near(calculate(other.ref), 100);
     state = retreat(state, car);

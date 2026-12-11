@@ -136,7 +136,7 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     const first = hpDamage.calculateDamage(state, request, {
         exclude: [[hpDamage.targetFormula, null], [hpDamage.output, "boost"], [hpDamage.beforeReceive, null], [hpDecrease.receiving, null]],
     });
-    assert.equal(first.value.amount, 11);
+    assert.equal(first.value.output.amount, 11);
     assert.deepEqual(formulaCalls, ["source", "keep"]);
     const applied = hpDamage.applyDamage(request, first, null);
     assert.equal(applied.value.application.hpLoss, 16);
@@ -146,7 +146,7 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     formulaCalls.length = receptions.length = completions.length = 0;
     const sameName = key(hpDamage.targetFormula.name);
     const second = hpDamage.calculateDamage(applied.state, request, { exclude: [[sameName, null]] });
-    assert.equal(second.value.amount, 121);
+    assert.equal(second.value.output.amount, 121);
     assert.deepEqual(formulaCalls, ["source", "target", "boost-accepts", "boost", "keep"]);
     const excluded = hpDamage.applyDamage(request, second, {
         forbidden: new Set(),

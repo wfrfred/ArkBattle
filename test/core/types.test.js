@@ -623,6 +623,11 @@ Hooks.empty().set(decrease.receiving, { id: 'rewrite', priority: 0, invoke: (sta
 decrease.cancel(cancelled, 'BLOCKED');
 // @ts-expect-error an HP dodge reason is outside EP's cancellation protocol.
 resource.ep.damage.cancel({ type: 'NORMAL', amount: 10 }, 'MISS', new Set());
+declare const calculated: resource.hp.damage.Calculated;
+const fixedDamage = { ...calculated, output: decrease.fix(calculated.output) } satisfies resource.hp.damage.Calculated;
+fixedDamage.output.type satisfies 'FIXED';
+// @ts-expect-error Apply must decide whether an HP damage output is cancelled.
+const cancelledDamage: resource.hp.damage.Calculated = { ...calculated, output: cancelled };
 declare const request: resource.hp.damage.Request;
 const { killer, ...damageWithoutAttribution } = request;
 // @ts-expect-error attribution is explicit even if the output already has a source.

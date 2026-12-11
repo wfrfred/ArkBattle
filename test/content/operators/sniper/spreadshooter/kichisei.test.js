@@ -25,7 +25,7 @@ test("T1 counts different enemy definition IDs only, caps the post-defense bonus
         attackHit: null,
         source: host, target: victim.ref, applyWay: "MELEE",
         parameters: { type: "PHYSICAL", attack: { power: 200 } },
-    }), null).value.amount;
+    }), null).value.output.amount;
     let state = victim.state;
     let count = 0;
     for (const [id, distinct] of [["a", true], ["a", false], ["b", true], ["c", true], ["d", true], ["e", false]]) {

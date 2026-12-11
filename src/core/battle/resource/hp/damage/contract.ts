@@ -1,5 +1,5 @@
 import type { Penetration } from "../../../../unit/capability/offense/capability.js";
-import type { Pending } from "../decrease.js";
+import type { Pending, Reason } from "../decrease.js";
 import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
 import type { Ref } from "../../../../common/ref.js";
@@ -111,7 +111,9 @@ export function createRequest(input: RequestInput): Request {
 
 export interface Calculated {
     readonly type: DamageType;
-    readonly amount: number;
+    readonly power: number;
+    readonly formulaAmount: number;
+    readonly output: Pending<Reason, "NORMAL" | "FIXED">;
 }
 
 export type Application = DecreaseApplication;

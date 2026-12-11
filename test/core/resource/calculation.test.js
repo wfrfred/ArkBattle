@@ -17,6 +17,9 @@ import * as offense from "../../../dist/core/unit/capability/offense/index.js";
 import { spawn } from "../../helpers/unit.js";
 import * as modifier from "../../../dist/core/common/modifier.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
+import { install } from "../../../dist/core/effect/index.js";
+import { shelter } from "../../../dist/core/effects/protection/index.js";
+import { effectInitial } from "../../helpers/effect.js";
 
 function damageRequest(source, target, power, type = "TRUE", penetration = { fixed: 0, proportional: 0 }) {
     const attack = { power, multiplier: 1, addition: 0 };
@@ -43,7 +46,7 @@ function injuryRequest(target, type, power, source = null) {
     return { target, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type, power } };
 }
 
-test("HP-01: formulas use the calculated type and sampled defenses without beginning reception", () => {
+test("HP-01: calculation exposes each stage and Apply starts reception with the supplied fixed output", () => {
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
@@ -64,10 +67,10 @@ test("HP-01: formulas use the calculated type and sampled defenses without begin
         ["TRUE", 1000, undefined, 1000],
         ["ELEMENTAL", 1000, undefined, 600],
     ]) {
-        assert.equal(hpDamage.calculateDamage(state, damageRequest(source, target, power, type, penetration), null).value.amount, expected);
+        assert.equal(hpDamage.calculateDamage(state, damageRequest(source, target, power, type, penetration), null).value.formulaAmount, expected);
     }
 
-    let receptions = 0;
+    const phases = [];
     state = update(
         state,
         source,
@@ -76,18 +79,24 @@ test("HP-01: formulas use the calculated type and sampled defenses without begin
                 priority: 0,
                 id: "stronger-output",
                 invoke(current, { request }, parameters) {
+                    phases.push("source formula");
                     assert.equal(request.attackType, "ADDITION");
                     assert.equal(request.applyWay, "ALL");
                     return {
                         state: current,
-                        value: { ...parameters, attack: { ...parameters.attack, multiplier: 2 } },
+                        value: { ...parameters, attack: { ...parameters.attack, multiplier: 2, addition: 50 } },
                     };
                 },
             }),
             units.setHook(hpDamage.output, {
                 priority: 0,
                 id: "final-output",
-                invoke: (current, _context, amount) => ({ state: current, value: amount + 5 }),
+                invoke(current, { type }, amount) {
+                    phases.push("output");
+                    assert.equal(type, "ARTS");
+                    assert.equal(amount, 325);
+                    return { state: current, value: amount * 0.8 };
+                },
             }),
         ),
     );
@@ -95,28 +104,31 @@ test("HP-01: formulas use the calculated type and sampled defenses without begin
         state,
         target,
         units.compose(
-            units.compose(
-                units.setHook(hpDamage.targetFormula, {
-                    priority: 0,
-                    id: "arts-conversion",
-                    invoke: (current, _context, parameters) => ({
+            units.setHook(hpDamage.targetFormula, {
+                priority: 0,
+                id: "arts-conversion",
+                invoke(current, _context, parameters) {
+                    phases.push("target formula");
+                    return {
                         state: current,
                         value: {
                             type: "ARTS",
                             attack: { ...parameters.attack, power: parameters.attack.power + 50 },
-                            penetration: { fixed: 10, proportional: 0.5 },
+                            penetration: { fixed: 30, proportional: 0 },
                         },
-                    }),
-                }),
-                units.setHook(hpDecrease.receiving, {
-                    priority: 0,
-                    id: "receive",
-                    invoke(current, _context, pending) {
-                        receptions++;
-                        return { state: current, value: pending };
-                    },
-                }),
-            ),
+                    };
+                },
+            }),
+            units.setHook(hpDamage.beforeReceive, {
+                priority: 0,
+                id: "try-cancelling-fixed-output",
+                invoke(current, { calculated, forbidden }, pending) {
+                    phases.push("before receive");
+                    assert.equal(pending, calculated.output);
+                    assert.deepEqual(pending, { type: "FIXED", amount: 260 });
+                    return { state: current, value: hpDecrease.cancel(pending, "MISS", forbidden) };
+                },
+            }),
             vitality.setRestriction({
                 group: null,
                 id: "arts-only",
@@ -125,22 +137,38 @@ test("HP-01: formulas use the calculated type and sampled defenses without begin
             }),
         ),
     );
-    const request = { ...damageRequest(source, target, 100, "PHYSICAL"), attackType: "ADDITION", applyWay: "ALL" };
+    state = install(state, target, shelter(0.5), effectInitial).state;
+    const request = { ...damageRequest(source, target, 250, "PHYSICAL"), attackType: "ADDITION", applyWay: "ALL" };
     const calculated = hpDamage.calculateDamage(state, request, null);
-    assert.deepEqual(calculated.value, { type: "ARTS", amount: 200 });
+    assert.deepEqual(calculated.value, {
+        type: "ARTS", power: 650, formulaAmount: 325, output: { type: "NORMAL", amount: 260 },
+    });
     assert.equal(request.parameters.type, "PHYSICAL");
-    assert.equal(request.parameters.attack.multiplier, 1);
+    assert.deepEqual(request.parameters.attack, { power: 250, multiplier: 1, addition: 0 });
     assert.equal(get(calculated.state, 1).vitality.health.hp, 1000);
-    assert.equal(receptions, 0);
+    assert.deepEqual(phases, ["source formula", "target formula", "output"]);
     state = update(calculated.state, target, vitality.setContribution("resistance", {
         group: null,
         id: "later-resistance", value: [modifier.create({ finalAddition: 20 })],
     }));
-    const applied = hpDamage.applyDamage(request, { ...calculated, state }, null);
-    assert.equal(applied.value.application.hpLoss, 200);
+    const normal = hpDamage.applyDamage(request, { ...calculated, state }, {
+        exclude: [[hpDamage.beforeReceive, null]], forbidden: new Set(),
+    });
+    assert.equal(normal.value.application.hpLoss, 130);
+
+    const fixed = { state, value: { ...calculated.value, output: hpDecrease.fix(calculated.value.output) } };
+    const cancelled = hpDamage.applyDamage(request, fixed, null);
+    assert.deepEqual(cancelled.value, {
+        type: "CANCELLED", received: { type: "CANCELLED", amount: 260, reason: "MISS" },
+    });
+    assert.equal(get(cancelled.state, 1).vitality.health.hp, 1000);
+
+    const applied = hpDamage.applyDamage(request, fixed, { exclude: [], forbidden: new Set(["MISS"]) });
+    assert.deepEqual(applied.value.received, { type: "FIXED", amount: 260 });
+    assert.equal(applied.value.application.hpLoss, 260);
     assert.equal(applied.value.killed, false);
-    assert.equal(get(applied.state, 1).vitality.health.hp, 800);
-    assert.equal(receptions, 1);
+    assert.equal(get(applied.state, 1).vitality.health.hp, 740);
+    assert.deepEqual(phases, ["source formula", "target formula", "output", "before receive", "before receive"]);
 });
 
 test("HP penetration merges per-hit additions into the current source's final-type attributes", () => {
@@ -175,7 +203,9 @@ test("HP penetration merges per-hit additions into the current source's final-ty
     // Fixed = (15 + 5) * 2 * 1.5 = 60; proportional = min(1.5, (0.9 + 0.2) * 1.5).
     // Effective RES = (80 - 60) * (1 - 1.5) = -10.
     const calculated = calculate(state);
-    assert.deepEqual(calculated.value, { type: "ARTS", amount: 1100 });
+    assert.deepEqual(calculated.value, {
+        type: "ARTS", power: 1000, formulaAmount: 1100, output: { type: "NORMAL", amount: 1100 },
+    });
     state = calculated.state;
     assert.deepEqual(offense.resolvePenetration(state, source.get(state), "PHYSICAL"), { fixed: 150, proportional: 0 });
     assert.deepEqual(offense.resolvePenetration(state, source.get(state), "ARTS"), { fixed: 45, proportional: 1.35 });
@@ -183,9 +213,9 @@ test("HP penetration merges per-hit additions into the current source's final-ty
     // No source capability or invalid source identity uses default attribute bounds, independent of killer.
     const plain = spawn(state, { id: "plain", hooks: Hooks.empty() }, [2, 0]);
     state = plain.state;
-    assert.equal(calculate(state, { ...request, source: plain.ref }).value.amount, 400);
-    assert.equal(calculate(state, { ...request, source: null }).value.amount, 400);
-    assert.equal(calculate(state, { ...damageRequest(null, receiver.ref, 1000, "ARTS", { fixed: -20, proportional: 1.5 }), killer: source }).value.amount, 1000);
+    assert.equal(calculate(state, { ...request, source: plain.ref }).value.formulaAmount, 400);
+    assert.equal(calculate(state, { ...request, source: null }).value.formulaAmount, 400);
+    assert.equal(calculate(state, { ...damageRequest(null, receiver.ref, 1000, "ARTS", { fixed: -20, proportional: 1.5 }), killer: source }).value.formulaAmount, 1000);
 
     state = units.update(state, source, units.compose(
         offense.clearPenetrationRange("ARTS", "proportional"),
@@ -195,17 +225,17 @@ test("HP penetration merges per-hit additions into the current source's final-ty
             priority: 0,
             invoke(current) {
                 assert.equal(source.get(current).lifecycle, "ENDING");
-                assert.equal(calculate(current).value.amount, 400);
+                assert.equal(calculate(current).value.formulaAmount, 400);
                 return { state: current, value: undefined };
             },
         }),
     ));
-    assert.equal(calculate(state).value.amount, 840);
+    assert.equal(calculate(state).value.formulaAmount, 840);
     state = units.remove(state, source, { reason: "RETREAT" });
     const redeployed = spawn(state, sourceDefinition, [0, 0]);
     state = units.update(redeployed.state, redeployed.ref, offense.setPenetrationContribution("ARTS", "proportional", entry("current", { addition: 0.5 })));
-    assert.equal(calculate(state, { ...request, killer: redeployed.ref }).value.amount, 400);
-    assert.equal(calculate(state, { ...request, source: redeployed.ref }).value.amount, 940);
+    assert.equal(calculate(state, { ...request, killer: redeployed.ref }).value.formulaAmount, 400);
+    assert.equal(calculate(state, { ...request, source: redeployed.ref }).value.formulaAmount, 940);
 });
 
 test("HP-02: independent Calculate results retain their own business state and only the supplied result is applied", () => {

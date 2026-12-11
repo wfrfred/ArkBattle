@@ -56,7 +56,15 @@ function loss(
 
             return damage.applyDamage(
                 request,
-                { state: battle, value: { type: "TRUE", amount } },
+                {
+                    state: battle,
+                    value: {
+                        type: "TRUE",
+                        power: amount,
+                        formulaAmount: amount,
+                        output: { type: "NORMAL", amount },
+                    },
+                },
                 null,
             ).state;
         },

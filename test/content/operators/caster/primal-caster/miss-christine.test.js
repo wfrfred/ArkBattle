@@ -65,9 +65,9 @@ test("PRI-X's hidden talent increases outgoing attack multiplier during unconsum
         source: host, target: victim.ref, applyWay: "RANGED",
         parameters: { type: "ARTS", attack: { power: parameters.attributes.attack } },
     });
-    const ordinary = damage.calculateDamage(victim.state, request, null).value.amount;
+    const ordinary = damage.calculateDamage(victim.state, request, null).value.output.amount;
     const state = applyParalysis(victim.state, victim.ref, createParalysisEffect(3));
-    const boosted = damage.calculateDamage(state, request, null).value.amount;
+    const boosted = damage.calculateDamage(state, request, null).value.output.amount;
     near(boosted, ordinary * parameters.palsyingBonus);
 });
 

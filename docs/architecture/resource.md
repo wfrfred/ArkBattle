@@ -23,7 +23,7 @@ Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与�
 
 各业务区分计算输出、接收量和实际变化：
 
-- 全部 Output 完成后以 `max(0, output)` 形成 Calculated；负值不反转方向。零计算输出由 Apply 拒绝，已完成的计算状态仍保留。
+- 全部 Output 完成后以 `max(0, output)` 形成最终计算输出量。零计算输出由 Apply 拒绝，已完成的计算状态仍保留。
 - 接收中不逐项截零，全部接收完成后才将未取消的 amount 截为非负。正数计算输出接收为零，或实际变化为零，仍可成功。
 - 资源报告在写点固定，后续嵌套恢复、伤害、属性变化或离场不重算；Applied 只通知成功提交。UI 仅消费实际变化，普通伤疗成功零变化仍有对应零值 Event，参见 [Event](event.md)。
 
@@ -36,6 +36,17 @@ Outcome 使用 type 判别：REJECTED 表示未获受理，CANCELLED 保留取�
 Request 保存来源、目标、初始 parameters 及发起时确定的事实。来源与目标使用 Typed Ref；source 可为 null，来源已注销或 ENDING 时不派发其普通输出 Hook，但不否定目标仍可接收已采样输出。
 
 Formula 以原始 Parameters 为初值逐项接续。当前参数可改变伤害类型；基础公式、OutputContext.type 与 Calculated.type 使用改变后的实际类型，不重新读取 Request.parameters.type。防御与抗性在 Formula 后采样，Apply 不因之后属性变化自动重算。
+
+HP Damage 的 `Calculated` 保存同一笔计算的四项事实。
+
+| 字段 | 取值时点 |
+| --- | --- |
+| `type` | 双方 Formula Hook 执行完后的最终伤害类型 |
+| `power` | 按最终参数计算的威力 `max(0, power × multiplier + addition)`，尚未计算防御、抗性或保底 |
+| `formulaAmount` | 防御、抗性和保底计算完成后，交给来源 Output Hook 的数值 |
+| `output` | 来源 Output Hook 执行完成且截为非负的结果，以 `Pending<Reason, "NORMAL" \| "FIXED">` 表达初始接收工作值 |
+
+`calculateDamage` 产生 `NORMAL` 输出，需要从第一道接收 Hook 就固定数值的调用方可对该输出使用 `hp.decrease.fix`。对于明确跳过 Calculate 并直接提交已定真实伤害的路径，调用方可提供同一数额作为威力、公式结果与输出量。接收和提交阶段的 Hook 可从 `calculated.power` 读取保存的威力。[防抗前威力证据](../research/cases/96-decel-binder-chain-and-link.md#链接传导的计算边界)
 
 Context 只保留本阶段所需的固定事实：基础为 request，普通业务接收增加 calculated 及本次取消权限，提交增加 received，Applied 增加固定 application，HP 的 Completed 保存同一最终 outcome。目标从 request.target 取得。Calculated 不复制来源、目标或实时 HP／Effect；弹道和跨阶段业务所需样本由具体内容明确保存，不能用命中时查询来源冒充发射时采样。
 
@@ -95,6 +106,8 @@ HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK
 ## 接收工作值、数值固定与取消
 
 HP Damage／Healing 保留各自的 beforeReceive；准入后的目标 receiving 和来源 beforeCommit 分别归 hp.decrease／hp.increase。同一方向共享 Reason、Pending、Next、fix、cancel；共享 Context 以 type 区分 DAMAGE／ADJUSTMENT 或 HEALING／ADJUSTMENT。普通 HP beforeReceive 接续同方向 Pending，但保留普通业务的 Context。内容按实际适用性判断 type 和普通请求分类，不将所有减少视为伤害或所有增加视为治疗。EP Damage 的 beforeReceive 与 receiving 仍使用同一业务 ReceivingHook、不同键；EP Healing 只有 beforeReceive，Pending 仅含 amount，没有准入后的 receiving 或取消协议。
+
+HP Damage 的首个 `beforeReceive` 直接读取 `Calculated.output`。确定 `FIXED` 后，取消权限仍由这次 Apply 的 `forbidden` 独立决定。[固定接收的实际用例](../research/cases/71-reaper-heartcandle.md#心烛与原敌人是两次结算)
 
 | 当前 Pending | 可返回的后继 | 数值约束 |
 | --- | --- | --- |

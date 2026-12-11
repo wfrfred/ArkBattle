@@ -15,5 +15,17 @@ export function loseHp(battle: BattleState, host: Ref<Unit & Vitality>, amount: 
         parameters: { type: "TRUE", attack: { power: amount } },
     });
 
-    return applyDamage(request, { state: battle, value: { type: "TRUE", amount } }, null).state;
+    return applyDamage(
+        request,
+        {
+            state: battle,
+            value: {
+                type: "TRUE",
+                power: amount,
+                formulaAmount: amount,
+                output: { type: "NORMAL", amount },
+            },
+        },
+        null,
+    ).state;
 }

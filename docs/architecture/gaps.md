@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **9 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数与技能接续 |
-| 待讨论 / 待落地 | **15 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **11 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续与 HP 伤害计算结果 |
+| 待讨论 / 待落地 | **13 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -31,9 +31,9 @@
 | | **#20** | 冻结组成拆分（根 / 配对 Holder / 独立减抗）与按身份清洗 | Effect (`cold`) | 待讨论 | 配合 **#15**（老鲤） |
 | | **#16** | 标准麻痹细契约（增量 / 临时 cap / overflow / 留层 / 真实状态） | Effect (`paralysis`) | 待讨论 | 配合 **#21** |
 | | **#21** | `Action` 预释放观察 → 最终释放接纳两阶段 | Action (`release`) | 待讨论 | 配合 **#16** |
-| **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 待讨论 | 与 #10/#19/#22 同批定界 |
-| | **#10** | HP Damage 真实弹道发射者（独立于 `source`/`killer`） | HP Damage | 待讨论 | 同上 |
-| | **#19** | `Calculated` 保留防抗前实际最终威力 | HP Damage | 待讨论 | 同上 |
+| **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 已落地 | `Calculated.output` |
+| | **#10** | HP Damage 真实弹道发射者（独立于 `source`/`killer`） | HP Damage | 待讨论 | Request 来源身份 |
+| | **#19** | `Calculated` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Calculated.power` |
 | | **#22** | 公式源与真实伤害源分离（`NONE` 跳源公式及源穿透） | HP Damage | 待讨论 | 解锁 **#23** |
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
 | | **#11** | 标准庇护原位调强 + `DEFAULT` 动态重新竞争 | Effect (`reconcile`) | 待讨论 | 触碰覆盖竞争层 |
@@ -126,12 +126,12 @@
 
 ---
 
-### 第 3 档：`HP Damage` 管线整体收口（4 项同批设计）
+### 第 3 档：`HP Damage` 管线整体收口
 
-全部落于 [resource.md](resource.md) 与 `src/core/battle/resource/hp/damage/`（[contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[calculate.ts](../../src/core/battle/resource/hp/damage/calculate.ts)、[apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)），应一次定清 `Request → Calculated → ReceivingContext` 字段契约：
+本组共同涉及 `Request → Calculated → ReceivingContext`。领域契约见 [Resource](resource.md)，实现归 [contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[calculate.ts](../../src/core/battle/resource/hp/damage/calculate.ts) 和 [apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)。
 
-#### #8 初始 `FIXED` 接收权限
-- **目标与现态**：当前 `applyDamage` 固定以 `NORMAL` 进入首个 `beforeReceive`。需支持单笔请求以初始 `FIXED` 权限进入首个 `beforeReceive`，独立于 `forbidden` 取消类别，保留其余合法 Hook、公式计算与归属。
+#### #8 初始 `FIXED` 接收权限（已落地）
+- `Calculated.output` 保存 `NORMAL` 或 `FIXED` 的初始接收工作值，首个 `beforeReceive` 直接读取它。具体取消权限由 Apply 的 `forbidden` 决定。[接收契约](resource.md#接收工作值数值固定与取消)
 - **消费者**：干员 1（隐德来希 S3）。
 - **依据**：[Case 71](../research/cases/71-reaper-heartcandle.md)。
 
@@ -140,10 +140,10 @@
 - **消费者**：干员 2（塔露拉反击识别敌友弹与发射者；W 佐证）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 84](../research/cases/84-artilleryman-w-mines-and-attached-bombs.md)。
 
-#### #19 `Calculated` 保留防抗前实际最终威力
-- **目标与现态**：当前 `Calculated` 仅含 `type` / `amount`。需将经过双方 Formula、尚未扣减防抗前的实际最终威力作为不可变本笔事实保留在 `Calculated` 中，不重跑 Hook，也不等同 `request.power`、接收值或实损。
+#### #19 `Calculated` 保留防抗前实际最终威力（已落地）
+- `Calculated.power` 保存双方 Formula 后、防抗前的最终威力。`formulaAmount` 保存防抗及保底后的公式结果，`output` 保存来源 Output Hook 后的工作值。[计算结果契约](resource.md#固定-request-与当前工作值)
 - **消费者**：干员 1（溯光星源；另有模式消费者霍尔海雅 ISW-α3）。
-- **依据**：[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)。
+- **依据**：[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 90](../research/cases/90-core-caster-winds-and-spells.md)。
 
 #### #22 公式来源选择与真实伤害来源分离
 - **目标与现态**：当前 `calculateDamage` 的来源公式与 `Offense` 穿透均绑定 `request.source`，仅排除 `sourceFormula` 仍会套用来源穿透。需支持显式 `NONE` 公式源：同时跳过来源 Formula 与来源 `Offense` 穿透，保留目标 Formula、真实 `source` 输出 / Apply 与击杀归属。独立于 **#19**，解锁 **#23**。

@@ -52,7 +52,15 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
 
                 battle = applyDamage(
                     request,
-                    { state: battle, value: { type: "TRUE", amount } },
+                    {
+                        state: battle,
+                        value: {
+                            type: "TRUE",
+                            power: amount,
+                            formulaAmount: amount,
+                            output: { type: "NORMAL", amount },
+                        },
+                    },
                     null,
                 ).state;
 

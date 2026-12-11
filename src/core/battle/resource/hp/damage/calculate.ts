@@ -46,13 +46,15 @@ export function calculateDamage(
         return { state: battle, value: undefined };
     }
 
-    const amount = formula(battle, request.source?.get(battle), target, parameters);
+    const attack = parameters.attack;
+    const power = Math.max(0, attack.power * attack.multiplier + attack.addition);
+    const formulaAmount = formula(battle, request.source?.get(battle), target, parameters, power);
     const output = dispatch(
         battle,
         request.source,
         outputKey,
         { ...context, type: parameters.type },
-        amount,
+        formulaAmount,
         options,
         unavailable,
     );
@@ -61,7 +63,12 @@ export function calculateDamage(
         state: output.state,
         value: unavailable(output.state)
             ? undefined
-            : { type: parameters.type, amount: Math.max(0, output.value) },
+            : {
+                  type: parameters.type,
+                  power,
+                  formulaAmount,
+                  output: { type: "NORMAL", amount: Math.max(0, output.value) },
+              },
     };
 }
 
@@ -70,10 +77,8 @@ function formula(
     source: Unit | undefined,
     target: Unit & Vitality,
     parameters: Parameters,
+    power: number,
 ): number {
-    const attack = parameters.attack;
-    const power = Math.max(0, attack.power * attack.multiplier + attack.addition);
-
     switch (parameters.type) {
         case "PHYSICAL":
         case "ARTS": {
