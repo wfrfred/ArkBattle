@@ -25,6 +25,6 @@ S2 手动，消耗 15，初始 5–13，开场 Skill_2_Begin 8 帧，30 秒生�
 
 ## 接口与验收边界
 
-公共 [chain.select/execute](../../../src/content/common/actions/chain.ts) 已支持免费预算与任意通常逐跳倍率，现有布尔 free 同时决定本段免费和仅下一跳不衰减。X3 需要在免费段设置后续独立的免衰减次数。建议保留现有免费选择、锁名单与正常乘区，在公共单链结算中表达免费段的后续免衰减次数（默认一次，X3 两次）。把 A 一并标免费会错误放入第五人；分支的 recipientMultiplier 只有来源及本段目标、没有该次清单次序，且不影响后续，不能实现同一目标随链顺序变化而变化的倍率。这是 Content 共享接口的实际扩充；低血比/准入、重构体定位、0.6 秒附件和 S3 即达运输由链愈分支或本人拼装。全局目标限制已经允许按身份忽略特定限制，唯独本次链的特殊标记可穿过禁疗选择，沿用已绑定 Healing 的项目规则。[链愈弹道](../../../src/content/operators/medic/chain-medic/projectile.ts) · [目标限制](../../../src/core/unit/capability/targetable/capability.ts)
+原公共单链接口的布尔 free 同时决定本段免费和仅下一跳不衰减，不能直接表达 X3。#13 收口后，[公共链式配方](../../../src/content/common/chain.ts) 分离单步选择、普通路径与累计倍率；链愈师分支独立管理免费名额，并明确配置免费目标授予的免衰减次数（普通一次，X3 两次）。把 A 一并标免费会错误放入第五人；分支的 recipientMultiplier 只有来源及本段目标、没有该次清单次序，且不影响后续，不能实现同一目标随链顺序变化而变化的倍率。这是已落地的 Content 共享配方边界；低血比/准入、重构体定位、0.6 秒附件和 S3 即达运输由链愈分支或本人拼装。全局目标限制已经允许按身份忽略特定限制，唯独本次链的特殊标记可穿过禁疗选择，沿用已绑定 Healing 的项目规则。[链愈弹道](../../../src/content/operators/medic/chain-medic/projectile.ts) · [目标限制](../../../src/core/unit/capability/targetable/capability.ts)
 
 原位及异格 SELF 是新 Unit 正常入场，技能接续沿用既有 #7，恢复已有期限且不重复支付或发开技通知；本技能不可手动停止。其余生命修改、不死、普通光环竞争、手牌库存及两种重构体的场上关系由现有 Core 与个体状态组合。未进行正式客户端对局或验证 XLua 热替换。[跨实例契约](64-fighter-threshold-and-bellone.md) · [Deployment](../../architecture/deployment.md#特殊移动)

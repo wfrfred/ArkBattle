@@ -10,7 +10,7 @@
 ## 共享程序与边界
 
 - [attack.ts](../../../../../src/content/operators/caster/chain-caster/attack.ts) 提供普通候选、起手锁定根目标以及链弹道输出，可配置根目标数、每链参数、动作时序与等待弹道完成的关系。
-- [projectile.ts](../../../../../src/content/operators/caster/chain-caster/projectile.ts) 在抵达位置重新选首段，再按当前段位置选 1.7 半径内最近剩余目标（等距依普通仇恨排序），固定名单，单链内不重复；逐段先尝试停顿再伤害，强停或超时仅保底原目标、消除不结算。复用跨类别 [chain.ts](../../../../../src/content/common/actions/chain.ts) 的链名单和逐段倍率程序，而非把治疗链、具有免费段的链一并定义成普通链术师特性。
+- [projectile.ts](../../../../../src/content/operators/caster/chain-caster/projectile.ts) 在抵达位置重新选首段，再按当前段位置选 1.7 半径内最近剩余目标（等距依普通仇恨排序），固定名单，单链内不重复；逐段先尝试停顿再伤害，强停或超时仅保底原目标、消除不结算。复用跨类别 [chain.ts](../../../../../src/content/common/chain.ts) 的去重选择、固定路径与倍率计划；实际逐段状态接续归本分支，不管理免费治疗目标或动态弹跳。
 - 尚无实际消费者的 CHA-X 仅记录已证数值与技能覆写轴，不预设特殊技能链或终止策略；多根之间允许重复命中。同一链的运输、释放占用与技能变体须以各自绑定核实。
 
 ## 已接入干员
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-- [chain-caster.test.js](../../../../../test/content/operators/caster/chain-caster/chain-caster.test.js)：抵达再选、逐段衰减与 CHA-Y 普通／技能链解除衰减；不代表 CHA-X 已验收。
+- [chain-caster.test.js](../../../../../test/content/operators/caster/chain-caster/chain-caster.test.js)：抵达再选、锁定后中段离场仍保留段位倍率与 CHA-Y 普通／技能链解除衰减；不代表 CHA-X 已验收。

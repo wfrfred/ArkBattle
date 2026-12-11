@@ -1,9 +1,10 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { chain, topK } from "../../../../../core/common/collection/order.js";
+import { chain } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as replacement from "../../../../common/actions/replacement.js";
+import { selectPreferUnvisited } from "../../../../common/chain.js";
 import { hatred } from "../../../../common/targeting.js";
 import { behavior, slot, timing } from "../attack.js";
 import * as flight from "../projectile.js";
@@ -72,20 +73,13 @@ function launcher(skill: Skill) {
             }
 
             const owner = after.state.source.get(battle) ?? after.state.selectionSource;
-            const candidates = eligible(battle, owner)
-                .filter(
-                    targeting.inRange(after.position, [
-                        { type: "CIRCLE", radius: 1.7, offset: [0, 0] },
-                    ]),
-                )
-                .filter((target) => ref(target) !== previous);
+            const candidates = eligible(battle, owner).filter(
+                targeting.inRange(after.position, [
+                    { type: "CIRCLE", radius: 1.7, offset: [0, 0] },
+                ]),
+            );
             const compare = chain(targeting.distance(after.position), hatred(battle));
-            const next =
-                topK(
-                    candidates.filter((target) => !history.includes(ref(target))),
-                    1,
-                    compare,
-                )[0] ?? topK(candidates, 1, compare)[0];
+            const next = selectPreferUnvisited(candidates, compare, history);
             if (next === undefined) {
                 return battle;
             }

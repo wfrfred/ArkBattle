@@ -24,9 +24,12 @@ export function healingChain(parameters: Parameters, extraTargets = 0): Chain {
         ...parameters.chain,
         maxTargets: parameters.chain.maxTargets + extraTargets,
         ...(talent === null
-            ? {}
+            ? { freeTarget: null }
             : {
-                  freeSegment: (source, target) => source.ref === target.ref,
+                  freeTarget: {
+                      matches: (source, target) => source.ref === target.ref,
+                      exemptionsAfter: 1,
+                  },
                   recipientMultiplier: (source, target) => (source === target ? talent : 1),
               }),
     };

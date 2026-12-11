@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-`char_4224_turdus` 的链愈师参数适配，支持两个技能槽及 XAH-X 三级模组。通过 `parameters.resolve(configuration, tables)` 解析调用方提供的表格数值，`unit.create(parameters)` 与 `unit.createCard(parameters)` 分别组装单位和卡牌。验收：[乌啾](../../../../../test/content/operators/medic/chain-medic/ukusik.test.js)、[共享链式结算](../../../../../test/content/actions/chain.test.js)。
+`char_4224_turdus` 的链愈师参数适配，支持两个技能槽及 XAH-X 三级模组。通过 `parameters.resolve(configuration, tables)` 解析调用方提供的表格数值，`unit.create(parameters)` 与 `unit.createCard(parameters)` 分别组装单位和卡牌。验收：[乌啾](../../../../../test/content/operators/medic/chain-medic/ukusik.test.js)、[共享链式结算](../../../../../test/content/common/chain.test.js)。
 
 ## 关键机制与依据
 

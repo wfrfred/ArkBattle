@@ -13,7 +13,7 @@ import type { Sided } from "../../../../core/unit/capability/classification/inde
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
-import * as chain from "../../../common/actions/chain.js";
+import * as chain from "../../../common/chain.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -60,11 +60,16 @@ function select(
         return [];
     }
 
-    return chain.select(primary, {
+    return chain.path(
+        primary,
+        (previous, history) =>
+            chain.selectUnvisited(
+                eligible.filter(jumpRange(previous.position)),
+                order(previous.position),
+                history,
+            ),
         maxTargets,
-        candidates: (previous) => eligible.filter(jumpRange(previous.position)),
-        compare: (previous) => order(previous.position),
-    });
+    );
 }
 
 function hit(chainConfig: Chain, attackScale: number) {
@@ -86,55 +91,55 @@ function hit(chainConfig: Chain, attackScale: number) {
                       self.position,
                       chainConfig.maxTargets,
                   )
-                : [{ target, free: false }];
+                : [target];
 
-        return chain.execute<Target>(
-            battle,
+        for (const { target: receiver, multiplier } of chain.attenuate(
             targets,
             chainConfig.jumpMultiplier,
-            (battle, receiver, multiplier) => {
-                if (!canReceiveHp(battle, receiver)) {
-                    return battle;
-                }
+        )) {
+            if (!canReceiveHp(battle, receiver)) {
+                continue;
+            }
 
-                battle = install(battle, receiver, sluggish, {
-                    source: source.get(battle) === undefined ? null : source,
-                    enabled: true,
-                    scopes: [],
-                    resistable: false,
-                    durable: false,
-                    expiration: duration(chainConfig.sluggishTicks),
-                }).state;
+            battle = install(battle, receiver, sluggish, {
+                source: source.get(battle) === undefined ? null : source,
+                enabled: true,
+                scopes: [],
+                resistable: false,
+                durable: false,
+                expiration: duration(chainConfig.sluggishTicks),
+            }).state;
 
-                if (!canReceiveHp(battle, receiver)) {
-                    return battle;
-                }
+            if (!canReceiveHp(battle, receiver)) {
+                continue;
+            }
 
-                const attacker = source.get(battle);
-                const request = damage.createRequest({
-                    attackHit: snapshot.attackHit,
-                    source: attacker === undefined ? null : source,
-                    target: receiver,
-                    applyWay: "RANGED",
-                    parameters: {
-                        type: "ARTS",
-                        attack: {
-                            power:
-                                attacker === undefined
-                                    ? snapshot.attack
-                                    : resolveAttack(battle, attacker),
-                            multiplier: attackScale * multiplier,
-                        },
+            const attacker = source.get(battle);
+            const request = damage.createRequest({
+                attackHit: snapshot.attackHit,
+                source: attacker === undefined ? null : source,
+                target: receiver,
+                applyWay: "RANGED",
+                parameters: {
+                    type: "ARTS",
+                    attack: {
+                        power:
+                            attacker === undefined
+                                ? snapshot.attack
+                                : resolveAttack(battle, attacker),
+                        multiplier: attackScale * multiplier,
                     },
-                });
+                },
+            });
 
-                return damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
-            },
-        );
+            battle = damage.applyDamage(
+                request,
+                damage.calculateDamage(battle, request, null),
+                null,
+            ).state;
+        }
+
+        return battle;
     };
 }
 

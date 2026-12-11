@@ -9,7 +9,7 @@
 ## 共享程序与边界
 
 - [gate.ts](../../../../../src/content/operators/sniper/loopshooter/gate.ts) 的 `hooks`、`available`、`register`、`release` 依实际投射物 Ref 维护本部署实例的门禁；动作结束、技能切换不强制解除门禁。异常终结注销 Ref 防止永久锁攻是项目政策，不等于已证原生正常回收。
-- [projectile.ts](../../../../../src/content/operators/sniper/loopshooter/projectile.ts) 的 `launch`、`output`、`advanceAge`、`fly`、`returnToSource`、`release` 提供登记、输出、寿命、往返运动和终结注销，`normalProjectile` 实现普通出程与返程。技能的弹跳、停留、路径、次数及返程参数按实际模式核实，不都沿用普通弹；来源离场不直接阻止出程，返程失去来源即停止。
+- [projectile.ts](../../../../../src/content/operators/sniper/loopshooter/projectile.ts) 的 `launch`、`output`、`advanceAge`、`fly`、`returnToSource`、`release` 提供登记、输出、寿命、往返运动和终结注销，`normalProjectile` 实现普通出程与返程。技能的弹跳、停留、路径、次数及返程参数按实际模式核实，不都沿用普通弹；水灯心 S1 在抵达时用[单步选择器](../../../../../src/content/common/chain.ts) 优先未访问者，历史、预算及回程归本弹体；来源离场不直接阻止出程，返程失去来源即停止。
 - [targeting.ts](../../../../../src/content/operators/sniper/loopshooter/targeting.ts) 提供 `eligible`、`targets`；[attack.ts](../../../../../src/content/operators/sniper/loopshooter/attack.ts) 的 `slot`、`timing`、`behavior` 组合门禁、地空单目标、已核 30F 时序及锁定／重选政策，其他模式时序须据实际资源选择。
 - [module.ts](../../../../../src/content/operators/sniper/loopshooter/module.ts) 的 `closeRangeAttack` 配置 X，复用 [狙击公共近距来源倍率](../../../../../src/content/operators/sniper/common/close-range.ts)，范围形状仍由分支绑定。
 

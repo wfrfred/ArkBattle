@@ -51,6 +51,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const chain = {
         maxTargets: value(root, "attack@chain.max_target"),
         jumpMultiplier: value(root, "attack@chain.atk_scale"),
+        freeTarget: null,
     };
     const selected = resolveSkill(skill);
     assertPositiveSafeInteger(chain.maxTargets, "chain maximum targets");

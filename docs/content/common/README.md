@@ -35,7 +35,7 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | [startup.ts](../../../src/content/common/actions/startup.ts) | 普通未付费技能开场：同步阻止再次普通攻击并取消现有普通攻击，等待正常结束后提交请求；中断不支付/不施法。具体技能声明 startup、排除自动选择开场 Action；不是一般独立施法。 | [startup](../../../test/content/actions/startup.test.js) |
 | [targeting.ts](../../../src/content/common/targeting.ts) | 普通仇恨比较、近战阻挡优先再按调用方显式几何范围补选及敌方存在资格。presentEnemy 不等于普通合法受击者；特殊层、仇恨、排序与目标预算由消费者定义，普通候选可以直接组合 Core 谓词。 | [targeting](../../../test/content/common/targeting.test.js) |
 
-[单链结算](../../../src/content/common/actions/chain.ts) 是名单与倍率原语：候选、比较器及付费预算由消费者给出，锁定单链去重名单；免费段不占预算也不衰减下一跳，预算耗尽时停止。中途失效不补选、不改变锁定倍率计划；首段弹道、落点重选、真实资格与资源输出归消费者。链愈师对当段倍率、附件和来源采样的特化见其[分支契约](../operators/medic/chain-medic/README.md)。验收：[chain.test.js](../../../test/content/actions/chain.test.js)。
+[链式选择与倍率](../../../src/content/common/chain.ts) 提供纯函数 `selectUnvisited`、`selectPreferUnvisited`、`path` 与 `attenuate`。单步择敌由调用者给出候选、比较器及历史；可回访选择先排除末项、优先未访问对象。`path` 按固定访问数构建有序 Ref 路径，免费名额不属于公共路径的职责。`attenuate` 独立生成累计倍率计划，正整数授予重设后续免衰减余量，零不清除余量。一次锁名单的伤疗按计划逐段读取最新战斗状态，失效不补选、不改变后续倍率；实际逐跳弹道在抵达时调用单步选择。免费路径、局部倍率及附件见[链愈师分支](../operators/medic/chain-medic/README.md)。验收：[chain.test.js](../../../test/content/common/chain.test.js)。
 
 ## 弹道
 

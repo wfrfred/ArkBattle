@@ -1,5 +1,6 @@
 import type { State as BattleState, Result } from "../../../../core/battle/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
+import { assertNonnegativeSafeInteger } from "../../../../core/common/assert.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { by } from "../../../../core/common/predicate.js";
 import type { Ref } from "../../../../core/common/ref.js";
@@ -13,9 +14,9 @@ import type { Projectile } from "../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../core/unit/index.js";
+import { ref, type Unit } from "../../../../core/unit/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
-import * as chain from "../../../common/actions/chain.js";
+import * as chain from "../../../common/chain.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import type { Operator } from "../../common/unit.js";
 import { isHealFree, priority, recipients, type Target } from "./targeting.js";
@@ -23,7 +24,10 @@ import { isHealFree, priority, recipients, type Target } from "./targeting.js";
 export interface Chain {
     readonly maxTargets: number;
     readonly jumpMultiplier: number;
-    readonly freeSegment?: (source: Unit & Sided, target: Target) => boolean;
+    readonly freeTarget: {
+        readonly matches: (source: Unit & Sided, target: Target) => boolean;
+        readonly exemptionsAfter: number;
+    } | null;
     readonly recipientMultiplier?: (source: Ref<Operator>, target: Ref<Target>) => number;
 }
 
@@ -54,7 +58,8 @@ const adjacentTiles: readonly TilePosition[] = [
 
 const rootTile = (unit: Unit) => World.toTile(unit.position);
 
-function select(battle: BattleState, source: Unit & Sided, position: WorldPosition, config: Chain) {
+function plan(battle: BattleState, source: Unit & Sided, position: WorldPosition, config: Chain) {
+    const { maxTargets, jumpMultiplier, freeTarget } = config;
     const eligible = recipients(battle, source);
     const [primary] = topK(
         eligible.filter(by(rootTile, containsTile(World.toTile(position), [[0, 0]], "RIGHT"))),
@@ -65,13 +70,41 @@ function select(battle: BattleState, source: Unit & Sided, position: WorldPositi
         return [];
     }
 
-    return chain.select(primary, {
-        maxTargets: config.maxTargets,
-        freeSegment: (target) => config.freeSegment?.(source, target) ?? false,
-        candidates: (previous) =>
+    const next: chain.NextTarget<Target> = (previous, history) =>
+        chain.selectUnvisited(
             eligible.filter(by(rootTile, containsTile(rootTile(previous), adjacentTiles, "RIGHT"))),
-        compare: () => priority,
-    });
+            priority,
+            history,
+        );
+    if (freeTarget === null) {
+        return chain.attenuate(chain.path(primary, next, maxTargets), jumpMultiplier);
+    }
+
+    assertNonnegativeSafeInteger(maxTargets, "chain maxTargets");
+    const targets: Ref<Target>[] = [];
+    const freeTargets = new Set<Ref<Target>>();
+    let paid = 0;
+    let current: Target | undefined = primary;
+
+    while (current !== undefined && paid < maxTargets) {
+        const target = ref(current);
+        targets.push(target);
+
+        if (freeTarget.matches(source, current)) {
+            freeTargets.add(target);
+        } else {
+            paid++;
+        }
+        if (paid === maxTargets) {
+            break;
+        }
+
+        current = next(current, targets);
+    }
+
+    return chain.attenuate(targets, jumpMultiplier, (target) =>
+        freeTargets.has(target) ? freeTarget.exemptionsAfter : 0,
+    );
 }
 
 export function launcher(id: string, config: Chain, healingScale: number, attach: Attachment) {
@@ -83,62 +116,53 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
             }
 
             const { source, target, snapshot } = self.state;
-            const targets =
+            const segments =
                 reason === "ARRIVED"
-                    ? select(
+                    ? plan(
                           battle,
                           source.get(battle) ?? snapshot.selectionSource,
                           self.position,
                           config,
                       )
-                    : [{ target, free: false }];
+                    : chain.attenuate([target], config.jumpMultiplier);
 
-            return chain.execute<Target>(
-                battle,
-                targets,
-                config.jumpMultiplier,
-                (battle, receiver, multiplier) => {
-                    if (!canReceiveHp(battle, receiver)) {
-                        return battle;
-                    }
+            for (const { target: receiver, multiplier } of segments) {
+                if (!canReceiveHp(battle, receiver)) {
+                    continue;
+                }
 
-                    const current = source.get(battle);
-                    const attacker = current === undefined ? null : source;
-                    const attack =
-                        current === undefined ? snapshot.attack : resolveAttack(battle, current);
-                    if (!isHealFree(battle, receiver)) {
-                        battle = attach(
-                            battle,
-                            attacker,
-                            receiver,
-                            attack,
-                            snapshot.selectionSource,
-                        );
-                    }
+                const current = source.get(battle);
+                const attacker = current === undefined ? null : source;
+                const attack =
+                    current === undefined ? snapshot.attack : resolveAttack(battle, current);
+                if (!isHealFree(battle, receiver)) {
+                    battle = attach(battle, attacker, receiver, attack, snapshot.selectionSource);
+                }
 
-                    if (!canReceiveHp(battle, receiver)) {
-                        return battle;
-                    }
+                if (!canReceiveHp(battle, receiver)) {
+                    continue;
+                }
 
-                    const request = {
-                        source: source.get(battle) === undefined ? null : source,
-                        target: receiver,
-                        parameters: {
-                            power: attack,
-                            multiplier:
-                                healingScale *
-                                multiplier *
-                                (config.recipientMultiplier?.(source, receiver) ?? 1),
-                        },
-                    };
+                const request = {
+                    source: source.get(battle) === undefined ? null : source,
+                    target: receiver,
+                    parameters: {
+                        power: attack,
+                        multiplier:
+                            healingScale *
+                            multiplier *
+                            (config.recipientMultiplier?.(source, receiver) ?? 1),
+                    },
+                };
 
-                    return healing.applyHealing(
-                        request,
-                        healing.calculateHealing(battle, request, null),
-                        null,
-                    ).state;
-                },
-            );
+                battle = healing.applyHealing(
+                    request,
+                    healing.calculateHealing(battle, request, null),
+                    null,
+                ).state;
+            }
+
+            return battle;
         },
     );
 
