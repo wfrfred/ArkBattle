@@ -14,6 +14,11 @@ import { hasEffectiveEffect } from "./abnormal/rules.js";
 
 export type WeakenDefinition = Definition<object, Unit & offense.Offense>;
 
+export interface EncourageParameters {
+    readonly ratio: number;
+    readonly sampledAmount: number;
+}
+
 export type EncourageAttackDefinition = Definition<object, Unit & offense.Offense>;
 
 export type EncourageDefenseDefinition = Definition<object, Unit & vitality.Vitality>;
@@ -63,6 +68,12 @@ function competingAttribute<H extends Unit>(
     };
 }
 
+function encouragePriority(ratio: number): number {
+    assertNonnegativeNumber(ratio, "encourage ratio");
+
+    return Math.trunc(ratio * 1000);
+}
+
 export function weaken(ratio: number): WeakenDefinition {
     assert(
         Number.isFinite(ratio) && ratio >= 0 && ratio <= 1,
@@ -93,37 +104,46 @@ export function weaken(ratio: number): WeakenDefinition {
     };
 }
 
-export function encourageAttack(amount: number): EncourageAttackDefinition {
-    assertNonnegativeNumber(amount, "attack encourage amount");
+export function encourageAttack({
+    ratio,
+    sampledAmount,
+}: EncourageParameters): EncourageAttackDefinition {
+    assertNonnegativeNumber(sampledAmount, "attack encourage sampled amount");
 
     return competingAttribute(
         "attribute/encourage/attack",
-        amount,
-        modifier({ finalAddition: amount }),
+        encouragePriority(ratio),
+        modifier({ finalAddition: sampledAmount }),
         offense.setAttackContribution,
         offense.removeAttackContribution,
     );
 }
 
-export function encourageDefense(amount: number): EncourageDefenseDefinition {
-    assertNonnegativeNumber(amount, "defense encourage amount");
+export function encourageDefense({
+    ratio,
+    sampledAmount,
+}: EncourageParameters): EncourageDefenseDefinition {
+    assertNonnegativeNumber(sampledAmount, "defense encourage sampled amount");
 
     return competingAttribute(
         "attribute/encourage/defense",
-        amount,
-        modifier({ finalAddition: amount }),
+        encouragePriority(ratio),
+        modifier({ finalAddition: sampledAmount }),
         (entry) => vitality.setContribution("defense", entry),
         (id) => vitality.removeContribution("defense", id),
     );
 }
 
-export function encourageMaxHp(amount: number): EncourageMaxHpDefinition {
-    assertNonnegativeNumber(amount, "maximum HP encourage amount");
+export function encourageMaxHp({
+    ratio,
+    sampledAmount,
+}: EncourageParameters): EncourageMaxHpDefinition {
+    assertNonnegativeNumber(sampledAmount, "maximum HP encourage sampled amount");
 
     return competingAttribute(
         "attribute/encourage/max-hp",
-        amount,
-        modifier({ finalAddition: amount }),
+        encouragePriority(ratio),
+        modifier({ finalAddition: sampledAmount }),
         vitality.setMaxHpContribution,
         vitality.removeMaxHpContribution,
     );

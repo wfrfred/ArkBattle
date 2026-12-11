@@ -33,8 +33,8 @@ test("lethal interception retains same deployed unit, preserves durable effects,
 
     state = effects.remove(state, external.value);
     state = increaseHp(state, host, p.attributes.maxHp).state;
-    const durable = effects.install(state, host, encourageAttack(50), initial(true));
-    const ordinary = effects.install(durable.state, host, encourageMaxHp(500), initial(false));
+    const durable = effects.install(state, host, encourageAttack({ ratio: 0.5, sampledAmount: 50 }), initial(true));
+    const ordinary = effects.install(durable.state, host, encourageMaxHp({ ratio: 0.5, sampledAmount: 500 }), initial(false));
     const enemy = target(ordinary.state, [2, 1], {
         vitality: vitality(100000),
         blockable: { volume: 1, restrictions: [] },

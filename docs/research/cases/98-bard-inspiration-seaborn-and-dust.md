@@ -8,7 +8,7 @@
 
 **原生以技能的对应黑板倍率选胜。** encourage[atk]/[def]/[max_hp] 从 DB 加载，DEFAULT、不分来源、priority=-1，priorityBBKeys 分别为 atk、def、max_hp。Buff._CalculatePriority #66765 在非空键路径 0x1806cae99 枚举指定键，0x1806caefd 读黑板，取绝对值、汇总并乘 1000 取整；无键路径才合计属性数组。Buff.CompareTo #66610 优先级降序，平手比较实例序。另一条 _LoadAttributesModifier #66756 在 0x1806ccd77 读取来源属性再乘倍率，决定受益者的数值。刷新检查旧子项与当前应有增量，变化时重建，不把来源面板写回倍率键。[固定 DB](../evidence/b6-bard-20261211/tables.json) · [本版客户端](../evidence/b6-bard-20261211/native.json) · [PRTS 分支说明](https://prts.wiki/index.php?oldid=446570)
 
-**常规可配的区分例。** 潜一、均无模组。精二一级零信赖浊蒂 S3 专三，范围内只有普通友军触发 +6%，给出 305 × 1.06 × 1.10 = 355.63。精二满级满信赖魔王 S2 专三给出 (369 + 30) × 1.00 = 399。两者覆盖同一普通目标时，原生取 110% 对应的 355.63；高倍率来源离场后，100% 候补的 399 生效。当前三个标准工厂把 amount 同时传给 group.priority 和 finalAddition，重叠时会给 399。建议标准工厂显式接收来源倍率与实际采样量，继续使用既有 DEFAULT 组。没有生产角色调用旧单参工厂，现有测试使用旧签名。这个反例不依赖庇护的同实例动态调强。[标准属性实现](../../../src/core/effects/attribute.ts) · [既有测试](../../../test/core/effects/attribute.test.js)
+**常规可配的区分例。** 潜一、均无模组。精二一级零信赖浊蒂 S3 专三，范围内只有普通友军触发 +6%，给出 305 × 1.06 × 1.10 = 355.63。精二满级满信赖魔王 S2 专三给出 (369 + 30) × 1.00 = 399。两者覆盖同一普通目标时，原生取 110% 对应的 355.63；高倍率来源离场后，100% 候补的 399 生效。#18 修复前，三个标准工厂把 amount 同时传给 group.priority 和 finalAddition，重叠时会给 399。现行工厂分别接收倍率与实际采样量，代表场景覆盖了这个反例。[标准属性实现](../../../src/core/effects/attribute.ts) · [代表场景](../../../test/core/effects/attribute.test.js)
 
 ## 海嗣的独立空间与作用域
 

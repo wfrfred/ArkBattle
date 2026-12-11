@@ -49,13 +49,13 @@ test("weaken competes across sources by strength while multiplying ordinary atta
     assert.equal(attack(state), 80);
 });
 
-test("encourage uses independently competing sampled final additions for attack, defense and maximum HP", () => {
+test("encourage competes independently by ratio and adds the winner's sampled amount", () => {
     const host = spawn(battle(), {
         id: "host", hooks: Hooks.empty(), offense: { attack: attribute(100) },
         vitality: vitality(1000, { defense: attribute(200) }),
     }, [1, 1]);
     const first = spawn(host.state, {
-        id: "source", hooks: Hooks.empty(), offense: { attack: attribute(100) },
+        id: "source", hooks: Hooks.empty(), offense: { attack: attribute(399) },
     }, [2, 1]);
     const second = spawn(first.state, { id: "source", hooks: Hooks.empty() }, [3, 1]);
     const ordinary = { id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })] };
@@ -72,22 +72,22 @@ test("encourage uses independently competing sampled final additions for attack,
     };
     const initial = { ...effectInitial, source: first.ref };
     const baseAttack = offense.resolveAttack(state, first.ref.get(state));
-    const weaker = effects.install(state, host.ref, encourageAttack(baseAttack * 0.5), initial);
-    state = effects.install(weaker.state, host.ref, encourageDefense(80), initial).state;
-    state = effects.install(state, host.ref, encourageMaxHp(100), initial).state;
-    assert.deepEqual(values(), [200, 380, 1600]);
+    const lowerAttack = effects.install(state, host.ref, encourageAttack({ ratio: 1, sampledAmount: baseAttack }), initial);
+    state = effects.install(lowerAttack.state, host.ref, encourageDefense({ ratio: 0.6001, sampledAmount: 80 }), initial).state;
+    state = effects.install(state, host.ref, encourageMaxHp({ ratio: 0.5, sampledAmount: 300 }), initial).state;
+    assert.deepEqual(values(), [549, 380, 1800]);
     state = update(state, first.ref, offense.setAttackContribution(ordinary));
-    assert.deepEqual(values(), [200, 380, 1600]);
+    assert.deepEqual(values(), [549, 380, 1800]);
 
     const other = { ...effectInitial, source: second.ref };
-    const stronger = effects.install(state, host.ref, encourageAttack(75), other);
-    state = effects.install(stronger.state, host.ref, encourageDefense(40), other).state;
-    const moreHp = effects.install(state, host.ref, encourageMaxHp(250), other);
-    state = moreHp.state;
-    assert.deepEqual(values(), [225, 380, 1750]);
-    state = effects.remove(state, stronger.value);
-    state = effects.remove(state, moreHp.value);
-    assert.deepEqual(values(), [200, 380, 1600]);
+    const higherAttack = effects.install(state, host.ref, encourageAttack({ ratio: 1.1, sampledAmount: 355.63 }), other);
+    state = effects.install(higherAttack.state, host.ref, encourageDefense({ ratio: 0.6009, sampledAmount: 110 }), other).state;
+    const higherMaxHp = effects.install(state, host.ref, encourageMaxHp({ ratio: 0.8, sampledAmount: 250 }), other);
+    state = higherMaxHp.state;
+    assert.deepEqual(values(), [505.63, 380, 1750]);
+    state = effects.remove(state, higherAttack.value);
+    state = effects.remove(state, higherMaxHp.value);
+    assert.deepEqual(values(), [549, 380, 1800]);
 });
 
 test("target attribute theft independently subtracts the strongest sampled final amount across sources", () => {
@@ -145,7 +145,7 @@ test("encourage immunity is an effective selection marker, not an effect admissi
     }, [1, 1]);
     const marker = effects.install(host.state, host.ref, encourageImmunity, effectInitial);
     assert.equal(isEncourageImmune(marker.state, host.ref), true);
-    const direct = effects.install(marker.state, host.ref, encourageAttack(50), effectInitial);
+    const direct = effects.install(marker.state, host.ref, encourageAttack({ ratio: 0.5, sampledAmount: 50 }), effectInitial);
     assert.equal(offense.resolveAttack(direct.state, host.ref.get(direct.state)), 150);
     const disabled = effects.setEnabled(direct.state, marker.value, false);
     assert.equal(isEncourageImmune(disabled, host.ref), false);

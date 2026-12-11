@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **4 项（`#4`、`#13`、`#24`、`#14`）** | 目标端属性偷取竞争、共享链式纯函数、静态凸区域与额度盾类型准入 |
-| 待讨论 / 待落地 | **20 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **5 项（`#4`、`#13`、`#24`、`#14`、`#18`）** | 目标端属性偷取竞争、共享链式纯函数、静态凸区域、额度盾类型准入与鼓舞倍率竞争 |
+| 待讨论 / 待落地 | **19 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -22,7 +22,7 @@
 | **第 1 档** 零 Core 架构改动 | **#13** | 共享 Content 单步选敌、固定路径与独立倍率；分支管理免费名额 | 共享 Content (`chain`) | 已落地 | 无 Core 依赖 |
 | | **#24** | Geometry 静态凸区域 / 任意方向平端矩形与命中体相交 | Geometry | 已落地 | 纯数学函数 |
 | | **#14** | 标准额度盾按最终 HP 伤害类型准入 | Effect (`protection`) | 已落地 | 无管线改动 |
-| | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 待讨论 | 无引擎改动 |
+| | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 已落地 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 待讨论 | 按 Scheme A 接入 |
 | | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
 | **第 2 档** 单能力窄口原语 | **#12** | `Presence` 在场原位坐标变更（不主动解绑 / 不改路线） | Presence | 待讨论 | 独立 |
@@ -69,9 +69,8 @@
 - **消费者**：干员 3（夜莺 ARTS、烛煌与冻河物法真）；敌人 4（碎铳之簧 `9018`、鼠王 `1509`、敌方泥岩 `1511` 为法术额度盾，自在 `1517` 为物法额度盾）。砾为普通无类型筛选额度盾回归对照；异质裂兽·α `10127_2` 的来源条件尚无本模式真实生产者。
 - **依据**：[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[Case 110](../research/cases/110-bounty-boss-protection-phase-and-movement.md)、[Case 113](../research/cases/113-enemy-rebirth-typed-count-shields-and-inheritance.md)、[12-12 类型准入补核](../research/evidence/protection-type-admission-20261212/README.md)。
 
-#### #18 标准鼓舞竞争倍率与采样加值分离
-- **位置**：[attribute.ts](../../src/core/effects/attribute.ts)
-- **目标与现态**：当前 `encourageAttack` / `encourageDefense` / `encourageMaxHp` 将 `amount` 同时用于竞争排名与属性贡献。需将跨来源竞争所用的倍率与采样得到的扁平加值分离，三属性各自成组竞争；鼓舞免疫维持现状。
+#### #18 标准鼓舞竞争倍率与采样加值分离（已落地）
+- 鼓舞工厂接收 `{ ratio, sampledAmount }`。各属性分别以倍率千分档竞争，胜出者贡献采样加值。取样与刷新由 Content 管理，免鼓舞由选择器查询。[attribute.ts](../../src/core/effects/attribute.ts) · [L1 代表场景](../../test/core/effects/attribute.test.js)
 - **消费者**：干员 2（浊心斯卡蒂、魔王）+ 名单外 1（空）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)。
 
