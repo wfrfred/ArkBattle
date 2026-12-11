@@ -83,8 +83,9 @@ function spend<T extends Unit>(
         },
     });
     // A successful consume publishes ammunition before dispatching its reentrant notification.
-    const consumed = consume(pending, activation, amount, {
-        spare: current.state.round.data.spared,
+    const consumed = consume(pending, activation, {
+        requested: amount,
+        amount: current.state.round.data.spared ? 0 : amount,
     });
 
     return consumed.value.type === "APPLIED" ? consumed.state : battle;

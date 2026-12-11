@@ -63,7 +63,9 @@ TIME 保存本轮截止 Tick，extendTime 明确调整它；INFINITE 由内容�
 
 Ammo 贡献的登记和撤销不依赖静态或当前 Duration 类型，也不改变已运行预算。只有本轮返回 AMMO 时，才以本轮 amount 为基础，在支付前采样贡献。公式为 `max(1, base + Σaddition + RoundToEven(base × Σratio))`，固定追加不参与比例乘算。当前覆盖初始基础上限与原始上限相同的普通情况，运行中基础上限变化尚未支持。
 
-consume 接收正整数名义数额 requested，默认按完整指定数额消费，允许负余量，不自动结束；合法普通计数节点可显式传入 `{ spare: true }`，此时实际扣减 amount 为 0，不改余额，但仍派发 ammoConsumed。通知区分 requested、实际 amount 和前后快照；免耗时 previous 与 current 相同，不先扣后返。check 独立检查同一 Activation 并结束耗尽轮次。replenish 同时受本次容量和累计补弹额度限制；grant 是内容自身增加，不占普通补弹额度，但仍受容量限制。结束丢弃余量不算消费。
+`consume(battle, ref, n)` 直接扣 `n` 发，`n` 为正安全整数，省略时为 1。合法计数节点可提交 `consume(battle, ref, { requested, amount })`，两个数都是非负安全整数，且 `amount <= requested`。整笔免耗、部分免耗和实际计数得到的 `0/0` 都用对象形式。
+
+两种调用都先按精确 Activation Ref 提交余额，再派发一次 `ammoConsumed`。通知保存名义量、实扣量和本次提交的前后快照。实扣为 0 时保留同一预算，实扣后允许负余量。监听者继续处理补弹和结束等业务，报告仍反映这次消费本身。`check` 独立检查同一 Activation 并结束耗尽轮次。`replenish` 同时受本次容量和累计补弹额度限制。`grant` 是内容自身增加，受容量限制，独立于普通补弹额度。结束时直接丢弃余量。
 
 ammoReplenished 仅通知普通补弹的正实际增量，保存 requested、实际量和前后快照；grant 不派发该通知。嵌套业务不重算已经确定的报告。
 

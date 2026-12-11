@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **7 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`）** | 属性偷取竞争、共享链式纯函数、静态凸区域、额度盾类型准入、鼓舞倍率竞争、标准异常身份与 Unit 坐标更新 |
-| 待讨论 / 待落地 | **17 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **8 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新与弹药消费计数 |
+| 待讨论 / 待落地 | **16 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -26,7 +26,7 @@
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 已落地 | 复用现有限制和查询 |
 | | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
 | **第 2 档** 单能力窄口原语 | **#12** | 更新已有 Unit 的世界坐标 | Unit | 已落地 | 独立 |
-| | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 待讨论 | 独立 |
+| | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 已落地 | 独立 |
 | | **#7** | 新 Unit 静默恢复已生效技能活动期 | Skill | 待讨论 | 独立 |
 | | **#20** | 冻结组成拆分（根 / 配对 Holder / 独立减抗）与按身份清洗 | Effect (`cold`) | 待讨论 | 配合 **#15**（老鲤） |
 | | **#16** | 标准麻痹细契约（增量 / 临时 cap / overflow / 留层 / 真实状态） | Effect (`paralysis`) | 待讨论 | 配合 **#21** |
@@ -96,9 +96,8 @@
 - **消费者**：干员 1（黍）；敌人 1（冲击之械 `9027` 实损退行）。
 - **依据**：[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
 
-#### #17 `Skill.ammo.consume` 部分免耗与合法 `0/0` 计数
-- **位置**：[skill.md](skill.md)、[skill/ammo.ts](../../src/core/unit/capability/skill/ammo.ts)
-- **目标与现态**：已有 `Consumed.requested` 与 `spare` 选项，但当前 `consume` 仍要求 `requested` 为正整数且实扣仅能为 `0` 或 `requested`。需支持单次原子消费中部分免耗（如 `requested: 3, amount: 2`）及有真实计数资格的 `0/0` 报告，不放松普通正额 `consume` 约束。
+#### #17 `Skill.ammo.consume` 部分免耗与合法 `0/0` 计数（已落地）
+- `consume` 按正整数直接扣弹，或通过对象重载提交名义量与实扣量。对象形式覆盖 `3/2` 和真实计数节点的 `0/0`，每次先提交余额再通知一次。抽样、累计和消费时点归 Content。[Skill 契约](skill.md#3-duration-与弹药) · [公共入口](../../src/core/unit/capability/skill/ammo.ts) · [L1 代表场景](../../test/core/skill.test.js)
 - **消费者**：干员 1（维伊）+ 名单外佐证 2（假日威龙陈、新约能天使）。
 - **依据**：[Case 92](../research/cases/92-mystic-charge-and-ammunition.md)、[Case 09](../research/cases/09-skill-mechanisms-and-requirements.md)。
 

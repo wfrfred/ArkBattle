@@ -72,6 +72,7 @@ export {
 export type {
     Modifier as AmmoModifier,
     Input as AmmoInput,
+    Consumption as AmmoConsumption,
     Consumed,
     Replenished,
     Outcome as AmmoOutcome,

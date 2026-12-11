@@ -1,5 +1,7 @@
 import {
+    assert,
     assertFiniteNumber,
+    assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
     assertSafeInteger,
 } from "../../../common/assert.js";
@@ -39,10 +41,13 @@ export function resolveCapacity(base: number, modifiers: Iterable<Modifier>): nu
     return capacity;
 }
 
-export interface Consumed {
-    readonly ref: ActivationRef;
+export interface Consumption {
     readonly requested: number;
     readonly amount: number;
+}
+
+export interface Consumed extends Consumption {
+    readonly ref: ActivationRef;
     readonly previous: Ammo;
     readonly current: Ammo;
 }
@@ -62,10 +67,30 @@ export type Outcome =
 export function consume(
     battle: BattleState,
     reference: ActivationRef,
-    requested = 1,
-    options: { readonly spare?: boolean } = {},
+    requested?: number,
+): Result<Outcome>;
+export function consume(
+    battle: BattleState,
+    reference: ActivationRef,
+    consumption: Consumption,
+): Result<Outcome>;
+export function consume(
+    battle: BattleState,
+    reference: ActivationRef,
+    input: number | Consumption = 1,
 ): Result<Outcome> {
-    assertPositiveSafeInteger(requested, "skill ammunition consumption");
+    let requested: number;
+    let amount: number;
+    if (typeof input === "number") {
+        assertPositiveSafeInteger(input, "skill ammunition consumption");
+        requested = input;
+        amount = input;
+    } else {
+        ({ requested, amount } = input);
+        assertNonnegativeSafeInteger(requested, "requested ammunition consumption");
+        assertNonnegativeSafeInteger(amount, "actual ammunition consumption");
+        assert(amount <= requested, "actual ammunition consumption exceeds requested", RangeError);
+    }
 
     const self = reference.host.get(battle);
     if (self === undefined) {
@@ -81,7 +106,6 @@ export function consume(
     }
 
     const previous = active.duration;
-    const amount = options.spare ? 0 : requested;
     const current =
         amount === 0 ? previous : { ...previous, remaining: previous.remaining - amount };
 
