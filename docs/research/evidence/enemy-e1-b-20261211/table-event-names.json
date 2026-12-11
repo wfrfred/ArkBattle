@@ -1,0 +1,302 @@
+{
+  "provenance": {
+    "tableRevision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+    "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+    "bytes": 31640923,
+    "scope": "Select template names and exact event name keys corresponding to extracted Holder records; raw table is independently versioned."
+  },
+  "events": {
+    "acduml_kill_friend": [
+      "ON_BUFF_START"
+    ],
+    "acduml_passive[kill_ally]": [
+      "ON_BUFF_START"
+    ],
+    "acduml_s_1": [
+      "ON_BUFF_START"
+    ],
+    "acduml_s_1[element]": [
+      "ON_BUFF_START"
+    ],
+    "acduml_t_1": [
+      "ON_BUFF_TRIGGER",
+      "ON_BUFF_FINISH",
+      "ON_TAKE_DAMAGE"
+    ],
+    "acduml_t_1[summon]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acduml_t_1[summon][to_enemy]": [
+      "ON_BUFF_START"
+    ],
+    "acdumm_s_1": [
+      "ON_BUFF_START"
+    ],
+    "acdumm_s_1[element]": [
+      "ON_BUFF_START"
+    ],
+    "acdumm_t_1": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acdumm_t_1[summon]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acdumm_t_1[summon][to_enemy]": [
+      "ON_BUFF_START"
+    ],
+    "acdums_audio[aoe]": [
+      "ON_BUFF_START"
+    ],
+    "acdums_audio[depassion]": [
+      "ON_BUFF_START"
+    ],
+    "acdums_audio[passion]": [
+      "ON_BUFF_START"
+    ],
+    "acdums_s_1": [
+      "ON_BUFF_START"
+    ],
+    "acdums_s_1[ability_trigger]": [
+      "ON_BUFF_START"
+    ],
+    "acdums_skill_trigger": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acdums_t_1": [
+      "ON_BUFF_START",
+      "ON_TAKE_DAMAGE"
+    ],
+    "acdums_t_3": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "acdums_t_3[damage]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[after-launch]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[armor-damage-scale]": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "acfnc[armor]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[finish_t2]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[insert-cp]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[kill-too-close-armor]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[skill]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[summon_armor]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc[trigger-armor-launch]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc_t1": [
+      "ON_AFTER_OUTPUT_DAMAGE"
+    ],
+    "acfnc_t2[summon-immediately]": [
+      "ON_BUFF_START"
+    ],
+    "acfnc_t2[summon]": [
+      "ON_BUFF_START",
+      "ON_BUFF_TRIGGER"
+    ],
+    "acfnca[buff_executor]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acfnca[falldown-trigger]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acfnca[fastest_executor]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acfnca[finish-invincible]": [
+      "ON_BUFF_START"
+    ],
+    "acfnca[finish-unmovable]": [
+      "ON_BUFF_START"
+    ],
+    "acfnca[finish-vfx]": [
+      "ON_BUFF_START"
+    ],
+    "acfnca[init]": [
+      "ON_BUFF_START"
+    ],
+    "acfnca[no-char-executor]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acfnca[pass-cnt]": [
+      "ON_BUFF_START",
+      "ON_BUFF_FINISH"
+    ],
+    "acfnca[restore-mode]": [
+      "ON_BUFF_START"
+    ],
+    "acfnca[switch-mode]": [
+      "ON_BUFF_START"
+    ],
+    "acfncb[first-atk-dmg-double]": [
+      "ON_OUTPUT_DAMAGE"
+    ],
+    "acfncb[remove-double-buff]": [
+      "ON_AFTER_OUTPUT_DAMAGE"
+    ],
+    "achunt_dog_move": [
+      "ON_BUFF_START",
+      "ON_BUFF_FINISH",
+      "ON_OWNER_ROOT_TILE_CHANGED"
+    ],
+    "achunt_equalize[gather]": [
+      "ON_BUFF_START"
+    ],
+    "achunt_line_damage": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "achunt_mark_by_boss": [
+      "ON_BUFF_START"
+    ],
+    "achunt_passive": [
+      "ON_OWNER_KILLED",
+      "ON_BUFF_TRIGGER"
+    ],
+    "achunt_s_1": [
+      "ON_BUFF_START"
+    ],
+    "achunt_s_1[damage]": [
+      "ON_BUFF_START"
+    ],
+    "achunt_s_1[reached]": [
+      "ON_BUFF_START"
+    ],
+    "achunt_s_1[speed]": [
+      "ON_BUFF_FINISH"
+    ],
+    "achunt_t_1": [
+      "ON_OUTPUT_DAMAGE",
+      "ON_TAKE_DAMAGE"
+    ],
+    "achunt_take_damage": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "aclt[bleeding]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acltm[atk-spd-core]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acltm[atk-spd]": [
+      "ON_BUFF_START",
+      "ON_BUFF_FINISH"
+    ],
+    "acsgnt[attract]": [
+      "ON_BUFF_START",
+      "ON_BUFF_TRIGGER"
+    ],
+    "acsgnt[bond-buff-core]": [
+      "ON_BUFF_START"
+    ],
+    "acsgnt[bond-buff-trigger]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acsgnt[bond-buff]": [
+      "ON_BUFF_START"
+    ],
+    "acsgnt[frozen-break]": [
+      "ON_CALCULATE_DAMAGE"
+    ],
+    "acsgnt[keep-switch]": [
+      "ON_BUFF_TRIGGER",
+      "ON_UNIT_SWITCH_MODE"
+    ],
+    "acsgnt[mode-timer]": [
+      "ON_BUFF_START",
+      "ON_AFTER_ATTACK"
+    ],
+    "acsgnt[switch-mode]": [
+      "ON_BUFF_START"
+    ],
+    "acsgnt[timer-impl]": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acstmr_passive": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "acstmr_passive[core]": [
+      "ON_BUFF_START",
+      "ON_BUFF_TRIGGER"
+    ],
+    "acstmr_suicide": [
+      "ON_BUFF_START"
+    ],
+    "actrpa_hp_trans": [
+      "ON_BUFF_START"
+    ],
+    "actrpa_passive": [
+      "ON_APPLIED_MODIFIER"
+    ],
+    "actrpa_s_1[damage]": [
+      "ON_BUFF_START"
+    ],
+    "actrpa_t_1": [
+      "ON_BUFF_START",
+      "ON_TAKE_DAMAGE"
+    ],
+    "actrpa_t_1[regenerate]": [
+      "ON_BUFF_FINISH"
+    ],
+    "actrpb_passive": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "actrpb_s_1": [
+      "ON_BUFF_START"
+    ],
+    "actrpb_s_1[damage]": [
+      "ON_BUFF_START"
+    ],
+    "actrpb_t_1": [
+      "ON_TAKE_DAMAGE",
+      "ON_BEFORE_EP_BREAK_START"
+    ],
+    "actrpb_t_1[renegerate]": [
+      "ON_BUFF_FINISH"
+    ],
+    "actrpc_passive": [
+      "ON_TAKE_DAMAGE"
+    ],
+    "actrpc_s_1[damage]": [
+      "ON_BUFF_START"
+    ],
+    "actrpc_t_1": [
+      "ON_TAKE_DAMAGE",
+      "ON_BUFF_START"
+    ],
+    "actrpc_t_1[regenerate]": [
+      "ON_BUFF_FINISH"
+    ],
+    "empty": [],
+    "enemy_acstmr[check]": [
+      "ON_BUFF_TRIGGER",
+      "ON_TAKE_DAMAGE",
+      "ON_APPLYING_SKIPPED_MODIFIER"
+    ],
+    "enemy_acstmr_dot": [
+      "ON_BUFF_TRIGGER"
+    ],
+    "kill_achunt_mark_boss": [
+      "ON_BUFF_START"
+    ],
+    "projectile_on_killed": [
+      "ON_OWNER_KILLED"
+    ]
+  },
+  "missing": []
+}

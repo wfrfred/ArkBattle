@@ -1,0 +1,432 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "modifier-type.json#/provenance/client/dll",
+          "move-fragments.json#/provenance/client/dll",
+          "move-native.json#/provenance/client/dll",
+          "move-type.json#/provenance/client/dll",
+          "wave-and-fp-fragments.json#/provenance/client/dll",
+          "wave-and-fp-native.json#/provenance/client/dll",
+          "wave-type.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "modifier-type.json#/provenance/client/metadata",
+          "move-fragments.json#/provenance/client/metadata",
+          "move-native.json#/provenance/client/metadata",
+          "move-type.json#/provenance/client/metadata",
+          "wave-and-fp-fragments.json#/provenance/client/metadata",
+          "wave-and-fp-native.json#/provenance/client/metadata",
+          "wave-type.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "holder.json",
+      "modifier-type.json",
+      "move-fragments.json",
+      "move-native.json",
+      "move-type.json",
+      "prefabs.json",
+      "tables.json",
+      "wave-and-fp-fragments.json",
+      "wave-and-fp-native.json",
+      "wave-type.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "extract-holder.py",
+        "kind": "historical-script",
+        "bytes": 2625,
+        "sha256": "eeded6da0e8b6d4344a29f9d5fda4a9f20bfab41f560489725b6bdcadd3a4f50"
+      },
+      {
+        "path": "extract-native.py",
+        "kind": "historical-script",
+        "bytes": 1626,
+        "sha256": "4c62e48fe99f3493edc76edd83e67b06a63c0590707828a8423bfecc12d02983"
+      },
+      {
+        "path": "extract-prefabs.py",
+        "kind": "historical-script",
+        "bytes": 4714,
+        "sha256": "cf79b32ec697816570407b3d3cf143c3bdbe7bdb76eee45969174738070dc413"
+      },
+      {
+        "path": "extract-tables.py",
+        "kind": "historical-script",
+        "bytes": 3498,
+        "sha256": "0b4ce2965f95ccc5486db6184cb66cee5236b31792034f810f10d4ee33daa317"
+      },
+      {
+        "path": "holder.json",
+        "kind": "record",
+        "bytes": 304950,
+        "sha256": "632d56937af58eb051591d8ad857db3d11de6385549605bc982328ebed3748e2"
+      },
+      {
+        "path": "modifier-type.json",
+        "kind": "record",
+        "bytes": 50568,
+        "sha256": "548d09657db1d51a346c5b5af78d8f37bb80470ed3baff4e63a75b8f4991ad1c"
+      },
+      {
+        "path": "move-fragments.json",
+        "kind": "record",
+        "bytes": 101506,
+        "sha256": "cbbd7f26a73008c89f160701e07319d8bddd4aa6d1ac0f8c9bacdeb402d9a7ec"
+      },
+      {
+        "path": "move-native.json",
+        "kind": "record",
+        "bytes": 79355,
+        "sha256": "f388cafdee7740af4c086e8359ecefbce68b40667722a4195ae4d25894515d68"
+      },
+      {
+        "path": "move-type.json",
+        "kind": "record",
+        "bytes": 32128,
+        "sha256": "63008bb0ddd062f06b50316815a2da645d99c57f21473268fccf2ad5b2a72f7b"
+      },
+      {
+        "path": "prefabs.json",
+        "kind": "record",
+        "bytes": 1171838,
+        "sha256": "c070e9a6bcd757284362eb7c17246ede8c5a9c77708d09392ac17d9ad88dac45"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 626954,
+        "sha256": "dd4326002346c5c629799b25ea9091c59e8a7db2170682f8619969514c1131d4"
+      },
+      {
+        "path": "wave-and-fp-fragments.json",
+        "kind": "record",
+        "bytes": 82224,
+        "sha256": "56c1f7966300ffb9e379208ef18f59bc3957d16a8246e2d97969e755b0a67948"
+      },
+      {
+        "path": "wave-and-fp-native.json",
+        "kind": "record",
+        "bytes": 52384,
+        "sha256": "fc638b9f87495eabd24651d82008b6fb848cfe69b2679d99cbde34e12b4d3fdb"
+      },
+      {
+        "path": "wave-type.json",
+        "kind": "record",
+        "bytes": 63606,
+        "sha256": "e7802e0f00e16a91337f1c547740f2fc9a162d996dad04853c5dfeb018fdd8fc"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 74179,
+          "mode": "disasm",
+          "records": [
+            "wave-and-fp-native.json#/result/0",
+            "wave-and-fp-native.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Scheduler.FinishCurrentWave",
+          "address": "0x1809a4bf0"
+        },
+        {
+          "index": 74442,
+          "mode": "disasm",
+          "records": [
+            "wave-and-fp-native.json#/result/1",
+            "wave-and-fp-native.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.SchedulerWrapper.FinishCurrentWave",
+          "address": "0x1809bbde0"
+        },
+        {
+          "index": 79657,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetDamageThreshold",
+          "address": "0x180b2e6b0"
+        },
+        {
+          "index": 79658,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetMoveStep",
+          "address": "0x180b2e790"
+        },
+        {
+          "index": 79659,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetMaxOffsetPerSecond",
+          "address": "0x180b2e720"
+        },
+        {
+          "index": 79660,
+          "mode": "disasm",
+          "records": [
+            "move-native.json#/result/0",
+            "move-native.json#/result/0/method",
+            "move-type.json#/result/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.OnBorn",
+          "address": "0x180b2e510"
+        },
+        {
+          "index": 79661,
+          "mode": "disasm",
+          "records": [
+            "move-native.json#/result/1",
+            "move-native.json#/result/1/method",
+            "move-type.json#/result/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.DoApplyModifier",
+          "address": "0x180b2e250"
+        },
+        {
+          "index": 79662,
+          "mode": "disasm",
+          "records": [
+            "move-native.json#/result/2",
+            "move-native.json#/result/2/method",
+            "move-type.json#/result/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.OnTick",
+          "address": "0x180b2e600"
+        },
+        {
+          "index": 79663,
+          "mode": "disasm",
+          "records": [
+            "move-native.json#/result/3",
+            "move-native.json#/result/3/method",
+            "move-type.json#/result/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy._MoveByInverseDirection",
+          "address": "0x180b2e800"
+        },
+        {
+          "index": 79664,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy..ctor",
+          "address": "0x180b2ec30"
+        },
+        {
+          "index": 79665,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/8"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_OnBorn",
+          "address": "0x180975480"
+        },
+        {
+          "index": 79666,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_DoApplyModifier",
+          "address": "0x180b29b30"
+        },
+        {
+          "index": 79667,
+          "mode": "metadata",
+          "records": [
+            "move-type.json#/result/0/methods/10"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_OnTick",
+          "address": "0x1809754b0"
+        },
+        {
+          "index": 103684,
+          "mode": "disasm",
+          "records": [
+            "wave-and-fp-native.json#/result/2",
+            "wave-and-fp-native.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/FinishCurrentWave.Execute",
+          "address": "0x181271630"
+        },
+        {
+          "index": 103711,
+          "mode": "disasm",
+          "records": [
+            "move-native.json#/result/4",
+            "move-native.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/SetTakeDamageMoveBackEnemyParam.Execute",
+          "address": "0x18127c660"
+        },
+        {
+          "index": 228741,
+          "mode": "disasm",
+          "records": [
+            "wave-and-fp-native.json#/result/3",
+            "wave-and-fp-native.json#/result/3/method"
+          ],
+          "fullname": "Torappu.FP.op_Division",
+          "address": "0x186a5bd90"
+        },
+        {
+          "index": 228742,
+          "mode": "disasm",
+          "records": [
+            "wave-and-fp-native.json#/result/4",
+            "wave-and-fp-native.json#/result/4/method"
+          ],
+          "fullname": "Torappu.FP.op_Modulus",
+          "address": "0x186a5c160"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Modifier",
+          "records": [
+            "modifier-type.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Scheduler",
+          "records": [
+            "wave-type.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.TakeDamageMoveBackEnemy",
+          "records": [
+            "move-type.json#/result/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "records": [
+            "holder.json#/source"
+          ],
+          "bytes": 2255782
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_0.663745.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_0.663745.ab",
+          "sha256": "aa23340714574a819419d5c685d244ddc28a613092fd8ee5a46a98981f4ffe41",
+          "records": [
+            "prefabs.json#/sources/battle~1enm_pfb_0.663745.ab"
+          ],
+          "bytes": 358492
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_10.9618d1.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_10.9618d1.ab",
+          "sha256": "2a96aac8ab9412e68234c6db215cdadacd296dd356ed4218530ff9b9ab1c76b2",
+          "records": [
+            "prefabs.json#/sources/battle~1enm_pfb_10.9618d1.ab"
+          ],
+          "bytes": 269474
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "sha256": "e587919c76b216aa8257bb4aaf40519fb58522d3c49a89d278f7cac31fe7f439",
+          "records": [
+            "prefabs.json#/sources/battle~1enm_pfb_29.f93dc8.ab"
+          ],
+          "bytes": 413920
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_36.60f89e.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_36.60f89e.ab",
+          "sha256": "beab025fa93edab0baf7a0fd735e88de5682b2b207d59a8997bee83f77569b2a",
+          "records": [
+            "prefabs.json#/sources/battle~1enm_pfb_36.60f89e.ab"
+          ],
+          "bytes": 526334
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_37.6396b6.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_37.6396b6.ab",
+          "sha256": "5ab0196242bff5c10557656914250b60e9ca00dd35d3f2e433053f61b851c2ab",
+          "records": [
+            "prefabs.json#/sources/battle~1enm_pfb_37.6396b6.ab"
+          ],
+          "bytes": 227118
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "prefabs.json#/sources/battle~1prefabs~1[uc]projectiles.c4ef20.ab"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "prefabs.json#/sources/anon~176d3c22213155a6eeaed6d0e36b96036.bin"
+          ],
+          "bytes": 487229
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

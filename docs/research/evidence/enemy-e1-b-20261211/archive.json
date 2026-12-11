@@ -1,0 +1,1019 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-11"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-11",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "e1b-modifier-type.json#/provenance/client/dll",
+          "e1b-moveback-apply-tail.json#/provenance/client/dll",
+          "e1b-moveback-body.json#/provenance/client/dll",
+          "e1b-moveback-fragments.json#/provenance/client/dll",
+          "e1b-moveback-motion-tail.json#/provenance/client/dll",
+          "e1b-moveback-type.json#/provenance/client/dll",
+          "e1b-native-extra.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "e1b-modifier-type.json#/provenance/client/metadata",
+          "e1b-moveback-apply-tail.json#/provenance/client/metadata",
+          "e1b-moveback-body.json#/provenance/client/metadata",
+          "e1b-moveback-fragments.json#/provenance/client/metadata",
+          "e1b-moveback-motion-tail.json#/provenance/client/metadata",
+          "e1b-moveback-type.json#/provenance/client/metadata",
+          "e1b-native-extra.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "config.json",
+      "e1b-modifier-type.json",
+      "e1b-moveback-apply-tail.json",
+      "e1b-moveback-body.json",
+      "e1b-moveback-fragments.json",
+      "e1b-moveback-motion-tail.json",
+      "e1b-moveback-type.json",
+      "e1b-native-extra.json",
+      "table-event-names.json",
+      "tables.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "config.json",
+        "kind": "record",
+        "bytes": 1739191,
+        "sha256": "bbe100eca66ea64d4b8832efa5dfa921507fffadb9672c1b2aeaf929407dbc66"
+      },
+      {
+        "path": "e1b-modifier-type.json",
+        "kind": "record",
+        "bytes": 112736,
+        "sha256": "4670f748b62ba62e3379dfcb9417dfa04bad3e0ad859be2e167c7e89cdac9822"
+      },
+      {
+        "path": "e1b-moveback-apply-tail.json",
+        "kind": "record",
+        "bytes": 19938,
+        "sha256": "0fd937b79736b854564e9ce6712b9571f1d5fef1e2f9d5078f4d799f78d8575d"
+      },
+      {
+        "path": "e1b-moveback-body.json",
+        "kind": "record",
+        "bytes": 50896,
+        "sha256": "cd41fd6b398ff876884f80d1c26a67520fc43e084bb8f800b18a0aeea0a0d199"
+      },
+      {
+        "path": "e1b-moveback-fragments.json",
+        "kind": "record",
+        "bytes": 76060,
+        "sha256": "62a5a9d8191b9b3763db0cfddeaca426f4c6558ec96918c1b3445038d8ccda07"
+      },
+      {
+        "path": "e1b-moveback-motion-tail.json",
+        "kind": "record",
+        "bytes": 20151,
+        "sha256": "e2c8fb22fb828d5b9cfcf42972b90f8459690186fcf5a85b70805924a380f1f4"
+      },
+      {
+        "path": "e1b-moveback-type.json",
+        "kind": "record",
+        "bytes": 32128,
+        "sha256": "63008bb0ddd062f06b50316815a2da645d99c57f21473268fccf2ad5b2a72f7b"
+      },
+      {
+        "path": "e1b-native-extra.json",
+        "kind": "record",
+        "bytes": 170339,
+        "sha256": "39d6e5dada5878c640c5b73377e8b2af5ee83ae0b1eb60be8fe73bf5bd98c53a"
+      },
+      {
+        "path": "extract.py",
+        "kind": "historical-script",
+        "bytes": 10159,
+        "sha256": "8915ab93f4d3612d3d28593026ecf43a6782085c1f23205849e39a1f7cb7a8b0"
+      },
+      {
+        "path": "table-event-names.json",
+        "kind": "record",
+        "bytes": 6195,
+        "sha256": "ad887d9fb33da5e712cbe0f88577d7be07d85fc59f98f9b90aae8830eaa2f9ca"
+      },
+      {
+        "path": "tables.json",
+        "kind": "record",
+        "bytes": 385258,
+        "sha256": "b031e708781264f181f36c80098755ade0f5f380c0be87b27b0899e6136ae895"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 72999,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_targetType",
+          "address": "0x180955ac0"
+        },
+        {
+          "index": 73000,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_targetType",
+          "address": "0x180956740"
+        },
+        {
+          "index": 73001,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_deltaType",
+          "address": "0x180954a30"
+        },
+        {
+          "index": 73002,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_deltaType",
+          "address": "0x1809561f0"
+        },
+        {
+          "index": 73003,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isCancelled",
+          "address": "0x180954e20"
+        },
+        {
+          "index": 73004,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isCritical",
+          "address": "0x180954f80"
+        },
+        {
+          "index": 73005,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isDamage",
+          "address": "0x1809550f0"
+        },
+        {
+          "index": 73006,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isHeal",
+          "address": "0x1809554d0"
+        },
+        {
+          "index": 73007,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isElementDamage",
+          "address": "0x180955250"
+        },
+        {
+          "index": 73008,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_isElementHeal",
+          "address": "0x180955390"
+        },
+        {
+          "index": 73009,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_source",
+          "address": "0x1809559c0"
+        },
+        {
+          "index": 73010,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_target",
+          "address": "0x180955bb0"
+        },
+        {
+          "index": 73011,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_originalSource",
+          "address": "0x1809557c0"
+        },
+        {
+          "index": 73012,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_damageType",
+          "address": "0x180954940"
+        },
+        {
+          "index": 73013,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_damageType",
+          "address": "0x1809560e0"
+        },
+        {
+          "index": 73014,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/15"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_applyWay",
+          "address": "0x180954670"
+        },
+        {
+          "index": 73015,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_applyWay",
+          "address": "0x180955db0"
+        },
+        {
+          "index": 73016,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_cancelReason",
+          "address": "0x180954850"
+        },
+        {
+          "index": 73017,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/18"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_cancelReason",
+          "address": "0x180955fd0"
+        },
+        {
+          "index": 73018,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/19"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_attackType",
+          "address": "0x180954760"
+        },
+        {
+          "index": 73019,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/20"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_attackType",
+          "address": "0x180955ec0"
+        },
+        {
+          "index": 73020,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/21"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_elementType",
+          "address": "0x180954b20"
+        },
+        {
+          "index": 73021,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/22"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_elementType",
+          "address": "0x180956300"
+        },
+        {
+          "index": 73022,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/23"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_originAtk",
+          "address": "0x1809555e0"
+        },
+        {
+          "index": 73023,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/24"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_originAtk",
+          "address": "0x180956410"
+        },
+        {
+          "index": 73024,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/25"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_originValue",
+          "address": "0x1809556d0"
+        },
+        {
+          "index": 73025,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/26"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_originValue",
+          "address": "0x180956520"
+        },
+        {
+          "index": 73026,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/27"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_finalDelta",
+          "address": "0x180954c10"
+        },
+        {
+          "index": 73027,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/28"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_value",
+          "address": "0x180955cc0"
+        },
+        {
+          "index": 73028,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/29"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_value",
+          "address": "0x180956850"
+        },
+        {
+          "index": 73029,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/30"
+          ],
+          "fullname": "Torappu.Battle.Modifier.get_playerSide",
+          "address": "0x1809558d0"
+        },
+        {
+          "index": 73030,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/31"
+          ],
+          "fullname": "Torappu.Battle.Modifier.set_playerSide",
+          "address": "0x180956630"
+        },
+        {
+          "index": 73031,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/32"
+          ],
+          "fullname": "Torappu.Battle.Modifier.Cancel",
+          "address": "0x180951610"
+        },
+        {
+          "index": 73032,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/33"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckIgnoreCancel",
+          "address": "0x180951900"
+        },
+        {
+          "index": 73033,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/34"
+          ],
+          "fullname": "Torappu.Battle.Modifier._CheckIgnoreMiss",
+          "address": "0x180953f80"
+        },
+        {
+          "index": 73034,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/35"
+          ],
+          "fullname": "Torappu.Battle.Modifier.Assign",
+          "address": "0x1809513c0"
+        },
+        {
+          "index": 73035,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/36"
+          ],
+          "fullname": "Torappu.Battle.Modifier.AssignSource",
+          "address": "0x1809512a0"
+        },
+        {
+          "index": 73036,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/37"
+          ],
+          "fullname": "Torappu.Battle.Modifier.AssignOriginalSource",
+          "address": "0x180951180"
+        },
+        {
+          "index": 73037,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/38"
+          ],
+          "fullname": "Torappu.Battle.Modifier.Split",
+          "address": "0x180953d60"
+        },
+        {
+          "index": 73038,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/39"
+          ],
+          "fullname": "Torappu.Battle.Modifier.SetSharedFlag",
+          "address": "0x180953b20"
+        },
+        {
+          "index": 73039,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/40"
+          ],
+          "fullname": "Torappu.Battle.Modifier.SetSharedFlag",
+          "address": "0x180953c30"
+        },
+        {
+          "index": 73040,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/41"
+          ],
+          "fullname": "Torappu.Battle.Modifier.AddCustomKey",
+          "address": "0x180950fb0"
+        },
+        {
+          "index": 73041,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/42"
+          ],
+          "fullname": "Torappu.Battle.Modifier.RemoveSharedFlag",
+          "address": "0x1809536b0"
+        },
+        {
+          "index": 73042,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/43"
+          ],
+          "fullname": "Torappu.Battle.Modifier.RemoveSharedFlag",
+          "address": "0x1809537c0"
+        },
+        {
+          "index": 73043,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/44"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckSharedFlag",
+          "address": "0x180951b70"
+        },
+        {
+          "index": 73044,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/45"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckSharedFlag",
+          "address": "0x180951a40"
+        },
+        {
+          "index": 73045,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/46"
+          ],
+          "fullname": "Torappu.Battle.Modifier.CheckCustomKey",
+          "address": "0x1809517a0"
+        },
+        {
+          "index": 73046,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/47"
+          ],
+          "fullname": "Torappu.Battle.Modifier.SetIgnoreMissFlag",
+          "address": "0x180953a00"
+        },
+        {
+          "index": 73047,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/48"
+          ],
+          "fullname": "Torappu.Battle.Modifier.SetIgnoreCancelReasonMask",
+          "address": "0x1809538f0"
+        },
+        {
+          "index": 73048,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/49"
+          ],
+          "fullname": "Torappu.Battle.Modifier..ctor",
+          "address": "0x180954390"
+        },
+        {
+          "index": 73049,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/50"
+          ],
+          "fullname": "Torappu.Battle.Modifier..ctor",
+          "address": "0x180954200"
+        },
+        {
+          "index": 73050,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/51"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x180952050"
+        },
+        {
+          "index": 73051,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/52"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x1809522a0"
+        },
+        {
+          "index": 73052,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/53"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewElementDamageModifierAfterCalculate",
+          "address": "0x180952500"
+        },
+        {
+          "index": 73053,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/54"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewHeal",
+          "address": "0x180952940"
+        },
+        {
+          "index": 73054,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/55"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewElementHeal",
+          "address": "0x180952720"
+        },
+        {
+          "index": 73055,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/56"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewHp",
+          "address": "0x180952b60"
+        },
+        {
+          "index": 73056,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/57"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewSp",
+          "address": "0x1809532f0"
+        },
+        {
+          "index": 73057,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/58"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewCost",
+          "address": "0x180951e70"
+        },
+        {
+          "index": 73058,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/59"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewMaxCost",
+          "address": "0x180952f30"
+        },
+        {
+          "index": 73059,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/60"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewMinCost",
+          "address": "0x180953110"
+        },
+        {
+          "index": 73060,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/61"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewCharacterLimitDelta",
+          "address": "0x180951c80"
+        },
+        {
+          "index": 73061,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/62"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewLifePointDelta",
+          "address": "0x180952d40"
+        },
+        {
+          "index": 73062,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/63"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewTrySetHpZero",
+          "address": "0x1809534d0"
+        },
+        {
+          "index": 73063,
+          "mode": "metadata",
+          "records": [
+            "e1b-modifier-type.json#/result/0/methods/64"
+          ],
+          "fullname": "Torappu.Battle.Modifier..cctor",
+          "address": "0x1809540c0"
+        },
+        {
+          "index": 79657,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetDamageThreshold",
+          "address": "0x180b2e6b0"
+        },
+        {
+          "index": 79658,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/1"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetMoveStep",
+          "address": "0x180b2e790"
+        },
+        {
+          "index": 79659,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.SetMaxOffsetPerSecond",
+          "address": "0x180b2e720"
+        },
+        {
+          "index": 79660,
+          "mode": "disasm",
+          "records": [
+            "e1b-moveback-body.json#/result/0",
+            "e1b-moveback-body.json#/result/0/method",
+            "e1b-moveback-type.json#/result/0/methods/3"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.OnBorn",
+          "address": "0x180b2e510"
+        },
+        {
+          "index": 79661,
+          "mode": "disasm",
+          "records": [
+            "e1b-moveback-body.json#/result/1",
+            "e1b-moveback-body.json#/result/1/method",
+            "e1b-moveback-type.json#/result/0/methods/4"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.DoApplyModifier",
+          "address": "0x180b2e250"
+        },
+        {
+          "index": 79662,
+          "mode": "disasm",
+          "records": [
+            "e1b-moveback-body.json#/result/2",
+            "e1b-moveback-body.json#/result/2/method",
+            "e1b-moveback-type.json#/result/0/methods/5"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.OnTick",
+          "address": "0x180b2e600"
+        },
+        {
+          "index": 79663,
+          "mode": "disasm",
+          "records": [
+            "e1b-moveback-body.json#/result/3",
+            "e1b-moveback-body.json#/result/3/method",
+            "e1b-moveback-type.json#/result/0/methods/6"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy._MoveByInverseDirection",
+          "address": "0x180b2e800"
+        },
+        {
+          "index": 79664,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/7"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy..ctor",
+          "address": "0x180b2ec30"
+        },
+        {
+          "index": 79665,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/8"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_OnBorn",
+          "address": "0x180975480"
+        },
+        {
+          "index": 79666,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/9"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_DoApplyModifier",
+          "address": "0x180b29b30"
+        },
+        {
+          "index": 79667,
+          "mode": "metadata",
+          "records": [
+            "e1b-moveback-type.json#/result/0/methods/10"
+          ],
+          "fullname": "Torappu.Battle.TakeDamageMoveBackEnemy.<>xLuaBaseProxy_OnTick",
+          "address": "0x1809754b0"
+        },
+        {
+          "index": 99145,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/0/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignModifierValueIntoBlackboard.get_allowedSource",
+          "address": "0x1810e5e70"
+        },
+        {
+          "index": 99146,
+          "mode": "disasm",
+          "records": [
+            "e1b-native-extra.json#/result/types/0/methods/1",
+            "e1b-native-extra.json#/result/methods/0",
+            "e1b-native-extra.json#/result/methods/0/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignModifierValueIntoBlackboard.Execute",
+          "address": "0x1810e5c40"
+        },
+        {
+          "index": 99147,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/0/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AssignModifierValueIntoBlackboard..ctor",
+          "address": "0x1810e5e10"
+        },
+        {
+          "index": 100376,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage.get_allowedSource",
+          "address": "0x18116e760"
+        },
+        {
+          "index": 100377,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage.get_showShieldUI",
+          "address": "0x18116e820"
+        },
+        {
+          "index": 100378,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage.get_damageMask",
+          "address": "0x18116e7c0"
+        },
+        {
+          "index": 100379,
+          "mode": "disasm",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/3",
+            "e1b-native-extra.json#/result/methods/2",
+            "e1b-native-extra.json#/result/methods/2/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage.Execute",
+          "address": "0x18116dba0"
+        },
+        {
+          "index": 100380,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage._AssignDynamicVar",
+          "address": "0x18116e4f0"
+        },
+        {
+          "index": 100381,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage.GatherEffects",
+          "address": "0x18116e450"
+        },
+        {
+          "index": 100382,
+          "mode": "metadata",
+          "records": [
+            "e1b-native-extra.json#/result/types/1/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BlockDamage..ctor",
+          "address": "0x18116e6f0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/AssignModifierValueIntoBlackboard",
+          "records": [
+            "e1b-native-extra.json#/result/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/BlockDamage",
+          "records": [
+            "e1b-native-extra.json#/result/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier",
+          "records": [
+            "e1b-modifier-type.json#/result/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.TakeDamageMoveBackEnemy",
+          "records": [
+            "e1b-moveback-type.json#/result/0"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "config.json#/provenance/scriptBundle"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_28.9157ab.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_28.9157ab.ab",
+          "sha256": "c94a8b8d705e681864acf5e951b650647e37606cc621ef581e2dcda26dcff26c",
+          "records": [
+            "config.json#/prefabs/0/source"
+          ],
+          "bytes": 450398
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "sha256": "e587919c76b216aa8257bb4aaf40519fb58522d3c49a89d278f7cac31fe7f439",
+          "records": [
+            "config.json#/prefabs/1/source"
+          ],
+          "bytes": 413920
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_36.60f89e.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_36.60f89e.ab",
+          "sha256": "beab025fa93edab0baf7a0fd735e88de5682b2b207d59a8997bee83f77569b2a",
+          "records": [
+            "config.json#/prefabs/2/source"
+          ],
+          "bytes": 526334
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "records": [
+            "config.json#/projectiles/source"
+          ],
+          "bytes": 1943234
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "records": [
+            "config.json#/holder/source"
+          ],
+          "bytes": 2255959
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
