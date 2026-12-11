@@ -44,21 +44,25 @@ function injure(state, target, power) {
 
 test("standard HP eligibility is independent of the chosen range origin and uses current spatial facts", () => {
     const hitbox = { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.7 } };
+    const box = { shape: { type: "BOX", offset: [-0.4, 0], halfExtents: [0.4, 0.2] } };
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), side: { value: "ALLY" } }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, hitbox }, position: [2.6, 1] },
-        { hooks: Hooks.empty(), initial: {}, definition: { ...living, hitbox }, position: [2.6, 1] },
+        { hooks: Hooks.empty(), initial: {}, definition: { ...living, hitbox: box }, position: [2.6, 1] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, presence: {} }, position: [2.6, 1] },
         { hooks: Hooks.empty(), initial: {}, definition: { ...living, side: { value: "ALLY" }, hitbox }, position: [1, 1] },
     ]);
     state = update(state, units.ref(get(state, 2)), setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
     const source = get(state, 0);
     const within = targeting.inRange([1, 1], [{ type: "CIRCLE", offset: [0, 0], radius: 1 }]);
+    const convex = targeting.inConvexRegion([[1.5, 0.8], [2, 0.8], [2, 1.2], [1.5, 1.2]]);
     const damageFilter = targeting.damage(source);
     const eligible = state => candidates(state).filter(damageFilter(state));
 
     assert.deepEqual(ids(eligible(state)), [1, 2, 3]);
     assert.deepEqual(ids(eligible(state).filter(within)), [1, 2]);
+    assert.deepEqual(ids(candidates(state).filter(convex)), [1, 2, 4]);
+    assert.deepEqual(ids(eligible(state).filter(convex)), [1, 2]);
     assert.deepEqual(ids(eligible(state).filter(within)
         .filter(targeting.inLayers(["GROUND"]))), [1]);
     state = update(state, units.ref(get(state, 1)), targetable.setCategory("OBSTACLE"));

@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 33 家族 / 40 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`，在 `#14` 将最终类型准入扩到标准次数盾 |
-| 已落地 | **2 项（`#4`、`#13`）** | 目标端属性偷取竞争与共享链式纯函数 |
-| 待讨论 / 待落地 | **22 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **3 项（`#4`、`#13`、`#24`）** | 目标端属性偷取竞争、共享链式纯函数与静态凸区域 |
+| 待讨论 / 待落地 | **21 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -55,12 +55,12 @@
 - **消费者**：干员 2（Mon3tr、溯光星源）；异客为普通付费段回归对照。
 - **依据**：[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 93](../research/cases/93-passenger-storm-and-chain.md)。
 
-#### #24 Geometry 静态凸区域 / 任意方向平端矩形与命中体相交
-- **位置**：[geometry.md](geometry.md)、[shape.ts](../../src/core/geometry/shape.ts)
-- **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需表达固定点、线段、凸多边形与任意方向平端矩形，并与实际目标命中圆/矩形执行静态相交。2026-12-12 补证：引星棘刺按凸包边外偏端点构成 bevel 切角区域（非 miter）；激光全宽0.5/2.9、端点不延长（非 capsule）；假想敌：管真实 BOX 属 hitColliders，不能仅按圆近似。点选、端点锚、脉冲与生命周期归 Content；数学函数及现有 Shape/Targeting 的静态查询接口待讨论，不要求扩展扫掠/移动碰撞。
+#### #24 Geometry 静态凸区域 / 任意方向平端矩形与命中体相交（已落地）
+- **位置**：[geometry.md](geometry.md#静态凸区域)、[convex.ts](../../src/core/geometry/convex.ts)、[Targeting](../../src/core/battle/targeting/query.ts)
+- **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需表达固定点、线段、凸多边形与任意方向平端矩形，并与实际目标命中圆/矩形执行静态相交。2026-12-12 补证：引星棘刺按凸包边外偏端点构成 bevel 切角区域（非 miter）；激光全宽0.5/2.9、端点不延长（非 capsule）；假想敌：管真实 BOX 属 hitColliders，不能仅按圆近似。点选、端点锚、脉冲与生命周期归 Content；现已由独立数学函数与 Targeting 静态谓词表达，不扩展扫掠/移动碰撞。
 - **消费者**：干员 1（引星棘刺 S3）；敌人 2（假想敌：铳强化 `9017_2`、冲击之械 `9027`）。
 - **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[2026-12-12 几何补核](../research/evidence/convex-region-laser-20261212/README.md)。
-- **裁决（2026-12-12）**：Geometry 提供纯静态凸边界计算（凸包、bevel 外偏、凸区域与既有 Shape 静态相交）；有序顶点集合表达空、点、线及凸多边形，两个不同端点外偏可构造平端矩形。现有圆、盒、胶囊按点/矩形/线段的凸核心及扩张半径理解；以凸集合最短距离的数学边界支持相交。不新增 Shape 变体，不改变 Range、Sweep 或移动碰撞。Targeting 提供薄 `inConvexRegion` 查询适配，读取真实命中形状及位置/offset，不混入资格筛选或具体 Content。点选、锚点维护、外偏量、端点、脉冲归具体内容；闭集相切规则沿 geometry.md，单点粗选原生 U 与零长度激光不伪称实机精确。**尚未落地。**
+- **裁决（2026-12-12）**：Geometry 提供纯静态凸边界计算（凸包、bevel 外偏、凸区域与既有 Shape 静态相交）；有序顶点集合表达空、点、线及凸多边形，两个不同端点外偏可构造平端矩形。现有圆、盒、胶囊按点/矩形/线段的凸核心及扩张半径理解；以凸集合最短距离的数学边界支持相交。不新增 Shape 变体，不改变 Range、Sweep 或移动碰撞。Targeting 提供薄 `inConvexRegion` 查询适配，读取真实命中形状及位置/offset，不混入资格筛选或具体 Content。点选、锚点维护、外偏量、端点、脉冲归具体内容；闭集相切规则沿 geometry.md，单点粗选原生 U 与零长度激光不伪称实机精确。**已落地**：Geometry 的 `convexHull`、`bevelExpand`、`overlapsConvex` 与 Targeting 的 `inConvexRegion`；[L1 代表场景](../../test/core/geometry/convex.test.js)。
 
 #### #14 标准额度盾与次数盾按最终 HP 伤害类型准入
 - **位置**：[effect.md](effect.md)、[barrier.ts](../../src/core/effects/protection/barrier.ts)、[mitigation.ts](../../src/core/effects/protection/mitigation.ts)

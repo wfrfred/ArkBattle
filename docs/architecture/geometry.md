@@ -34,4 +34,12 @@ sweep 返回形状沿直线平移的首次接触比例，范围为 0–1；初�
 
 强制移动复用 Shape，使用 `sweepAgainstBox` 查询与地块碰撞盒的首次接触比例和向外法线。运动据此裁剪法向速度，贴着碰撞盒平行移动时保持切向。
 
+### 静态凸区域
+
+[convex.ts](../../src/core/geometry/convex.ts) 提供世界坐标下的 `convexHull`、`bevelExpand` 与 `overlapsConvex`。凸边界由有序顶点表达，空列表为空集，一个顶点为点，两个顶点为线段，三个及以上为凸多边形；边界不重复首尾顶点，不含重复点或共线中间点。`convexHull(points)` 不修改输入，去除内部点、重复点与共线中间点，返回逆时针的规范边界。
+
+`bevelExpand(boundary, distance)` 接受任一绕序，distance 为有限非负数。空集、点和零扩张保持原边界；两个不同端点通过法线外偏形成全宽 `2 × distance` 的平端矩形，纵向不延长。多边形按每条边向外偏移两个端点并连接相邻偏移边，形成切角边界，不延长偏移边求交，也不生成圆角。
+
+`overlapsConvex(boundary, shape, position)` 对凸区域与实际 Shape 执行静态闭集相交，计入 `position + shape.offset`。圆、盒、胶囊分别使用点、矩形、线段构成凸核心及对应扩张半径，零尺寸自然退化；两个凸核心的最短距离不超过半径即相交，包含、边交叉和相切均成立。空区域不匹配。该接口不为 Shape 或 Range 增加变体，不参与 Sweep、动态碰撞或地形裁剪。点选、外偏量、端点锚和脉冲归具体 Content；依据见 [Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+
 几何公式及边界由[几何与空间验收](verification.md)集中保障；战场筛选与命中业务另见[Spatial](spatial.md)和[Projectile](projectile.md)。

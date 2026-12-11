@@ -58,7 +58,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Geometry](geometry.md) | 连续位置与离散格的转换；范围并集、格归属、相切、原始格群分盒及方盒／圆扩展、形状扫掠的几何语义 | [坐标](../../test/core/geometry/coordinate.test.js)、[范围](../../test/core/geometry/range.test.js)、[扫掠](../../test/core/geometry/sweep.test.js) |
+| [Geometry](geometry.md) | 连续位置与离散格的转换；范围并集、格归属、相切、原始格群分盒及方盒／圆扩展、凸包与切角静态相交、形状扫掠的几何语义 | [坐标](../../test/core/geometry/coordinate.test.js)、[范围](../../test/core/geometry/range.test.js)、[凸区域](../../test/core/geometry/convex.test.js)、[扫掠](../../test/core/geometry/sweep.test.js) |
 | [Battlefield](battlefield.md)、[Spatial](spatial.md) | 地块、身体、占用和碰撞箱独立；批次更新与有效空间事实一致；导航覆盖可独立撤销 | [Battlefield](../../test/core/battlefield.test.js) |
 | [Targeting](targeting.md) | HP／EP 资格与空间、层级、受选类别正交，查询读取当前状态，不执行接收业务 | [目标资格](../../test/core/targeting/eligibility.test.js) |
 | [Targeting](targeting.md) | 限制豁免只匹配有效规则，隐匿和阵营及嘲讽保持各自语义；目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制 | [Targetable](../../test/core/targeting/targetable.test.js) |

@@ -20,7 +20,7 @@ sweep 检查单个 Shape 沿 from 到 to 线性平移时，与各目标静态 Hi
 
 ## 几何与业务执行边界
 
-`geometry/intersection.ts` 提供 contains、overlaps、sweep 的纯几何计算。已持有 Unit 的调用方可直接传入形状与坐标，由自身业务契约决定资格。
+`geometry/intersection.ts` 提供 contains、overlaps、sweep 的纯几何计算；`geometry/convex.ts` 另提供[静态凸区域](geometry.md#静态凸区域)相交。已持有 Unit 的调用方可直接传入形状与坐标，或使用 `targeting.inConvexRegion`，由自身业务契约决定资格。
 
 空间查询仅接收 BattlefieldState，直接通过通用 Query 遍历该版本的 field.units。查询不修改状态、不执行 Hook、不消费 RNG。结果是传入状态版本上的已完成查询。`Contact.fraction` 保存当时的几何事实，Ref 可在调用方提供的 BattleState 中查找同一对象。后续同步业务改变状态后，需要当前资格或几何时，从最新 BattleState 重新读取和判定。消费方从接触顺序中选择符合业务资格的对象，不能把第一个几何接触默认当成实际命中。
 

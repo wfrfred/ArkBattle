@@ -24,6 +24,7 @@ import {
     resolveDamageRatio,
 } from "../../unit/capability/elemental/query.js";
 import { healFree } from "../../effects/protection/status.js";
+import { overlapsConvex } from "../../geometry/convex.js";
 import { overlaps } from "../../geometry/intersection.js";
 import type { WorldPosition } from "../../geometry/coordinate.js";
 import type { Range } from "../../geometry/range.js";
@@ -135,4 +136,10 @@ export function inRange(origin: WorldPosition, range: Range): (target: Unit) => 
     return (target) =>
         hasHitbox(target) &&
         overlaps(range, origin, target.definition.hitbox.shape, target.position);
+}
+
+export function inConvexRegion(boundary: readonly WorldPosition[]): (target: Unit) => boolean {
+    return (target) =>
+        hasHitbox(target) &&
+        overlapsConvex(boundary, target.definition.hitbox.shape, target.position);
 }
