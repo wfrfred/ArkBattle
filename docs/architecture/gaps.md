@@ -1,0 +1,239 @@
+# 核心契约缺口总账（干员与敌人全量合并）
+
+本页汇总卫戍协议（`act3autochess V3_1_1`）**78 名干员**（含 9 名名单外实名佐证干员）与 **238 家族 / 317 ID 敌人**（不含教学关，另含 1 名派生血珀）全量原生核查后的去重公共契约缺口，作为架构审视与逐项决策的唯一讨论基准。
+
+- 原生实名消费者交叉索引见 [07-cross-case-consumers.md](../research/07-cross-case-consumers.md)，案例总目见 [cases/00-INDEX.md](../research/cases/00-INDEX.md)（已归档至 Case 114）。
+- 通用战斗支持边界与项目政策仍由 [语义支持边界](semantics.md) 维护；具体缺口完成落地后，在本页更新状态并同步回所属领域文档。
+
+## 1. 总结与口径
+
+| 维度 | 统计 | 说明 |
+| --- | --- | --- |
+| 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
+| 敌人侧独立新增 | **0 项（`#E = 0`）** | 33 家族 / 40 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`，在 `#14` 将最终类型准入扩到标准次数盾 |
+| 已落地 | **1 项（`#4`）** | 目标端属性偷取竞争已在 `attribute.ts` 实现 |
+| 待讨论 / 待落地 | **23 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+
+## 2. 按架构改动程度排序（5 档总览）
+
+| 档位 | 编号 | 契约概要 | 归属领域 | 状态 | 依赖 / 联动 |
+| --- | --- | --- | --- | --- | --- |
+| **已落地** | **#4** | 标准属性偷取目标端竞争（ATK/DEF/ASPD/MAX_HP） | Effect (`attribute`) | 已落地 | — |
+| **第 1 档** 零 Core 架构改动 | **#13** | 共享 Content 单链：免费名额预算与免衰减分离 + 可选回访 | 共享 Content (`chain`) | 待讨论 | 无 Core 依赖 |
+| | **#24** | Geometry 静态凸区域 / 任意方向线段与圆相交谓词 | Geometry | 待讨论 | 纯数学函数 |
+| | **#14** | 额度盾 + 标准次数盾按最终 HP 伤害类型准入 | Effect (`protection`) | 待讨论 | 无管线改动 |
+| | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 待讨论 | 无引擎改动 |
+| | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 待讨论 | 按 Scheme A 接入 |
+| | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
+| **第 2 档** 单能力窄口原语 | **#12** | `Presence` 在场原位坐标变更（不主动解绑 / 不改路线） | Presence | 待讨论 | 独立 |
+| | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 待讨论 | 独立 |
+| | **#7** | 新 Unit 静默恢复已生效技能活动期 | Skill | 待讨论 | 独立 |
+| | **#20** | 冻结组成拆分（根 / 配对 Holder / 独立减抗）与按身份清洗 | Effect (`cold`) | 待讨论 | 配合 **#15**（老鲤） |
+| | **#16** | 标准麻痹细契约（增量 / 临时 cap / overflow / 留层 / 真实状态） | Effect (`paralysis`) | 待讨论 | 配合 **#21** |
+| | **#21** | `Action` 预释放观察 → 最终释放接纳两阶段 | Action (`release`) | 待讨论 | 配合 **#16** |
+| **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 待讨论 | 与 #10/#19/#22 同批定界 |
+| | **#10** | HP Damage 真实弹道发射者（独立于 `source`/`killer`） | HP Damage | 待讨论 | 同上 |
+| | **#19** | `Calculated` 保留防抗前实际最终威力 | HP Damage | 待讨论 | 同上 |
+| | **#22** | 公式源与真实伤害源分离（`NONE` 跳源公式及源穿透） | HP Damage | 待讨论 | 解锁 **#23** |
+| **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
+| | **#11** | 标准庇护原位调强 + `DEFAULT` 动态重新竞争 | Effect (`reconcile`) | 待讨论 | 触碰覆盖竞争层 |
+| | **#15** | 同宿主其他 Effect 真实首次开始同步观察 + 合法终止 `INSTALLING` Ref | Effect (`install`) | 待讨论 | 触碰安装生命周期内核 |
+| **第 5 档** Deck / Card（打包） | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 与 #1/#2/#6 同域审视 |
+| | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 同上 |
+| | **#1** | `Deck` 持久登记 / 手牌成员 / 库存 / 可部署解耦 | Deck | 回退重议 | 同上 |
+| | **#2** | `Card` 场下有效属性与 `Unit` 属性单一数据源 | Card / Attribute | 待讨论 | 同上 |
+
+---
+
+## 3. 分档逐项明细
+
+### 第 1 档：纯接入 / 零 Core 架构改动
+
+#### #13 共享 Content 单链策略（非 Core）
+- **位置**：[chain.ts](../../src/content/common/actions/chain.ts)
+- **目标与现态**：当前 `free` 同时控制免费名额预算与免衰减，且 `visited` 一律禁止回访。需将「免费名额预算」与「后续免衰减次数」分离，并允许锁名单阶段配置可回访策略（默认保持去重）；不改动态逐跳弹道。
+- **消费者**：干员 2（Mon3tr、溯光星源）；异客为普通付费段回归对照。
+- **依据**：[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 93](../research/cases/93-passenger-storm-and-chain.md)。
+
+#### #24 Geometry 静态凸区域 / 任意方向线段与圆相交谓词
+- **位置**：[geometry.md](geometry.md)、[shape.ts](../../src/core/geometry/shape.ts)
+- **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需补充最小静态凸多边形 / 任意方向线段（亦含点）与单位命中圆的纯数学相交谓词；业务凸包构造、端点锚、脉冲与生命周期归 Content，不扩张 Shape / Sweep / Collider DSL。
+- **消费者**：干员 1（引星棘刺 S3）；敌人 2（假想敌：铳强化 `9017_2`、冲击之械 `9027`）。
+- **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+
+#### #14 标准额度盾与次数盾按最终 HP 伤害类型准入
+- **位置**：[effect.md](effect.md)、[barrier.ts](../../src/core/effects/protection/barrier.ts)、[mitigation.ts](../../src/core/effects/protection/mitigation.ts)
+- **目标与现态**：当前 `barrier` 与 `damageBlockOnce` 均无最终 HP 伤害类型筛选。需为标准额度盾及标准次数盾（含可配置次数，与走 `vitality.lossCommitting` 的 PropLike 次数生命严格区分）增加按最终 HP 伤害类型的先筛后扣准入，默认不限；普通 `LOSS` / `FIXED` / 取消权限不变。
+- **消费者**：干员 3（夜莺 ARTS、烛煌物法真、冻河类型选择；名单外砾）；敌人 6（额度盾：碎铳之簧 `9018`、鼠王 `1509`、泥岩 `1511`、自在 `1517`；次数盾：再生 `9010` 复生授五次物法盾、莱茵生命防卫科高级成员 `1249_2` 一次物法盾）。
+- **依据**：[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[Case 110](../research/cases/110-bounty-boss-protection-phase-and-movement.md)、[Case 113](../research/cases/113-enemy-rebirth-typed-count-shields-and-inheritance.md)。
+
+#### #18 标准鼓舞竞争倍率与采样加值分离
+- **位置**：[attribute.ts](../../src/core/effects/attribute.ts)
+- **目标与现态**：当前 `encourageAttack` / `encourageDefense` / `encourageMaxHp` 将 `amount` 同时用于竞争排名与属性贡献。需将跨来源竞争所用的倍率与采样得到的扁平加值分离，三属性各自成组竞争；鼓舞免疫维持现状。
+- **消费者**：干员 2（浊心斯卡蒂、魔王）+ 名单外 1（空）。
+- **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)。
+
+#### #9 标准异常 / 限制 / 免疫子身份（9 项明细见 §4）
+- **位置**：[effect.md](effect.md)、`src/core/effects/`
+- **目标与现态**：在既有 Effect / Restriction / Targetable 骨架内按 Scheme A 补齐精确标准身份、有效状态查询及对应免疫 / Anti，严禁把所有控制压成笼统布尔值，亦不重建异常域或 Blocking 域。
+- **消费者**：干员 10（克莱门莎、黍、余、暴躁铁皮、烛煌、白铁、酒神、遥、隐德来希、安洁莉娜）+ 名单外 1（缇缇）+ 模式生产者 2（霍尔海雅 / 安洁莉娜 ISW）；敌人 27 家族 / 34 ID（另含名单外派生血珀 `1367`）。
+- **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)、[Case 99](../research/cases/99-stainless-devices-and-host-attack.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)–[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
+
+#### #23 标准 `rupture`（移动创伤）
+- **位置**：`src/core/effects/`
+- **目标与现态**：新增跨来源共享覆盖键与 `EXTEND` 策略的标准 `rupture` 工厂，续期时保留首源、每格伤害、相位与采样基线；沿用自采距离、单次位移 `> 4` 格拒伤及结束采样政策，不新增全局距离时钟。伤害计算跳过源穿透部分依赖 **#22**。
+- **消费者**：干员 1（温蒂本体及蓄水炮）+ 名单外 1（夜魔 S2）。
+- **依据**：[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
+
+---
+
+### 第 2 档：单 Capability 窄口原语与局部状态机
+
+#### #12 `Presence` 在场原位坐标变更
+- **位置**：[presence.md](presence.md)、[presence/operations.ts](../../src/core/unit/capability/presence/operations.ts)
+- **目标与现态**：当前 `presence.appear` 总是主动解绑阻挡。需补在场坐标变更操作：更新坐标时不主动解绑、不重置路线进度与速度；由具体内容显式解除牵引，阻挡与空间后续仍交既有阶段处理。
+- **消费者**：干员 1（黍）；敌人 1（冲击之械 `9027` 实损退行）。
+- **依据**：[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+
+#### #17 `Skill.ammo.consume` 部分免耗与合法 `0/0` 计数
+- **位置**：[skill.md](skill.md)、[skill/ammo.ts](../../src/core/unit/capability/skill/ammo.ts)
+- **目标与现态**：已有 `Consumed.requested` 与 `spare` 选项，但当前 `consume` 仍要求 `requested` 为正整数且实扣仅能为 `0` 或 `requested`。需支持单次原子消费中部分免耗（如 `requested: 3, amount: 2`）及有真实计数资格的 `0/0` 报告，不放松普通正额 `consume` 约束。
+- **消费者**：干员 1（维伊）+ 名单外佐证 2（假日威龙陈、新约能天使）。
+- **依据**：[Case 92](../research/cases/92-mystic-charge-and-ammunition.md)、[Case 09](../research/cases/09-skill-mechanisms-and-requirements.md)。
+
+#### #7 新 Unit 静默恢复已生效技能活动期
+- **位置**：[skill.md](skill.md)、[skill/operations.ts](../../src/core/unit/capability/skill/operations.ts)
+- **目标与现态**：当前技能激活只能通过 `request` / `startup` / `activate` 产生。需支持在新 Unit 上静默恢复已支付的技能活动期（新 Ref、保留剩余持续期与手停资格），不再次支付 SP 也不重放开技与初始效果。
+- **消费者**：干员 3（贝洛内、乌尔比安、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
+- **依据**：[Case 64](../research/cases/64-fighter-threshold-and-bellone.md)、[Case 65](../research/cases/65-crusher-hit-healing-and-net.md)、[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
+
+#### #20 标准冻结组成拆分与按身份清洗
+- **位置**：[effect.md](effect.md)、[cold/frozen.ts](../../src/core/effects/abnormal/cold/frozen.ts)
+- **目标与现态**：当前 `frozenForEnemy` 将冻结控制与 `-15 RES` 绑为一体。需理清冻结根、配对 Holder 与独立减抗的标准组成及按身份精确清洗能力，常规 `isFrozen` 查询保持对外组合语义，保留圣聆初雪等直冻行为，并配合 **#15**（老鲤反制真实冻结开始）。
+- **消费者**：干员 2（灵知、老鲤；同场生产对照圣聆初雪、名单外极光）；敌人 1（不眠雪山 `9024`；另有 4 家族 7 ID 冻结生产关联）。
+- **依据**：[Case 100](../research/cases/100-gnosis-cold-freeze-and-fragility.md)、[Case 95](../research/cases/95-phalanx-charge-and-snow.md)、[Case 104](../research/cases/104-merchant-fees-and-lee-charms.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+
+#### #16 标准麻痹细契约
+- **位置**：[effect.md](effect.md)、[paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)
+- **目标与现态**：当前 `paralysis.ts` 仅有基础 `palsyingStarted` 与整层重置 `used`。需补齐同宿主逐层增量施加、临时上限（cap）变化触发逐层 overflow、最高保层概率结算，以及真实进入 `PalsyState` 的可观察事实；行动拦截时序归 **#21**。
+- **消费者**：干员 2（真言全套契约、酒神神经爆发与实际拦截联动）。
+- **依据**：[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)。
+
+#### #21 `Action` 预释放观察 → 最终释放接纳两阶段
+- **位置**：[action.md](action.md)、[action/release.ts](../../src/core/unit/capability/action/release.ts)
+- **目标与现态**：当前仅有 `beforeRelease` / `released`，标准麻痹直接在 `beforeRelease` 消费。需拆出独立固定候选的预释放观察阶段与基于最新事实的最终释放接纳阶段，保证标准麻痹仅消费一次、且仅被最终接纳的释放才发布 `released`（不靠重扫同一 Hook 列表）。
+- **消费者**：干员 1（酒神 T2 本击神经爆发可拦截本击）；与 **#16** 成对设计。
+- **依据**：[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)。
+
+---
+
+### 第 3 档：`HP Damage` 管线整体收口（4 项同批设计）
+
+全部落于 [resource.md](resource.md) 与 `src/core/battle/resource/hp/damage/`（[contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[calculate.ts](../../src/core/battle/resource/hp/damage/calculate.ts)、[apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)），应一次定清 `Request → Calculated → ReceivingContext` 字段契约：
+
+#### #8 初始 `FIXED` 接收权限
+- **目标与现态**：当前 `applyDamage` 固定以 `NORMAL` 进入首个 `beforeReceive`。需支持单笔请求以初始 `FIXED` 权限进入首个 `beforeReceive`，独立于 `forbidden` 取消类别，保留其余合法 Hook、公式计算与归属。
+- **消费者**：干员 1（隐德来希 S3）。
+- **依据**：[Case 71](../research/cases/71-reaper-heartcandle.md)。
+
+#### #10 真实弹道发射者
+- **目标与现态**：当前 `HP Request` 无发射者字段。需支持可空真实弹道发射者，独立于 `source` / `killer` / `attackHit` / `applyWay`，沿合法输出与接收上下文传递。
+- **消费者**：干员 2（塔露拉反击识别敌友弹与发射者；W 佐证）。
+- **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 84](../research/cases/84-artilleryman-w-mines-and-attached-bombs.md)。
+
+#### #19 `Calculated` 保留防抗前实际最终威力
+- **目标与现态**：当前 `Calculated` 仅含 `type` / `amount`。需将经过双方 Formula、尚未扣减防抗前的实际最终威力作为不可变本笔事实保留在 `Calculated` 中，不重跑 Hook，也不等同 `request.power`、接收值或实损。
+- **消费者**：干员 1（溯光星源；另有模式消费者霍尔海雅 ISW-α3）。
+- **依据**：[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)。
+
+#### #22 公式来源选择与真实伤害来源分离
+- **目标与现态**：当前 `calculateDamage` 的来源公式与 `Offense` 穿透均绑定 `request.source`，仅排除 `sourceFormula` 仍会套用来源穿透。需支持显式 `NONE` 公式源：同时跳过来源 Formula 与来源 `Offense` 穿透，保留目标 Formula、真实 `source` 输出 / Apply 与击杀归属。独立于 **#19**，解锁 **#23**。
+- **消费者**：干员 2（歌蕾蒂娅 X 距离伤、温蒂 `rupture`）+ 名单外 2（暗索 X、夜魔 S2）。
+- **依据**：[Case 105](../research/cases/105-hookmaster-harpoon-and-vortex.md)、[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
+
+---
+
+### 第 4 档：`Effect` 引擎内核与时钟（3 项整块审视）
+
+直接触碰 [effect.md](effect.md) 与 `src/core/effect/` 内核（[effect/operations.ts](../../src/core/effect/operations.ts)）：
+
+#### #5 标准 `slow_down` 与选择性时钟（回退重议）
+- **目标与现态**：此前试实现因引入未审视的 `Effect.Definition` 字段并将状态抗性加速混入 `onTick` 步进倍率而回退。已确立原则：不新建 `TimeRate` Capability、时钟不向上查询 `core/effects/`、`Action.Period["TIME_RATE"]` 采用 `{ type: "TIME_RATE", ticks, mode: "PERIOD" | "DELTA" }`。待整体定界的是 `Effect` 侧选择性迟钝时钟如何与状态抗性加速彻底分离，以及跨来源竞争与同源续层契约。
+- **消费者**：干员 1（可露希尔）；另有原生迟钝体系佐证。
+- **依据**：[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md)、[Case 55](../research/cases/55-tactician-support-and-copy.md)。
+
+#### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争
+- **目标与现态**：当前 `mitigation.shelter` 将 `ratio` 封闭在闭包、`priority` 固定于 `Definition`。需支持在不销毁重建的前提下原位更新庇护强度并触发 `DEFAULT` 组重新竞争，保留精确 `Ref`、剩余期限与稳定平手次序。
+- **消费者**：干员 1（塔露拉）。
+- **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。
+
+#### #15 同宿主其他 Effect 真实首次开始同步观察与 `INSTALLING` 终止（详见 §5）
+- **目标与现态**：当前 `Effect.install` 在 `onInstall` 后进组件、执行 `settleExpiration` 与 `reconcile`，缺少公共的「同宿主其他 Effect 真实首次开始」同步观察派发，也不支持在开始阶段合法终止精确 incoming `INSTALLING` Ref。
+- **消费者**：干员 3（流明、溯光星源、老鲤）+ 模式 1（霍尔海雅 ISW-α）。
+- **依据**：[Case 01](../research/cases/01-buff-installation-and-parent-scope.md)、[Case 88](../research/cases/88-lumen-resistable-healing.md)、[Case 90](../research/cases/90-core-caster-winds-and-spells.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 104](../research/cases/104-merchant-fees-and-lee-charms.md)。
+
+---
+
+### 第 5 档：`Deck / Card / Commands` 整体重设计（4 项整块审视）
+
+全部落于 [deployment.md](deployment.md)、[deck.ts](../../src/core/battle/deployment/deck/deck.ts)、[card.ts](../../src/core/battle/deployment/deck/card/card.ts) 与 [step.ts](../../src/core/battle/step.ts)：
+
+#### #3 可回放的 `Card + 朝向` 技能操作命令
+- **目标与现态**：当前 `step.Command` 仅有 `DeploymentCommand` / `SkillCommand`。需为有效技能窗口提供类型化可区分联合操作（携带 `SELECT_CARD` 与朝向 payload），非部署、不消耗供体 Card。
+- **消费者**：干员 1（缪尔赛思）。
+- **依据**：[Case 55](../research/cases/55-tactician-support-and-copy.md)。
+
+#### #6 重叠目标式卡牌投放
+- **目标与现态**：当前 `Card.deploy` 总是生成占格 Unit。需支持区分普通实体投放与目标式重叠投放（`UNIT | TARGETED` 判别联合，不用可选字段表达互斥；不给 `Quote` 加 `dpThreshold`，余额门槛走 Card `Restriction` + `quote.dp = null`），复用正常 `Draw` / 库存 / CD / 预览与执行一致性，不生成伪占格 Unit。
+- **消费者**：干员 1（凛御银灰「风雪之眼」）。
+- **依据**：[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
+
+#### #1 `Deck` 独立手牌成员与稳定排序（回退重议）
+- **目标与现态**：此前试实现因在低层 `deck.replace` 夹带隐式成员变更而回退。需将「持久登记」、「手牌成员资格」、「库存」与「可部署性」四者彻底解耦，不用 `canDeploy` 或 `units.length` 代替，也不引入 `visible`/`hidden` 等 UI 字段。
+- **消费者**：干员 5（凛御银灰、缪尔赛思、机械师、夜莺、浊心斯卡蒂）+ 名单外 1（松桐）；敌人侧暴走食人花 `DEVOURED` 为保留手牌成员的反例对照。
+- **依据**：[Case 24](../research/cases/24-deployment-cost-and-supply.md)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
+
+#### #2 `Card` 场下有效属性（单一数据源）
+- **目标与现态**：当前 `Card` 仅有静态 `unitDefinition` 与 DP / supply 状态；此前试实现因另起双写 `panelContributions` 与伪 `blockCapacity` 定义而被否定。需设计与部署后 `Unit` 属性统一单源的场下有效属性模型（HP / ATK / DEF / RES / 阻挡 / 基础间隔），不造伪 Unit、不复制技能蓝图。
+- **消费者**：干员 1 直接读取（缪尔赛思）、1 普通贡献关联（归溟幽灵鲨）+ 名单外 1 贡献者（松桐）+ 模式 1（夕 ISW-α）。
+- **依据**：[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)、[Case 91](../research/cases/91-dusk-freeling-and-santalla-ice.md)、[Case 103](../research/cases/103-dollkeeper-specter-exchange-and-transform.md)。
+
+---
+
+### 已落地项留档
+
+#### #4 标准属性偷取目标端竞争（已落地 `7b256416`）
+- **位置**：[attribute.ts](../../src/core/effects/attribute.ts)（`stealAttackTarget`、`stealDefenseTarget`、`stealMaxHpTarget`、`stealAttackSpeedTarget`）。
+- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。消费者：伺夜、缪尔赛思、薇薇安娜、隐德来希。
+
+---
+
+## 4. 附表 A：`#9` 全部 9 项标准身份明细
+
+| 标准身份 | 干员侧消费者 / 佐证 | 敌人侧消费者（27 家族 / 34 ID + 血珀） | 边界说明 |
+| --- | --- | --- | --- |
+| `BLOCK_FREE`（敌人侧补出） | — | 茧 `9035/_2`、再生 `9010`、胄 `9013/_2`、斩胄之剑 `9014`、破胄之锤 `9015`、管 `9021/_2`、弦 `9022`、械 `9029/_2`、阿利斯泰尔 `9032`、萨米的意志 `9033`、弑君者 `1502`、锏 `1525`、喷气人 `2004`、深池逐火战士/护卫 `1288/_2`/`1292`、守墓石像 `1172/_2`、简饲源石虫 `10001`、转译基底·α `10081`、拥霜羽兽 `10141_2` | 独立于「无 Combat 拒挡」，与 `TELEPORTED` / `UNMOVABLE_PRIVATE` / `FORCE_DISARMED` 正交；基于现有双端阻挡限制承载，不重写 Blocking |
+| `ISOLATE` | 克莱门莎、黍；烛煌组合免疫涉及无法行动组件 | — | 非 `SLEEPING` 或 `disappear` |
+| `FORCE_DISARMED` | 克莱门莎、隐德来希 S2、安洁莉娜 S2/S3 非技能期；烛煌关联 | 锏 `1525`、卷心籽 `10065`（条件触发：奇美拉 `1425/_2`） | 与普通 `DISARMED` 的免疫 / 反制资格区分 |
+| `UNMOVABLE_PRIVATE` | 克莱门莎、余（传送准入） | 淤困 `9007`、不眠雪山 `9024`、冲击之械 `9027`、淤困之茧 `9036`、守墓石像 `1172/_2`、集养者 `1436/_2`、暴走食人花 `10003_2`、派生血珀 `1367` | 自缚，非普通 `bind` |
+| `TELEPORTED` | 克莱门莎、黍、余（传送检查） | 水遁忍者 `10116`（及茧 `9035` 等含 `raw 18` 组合） | 与各干员私有免传标记独立 |
+| `DOZE` | 暴躁铁皮 S1（独立免疫）+ 名单外缇缇 S3（生产者） | — | 小睡，不用 `SLEEPING` 顶替 |
+| `STUNNED_NO_AMPLIFY_DAMAGE` | 烛煌（重燃独立免疫与 Anti） | — | 非一般 `STUN` / `SLEEP` |
+| `ALLY_TARGET_FREE` | 白铁（铁钳号）、酒神（牢笼）；归溟幽灵鲨过渡身份待定界 | 炎佑 `9012`、模拟宝藏 `9038` 等关联（现有 `allyUntargetable` + restriction 可表达） | 与 `ISOLATE` 不同 |
+| `FORCE_LEVITATE` | 遥 S3（查询识别）；模式生产者霍尔海雅 / 安洁莉娜 ISW-α | — | 普通施加仍为普通浮空，遥需能识别强化浮空 |
+
+## 5. 附表 B：`#15` 真实开始通知的统一约束
+
+1. **按订阅谓词过滤任意同宿主输入**：不能先实现仅限「可抵抗」的专用事件（溯光星源普通战斗已按停顿与来源筛选任意 Effect 开始，流明筛可抵抗，老鲤筛异常/非冷冻结，霍尔海雅 ISW 筛任意输入）。
+2. **仅真实首次开始触发**：包含短命输入，不依赖 `ACTIVE` 枚举；被准入拒绝、延时续期、覆盖组旧候补重新 `enabled` 均不等于首次开始。
+3. **观察时点与合法终止**：必须在输入已登记 / `onInstall` 后、尚未生效时派发同步观察（纯 admission 太早、无果效后继，`onEnable` 太晚），且允许观察者在开始阶段合法终止精确的 incoming `INSTALLING` Ref（老鲤消耗符反晕并拦下该输入）。
+4. **与 `Case 01` 合并对齐**：明确区分「登记」、「输入自身开始动作 / started」、「同宿主其他 Buff 的 START 通知」、「覆盖组启用」四个不同事实。
+
+## 6. 明确不列为 Core 缺口的收敛边界
+
+以下在敌人或干员侧出现但**现有 Core 原语已可合法组合**，归入共享或具体 Content，不新增 Core 编号：
+
+- **PropLike 次数生命**（茶器 / 灯盘 / 器伥 / 再生本体）：走现有 `vitality.lossCommitting`、接收资格与 Effect 身份，不与 `#14` 次数盾混淆。
+- **动态派生 Unit / Route**（分裂、召唤伴生、血量复制、分支路线）：走现有 `unit.initialize` / `add`、`schedule.registerWait`、`route.reassign`。
+- **敌人多技能独立冷却与触发时钟**：走既有 `Action` 能力与 `#5` 已定的 `Action.Period["TIME_RATE"]`，不新建敌人专用技能 Capability。
+- **吞噬锁部署与冷却**（暴走食人花 `DEVOURED`）：精确 `CardRef` 限制 + 既有 `supply` 操作，保留手牌成员，不构成 `#1` 新需求。
