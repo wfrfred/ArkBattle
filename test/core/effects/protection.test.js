@@ -223,6 +223,22 @@ test("barriers absorb partially or cancel fully, obey block permissions, and ret
     assert.equal(installed.value.get(fixedPartial.state), undefined);
 });
 
+test("a typed barrier only spends its capacity on matching final HP damage", () => {
+    const { state, first } = fixture();
+    const shield = effects.install(state, first, barrier(120, true, 0, ["ARTS"]), effectInitial);
+    const bypassed = hit(shield.state, first, 100, "PHYSICAL");
+    assert.equal(bypassed.value.application.hpLoss, 100);
+    assert.equal(shield.value.get(bypassed.state).state.amount, 120);
+
+    const converted = units.update(bypassed.state, first, units.setHook(damage.targetFormula, {
+        id: "arts-conversion", priority: 0,
+        invoke: (state, _context, parameters) => ({ state, value: { ...parameters, type: "ARTS" } }),
+    }));
+    const blocked = hit(converted, first, 100, "PHYSICAL");
+    assert.equal(blocked.value.received.reason, "BLOCKED");
+    assert.equal(shield.value.get(blocked.state).state.amount, 20);
+});
+
 test("standard single-hit block consumes only the winning source on successful HP damage cancellation", () => {
     const { state, source, first, second } = fixture();
     const one = effects.install(state, first, damageBlockOnce(), { ...effectInitial, source });

@@ -1,3 +1,4 @@
+import type { DamageType } from "../../battle/resource/hp/damage/contract.js";
 import type { State as BattleState } from "../../battle/state.js";
 import * as decrease from "../../battle/resource/hp/decrease.js";
 import { assertNonnegativeNumber } from "../../common/assert.js";
@@ -40,8 +41,15 @@ export function setBarrierAmount(
         : battle;
 }
 
-export function barrier(amount: number, endWhenDepleted = true, priority = 0): BarrierDefinition {
+export function barrier(
+    amount: number,
+    endWhenDepleted = true,
+    priority = 0,
+    damageTypes: readonly DamageType[] | null = null,
+): BarrierDefinition {
     assertNonnegativeNumber(amount, "barrier amount");
+    const types = damageTypes === null ? null : new Set(damageTypes);
+
     const definition = receivingEffect(
         BARRIER,
         null,
@@ -51,7 +59,8 @@ export function barrier(amount: number, endWhenDepleted = true, priority = 0): B
             if (
                 pending.amount <= 0 ||
                 self.state.amount === 0 ||
-                context.forbidden.has("BLOCKED")
+                context.forbidden.has("BLOCKED") ||
+                (types !== null && !types.has(context.calculated.type))
             ) {
                 return { state: battle, value: pending };
             }
