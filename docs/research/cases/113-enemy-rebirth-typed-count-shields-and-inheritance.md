@@ -23,3 +23,7 @@
 囚犯 `1116` 两型、`1118_2`、`1119`，重犯 `1121` 两型的实际预攻击门禁查 PALSY（有效麻痹层，非 PALSYING 震颤）。例如 Holder384 先装4份计数，Holder385 ON_BEFORE_ATTACK 无 PALSY 才消；剩1切R、Holder415下一预攻击切L。#79121/79144 在0x180b0087e/0x180b04ffd 调 Enemy.OnBeforeAttack 后实际 Cast/EnemySkill.CastToTarget，#66693 消费 event26；故计数不是伤害命中/实损或 #21 最新释放接纳问题。现 `hasEffectiveEffect(...paralysisMechanism)` 与 Action.prepare 足够，归 #16 真实查询关联、#21 对照，不重复计算直接新缺口。例：准备阶段有效 PALSY 层但没有震颤也应阻止这一层消耗；未命中的普通攻击不能无条件恢复计数。
 
 `1071_dftman` 实际 e2c_frozen_atkscale 检查 FROZEN，但原表没有 atk_scale，沿同版本 fallback=1 的已有静态路径；未证实动态补键不宣称有效增伤，为 #20 查询关联。其他普通技能、锁血/复生、独立冷却、伤害/属性和模式选择以实际字段及已定政策组合，不新增独立公共编号。
+
+## 4. 链术冻结名单与真实逐跳的区分（#13 横向复核）
+
+萨卡兹子裔链术师 `enemy_1225_dkmage` 两型的实际 `projectile_enemy_dkmage` 为 SimpleProjectile + ChainedSelector + ChainLightningHitBehaviour，`onlyCheckHitWhenReachTarget=1`、`selectTargetOnce=0`（[E5-B 实际绑定](../evidence/enemy-e5-b-20261211/README.md)）。沿已明确的 [#89035 选择与命中路径](../evidence/chain-targeting-20261208/README.md)，此开关为抵达时先一次锁定完整名单，再 `_HitTargets` 逐段结算；**非每段伤害后重新索敌的动态飞行**。普通去重、无免费或回访验证器，活动 lookup 实际覆盖链倍率（.85→.6）；每段 HP/EP 结算仍归内容。该敌是固定名单链的共享配方回归样本，不是新独立 Core 缺口或 #13 新策略消费者。
