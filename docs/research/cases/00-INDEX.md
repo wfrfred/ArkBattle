@@ -139,3 +139,4 @@
 - [110 · E2 经典悬赏 BOSS：盾、阶段与位移](110-bounty-boss-protection-phase-and-movement.md)
 - [111 · E3 主题池 A：夺弹、次数生命、周期伤害和地形](111-enemy-pools-ammo-rebirth-and-periodic-damage.md)
 - [112 · E4 主题池 B：隐匿、冻结与四向射线](112-enemy-pools-visibility-freeze-and-cardinal-rays.md)
+- [113 · E5 主题池 C：类型次数盾、复生及派生](113-enemy-rebirth-typed-count-shields-and-inheritance.md)
