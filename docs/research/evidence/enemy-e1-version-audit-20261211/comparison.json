@@ -1,0 +1,523 @@
+{
+  "scope": "E1-A only, current local manifests, actual archived key closure; no runtime or decompile.",
+  "manifests": {
+    "base": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/hot_update_list.json",
+      "bytes": 2563240,
+      "sha256": "6091e96d98a2f7ae23070910bb6e6c168a331e3baaffdb53dc8ac1b93319496c",
+      "md5": "5e2f3898c50ad71eb966ebaffcf20103",
+      "versionId": "26-11-22-02-54-32-24526330",
+      "manifestName": "d1aad6d6ac6634562542224ed7933fd9.idx",
+      "manifestVersion": "V080"
+    },
+    "hot": {
+      "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/hot_update_list.json",
+      "bytes": 3457122,
+      "sha256": "050137925e2c636f5020673e5050f36e1c5ac0ba871461718352ddd86462b8b0",
+      "md5": "ced612eda7d58276cd13080a8be0fd2d",
+      "versionId": "26-11-27-15-08-30-14016618",
+      "manifestName": "548a7d3273d7afddb4f3079e4b0309c5.idx",
+      "manifestVersion": "V080"
+    }
+  },
+  "sourceComparisons": [
+    {
+      "selectionKey": "battle/prefabs/[uc]projectiles",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+        "bytes": 1943234,
+        "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5"
+      },
+      "base": {
+        "entry": {
+          "name": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "hash": "aead41fa0469bbe0f120d3d55d900a38",
+          "md5": "320a392386a8ee53f9df336fcf27a6d9",
+          "totalSize": 1943234,
+          "abSize": 1943234
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "bytes": 1943234,
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "md5": "320a392386a8ee53f9df336fcf27a6d9"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "hash": "aead41fa0469bbe0f120d3d55d900a38",
+          "md5": "320a392386a8ee53f9df336fcf27a6d9",
+          "totalSize": 1615798,
+          "abSize": 1943234,
+          "pid": "lpack_init5",
+          "cid": 5788
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]projectiles.c4ef20.ab",
+          "bytes": 1943234,
+          "sha256": "5fa12ff877f1b9805a47b284881edfaa9695c784617ea366f95b3d36b0e695c5",
+          "md5": "320a392386a8ee53f9df336fcf27a6d9"
+        }
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": true
+    },
+    {
+      "selectionKey": "battle/prefabs/[uc]skills",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+        "bytes": 1377178,
+        "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0"
+      },
+      "base": {
+        "entry": {
+          "name": "battle/prefabs/[uc]skills.9ad938.ab",
+          "hash": "594ca4033606a52b214321e39d4a955c",
+          "md5": "5c3c5649183eeefffc6fccb79164040e",
+          "totalSize": 1377178,
+          "abSize": 1377178
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "bytes": 1377178,
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "md5": "5c3c5649183eeefffc6fccb79164040e"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "battle/prefabs/[uc]skills.9ad938.ab",
+          "hash": "594ca4033606a52b214321e39d4a955c",
+          "md5": "5c3c5649183eeefffc6fccb79164040e",
+          "totalSize": 1113297,
+          "abSize": 1377178,
+          "pid": "lpack_init5",
+          "cid": 5789
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]skills.9ad938.ab",
+          "bytes": 1377178,
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "md5": "5c3c5649183eeefffc6fccb79164040e"
+        }
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": true
+    },
+    {
+      "selectionKey": "pkgrps/btl_pfb_tokens_0",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+        "bytes": 5092044,
+        "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a"
+      },
+      "base": {
+        "entry": {
+          "name": "pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "hash": "daedabd2708cb5210832e1806d068d45",
+          "md5": "3ac26dfcbaf919fa8cc1c0a00d13c8e3",
+          "totalSize": 5092044,
+          "abSize": 5092044
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "bytes": 5092044,
+          "sha256": "c0351306762456d9546b75505daf516aa2e1cf327e162ec6c57592c201b6d53a",
+          "md5": "3ac26dfcbaf919fa8cc1c0a00d13c8e3"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "pkgrps/btl_pfb_tokens_0.d11d90.ab",
+          "hash": "daedabd2708cb5210832e1806d068d45",
+          "md5": "3ac26dfcbaf919fa8cc1c0a00d13c8e3",
+          "totalSize": 4085123,
+          "abSize": 5092044,
+          "cid": 5791
+        },
+        "local": null
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": null
+    },
+    {
+      "selectionKey": "battle/enm_pfb_18",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_18.884ca5.ab",
+        "bytes": 895826,
+        "sha256": "7e5b36e7a5fd0f39fe35cfe9d6fffa228c12b0a27f1bba363c789a3c4c618ec7"
+      },
+      "base": {
+        "entry": {
+          "name": "battle/enm_pfb_18.884ca5.ab",
+          "hash": "439698b6963751f1390b9f63e7eba5fd",
+          "md5": "bbc06ff72dc803f8359492edfd825d08",
+          "totalSize": 895826,
+          "abSize": 895826
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_18.884ca5.ab",
+          "bytes": 895826,
+          "sha256": "7e5b36e7a5fd0f39fe35cfe9d6fffa228c12b0a27f1bba363c789a3c4c618ec7",
+          "md5": "bbc06ff72dc803f8359492edfd825d08"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "battle/enm_pfb_18.884ca5.ab",
+          "hash": "439698b6963751f1390b9f63e7eba5fd",
+          "md5": "bbc06ff72dc803f8359492edfd825d08",
+          "totalSize": 729368,
+          "abSize": 895826,
+          "pid": "lpack_init5",
+          "cid": 5776
+        },
+        "local": null
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": null
+    },
+    {
+      "selectionKey": "battle/enm_pfb_28",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_28.9157ab.ab",
+        "bytes": 450398,
+        "sha256": "c94a8b8d705e681864acf5e951b650647e37606cc621ef581e2dcda26dcff26c"
+      },
+      "base": {
+        "entry": {
+          "name": "battle/enm_pfb_28.9157ab.ab",
+          "hash": "bd5161f15cecae7aa324506d0e0c4cf2",
+          "md5": "2f30c5c709a686394530088d4954f00e",
+          "totalSize": 450398,
+          "abSize": 450398
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_28.9157ab.ab",
+          "bytes": 450398,
+          "sha256": "c94a8b8d705e681864acf5e951b650647e37606cc621ef581e2dcda26dcff26c",
+          "md5": "2f30c5c709a686394530088d4954f00e"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "battle/enm_pfb_28.9157ab.ab",
+          "hash": "bd5161f15cecae7aa324506d0e0c4cf2",
+          "md5": "2f30c5c709a686394530088d4954f00e",
+          "totalSize": 357168,
+          "abSize": 450398,
+          "pid": "lpack_init5",
+          "cid": 5754
+        },
+        "local": null
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": null
+    },
+    {
+      "selectionKey": "anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+        "bytes": 487229,
+        "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6"
+      },
+      "base": {
+        "entry": {
+          "name": "anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "hash": "1cc3",
+          "md5": "1cc3",
+          "totalSize": 487229,
+          "abSize": 487229,
+          "cat": 1,
+          "meta": 1
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "bytes": 487229,
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "md5": "68ebb80a374f6474e4e226046157d465"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "hash": "1cc3",
+          "md5": "1cc3",
+          "totalSize": 409603,
+          "abSize": 487229,
+          "cid": 16007,
+          "cat": 1,
+          "meta": 1
+        },
+        "local": null
+      },
+      "sameManifestIdentity": true,
+      "archiveMatchesBase": true,
+      "localFilesEqual": null
+    },
+    {
+      "selectionKey": "config/buff_template_holder",
+      "archivedSource": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+        "bytes": 2255782,
+        "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+      },
+      "base": {
+        "entry": {
+          "name": "config/buff_template_holder.53b453.ab",
+          "hash": "0761033ae571b45e9b6c80037df8cb44",
+          "md5": "8e99abb619b9ba09811f555f218d1003",
+          "totalSize": 2255782,
+          "abSize": 2255782
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+          "bytes": 2255782,
+          "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+          "md5": "8e99abb619b9ba09811f555f218d1003"
+        }
+      },
+      "hot": {
+        "entry": {
+          "name": "config/buff_template_holder.cb7c54.ab",
+          "hash": "453d2fc1c579761fa03a67cea962378e",
+          "md5": "2ce3c140049a94bae92d5a6d075a0bdf",
+          "totalSize": 1772730,
+          "abSize": 2255959,
+          "cid": 37
+        },
+        "local": {
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "bytes": 2255959,
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "md5": "2ce3c140049a94bae92d5a6d075a0bdf"
+        }
+      },
+      "sameManifestIdentity": false,
+      "archiveMatchesBase": true,
+      "localFilesEqual": false
+    }
+  ],
+  "holderComparison": {
+    "archivedEqualsBase": true,
+    "base": {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/config/buff_template_holder.53b453.ab",
+        "bytes": 2255782,
+        "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d"
+      },
+      "holder": {
+        "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+        "pathId": "6070581171229484677",
+        "objectSha256": "8bbd6a8d8727979b3d883b08d5906cd5ff33e35c85e7fb404400d9c89a629a03"
+      },
+      "initialKeys": [
+        "acelem_reborn",
+        "acloon_element",
+        "acloon_element[scale]",
+        "acloon_enable",
+        "acloon_gather_attribute",
+        "acloon_s_1",
+        "acloon_s_2",
+        "acstma_passive",
+        "acstma_s_1",
+        "acstmb_passive",
+        "acstmb_s_1",
+        "acstmk_line_effect",
+        "acstmk_summon_enemy",
+        "acstmk_t_1",
+        "dslily_attack[damage]",
+        "dslily_doom[effect]",
+        "dslily_doom_modify_lifepoint",
+        "dslily_doom_shake",
+        "dslily_growup[countdown]",
+        "dslily_growup_hp_ratio",
+        "dslily_rockfall[damage]",
+        "dslily_shake",
+        "empty",
+        "enemy_acbunn[cute]",
+        "enemy_acbunn[horror]",
+        "enemy_acelem[clear]",
+        "enemy_acelem[to_parasitic]",
+        "enemy_acelem[unmovable]",
+        "enemy_acfort[clear_sp]",
+        "enemy_acfort[kill_other]",
+        "enemy_acfort[reset_ammo]",
+        "enemy_acfort_vfx",
+        "enemy_acpupp[born_anim]",
+        "enemy_acpupp_revive_listener",
+        "enemy_acpupp_trigger_skill",
+        "enemy_acrefr_refacting_hp",
+        "enemy_acstmk[low_hp]",
+        "enemy_acstmr[check]",
+        "enemy_actoxi_deadrattle",
+        "enemy_actoxi_deadrattle[projectile]",
+        "enemy_dyjsfg_t",
+        "enemy_dyjsfg_t[aura]",
+        "enemy_dyjsfg_t[combat_damage]",
+        "enemy_dyjsfg_t[kill_all]",
+        "enemy_dyjsfg_t[overload]",
+        "enemy_dyjsfg_t[trigger_aoe]",
+        "projectile_on_killed",
+        "suicide_after_buff[switch_to_dead]",
+        "switch_mode_no_restore_when_buff_finish",
+        "switch_mode_restart_fsm",
+        "trap_tentac_finish_invisible[effect]",
+        "trap_tentac_triggergrow"
+      ],
+      "missing": [],
+      "count": 70,
+      "canonicalTemplatesSha256": "7bc850d4e9901f4f2132917339a68056189d916878d3f3725375f5ea42f645e7"
+    },
+    "hot": {
+      "source": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+        "bytes": 2255959,
+        "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073"
+      },
+      "holder": {
+        "file": "CAB-7983df61b3ae63c96fb4e076fc3d80af",
+        "pathId": "6070581171229484677",
+        "objectSha256": "5d0bb283b2af8884c0747ee79736f68b093d0b0c79648cad1c6e1f822c274514"
+      },
+      "initialKeys": [
+        "acelem_reborn",
+        "acloon_element",
+        "acloon_element[scale]",
+        "acloon_enable",
+        "acloon_gather_attribute",
+        "acloon_s_1",
+        "acloon_s_2",
+        "acstma_passive",
+        "acstma_s_1",
+        "acstmb_passive",
+        "acstmb_s_1",
+        "acstmk_line_effect",
+        "acstmk_summon_enemy",
+        "acstmk_t_1",
+        "dslily_attack[damage]",
+        "dslily_doom[effect]",
+        "dslily_doom_modify_lifepoint",
+        "dslily_doom_shake",
+        "dslily_growup[countdown]",
+        "dslily_growup_hp_ratio",
+        "dslily_rockfall[damage]",
+        "dslily_shake",
+        "empty",
+        "enemy_acbunn[cute]",
+        "enemy_acbunn[horror]",
+        "enemy_acelem[clear]",
+        "enemy_acelem[to_parasitic]",
+        "enemy_acelem[unmovable]",
+        "enemy_acfort[clear_sp]",
+        "enemy_acfort[kill_other]",
+        "enemy_acfort[reset_ammo]",
+        "enemy_acfort_vfx",
+        "enemy_acpupp[born_anim]",
+        "enemy_acpupp_revive_listener",
+        "enemy_acpupp_trigger_skill",
+        "enemy_acrefr_refacting_hp",
+        "enemy_acstmk[low_hp]",
+        "enemy_acstmr[check]",
+        "enemy_actoxi_deadrattle",
+        "enemy_actoxi_deadrattle[projectile]",
+        "enemy_dyjsfg_t",
+        "enemy_dyjsfg_t[aura]",
+        "enemy_dyjsfg_t[combat_damage]",
+        "enemy_dyjsfg_t[kill_all]",
+        "enemy_dyjsfg_t[overload]",
+        "enemy_dyjsfg_t[trigger_aoe]",
+        "projectile_on_killed",
+        "suicide_after_buff[switch_to_dead]",
+        "switch_mode_no_restore_when_buff_finish",
+        "switch_mode_restart_fsm",
+        "trap_tentac_finish_invisible[effect]",
+        "trap_tentac_triggergrow"
+      ],
+      "missing": [],
+      "count": 70,
+      "canonicalTemplatesSha256": "7bc850d4e9901f4f2132917339a68056189d916878d3f3725375f5ea42f645e7"
+    },
+    "sameTemplates": true,
+    "sameInitialKeys": true,
+    "sameMissing": true,
+    "selectedKeys": [
+      "acelem_reborn",
+      "acloon_element",
+      "acloon_element[scale]",
+      "acloon_enable",
+      "acloon_gather_attribute",
+      "acloon_s_1",
+      "acloon_s_2",
+      "acstma_hp_trans",
+      "acstma_passive",
+      "acstma_s_1",
+      "acstma_s_1[copy_health]",
+      "acstma_s_1[reach_target]",
+      "acstma_s_1[special_stun]",
+      "acstmb_passive",
+      "acstmb_s_1",
+      "acstmb_s_1[copy_health]",
+      "acstmb_s_1[reach_target]",
+      "acstmb_s_1[special_stun]",
+      "acstmb_s_1[stun_back]",
+      "acstmk_line_effect",
+      "acstmk_s_2[to_enemy]",
+      "acstmk_summon_enemy",
+      "acstmk_t_1",
+      "acstmk_t_1[core]",
+      "damage_resistance",
+      "dslily_attack[damage]",
+      "dslily_doom[effect]",
+      "dslily_doom_modify_lifepoint",
+      "dslily_doom_shake",
+      "dslily_growup[countdown]",
+      "dslily_growup_hp_ratio",
+      "dslily_rockfall[damage]",
+      "dslily_shake",
+      "empty",
+      "enemy_acbunn[cute]",
+      "enemy_acbunn[horror]",
+      "enemy_acelem[check_block]",
+      "enemy_acelem[clear]",
+      "enemy_acelem[parasitic]",
+      "enemy_acelem[parasitic][ep]",
+      "enemy_acelem[to_parasitic]",
+      "enemy_acelem[unmovable]",
+      "enemy_acfort[clear_sp]",
+      "enemy_acfort[kill_other]",
+      "enemy_acfort[reset_ammo]",
+      "enemy_acfort_vfx",
+      "enemy_acpupp[aura][interval]",
+      "enemy_acpupp[born_anim]",
+      "enemy_acpupp_revive_listener",
+      "enemy_acpupp_trigger_skill",
+      "enemy_acrefr_refacting_hp",
+      "enemy_acstmk[low_hp]",
+      "enemy_acstmr[check]",
+      "enemy_actoxi_deadrattle",
+      "enemy_actoxi_deadrattle[projectile]",
+      "enemy_dyjsfg_t",
+      "enemy_dyjsfg_t[aoe_damage]",
+      "enemy_dyjsfg_t[aura]",
+      "enemy_dyjsfg_t[combat_damage]",
+      "enemy_dyjsfg_t[damage_ally]",
+      "enemy_dyjsfg_t[kill_all]",
+      "enemy_dyjsfg_t[kill_enemy]",
+      "enemy_dyjsfg_t[overload]",
+      "enemy_dyjsfg_t[trigger_aoe]",
+      "projectile_on_killed",
+      "suicide_after_buff[switch_to_dead]",
+      "switch_mode_no_restore_when_buff_finish",
+      "switch_mode_restart_fsm",
+      "trap_tentac_finish_invisible[effect]",
+      "trap_tentac_triggergrow"
+    ]
+  }
+}

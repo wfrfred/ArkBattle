@@ -1,6 +1,6 @@
 # 卫戍敌人 · 特殊生命、限制身份、位置与派生契约（E1）
 
-2026-12-11。范围 `act3autochess V3_1_1` 非教学，首批37家族/43 ID，固定镜像 revision `9a71210244df6a1db918b9637a43418c4727a5fd`，Core 对照 08ba19f3。三个正式证据批次：[A 昆图斯至胄伴生](../evidence/enemy-e1-a-20261211/README.md)、[B 刺胄之弹至机械伴生](../evidence/enemy-e1-b-20261211/README.md)、[C 械至丛生](../evidence/enemy-e1-c-20261211/README.md)。实际 EnemyData、关卡覆写、Prefab/Controller/Ability/Buff/Holder、弹道引用及选择器均在对应摘录；定向客户端证据仅限保存的静态普通路径，未运行游戏或核实 XLua。全量逐敌配置调查不等同于 Core 新契约。
+2026-12-11。范围 `act3autochess V3_1_1` 非教学，首批37家族/43 ID，固定镜像 revision `9a71210244df6a1db918b9637a43418c4727a5fd`，Core 对照 08ba19f3。三个正式证据批次：[A 昆图斯至胄伴生](../evidence/enemy-e1-a-20261211/README.md)、[B 刺胄之弹至机械伴生](../evidence/enemy-e1-b-20261211/README.md)、[C 械至丛生](../evidence/enemy-e1-c-20261211/README.md)。实际 EnemyData、关卡覆写、Prefab/Controller/Ability/Buff/Holder、弹道引用及选择器均在对应摘录；定向客户端证据仅限保存的静态普通路径，未运行游戏或核实 XLua。全量逐敌配置调查不等同于 Core 新契约。 E1-A 基础版 Holder 与当期 manifest 热更版的 70 个实际选定模板全字段相同，Prefab 选取不变，见 [独立版本复核](../evidence/enemy-e1-version-audit-20261211/README.md)。
 
 ## 1. 次数生命不是伤害接收次数盾
 
