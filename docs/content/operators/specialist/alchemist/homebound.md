@@ -13,6 +13,8 @@
 - **第一天赋**：仅自身技能场接触的地面敌人受物理、法术命中率最终倍率降低，重量 >=3 切换重型降幅；接触开始立即判断、此后每 0.1 秒复查实际重量。天赋候选各属具体场，同名天赋不叠加、不随施法者离场结束；移除赢家后剩余候选按各自已更新的重量降幅竞争。依据 [Case 01](../../../../research/cases/01-buff-installation-and-parent-scope.md) 与补核 Holder 6414/6415（有效负比例）及 `_CalculatePriority` #66765（绝对值优先级）。
 - 分支共享程序：[普攻及选敌](../../../../../src/content/operators/specialist/alchemist/attack.ts)、[手动投掷](../../../../../src/content/operators/specialist/alchemist/manual-throw.ts)、[独立接触法伤](../../../../../src/content/operators/specialist/alchemist/dot.ts)；减速、重量条件及第一天赋保留专属实现；[S1](../../../../../src/content/operators/specialist/alchemist/homebound/s1.ts)、[S2](../../../../../src/content/operators/specialist/alchemist/homebound/s2.ts) 分别在装配时选定慢速 DOT、基础 DOT 加重型子项，并按天赋解锁选择接触命中率程序，共享本体投掷时序与场参数。
 
+S2 与第一天赋的重量检查各自按 [ACTIVE Tick](../../../../architecture/effect.md#周期与世界时间) 计时。同一接触实例停用后再启用时立即复查重量，后续检查沿用停用前的余量。离开范围后重新进入会建立新接触，从头计时。
+
 ## 取舍与未核实项
 
 - [PRTS 旅骨](https://prts.wiki/w/旅骨) 的同名天赋说明取较高最终倍率（较小减益），与当前 11-24 客户端 Holder 按 `effective_hitrate` 负值绝对值计算优先级、CompareTo 高优先级优先的静态证据冲突。项目已明确采用**较大降幅**竞争；命中率属性贡献分组而非停用候补 Effect，因此候补重量检查保持推进。原生覆盖候补是否更新、运行时 XLua 与实际游戏表现尚未核实，不宣称实机结论。

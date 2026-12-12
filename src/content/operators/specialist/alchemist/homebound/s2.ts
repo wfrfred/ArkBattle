@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import {
     install,
     remove,
@@ -7,7 +8,7 @@ import {
     type Definition,
     type Effect,
 } from "../../../../../core/effect/index.js";
-import { nextPeriodicTick, secondsToTicks } from "../../../../../core/tick.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -20,7 +21,7 @@ import { isHeavy, talentContacts } from "./talent.js";
 type Recipient = Unit & Vitality;
 
 interface HeavyState {
-    readonly next: number;
+    readonly timer: PeriodicTimer;
     readonly child: Ref<Effect> | null;
 }
 
@@ -37,52 +38,70 @@ function heavyDamage(
         skill.moveSpeed,
     );
 
-    function refresh(battle: BattleState, self: Effect<HeavyState, Recipient>, next: number) {
-        const unit = self.ref.host.get(battle)!;
-        let { child } = self.state;
-
-        if (isHeavy(battle, unit, skill.massThreshold)) {
-            if (child === null) {
-                const installed = install(battle, self.ref.host, heavy, {
-                    source: self.source,
-                    scopes: [ref(self)],
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                });
-                battle = installed.state;
-                child = installed.value;
-            }
-        } else if (child !== null) {
-            battle = remove(battle, child, "CONDITION_ENDED");
-            child = null;
+    function clearChild(battle: BattleState, self: Effect<HeavyState, Recipient>) {
+        const { child, timer } = self.state;
+        if (child === null) {
+            return battle;
         }
 
-        return setState(battle, ref(self), { next, child });
+        battle = setState(battle, ref(self), { timer, child: null });
+
+        return remove(battle, child, "CONDITION_ENDED");
+    }
+
+    function refresh(
+        battle: BattleState,
+        self: Effect<HeavyState, Recipient>,
+        timer: PeriodicTimer,
+    ) {
+        const parent = ref(self);
+        const unit = self.ref.host.get(battle)!;
+        const state = { ...self.state, timer };
+        battle = setState(battle, parent, state);
+
+        if (!isHeavy(battle, unit, skill.massThreshold)) {
+            return clearChild(battle, parent.get(battle)!);
+        }
+        if (self.state.child !== null) {
+            return battle;
+        }
+
+        const installed = install(battle, self.ref.host, heavy, {
+            source: self.source,
+            scopes: [parent],
+            resistable: false,
+            durable: false,
+            expiration: { type: "INFINITE" },
+            enabled: true,
+        });
+        battle = installed.state;
+        const child = installed.value;
+        if (!child?.get(battle)) {
+            return battle;
+        }
+
+        // A synchronous re-enable may already have reconciled the child.
+        const current = parent.get(battle);
+        if (current?.lifecycle !== "ACTIVE" || current.state !== state) {
+            return remove(battle, child, "CONDITION_ENDED");
+        }
+
+        return setState(battle, parent, { ...current.state, child });
     }
 
     return {
         id: "homebound/heavy-contact",
         group: null,
-        initialize: (battle) => ({ next: battle.tick, child: null }),
-        onEnable: (battle, self) => refresh(battle, self, battle.tick + checkInterval),
-        onTick: (battle, self) =>
-            battle.tick < self.state.next
-                ? battle
-                : refresh(
-                      battle,
-                      self,
-                      nextPeriodicTick(self.state.next, battle.tick, checkInterval),
-                  ),
-        onDisable(battle, self) {
-            const { child } = self.state;
-            if (child !== null) {
-                battle = remove(battle, child, "CONDITION_ENDED");
-            }
+        initialize: () => ({ timer: periodic(checkInterval), child: null }),
+        onEnable: (battle, self) => refresh(battle, self, self.state.timer),
+        onTick(battle, self) {
+            const { timer, triggered } = advance(self.state.timer, 1);
 
-            return setState(battle, ref(self), { ...self.state, child: null });
+            return triggered
+                ? refresh(battle, self, timer)
+                : setState(battle, ref(self), { ...self.state, timer });
         },
+        onDisable: clearChild,
     };
 }
 

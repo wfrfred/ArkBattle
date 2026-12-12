@@ -1,13 +1,14 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
 import { setState, type Definition, type Effect } from "../../../../core/effect/index.js";
-import { nextPeriodicTick, secondsToTicks } from "../../../../core/tick.js";
+import { secondsToTicks } from "../../../../core/tick.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import { installContact, type ContactEffect } from "./alchemy-unit.js";
 
 export interface DotState {
-    readonly next: number;
+    readonly timer: PeriodicTimer;
 }
 
 export type DotEffect = Effect<DotState, Unit & Vitality>;
@@ -18,15 +19,14 @@ export function createDot(id: string, power: number, interval: number): DotDefin
     return {
         id,
         group: null,
-        initialize: (battle) => ({ next: battle.tick + secondsToTicks(0.9) }),
+        initialize: () => ({ timer: periodic(interval, secondsToTicks(0.9)) }),
         onTick(battle, self) {
-            if (battle.tick < self.state.next) {
+            const { timer, triggered } = advance(self.state.timer, 1);
+            battle = setState(battle, ref(self), { timer });
+
+            if (!triggered) {
                 return battle;
             }
-
-            battle = setState(battle, ref(self), {
-                next: nextPeriodicTick(self.state.next, battle.tick, interval),
-            });
 
             const request = damage.createRequest({
                 attackHit: null,
