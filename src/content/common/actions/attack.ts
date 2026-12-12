@@ -455,6 +455,7 @@ function release<P extends object, S extends object, H extends object>(
     segmentIndex: number,
 ): BattleState {
     battle = dispatchBeforeRelease(battle, identity);
+
     if (identity.get(battle)?.lifecycle !== "ACTIVE") {
         return battle;
     }
