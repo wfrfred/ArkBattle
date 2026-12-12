@@ -17,4 +17,4 @@
 
 ## 分支验收
 
-- [决战者 L3](../../../../../test/content/operators/defender/duelist/duelist.test.js)：普通回复门禁、实际阻挡解除、X 仅限自然回复倍率及独立阻回保留；Y 尚无验收。
+- [决战者 L3](../../../../../test/content/operators/defender/duelist/duelist.test.js) 验收阻挡对自然和外部回复的影响，以及 X 在未阻挡时仅降低自然回复倍率。Y 尚无验收。

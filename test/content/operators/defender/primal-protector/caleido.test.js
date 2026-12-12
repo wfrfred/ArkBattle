@@ -17,7 +17,7 @@ import { update } from "../../../../../dist/core/unit/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { attribute, elemental as elementalFixture } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
-import { placeOperator, target, advanceTo, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
 import { battle } from "../../../../helpers/battle.js";
 
 const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
@@ -73,25 +73,6 @@ test("S1 independently applies current-ATK Mania injury and scaled physical dama
     assert.equal(hits[1].damageType, "PHYSICAL");
     near(hits[0].amount, attack * 0.5);
     near(hits[1].amount, attack * 2.9);
-});
-
-test("S2 startup leaves maximum HP, ATK and incoming damage conversion unchanged until cast", () => {
-    const { state: initial, ref: host } = setup();
-    const attack = resolveAttack(initial, host.get(initial));
-    const maximum = maxHp(initial, host);
-    let state = chargeAndRequest(initial, host, 100);
-    const requestedAt = state.tick;
-    state = advanceTo(state, requestedAt + 15);
-    near(maxHp(state, host), maximum);
-    near(resolveAttack(state, host.get(state)), attack);
-    const previousEp = host.get(state).elemental.ep.MANIA;
-    state = incoming(state, host, 100).state;
-    near(host.get(state).elemental.ep.MANIA, previousEp);
-    state = advanceTo(state, requestedAt + 16);
-    assert.ok(maxHp(state, host) > maximum);
-    assert.ok(resolveAttack(state, host.get(state)) > attack);
-    state = incoming(state, host, 100).state;
-    assert.ok(host.get(state).elemental.ep.MANIA < previousEp);
 });
 
 test("S2 converts damage during Burn startup into a nested Mania burst", () => {

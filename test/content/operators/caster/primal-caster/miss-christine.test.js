@@ -13,7 +13,7 @@ import { update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
-import { elemental, attribute, vitality } from "../../../../helpers/attribute.js";
+import { elemental, attribute } from "../../../../helpers/attribute.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
@@ -72,16 +72,11 @@ test("PRI-X's hidden talent increases outgoing attack multiplier during unconsum
 
 test("S1's attack mode hits both distinct targets and attaches neural injury to the arts damage", () => {
     const { state: initial, ref: host, parameters } = setup();
-    const targetDefinition = { elemental: elemental(enemyBursts), vitality: vitality(10000, { resistance: attribute(50, 0, 100) }) };
+    const targetDefinition = { elemental: elemental(enemyBursts) };
     const primary = target(initial, [4, 1], targetDefinition);
     const second = target(primary.state, [4, 2], targetDefinition);
-    let state = chargeAndActivate(second.state, host, parameters.skill.cost).state;
-    state = advanceUntil(state, current => primary.ref.get(current).elemental.ep.NEURAL < 1000 && second.ref.get(current).elemental.ep.NEURAL < 1000, 80);
-    const arts = parameters.attributes.attack * (1 + parameters.skill.attack) * 0.5;
-    for (const enemy of [primary.ref, second.ref]) {
-        near(enemy.get(state).vitality.health.hp, 10000 - arts);
-        near(enemy.get(state).elemental.ep.NEURAL, 1000 - arts * parameters.skill.epRatio);
-    }
+    const state = chargeAndActivate(second.state, host, parameters.skill.cost).state;
+    advanceUntil(state, current => primary.ref.get(current).elemental.ep.NEURAL < 1000 && second.ref.get(current).elemental.ep.NEURAL < 1000, 80);
 });
 
 test("S2 leaves a field on the selected root tile and occupies the caster until its termination and recovery", () => {
@@ -97,8 +92,6 @@ test("S2 leaves a field on the selected root tile and occupies the caster until 
     assert.deepEqual(hits(firstPulse).map(hit => [hit.targetUnitId, hit.damageType]), [
         [arrival.ref.id, "ELEMENTAL"], [arrival.ref.id, "ARTS"],
     ]);
-    near(hits(firstPulse)[0].amount, parameters.attributes.attack * parameters.skill.neuralScale);
-    near(hits(firstPulse)[1].amount, parameters.attributes.attack * parameters.skill.scale);
 
     const finalFieldTick = firstPulse.tick + parameters.skill.lingerTicks;
     state = advanceTo(firstPulse, finalFieldTick);

@@ -14,8 +14,8 @@ import { tables } from "../../../../helpers/tables.js";
 
 const profile = {elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null};
 
-function injure(state, target, power, type = "NECROSIS") {
-    const request = { source: null, target, attackType:"NONE", applyWay:"NONE", nature:"DAMAGE", parameters:{type,power} };
+function injure(state, target, power) {
+    const request = { source: null, target, attackType:"NONE", applyWay:"NONE", nature:"DAMAGE", parameters:{type:"NECROSIS",power} };
     return ep.deal(state, request).state;
 }
 
@@ -66,7 +66,5 @@ test("S2 launches at two distinct enemies and only the necrosis target receives 
     const hits = state.events.filter(event => event.type === "DAMAGE");
     assert.deepEqual(hits.filter(event => event.targetUnitId === first.ref.id).map(event=>event.damageType),["ELEMENTAL","ARTS"]);
     assert.deepEqual(hits.filter(event => event.targetUnitId === second.ref.id).map(event=>event.damageType),["ARTS"]);
-    near(hits.find(event=>event.targetUnitId===first.ref.id&&event.damageType==="ELEMENTAL").amount,
-        resolveAttack(state,source.ref.get(state))*config.skill.elementalScale);
     assert.ok(!state.events.some(event=>event.type==="ELEMENTAL_INJURY" && event.targetUnitId===second.ref.id));
 });

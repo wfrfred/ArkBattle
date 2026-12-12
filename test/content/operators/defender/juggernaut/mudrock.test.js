@@ -123,10 +123,7 @@ test("S3 shelters, slows nearby enemies, then awakens with a stun and multi-targ
 
     current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.targetUnitId !== host.id), 60);
     const hits = current.events.filter(event => event.type === "DAMAGE" && event.targetUnitId !== host.id);
-    const hitIds = new Set(hits.map(event => event.targetUnitId));
-    assert.equal(hitIds.size, 3);
-    assert.ok(hitIds.has(first.ref.id) && hitIds.has(second.ref.id));
-    assert.equal(hitIds.has(highHatred.ref.id), false);
+    assert.deepEqual(new Set(hits.map(event => event.targetUnitId)), new Set([first.ref.id, second.ref.id, third.ref.id]));
     for (const hit of hits) near(hit.amount, baseAttack * 2);
 
     current = advanceUntil(current, next => host.get(next).skill.activation === null, 630);

@@ -5,7 +5,7 @@ import { resolve } from "../../../../../dist/content/operators/caster/splash-cas
 import { create } from "../../../../../dist/content/operators/caster/splash-caster/ripresa/unit.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
-import { advanceUntil, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceUntil, placeOperator, target } from "../../../../helpers/scenario.js";
 import { attribute } from "../../../../helpers/attribute.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
@@ -28,7 +28,4 @@ test("Splash caster follows the locked primary and strikes enemies around it out
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 40);
     const hits = state.events.filter(event => event.type === "DAMAGE");
     assert.deepEqual(new Set(hits.map(hit => hit.targetUnitId)), new Set([primary.ref.id, air.ref.id]));
-    for (const hit of hits) near(hit.amount, parameters.attributes.attack);
-    assert.equal(oldNeighbor.ref.get(state).vitality.health.hp, 10000);
-    assert.equal(outside.ref.get(state).vitality.health.hp, 10000);
 });

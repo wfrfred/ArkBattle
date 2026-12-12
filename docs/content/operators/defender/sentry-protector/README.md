@@ -18,4 +18,4 @@
 
 ## 分支验收
 
-- [哨戒铁卫 L3](../../../../../test/content/operators/defender/sentry-protector/sentry-protector.test.js)：远程普攻优先范围外阻挡者、X 揭示隐匿空中敌人且随技能范围与退场清理；Y 尚无验收。
+- [哨戒铁卫 L3](../../../../../test/content/operators/defender/sentry-protector/sentry-protector.test.js) 验收远程普攻优先选择范围外阻挡者，以及 X 对隐匿空中敌人的揭示随技能范围扩展和恢复。Y 尚无验收。
