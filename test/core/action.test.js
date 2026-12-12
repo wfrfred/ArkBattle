@@ -418,39 +418,59 @@ test("attribute changes preserve independent attack cooldown progress and leave 
     assert.deepEqual(ready(), [9, 11, 22]);
 });
 
-test("time rate only resizes opt-in cooldowns while preserving completed progress", () => {
-    const timed = {
-        id: "timed", normalAttack: false, applyWay: "NONE", period: { type: "TIME_RATE", ticks: 20 },
+test("time rate resizes PERIOD cooldowns and advances DELTA cooldowns at the current rate", () => {
+    const period = {
+        id: "period", normalAttack: false, applyWay: "NONE",
+        period: { type: "TIME_RATE", ticks: 20, mode: "PERIOD" },
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {} }),
         onTick: (state, source, self) => actions.finish(state, actions.ref(self)),
     };
-    const fixed = { ...timed, id: "fixed", period: { type: "FIXED", ticks: 20 } };
-    const attackSpeed = { ...timed, id: "attack", period: { type: "ATTACK_SPEED" } };
+    const delta = { ...period, id: "delta", period: { type: "TIME_RATE", ticks: 20, mode: "DELTA" } };
+    const fixed = { ...period, id: "fixed", period: { type: "FIXED", ticks: 20 } };
+    const attackSpeed = { ...period, id: "attack", period: { type: "ATTACK_SPEED" } };
+    const programs = [period, delta, fixed, attackSpeed];
     let state = battle([{ definition: {
-        id: "actor", hooks: Hooks.empty(), action: actionCapability(timed, fixed, attackSpeed),
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(...programs),
     }, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
     const source = units.ref(get(state, 0));
-    const references = [timed, fixed, attackSpeed].map(definition => actions.ref(source.get(state).action.actions.get(definition)));
+    const references = programs.map(definition => actions.ref(source.get(state).action.actions.get(definition)));
+    const [resized, scaled] = references;
     for (const reference of references) {
         const started = actions.start(state, reference);
         state = actions.advance(started.state, started.value);
     }
     const ready = () => references.map(reference => reference.get(state).cooldown.readyAtTick);
-    assert.deepEqual(ready(), [20, 20, 10]);
+    assert.deepEqual(ready(), [20, 20, 20, 10]);
 
-    state = update({ ...state, tick: 4 }, source, actions.setTimeRateContribution({
+    state = update({ ...state, tick: 1 }, source, actions.setTimeRateContribution({
         id: "slow", group: null, value: [modifier({ addition: -0.5 })],
     }));
-    assert.deepEqual(ready(), [36, 20, 10]);
-    state = update({ ...state, tick: 8 }, source, units.compose(
+    assert.equal(resized.get(state).cooldown.periodTicks, 40);
+    assert.equal(scaled.get(state).cooldown.periodTicks, 20);
+    assert.deepEqual(ready(), [39, 39, 20, 10]);
+    state = update({ ...state, tick: 3 }, source, units.compose(
         actions.removeTimeRateContribution("slow"),
         actions.setSpeedContribution({ id: "speed", group: null, value: [modifier({ addition: 100 })] }),
     ));
-    assert.deepEqual(ready(), [22, 20, 9]);
+    assert.deepEqual(ready(), [21, 21, 20, 6.5]);
 
     state = update(state, source, actions.setTimeRateRange({ min: 0, max: 0 }));
-    assert.equal(references[0].get(state).cooldown.periodTicks, 20 / 0.03);
+    assert.equal(resized.get(state).cooldown.periodTicks, 20 / 0.03);
+    assert.equal(scaled.get(state).cooldown.readyAtTick, Infinity);
+    assert.equal(actions.canStart({ ...state, tick: 602 }, resized), false);
+    state = { ...state, tick: 603 };
+    assert.equal(actions.canStart(state, resized), true);
+    assert.equal(actions.canStart(state, scaled), false);
+    state = update(state, source, actions.clearTimeRateRange());
+    assert.equal(actions.canStart({ ...state, tick: 620 }, scaled), false);
+    state = { ...state, tick: 621 };
+    assert.equal(actions.canStart(state, scaled), true);
+
+    state = update(state, source, actions.setTimeRateRange({ min: 5, max: 5 }));
+    state = actions.resetCooldown(actions.resetCooldown(state, resized), scaled);
+    assert.equal(resized.get(state).cooldown.readyAtTick, 626);
+    assert.equal(scaled.get(state).cooldown.readyAtTick, 625);
 });
 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {

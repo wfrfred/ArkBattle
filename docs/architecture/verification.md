@@ -37,7 +37,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
-| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；选择性时间倍率周期独立接续冷却比例 | [Action](../../test/core/action.test.js) |
+| [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；PERIOD 接续冷却比例，DELTA 保留本地余量且允许零速暂停 | [Action](../../test/core/action.test.js) |
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../test/core/skill.test.js) |
 | [Skill 接续](skill.md#接续-time-激活) | 同 Card 换身后用新 Activation 接续已付费 TIME 技能，保存周期相位及剩余时间，旧效果清理，手停与到期后的返程按普通入场处理 | [Skill resume](../../test/core/skill-resume.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；DEFAULT 原位调强仅协调所属分区，竞争和合并保留正确实例及时间预算；清洗按当前强度先弱后强，尊重耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |

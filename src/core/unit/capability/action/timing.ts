@@ -1,6 +1,6 @@
 import type { Unit } from "../../unit.js";
 import * as attribute from "../../attribute.js";
-import type { Definition } from "./definition.js";
+import type { Definition, Period } from "./definition.js";
 import { timeRateDefinition, type Action as ActionCapability } from "./capability.js";
 
 export function resolveSpeed(source: Unit & ActionCapability): number {
@@ -9,6 +9,15 @@ export function resolveSpeed(source: Unit & ActionCapability): number {
 
 export function resolveTimeRate(source: Unit & ActionCapability): number {
     return attribute.resolve(timeRateDefinition, source.action.timeRate);
+}
+
+export function resolveDeltaRate(
+    source: Unit & ActionCapability,
+    period: Period,
+): number | undefined {
+    return period.type === "TIME_RATE" && period.mode === "DELTA"
+        ? Math.max(0, resolveTimeRate(source))
+        : undefined;
 }
 
 export function resolveBaseInterval(source: Unit & ActionCapability): number {
@@ -23,12 +32,23 @@ export function resolvePeriod(
     source: Unit & ActionCapability,
     definition: Pick<Definition, "period">,
 ): number {
-    switch (definition.period.type) {
+    const { period } = definition;
+
+    switch (period.type) {
         case "FIXED":
-            return definition.period.ticks;
+            return period.ticks;
 
         case "TIME_RATE":
-            return definition.period.ticks / Math.min(4, Math.max(0.03, resolveTimeRate(source)));
+            switch (period.mode) {
+                case "DELTA":
+                    return period.ticks;
+
+                case "PERIOD":
+                    return period.ticks / Math.min(4, Math.max(0.03, resolveTimeRate(source)));
+
+                default:
+                    throw new TypeError("TIME_RATE requires PERIOD or DELTA mode");
+            }
 
         case "ATTACK_SPEED":
             return resolveAttackPeriod(source);

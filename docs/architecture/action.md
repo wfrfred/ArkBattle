@@ -44,17 +44,22 @@ prepare 检查本次内容条件、初始化执行数据并采样；返回 null 
 
 ## 5. Capability 与冷却
 
-Action Definition 的 period 明确选择 ATTACK_SPEED、FIXED 或 TIME_RATE。ATTACK_SPEED 读取 Capability 的有效攻速／基础间隔，FIXED 使用自身 ticks，TIME_RATE 使用自身 ticks 除以有效时间速率的消费者限制值；两份 Action 的周期相同不表示共享冷却状态。周期策略属于持久 Action，不放在单轮 Execution。
+Action Definition 的 period 明确选择 ATTACK_SPEED、FIXED 或 TIME_RATE。ATTACK_SPEED 读取 Capability 的有效攻速／基础间隔，FIXED 使用自身 ticks，TIME_RATE 必填 `{ type: "TIME_RATE", ticks, mode: "PERIOD" | "DELTA" }`。周期策略属于持久 Action，各行动独立计时。
 
-间隔／速度／时间速率 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，在 Settlement 按最新周期分别只刷新 ATTACK_SPEED 或 TIME_RATE 的 Cooldown，并保留完成比例；FIXED 不受这些变更影响。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
+间隔／速度／时间速率 Attribute 的贡献只接受静态修正列表。贡献或范围 Change 完成全批发布后，Settlement 只刷新对应的 ATTACK_SPEED 或 TIME_RATE 冷却。攻速或间隔变化保留 ATTACK_SPEED 的完成比例，FIXED 不受影响。Content 不手工补刷新，Combat 不逐 Tick 轮询刷新。依赖其他运行事实的速率变化由所属机制在适当时点重新提交贡献。
 
 普通攻击周期为修正间隔 × 100／限制后的速度：攻速属性默认下限20，可由属性范围覆写；周期公式独立将攻速限制在10–600，有效普通攻击周期至少一 Tick。依据见[属性与周期范围](../research/cases/39-death-attribution-and-attribute-ranges.md#属性范围与消费者限制分开)。纯 Cooldown 与 FIXED／TIME_RATE 支持非负连续周期，不替具体攻击决定量化政策。
 
-时间速率 `timeRate` 默认 1、属性范围 [0,1]，不增加宿主 Definition 的配置字段；通过 `setTimeRateContribution`／`removeTimeRateContribution`、`setTimeRateRange`／`clearTimeRateRange` 变更，`resolveTimeRate` 查询有效属性。TIME_RATE 明确选择基准 ticks / clamp(timeRate, 0.03, 4) 的冷却公式，零速时仍有有限周期，并非冻结。攻速与时间速率独立，不将二者叠乘；无全局时间倍率，不隐式调整普通 SP、Effect 期限、移动或执行时间轴。资料依据见[迟钝时钟](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)。
+时间速率 `timeRate` 默认 1、属性范围 [0,1]，通过 `setTimeRateContribution`／`removeTimeRateContribution`、`setTimeRateRange`／`clearTimeRateRange` 变更。`resolveTimeRate` 查询有效属性 s。设基准周期为 B，TIME_RATE 的两种模式依据[迟钝时钟](../research/cases/39-death-attribution-and-attribute-ranges.md#2026-12-10迟钝时钟及距离扩展的战术边界)区分。
 
-ATTACK_SPEED／FIXED／TIME_RATE 只决定周期求值。现有 Action 在启动时重置、自身执行期间继续计时；敌人技能独立的首次等待、模式暂停、自身施放暂停和结束重置仍由其内容程序组织，不因配置 FIXED 自动获得。
+- PERIOD 的 `periodTicks` 为 `B / clamp(s, 0.03, 4)`，按世界 Tick 计时。变速时按原剩余比例换算新余时，零速仍会到期。
+- DELTA 的 `periodTicks` 恒为 B。每段世界时间消耗 `ΔTick × max(0, s)` 个本地 Tick，变速时先按旧速率结算该段，保留本地余量。零速暂停正余量，已就绪的行动保持就绪。上限服从属性范围覆写，负速按零处理是项目约定。
 
-reset 从当前时刻开始完整周期，clear 立即就绪。成功启动开始冷却，本轮结束保留当前冷却。周期变化不缩放已采样的执行等待，普通攻击行为（含储能与普通治疗）不足一 Tick 余量的节奏补偿归攻击模板。
+`readyAtTick` 始终表示按当前速率预测的世界就绪时刻。DELTA 正速时按需用世界余时乘该段速率还原本地余量，暂停且尚未就绪时记为 `+Infinity` 并保留有限余量。冷却余量与 [Effect 计时](effect.md#周期与世界时间) 使用相同的 1e-8 Tick 到期容差。
+
+`setCooldown` 写回 DELTA 时保留目标的基准周期和当前速率，两项 DELTA 间转交冷却时接续本地余量。与世界周期冷却互转时只接续本次世界就绪时刻，保留目标的完整周期。若 DELTA 暂停，正的有限余量按本地 Tick 与世界 Tick 一比一转交。
+
+成功启动和 reset 从当前时刻按当前速率开始完整周期，clear 立即就绪。执行期间继续计时，结束保留当前冷却。敌人技能的首次等待、模式暂停、自身施放暂停和结束重置由其内容程序组织。时间速率不叠乘攻速，不隐式调整普通 SP、Effect 期限、移动或已采样的执行时间轴。
 
 哈蒂娅 S2、雷狼龙 S 空爆等通过保留已过时间调整本轮技能持续预算。项目由 Skill 的 `extendTime()` 修改该轮截止 Tick。 [计时调查](../research/cases/07-action-timing-and-animation.md#2026-11-20-补核保留已过时间的实际用途)
 
@@ -92,7 +97,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 攻击轮必须明确主类型 `hitType: "PHYSICAL" | "ARTS" | null`：便捷 create 由定义声明，createPrepared／createRelease 的 prepare 结果确定本轮类型，替代型与弹药工厂转交该结果。攻击模板在 Core 成功登记 Execution 后的同步 onStart（非首次时间轴推进）按 [Offense 命中率](capability.md) 抽样并发布本轮 attackHit；未登记不抽样，null 主类型不抽样并记 HIT。回调通过 roundHit 读取已发布样本，同一轮所有相关输出／发射使用该样本，不根据最终伤害类型重抽。具体治疗、纯资源和无物法主攻击使用 null 主类型。
 
-攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先补偿不足一 Tick 的冷却余量。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先为按世界 Tick 表达周期的冷却补偿不足一 Tick 的余量。DELTA 的周期以本地 Tick 表达，跳过此补偿。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
 [替代型攻击组合器](../../src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
 

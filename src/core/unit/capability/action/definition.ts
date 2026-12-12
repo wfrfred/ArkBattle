@@ -11,7 +11,7 @@ export type Id = string;
 export type Period =
     | { readonly type: "ATTACK_SPEED" }
     | { readonly type: "FIXED"; readonly ticks: number }
-    | { readonly type: "TIME_RATE"; readonly ticks: number };
+    | { readonly type: "TIME_RATE"; readonly ticks: number; readonly mode: "PERIOD" | "DELTA" };
 
 export type End =
     { readonly type: "FINISHED" } | { readonly type: "CANCELLED"; readonly reason: string };

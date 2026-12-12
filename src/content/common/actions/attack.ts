@@ -364,11 +364,13 @@ function createReleaseProgram<
     definition: ReleaseProgramDefinition<P, R, H, Q>,
     prepareRound: (prepared: Q, previousReadyAtTick: number) => R | null,
 ): ActionDefinition<P, ProgramState<R>, H> {
+    const { period } = definition;
+    const worldPeriod = period.type !== "TIME_RATE" || period.mode === "PERIOD";
     const program = timed.create<P, R, H, AttackTriggerType>({
         id: definition.id,
         normalAttack: definition.normalAttack,
         applyWay: definition.applyWay,
-        period: definition.period,
+        period,
         initialize: definition.initialize,
         scalePeriod: (_battle, unit) => resolveAttackPeriod(unit),
         prepare(battle, host, self) {
@@ -395,7 +397,7 @@ function createReleaseProgram<
         onStart(battle, host, self, action) {
             const { previousReadyAtTick } = self.state.round;
             const overdue = self.startedAtTick - previousReadyAtTick;
-            if (overdue >= 0 && overdue < 1) {
+            if (worldPeriod && overdue >= 0 && overdue < 1) {
                 const { cooldown } = action.get(battle)!;
                 battle = actions.setCooldown(battle, action, {
                     ...cooldown,

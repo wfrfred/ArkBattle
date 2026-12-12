@@ -1,7 +1,7 @@
 import { assertNonnegativeNumber } from "../../../common/assert.js";
 import { ref } from "../../../common/ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
-import { resolvePeriod } from "./timing.js";
+import { resolveDeltaRate, resolvePeriod } from "./timing.js";
 import type { Unit } from "../../unit.js";
 import type { Action as ActionCapability } from "./capability.js";
 import { createActionRef, type Action } from "./action.js";
@@ -33,6 +33,7 @@ export function initialize<P extends object, E extends object>(
             cooldown: cooldown.initialize(
                 resolvePeriod(source, definition),
                 initialized.state.tick,
+                resolveDeltaRate(source, definition.period),
             ),
         },
     };

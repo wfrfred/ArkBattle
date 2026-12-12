@@ -7,7 +7,7 @@ import type { Unit } from "../../unit.js";
 import type { Action as ActionCapability, RestrictionContext } from "./capability.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
-import { resolvePeriod } from "./timing.js";
+import { resolveDeltaRate, resolvePeriod } from "./timing.js";
 import type { Action } from "./action.js";
 import { create as createExecution, type Execution, type ExecutionRef } from "./execution.js";
 import type { Definition, Id as DefinitionId, Period } from "./definition.js";
@@ -35,7 +35,10 @@ export function setCooldown(
 
     return next === action.cooldown
         ? battle
-        : replaceAction(battle, unit, { ...action, cooldown: next });
+        : replaceAction(battle, unit, {
+              ...action,
+              cooldown: cooldown.transfer(action.cooldown, next, battle.tick),
+          });
 }
 
 function startCandidate<P extends object, E extends object>(
@@ -281,8 +284,15 @@ export function refreshCooldowns(
             continue;
         }
 
-        const period = resolvePeriod(unit, self.definition);
-        const next = cooldown.resizeKeepingProgress(self.cooldown, period, battle.tick);
+        const rate = resolveDeltaRate(unit, self.definition.period);
+        const next =
+            rate === undefined
+                ? cooldown.resizeKeepingProgress(
+                      self.cooldown,
+                      resolvePeriod(unit, self.definition),
+                      battle.tick,
+                  )
+                : cooldown.changeRate(self.cooldown, rate, battle.tick);
         if (next !== self.cooldown) {
             actions = actions.replace({ ...self, cooldown: next });
         }
