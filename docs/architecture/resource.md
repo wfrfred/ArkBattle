@@ -86,6 +86,12 @@ HP Damage 的 `attackHit: AttackHit | null` 必须显式声明，无构造默认
 
 项目选择：弹道在来源离场、source 变为 null 后仍按真实发射轮快照结算；独立无源输出明确使用 null。命中快照与来源身份／击杀归属解耦，不把原生 Unity-null 过滤外推为项目的在途规则。原生边界见[案例38](../research/cases/38-damage-classification-and-permissions.md)。
 
+### 弹道发射者与击杀归属
+
+HP Damage 的 `source` 表示本笔普通来源，`killer` 表示击杀归属，`attackHit` 只记录攻击轮命中快照。Core 不从 `source ?? killer` 推断弹道发射者，也不在 Request 中增加 `projectileSource`。需要发射者身份的内容在发射时保存，并在相关调用间显式传递。
+
+同步嵌套伤害不会自动继承外层弹道上下文。项目接受由此产生的少量反击选敌差异，反例与重评条件见 [缺口总账 #10](gaps.md#10-真实弹道发射者)。
+
 ## 基础公式与弱点选择
 
 HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK；单笔乘加量与单位属性贡献是不同输入。物理／法术在来源、目标 Formula Hook 结束后，按最终伤害类型读取最新公式来源的对应 [Offense](capability.md#offense) 穿透属性。仅 ACTIVE 且具有 Offense 的来源有效；不存在、ENDING 或无 Offense 的来源使用零基础、空贡献和默认范围，不以 killer 代替来源，不随 ATK 采样缓存穿透。
