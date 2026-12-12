@@ -369,19 +369,18 @@ test("PALSY Immune blocks charge use and replenishment without stopping natural 
     const { state, host } = paralysisFixture();
     let current = neuralBurst(effects.install(state, host, resistance(0), effectInitial).state, host);
     const first = start(current, host);
-    const interrupted = actions.dispatchBeforeRelease(first.state, first.value);
-    assert.equal(interrupted.value.type, "INTERRUPT");
-    assert.equal(layers(interrupted.state, host), 2);
-    const tremor = effects.ref(find(interrupted.state, host, palsying.id));
-    const immune = effects.install(interrupted.state, host, paralysisImmunity, effectInitial);
+    const interrupted = actions.dispatchReleaseAttempt(first.state, first.value);
+    assert.equal(first.value.get(interrupted), undefined);
+    assert.equal(layers(interrupted, host), 2);
+    const tremor = effects.ref(find(interrupted, host, palsying.id));
+    const immune = effects.install(interrupted, host, paralysisImmunity, effectInitial);
     assert.equal(tremor.get(immune.state).lifecycle, "ACTIVE");
     current = advance(immune.state, host, 15);
     const second = start(current, host);
-    const permitted = actions.dispatchBeforeRelease(second.state, second.value);
-    assert.equal(permitted.value.type, "CONTINUE");
-    assert.equal(layers(permitted.state, host), 2);
-    assert.equal(second.value.get(permitted.state).lifecycle, "ACTIVE");
-    current = advance(actions.finish(permitted.state, second.value), host, 300);
+    const permitted = actions.dispatchReleaseAttempt(second.state, second.value);
+    assert.equal(layers(permitted, host), 2);
+    assert.equal(second.value.get(permitted).lifecycle, "ACTIVE");
+    current = advance(actions.finish(permitted, second.value), host, 300);
     assert.equal(layers(current, host), 1);
     const raw = effects.ref(find(current, host, paralysisMechanism.id));
     const hp = host.get(current).vitality.health.hp;
@@ -391,10 +390,10 @@ test("PALSY Immune blocks charge use and replenishment without stopping natural 
     assert.equal(host.get(current).vitality.health.hp, hp - 6000);
     current = effects.remove(current, immune.value);
     const third = start(current, host);
-    const restored = actions.dispatchBeforeRelease(third.state, third.value);
-    assert.equal(restored.value.type, "INTERRUPT");
-    assert.equal(layers(restored.state, host), 0);
-    current = effects.install(restored.state, host, paralysisImmunity, effectInitial).state;
+    const restored = actions.dispatchReleaseAttempt(third.state, third.value);
+    assert.equal(third.value.get(restored), undefined);
+    assert.equal(layers(restored, host), 0);
+    current = effects.install(restored, host, paralysisImmunity, effectInitial).state;
     current = advance(current, host, 600);
     assert.equal(layers(neuralBurst(current, host), host), 0);
 });
@@ -402,9 +401,9 @@ test("PALSY Immune blocks charge use and replenishment without stopping natural 
 test("PALSY Anti clears raw charges but not a previously emitted tremor and admits later charges only after it ends", () => {
     const { state, host } = paralysisFixture();
     const execution = start(neuralBurst(state, host), host);
-    const first = actions.dispatchBeforeRelease(execution.state, execution.value);
-    const tremor = effects.ref(find(first.state, host, palsying.id));
-    const anti = effects.install(first.state, host, paralysisAnti, effectInitial);
+    const first = actions.dispatchReleaseAttempt(execution.state, execution.value);
+    const tremor = effects.ref(find(first, host, palsying.id));
+    const anti = effects.install(first, host, paralysisAnti, effectInitial);
     assert.equal(layers(anti.state, host), 0);
     assert.equal(tremor.get(anti.state).lifecycle, "ACTIVE");
     let current = advance(anti.state, host, 300);
@@ -416,24 +415,22 @@ test("PALSY Anti clears raw charges but not a previously emitted tremor and admi
     assert.equal(layers(neuralBurst(current, host), host), 3);
 });
 
-test("PALSYING Immune and Anti prevent effective tremor interruption without preserving the consumed charge", () => {
+test("PALSY rejects release and consumes a layer even when PALSYING is suppressed or denied", () => {
     for (const provider of [palsyingImmunity, palsyingAnti]) {
         const { state, host } = paralysisFixture();
         const triggered = neuralBurst(state, host);
         const protectedHost = effects.install(triggered, host, provider, effectInitial);
         const execution = start(protectedHost.state, host);
-        const released = actions.dispatchBeforeRelease(execution.state, execution.value);
-        assert.equal(released.value.type, "CONTINUE");
-        assert.equal(isPalsying(released.state, host), false);
-        assert.equal(layers(released.state, host), 2);
-        assert.equal(execution.value.get(released.state).lifecycle, "ACTIVE");
-        const tremor = find(released.state, host, palsying.id);
+        const rejected = actions.dispatchReleaseAttempt(execution.state, execution.value);
+        assert.equal(isPalsying(rejected, host), false);
+        assert.equal(layers(rejected, host), 2);
+        assert.equal(execution.value.get(rejected), undefined);
+        const tremor = find(rejected, host, palsying.id);
         if (provider === palsyingImmunity) {
             assert.equal(tremor.lifecycle, "INACTIVE");
-            const restored = effects.remove(released.state, protectedHost.value);
+            const restored = effects.remove(rejected, protectedHost.value);
             assert.equal(effects.ref(tremor).get(restored).lifecycle, "ACTIVE");
             assert.equal(isPalsying(restored, host), true);
-            assert.equal(execution.value.get(restored), undefined);
         } else {
             assert.equal(tremor, undefined);
         }

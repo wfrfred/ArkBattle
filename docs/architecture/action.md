@@ -110,15 +110,17 @@ Trigger 是时间轴中带类型的有序触发点。攻击额外要求首先 RE
 
 玫兰莎的起手由具体内容保存攻击会话：首次带 Begin，同会话续轮只用主段，失去目标或中断后重新起手；收尾显示段不额外占用执行。
 
-beforeRelease 返回继续或中断及恢复时长；released 表示已到达成功释放点，先于伤害／治疗输出。派发要求当前执行与宿主均为 ACTIVE，首个中断停止；恢复信息交给具体攻击，不增加通用 Unit 恢复字段。
+攻击模板在同步 `Definition.onStart` 写回 `attackHit` 后立即派发一次 `combatStarted`。这时尚未首次推进时间轴。无目标释放和 `normalAttack: false` 的战斗释放也走此入口。准备被拒、通用 Action、非战斗定时行动和技能启动动作都不派发该通知。
 
-攻击通过拦截后先执行可选 onRelease，重新读取同一 Execution 与宿主；仅两者仍为 ACTIVE 才记录 ACTION_RELEASED、派发 released，再读取最新执行的输出载荷。onRelease 位于释放许可通过之后、释放通知之前，是攻击模板的程序，不新增 Core Hook。释放通知可以取消执行或结束宿主，此时旧输出停止，已完成的释放事实和回复保留。Skill 在 released 登记 ACTION 回复，Action 本身不读取 Skill。
+四个 Hook 共用 `Hook<Context, void>`，上下文携带宿主 `source` 和本轮精确引用 `execution`。各阶段进入时独立固定候选 ID，按优先级逐项回查最新登记。当前阶段新增的 ID 不补扫，已撤销的候选跳过，前一阶段对后一阶段的增删立即生效。每项调用前与阶段之间都检查宿主和原轮次仍为 ACTIVE。同一行动重启也不能续接旧轮。Hook 通过 `actions.cancel` 直接中断本轮，后续候选、阶段和同帧余段随即停止，协议不追加恢复时间。宿主失效时仍存活的本轮按 `SOURCE_ABSENT` 取消。
+
+每个 `RELEASE` 依次派发 `beforeRelease`、`releaseAttempt`，再运行攻击模板的可选回调 `onRelease`。仍有效时记录 `ACTION_RELEASED` 并派发 `released`，随后读取最新执行载荷，调用 `output` 和可选的 `afterOutput`。Skill 在 `released` 登记 ACTION 回复，Action 本身不读取 Skill。成功释放前取消不会触发回复，释放通知期间取消会阻止输出，保留已经发生的释放事件与回复。
 
 每次 `output` 进入前，攻击模板已确认宿主与本轮 Execution 仍为 ACTIVE，可直接读取当前宿主。输出中发生可能同步改变状态的操作后，具体程序按后续业务资格重新读取；逐目标处理不将前一目标的宿主或执行样本作为后继资格。
 
 攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。普通直接攻击用精确 Ref 和 `canReceiveHp` 确认目标存活资格后读取实时 ATK，按 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求并调用 `deal`。入口即丧失目标资格时不发起伤害结算，区别于结算期间失去资格所产生的 Completed。延迟输出的攻击力回退、伤害来源及击杀归属归具体命中程序，见 [Projectile](projectile.md#7-命中与内容状态)。
 
-output 接收当前从零开始的段序。RELEASE 每次完整执行释放许可、onRelease、释放事件与通知、output、afterOutput；OUTPUT 仅调用 output，不重复释放通知、ACTION 回复或 afterOutput。
+`output` 接收从零开始的段序。`OUTPUT` 只调用 `output`，跳过所有释放阶段、ACTION 回复和 `afterOutput`。
 
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 

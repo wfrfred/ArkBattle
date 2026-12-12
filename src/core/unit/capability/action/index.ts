@@ -42,9 +42,18 @@ export type {
     Action as ActionCapability,
 } from "./capability.js";
 
-export { beforeRelease, released, dispatchBeforeRelease, dispatchReleased } from "./release.js";
+export {
+    combatStarted,
+    beforeRelease,
+    releaseAttempt,
+    released,
+    dispatchCombatStarted,
+    dispatchBeforeRelease,
+    dispatchReleaseAttempt,
+    dispatchReleased,
+} from "./release.js";
 
-export type { Directive, Context, BeforeReleaseHook, ReleasedHook } from "./release.js";
+export type { Context, CombatHook, ReleasedHook } from "./release.js";
 
 export {
     resolveSpeed,

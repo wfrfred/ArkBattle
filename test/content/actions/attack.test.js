@@ -152,7 +152,7 @@ test("prepared attack rejects an empty round without losing preparation state", 
 test("a release-only program needs no locked target but still runs the release pipeline", () => {
     const log = [];
     const action = createRelease({
-        id: "targetless-release", normalAttack: true, period: { type: "FIXED", ticks: 10 },
+        id: "targetless-release", normalAttack: false, period: { type: "FIXED", ticks: 10 },
         applyWay: "NONE",
         initialize: state => ({ state, value: {} }),
         prepare: state => ({ state, value: {
@@ -165,10 +165,18 @@ test("a release-only program needs no locked target but still runs the release p
         },
     });
     const { source, state: initial } = setup(actionCapability(action));
-    const started = actions.start(initial, actions.ref(source.get(initial).action.actions.get(action)));
+    const ready = update(initial, source, units.setHook(actions.combatStarted, {
+        id: "start", priority: 0,
+        invoke(state, { execution }) {
+            log.push(roundHit(execution.get(state).state.round));
+            return { state, value: undefined };
+        },
+    }));
+    const started = actions.start(ready, actions.ref(source.get(ready).action.actions.get(action)));
     assert.notEqual(started.value, null);
+    assert.deepEqual(log, ["HIT"]);
     const state = actions.advance(started.state, started.value);
-    assert.deepEqual(log, [1]);
+    assert.deepEqual(log, ["HIT", 1]);
     assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, 1);
     assert.equal(state.events.some(event => isContentEvent(event, attackStarted)), false);
     assert.equal(started.value.get(state), undefined);
@@ -283,14 +291,24 @@ test("a registered attack samples once before its first advance and shares the r
     let state = update(fixture.state, source, setHitRateContribution("PHYSICAL", {
         id: "miss", group: null, value: [modifier({ finalScaler: 0 })],
     }));
+    const starts = [];
+    state = update(state, source, units.setHook(actions.combatStarted, {
+        id: "observe-sample", priority: 0,
+        invoke(state, { execution }) {
+            starts.push([execution, roundHit(execution.get(state).state.round)]);
+            return { state, value: undefined };
+        },
+    }));
     const reference = actions.ref(source.get(state).action.actions.get(program));
     const rejected = actions.start(state, reference);
     assert.equal(rejected.value, null);
     assert.equal(rejected.state.execution.rngState, state.execution.rngState);
+    assert.deepEqual(starts, []);
 
     reject = false;
     state = update(rejected.state, source, actions.removeRestriction("reject-after-prepare"));
     const started = actions.start(state, reference);
+    assert.deepEqual(starts, [[started.value, "HIT_FAILED"]]);
     const sampledSeed = rng.next(state).state.execution.rngState;
     assert.equal(started.state.execution.rngState, sampledSeed);
     assert.equal(roundHit(started.value.get(started.state).state.round), "HIT_FAILED");
@@ -303,6 +321,7 @@ test("a registered attack samples once before its first advance and shares the r
     const next = actions.start({ ...state, tick: 4 }, reference);
     assert.equal(roundHit(next.value.get(next.state).state.round), "HIT");
     state = runTo(next.state, next.value, 7);
+    assert.deepEqual(starts, [[started.value, "HIT_FAILED"], [next.value, "HIT"]]);
     assert.deepEqual(targets.map(target => target.get(state).vitality.health.hp), [86, 86]);
     assert.equal(state.execution.rngState, sampledSeed);
 });
@@ -381,7 +400,11 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
         const { state: initial, source, target, execution } = begin(program, 1);
         let state = update(initial, source, units.setHook(actions.beforeRelease, {
             id: "before", priority: 0,
-            invoke(state) { log.push("before"); return { state, value: { type: "CONTINUE" } }; },
+            invoke(state) { log.push("before"); return { state, value: undefined }; },
+        }));
+        state = update(state, source, units.setHook(actions.releaseAttempt, {
+            id: "attempt", priority: 0,
+            invoke(state) { log.push("attempt"); return { state, value: undefined }; },
         }));
         state = update(state, source, units.setHook(actions.released, {
             id: "released", priority: 0,
@@ -392,7 +415,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
             },
         }));
         state = runTo(state, execution, 1);
-        const full = index => ["before", "release", "released", index, "after"];
+        const full = index => ["before", "attempt", "release", "released", index, "after"];
         assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1), ...full(2)] : [...full(0), 1, 2]);
         assert.equal(target.get(state).vitality.health.hp, 79);
         assert.notEqual(execution.get(state), undefined);
@@ -401,7 +424,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
 });
 
 test("cancelling a due segment prevents the rest of the same-tick sequence", () => {
-    for (const stage of ["beforeRelease", "released", "output", "afterOutput"]) {
+    for (const stage of ["beforeRelease", "releaseAttempt", "onRelease", "released", "output", "afterOutput"]) {
         const log = [];
         const program = create({
             id: "interrupted-multi", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" },
@@ -411,6 +434,9 @@ test("cancelling a due segment prevents the rest of the same-tick sequence", () 
                 minScale: 0, maxScale: null,
             },
             applyWay: "MELEE", select,
+            onRelease(state, host, self) {
+                return stage === "onRelease" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
+            },
             output(state, host, self, action, index) {
                 log.push(index);
                 return stage === "output" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
@@ -422,17 +448,89 @@ test("cancelling a due segment prevents the rest of the same-tick sequence", () 
         });
         const { state: initial, source, execution } = begin(program, 1);
         let state = initial;
-        if (stage === "beforeRelease" || stage === "released") {
+        if (["beforeRelease", "releaseAttempt", "released"].includes(stage)) {
             state = update(state, source, units.setHook(actions[stage], {
-                id: "cancel", priority: 0,
+                id: "cancel", priority: 1,
                 invoke(state, { execution }) {
-                    return { state: actions.cancel(state, execution, "INTERRUPTED"),
-                        value: stage === "beforeRelease" ? { type: "CONTINUE" } : undefined };
+                    return { state: actions.cancel(state, execution, "INTERRUPTED"), value: undefined };
                 },
+            }));
+            state = update(state, source, units.setHook(actions[stage], {
+                id: "late", priority: 0,
+                invoke() { assert.fail(`continued ${stage} after cancellation`); },
             }));
         }
         state = runTo(state, execution, 1);
+        const released = ["released", "output", "afterOutput"].includes(stage);
+        assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, released ? 1 : 0);
         assert.equal(execution.get(state), undefined);
         assert.deepEqual(log, stage === "output" ? [0] : stage === "afterOutput" ? [0, "after"] : []);
     }
+});
+
+test("each release phase snapshots its own candidates and resolves remaining IDs live", () => {
+    const program = timedProgram({
+        type: "FIXED", durationTicks: 1,
+        triggers: [{ type: "RELEASE", offsetTicks: 1 }, { type: "RELEASE", offsetTicks: 1 }],
+    });
+    const { state: initial, source, execution } = begin(program);
+    const log = [];
+    const observe = id => ({
+        id, priority: 0,
+        invoke(state) { log.push(id); return { state, value: undefined }; },
+    });
+    let state = update(initial, source, units.compose(
+        units.setHook(actions.beforeRelease, {
+            id: "edit", priority: 1,
+            invoke(state) {
+                log.push("edit");
+                state = update(state, source, units.compose(
+                    units.removeHook(actions.beforeRelease, "edit"),
+                    units.removeHook(actions.beforeRelease, "skip"),
+                    units.setHook(actions.beforeRelease, observe("next-release")),
+                    units.removeHook(actions.releaseAttempt, "removed"),
+                    units.setHook(actions.releaseAttempt, observe("attempt")),
+                ));
+                return { state, value: undefined };
+            },
+        }),
+        units.setHook(actions.beforeRelease, observe("skip")),
+        units.setHook(actions.releaseAttempt, observe("removed")),
+    ));
+    state = runTo(state, execution, 1);
+    assert.deepEqual(log, ["edit", "attempt", "next-release", "attempt"]);
+    assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, 2);
+});
+
+test("restarting during combatStarted stops the old dispatch even with an active replacement", () => {
+    const program = timedProgram({
+        type: "FIXED", durationTicks: 1, triggers: [{ type: "RELEASE", offsetTicks: 1 }],
+    });
+    const { state: initial, source } = setup(actionCapability(program), 1);
+    const action = actions.ref(source.get(initial).action.actions.get(program));
+    const seen = [];
+    const ready = update(initial, source, units.compose(
+        units.setHook(actions.combatStarted, {
+            id: "restart", priority: 1,
+            invoke(state, { execution }) {
+                state = update(state, source, units.removeHook(actions.combatStarted, "restart"));
+                state = actions.cancel(state, execution, "INTERRUPTED");
+                const next = actions.start(actions.clearCooldown(state, action), action);
+                assert.notEqual(next.value, null);
+                return { state: next.state, value: undefined };
+            },
+        }),
+        units.setHook(actions.combatStarted, {
+            id: "observe", priority: 0,
+            invoke(state, { execution }) {
+                seen.push(execution);
+                return { state, value: undefined };
+            },
+        }),
+    ));
+    const started = actions.start(ready, action);
+    assert.equal(started.value.get(started.state), undefined);
+    const replacement = actions.ref(action.get(started.state).execution);
+    assert.deepEqual(seen, [replacement]);
+    assert.equal(actions.advance(started.state, started.value), started.state);
 });

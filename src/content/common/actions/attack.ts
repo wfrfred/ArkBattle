@@ -18,7 +18,9 @@ import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import {
     ref,
     resolveAttackPeriod,
+    dispatchCombatStarted,
     dispatchBeforeRelease,
+    dispatchReleaseAttempt,
     dispatchReleased,
     type ActionCapability,
     type Execution,
@@ -434,10 +436,12 @@ function createReleaseProgram<
                 attackHit = sampled.value;
             }
 
-            return actions.setExecutionState(battle, identity, {
+            battle = actions.setExecutionState(battle, identity, {
                 ...current.state,
                 round: { ...current.state.round, attackHit },
             });
+
+            return dispatchCombatStarted(battle, identity);
         },
     };
 }
@@ -450,24 +454,21 @@ function release<P extends object, S extends object, H extends object>(
     definition: ReleaseCallbacks<P, S, H>,
     segmentIndex: number,
 ): BattleState {
-    const permission = dispatchBeforeRelease(battle, identity);
-    battle = permission.state;
+    battle = dispatchBeforeRelease(battle, identity);
+    if (identity.get(battle)?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+    if (!isSourceActive(battle, host)) {
+        return actions.cancel(battle, identity, "SOURCE_ABSENT");
+    }
+
+    battle = dispatchReleaseAttempt(battle, identity);
     const current = identity.get(battle);
     if (current?.lifecycle !== "ACTIVE") {
         return battle;
     }
     if (!isSourceActive(battle, host)) {
         return actions.cancel(battle, identity, "SOURCE_ABSENT");
-    }
-    if (permission.value.type === "INTERRUPT") {
-        const recoveryTicks = permission.value.recoveryTicks;
-        const { cooldown } = action.get(battle)!;
-        battle = actions.setCooldown(battle, action, {
-            ...cooldown,
-            readyAtTick: Math.max(cooldown.readyAtTick, battle.tick + recoveryTicks),
-        });
-
-        return actions.cancel(battle, identity, "INTERRUPTED");
     }
 
     if (definition.onRelease !== undefined) {
@@ -504,6 +505,10 @@ function release<P extends object, S extends object, H extends object>(
     const completed = identity.get(battle);
     if (completed?.lifecycle !== "ACTIVE") {
         return battle;
+    }
+
+    if (!isSourceActive(battle, host)) {
+        return actions.cancel(battle, identity, "SOURCE_ABSENT");
     }
 
     if (definition.afterOutput !== undefined) {

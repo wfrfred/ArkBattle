@@ -12,7 +12,8 @@ import type {
     Action as ActionInstance,
     Definition as ActionDefinition,
 } from "../../unit/capability/action/index.js";
-import { beforeRelease } from "../../unit/capability/action/release.js";
+import { cancel } from "../../unit/capability/action/operations.js";
+import { releaseAttempt } from "../../unit/capability/action/release.js";
 import { setHook, removeHook } from "../../unit/hook.js";
 import { acquired, remainingResistance, resolveResistance, type Resistance } from "./resistance.js";
 import { compose } from "../../unit/change.js";
@@ -197,7 +198,7 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                             };
                         },
                     }),
-                    setHook(beforeRelease, {
+                    setHook(releaseAttempt, {
                         id: hookId,
                         priority: 0,
                         accepts(current, { source, execution }) {
@@ -213,8 +214,12 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                                 !isParalysisExemptAction(action.definition)
                             );
                         },
-                        invoke(current) {
-                            const active = reference.get(current)!;
+                        invoke(current, { execution }) {
+                            current = cancel(current, execution, "PALSY");
+                            const active = reference.get(current);
+                            if (active?.lifecycle !== "ACTIVE") {
+                                return { state: current, value: undefined };
+                            }
                             const used = active.state.used + 1;
                             current = effects.setState(current, reference, {
                                 ...active.state,
@@ -225,7 +230,6 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                                 current = effects.remove(current, reference);
                             }
 
-                            const recoveryTicks = TICKS_PER_SECOND / 2;
                             const host = self.ref.host.get(current);
                             if (host?.lifecycle === "ACTIVE") {
                                 current = effects.install(current, self.ref.host, palsying, {
@@ -233,7 +237,7 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                                     scopes: [],
                                     expiration: {
                                         type: "DEADLINE",
-                                        tick: current.tick + recoveryTicks,
+                                        tick: current.tick + TICKS_PER_SECOND / 2,
                                     },
                                     resistable: false,
                                     durable: false,
@@ -241,12 +245,7 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                                 }).state;
                             }
 
-                            return {
-                                state: current,
-                                value: isPalsying(current, self.ref.host)
-                                    ? { type: "INTERRUPT", recoveryTicks }
-                                    : { type: "CONTINUE" },
-                            };
+                            return { state: current, value: undefined };
                         },
                     }),
                 ),
@@ -257,7 +256,7 @@ export function createParalysisEffect(paralysisStacks: number): ParalysisDefinit
                 battle,
                 self.ref.host,
                 compose(
-                    removeHook(beforeRelease, `@effect/${self.id}/paralysis`),
+                    removeHook(releaseAttempt, `@effect/${self.id}/paralysis`),
                     removeHook(acquired, `@effect/${self.id}/paralysis`),
                 ),
             ),

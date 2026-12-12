@@ -101,6 +101,10 @@ test("onStart runs after publication and lifetime registration, even when it syn
     };
     const definition = { id: "actor", hooks: Hooks.empty(), action: actionCapability(program) };
     let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
+    state = update(state, units.ref(get(state, 0)), units.setHook(actions.combatStarted, {
+        id: "unexpected", priority: 0,
+        invoke() { assert.fail("generic startup does not enter the combat protocol"); },
+    }));
     const action = actions.ref(get(state, 0).action.actions.get(program));
     assert.equal(actions.start(state, action).value, null);
     assert.equal(calls, 0);
@@ -520,17 +524,22 @@ test("interrupted attack, successful release, and damage output are separate bus
     ]);
     const source = units.ref(get(state, 0));
     const reference = actions.ref(source.get(state).action.actions.get(program));
-    state = update(state, source, units.setHook(actions.beforeRelease, {
-            id: "interrupt", priority: 0,
-            invoke: (state) => ({ state, value: { type: "INTERRUPT", recoveryTicks: 2 } }),
-        }));
+    state = update(state, source, units.setHook(actions.releaseAttempt, {
+        id: "interrupt", priority: 0,
+        invoke: (state, { execution }) => ({
+            state: actions.cancel(state, execution, "INTERRUPTED"), value: undefined,
+        }),
+    }));
     let started = actions.start(state, reference);
     state = step(started.state, []);
+    assert.equal(started.value.get(state), undefined);
+    assert.equal(reference.get(state).cooldown.readyAtTick, 10);
+    assert.equal(state.events.some(event => event.type === "ACTION_RELEASED"), false);
     assert.equal(get(state, 0).skill.sp.value, 0);
     assert.equal(get(state, 1).vitality.health.hp, 100);
 
     while (state.tick < 10) state = step(state, []);
-    state = update(state, source, units.compose(units.removeHook(actions.beforeRelease, "interrupt"), units.setHook(actions.released, {
+    state = update(state, source, units.compose(units.removeHook(actions.releaseAttempt, "interrupt"), units.setHook(actions.released, {
             id: "hide-after-release", priority: 0,
             invoke: (state, { execution }) => ({
                 state: update(state, execution.host, presence.disappear()),

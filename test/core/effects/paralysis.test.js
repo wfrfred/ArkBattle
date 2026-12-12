@@ -11,7 +11,7 @@ import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { paralysisMechanism, palsying, palsyingStarted, palsyingImmunity, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti } from "../../../dist/core/effects/abnormal/index.js";
-import { beforeRelease, dispatchBeforeRelease } from "../../../dist/core/unit/capability/action/release.js";
+import { releaseAttempt, dispatchReleaseAttempt } from "../../../dist/core/unit/capability/action/release.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
 
@@ -55,7 +55,7 @@ const paralysis = (state, host) =>
     effects.forHost(state, host).find(effect => effect.definition.id === paralysisMechanism.id);
 const layers = (state, host) => paralysis(state, host) === undefined ? 0 : 3 - paralysis(state, host).state.used;
 const shaking = (state, host) => effects.forHost(state, host).some(effect => effect.definition === palsying);
-const registered = (state, host) => host.get(state).hooks.get(beforeRelease).length;
+const registered = (state, host) => host.get(state).hooks.get(releaseAttempt).length;
 
 test("a paralysis-exempt release preserves layers and does not shake, while a subsequent ordinary release consumes one", () => {
     const exempt = paralysisExemptAction({ ...action, id: "exempt" });
@@ -63,17 +63,16 @@ test("a paralysis-exempt release preserves layers and does not shake, while a su
     let current = burst(state, host);
     const start = (state, definition) => actions.start(state, actions.ref(host.get(state).action.actions.get(definition)));
     const exemptRound = start(current, exempt);
-    const permitted = dispatchBeforeRelease(exemptRound.state, exemptRound.value);
-    assert.deepEqual(permitted.value, { type: "CONTINUE" });
-    assert.equal(exemptRound.value.get(permitted.state).lifecycle, "ACTIVE");
-    assert.equal(layers(permitted.state, host), 3);
-    assert.equal(shaking(permitted.state, host), false);
-    current = actions.finish(permitted.state, exemptRound.value);
+    const permitted = dispatchReleaseAttempt(exemptRound.state, exemptRound.value);
+    assert.equal(exemptRound.value.get(permitted).lifecycle, "ACTIVE");
+    assert.equal(layers(permitted, host), 3);
+    assert.equal(shaking(permitted, host), false);
+    current = actions.finish(permitted, exemptRound.value);
     const ordinaryRound = start(current, action);
-    const interrupted = dispatchBeforeRelease(ordinaryRound.state, ordinaryRound.value);
-    assert.deepEqual(interrupted.value, { type: "INTERRUPT", recoveryTicks: 15 });
-    assert.equal(layers(interrupted.state, host), 2);
-    assert.equal(shaking(interrupted.state, host), true);
+    const interrupted = dispatchReleaseAttempt(ordinaryRound.state, ordinaryRound.value);
+    assert.equal(ordinaryRound.value.get(interrupted), undefined);
+    assert.equal(layers(interrupted, host), 2);
+    assert.equal(shaking(interrupted, host), true);
 });
 
 test("palsyingStarted observes effective tremor edges rather than charge consumption or overlapping instances", () => {
@@ -89,7 +88,7 @@ test("palsyingStarted observes effective tremor edges rather than charge consump
     const immune = effects.install(current, host, palsyingImmunity, effectInitial);
     current = burst(immune.state, host);
     const execution = actions.start(current, actions.ref(host.get(current).action.actions.get(action)));
-    current = dispatchBeforeRelease(execution.state, execution.value).state;
+    current = dispatchReleaseAttempt(execution.state, execution.value);
     assert.deepEqual(starts, []);
 
     current = effects.remove(current, immune.value);
@@ -187,13 +186,13 @@ test("joint resistance clamps paralysis decay to at least one Tick, while attack
     assert.equal(layers(work, host), 1);
     assert.equal(shaking(work, host), false);
     const started = actions.start(work, actions.ref(host.get(work).action.actions.get(action)));
-    const interrupted = dispatchBeforeRelease(started.state, started.value);
-    assert.deepEqual(interrupted.value, { type: "INTERRUPT", recoveryTicks: 15 });
-    assert.equal(layers(interrupted.state, host), 0);
-    assert.equal(registered(interrupted.state, host), 0);
-    assert.equal(host.get(interrupted.state).hooks.get(acquired).length, 0);
-    assert.equal(shaking(interrupted.state, host), true);
-    work = effects.install(interrupted.state, host, stunAnti, effectInitial).state;
+    const interrupted = dispatchReleaseAttempt(started.state, started.value);
+    assert.equal(started.value.get(interrupted), undefined);
+    assert.equal(layers(interrupted, host), 0);
+    assert.equal(registered(interrupted, host), 0);
+    assert.equal(host.get(interrupted).hooks.get(acquired).length, 0);
+    assert.equal(shaking(interrupted, host), true);
+    work = effects.install(interrupted, host, stunAnti, effectInitial).state;
     work = advance(work, 16);
     assert.equal(shaking(work, host), true);
     work = advance(work, 17);

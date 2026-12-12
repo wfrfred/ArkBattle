@@ -56,12 +56,12 @@ test("neutral fixed actions run arbitrary same-tick labels in order, with no att
 
     const { state: initial, host, action } = setup(definition);
     let state = actions.setCooldown(initial, action, { periodTicks: 10, readyAtTick: 0.5 });
-    state = units.update(state, host, units.setHook(actions.beforeRelease, {
-        id: "before", priority: 0, invoke() { assert.fail("neutral labels do not dispatch release hooks"); },
-    }));
-    state = units.update(state, host, units.setHook(actions.released, {
-        id: "released", priority: 0, invoke() { assert.fail("neutral labels do not dispatch release hooks"); },
-    }));
+    for (const key of [actions.combatStarted, actions.beforeRelease, actions.releaseAttempt, actions.released]) {
+        state = units.update(state, host, units.setHook(key, {
+            id: "unexpected", priority: 0,
+            invoke() { assert.fail(`neutral labels must not dispatch ${key.name}`); },
+        }));
+    }
     const started = actions.start({ ...state, tick: 1 }, action);
     assert.notEqual(started.value, null);
     assert.deepEqual(seen, []);
