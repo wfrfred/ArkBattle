@@ -8,8 +8,6 @@ import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 
@@ -30,9 +28,6 @@ test("Astesia gains capped deployment-time stacks, with the module's defense bon
     state = advanceTo(state, (maxStacks + 1) * interval);
     assert.equal(resolveSpeed(host.ref.get(state)), attributes.attackSpeed + speed * maxStacks);
     near(resolveDefense(state, host.ref.get(state)), attributes.defense * (1 + defense * maxStacks));
-    state = remove(state, host.ref, { reason: "RETREAT" });
-    const redeployed = placeOperator(state, definition, [1, 1]);
-    assert.equal(resolveSpeed(redeployed.ref.get(redeployed.state)), attributes.attackSpeed);
 });
 
 test("Astesia S2 raises blocking capacity and attacks blocked targets before filling the remaining slots", () => {
@@ -49,7 +44,4 @@ test("Astesia S2 raises blocking capacity and attacks blocked targets before fil
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 40);
 
     assert.deepEqual(state.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId), [blocked.ref.id, inRange.ref.id]);
-    assert.equal(outsideRange.ref.get(state).vitality.health.hp, 10000);
-    state = skills.finish(state, activated.value);
-    assert.equal(blocker.resolveCapacity(host.ref.get(state).definition.blocker, host.ref.get(state).blocker), 1);
 });

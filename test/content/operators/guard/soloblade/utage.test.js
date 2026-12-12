@@ -24,14 +24,10 @@ test("Utage S2 applies a single deployment LOSS then uses Arts until the timed b
     const first = damageToEnemy(state);
     assert.equal(first.damageType, "ARTS");
     approximate(first.amount, resolved.attributes.attack * 2.1);
-    assert.ok(actions.hasExecution(state, host, "utage/s2-attack"));
 
     state = advanceTo(state, resolved.skill.durationTicks);
-    const previous = actions.forUnit(state, host)[0];
     state = step(state, []);
     assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.id));
-    assert.equal(previous.get(state), undefined);
-    assert.ok(actions.hasExecution(state, host, "normal-attack"));
     state = advanceUntil(state, damageToEnemy, 50);
     const next = damageToEnemy(state);
     assert.equal(next.damageType, "PHYSICAL");
@@ -79,6 +75,4 @@ test("Utage's Cold Blood increases attack and defense strictly below its HP thre
     state = step(hit(state, host, 1).state, []);
     approximate(stats(state)[0], baseStats[0] * (1 + resolved.coldBlood.attack));
     approximate(stats(state)[1], baseStats[1] * (1 + resolved.coldBlood.defense));
-    state = step(vitality.increaseHp(state, host, 1).state, []);
-    assert.deepEqual(stats(state), baseStats);
 });

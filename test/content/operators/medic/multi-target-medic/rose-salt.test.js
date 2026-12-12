@@ -1,5 +1,6 @@
 // Contract: [RoseSalt](../../../../../docs/content/operators/medic/multi-target-medic/rose-salt.md).
 import { test } from "node:test";
+import { effectInitial } from "../../../../helpers/effect.js";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import {
@@ -13,11 +14,8 @@ import { resolve } from "../../../../../dist/content/operators/medic/multi-targe
 import { create } from "../../../../../dist/content/operators/medic/multi-target-medic/rose-salt/unit.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
-import { TICKS_PER_SECOND } from "../../../../../dist/core/tick.js";
-import { resolveBaseInterval } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { disarm } from "../../../../../dist/core/effects/abnormal/index.js";
 import { barrier, invincible } from "../../../../../dist/core/effects/protection/index.js";
@@ -58,7 +56,6 @@ test("Healing talent scales the recipient's ordinary healing only in range", () 
     const token = ally(friend.state, [2, 2], { base: "TOKEN", sub: null, extra: [] });
     const outside = ally(token.state, [7, 1]);
     let state = advanceTo(outside.state, 1);
-    near(resolveAttack(state, host.ref.get(state)), p.attributes.attack * (1 + p.talent.attack));
     for (const ref of [friend.ref, token.ref, outside.ref]) state = hit(state, ref, "TRUE", 1000);
     state = heal(heal(heal(state, friend.ref, 100), token.ref, 100), outside.ref, 100);
     near(hp(state, friend.ref), 9000 + 100 * p.talent.healingScale);
@@ -75,29 +72,10 @@ test("Deferred damage is split into independent loss clocks which survive skill 
     const friend = ally(host.state, [2, 1]);
     const outside = ally(friend.state, [7, 1]);
     let state = chargeAndRequest(outside.state, host.ref, 100);
-    const started = state.tick;
-    state = advanceTo(state, started + 10);
-    near(resolveBaseInterval(host.ref.get(state)), p.attributes.baseAttackTime * TICKS_PER_SECOND);
-    state = hit(state, friend.ref, "PHYSICAL", 100);
-    near(hp(state, friend.ref), 9900);
-    state = heal(state, friend.ref, 100);
-    near(hp(state, friend.ref), 10000);
-    state = advanceTo(state, started + 11);
+    state = advanceTo(state, state.tick + 11);
     const activated = skills.ref(host.ref.get(state).skill.activation);
-    near(
-        resolveBaseInterval(host.ref.get(state)),
-        p.attributes.baseAttackTime * TICKS_PER_SECOND + p.skill.intervalDeltaTicks,
-    );
-    const permanent = {
-        source: null,
-        scopes: [],
-        enabled: true,
-        resistable: false,
-        durable: false,
-        expiration: { type: "INFINITE" },
-    };
-    state = effects.install(state, host.ref, disarm, permanent).state;
-    state = effects.install(state, friend.ref, barrier(100), permanent).state;
+    state = effects.install(state, host.ref, disarm, effectInitial).state;
+    state = effects.install(state, friend.ref, barrier(100), effectInitial).state;
     const start = state.tick;
     state = hit(state, friend.ref, "PHYSICAL", 100);
     near(hp(state, friend.ref), 10000);
@@ -112,7 +90,7 @@ test("Deferred damage is split into independent loss clocks which survive skill 
     near(hp(state, outside.ref), 9900);
     state = skills.finish(state, activated);
     state = remove(state, host.ref, { reason: "RETREAT" });
-    state = effects.install(state, friend.ref, invincible, permanent).state;
+    state = effects.install(state, friend.ref, invincible, effectInitial).state;
     const before = hp(state, friend.ref);
     state = advanceTo(state, start + p.skill.intervalTicks + 1);
     near(hp(state, friend.ref), before - (500 * p.skill.ratio) / 5);

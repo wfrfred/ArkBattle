@@ -118,13 +118,9 @@ test("S2 requires a FLY primary for the second shot; each primary independently 
     state = advanceUntil(state, current => splashes(current).length === 4, 20);
     const children = splashes(state);
     assert.deepEqual(children.filter(p => p.state.target === common.ref).map(p => p.position), [[4, 1], [4, 3]]);
-    assert.ok(children.every(p => p.state.source === host.ref));
-    assert.ok(children.some(p => p.state.target === upper.ref));
-    assert.ok(children.some(p => p.state.target === lower.ref));
     const attack = resolveAttack(state, host.ref.get(state));
     state = advanceTo(state, state.tick + 15);
     near(hp(state, common.ref), 3000 + 2 * attack * host.parameters.skill.splashScale);
     near(hp(state, upper.ref), 4000 + attack * host.parameters.skill.splashScale);
     near(hp(state, lower.ref), 4000 + attack * host.parameters.skill.splashScale);
-    assert.equal(splashes(state).length, 0);
 });

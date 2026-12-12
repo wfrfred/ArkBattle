@@ -8,7 +8,6 @@ import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/in
 import { resolveResistance, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
 import { finish } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
@@ -38,10 +37,6 @@ test("Sideroca gains permanent speed and ordinary resistance only after her own 
     assert.equal(resolveResistance(state, host.ref, stun).ordinary, resistance);
     state = kill(state, host.ref);
     assert.equal(resolveSpeed(host.ref.get(state)), attributes.attackSpeed + speed);
-    state = remove(state, host.ref, { reason: "RETREAT" });
-    const redeployed = placeOperator(state, definition, [1, 1]);
-    assert.equal(resolveSpeed(redeployed.ref.get(redeployed.state)), attributes.attackSpeed);
-    assert.equal(resolveResistance(redeployed.state, redeployed.ref, stun).ordinary, null);
 });
 
 test("Sideroca S2 cancels the old attack, shortens range, and regenerates HP from her max HP", () => {

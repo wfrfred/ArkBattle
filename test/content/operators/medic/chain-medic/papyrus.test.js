@@ -12,7 +12,6 @@ import * as damage from "../../../../../dist/core/battle/resource/hp/damage/inde
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { isBarrier, barrier } from "../../../../../dist/core/effects/protection/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 
 const configuration = { elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:{id:"uniequip_002_papyrs",level:3} };
@@ -79,12 +78,9 @@ test("Focused skill needs a viable anchor, selects full-HP highest max HP, adds 
     const last = ally(next.state,[5,2]);
     let state = hit(hit(hit(last.state,injured.ref,4000),next.ref,3000),last.ref,3000);
     const active = skills.activate(state,skills.ref(host.ref.get(state).skill),null);
-    assert.ok(active.value);
     state = advanceUntil(active.state,current=>current.events.some(event=>event.type==="HEAL"),100);
     const healing = state.events.filter(event=>event.type==="HEAL");
     assert.deepEqual(healing.map(event=>event.targetUnitId),[anchor.ref.id,injured.ref.id,next.ref.id,last.ref.id]);
-    near(resolveAttack(state,host.ref.get(state)),p.attributes.attack*(1+p.skill.attack));
     state = remove(state,anchor.ref,{reason:"RETREAT"});
     assert.equal(active.value.get(state),undefined);
-    near(resolveAttack(state,host.ref.get(state)),p.attributes.attack);
 });

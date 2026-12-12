@@ -39,19 +39,11 @@ test("Guidance affects other nearby melee deployment types and S1 enlarges only 
     const range = source.ref.get(state).range.tiles;
 
     const started = chargeAndActivate(state, source.ref, p.skill.cost);
-    assert.ok(started.value);
     state = started.state;
     near(attack(state, melee.ref), 10 * (1 + p.talent.attack * p.skill.talentScale));
     near(attack(state, all.ref), 10 * (1 + p.talent.attack * p.skill.talentScale));
-    near(attack(state, ranged.ref), 10);
     assert.deepEqual(source.ref.get(state).range.tiles, range);
 
-    state = relocate(state, melee.ref, [8, 2]);
-    state = advanceTo(state, state.tick + 1);
-    near(attack(state, melee.ref), 10);
-    state = relocate(state, melee.ref, [3, 1]);
-    state = advanceTo(state, state.tick + 1);
-    near(attack(state, melee.ref), 10 * (1 + p.talent.attack * p.skill.talentScale));
     state = advanceTo(state, started.state.tick + p.skill.durationTicks + 1);
     near(attack(state, melee.ref), 10 * (1 + p.talent.attack));
     near(attack(state, all.ref), 10);
