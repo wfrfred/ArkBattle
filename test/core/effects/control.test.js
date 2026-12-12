@@ -17,7 +17,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, blockSkillActivation, blockSpRecovery, bind, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenHolder, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, blockSkillActivation, blockSpRecovery, bind, slowDown, resistance, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenHolder, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -740,6 +740,48 @@ test("overlapping bind instances restrict only locomotion and withdraw independe
     assert.equal(canMove(state, host), false);
     state = effects.remove(state, second.value, "CANCELLED");
     assert.equal(canMove(state, host), true);
+});
+
+test("slowdown stacks refresh per source and the strongest remaining source drives all four rates", () => {
+    const { state, host, target: source } = controlFixture(actor([]));
+    const other = spawn(state, { id: "other", hooks: Hooks.empty() }, [2, 1]);
+    const slow = slowDown({ key: "test", ratioPerStack: 0.25, maxStacks: 2 });
+    const status = effects.install(other.state, host, bind, { ...timed(20), resistable: true });
+    const rates = current => {
+        const unit = host.get(current);
+        return [moveSpeed(current, host), actions.resolveSpeed(unit), actions.resolveTimeRate(unit),
+            effects.resolveRate(current, status.value.get(current))];
+    };
+    const short = { ...timed(3), source };
+    const steady = slowDown({ key: "test", ratioPerStack: 0.375, maxStacks: 1 });
+    const first = effects.install(status.state, host, slow, short);
+    let work = effects.install(first.state, host, steady, { ...timed(8), source: other.ref }).state;
+    assert.deepEqual(rates(work), [0.625, 62.5, 0.625, 0.625]);
+    work = effects.install(work, host, slow, short).state;
+    assert.deepEqual(rates(work), [0.5, 50, 0.5, 0.5]);
+
+    const refreshed = effects.install(advance(work, 1), host, slow, short);
+    assert.equal(refreshed.value, first.value);
+    work = advance(refreshed.state, 3);
+    assert.deepEqual(rates(work), [0.5, 50, 0.5, 0.5]);
+    work = advance(work, 4);
+    assert.deepEqual(rates(work), [0.625, 62.5, 0.625, 0.625]);
+    assert.deepEqual(rates(advance(work, 8)), [1, 100, 1, 1]);
+});
+
+test("slowdown excludes its own mechanism from slowing but still accepts resistance", () => {
+    const { state, host } = controlFixture(actor([]));
+    const provider = effects.install(state, host, resistance(0.5), effectInitial);
+    const slow = slowDown({ key: "test", ratioPerStack: 0.5, maxStacks: 1 });
+    const applied = effects.install(provider.state, host, slow, { ...timed(8), resistable: true });
+    const status = effects.install(applied.state, host, bind, { ...timed(8), resistable: true });
+    const ordinary = effects.install(status.state, host, bind, timed(8));
+    let work = advance(ordinary.state, 1);
+    assert.equal(applied.value.get(work).expiration.remaining, 6);
+    assert.equal(status.value.get(work).expiration.remaining, 7);
+    work = advance(effects.remove(work, provider.value), 2);
+    assert.equal(status.value.get(work).expiration.remaining, 6.5);
+    assert.equal(ordinary.value.get(work).expiration.remaining, 6);
 });
 
 test("overlapping sluggish instances impose one speed multiplier without restricting movement", () => {

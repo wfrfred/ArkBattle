@@ -261,6 +261,17 @@ stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限
 
 bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的各实例独立计时，共享 `control/sluggish` DEFAULT Effect 组（priority 0），只有当前胜出实例登记 0.2 的移速最终乘区；sluggishImmunity 是同组 priority 10 的空 Effect，不登记移速修正。候补独立扣时，免疫结束后仍有效期内的停顿恢复；其它速度修正独立正常结算。
 
+#### 迟钝
+
+[slowDown](../../src/core/effects/abnormal/slow-down.ts) 接受 `{ key, ratioPerStack, maxStacks }`。所有标准迟钝共享机制身份 `control/slow-down`。应用名 key 与来源共同区分 STACK 组，有卡牌按 Card 分区，否则按 Unit 分区，无来源归 null。同名同源每次加一层，满层仍刷新期限，保留较长余量，到期整组结束。合并沿用原 Definition 的参数。具体施加者决定命中、目标、期限、依赖和可抵抗性。
+
+不同应用名或来源独立保留层数和期限。每项 ACTIVE 实例按单层比例乘当前层数计算强度，向四处登记同优先级的组贡献，各处都只采用最强值。变层更新原贡献，停用或结束撤销，仍生效的弱来源立即接替。此处直接按数值竞争，不额外建立可独立清除的原生内部子项。
+
+- 移速、攻速与 Action 时间速率各自登记负强度的 multiplier，按宿主能力提供。普通攻击只消费攻速。选择性冷却见 [Action](action.md#5-capability-与冷却)。
+- Effect 时间规则对可抵抗且机制身份不属于标准迟钝的实例乘 `max(0, 1 - 强度)`，与抵抗独立乘算。所有迟钝自身排除此项，仍可接受抵抗。宿主即使没有 Action 也能影响 Effect，单独修改 Action 时间属性不改变 Effect 时钟。
+
+依据见[原生模板](../research/evidence/core-attribute-audit-20261209/templates.json)、[可露希尔 S3 绑定](../research/evidence/tactician-support-and-copy-20261211/bindings.json)和[迟钝资格及普通计时](../research/evidence/buff-slowdown-20261212/README.md)。当前覆盖同源续层型迟钝，未外推特殊地块的来源及刷新政策。
+
 #### 寒冷与冻结
 
 [cold](../../src/core/effects/abnormal/cold/index.ts) 提供 `applyColdForEnemy(battle, target, source, durationTicks)` 和 `applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口，零时长及已离场宿主不处理。ForEnemy／ForAlly 由施加者选择，不按当前阵营或来源切换模板。寒冷的 ASPD −30 同组贡献不叠加。

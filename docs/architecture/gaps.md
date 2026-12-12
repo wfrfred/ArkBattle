@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **17 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发 |
+| 已落地 | **18 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`、`#5`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发、标准迟钝与选择性时钟 |
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
-| 待讨论 / 待落地 | **5 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 待讨论 / 待落地 | **4 项** | `#1`、`#2`、`#3`、`#6` 属于 Deck / Card，需共同审视 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -36,7 +36,7 @@
 | | **#10** | [真实弹道发射者](#10-真实弹道发射者) | HP Damage | 接受差异，不实现 | 保留现有 Request，由 Content 显式传递所需信息 |
 | | **#19** | `Basis` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Basis.power` |
 | | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 供移动距离伤害使用 |
-| **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
+| **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟 | Effect / Action | 已落地 | 普通周期与期限共用倍率，Action 区分 PERIOD 和 DELTA |
 | | **#11** | 标准庇护原位调强与 `DEFAULT` 组重新竞争 | Effect (`protection`) | 已落地 | `setGroupPriority`、`setShelterRatio` |
 | | **#15** | 同宿主其他 Effect 首次开始同步通知与 `INSTALLING` 终止 | Effect (`install`) | 已落地 | `started`、`remove` |
 | **第 5 档** Deck / Card（打包） | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 与 #1/#2/#6 同域审视 |
@@ -162,10 +162,12 @@
 
 直接触碰 [effect.md](effect.md) 与 `src/core/effect/` 内核（[effect/operations.ts](../../src/core/effect/operations.ts)）：
 
-#### #5 标准 `slow_down` 与选择性时钟（回退重议）
-- **目标与现态**：此前试实现因引入未审视的 `Effect.Definition` 字段并将状态抗性加速混入 `onTick` 步进倍率而回退。已确立原则：不新建 `TimeRate` Capability、时钟不向上查询 `core/effects/`、`Action.Period["TIME_RATE"]` 采用 `{ type: "TIME_RATE", ticks, mode: "PERIOD" | "DELTA" }`。待整体定界的是 `Effect` 侧选择性迟钝时钟如何与状态抗性加速彻底分离，以及跨来源竞争与同源续层契约。
-- **消费者**：干员 1（可露希尔）；另有原生迟钝体系佐证。
-- **依据**：[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md)、[Case 55](../research/cases/55-tactician-support-and-copy.md)。
+#### #5 标准 `slow_down` 与选择性时钟（已落地）
+
+- [Effect 时间推进](effect.md#6-时间推进)以 `HostRules.rate` 为唯一贡献入口。`resolveRate` 与期限形式和剩余量解耦，DURATION 与普通 Timer 使用相同倍率及到期容差。onTick 仍按世界 Tick 调度，独立时钟沿用自身规则。
+- [标准迟钝](effect.md#迟钝)按应用名和来源续层，跨来源按实际强度择强。独立修正移速、攻速、选择性行动时钟及可抵抗 Effect 的时间。迟钝自身仍可抵抗，排除迟钝对自身的减速。
+- [Action](action.md#5-capability-与冷却) 的 TIME_RATE 显式区分 PERIOD 和 DELTA。普通攻击只吃攻速，不重复缩放。
+- [可露希尔 S3](../research/evidence/tactician-support-and-copy-20261211/bindings.json) 提供续层型应用依据，本项不含干员接入。[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md) 与[普通计时隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)支持抵抗和迟钝共同作用于普通周期，未验证运行时热更。
 
 #### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争（已落地）
 - `effect.setGroupPriority` 原位更新 ACTIVE 或 INACTIVE 实例的有限优先级，立即在同宿主、同组、同 partition 内重新选胜。平手保留原 ID 顺序，清洗按当前优先级先弱后强。
