@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { battle, get } from "../helpers/battle.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
-import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
 import * as rng from "../../dist/core/common/rng.js";
 import * as battleRng from "../../dist/core/battle/rng.js";

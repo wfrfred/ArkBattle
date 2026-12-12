@@ -1,5 +1,6 @@
 // Contract: [geometry](../../../docs/architecture/geometry.md).
 import { test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 import assert from "node:assert/strict";
 import { convexHull, bevelExpand, overlapsConvex } from "../../../dist/core/geometry/convex.js";
 
@@ -9,10 +10,12 @@ const capsule = (radius, halfLength, axis, offset = [0, 0]) => ({
     type: "CAPSULE", radius, halfLength, axis, offset,
 });
 
-function assertBoundary(actual, expected) {
+function assertBoundary(actual, expected, eitherWinding = false) {
     const start = actual.findIndex(([x, y]) => x === expected[0][0] && y === expected[0][1]);
     assert.notEqual(start, -1);
-    assert.deepEqual([...actual.slice(start), ...actual.slice(0, start)], expected);
+    const rotated = [...actual.slice(start), ...actual.slice(0, start)];
+    if (eitherWinding && isDeepStrictEqual(rotated, [expected[0], ...expected.slice(1).reverse()])) return;
+    assert.deepEqual(rotated, expected);
 }
 
 test("convex hull omits interior, duplicate and collinear points and expands with bevel corners", () => {
@@ -21,7 +24,7 @@ test("convex hull omits interior, duplicate and collinear points and expands wit
 
     const region = bevelExpand(hull, 1);
     assertBoundary(region, [[-1, 0], [0, -1], [2, -1], [3, 0], [3, 2], [2, 3], [0, 3], [-1, 2]]);
-    assertBoundary(convexHull(bevelExpand([...hull].reverse(), 1)), region);
+    assertBoundary(bevelExpand(hull.toReversed(), 1), region, true);
 });
 
 test("a diagonal two-point hull expands to a finite flat-ended strip", () => {

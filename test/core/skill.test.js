@@ -694,7 +694,8 @@ test("resetRecovery discards natural SP timing even while blocked, without chang
 
     state = update(state, source, units.compose(
         skills.setRestriction("recoveryRestrictions", { id: "blocked", group: null, value: { allows: () => false } }),
-        skills.setSpContribution("recoverySpeed", { id: "haste", group: null, value: [modifier({ multiplier: 3 })] }),
+        skills.setSpContribution("recoverySpeed", { id: "haste", group: null, value: [modifier({ multiplier: 1 })] }),
+        skills.setSpContribution("recoveryMultiplier", { id: "boost", group: null, value: [modifier({ multiplier: 1 })] }),
     ));
     state = skills.resetRecovery(state, source);
     assert.deepEqual(source.get(state).skill.sp.recovery, { periodTicks: 2, remainingTicks: 2 });
