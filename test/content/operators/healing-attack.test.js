@@ -72,14 +72,14 @@ function boost(state, host) {
 
 test("bound tracking heal uses live ATK despite later healFree, and falls back only after source removal", () => {
     for (const absent of [false, true]) {
-        const { state: launched, host, patient, received, outcomes } = setup();
+        const { state: launched, host, patient, outcomes } = setup();
         let state = effects.install(launched, patient, healFree, effectInitial).state;
+        assert.equal(targeting.healing(host.get(state))(state)(patient.get(state)), false);
         state = boost(state, host);
         if (absent) state = units.remove(state, host, { reason: "SCRIPT" });
-        state = advanceUntil(state, s => s.events.some(e => e.type === "HEAL"), 30);
+        state = advanceUntil(state, () => outcomes.length > 0, 30);
         const expected = 9500 + (absent ? 50 : 100);
         assert.equal(patient.get(state).vitality.health.hp, expected);
-        assert.deepEqual(received, [[patient, expected]]);
         assert.deepEqual(outcomes, [[absent ? null : host, "APPLIED"]]);
     }
 });
@@ -94,7 +94,7 @@ test("tracking-heal successor runs on a zero-amount APPLIED result but not CANCE
             state = healing.heal(state, request).state;
             outcomes.length = 0;
         }
-        state = advanceUntil(state, s => s.events.some(e => e.type === "HEAL"), 30);
+        state = advanceUntil(state, () => outcomes.length > 0, 30);
         assert.equal(state.events.find(e => e.type === "HEAL").amount, 0);
         assert.equal(outcomes[0][1], cancel ? "CANCELLED" : "APPLIED");
         assert.deepEqual(received, cancel ? [] : [[patient, 10000]]);

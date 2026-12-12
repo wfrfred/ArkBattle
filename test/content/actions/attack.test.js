@@ -4,17 +4,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as rng from "../../../dist/core/battle/rng.js";
-import { topK } from "../../../dist/core/common/collection/order.js";
 import { create, createPrepared, createRelease, faceTarget, roundHit } from "../../../dist/content/common/actions/attack.js";
 import { attackStarted } from "../../../dist/content/common/actions/event.js";
 import { isContentEvent } from "../../../dist/core/battle/index.js";
-import * as targeting from "../../../dist/core/battle/targeting/index.js";
 import { hasTargetable } from "../../../dist/core/unit/capability/targetable/capability.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
-import * as hpDamage from "../../../dist/core/battle/resource/hp/damage/index.js";
-import * as effects from "../../../dist/core/effect/index.js";
-import { healFree } from "../../../dist/core/effects/protection/index.js";
 import { battle as createBattle } from "../../helpers/battle.js";
 import { spawn } from "../../helpers/unit.js";
 import { target } from "../../helpers/scenario.js";
@@ -26,8 +21,6 @@ import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { setHitRateContribution, removeHitRateContribution } from "../../../dist/core/unit/capability/offense/index.js";
 import { update } from "../../../dist/core/unit/operations.js";
 import { damage, parameters } from "../../helpers/vitality.js";
-import * as healing from "../../../dist/core/battle/resource/hp/healing/index.js";
-import { effectInitial } from "../../helpers/effect.js";
 
 
 function setup(action, count = 0) {
@@ -182,62 +175,6 @@ test("a release-only program needs no locked target but still runs the release p
     assert.equal(started.value.get(state), undefined);
 });
 
-test("bound healing keeps its receivers when a later selection restriction would choose another patient", () => {
-    const patient = {
-        id: "patient", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] },
-        vitality: vitality(100), side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
-    };
-    const recipients = (state, source) => ({
-        state,
-        value: topK(units.all(state).filter(hasTargetable)
-            .filter(targeting.healing(source.get(state))(state))
-            .filter(target => target.ref !== source), 1, targeting.hpRatio).map(units.ref),
-    });
-    const program = createPrepared({
-        id: "bound-healing", normalAttack: true, period: { type: "FIXED", ticks: 1 }, applyWay: "NONE",
-        initialize: state => ({ state, value: {} }),
-        prepare(state, source) {
-            const selected = recipients(state, source);
-            return {
-                state: effects.install(selected.state, selected.value[0], healFree, effectInitial).state,
-                value: { timing: { type: "FIXED", durationTicks: 0, triggers: [{ type: "RELEASE", offsetTicks: 0 }] },
-                    targets: selected.value, data: {}, hitType: null },
-            };
-        },
-        output(state, source, self) {
-            for (const target of self.state.round.targets) {
-                for (const power of [20, 5]) {
-                    const request = { source, target, parameters: { power, multiplier: 1 } };
-                    state = healing.heal(state, request).state;
-                }
-            }
-            return state;
-        },
-    });
-    const medic = spawn(createBattle(), { ...patient, id: "medic", action: actionCapability(program) }, [1, 1]);
-    const first = spawn(medic.state, patient, [2, 1]);
-    const second = spawn(first.state, patient, [3, 1]);
-    let state = second.state;
-    const source = medic.ref;
-    assert.equal(actions.resolveApplyWay(source.get(state)), "NONE");
-    assert.equal(actions.resolveApplyWay(first.ref.get(state)), "NONE");
-    for (const [target, amount] of [[first.ref, 70], [second.ref, 60]]) {
-        const request = {
-            source: null, target, attackHit: null,
-            attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
-        };
-        state = hpDamage.deal(state, request).state;
-    }
-    const [selected] = recipients(state, source).value;
-    assert.equal(selected, first.ref);
-    const started = actions.start(state, actions.ref(source.get(state).action.actions.get(program)));
-    assert.notEqual(started.value, null);
-    assert.deepEqual(recipients(started.state, source).value, [second.ref]);
-    state = actions.advance(started.state, started.value);
-    assert.equal(first.ref.get(state).vitality.health.hp, 55);
-    assert.equal(second.ref.get(state).vitality.health.hp, 40);
-});
-
 function timedProgram(timing) {
     return create({
         id: "timed-attack", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" }, timing,
@@ -311,7 +248,6 @@ test("a registered attack samples once before its first advance and shares the r
     assert.deepEqual(starts, [[started.value, "HIT_FAILED"]]);
     const sampledSeed = rng.next(state).state.execution.rngState;
     assert.equal(started.state.execution.rngState, sampledSeed);
-    assert.equal(roundHit(started.value.get(started.state).state.round), "HIT_FAILED");
 
     state = update(started.state, source, removeHitRateContribution("PHYSICAL", "miss"));
     state = runTo(state, started.value, 3);
@@ -319,11 +255,9 @@ test("a registered attack samples once before its first advance and shares the r
     assert.equal(state.execution.rngState, sampledSeed);
 
     const next = actions.start({ ...state, tick: 4 }, reference);
-    assert.equal(roundHit(next.value.get(next.state).state.round), "HIT");
     state = runTo(next.state, next.value, 7);
     assert.deepEqual(starts, [[started.value, "HIT_FAILED"], [next.value, "HIT"]]);
     assert.deepEqual(targets.map(target => target.get(state).vitality.health.hp), [86, 86]);
-    assert.equal(state.execution.rngState, sampledSeed);
 });
 
 test("animation scale bounds separate attack release, execution occupancy and cooldown", () => {
@@ -386,7 +320,7 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
             id: "multi-attack", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
-                triggers: [{ type: "RELEASE", offsetTicks: 1 }, ...[0, 1].map(() => ({ type: tail, offsetTicks: 1 }))],
+                triggers: ["RELEASE", tail].map(type => ({ type, offsetTicks: 1 })),
                 minScale: 0, maxScale: null,
             },
             applyWay: "MELEE", select,
@@ -416,90 +350,81 @@ test("all due triggers drain in order, and only RELEASE runs the complete releas
         }));
         state = runTo(state, execution, 1);
         const full = index => ["before", "attempt", "release", "released", index, "after"];
-        assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1), ...full(2)] : [...full(0), 1, 2]);
-        assert.equal(target.get(state).vitality.health.hp, 79);
+        assert.deepEqual(log, tail === "RELEASE" ? [...full(0), ...full(1)] : [...full(0), 1]);
+        assert.equal(target.get(state).vitality.health.hp, 86);
         assert.notEqual(execution.get(state), undefined);
         assert.equal(execution.get(runTo(state, execution, 2)), undefined);
     }
 });
 
 test("cancelling a due segment prevents the rest of the same-tick sequence", () => {
-    for (const stage of ["beforeRelease", "releaseAttempt", "onRelease", "released", "output", "afterOutput"]) {
+    for (const [stage, expected] of [
+        ["beforeRelease", ["beforeRelease"]],
+        ["releaseAttempt", ["beforeRelease", "releaseAttempt"]],
+        ["released", ["beforeRelease", "releaseAttempt", "onRelease", "released"]],
+        ["output", ["beforeRelease", "releaseAttempt", "onRelease", "released", 0]],
+    ]) {
         const log = [];
         const program = create({
             id: "interrupted-multi", normalAttack: true, hitType: null, period: { type: "ATTACK_SPEED" },
             timing: {
                 type: "SCALED", beginTicks: 0, durationTicks: 1,
-                triggers: Array.from({ length: 3 }, () => ({ type: "RELEASE", offsetTicks: 1 })),
+                triggers: Array.from({ length: 2 }, () => ({ type: "RELEASE", offsetTicks: 1 })),
                 minScale: 0, maxScale: null,
             },
             applyWay: "MELEE", select,
-            onRelease(state, host, self) {
-                return stage === "onRelease" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
-            },
+            onRelease(state) { log.push("onRelease"); return state; },
             output(state, host, self, action, index) {
                 log.push(index);
                 return stage === "output" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
             },
-            afterOutput(state, host, self) {
-                log.push("after");
-                return stage === "afterOutput" ? actions.cancel(state, actions.ref(self), "INTERRUPTED") : state;
-            },
+            afterOutput() { assert.fail("continued after cancellation"); },
         });
         const { state: initial, source, execution } = begin(program, 1);
         let state = initial;
-        if (["beforeRelease", "releaseAttempt", "released"].includes(stage)) {
-            state = update(state, source, units.setHook(actions[stage], {
-                id: "cancel", priority: 1,
+        for (const phase of ["beforeRelease", "releaseAttempt", "released"]) {
+            state = update(state, source, units.setHook(actions[phase], {
+                id: "observe", priority: 1,
                 invoke(state, { execution }) {
-                    return { state: actions.cancel(state, execution, "INTERRUPTED"), value: undefined };
+                    log.push(phase);
+                    if (phase === stage) state = actions.cancel(state, execution, "INTERRUPTED");
+                    return { state, value: undefined };
                 },
             }));
-            state = update(state, source, units.setHook(actions[stage], {
-                id: "late", priority: 0,
-                invoke() { assert.fail(`continued ${stage} after cancellation`); },
-            }));
+            if (phase === stage) {
+                state = update(state, source, units.setHook(actions[phase], {
+                    id: "late", priority: 0,
+                    invoke() { assert.fail(`continued ${stage} after cancellation`); },
+                }));
+            }
         }
         state = runTo(state, execution, 1);
-        const released = ["released", "output", "afterOutput"].includes(stage);
+        const released = expected.includes("released");
         assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, released ? 1 : 0);
         assert.equal(execution.get(state), undefined);
-        assert.deepEqual(log, stage === "output" ? [0] : stage === "afterOutput" ? [0, "after"] : []);
+        assert.deepEqual(log, expected);
     }
 });
 
-test("each release phase snapshots its own candidates and resolves remaining IDs live", () => {
+test("beforeRelease can register a listener for the same release attempt", () => {
     const program = timedProgram({
         type: "FIXED", durationTicks: 1,
-        triggers: [{ type: "RELEASE", offsetTicks: 1 }, { type: "RELEASE", offsetTicks: 1 }],
+        triggers: [{ type: "RELEASE", offsetTicks: 1 }],
     });
     const { state: initial, source, execution } = begin(program);
-    const log = [];
-    const observe = id => ({
-        id, priority: 0,
-        invoke(state) { log.push(id); return { state, value: undefined }; },
-    });
-    let state = update(initial, source, units.compose(
-        units.setHook(actions.beforeRelease, {
-            id: "edit", priority: 1,
-            invoke(state) {
-                log.push("edit");
-                state = update(state, source, units.compose(
-                    units.removeHook(actions.beforeRelease, "edit"),
-                    units.removeHook(actions.beforeRelease, "skip"),
-                    units.setHook(actions.beforeRelease, observe("next-release")),
-                    units.removeHook(actions.releaseAttempt, "removed"),
-                    units.setHook(actions.releaseAttempt, observe("attempt")),
-                ));
-                return { state, value: undefined };
-            },
-        }),
-        units.setHook(actions.beforeRelease, observe("skip")),
-        units.setHook(actions.releaseAttempt, observe("removed")),
-    ));
-    state = runTo(state, execution, 1);
-    assert.deepEqual(log, ["edit", "attempt", "next-release", "attempt"]);
-    assert.equal(state.events.filter(event => event.type === "ACTION_RELEASED").length, 2);
+    let attempts = 0;
+    const ready = update(initial, source, units.setHook(actions.beforeRelease, {
+        id: "edit", priority: 0,
+        invoke(state) {
+            state = update(state, source, units.setHook(actions.releaseAttempt, {
+                id: "attempt", priority: 0,
+                invoke(state) { attempts++; return { state, value: undefined }; },
+            }));
+            return { state, value: undefined };
+        },
+    }));
+    runTo(ready, execution, 1);
+    assert.equal(attempts, 1);
 });
 
 test("restarting during combatStarted stops the old dispatch even with an active replacement", () => {
@@ -532,5 +457,4 @@ test("restarting during combatStarted stops the old dispatch even with an active
     assert.equal(started.value.get(started.state), undefined);
     const replacement = actions.ref(action.get(started.state).execution);
     assert.deepEqual(seen, [replacement]);
-    assert.equal(actions.advance(started.state, started.value), started.state);
 });

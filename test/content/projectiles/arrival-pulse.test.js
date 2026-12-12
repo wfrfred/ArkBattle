@@ -11,7 +11,7 @@ test("arrival opens a periodic hit window whose phase survives a missed deadline
     assert.equal(advance(window, 7, 3).type, "WAIT");
     progress = advance(window, 12, 3);
     assert.equal(progress.type, "PULSE");
-    assert.equal(progress.window.nextPulseAt, 14);
+    assert.equal(advance(progress.window, 13, 3).type, "WAIT");
     progress = advance(progress.window, 14, 3);
     assert.equal(progress.type, "PULSE");
     assert.equal(advance(progress.window, 17, 3).type, "EXPIRED");

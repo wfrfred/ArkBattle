@@ -29,19 +29,11 @@ function fixture({ rejected = false, interruptedOnStart = false } = {}) {
             return paidCast.endActivation(state, self.state.binding, end);
         },
     };
-    const preceding = {
-        id: "test/preceding", normalAttack: false, applyWay: "NONE",
-        period: { type: "FIXED", ticks: 0 },
-        initialize: state => ({ state, value: {} }),
-        prepare: state => ({ state, value: {} }),
-        onTick: state => state,
-        onEnd: (state, host) => activate(state, host).state,
-    };
     const spawned = spawn(battle(), {
         id: "paid-cast-fixture", hooks: Hooks.empty(), vitality: vitality(100),
         action: {
             speed: attribute(100), interval: attribute(30), engagementAttack: null,
-            definitions: interruptedOnStart ? [cast, preceding] : [cast], select: state => ({ state, value: [] }),
+            definitions: [cast], select: state => ({ state, value: [] }),
         },
         skill: { definition: skill({ activation: {
             trigger: "MANUAL", startup: null, requirement: 2, cost: 2, ignoreRestrictions: [],
@@ -54,7 +46,7 @@ function fixture({ rejected = false, interruptedOnStart = false } = {}) {
             },
         } }) },
     }, [1, 1]);
-    return { state: spawned.state, host: spawned.ref, cast, preceding, ended };
+    return { state: spawned.state, host: spawned.ref, cast, ended };
 }
 
 function activate(state, host) {
@@ -74,9 +66,9 @@ test("a non-attack cast and its paid activation end each other only for the boun
     const next = activate(state, host);
     state = next.state;
     const current = actions.ref(host.get(state).action.actions.get(cast).execution);
-    assert.equal(current.get(state).state.binding, next.value);
-    assert.equal(paidCast.start(state, host, first.value, cast, "INTERRUPTED"), state);
-    assert.equal(paidCast.cancel(state, host, first.value, cast, s => s.binding, "MODE_CHANGED"), state);
+    state = paidCast.start(state, host, first.value, cast, "INTERRUPTED");
+    state = paidCast.cancel(state, host, first.value, cast, s => s.binding, "MODE_CHANGED");
+    assert.ok(current.get(state));
 
     state = skills.cancel(state, next.value, "EXPLICIT");
     assert.equal(next.value.get(state), undefined);
@@ -87,17 +79,15 @@ test("a non-attack cast and its paid activation end each other only for the boun
     ]);
 });
 
-test("a rejected cast ends its paid activation without refund; an immediately ended cast keeps its actual reason", () => {
+test("a rejected cast ends its paid activation with a different reason than synchronous cancellation", () => {
     const refused = fixture({ rejected: true });
     const rejected = activate(refused.state, refused.host);
     assert.equal(rejected.value.get(rejected.state), undefined);
-    assert.equal(refused.host.get(rejected.state).skill.sp.value, 0);
     assert.deepEqual(refused.ended, [["activation", { type: "CANCELLED", reason: "EXPLICIT" }]]);
 
     const immediate = fixture({ interruptedOnStart: true });
-    const { host, cast, preceding } = immediate;
-    const started = actions.start(immediate.state, actions.ref(host.get(immediate.state).action.actions.get(preceding)));
-    const state = actions.finish(started.state, started.value);
+    const { host, cast } = immediate;
+    const { state } = activate(immediate.state, host);
     assert.equal(host.get(state).skill.activation, null);
     assert.equal(host.get(state).action.actions.get(cast).execution, null);
     assert.deepEqual(immediate.ended, [

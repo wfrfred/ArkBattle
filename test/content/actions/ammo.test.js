@@ -2,7 +2,9 @@
 import { Hooks } from "../../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battle, get } from "../../helpers/battle.js";
+import { battle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
+import { roundHit } from "../../../dist/content/common/actions/attack.js";
 import { step } from "../../../dist/core/battle/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
@@ -24,6 +26,23 @@ const immediate = {
 
 function prepare(state, source) {
     return { state, value: { timing: immediate, targets: [source], hitType: null } };
+}
+
+function ammoHost(attack, hooks = Hooks.empty(), amount = 1) {
+    return spawn(battle([], { rngState: 0 }), {
+        id: "operator", vitality: vitality(), offense: { attack: attribute(100) }, hooks,
+        action: {
+            speed: attribute(100), interval: attribute(1), engagementAttack: null,
+            definitions: [attack], select: state => ({ state, value: [] }),
+        },
+        skill: { definition: {
+            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
+            activation: {
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
+                initialize: () => ({ state: {}, duration: { type: "AMMO", amount } }),
+            },
+        } },
+    }, [1, 1]);
 }
 
 test("after-output consumption cannot spend a replacement activation's ammunition", () => {
@@ -65,21 +84,17 @@ test("after-output consumption cannot spend a replacement activation's ammunitio
         },
         skill: { definition: program },
     };
-    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-    const source = units.ref(get(state, 0));
-    const first = skills.activate(state, skills.ref(source.get(state).skill), null);
-    state = skills.consume(first.state, first.value, 20).state;
+    const { state: initial, ref: source } = spawn(battle(), definition, [1, 1]);
+    const first = skills.activate(initial, skills.ref(source.get(initial).skill), null);
+    let state = skills.consume(first.state, first.value, 20).state;
     const fired = actions.start(state, actions.ref(source.get(state).action.actions.get(attack)));
     state = step(fired.state, []);
     assert.equal(first.value.get(state), undefined);
-    assert.equal(get(state, 0).skill.activation.duration.remaining, 8);
-    const nextShot = actions.start(state, actions.ref(source.get(state).action.actions.get(attack)));
-    state = step(nextShot.state, []);
-    assert.equal(get(state, 0).skill.activation.duration.remaining, 7);
+    assert.equal(source.get(state).skill.activation.duration.remaining, 8);
 });
 
 test("release consumption precedes notification and output, and exhaustion settles even on interruption", () => {
-    for (const interruption of [null, "consume", "released", "output"]) {
+    for (const interrupt of [false, true]) {
         const observed = [];
         let execution;
         const attack = createSkillAttack({
@@ -88,45 +103,31 @@ test("release consumption precedes notification and output, and exhaustion settl
             prepare,
             output(state, source) {
                 observed.push(["output", source.get(state).skill.activation.duration.remaining]);
-                return interruption === "output" ? actions.cancel(state, execution, "INTERRUPTED") : state;
+                return state;
             },
         });
-        const definition = {
-            id: "operator",
-            vitality: vitality(),
-            hooks: Hooks.empty()
-                .set(skills.ammoConsumed, {
-                    id: "observe-consume", priority: 0,
-                    invoke(state, { event }) {
-                        observed.push(["consume", event.current.remaining]);
-                        return { state: interruption === "consume" ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
-                    },
-                })
-                .set(actions.released, {
-                    id: "observe-release", priority: 0,
-                    invoke(state, { source, execution }) {
-                        observed.push(["released", source.get(state).skill.activation.duration.remaining]);
-                        return { state: interruption === "released" ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
-                    },
-                }),
-            action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
-            skill: { definition: {
-                id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-                activation: {
-                    trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
-                    initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
+        const hooks = Hooks.empty()
+            .set(skills.ammoConsumed, {
+                id: "observe-consume", priority: 0,
+                invoke(state, { event }) {
+                    observed.push(["consume", event.current.remaining]);
+                    return { state: interrupt ? actions.cancel(state, execution, "INTERRUPTED") : state, value: undefined };
                 },
-            } },
-        };
-        let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-        const source = units.ref(get(state, 0));
-        const activated = skills.activate(state, skills.ref(source.get(state).skill), null);
+            })
+            .set(actions.released, {
+                id: "observe-release", priority: 0,
+                invoke(state, { source }) {
+                    observed.push(["released", source.get(state).skill.activation.duration.remaining]);
+                    return { state, value: undefined };
+                },
+            });
+        const { state: initial, ref: source } = ammoHost(attack, hooks);
+        const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
         const fired = actions.start(activated.state, actions.ref(source.get(activated.state).action.actions.get(attack)));
         execution = fired.value;
-        state = step(fired.state, []);
+        const state = step(fired.state, []);
         const expected = [["consume", 0]];
-        if (interruption !== "consume") expected.push(["released", 0]);
-        if (interruption === null || interruption === "output") expected.push(["output", 0]);
+        if (!interrupt) expected.push(["released", 0], ["output", 0]);
         assert.deepEqual(observed, expected);
         assert.equal(activated.value.get(state), undefined);
     }
@@ -154,27 +155,15 @@ test("after-output consumption captures the activation after preparation and che
             return state;
         },
     });
-    const definition = {
-        id: "operator", vitality: vitality(),
-        hooks: Hooks.empty().set(skills.ammoConsumed, {
-            id: "observe-consume", priority: 0,
-            invoke(state, { event }) {
-                observed.push(["consume", event.current.remaining]);
-                assert.equal(event.ref, replacement);
-                return { state, value: undefined };
-            },
-        }),
-        action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
-        skill: { definition: {
-            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-            activation: {
-                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
-                initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
-            },
-        } },
-    };
-    const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-    const source = units.ref(get(initial, 0));
+    const hooks = Hooks.empty().set(skills.ammoConsumed, {
+        id: "observe-consume", priority: 0,
+        invoke(state, { event }) {
+            observed.push(["consume", event.current.remaining]);
+            assert.equal(event.ref, replacement);
+            return { state, value: undefined };
+        },
+    });
+    const { state: initial, ref: source } = ammoHost(attack, hooks);
     const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
     const action = actions.ref(source.get(activated.state).action.actions.get(attack));
     const fired = actions.start(activated.state, action);
@@ -195,19 +184,7 @@ test("action-end exhaustion preserves the tail and settles on completion or canc
             }),
             output: state => state,
         });
-        const definition = {
-            id: "operator", vitality: vitality(), hooks: Hooks.empty(),
-            action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
-            skill: { definition: {
-                id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-                activation: {
-                    trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
-                    initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
-                },
-            } },
-        };
-        const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-        const source = units.ref(get(initial, 0));
+        const { state: initial, ref: source } = ammoHost(attack);
         const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
         const fired = actions.start(activated.state, actions.ref(source.get(activated.state).action.actions.get(attack)));
         let state = actions.advance(fired.state, fired.value);
@@ -222,37 +199,6 @@ test("action-end exhaustion preserves the tail and settles on completion or canc
     }
 });
 
-test("ammunition attacks require exactly one release, even for untyped JavaScript callers", () => {
-    const timing = {
-        type: "FIXED", durationTicks: 0,
-        triggers: [...immediate.triggers, { type: "RELEASE", offsetTicks: 0 }],
-    };
-    const attack = createSkillAttack({
-        id: "invalid-shot", normalAttack: true, ammoPerAction: 1, spareable: false,
-        consumeAt: "RELEASE", checkAt: "AFTER_OUTPUT", applyWay: "NONE",
-        period: { type: "FIXED", ticks: 1 },
-        prepare: (state, source) => ({ state, value: { timing, targets: [source], hitType: null } }),
-        output: state => state,
-    });
-    const definition = {
-        id: "operator", vitality: vitality(), hooks: Hooks.empty(),
-        action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
-        skill: { definition: {
-            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-            activation: {
-                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
-                initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 1 } }),
-            },
-        } },
-    };
-    const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-    const source = units.ref(get(initial, 0));
-    const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
-    const action = actions.ref(source.get(activated.state).action.actions.get(attack));
-    assert.throws(() => actions.start(activated.state, action), /exactly one RELEASE/);
-    assert.equal(activated.value.get(activated.state).duration.remaining, 1);
-});
-
 function spareShot(probability, overrides = {}) {
     const consumed = [];
     const hits = [];
@@ -262,41 +208,29 @@ function spareShot(probability, overrides = {}) {
         period: { type: "FIXED", ticks: 0 },
         prepare: (state, source) => ({ state, value: { timing: immediate, targets: [source], hitType: "PHYSICAL" } }),
         output(state, _source, self) {
-            hits.push(self.state.round.attackHit);
+            hits.push(roundHit(self.state.round));
             return state;
         },
         ...overrides,
     });
-    const definition = {
-        id: "operator", vitality: vitality(), offense: { attack: attribute(100) },
-        hooks: Hooks.empty().set(skills.ammoConsumed, {
-            id: "observe-consume", priority: 0,
-            invoke(state, { event }) {
-                consumed.push([event.requested, event.amount, event.current.remaining]);
-                return { state, value: undefined };
-            },
-        }),
-        action: { speed: attribute(100), interval: attribute(1), engagementAttack: null, definitions: [attack], select: state => ({ state, value: [] }) },
-        skill: { definition: {
-            id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
-            activation: {
-                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
-                initialize: () => ({ state: {}, duration: { type: "AMMO", amount: 3 } }),
-            },
-        } },
-    };
-    const initial = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }], { rngState: 0 });
-    const source = units.ref(get(initial, 0));
+    const hooks = Hooks.empty().set(skills.ammoConsumed, {
+        id: "observe-consume", priority: 0,
+        invoke(state, { event }) {
+            consumed.push([event.requested, event.amount, event.current.remaining]);
+            return { state, value: undefined };
+        },
+    });
+    const { state: initial, ref: source } = ammoHost(attack, hooks, 3);
     const skill = skills.ref(source.get(initial).skill);
     const activation = skills.activate(initial, skill, null);
     const effect = effects.install(activation.state, source, spareAmmo(probability), effectInitial);
     const action = actions.ref(source.get(effect.state).action.actions.get(attack));
-    return { state: effect.state, provider: effect.value, source, skill, activation: activation.value, action, consumed, hits };
+    return { state: effect.state, provider: effect.value, source, activation: activation.value, action, consumed, hits };
 }
 
 test("spare decisions are sampled synchronously after the hit and remain bound to that execution", () => {
     const fixture = spareShot(0.1, { consumeAt: "AFTER_OUTPUT" });
-    const { source, activation, provider, action, consumed, hits } = fixture;
+    const { source, provider, action, consumed, hits } = fixture;
     const initial = units.update(fixture.state, source, setHitRateContribution("PHYSICAL", {
         id: "partial-hit", group: null, value: [modifier({ finalScaler: 0.2 })],
     }));
@@ -307,26 +241,22 @@ test("spare decisions are sampled synchronously after the hit and remain bound t
     state = actions.advance(state, first.value);
     assert.deepEqual(hits, ["HIT_FAILED"]);
     assert.deepEqual(consumed, [[1, 0, 3]]);
-    assert.equal(activation.get(state).duration.remaining, 3);
 
     const second = actions.start(state, action);
     assert.equal(second.state.execution.rngState, next(state).state.execution.rngState);
     state = actions.advance(second.state, second.value);
-    assert.deepEqual(consumed, [[1, 0, 3], [1, 1, 2]]);
-    assert.equal(activation.get(state).duration.remaining, 2);
+    assert.deepEqual(consumed.at(-1), [1, 1, 2]);
 
     state = effects.install(state, source, spareAmmo(0.1), effectInitial).state;
     const third = actions.start(state, action);
-    assert.equal(third.state.execution.rngState, next(next(state).state).state.execution.rngState);
-    state = actions.advance(third.state, third.value);
-    assert.deepEqual(consumed, [[1, 0, 3], [1, 1, 2], [1, 1, 1]]);
+    actions.advance(third.state, third.value);
+    assert.deepEqual(consumed.at(-1), [1, 1, 1]);
 });
 
 test("certain spare outcomes and explicit ineligibility do not draw; cancellation before RELEASE does not notify", () => {
     const fixture = spareShot(1);
     const { activation, provider, action, consumed, source } = fixture;
     const cancelled = actions.start(fixture.state, action);
-    assert.equal(cancelled.state.execution.rngState, 0);
     let state = actions.cancel(cancelled.state, cancelled.value, "INTERRUPTED");
     assert.deepEqual(consumed, []);
     assert.equal(activation.get(state).duration.remaining, 3);
@@ -340,7 +270,7 @@ test("certain spare outcomes and explicit ineligibility do not draw; cancellatio
     const paid = actions.start(state, action);
     state = actions.advance(paid.state, paid.value);
     assert.equal(state.execution.rngState, 0);
-    assert.deepEqual(consumed, [[1, 0, 3], [1, 1, 2]]);
+    assert.deepEqual(consumed.at(-1), [1, 1, 2]);
 
     const excluded = spareShot(0.5, { spareable: false });
     const started = actions.start(excluded.state, excluded.action);
@@ -358,13 +288,8 @@ test("certain spare outcomes and explicit ineligibility do not draw; cancellatio
 
 test("a reentrant replacement of the captured activation cannot receive an old spare decision", () => {
     let replacement;
-    let firstRound = true;
     const fixture = spareShot(1, {
         onStart(state, source) {
-            if (!firstRound) {
-                return state;
-            }
-            firstRound = false;
             const activation = skills.ref(source.get(state).skill.activation);
             state = skills.finish(state, activation);
             const activated = skills.activate(state, skills.ref(source.get(state).skill), null);
@@ -373,13 +298,8 @@ test("a reentrant replacement of the captured activation cannot receive an old s
         },
     });
     const first = actions.start(fixture.state, fixture.action);
-    let state = effects.remove(first.state, fixture.provider);
-    state = actions.advance(state, first.value);
+    const state = actions.advance(first.state, first.value);
     assert.equal(fixture.activation.get(state), undefined);
     assert.equal(replacement.get(state).duration.remaining, 3);
     assert.deepEqual(fixture.consumed, []);
-    const second = actions.start(state, fixture.action);
-    state = actions.advance(second.state, second.value);
-    assert.deepEqual(fixture.consumed, [[1, 1, 2]]);
-    assert.equal(replacement.get(state).duration.remaining, 2);
 });

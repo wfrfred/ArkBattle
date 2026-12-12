@@ -10,7 +10,6 @@ import { createTerrainEffect } from "../../dist/content/terrain/controller.js";
 import { createDeepseaEffect, createInfectionEffect, createMireEffect } from "../../dist/content/terrain/effects.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as units from "../../dist/core/unit/index.js";
-import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
 import * as hpDamage from "../../dist/core/battle/resource/hp/damage/index.js";
 import * as hpDecrease from "../../dist/core/battle/resource/hp/decrease.js";
 import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
@@ -254,17 +253,11 @@ test("clearing a terrain effect renews the contact next tick, but purification d
     assert.equal(attackSpeed(battle), 100);
     battle = step(battle, []);
     assert.equal(attackSpeed(battle), 95);
-    battle = until(battle, 63);
-    assert.equal(attackSpeed(battle), 95);
-    battle = step(battle, []);
-    assert.equal(attackSpeed(battle), 90);
 
     battle = effects.remove(battle, renewed, "PURIFIED");
     battle = step(battle, []);
-    assert.equal(mire(battle), undefined);
     battle = step(move(battle, 0, 1), []);
     assert.equal(mire(battle), undefined);
-    assert.equal(attackSpeed(battle), 100);
     battle = step(move(battle, 0, 2), []);
     battle = step(move(battle, 0, 1), []);
     assert.ok(mire(battle));

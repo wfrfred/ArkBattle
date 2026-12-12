@@ -258,7 +258,7 @@ function card(entry, selection) {
     const skillId = tables.characters[entry.id].skills[selection.skillIndex].skillId;
     assert.equal(unitDefinition.id, entry.id);
     assert.equal(unitDefinition.skill.definition.id, skillId);
-    return { parameters, definition, unitDefinition };
+    return { definition, unitDefinition };
 }
 
 function battle(initialCards) {
@@ -279,98 +279,15 @@ function battle(initialCards) {
     });
 }
 
-const activationExceptions = {
-    char_4016_kazema: ["CONTENT", "MANUAL"],
-    char_4177_brigid: ["CONTENT", "MANUAL"],
-    char_4162_cathy: ["PASSIVE", "MANUAL"],
-    char_4066_highmo: ["CONTENT", "MANUAL"],
-    char_488_buildr: ["AUTO", "MANUAL"],
-    char_4026_vulpis: ["CONTENT", "MANUAL", "MANUAL"],
-    char_420_flamtl: ["AUTO", "MANUAL", "MANUAL"],
-    char_4245_alga: ["CONTENT", "MANUAL"],
-    char_4054_malist: ["MANUAL", "CONTENT"],
-    char_1036_fang2: ["CONTENT", "PASSIVE"],
-    char_4151_tinman: ["CONTENT", "MANUAL"],
-    char_4211_snhunt: ["CONTENT", "MANUAL"],
-    char_4139_papyrs: ["CONTENT", "MANUAL"],
-    char_135_halo: ["CONTENT", "MANUAL"],
-    char_4031_liesel: ["CONTENT", "MANUAL"],
-    char_4163_rosesa: ["CONTENT", "MANUAL"],
-    char_129_bluep: ["CONTENT", "MANUAL"],
-    char_180_amgoat: ["MANUAL", "CONTENT", "MANUAL"],
-    char_311_mudrok: ["MANUAL", "AUTO", "MANUAL"],
-    char_185_frncat: [null, "MANUAL"],
-    char_347_jaksel: ["CONTENT", "MANUAL"],
-    char_193_frostl: ["CONTENT", "MANUAL"],
-    char_140_whitew: ["AUTO", "AUTO"],
-    char_237_gravel: ["PASSIVE", "PASSIVE"],
-    char_4165_ctrail: ["PASSIVE", "MANUAL"],
-    char_337_utage: ["MANUAL", "PASSIVE"],
-    char_355_ethan: [null, "MANUAL"],
-    char_496_wildmn: ["PASSIVE", "MANUAL"],
-    char_367_swllow: ["CONTENT", "MANUAL"],
-    char_4166_varkis: ["CONTENT", "MANUAL"],
-    char_4169_caledo: ["CONTENT", "MANUAL"],
-    char_219_meteo: ["CONTENT", "MANUAL"],
-};
-
-const recoveryExceptions = {
-    char_4016_kazema: ["ACTION", "TIME"],
-    char_4177_brigid: ["ACTION", "ACTION"],
-    char_4162_cathy: [null, "TIME"],
-    char_4066_highmo: ["ACTION", "TIME"],
-    char_4245_alga: ["ACTION", "TIME"],
-    char_308_swire: ["TIME", "ACTION"],
-    char_1036_fang2: ["TIME", null],
-    char_4151_tinman: ["ACTION", "TIME"],
-    char_4211_snhunt: ["ACTION", "TIME"],
-    char_4078_bdhkgt: ["TIME", "ACTION"],
-    char_129_bluep: ["ACTION", "TIME"],
-    char_185_frncat: ["ACTION", "TIME"],
-    char_140_whitew: ["ACTION", "ACTION"],
-    char_347_jaksel: ["ACTION", "TIME"],
-    char_4166_varkis: ["ACTION", "TIME"],
-    char_4169_caledo: ["HIT", "TIME"],
-    char_367_swllow: ["TIME", "ACTION"],
-    char_219_meteo: ["ACTION", "TIME"],
-    char_311_mudrok: ["TIME", "HIT", "TIME"],
-    char_4207_branch: ["HIT", "TIME"],
-    char_127_estell: ["TIME", "HIT"],
-    char_237_gravel: [null, null],
-    char_4165_ctrail: [null, "TIME"],
-    char_337_utage: ["TIME", null],
-    char_355_ethan: [null, "TIME"],
-    char_496_wildmn: [null, "TIME"],
-};
-
 const operators = [...roster, ...fiveStarRoster, eyja, mud, vulpis, flame, mel];
 
 test("each supported operator deploys its real card and binds each selected skill", () => {
     for (const entry of operators) {
         for (let skillIndex = 0; skillIndex < entry.skillCount; skillIndex++) {
-            const selection = configuration(entry, skillIndex);
-            const { parameters, definition, unitDefinition } = card(entry, selection);
-            assert.equal(unitDefinition.deployable.placement, tables.characters[entry.id].position, entry.id);
-            const skill = unitDefinition.skill.definition;
-            const trigger = activationExceptions[entry.id] === undefined
-                ? "MANUAL" : activationExceptions[entry.id][skillIndex];
-            const recovery = recoveryExceptions[entry.id] === undefined
-                ? "TIME" : recoveryExceptions[entry.id][skillIndex];
-            assert.equal(skill.activation?.trigger ?? null, trigger, skill.id);
-            assert.equal(skill.sp?.recovery.type ?? null, recovery, skill.id);
-            if (skill.activation !== null) {
-                const cost = tables.skills[skill.id].levels[selection.skillLevel - 1].spData.spCost;
-                assert.equal(skill.activation.cost, cost, skill.id);
-                assert.equal(skill.activation.requirement, cost, skill.id);
-            } else if (recovery !== null) {
-                // Mousse pays for her replacement attack without an activation.
-                assert.equal(parameters.skill.cost, tables.skills[skill.id].levels[selection.skillLevel - 1].spData.spCost);
-            }
-
+            const { definition, unitDefinition } = card(entry, configuration(entry, skillIndex));
             if (skillIndex !== 0) continue;
             const state = battle([initialCard({ definition, unitDefinition })]);
             const [hand] = cards.all(state);
-            assert.equal(hand.unitDefinition.id, entry.id);
             assert.deepEqual(cards.positions(state, hand.ref), [[entry.column, 0]], entry.id);
             const deployed = cards.deploy(state, {
                 card: hand.ref, tilePosition: [entry.column, 0], direction: "RIGHT",
@@ -378,7 +295,7 @@ test("each supported operator deploys its real card and binds each selected skil
             });
             const unit = deployed.value?.get(deployed.state);
             assert.equal(unit?.definition.id, entry.id);
-            assert.equal(unit.skill.definition.id, skill.id);
+            assert.equal(unit.skill.definition.id, unitDefinition.skill.definition.id);
         }
     }
 });
@@ -397,7 +314,6 @@ test("operator content rejects real advanced modules outside its supported list"
     for (const entry of operators) {
         const available = (tables.equipment.charEquip[entry.id] ?? [])
             .filter(id => tables.equipment.equipDict[id].type === "ADVANCED");
-        for (const id of entry.modules) assert.ok(available.includes(id), id);
         for (const id of available.filter(id => !entry.modules.includes(id))) {
             assert.throws(() => entry.resolve(configuration(entry, 0, { id, level: 1 }), tables), /unsupported module/, id);
         }

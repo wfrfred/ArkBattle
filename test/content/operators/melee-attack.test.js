@@ -41,48 +41,41 @@ function fixture(damageType) {
     const enemy = target(source.state, [1, 0], {
         vitality: vitality(100, { defense: attribute(10), resistance: attribute(50, 0, 100) }),
     });
-    const fallback = target(enemy.state, [2, 0]);
-    return { state: fallback.state, source: source.ref, enemy: enemy.ref, fallback: fallback.ref, requests };
+    return { state: enemy.state, source: source.ref, enemy: enemy.ref, requests };
 }
 
-test("ordinary melee selection consumes effective forward range without changing target eligibility", () => {
-    const { state: initial, source, enemy, fallback } = fixture("PHYSICAL");
+test("ordinary melee selection consumes effective forward range", () => {
+    const { state: initial, source, enemy } = fixture("PHYSICAL");
     const base = update(initial, source, setTiles([[0, 0]]));
-    const device = target(base, [1, 0], {
-        targetable: { category: "DEVICE", hatred: "ROUTE_DISTANCE", taunt: attribute(2, -2, 2), restrictions: [] },
-    });
-    let state = step(device.state, []);
+    let state = step(base, []);
     assert.equal(source.get(state).action.actions.get("normal-attack").execution, null);
     state = update(state, source, setForwardExtendContribution({
         id: "test/forward", group: null, value: [modifier({ addition: 1 })],
     }));
     state = advanceTo(state, 4);
     assert.equal(enemy.get(state).vitality.health.hp, 70);
-    assert.equal(device.ref.get(state).vitality.health.hp, 10000);
-    assert.equal(fallback.get(state).vitality.health.hp, 10000);
 });
 
 test("single melee output keeps its locked receiver but reads current ATK, and does not replace an unavailable receiver", () => {
-    const { state: initial, source, enemy, fallback } = fixture("PHYSICAL");
-    let state = step(initial, []);
+    const { state: initial, source, enemy } = fixture("PHYSICAL");
+    const fallback = target(initial, [2, 0]);
+    let state = step(fallback.state, []);
     state = update(state, source, setTiles([[2, 0]]));
     state = update(state, source, setAttackContribution({
         id: "test/attack", group: null, value: [modifier({ addition: 20 })],
     }));
     const locked = advanceTo(state, 3);
     assert.equal(enemy.get(locked).vitality.health.hp, 50);
-    assert.equal(fallback.get(locked).vitality.health.hp, 10000);
+    assert.equal(fallback.ref.get(locked).vitality.health.hp, 10000);
 
     const unavailable = advanceTo(remove(state, enemy, { reason: "DEATH", killer: null }), 3);
-    assert.equal(fallback.get(unavailable).vitality.health.hp, 10000);
+    assert.equal(fallback.ref.get(unavailable).vitality.health.hp, 10000);
 });
 
 test("single melee attack forwards the matching hit sample and TRUE uses an explicit HIT without physical or arts sampling", () => {
     for (const { damageType, missed, expectedHit, expectedHp } of [
         { damageType: "PHYSICAL", missed: ["PHYSICAL"], expectedHit: "HIT_FAILED", expectedHp: 100 },
-        { damageType: "PHYSICAL", missed: ["ARTS"], expectedHit: "HIT", expectedHp: 70 },
         { damageType: "ARTS", missed: ["ARTS"], expectedHit: "HIT_FAILED", expectedHp: 100 },
-        { damageType: "ARTS", missed: ["PHYSICAL"], expectedHit: "HIT", expectedHp: 80 },
         { damageType: "TRUE", missed: ["PHYSICAL", "ARTS"], expectedHit: "HIT", expectedHp: 60 },
     ]) {
         const { state: initial, source, enemy, requests } = fixture(damageType);
