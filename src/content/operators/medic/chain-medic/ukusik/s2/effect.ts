@@ -4,7 +4,7 @@ import type { Ref } from "../../../../../../core/common/ref.js";
 import * as timer from "../../../../../../core/common/timer.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { camouflage } from "../../../../../../core/effects/visibility.js";
-import { nextPeriodicTick, TICKS_PER_SECOND } from "../../../../../../core/tick.js";
+import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import {
     hasTargetable,
@@ -57,7 +57,7 @@ function recovery(attack: number, scale: number): effects.Definition<Recovery, T
 }
 
 interface Concealment {
-    readonly nextCheck: number;
+    readonly check: timer.PeriodicTimer;
     readonly child: Ref<effects.Effect> | null;
 }
 
@@ -65,14 +65,17 @@ const checkInterval = 3;
 const concealment: effects.Definition<Concealment, Target & Targetable> = {
     id: "ukusik/conditional-camouflage",
     group: { id: "ukusik/conditional-camouflage", type: "EXTEND" },
-    initialize: (battle) => ({ nextCheck: battle.tick + checkInterval, child: null }),
+    initialize: () => ({ check: timer.periodic(checkInterval), child: null }),
     onTick(battle, self) {
-        if (battle.tick < self.state.nextCheck) {
+        const reference = ref(self);
+        const next = timer.advance(self.state.check, 1);
+        battle = effects.setState(battle, reference, { ...self.state, check: next.timer });
+
+        if (!next.triggered) {
             return battle;
         }
 
         const target = self.ref.host.get(battle)!;
-        const nextCheck = nextPeriodicTick(self.state.nextCheck, battle.tick, checkInterval);
         let child = self.state.child;
         if (blocker.hasBlocker(target) && target.blocker.relations.length > 0) {
             if (child !== null) {
@@ -84,7 +87,7 @@ const concealment: effects.Definition<Concealment, Target & Targetable> = {
                 source: self.source,
                 resistable: false,
                 durable: false,
-                scopes: [ref(self)],
+                scopes: [reference],
                 enabled: true,
                 expiration: { type: "INFINITE" },
             });
@@ -92,8 +95,10 @@ const concealment: effects.Definition<Concealment, Target & Targetable> = {
             child = installed.value;
         }
 
-        return ref(self).get(battle)?.lifecycle === "ACTIVE"
-            ? effects.setState(battle, ref(self), { nextCheck, child })
+        const current = reference.get(battle);
+
+        return current?.lifecycle === "ACTIVE" && current.state.child !== child
+            ? effects.setState(battle, reference, { ...current.state, child })
             : battle;
     },
 };

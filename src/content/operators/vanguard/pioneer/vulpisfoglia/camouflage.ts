@@ -1,10 +1,11 @@
 import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
+import * as timer from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { camouflage } from "../../../../../core/effects/visibility.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { nextPeriodicTick, secondsToTicks } from "../../../../../core/tick.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import { activationStarted } from "../../../../../core/unit/capability/skill/index.js";
 import {
@@ -16,7 +17,8 @@ import { entered, ref, type Unit } from "../../../../../core/unit/index.js";
 type Host = Unit & Blocker & Targetable;
 
 interface State {
-    readonly nextCheck: number;
+    readonly installedAt: number;
+    readonly check: timer.PeriodicTimer;
     readonly child: Ref<effects.Effect> | null;
 }
 
@@ -26,14 +28,25 @@ function conditional(id: string): effects.Definition<State, Host> {
     return {
         id,
         group: { id, type: "UNIQUE" },
-        initialize: (battle) => ({ nextCheck: battle.tick + checkInterval, child: null }),
+        initialize: (battle) => ({
+            installedAt: battle.tick,
+            check: timer.periodic(checkInterval),
+            child: null,
+        }),
         onTick(battle, self) {
-            if (battle.tick < self.state.nextCheck) {
+            if (battle.tick === self.state.installedAt) {
+                return battle;
+            }
+
+            const reference = ref(self);
+            const next = timer.advance(self.state.check, 1);
+            battle = effects.setState(battle, reference, { ...self.state, check: next.timer });
+
+            if (!next.triggered) {
                 return battle;
             }
 
             const host = self.ref.host;
-            const nextCheck = nextPeriodicTick(self.state.nextCheck, battle.tick, checkInterval);
             let child = self.state.child;
             if (host.get(battle)!.blocker.relations.length > 0) {
                 if (child !== null) {
@@ -43,7 +56,7 @@ function conditional(id: string): effects.Definition<State, Host> {
             } else if (child?.get(battle) === undefined) {
                 const installed = effects.install(battle, host, camouflage, {
                     source: host,
-                    scopes: [ref(self)],
+                    scopes: [reference],
                     expiration: { type: "INFINITE" },
                     resistable: false,
                     durable: false,
@@ -53,8 +66,10 @@ function conditional(id: string): effects.Definition<State, Host> {
                 child = installed.value;
             }
 
-            return ref(self).get(battle)?.lifecycle === "ACTIVE"
-                ? effects.setState(battle, ref(self), { nextCheck, child })
+            const current = reference.get(battle);
+
+            return current?.lifecycle === "ACTIVE" && current.state.child !== child
+                ? effects.setState(battle, reference, { ...current.state, child })
                 : battle;
         },
     };

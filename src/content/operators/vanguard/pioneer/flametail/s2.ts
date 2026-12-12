@@ -1,11 +1,11 @@
 import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
+import * as timer from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import { dodge, type DodgeDefinition } from "../../../../../core/effects/protection/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { nextPeriodicTick } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
@@ -25,9 +25,12 @@ interface Cast {
     readonly activation: skills.ActivationRef;
 }
 
-function createDodgeAura(
-    skill: Skill,
-): effects.Definition<{ readonly nextTick: number }, Flametail> {
+interface DodgeWindow {
+    readonly installedAt: number;
+    readonly pulse: timer.PeriodicTimer;
+}
+
+function createDodgeAura(skill: Skill): effects.Definition<DodgeWindow, Flametail> {
     const child = {
         ...dodge(skill.dodgeChance, ["PHYSICAL"]),
         group: {
@@ -40,22 +43,26 @@ function createDodgeAura(
     return {
         id: "flametail/s2-aura",
         group: { id: "flametail/s2-aura", type: "DEFAULT", priority: 0 },
-        initialize: (battle) => ({ nextTick: battle.tick + 6 }),
+        initialize: (battle) => ({ installedAt: battle.tick, pulse: timer.periodic(6) }),
         onTick(battle, self) {
-            if (battle.tick < self.state.nextTick) {
+            if (battle.tick === self.state.installedAt) {
                 return battle;
             }
 
             const parent = ref(self);
+            const next = timer.advance(self.state.pulse, 1);
+            battle = effects.setState(battle, parent, { ...self.state, pulse: next.timer });
+
+            if (!next.triggered) {
+                return battle;
+            }
+
             const source = self.ref.host;
             const host = source.get(battle);
             if (host?.lifecycle !== "ACTIVE") {
                 return battle;
             }
 
-            battle = effects.setState(battle, parent, {
-                nextTick: nextPeriodicTick(self.state.nextTick, battle.tick, 6),
-            });
             const candidates = all(battle)
                 .filter(living)
                 .filter(isPresent)
