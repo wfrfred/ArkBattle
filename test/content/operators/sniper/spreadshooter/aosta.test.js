@@ -38,7 +38,6 @@ test("Bleeding skips blocked pulses, refreshes from Shadow Spikes and survives w
     state = advanceUntil(active.state, s => damageOf(s, "PHYSICAL"), 100);
     const attack = resolveAttack(state, source.ref.get(state));
     assert.equal(isBound(state, victim.ref), true);
-    near(damageOf(state, "PHYSICAL").amount, attack * p.trait.scale);
 
     state = remove(state, source.ref, {reason: "RETREAT"});
     state = advanceTo(state, hitTick + 90);

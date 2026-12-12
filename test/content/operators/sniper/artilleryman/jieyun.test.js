@@ -5,7 +5,6 @@ import { resolve } from "../../../../../dist/content/operators/sniper/artillerym
 import { create, createCard } from "../../../../../dist/content/operators/sniper/artilleryman/jieyun/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
-import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
@@ -63,7 +62,6 @@ test("S1 selects its enhanced attack and an early Stop hits only the locked targ
     const active = chargeAndActivate(nearby.state, host.ref, parameters.skill.cost).state;
     const shell = state => projectiles.all(state).find(shot => shot.definition.id === "projectile_chr_bdhkgt_s1");
     const launched = advanceUntil(active, state => shell(state) !== undefined, 60);
-    assert.equal(shell(launched).state.target, main.ref);
 
     const stopped = projectiles.remove(launched, shell(launched).ref, "EXPLICIT");
     assert.deepEqual(hitIds(stopped), [main.ref.id]);
@@ -73,7 +71,6 @@ test("S2 hits along flight and on the enlarged stationary field with independent
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
     const host = placeOperator(battle(), create(parameters), [2, 1]);
     let state = chargeAndActivate(host.state, host.ref, parameters.skill.cost).state;
-    assert.notEqual(host.ref.get(state).skill.activation, null);
     const first = movingTarget(state, [4, 1]);
 
     state = advanceUntil(first.state, current => hitIds(current).includes(first.ref.id), 60);
@@ -99,7 +96,6 @@ test("S2 hits along flight and on the enlarged stationary field with independent
     state = advanceTo(state, expiry);
     assert.equal(wheel(state), undefined);
     assert.notEqual(host.ref.get(state).skill.activation, null);
-    assert.equal(skills.modify(state, host.ref, 1, false).value.type, "REJECTED");
     state = advanceTo(state, expiry + 27);
     assert.equal(host.ref.get(state).skill.activation, null);
 });

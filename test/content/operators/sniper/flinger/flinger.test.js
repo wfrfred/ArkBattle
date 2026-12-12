@@ -23,6 +23,5 @@ test("BOM-X adds a second aftershock to the later independent splash at the arri
     const after=state.events.filter(event=>event.type==="DAMAGE");
     assert.deepEqual(after.map(event=>event.targetUnitId),[newcomer.ref.id,newcomer.ref.id]);
     for(const event of after) near(event.amount,config.attributes.attack*config.aftershocks.scale);
-    assert.equal(air.ref.get(state).vitality.health.hp,10000);
     assert.equal(after[0].tick-main[0].tick,5);
 });

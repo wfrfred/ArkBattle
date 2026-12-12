@@ -20,8 +20,9 @@ test("Spreadshooters select their full current release range and scale only the 
     const state = advanceUntil(air.state, s => s.events.some(e => e.type === "DAMAGE"), 70);
     const damage = state.events.filter(e => e.type === "DAMAGE");
 
-    assert.deepEqual(damage.map(e => e.targetUnitId), [first.ref.id, far.ref.id, air.ref.id]);
-    near(damage[0].amount, p.attributes.attack * p.trait.scale);
-    near(damage[1].amount, p.attributes.attack);
-    near(damage[2].amount, p.attributes.attack * p.trait.scale);
+    assert.equal(damage.length, 3);
+    const amount = target => damage.find(e => e.targetUnitId === target.id).amount;
+    near(amount(first.ref), p.attributes.attack * p.trait.scale);
+    near(amount(far.ref), p.attributes.attack);
+    near(amount(air.ref), p.attributes.attack * p.trait.scale);
 });

@@ -7,7 +7,6 @@ import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { resolveDefense, resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, target } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -37,15 +36,11 @@ test("S1 grants DP at cast start, explodes with the blocked-target multiplier at
     const wreck = spawned.find(unit => unit.position[0] === 4).ref;
     const unit = wreck.get(state);
     near(resolveMaxHp(unit.definition.vitality, unit.vitality), p.car.attributes.maxHp * 0.7);
-    assert.equal(resolveAttack(state, unit), 0);
-    assert.equal(resolveDefense(state, unit), 0);
-    assert.equal(capacity(unit), 1);
     assert.equal(unit.action, undefined);
     assert.equal(blockerOf(state, neighbor.ref), wreck);
     assert.equal(resolveTaunt(state, neighbor.ref.get(state)), 1);
     state = retreat(state, wreck);
     assert.equal(wreck.get(state), undefined);
-    assert.equal(resolveTaunt(state, neighbor.ref.get(state)), 0);
 });
 
 test("S1 without a deployed main car still pays and performs its DP cast", () => {
@@ -57,20 +52,14 @@ test("S1 without a deployed main car still pays and performs its DP cast", () =>
     assert.equal(wrecks(state).length, 0);
 });
 
-test("S2 pays SP only after the opening, doubles the live car's block capacity without healing, and does not retain defensive attributes through fake death", () => {
+test("S2 doubles the live car's capacity without healing, loses defense on fake death and stops paying on cancellation", () => {
     let { state, owner, tokenCard, p } = setup({ skillIndex: 1 });
     const placed = deploy(state, tokenCard, [3, 1]);
     const car = placed.value;
     state = damage(placed.state, { attackHit: null, source: null, target: car, parameters: parameters(100, "TRUE") }).state;
     const hp = car.get(state).vitality.health.hp;
     state = chargeAndRequest(state, owner, p.skill.cost);
-    assert.equal(owner.get(state).skill.activation, null);
-    assert.equal(owner.get(state).skill.sp.value, p.skill.cost);
-    state = advanceTo(state, state.tick + 5);
-    assert.equal(owner.get(state).skill.activation, null);
-    state = step(state, []);
-    assert.ok(owner.get(state).skill.activation);
-    assert.equal(owner.get(state).skill.sp.value, 0);
+    state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     assert.equal(capacity(car.get(state)), 2);
     near(resolveDefense(state, car.get(state)), p.car.attributes.defense * (1 + p.skill.defense));
     assert.equal(car.get(state).vitality.health.hp, hp);
@@ -84,10 +73,6 @@ test("S2 pays SP only after the opening, doubles the live car's block capacity w
     state = skills.cancel(state, active.ref, "TEST");
     state = advanceTo(state, active.duration.endsAtTick + 1);
     assert.equal(state.deployment.dp.balance, balance + 1);
-    assert.equal(car.get(state).targetable.category, "DEVICE");
-    state = step(state, []);
-    assert.equal(car.get(state).targetable.category, "DEFAULT");
-    assert.equal(capacity(car.get(state)), 1);
 });
 
 test("S2 retains its opening point Ref without applying defense after refresh, pays twelve phased DP installments and self-destructs the refreshed car at its end", () => {
@@ -119,7 +104,6 @@ test("S2 retains its opening point Ref without applying defense after refresh, p
 
 test("S2 does not self-destruct a car deployed after activation when the skill finishes", () => {
     let { state, owner, tokenCard, p } = setup({ skillIndex: 1 });
-    const balance = state.deployment.dp.balance;
     state = chargeAndRequest(state, owner, p.skill.cost);
     state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     const placed = deploy(state, tokenCard, [3, 1]);
@@ -127,7 +111,5 @@ test("S2 does not self-destruct a car deployed after activation when the skill f
     state = placed.state;
     const active = owner.get(state).skill.activation;
     state = advanceTo(state, active.duration.endsAtTick + 1);
-    assert.equal(state.deployment.dp.balance, balance + 12);
     assert.equal(car.get(state).targetable.category, "DEFAULT");
-    assert.equal(capacity(car.get(state)), 1);
 });

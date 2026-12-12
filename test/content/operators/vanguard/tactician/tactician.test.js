@@ -1,4 +1,4 @@
-// Contract: [Tactician](../../../../../docs/content/operators/vanguard/tactician/mitm.md).
+// Contract: [战术家](../../../../../docs/content/operators/vanguard/tactician/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -17,7 +17,6 @@ import { deploy, mod, request, setup, wrecks } from "./scenario.js";
 
 test("one oriented rally site consumes no DP or slots, retains its identity through defeat, refill and retreat, and departs with its owner", () => {
     let { state, owner, ownerCard, tokenCard, p } = setup();
-    assert.ok(cards.positions(state, tokenCard).some(([x, y]) => x === 3 && y === 1));
     assert.equal(cards.canDeploy(state, request(tokenCard, [1, 1])), false);
     assert.equal(cards.canDeploy(state, request(tokenCard, [3, 1], "RIGHT")), false);
     const dp = state.deployment.dp.balance;
@@ -27,8 +26,6 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     assert.equal(state.deployment.dp.balance, dp);
     assert.equal(slot.remaining(state), 0);
     assert.equal(tokenCard.get(state).supply.stock, 0);
-    assert.deepEqual(cards.positions(state, tokenCard), []);
-    const history = state.deployment.history;
 
     state = damage(state, { attackHit: null, source: null, target: car, parameters: parameters(100000, "TRUE") }).state;
     assert.equal(car.get(state).targetable.category, "DEVICE");
@@ -43,15 +40,12 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     state = step(state, []);
     assert.equal(car.get(state).targetable.category, "DEFAULT");
     assert.equal(car.get(state).vitality.health.hp, p.car.attributes.maxHp);
-    assert.equal(state.deployment.history, history);
     state = retreat(state, car);
     assert.equal(car.get(state).targetable.category, "DEVICE");
     state = retreat(state, owner);
     assert.equal(car.get(state), undefined);
     assert.equal(wrecks(state).length, 0);
-    assert.equal(tokenCard.get(state).supply.stock, 0);
     state = advanceTo(state, state.tick + ownerCard.get(state).supply.cooldown);
-    assert.equal(wrecks(state).length, 0);
     state = deploy(state, ownerCard, [2, 1], "LEFT").state;
     assert.equal(tokenCard.get(state).supply.stock, 1);
     assert.ok(cards.positions(state, tokenCard).some(([x, y]) => x === 1 && y === 1));

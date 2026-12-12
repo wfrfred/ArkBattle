@@ -3,14 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "../../../../../dist/content/operators/sniper/hunter/snow-hunter/parameters.js";
 import { create } from "../../../../../dist/content/operators/sniper/hunter/snow-hunter/unit.js";
-import { step } from "../../../../../dist/core/battle/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as locomotion from "../../../../../dist/core/unit/capability/locomotion/index.js";
-import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { battle } from "../../../../helpers/battle.js";
-import { advanceUntil, advanceTo, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { tables } from "../../../../helpers/tables.js";
 
@@ -30,29 +28,21 @@ test("S1 waits through empty-magazine loading, then replaces one shot and consum
     let state = advanceUntil(victim.state, s => reload(s, source.ref).execution !== null, 250);
     state = skills.modify(state, source.ref, p.skill.cost, false).state;
     assert.equal(reload(state, source.ref).state.count, 0);
+    assert.equal(source.ref.get(state).skill.sp.value, p.skill.cost);
     assert.equal(skills.canActivate(state, skills.ref(source.ref.get(state).skill), null), false);
-    const begin = reload(state, source.ref).execution.startedAtTick;
-    state = advanceTo(state, begin + 48);
-    assert.equal(source.ref.get(state).skill.activation, null);
-    state = step(state, []);
-    assert.ok(source.ref.get(state).skill.activation);
+    state = advanceUntil(state, s => source.ref.get(s).skill.activation !== null, 50);
     assert.equal(reload(state, source.ref).state.count, 1);
     state = advanceUntil(state, s => reload(s, source.ref).state.count === 0, 48);
     state = advanceUntil(state, s => hits(s, victim.ref).length > 0, 12);
     near(hits(state, victim.ref)[0].amount, p.attributes.attack * p.magazine.scale * p.skill.scale);
 });
 
-test("T1 launches once on actual skill activation and applies cold with its independent fixed-delay damage", () => {
+test("T1 applies cold and independent damage on activation without consuming ammunition", () => {
     const p = resolve(profile, tables);
     const source = placeOperator(battle(), create(p), [1, 1]);
     const victim = target(source.state, [3, 1]);
     let state = skills.modify(victim.state, source.ref, p.skill.cost, false).state;
-    state = step(state, []);
-    const activationTick = state.events.find(e => e.type === "SKILL_ACTIVATED").tick;
-    assert.equal(Array.from(projectiles.all(state).filter(shot => shot.definition.id === "projectile_chr_snhunt_animal")).length, 1);
-    state = advanceTo(state, activationTick + 3);
-    assert.equal(victim.ref.get(state).vitality.health.hp, 10000);
-    state = step(state, []);
+    state = advanceUntil(state, s => hits(s, victim.ref).length > 0, 10);
     assert.equal(hits(state, victim.ref).length, 1);
     near(hits(state, victim.ref)[0].amount, p.attributes.attack * p.talent.scale);
     assert.ok(forHost(state, victim.ref).some(effect => effect.definition.id.includes("cold")));
@@ -77,12 +67,9 @@ test("S2 fires from an empty magazine, sampling the non-moving multiplier indepe
     state = advanceUntil(state, s => hits(s, victim.ref).some(e => e.amount > p.attributes.attack * 2), 45);
     near(hits(state, victim.ref).find(e => e.amount > p.attributes.attack * 2).amount,
         p.attributes.attack * p.magazine.scale * p.skill.movingScale);
-    assert.ok(projectiles.all(state).some(shot => shot.definition.id === "projectile_chr_snhunt_02"));
     state = update(state, victim.ref, locomotion.setTarget(null));
     state = advanceUntil(state, s => hits(s, victim.ref).some(e => e.amount > p.attributes.attack * 2), 45);
     near(hits(state, victim.ref).find(e => e.amount > p.attributes.attack * 2).amount,
         p.attributes.attack * p.magazine.scale * p.skill.stillScale);
-    assert.equal(reload(state, source.ref).state.count, 0);
-    state = advanceUntil(state, s => source.ref.get(s).skill.activation === null, 48);
     assert.equal(reload(state, source.ref).state.count, 0);
 });

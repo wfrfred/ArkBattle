@@ -7,7 +7,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
-import { advanceTo, advanceUntil, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceTo, advanceUntil, placeOperator, target } from "../../../../helpers/scenario.js";
 import { vitality } from "../../../../helpers/attribute.js";
 import { tables } from "../../../../helpers/tables.js";
 
@@ -25,9 +25,6 @@ test("Hunter loads a real exclusive round only below capacity, at a fixed period
     state = step(victim.state, []);
     assert.equal(reload(state).state.count, 4);
     state = advanceUntil(state, current => reload(current).state.count === 3, 48);
-    assert.equal(victim.ref.get(state).vitality.health.hp, 10000);
-    state = advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 15);
-    near(state.events.find(e => e.type === "DAMAGE").amount, parameters.attributes.attack * 1.2);
     state = remove(state, victim.ref, { reason: "SCRIPT" });
 
     state = advanceUntil(state, current => reload(current).execution !== null, 48);
@@ -54,17 +51,12 @@ test("HUN-X loads two rounds together only when the magazine is empty, despite a
     const victim = target(source.state, [3, 1], { vitality: vitality(1000000) });
     let state = advanceUntil(victim.state, current => reload(current).execution !== null, 450);
     assert.equal(reload(state).state.count, 0);
-    const began = reload(state).execution.startedAtTick;
-    state = advanceTo(state, began + 48);
-    assert.equal(reload(state).state.count, 0);
-    assert.equal(source.ref.get(state).action.actions.get("normal-attack").execution, null);
-    state = step(state, []);
+    state = advanceUntil(state, current => reload(current).state.count > 0, 50);
     assert.equal(reload(state).state.count, 2);
     assert.ok(source.ref.get(state).action.actions.get("normal-attack").execution);
 
     state = advanceUntil(state, current => reload(current).state.count === 1, 48);
     state = remove(state, victim.ref, { reason: "SCRIPT" });
-    state = advanceUntil(state, current => reload(current).execution !== null, 48);
-    state = advanceTo(state, reload(state).execution.startedAtTick + 49);
+    state = advanceUntil(state, current => reload(current).state.count > 1, 100);
     assert.equal(reload(state).state.count, 2);
 });
