@@ -16,7 +16,7 @@ import * as entries from "../common/collection/entries.js";
 import type { Restriction } from "../restriction.js";
 import {
     allowsAdmission,
-    durationRate,
+    resolveRate,
     type HostRules,
     type AdmissionContext,
     type EnableContext,
@@ -482,7 +482,10 @@ export function advance(battle: BattleState): BattleState {
         let self = reference.get(battle);
         if (self?.lifecycle === "ACTIVE" || self?.lifecycle === "INACTIVE") {
             const previousExpiration = self.expiration;
-            const expiration = elapse(previousExpiration, durationRate(battle, self));
+            const expiration =
+                previousExpiration.type === "DURATION"
+                    ? elapse(previousExpiration, resolveRate(battle, self))
+                    : previousExpiration;
             if (expiration !== previousExpiration) {
                 self = { ...self, expiration };
                 battle = replaceEffect(battle, self);

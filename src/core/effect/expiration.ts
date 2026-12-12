@@ -1,11 +1,10 @@
 import { assertNonnegativeNumber, assertNonnegativeSafeInteger } from "../common/assert.js";
-import { resolve, type Contribution } from "../common/contribution.js";
+import { isDue } from "../common/timer.js";
 
 export interface Duration {
     readonly type: "DURATION";
     readonly duration: number;
     readonly remaining: number;
-    readonly rate: readonly Contribution<number>[];
 }
 
 export interface Deadline {
@@ -20,30 +19,13 @@ export interface Infinite {
 export type Expiration = Duration | Deadline | Infinite;
 
 export function duration(ticks: number): Duration {
-    return { type: "DURATION", duration: ticks, remaining: ticks, rate: [] };
+    return { type: "DURATION", duration: ticks, remaining: ticks };
 }
 
 export function validate(expiration: Expiration): void {
     if (expiration.type === "DURATION") {
         assertNonnegativeNumber(expiration.duration, "effect duration");
         assertNonnegativeNumber(expiration.remaining, "effect remaining duration");
-
-        if (expiration.rate.length === 0) {
-            return;
-        }
-
-        const ids = new Set<string>();
-
-        for (const { id, value } of expiration.rate) {
-            if (ids.has(id)) {
-                throw new TypeError(`duplicate duration rate identity: ${id}`);
-            }
-
-            ids.add(id);
-            assertNonnegativeNumber(value, "effect duration rate");
-        }
-
-        product(resolve(expiration.rate));
     } else if (expiration.type === "DEADLINE") {
         assertNonnegativeSafeInteger(expiration.tick, "effect deadline");
     }
@@ -52,7 +34,7 @@ export function validate(expiration: Expiration): void {
 export function expired(expiration: Expiration, tick: number): boolean {
     switch (expiration.type) {
         case "DURATION":
-            return expiration.remaining <= 0;
+            return isDue(expiration.remaining);
 
         case "DEADLINE":
             return expiration.tick <= tick;
@@ -111,20 +93,9 @@ export function extendTime(expiration: Expiration, amount: number, tick: number)
         : { ...expiration, tick: Math.max(expiration.tick, tick) + Math.ceil(amount) };
 }
 
-export function product(factors: readonly number[]): number {
-    // A zero factor suspends automatic time, irrespective of the other factors.
-    const rate = factors.includes(0) ? 0 : factors.reduce((value, factor) => value * factor, 1);
-    assertNonnegativeNumber(rate, "effective duration rate");
-
-    return rate;
-}
-
-export function elapse(expiration: Expiration, rate: number): Expiration {
-    if (expiration.type !== "DURATION") {
-        return expiration;
-    }
-
-    const remaining = Math.max(0, expiration.remaining - rate);
+export function elapse(expiration: Duration, rate: number): Duration {
+    const difference = expiration.remaining - rate;
+    const remaining = isDue(difference) ? 0 : difference;
 
     return remaining === expiration.remaining ? expiration : { ...expiration, remaining };
 }

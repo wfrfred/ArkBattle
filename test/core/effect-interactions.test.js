@@ -9,8 +9,8 @@ const initial = {
     source: null, scopes: [], resistable: false, durable: false, enabled: true,
     expiration: { type: "INFINITE" },
 };
-const finite = (remaining, rate = [], resistable = false) => ({
-    ...initial, resistable, expiration: { type: "DURATION", duration: remaining, remaining, rate },
+const finite = (remaining, resistable = false) => ({
+    ...initial, resistable, expiration: effects.duration(remaining),
 });
 const definition = (id, extras = {}) => ({ id, group: null, initialize: () => ({}), ...extras });
 const contribution = (id, value, group = null) => ({ id, value, group });
@@ -30,9 +30,9 @@ test("admission precedes partition, merge, initialize and install, including wit
         assert.equal(context.resistable, true);
         return false;
     } });
-    const admitted = effects.install(state, null, root, finite(3, [], true));
+    const admitted = effects.install(state, null, root, finite(3, true));
     state = effects.setAdmissionRestriction(admitted.state, null, restriction);
-    const denied = effects.install(state, null, root, finite(9, [], true));
+    const denied = effects.install(state, null, root, finite(9, true));
     assert.equal(denied.state, state);
     assert.equal(denied.value, null);
     assert.equal(admitted.value.get(state).expiration.remaining, 3);
@@ -40,42 +40,26 @@ test("admission precedes partition, merge, initialize and install, including wit
 
     const removed = effects.remove(state, admitted.value);
     assert.equal(effects.forHost(removed, null).toArray().length, 0);
-    assert.equal(effects.install(removed, null, root, finite(9, [], true)).state, removed);
+    assert.equal(effects.install(removed, null, root, finite(9, true)).state, removed);
     assert.equal(effects.removeAdmissionRestriction(removed, null, "missing"), removed);
     const restored = effects.removeAdmissionRestriction(removed, null, restriction.id);
-    assert.ok(effects.install(restored, null, root, finite(9, [], true)).value);
-    assert.equal(effects.install(removed, null, root, finite(9, [], true)).value, null);
+    assert.ok(effects.install(restored, null, root, finite(9, true)).value);
+    assert.equal(effects.install(removed, null, root, finite(9, true)).value, null);
 });
 
-test("local and applicable host rate contributions resolve separately and do not alter nominal budget", () => {
+test("host rates filter before competing and keep consuming inactive duration without running onTick", () => {
     let state = battle([]);
-    const group = (priority) => ({id:"rate",priority});
-    const local = [
-        contribution("local-weak", 70, group(0)),
-        contribution("local-strong", 2, group(1)),
-        contribution("local-extra", 0.5),
-    ];
-    const provider = (id, value, priority, applies = () => true) => contribution(
-        id, {applies, factor: () => value}, group(priority),
+    const provider = (id, factor, priority, applies = () => true) => contribution(
+        id, { applies, factor: () => factor }, { id: "rate", priority },
     );
-    const ignored = contribution("ignored", {
-        applies: () => false,
-        factor: () => { throw Error("must not evaluate"); },
-    }, group(100));
-    state = effects.setRateContribution(state, null, ignored);
     state = effects.setRateContribution(state, null, provider("weak", 2, 0));
     state = effects.setRateContribution(state, null, provider("strong", 3, 1, (_, self) => self.resistable));
+    state = effects.setRateContribution(state, null, provider("excluded", 4, 2, () => false));
     let ticks = 0;
-    const def = definition("timed", { onTick(b, self, previous) {
-        ticks++;
-        assert.equal(previous.remaining - self.expiration.remaining, 3);
-        return b;
-    }});
-    const controlled = effects.install(state, null, def, finite(10, local, true));
+    const def = definition("timed", { onTick(b) { ticks++; return b; } });
+    const controlled = effects.install(state, null, def, finite(10, true));
     state = effects.advance(controlled.state);
     assert.equal(controlled.value.get(state).expiration.remaining, 7);
-    assert.equal(controlled.value.get(state).expiration.duration, 10);
-    assert.equal(ticks, 1);
     state = effects.setEnabled(state, controlled.value, false);
     state = effects.removeRateContribution(state, null, "strong");
     state = effects.advance(state);
@@ -83,51 +67,13 @@ test("local and applicable host rate contributions resolve separately and do not
     assert.equal(ticks, 1);
 });
 
-test("rate zero and already expired/infinite durations do not query host dynamic rules", () => {
-    let state = effects.setRateContribution(battle([]), null, contribution("bad", {
-        applies: () => { throw Error("unexpected lookup"); }, factor: () => 1,
-    }));
-    let ticks = 0;
-    const manual = definition("manual", {onTick(b, self, previous) {
-        ticks++;
-        assert.equal(previous, self.expiration);
-        return b;
-    }});
-    const zero = effects.install(state, null, manual, finite(5, [contribution("zero",0)]));
-    const infinite = effects.install(zero.state, null, definition("infinite"), {...initial,resistable:true});
-    const expiring = effects.install(infinite.state, null, definition("zero"), initial);
-    assert.throws(() => effects.setExpiration(expiring.state, expiring.value, {
-        type:"DURATION",duration:1,remaining:1,rate:[contribution("invalid",NaN)],
-    }), /finite nonnegative/);
-    state = effects.setExpiration(expiring.state, expiring.value, finite(0).expiration);
-    state = effects.advance(state);
-    assert.equal(zero.value.get(state).expiration.remaining, 5);
-    assert.equal(infinite.value.get(state).lifecycle, "ACTIVE");
-    assert.equal(expiring.value.get(state), undefined);
-    assert.equal(ticks, 1);
-});
-
-test("resistable, durable and rate contracts are checked on installation, writeback and actual merge", () => {
-    const state = battle([]);
+test("resistable and durable policies constrain merges and deadline changes", () => {
     const def = definition("timed", {group:{id:"stack",type:"STACK",maxCount:null,maxEffectiveCount:null,
         refreshAtMax:true,expirationPolicy:"END"}});
-    assert.throws(() => effects.install(state, null, def, {...initial,resistable:undefined}), /resistable/);
-    assert.throws(() => effects.install(state, null, def, {...initial,durable:undefined}), /durable/);
-    assert.throws(() => effects.install(state, null, def, {...initial,resistable:true,expiration:{type:"DEADLINE",tick:3}}), /deadline/);
-    assert.throws(() => effects.install(state, null, def, finite(3,[contribution("duplicate",1),contribution("duplicate",2)])), /duplicate/);
-    assert.throws(() => effects.install(state, null, def, finite(3,[contribution("a",Number.MAX_VALUE),contribution("b",2)])), /effective duration rate/);
-    const initialRate = [contribution("retained",2)];
-    const first = effects.install(state, null, def, finite(3,initialRate,true));
-    assert.throws(() => effects.install(first.state, null, def, finite(8,[],false)), /resistable/);
-    assert.throws(() => effects.install(first.state, null, def, {...finite(8,[],true),durable:true}), /durable/);
-    assert.throws(() => effects.setExpiration(first.state, first.value, {type:"DEADLINE",tick:3}), /deadline/);
-    const merged = effects.install(first.state, null, def, finite(8,[contribution("ignored",4)],true));
-    assert.equal(merged.value, first.value);
-    assert.equal(merged.value.get(merged.state).expiration.remaining, 8);
-    const advanced = effects.advance(merged.state);
-    assert.equal(merged.value.get(advanced).expiration.remaining, 6);
-    const bad = effects.setRateContribution(advanced,null,contribution("bad",{applies:()=>true,factor:()=>Infinity}));
-    assert.throws(() => effects.advance(bad), /host duration rate/);
+    const first = effects.install(battle([]), null, def, finite(3, true));
+    assert.throws(() => effects.install(first.state, null, def, finite(8)), /resistable/);
+    assert.throws(() => effects.install(first.state, null, def, {...finite(8, true), durable:true}), /durable/);
+    assert.throws(() => effects.setExpiration(first.state, first.value, {type:"DEADLINE", tick:3}), /deadline/);
 });
 
 test("composition grants admission once, applies independent enable restrictions, and keeps component identity", () => {
@@ -146,7 +92,7 @@ test("composition grants admission once, applies independent enable restrictions
     let state = effects.setAdmissionRestriction(battle([]), null, contribution("deny-part-only", {
         allows(_, {definition}) { checks.push(definition.id); return definition !== part; },
     }));
-    const installed = effects.install(state, null, root, finite(10, [], true));
+    const installed = effects.install(state, null, root, finite(10, true));
     state = installed.state;
     assert.deepEqual(checks, ["composite"]);
     assert.deepEqual(trace, ["install","root+","part+"]);

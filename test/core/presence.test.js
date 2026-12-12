@@ -86,7 +86,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     state = started.state;
     const installed = effects.install(state, owner, {
         id: "ordinary-duration", group: null, initialize: () => ({}),
-    }, { ...effectInitial, expiration: { type: "DURATION", duration: 3, remaining: 3, rate: [] } });
+    }, { ...effectInitial, expiration: effects.duration(3) });
     state = installed.state;
     for (const target of targets) state = blocking.acquire(state, owner, target);
     let notifications = 0;

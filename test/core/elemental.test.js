@@ -118,7 +118,7 @@ test("EP-06: reducing recovery preserves elapsed time, immediately refills from 
 
     state = elemental.reduceDuration(state, target, 150);
     assert.deepEqual(burst.get(state).expiration, {
-        type: "DURATION", duration: 450, remaining: 270, rate: [],
+        type: "DURATION", duration: 450, remaining: 270,
     });
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(200));
 
@@ -172,7 +172,7 @@ test("EP-06: immediate recovery completion retains independent stun and cannot o
     assert.deepEqual(get(state, 0).elemental.recovery.trackedRoots, [restarted]);
     assert.deepEqual(get(state, 0).elemental.ep, elemental.elementValues(0));
     assert.deepEqual(restarted.get(state).expiration, {
-        type: "DURATION", duration: 300, remaining: 300, rate: [],
+        type: "DURATION", duration: 300, remaining: 300,
     });
     assert.equal(originalRecovery.get(state), undefined);
 
@@ -548,7 +548,7 @@ test("EP-03: Phase 5-created recovery advances in Phase 6 before its newly creat
         },
     }, {
         source: null, scopes: [], resistable: false, durable: false, enabled: true,
-        expiration: { type: "DURATION", duration: 2, remaining: 2, rate: [] },
+        expiration: effects.duration(2),
     }).state;
     state = step(state, []);
     assert.equal(host.get(state).elemental.recovery.elapsedTicks, 1);
@@ -649,7 +649,7 @@ test("EP-06: shrink only current tracked roots, preserving independent periods a
     state = elemental.reduceDuration(state, host, 299);
     assert.equal(host.get(state).elemental.recovery, null);
     assert.equal(outer.get(state), undefined);
-    assert.deepEqual(inner.get(state).expiration, { type: "DURATION", duration: 450, remaining: 150, rate: [] });
+    assert.deepEqual(inner.get(state).expiration, { type: "DURATION", duration: 450, remaining: 150 });
     assert.deepEqual(independentRef.get(state).expiration, independent.expiration);
 
     // Another round cannot shorten the old root or its independent child.
@@ -663,7 +663,7 @@ test("EP-06: shrink only current tracked roots, preserving independent periods a
         id: "ordinary", group: null, initialize: () => ({}),
     }, {
         source: null, scopes: [], resistable: false, durable: false, enabled: true,
-        expiration: { type: "DURATION", duration: 200, remaining: 200, rate: [] },
+        expiration: effects.duration(200),
     });
     state = update(ordinary.state, host, elemental.setContribution("burstRecoverySpeed", {
         id: "speed", group: null, value: [modifier({ finalScaler: 2 })],

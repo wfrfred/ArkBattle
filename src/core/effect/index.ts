@@ -27,6 +27,7 @@ export { get, all, forHost, componentsOf, hasStack, stacks } from "./query.js";
 export {
     allowsAdmission,
     allowsEnable,
+    resolveRate,
     type AdmissionContext,
     type EnableContext,
     type RateRule,

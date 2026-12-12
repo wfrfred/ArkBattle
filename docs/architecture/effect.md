@@ -35,7 +35,7 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 `Definition.id` 是稳定的机制标识，不同机制不得共用 ID。同一机制的不同工厂产物或配置可以共用 ID，但必须遵守同一 State 和宿主类型契约。需要从异构 Effect 查询结果恢复具体类型时，由机制声明处提供基于其 ID 的类型守卫，调用者不自行以字符串和类型断言恢复私有 State。精确匹配某份 Definition 仍使用对象身份；机制 ID 不替代运行实例 Ref、数字 ID 或分组 ID。
 
-`Expiration` 不再携带叠层政策泛型。DECAY 叠层及 `resistable` 实例只允许 DURATION／INFINITE，不能使用绝对 DEADLINE。其他普通效果与 END 叠层允许全部时间形式。普通初始期限由 `duration(ticks)` 创建，duration 与 remaining 均为 ticks，rate 初始为空；安装和 `setExpiration` 在实际输入边界检查约束。
+`Expiration` 不再携带叠层政策泛型。DECAY 叠层及 `resistable` 实例只允许 DURATION／INFINITE，不能使用绝对 DEADLINE。其他普通效果与 END 叠层允许全部时间形式。普通初始期限由 `duration(ticks)` 创建，duration 与 remaining 均为 ticks；安装和 `setExpiration` 在实际输入边界检查约束。
 
 ### 存储与查询
 
@@ -87,7 +87,7 @@ Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺
 
 ### 宿主规则
 
-`setAdmissionRestriction`／`removeAdmissionRestriction`、`setEnableRestriction`／`removeEnableRestriction`、`setRateContribution`／`removeRateContribution` 以 HostRef、贡献 ID 登记或撤销。准入与生效复用 `Restriction<C>`；准入上下文包含 host、source、待施加 definition、resistable，生效上下文包含当前实例。`allowsAdmission` 是纯查询，特殊显式刷新／转换程序应在修改已有实例前检查目标准入。准入失败不自动清理已有实例，主动移除由具体效果决定；enable 不改变 enabled。RateRule 独立提供 `applies(battle,self)`、`factor(battle,self)`，只参与 DURATION 扣量，不触发启停协调。标准规则提供者通过自身启停登记撤销输出、按实际生命周期负责清理；通用引擎不解释具体异常身份。
+`setAdmissionRestriction`／`removeAdmissionRestriction`、`setEnableRestriction`／`removeEnableRestriction`、`setRateContribution`／`removeRateContribution` 以 HostRef、贡献 ID 登记或撤销。准入与生效复用 `Restriction<C>`；准入上下文包含 host、source、待施加 definition、resistable，生效上下文包含当前实例。`allowsAdmission` 是纯查询，特殊显式刷新／转换程序应在修改已有实例前检查目标准入。准入失败不自动清理已有实例，主动移除由具体效果决定；enable 不改变 enabled。RateRule 独立提供 `applies(battle,self)`、`factor(battle,self)`，参与实例时间倍率求值，不触发启停协调。标准规则提供者通过自身启停登记撤销输出、按实际生命周期负责清理；通用引擎不解释具体异常身份。
 
 ### 重复施加与叠层
 
@@ -99,7 +99,7 @@ Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺
 | EXTEND | 保留实例，以本次完整持续时间补足剩余时间；无限输入可使其无限。 |
 | EXTEND_TIME | 保留实例，有限输入同时增加完整预算和剩余量；无限输入不参与加算。 |
 
-Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable、durable 一致；DEFAULT 候补各自持有这些实例事实。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DURATION 保留本地 rate 贡献，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
+Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable、durable 一致；DEFAULT 候补各自持有这些实例事实。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
 
 STACK 实际上限控制可积累层数，`stacks(self)` 返回受有效上限限制的业务层数，null 表示无上限。到期 END 结束整个实例；DECAY 尚有多层时减一并重置 `remaining = duration`，最后一层结束。无限期不会自然衰减。
 
@@ -157,11 +157,17 @@ onEnd 请求 Unit 离场会先标记 ENDING，宿主等到整个 Effect Finalize
 
 Runtime 每 Tick 在 Schedule／Unit tick 后、Elemental／Skill 前调用一次 Effect.advance，按全场登记顺序固定本次身份候选，包含所有宿主及无宿主程序；新装实例不加入已经固定的候选。
 
-Expiration 有三种形式：DURATION 保存完整重启预算 duration、当前 remaining 与本地 rate 贡献集合（`readonly Contribution<number>[]`）；DEADLINE 保存绝对 Tick；INFINITE 不自动到期。duration 与 remaining 始终是未折算的时间预算，remaining 可大于 duration，刷新当前余量不自动改重启预算。rate 元素表示乘算因子，空集合的乘积为每 Tick 1，零因子暂停自动扣时。
+DURATION 保存未折算的重启预算 `duration` 和当前余量 `remaining`。余量可以超过重启预算，刷新余量不改重启预算。DEADLINE 在指定世界 Tick 到期，INFINITE 不自动到期。
 
-ACTIVE／INACTIVE 先自动扣减并发布时间，再仅对 ACTIVE 调用 onTick；第三参数保存本次推进前的时间样本。扣量为本地有效贡献乘积与宿主有效 rate 贡献乘积之积，两套集合分别解析既有竞争规则，宿主贡献先以 `applies` 筛选再竞争，仅求值有效规则的 `factor`。没有剩余预算或本地有效零因子时不求值宿主倍率；空贡献走快速路径。有效因子及最终扣量有限非负，零因子压制其他乘算因子；不存储有效倍率缓存。随后重读实例和时间，按普通／STACK 政策到期。自动扣到零仍执行最后一次自身业务，回调续期或转换时间形式以最新结果为准。
+`resolveRate(battle, self)` 实时查询实例每个世界 Tick 流逝的时间，默认 1。唯一来源是 `HostRules.rate`，先按 `applies` 筛选，再按 Contribution 分组选胜，最后将有效规则的 `factor` 相乘。因子与结果均须有限非负，零因子暂停时间。单实例规则可按 Ref 筛选。查询不依赖期限形式或剩余量，也不缓存结果，帧内修改规则会影响后续查询。
 
-有效零倍率不自动扣时，但 ACTIVE 仍运行 onTick；DEADLINE／INFINITE 的 ACTIVE 实例也照常执行业务且不求值 rate。INACTIVE 不补发暂停期间的输出。周期相位归具体 Definition；需要保留绝对相位而跳过错过的周期时，使用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`（正周期，返回严格晚于当前 Tick 的最近原相位期限）。该纯查询不派发或补发输出，不代替业务的资格判定。宿主 rate 规则仅修正期限推进，不缩放世界帧、内部周期或 onTick 次数。依赖结束可能取消尚未轮到的子实例本轮回调；不新增特殊 Tick 排序或共享时钟。
+ACTIVE 和 INACTIVE 都先扣减并发布 DURATION，只有 ACTIVE 执行一次 `onTick(battle, self, previous)`，第三参数是推进前的期限。零倍率、无限期和到期帧仍执行回调。随后重读实例和期限，按普通／STACK 政策结算到期，回调可续期或结束实例。停用期间不补发业务。依赖结束可能取消尚未轮到的子实例本轮回调。
+
+### 周期与世界时间
+
+[Timer](../../src/core/common/timer.ts) 是由业务持有的不可变值。`periodic(interval, initial = interval)` 接受正周期及非负首等，单位为 Tick，可用小数。普通周期在 onTick 中用 `advance(timer, resolveRate(battle, self))` 扣去完整步长，包括期限余量已归零的末帧。DURATION 和 Timer 都按余量 ≤ 1e-8 Tick 判定到期。Timer 每次推进最多触发一次，只加回一个周期，保留超期量和变速前的进度。返回的新 timer 及 triggered 由业务接续，计数、暂停、重置和同帧输出顺序由消费者决定。
+
+独立的世界周期可以固定步长 1。绝对截止时间用 `battle.tick`，需要跳过错过的输出并保留原相位时用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`，返回严格晚于当前 Tick 的最近原相位期限。普通周期与期限共同变速的依据见[普通 Buff 隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)，未覆盖运行时热更。
 
 ### 必要回归场景
 
@@ -229,11 +235,11 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
-[resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
+[resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立实例的时间倍率乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 仍无到期时间，其普通周期同样接受抵抗。
 
 [麻痹与震颤](elemental.md#麻痹层与独立震颤) 各自独立。麻痹用宿主共享 STACK，`applyParalysis` 逐层施加。`paralysisLimit` 的临时限额与 `paralysisRetention` 的保层率可分别绑定作用域。溢出逐层发 `paralysisOverflow`，麻痹成功引发震颤发 `paralysisTriggered`，震颤首次有效发 `palsyingStarted`。后两项可以独立发生。释放尝试由麻痹直接拒绝，震颤沿用标准控制限制与行动中断。
 
-标准抗性模块保留独立的 Unit `acquired` Hook。普通抵抗在自身 `onInstall` 内通知 `ORDINARY_START`，早于通用 `started`。抵抗实际启用时再通知 `ENABLED`，包括旧实例重新生效。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
+标准抗性模块保留独立的 Unit `acquired` Hook。普通抵抗在自身 `onInstall` 内通知 `ORDINARY_START`，早于通用 `started`。抵抗实际启用时再通知 `ENABLED`，包括旧实例重新生效。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
 [visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制。标准 `invisibleAnti` 只拒绝和清除 raw `invisible`，不匹配 `camouflage`；其与同时压制两者的反隐免疫不同。普通缴械免疫／Anti 与 raw 隐匿 Anti 配置证据见 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
 

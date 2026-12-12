@@ -6,13 +6,14 @@ import { spawn } from "../../helpers/unit.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as effects from "../../../dist/core/effect/index.js";
+import * as timer from "../../../dist/core/common/timer.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { acquired, resistance, abnormalResistance, resolveResistance } from "../../../dist/core/effects/abnormal/index.js";
 
 const plain = id => ({ id, group: null, initialize: () => ({}) });
 const timed = (duration, resistable = true) => ({
     ...effectInitial, resistable,
-    expiration: { type: "DURATION", duration, remaining: duration, rate: [] },
+    expiration: effects.duration(duration),
 });
 const tick = state => effects.advance({ ...state, tick: state.tick + 1 });
 const remaining = (ref, state) => ref.get(state).expiration.remaining;
@@ -51,7 +52,7 @@ test("ordinary resistance picks the strongest candidate; specialist families sum
     const root = effects.composeEffect(plain("test/combined"), [a, b]);
     const combined = effects.install(state, host, root, timed(100));
     const standalone = effects.install(combined.state, host, b, timed(100));
-    const unrelated = effects.install(standalone.state, host, plain("test/a/child"), timed(100));
+    const unrelated = effects.install(standalone.state, host, plain("test/a/child"), { ...effectInitial, resistable: true });
     const nonresistable = effects.install(unrelated.state, host, root, timed(100, false));
     const weaker = effects.install(nonresistable.state, host, resistance(0.25), effectInitial);
     const ordinary = effects.install(weaker.state, host, resistance(0.5), effectInitial);
@@ -67,7 +68,7 @@ test("ordinary resistance picks the strongest candidate; specialist families sum
     work = tick(work);
     assert.equal(remaining(combined.value, work), 96);
     near(remaining(standalone.value, work), 100 - 1 / (0.5 * 0.6));
-    assert.equal(remaining(unrelated.value, work), 98);
+    assert.equal(effects.resolveRate(work, unrelated.value.get(work)), 2);
     assert.equal(remaining(nonresistable.value, work), 99);
 
     // Static root identity, not the current set of live components, determines matching.
@@ -91,6 +92,25 @@ test("ordinary resistance picks the strongest candidate; specialist families sum
     before = remaining(combined.value, work);
     work = tick(work);
     near(remaining(combined.value, work), before - 1 / 0.6);
+});
+
+test("ordinary periods consume the full resistance step through the expiration tick", () => {
+    const { state, host } = fixture();
+    const frames = [];
+    const provider = effects.install(state, host, resistance(0.3), effectInitial);
+    const periodic = effects.install(provider.state, host, {
+        ...plain("test/periodic"),
+        initialize: () => timer.periodic(30),
+        onTick(current, self) {
+            const next = timer.advance(self.state, effects.resolveRate(current, self));
+            if (next.triggered) frames.push(current.tick);
+            return effects.setState(current, self.ref, next.timer);
+        },
+    }, timed(120));
+    let work = periodic.state;
+    for (let i = 0; i < 84; i++) work = tick(work);
+    assert.deepEqual(frames, [21, 42, 63, 84]);
+    assert.equal(periodic.value.get(work), undefined);
 });
 
 test("ordinary and specialist resistance share a single denominator clamp and raw budget", () => {

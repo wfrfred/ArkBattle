@@ -14,7 +14,7 @@
 | [函数式内核](functional-core.md) | 历史 State 保持可重放，候选查询、状态接续及异常不修改原输入 | [Runtime](../../test/core/runtime.test.js) |
 | [接口约定](api-conventions.md) | 可重放查询按需求值，组合保留顺序、短路和唯一性 | [Query](../../test/common/query.test.js) |
 | [接口约定](api-conventions.md) | 稳定排序和限量选取、集合差补及去重 | [Order](../../test/common/order.test.js)、[Diff](../../test/common/diff.test.js) |
-| [Effect](effect.md#6-时间推进) | 跳过错过的周期时保留原时间相位，不生成补发次数 | [Tick](../../test/common/tick.test.js) |
+| [Effect](effect.md#6-时间推进) | Timer 支持首等与变速，每次最多触发一次并保留超期量。绝对周期跳过漏发并保留相位 | [Tick](../../test/common/tick.test.js) |
 | [接口约定](api-conventions.md) | 持久集合按键和身份访问，替换与历史版本语义一致 | [Store](../../test/common/store.test.js) |
 | [Attribute](attribute.md) | 有效贡献选择、独立来源组合、数值乘区与范围求值 | [Contribution](../../test/common/contribution.test.js)、[Modifier](../../test/common/modifier.test.js)、[Attribute](../../test/core/attribute.test.js) |
 | [函数式内核](functional-core.md) | 随机状态显式推进，重放确定，无放回及无消费边界 | [RNG](../../test/common/rng.test.js) |
@@ -46,7 +46,7 @@
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
 | [Effect](effect.md) | 异常干预区分机制身份，覆盖仅 raw 隐匿 Anti、停顿 DEFAULT 竞争及标准有效身份查询 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
 | [Effect](effect.md)、[Blocking](blocking.md) | 普通与强制缴械的无敌和干预差异、自缚的移动与转向限制、禁挡的双端关系解除、放逐的在场身份及组合免疫 | [缴械与自缚](../../test/core/effects/force-disarm-and-self-bind.test.js)、[禁挡与放逐](../../test/core/effects/block-free-and-isolate.test.js) |
-| [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立，普通抵抗 acquired 与 Effect started 时序 | [抵抗](../../test/core/effects/resistance.test.js) |
+| [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，普通周期与期限共同变速并保留到期帧触发，普通抵抗 acquired 与 Effect started 时序 | [抵抗](../../test/core/effects/resistance.test.js) |
 | [Effect](effect.md) | 零期限可抵抗输入及同源停顿候补可观察，开始阶段反制眩晕保留行动与阻挡；标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，两套寒冷转换及派生历史独立、跨来源精确清除 Holder、直冻与 Holder 共用减抗 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 冻结专属抗性覆盖三种冻结身份，配对 Holder 分别随各自寒冷父项的时钟结束 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |
 | [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空／地缚有效旗标存在期竞争，低优先普通贡献／Definition 默认恢复、实际胜出限制和查询、地缚边沿解除及 raw 浮空禁移独立 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |

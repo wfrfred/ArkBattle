@@ -64,7 +64,7 @@ function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = fals
 }
 
 function timed(ticks) {
-    return { ...effectInitial, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } };
+    return { ...effectInitial, expiration: effects.duration(ticks) };
 }
 
 function actionRef(state, host, definition) {

@@ -62,7 +62,7 @@ function fixture() {
 
 const timed = ticks => ({
     ...effectInitial,
-    expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] },
+    expiration: effects.duration(ticks),
 });
 const fear = createFear(() => false);
 const attract = createAttract([0, 0]);

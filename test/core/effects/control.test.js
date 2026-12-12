@@ -53,7 +53,7 @@ function canMove(state, reference) {
 }
 
 function timed(ticks) {
-    return { ...effectInitial, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } };
+    return { ...effectInitial, expiration: effects.duration(ticks) };
 }
 
 function advance(state, tick) {

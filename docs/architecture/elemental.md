@@ -25,7 +25,7 @@ elementResistance 只用于 EP 损伤，damageResistance 只用于 HP 元素伤�
 
 Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 durationTicks（根初始寿命与恢复初始预算），group 固定为 null。具体爆发通过 `burst.create(input)` 装配 Definition，Input 提供 id、durationTicks、initialize 和可选的 onInstall／onEnable／onDisable／onTick，不提供分组或结束程序。工厂统一处理爆发根的入场与结束通知，并按该根 Effect Ref 登记／撤销宿主扣时 RateRule；具体回调只实现爆发特有业务。EP 恢复由 Elemental 单独推进。Definition／Burst 的泛型保留具体私有 State 与回调配对，实例 Definition 和异构爆发表统一使用公共 `EraseCallbacks`；安装时恢复已经配对的程序。安装时提供普通 DURATION，`duration = remaining = durationTicks`，无需本地时钟覆盖。每个根使用自己的 Effect Ref；当前 Recovery 追踪本轮加入的实际根，不以 Effect 是否存活推断恢复资格；结束的根留下的失效 Ref 不再参与缩时。
 
-持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立于恢复保留；侵蚀的元素／物理预设分别声明耐久减防与普通减防（固定原表 buff_table.json 的 ep_break_water_enemy 为 durable，battle/buff_template_data.json 中 ep_break_water_char 派生 ep_water_def_down 非 durable），普通清洗仅保留前者（[Case 25 §15](../research/cases/25-elemental-burst-recovery-timing.md#15-侵蚀减防的耐久资格2026-12-09)）。永久性由规则决定，不按数值正负推导。
+持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 只对实际爆发根提供当前 burstRecoverySpeed，根的 DURATION 按该倍率扣时，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立于恢复保留；侵蚀的元素／物理预设分别声明耐久减防与普通减防（固定原表 buff_table.json 的 ep_break_water_enemy 为 durable，battle/buff_template_data.json 中 ep_break_water_char 派生 ep_water_def_down 非 durable），普通清洗仅保留前者（[Case 25 §15](../research/cases/25-elemental-burst-recovery-timing.md#15-侵蚀减防的耐久资格2026-12-09)）。永久性由规则决定，不按数值正负推导。
 
 ### 麻痹层与独立震颤
 
@@ -62,7 +62,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。加层和限额变化保留时钟。自然掉层不抽保层概率，不施加震颤，不发触发通知。最后一层消失时，层实例及其 Hook 一起结束。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。
 
-### 凋亡的普通周期与减攻
+### 凋亡的独立周期与减攻
 
 凋亡的周期不消费恢复预算或根已推进寿命，而由各根私有的普通世界 Tick 计时，每 30 次 ACTIVE Tick 产生一脉冲。我方预设每脉冲扣 SP 并结算法术伤害，根结束清理封技与阻止 SP 回复；敌方预设结算元素伤害，并按实际经过的有效秒数从初始减攻比例逐秒线性恢复；`attackReductionDurationTicks` 配置独立曲线时长（标准 15 秒），不因根被缩时而加速。逐秒替换的减攻为绑定爆发根的 [标准虚弱](effect.md#标准属性效果) 子项，与其他虚弱来源共同取强；达到该时长时移除该子项，若低恢复速度令根继续存续，周期输出仍继续；根提前结束则当即清理持续减攻和未来周期。恢复预算或根寿命的暂停不会单独暂停有效周期。该实现以私有 elapsedTicks 及脉冲间隔表达原生非根 key 子程序的普通步长，不需额外创建专用定时 Effect，依据[案例25第14节](../research/cases/25-elemental-burst-recovery-timing.md#141-恢复变速不等于所有爆发业务变速)。
 

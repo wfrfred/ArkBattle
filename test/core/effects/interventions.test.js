@@ -10,7 +10,7 @@ import * as effects from "../../../dist/core/effect/index.js";
 import { stun, coldForEnemy, coldForAlly, frozenForEnemy, frozenHolder, frozenForAlly, applyColdForEnemy, applyColdForAlly, stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity, stunPurification, resistableAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
 
 const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false, durable: false };
-const timed = (ticks, resistable = false) => ({ ...initial, resistable, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } });
+const timed = (ticks, resistable = false) => ({ ...initial, resistable, expiration: effects.duration(ticks) });
 const simple = (id, extra = {}) => ({ id, group: null, initialize: () => ({}), ...extra });
 const suppress = (state, host, definitions) => effects.setEnableRestriction(state, host, {
     id: "test-suppression", group: null,
