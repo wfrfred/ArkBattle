@@ -81,7 +81,7 @@
 | [Deployment](deployment.md) | Card／Unit 身份、消耗与费用、部署位置和退出清理、库存和再部署政策；通过撤退资格后的专属完整业务接管；部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../test/core/deployment.test.js) |
 | [Occupancy](occupancy.md) | 配对发布与通知一致，旧配对结束不能清除新配对 | [Occupancy](../../test/core/occupancy.test.js) |
 | [Projectile](projectile.md) | 弹道登记、固定阶段候选、消除及结束身份，回调重入不会重复推进或结束 | [Projectile](../../test/core/projectile.test.js) |
-| [Terrain](terrain.md) | 地格接触与业务周期独立，地图和地形状态变更清理实际作用；CLEARED 后精确接触重连，净化不重连 | [Terrain](../../test/content/terrain.test.js) |
+| [Terrain](terrain.md) | 地格接触与业务周期独立，活性源石被覆盖时期限继续、周期暂停，地图和地形状态变更清理实际作用。CLEARED 后精确接触重连，净化不重连 | [Terrain](../../test/content/terrain.test.js) |
 
 ## Hook 与伤害治疗的回归语义
 
@@ -94,7 +94,7 @@
 | [Resource](resource.md#攻击命中快照) | 攻击快照失手在准入后、HIT 回复与闪避前取消，独立原因权限、常规接收派发及来源离场后快照有效；BUFF 和独立输出不因此取消 | [Apply](../../test/core/resource/application.test.js) |
 | [Vitality](vitality.md) | 生命债务、自然回复、生命保护和当前容量，资源写入与真正死亡相区分 | [Vitality](../../test/core/vitality.test.js) |
 | [Elemental](elemental.md) | 五型 EP 独立损失与恢复；爆发事件及唯一恢复周期分离，同步重入和离场不覆盖新轮，根寿命独立于恢复预算 | [Elemental](../../test/core/elemental.test.js) |
-| [Elemental](elemental.md) | 标准爆发实际输出、永久及独立产物、世界 Tick 周期与寿命变速、行动计数 | [标准爆发](../../test/core/effects/elemental.test.js) |
+| [Elemental](elemental.md) | 标准爆发实际输出、永久及独立产物、固定步长周期与寿命变速、行动计数 | [标准爆发](../../test/core/effects/elemental.test.js) |
 
 ## Event 的回归语义
 

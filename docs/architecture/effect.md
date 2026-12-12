@@ -167,7 +167,11 @@ ACTIVE 和 INACTIVE 都先扣减并发布 DURATION，只有 ACTIVE 执行一次 
 
 [Timer](../../src/core/common/timer.ts) 是由业务持有的不可变值。`periodic(interval, initial = interval)` 接受正周期及非负首等，单位为 Tick，可用小数。普通周期在 onTick 中用 `advance(timer, resolveRate(battle, self))` 扣去完整步长，包括期限余量已归零的末帧。DURATION 和 Timer 都按余量 ≤ 1e-8 Tick 判定到期。Timer 每次推进最多触发一次，只加回一个周期，保留超期量和变速前的进度。返回的新 timer 及 triggered 由业务接续，计数、暂停、重置和同帧输出顺序由消费者决定。
 
-独立的世界周期可以固定步长 1。绝对截止时间用 `battle.tick`，需要跳过错过的输出并保留原相位时用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`，返回严格晚于当前 Tick 的最近原相位期限。普通周期与期限共同变速的依据见[普通 Buff 隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)，未覆盖运行时热更。
+固定步长的周期使用 `advance(timer, 1)`，例如[凋亡与狂躁](elemental.md#凋亡的独立周期与减攻)与[活性源石](terrain.md)。它们只累计 ACTIVE 回调次数，停用时暂停，重新启用后接续。EXTEND 续期保留已有计时进度。若业务从安装后的下一帧才开始计时，且可能在当帧 Effect 推进前安装，须跳过安装帧的扣时，见[共享毒伤](../../src/content/common/effects/poison.ts)。
+
+绝对截止时间用 `battle.tick`。需要跳过错过的输出并保留原相位时用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`，返回严格晚于当前 Tick 的最近原相位期限。例如[弹道驻留窗](../../src/content/common/projectiles/arrival-pulse.ts)在抵达时立即首击，之后以抵达时刻为周期起点，期满优先于命中。
+
+普通周期与期限共同变速的依据见[普通 Buff 隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)，未覆盖运行时热更。
 
 ### 必要回归场景
 

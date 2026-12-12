@@ -116,7 +116,7 @@ tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，�
 
 落点范围索敌由具体内容决定何时读取来源。空爆这类弹道可在发射时保存来源 Ref 与选敌所用的 Unit 样本，抵达时按 Ref 读取当前来源，身份失效时使用样本。`targeting.damage(source)` 绑定选定的来源，输出时传入当前 `BattleState`，再过滤当前落点的候选。 [空爆案例](../research/cases/33-targeting-and-targetable-pipeline.md#46-来源离场后的真实群攻弹道)
 
-慑砂 S2 的抵达后延时爆炸、承曦格雷伊 S2 的抵达后周期业务说明不同边界，具体内容尚未接入；不能以测试夹具替代内容程序。
+承曦格雷伊 S2 与 Miss.Christine S2 共用[弹道驻留窗](../../src/content/common/projectiles/arrival-pulse.ts)。抵达时立即获得首击资格，后续按抵达时刻排期，期满优先于命中。慑砂 S2 的抵达后延时爆炸尚未接入。
 
 ## 8. 内容接入与研究依据
 
