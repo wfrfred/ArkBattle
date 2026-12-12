@@ -183,7 +183,15 @@ R_b = max(0, 各 raw flag 的 S_f)
 
 **麻痹的两个身份及显式程序（D/N/I）**：镜像 `common_palsy_immune` 显式列出 PALSY 与 PALSYING；`enemy_stmkgt_t[reborn_bomb]` 只含后者，`enemy_tjgly_dive` 对前后二者同时列出普通 Immune 和 Anti。不能把它们合并为一个解释为「禁止/删除一切麻痹现象」的开关。Case25 §12 已确认标准神经爆发在 PALSY Immune 条件下跳过加层但仍结算伤害；已存在层不因该条件执行重置或清除，既有独立抵抗落层时钟亦没有免疫门槛。
 
-普通 `palsy[stack]` 的 ON_ABILITY_START 检查 PALSY Immune，再按合格 ATTACK_OR_COMBAT 安装独立触发项；ON_BUFF_TRIGGER 先尝试创建 `palsying`（允许 AddBuff 失败），再消费层数，最后 TriggerPalsy。当前原生 Enemy.OnTriggerPalsy #78796 在 0x180aecda2 调用有效 PALSYING getter（0x180749db9 查询 flag 40），为 false 于 0x180aecda9 跳到 0x180aece46 直接返回；有效震颤才进入 0x180aece09 的 DoFinish 和状态机切换。故只具有 PALSYING Immune／Anti 而可被 PALSY 触发时，标准剩余层仍被消费，但在无其他有效 PALSYING 时本次震颤不取消攻击，不产生该控制状态。反过来 PALSY Immune 或 Anti 不自动停用或结束已经独立存在的震颤。实际 `palsy_trigger` 有两秒延迟和多个独立事件，普通模板的已置入触发和强制 ON_BUFF_TRIGGER 路径没有显式重新检查 PALSY Immune；这不等价于持续轮询免疫，已有触发项与后置获得免疫的精确时序尚不穷尽。项目目前简化在 beforeRelease 处观察麻痹触发，若沿用该建模选择，需在此检查 PALSY Immune 并保留已有层及其自然掉层，不能因此宣称已复刻独立延迟触发。直接赋予 PALSYING 的 0.5s 控制仍依附其自身身份。
+### 敌方普通释放与两秒触发（2026-12-12 更正）
+
+**同版原生静态核对（N）**。此前把 `Enemy.OnTriggerPalsy` 的震颤条件扩展到了释放判定。对普通 `Enemy` 的 `AbilityStandard`，**仅有 PALSYING Immune／Anti 仍会因有效 PALSY 被拒绝释放**。在[释放前通知](../evidence/b6-ritualist-20261211/native.json#L18274)之后，`OnSpellStart` 调用 [Enemy.CanDoAbilitySpellOn #78797](../evidence/palsy-release-20261212/native.json#L91)。能力未豁免且属于 `ATTACK_OR_COMBAT` 时，该处读有效 PALSY（39），为真就写入 `FinishReason.PALSY`（4）并返回 false，跳过 `ExecuteSpell`。即使麻痹刚在释放前生效，也会参与这次检查。施法仍进行且主人有效时，拒绝分支经 [FinishIfNot 和 OnCastEnd](../evidence/palsy-release-20261212/README.md) 派发结束事件。
+
+**标准模板（D）**。[结束事件](../evidence/b5-primal-caster-20261211/tables.json#L9497)按原因 PALSY 强制触发麻痹层。另一路由 [ON_ABILITY_START](../evidence/b5-primal-caster-20261211/tables.json#L9471) 检查 PALSY 未免疫、能力家族和豁免，安装[一次性两秒触发项](../evidence/b5-primal-caster-20261211/tables.json#L9161)，到期[按宿主查找麻痹层](../evidence/b5-primal-caster-20261211/tables.json#L9819)。两路共用带重入保护的 [ON_BUFF_TRIGGER](../evidence/b5-primal-caster-20261211/tables.json#L9392)，先尝试创建独立的 0.5 秒震颤，允许安装失败，再结算保层或扣一层，最后执行 `TriggerPalsy`。已安装的延迟项到期和强制触发节点均未见再次显式检查 PALSY Immune。PALSY Immune／Anti 也不自动停用或结束已有独立震颤。
+
+**震颤中断（N）**。[Enemy.OnTriggerPalsy #78796](../evidence/b5-primal-caster-20261211/native.json#L12919) 读有效 PALSYING（40）。无有效震颤时直接返回，有效时才可能结束正在进行的战斗能力并请求震颤状态。因此两秒触发本身只有靠有效震颤才能中断行动，释放检查已作出的拒绝则不会因震颤失败而撤销。[震颤状态的普通分支](../evidence/palsy-release-20261212/native.json#L304)在震颤失效后允许切出，未见另加独立恢复期的依据。
+
+**长前摇反例（I，未实机）**。假设仅震颤免疫、无保层、无其他层数变化或中断，合格释放晚于两秒。起始一层时到期扣尽，随后可通过麻痹检查。起始两层时到期尚余一层有效麻痹，行动继续到释放时仍会被拒绝，并经结束事件再次触发麻痹。故 [Case 89](89-primal-caster-paralysis-and-damage-bases.md) 所述互斥只适用于两秒触发已中断该行动的情形。未核实同帧顺序、并行动作、后置免疫的全部时序及特化能力。
 
 以上为标准模板及已核普通原生分支的静态结论，未运行客户端、未确认热更新。不会把原生具体配置的额外回调强制推广到所有同类 Effect／复合实例，也不将逐 flag 语义机械地扩张为每个 Definition 的全件免疫。
 

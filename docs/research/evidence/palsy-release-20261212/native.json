@@ -1,0 +1,371 @@
+{
+  "checkedOn": "2026-12-12",
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    }
+  },
+  "enums": [
+    {
+      "typename": "Torappu.Battle.Ability/FamilyGroupMask",
+      "fields": [
+        {
+          "name": "ATTACK_OR_COMBAT",
+          "field": 69976,
+          "metadataOffset": 22643594,
+          "byte": "06",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Ability/FinishReason",
+      "fields": [
+        {
+          "name": "PALSY",
+          "field": 69989,
+          "metadataOffset": 22643605,
+          "byte": "08",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.AbnormalFlag",
+      "fields": [
+        {
+          "name": "PALSY",
+          "field": 328727,
+          "metadataOffset": 22751790,
+          "byte": "4e",
+          "value": 39
+        },
+        {
+          "name": "PALSYING",
+          "field": 328728,
+          "metadataOffset": 22751791,
+          "byte": "50",
+          "value": 40
+        }
+      ]
+    }
+  ],
+  "typename": "Torappu.Battle.Ability",
+  "fields": [
+    {
+      "index": 69851,
+      "name": "m_isCasting",
+      "typeName": "bool",
+      "offset": 96
+    },
+    {
+      "index": 69861,
+      "name": "<abilityFinishReason>k__BackingField",
+      "typeName": "Torappu.Battle.Ability/FinishReason",
+      "offset": 188
+    }
+  ],
+  "methods": [
+    {
+      "index": 78797,
+      "fullname": "Torappu.Battle.Enemy.CanDoAbilitySpellOn",
+      "address": "0x180ae5330",
+      "returnType": "bool",
+      "parameters": [
+        "Torappu.Battle.Ability ability",
+        "Torappu.Battle.Ability/FinishReason& reason"
+      ],
+      "slot": 136,
+      "selectedInstructions": [
+        "0x180ae5346: 498bf8  mov rdi, r8",
+        "0x180ae5349: 488bda  mov rbx, rdx",
+        "0x180ae534c: 488bf1  mov rsi, rcx",
+        "0x180ae53bb: 4533c0  xor r8d, r8d",
+        "0x180ae53be: 33d2  xor edx, edx",
+        "0x180ae53c0: 488bcb  mov rcx, rbx",
+        "0x180ae53c3: e868253f06  call 0x186ed7930  ; UnityEngine.Object.op_Inequality",
+        "0x180ae53c8: 84c0  test al, al",
+        "0x180ae53ca: 7477  je 0x180ae5443",
+        "0x180ae53cc: 4885db  test rbx, rbx",
+        "0x180ae53cf: 0f84b5000000  je 0x180ae548a",
+        "0x180ae53e6: 488b13  mov rdx, qword ptr [rbx]",
+        "0x180ae53e9: 488bcb  mov rcx, rbx",
+        "0x180ae53ec: 488b82e0020000  mov rax, qword ptr [rdx + 0x2e0]",
+        "0x180ae53f3: 488b92e8020000  mov rdx, qword ptr [rdx + 0x2e8]",
+        "0x180ae53fa: ffd0  call rax",
+        "0x180ae53fc: 84c0  test al, al",
+        "0x180ae53fe: 7543  jne 0x180ae5443",
+        "0x180ae5400: 33d2  xor edx, edx",
+        "0x180ae5402: 488bcb  mov rcx, rbx",
+        "0x180ae5405: e83684b2ff  call 0x18060d840  ; Torappu.Battle.Ability.get_familyGroup",
+        "0x180ae540a: 4533c0  xor r8d, r8d",
+        "0x180ae540d: ba03000000  mov edx, 3",
+        "0x180ae5412: 8bc8  mov ecx, eax",
+        "0x180ae5414: e8770bfa05  call 0x186a85f90  ; Torappu.Misc.IndexBelongToBinaryMask",
+        "0x180ae5419: 84c0  test al, al",
+        "0x180ae541b: 7426  je 0x180ae5443",
+        "0x180ae541d: 33d2  xor edx, edx",
+        "0x180ae541f: 488bce  mov rcx, rsi",
+        "0x180ae5422: e88948c6ff  call 0x180749cb0  ; Torappu.Battle.Entity.get_isPalsy",
+        "0x180ae5427: 84c0  test al, al",
+        "0x180ae5429: 7418  je 0x180ae5443",
+        "0x180ae542b: c70704000000  mov dword ptr [rdi], 4",
+        "0x180ae5431: 32c0  xor al, al",
+        "0x180ae5442: c3  ret",
+        "0x180ae5443: 4533c9  xor r9d, r9d",
+        "0x180ae5446: 4c8bc7  mov r8, rdi",
+        "0x180ae5449: 488bd3  mov rdx, rbx",
+        "0x180ae544c: 488bce  mov rcx, rsi",
+        "0x180ae545e: e97debc4ff  jmp 0x180733fe0  ; Torappu.Battle.Entity.CanDoAbilitySpellOn"
+      ]
+    },
+    {
+      "index": 64484,
+      "fullname": "Torappu.Battle.Ability.get_ignorePalsyInterrupt",
+      "address": "0x18060d910",
+      "returnType": "bool",
+      "parameters": [],
+      "slot": 26
+    },
+    {
+      "index": 68265,
+      "fullname": "Torappu.Battle.Entity.CanDoAbilitySpellOn",
+      "address": "0x180733fe0",
+      "returnType": "bool",
+      "parameters": [
+        "Torappu.Battle.Ability ability",
+        "Torappu.Battle.Ability/FinishReason& reason"
+      ],
+      "slot": 136
+    },
+    {
+      "index": 68038,
+      "fullname": "Torappu.Battle.Entity.get_isPalsy",
+      "address": "0x180749cb0",
+      "returnType": "bool",
+      "parameters": [],
+      "selectedInstructions": [
+        "0x180749d16: 4533c0  xor r8d, r8d",
+        "0x180749d19: ba27000000  mov edx, 0x27",
+        "0x180749d1e: 488bc8  mov rcx, rax",
+        "0x180749d21: 4883c420  add rsp, 0x20",
+        "0x180749d25: 5b  pop rbx",
+        "0x180749d26: e9a599f3ff  jmp 0x1806836d0  ; Torappu.Battle.Attributes.GetAbnormalFlag"
+      ]
+    },
+    {
+      "index": 68039,
+      "fullname": "Torappu.Battle.Entity.get_isPalsying",
+      "address": "0x180749d50",
+      "returnType": "bool",
+      "parameters": [],
+      "selectedInstructions": [
+        "0x180749db6: 4533c0  xor r8d, r8d",
+        "0x180749db9: ba28000000  mov edx, 0x28",
+        "0x180749dbe: 488bc8  mov rcx, rax",
+        "0x180749dc1: 4883c420  add rsp, 0x20",
+        "0x180749dc5: 5b  pop rbx",
+        "0x180749dc6: e90599f3ff  jmp 0x1806836d0  ; Torappu.Battle.Attributes.GetAbnormalFlag"
+      ]
+    },
+    {
+      "index": 65747,
+      "fullname": "Torappu.Battle.Attributes.GetAbnormalFlag",
+      "address": "0x1806836d0",
+      "returnType": "bool",
+      "parameters": [
+        "Torappu.AbnormalFlag abnormalFlag"
+      ]
+    },
+    {
+      "index": 64532,
+      "fullname": "Torappu.Battle.Ability.FinishIfNot",
+      "address": "0x18060b580",
+      "returnType": "bool",
+      "parameters": [
+        "Torappu.Battle.Ability/FinishReason reason",
+        "bool resetCd"
+      ],
+      "slot": 66,
+      "selectedInstructions": [
+        "0x18060b596: 410fb6e8  movzx ebp, r8b",
+        "0x18060b59a: 8bfa  mov edi, edx",
+        "0x18060b59c: 488bd9  mov rbx, rcx",
+        "0x18060b603: 4885c9  test rcx, rcx",
+        "0x18060b606: 7506  jne 0x18060b60e",
+        "0x18060b608: 0fb64360  movzx eax, byte ptr [rbx + 0x60]",
+        "0x18060b60c: eb0b  jmp 0x18060b619",
+        "0x18060b619: 84c0  test al, al",
+        "0x18060b61b: 0f8471010000  je 0x18060b792"
+      ]
+    },
+    {
+      "index": 64598,
+      "fullname": "Torappu.Battle.AbilityStandard.OnCastEnd",
+      "address": "0x180606c30",
+      "returnType": "void",
+      "parameters": [
+        "Torappu.Battle.Ability/FinishReason reason"
+      ],
+      "slot": 56,
+      "selectedInstructions": [
+        "0x180606c3e: 8bea  mov ebp, edx",
+        "0x180606c40: 488bd9  mov rbx, rcx",
+        "0x180606c9d: 4885c9  test rcx, rcx",
+        "0x180606ca0: 0f854d030000  jne 0x180606ff3"
+      ]
+    },
+    {
+      "index": 68230,
+      "fullname": "Torappu.Battle.Entity.OnAbilityFinish",
+      "address": "0x180739c00",
+      "returnType": "void",
+      "parameters": [
+        "Torappu.Battle.Ability ability",
+        "Torappu.Battle.Ability/FinishReason reason"
+      ],
+      "slot": 125,
+      "selectedInstructions": [
+        "0x180739c16: 418bf0  mov esi, r8d",
+        "0x180739c19: 488bda  mov rbx, rdx",
+        "0x180739c1c: 488bf9  mov rdi, rcx",
+        "0x180739c66: 33d2  xor edx, edx",
+        "0x180739c68: 488bcf  mov rcx, rdi",
+        "0x180739c6b: e840be0000  call 0x180745ab0  ; Torappu.Battle.Entity.get_buffContainer",
+        "0x180739c70: 4885c0  test rax, rax",
+        "0x180739c73: 7466  je 0x180739cdb",
+        "0x180739c75: 4533c0  xor r8d, r8d",
+        "0x180739c78: 488bd3  mov rdx, rbx",
+        "0x180739c7b: 488bc8  mov rcx, rax",
+        "0x180739c7e: e86d22faff  call 0x1806dbef0  ; Torappu.Battle.Buff/BuffContainer.OnAbilityFinish",
+        "0x180739c83: 83fe01  cmp esi, 1",
+        "0x180739c86: 7543  jne 0x180739ccb"
+      ]
+    },
+    {
+      "index": 66937,
+      "fullname": "Torappu.Battle.Buff/BuffContainer.OnAbilityFinish",
+      "address": "0x1806dbef0",
+      "returnType": "void",
+      "parameters": [
+        "Torappu.Battle.Ability ability"
+      ],
+      "selectedInstructions": [
+        "0x1806dc100: e8ab3dffff  call 0x1806cfeb0  ; Torappu.Battle.Buff.get_isFinishedOrDisabled",
+        "0x1806dc105: 84c0  test al, al",
+        "0x1806dc107: 0f8523ffffff  jne 0x1806dc030",
+        "0x1806dc10d: 33d2  xor edx, edx",
+        "0x1806dc10f: 488bcf  mov rcx, rdi",
+        "0x1806dc112: e8995bfeff  call 0x1806c1cb0  ; Torappu.Battle.Buff.OnAbilityFinish"
+      ]
+    },
+    {
+      "index": 66684,
+      "fullname": "Torappu.Battle.Buff.OnAbilityFinish",
+      "address": "0x1806c1cb0",
+      "returnType": "void",
+      "parameters": [],
+      "selectedInstructions": [
+        "0x1806c1d0d: ba11000000  mov edx, 0x11",
+        "0x1806c1d12: 488bcb  mov rcx, rbx",
+        "0x1806c1d15: e8a6a70000  call 0x1806cc4c0  ; Torappu.Battle.Buff._IsActionValid",
+        "0x1806c1d1a: 84c0  test al, al",
+        "0x1806c1d1c: 7430  je 0x1806c1d4e",
+        "0x1806c1d1e: 41b101  mov r9b, 1",
+        "0x1806c1d21: 48c744242000000000  mov qword ptr [rsp + 0x20], 0",
+        "0x1806c1d2a: 41b811000000  mov r8d, 0x11",
+        "0x1806c1d30: 488d4c2430  lea rcx, [rsp + 0x30]",
+        "0x1806c1d35: 488bd3  mov rdx, rbx",
+        "0x1806c1d38: e8f3c40000  call 0x1806ce230  ; Torappu.Battle.Buff._RunActions"
+      ]
+    },
+    {
+      "index": 78968,
+      "fullname": "Torappu.Battle.Enemy/States/PalsyState.OnTick",
+      "address": "0x180b12e10",
+      "returnType": "void",
+      "parameters": [
+        "Torappu.FP deltaTime"
+      ],
+      "slot": 12,
+      "selectedInstructions": [
+        "0x180b12f1a: e8316ec3ff  call 0x180749d50  ; Torappu.Battle.Entity.get_isPalsying",
+        "0x180b12f1f: 84c0  test al, al",
+        "0x180b12f21: 757a  jne 0x180b12f9d",
+        "0x180b12f23: 4c8b056eb11708  mov r8, qword ptr [rip + 0x817b16e]",
+        "0x180b12f2a: 33d2  xor edx, edx",
+        "0x180b12f2c: 488bcf  mov rcx, rdi",
+        "0x180b12f2f: 488b5c2430  mov rbx, qword ptr [rsp + 0x30]",
+        "0x180b12f34: 4883c420  add rsp, 0x20",
+        "0x180b12f38: 5f  pop rdi",
+        "0x180b12f39: e94276b904  jmp 0x1856aa580"
+      ]
+    },
+    {
+      "index": 78969,
+      "fullname": "Torappu.Battle.Enemy/States/PalsyState.CheckSwitchOut",
+      "address": "0x180b12a80",
+      "returnType": "bool",
+      "parameters": [
+        "int nextState"
+      ],
+      "slot": 13,
+      "selectedInstructions": [
+        "0x180b12aff: e84c72c3ff  call 0x180749d50  ; Torappu.Battle.Entity.get_isPalsying",
+        "0x180b12b04: 84c0  test al, al",
+        "0x180b12b06: 7420  je 0x180b12b28",
+        "0x180b12b28: b001  mov al, 1",
+        "0x180b12b2a: 488b5c2430  mov rbx, qword ptr [rsp + 0x30]",
+        "0x180b12b2f: 4883c420  add rsp, 0x20",
+        "0x180b12b33: 5f  pop rdi",
+        "0x180b12b34: c3  ret"
+      ]
+    },
+    {
+      "index": 78967,
+      "fullname": "Torappu.Battle.Enemy/States/PalsyState.OnExit",
+      "address": "0x180b12cf0",
+      "returnType": "void",
+      "parameters": [
+        "int newState"
+      ],
+      "slot": 11,
+      "selectedInstructions": [
+        "0x180b12d5a: 488b4b28  mov rcx, qword ptr [rbx + 0x28]",
+        "0x180b12d5e: 4533c0  xor r8d, r8d",
+        "0x180b12d61: 33d2  xor edx, edx",
+        "0x180b12d63: e878ac9e03  call 0x1844fd9e0  ; DG.Tweening.TweenExtensions.Kill",
+        "0x180b12d68: 488d4b28  lea rcx, [rbx + 0x28]",
+        "0x180b12d6c: 48c7432800000000  mov qword ptr [rbx + 0x28], 0",
+        "0x180b12dbf: 8b4b20  mov ecx, dword ptr [rbx + 0x20]",
+        "0x180b12dc2: 488d542420  lea rdx, [rsp + 0x20]",
+        "0x180b12dc7: f20f104318  movsd xmm0, qword ptr [rbx + 0x18]",
+        "0x180b12dcc: 4533c0  xor r8d, r8d",
+        "0x180b12dcf: 894c2428  mov dword ptr [rsp + 0x28], ecx",
+        "0x180b12dd3: 488bc8  mov rcx, rax",
+        "0x180b12dd6: f20f11442420  movsd qword ptr [rsp + 0x20], xmm0",
+        "0x180b12ddc: e86f693d06  call 0x186ee9750  ; UnityEngine.Transform.set_localPosition"
+      ]
+    }
+  ]
+}

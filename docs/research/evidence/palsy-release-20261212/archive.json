@@ -1,0 +1,254 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-12"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-12",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "native.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "dispatch.asm",
+        "kind": "instructions",
+        "bytes": 565,
+        "sha256": "d44cb3169bc93c32e3f171a7052301b3663ddad58b024d6010a78837c1fd351a"
+      },
+      {
+        "path": "finish-if-not.asm",
+        "kind": "instructions",
+        "bytes": 317,
+        "sha256": "13d8d22c6968b9c0584d57b30912a16367db7613bc711e034f691288bf5d9e59"
+      },
+      {
+        "path": "native.json",
+        "kind": "record",
+        "bytes": 13279,
+        "sha256": "9e148fa7a30eae99e344c7e6a4f7a4846c006e510886c146e4ea0ff707641599"
+      },
+      {
+        "path": "on-cast-end.asm",
+        "kind": "instructions",
+        "bytes": 691,
+        "sha256": "cfddf44b6a68aefb79784fe6bfb0f71857a58a75917cfc6f97a8fc3c012fe952"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64484,
+          "mode": "metadata",
+          "records": [
+            "native.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Ability.get_ignorePalsyInterrupt",
+          "address": "0x18060d910"
+        },
+        {
+          "index": 64532,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Ability.FinishIfNot",
+          "address": "0x18060b580"
+        },
+        {
+          "index": 64598,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AbilityStandard.OnCastEnd",
+          "address": "0x180606c30"
+        },
+        {
+          "index": 65747,
+          "mode": "metadata",
+          "records": [
+            "native.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Attributes.GetAbnormalFlag",
+          "address": "0x1806836d0"
+        },
+        {
+          "index": 66684,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnAbilityFinish",
+          "address": "0x1806c1cb0"
+        },
+        {
+          "index": 66937,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnAbilityFinish",
+          "address": "0x1806dbef0"
+        },
+        {
+          "index": 68038,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isPalsy",
+          "address": "0x180749cb0"
+        },
+        {
+          "index": 68039,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Entity.get_isPalsying",
+          "address": "0x180749d50"
+        },
+        {
+          "index": 68230,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnAbilityFinish",
+          "address": "0x180739c00"
+        },
+        {
+          "index": 68265,
+          "mode": "metadata",
+          "records": [
+            "native.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Entity.CanDoAbilitySpellOn",
+          "address": "0x180733fe0"
+        },
+        {
+          "index": 78797,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Enemy.CanDoAbilitySpellOn",
+          "address": "0x180ae5330"
+        },
+        {
+          "index": 78967,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/PalsyState.OnExit",
+          "address": "0x180b12cf0"
+        },
+        {
+          "index": 78968,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/PalsyState.OnTick",
+          "address": "0x180b12e10"
+        },
+        {
+          "index": 78969,
+          "mode": "disasm",
+          "records": [
+            "native.json#/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Enemy/States/PalsyState.CheckSwitchOut",
+          "address": "0x180b12a80"
+        }
+      ],
+      "blocks": [
+        {
+          "address": "0x18000e400",
+          "records": [
+            "dispatch.asm"
+          ]
+        },
+        {
+          "address": "0x180606ca6",
+          "records": [
+            "on-cast-end.asm"
+          ]
+        },
+        {
+          "address": "0x18060b621",
+          "records": [
+            "finish-if-not.asm"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "Torappu.AbnormalFlag",
+          "records": [
+            "native.json#/enums/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability",
+          "records": [
+            "native.json#"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability/FamilyGroupMask",
+          "records": [
+            "native.json#/enums/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Ability/FinishReason",
+          "records": [
+            "native.json#/enums/1"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
