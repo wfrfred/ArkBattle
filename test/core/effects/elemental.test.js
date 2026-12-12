@@ -226,7 +226,7 @@ function battle(preset, type) {
 
 function victim(runtime) { return unitQueries.all(runtime).find(entry => entry.ref.id === 1); }
 
-test('elemental runtime: unused neural paralysis survives recovery and the next burst resets its remaining charges', () => {
+test('elemental runtime: unused neural paralysis survives recovery and the next burst replenishes its stacks up to the cap', () => {
   let runtime = battle('ENEMY', 'NEURAL');
   runtime = effects.install(runtime, unitRef(victim(runtime)), stun, {
     ...effectInitial,

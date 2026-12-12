@@ -4,8 +4,7 @@ import { test } from "node:test";
 import { resolve } from "../../../../../dist/content/operators/caster/primal-caster/miss-christine/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/primal-caster/miss-christine/unit.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
-import { palsying } from "../../../../../dist/core/effects/abnormal/index.js";
-import { applyParalysis, createParalysisEffect } from "../../../../../dist/core/effects/abnormal/paralysis.js";
+import { applyParalysis, palsying } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import { enemyBursts } from "../../../../../dist/core/effects/elemental/index.js";
@@ -66,7 +65,7 @@ test("PRI-X's hidden talent increases outgoing attack multiplier during unconsum
         parameters: { type: "ARTS", attack: { power: parameters.attributes.attack } },
     });
     const ordinary = damage.output(damage.formula(victim.state, request, request.source)).value.initial.amount;
-    const state = applyParalysis(victim.state, victim.ref, createParalysisEffect(3));
+    const state = applyParalysis(victim.state, victim.ref, 3);
     const boosted = damage.output(damage.formula(state, request, request.source)).value.initial.amount;
     near(boosted, ordinary * parameters.palsyingBonus);
 });

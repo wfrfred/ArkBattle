@@ -10,7 +10,12 @@ import * as elemental from "../../../dist/core/unit/capability/elemental/index.j
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
 import { enemyBursts } from "../../../dist/core/effects/elemental/index.js";
-import { paralysisMechanism, palsying, palsyingStarted, palsyingImmunity, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti } from "../../../dist/core/effects/abnormal/index.js";
+import * as rng from "../../../dist/core/battle/rng.js";
+import {
+    paralysisStacks as layers, paralysisMechanism, isParalyzed, applyParalysis, triggerParalysis,
+    paralysisLimit, paralysisRetention, paralysisOverflow, paralysisTriggered, paralysisImmunity, paralysisAnti,
+    palsying, palsyingStarted, palsyingImmunity, acquired, resistance, abnormalResistance, paralysisExemptAction, stunAnti, silenceable,
+} from "../../../dist/core/effects/abnormal/index.js";
 import { releaseAttempt, dispatchReleaseAttempt } from "../../../dist/core/unit/capability/action/release.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as epDamage from "../../../dist/core/battle/resource/ep/damage/index.js";
@@ -53,7 +58,6 @@ function advance(state, tick) {
 
 const paralysis = (state, host) =>
     effects.forHost(state, host).find(effect => effect.definition.id === paralysisMechanism.id);
-const layers = (state, host) => paralysis(state, host) === undefined ? 0 : 3 - paralysis(state, host).state.used;
 const shaking = (state, host) => effects.forHost(state, host).some(effect => effect.definition === palsying);
 const registered = (state, host) => host.get(state).hooks.get(releaseAttempt).length;
 
@@ -93,10 +97,13 @@ test("palsyingStarted observes effective tremor edges rather than charge consump
 
     current = effects.remove(current, immune.value);
     assert.deepEqual(starts, [host]);
-    const overlapping = effects.install(current, host, palsying, effectInitial);
+    const overlapping = effects.install(current, host, silenceable(palsying), effectInitial);
     assert.deepEqual(starts, [host]);
     current = advance(overlapping.state, 15);
-    current = effects.remove(current, overlapping.value);
+    const direct = effects.install(current, host, palsying, effectInitial);
+    assert.deepEqual(starts, [host]);
+    current = effects.remove(direct.state, overlapping.value);
+    current = effects.remove(current, direct.value);
     effects.install(current, host, palsying, effectInitial);
     assert.deepEqual(starts, [host, host]);
 });
@@ -207,4 +214,135 @@ test("later specialist ENABLED samples the newly active specialist ratio, unlike
     assert.equal(layers(work, host), 3);
     work = advance(work, 165);
     assert.equal(layers(work, host), 2);
+});
+
+test("incremental paralysis shares one stack and each cap reduction or rejected layer notifies once", () => {
+    const { state, host } = setup();
+    const seen = [];
+    let work = units.update(state, host, units.setHook(paralysisOverflow, {
+        id: "observe-overflow", priority: 0,
+        invoke(current, target) {
+            assert.equal(target, host);
+            seen.push(layers(current, host));
+            return { state: current, value: undefined };
+        },
+    }));
+    work = applyParalysis(work, host, 1);
+    const original = effects.ref(paralysis(work, host));
+    work = applyParalysis(work, host, 1);
+    assert.equal(layers(work, host), 2);
+    work = applyParalysis(work, host, 2);
+    assert.equal(layers(work, host), 3);
+    assert.deepEqual(seen, [3]);
+
+    const limit = effects.install(work, host, paralysisLimit(2), effectInitial);
+    assert.equal(layers(limit.state, host), 2);
+    work = burst(limit.state, host);
+    assert.deepEqual(seen, [3, 2, 2, 2, 2]);
+    const stricter = effects.install(work, host, paralysisLimit(1), {
+        ...effectInitial, expiration: { type: "DEADLINE", tick: 1 },
+    });
+    work = advance(stricter.state, 1);
+    assert.equal(layers(work, host), 1);
+    work = applyParalysis(work, host, 2);
+    assert.equal(layers(work, host), 2);
+    assert.deepEqual(seen, [3, 2, 2, 2, 2, 1, 2]);
+    work = effects.remove(work, limit.value);
+    assert.equal(layers(work, host), 2);
+    work = applyParalysis(work, host, 1);
+    assert.equal(layers(work, host), 3);
+    assert.equal(effects.ref(paralysis(work, host)), original);
+    work = effects.install(work, host, paralysisLimit(1), effectInitial).state;
+    assert.equal(layers(work, host), 1);
+    assert.deepEqual(seen.slice(-2), [1, 1]);
+});
+
+test("each overflow callback observes the committed cap and can change the next layer's admission", () => {
+    const { state, host } = setup();
+    const initial = applyParalysis(state, host, 3);
+    const limit = effects.install(initial, host, paralysisLimit(2), effectInitial);
+    const hooks = units.update(limit.state, host, units.setHook(paralysisOverflow, {
+        id: "remove-cap", priority: 0,
+        invoke(current, target) {
+            assert.equal(layers(current, target), 2);
+            return { state: effects.remove(current, limit.value), value: undefined };
+        },
+    }));
+    assert.equal(layers(applyParalysis(hooks, host, 2), host), 3);
+});
+
+test("direct stacks respect Anti while PALSY immunity masks their activity and blocks neural additions", () => {
+    const { state, host } = setup();
+    const immune = effects.install(state, host, paralysisImmunity, effectInitial);
+    let work = burst(applyParalysis(immune.state, host, 1), host);
+    assert.equal(layers(work, host), 1);
+    assert.equal(isParalyzed(work, host), false);
+    work = effects.remove(work, immune.value);
+    assert.equal(isParalyzed(work, host), true);
+    work = effects.install(work, host, paralysisAnti, effectInitial).state;
+    assert.equal(layers(applyParalysis(work, host, 2), host), 0);
+});
+
+test("only the winning retention rolls once, before tremor interrupts and triggers are published", () => {
+    const { state, host } = setup();
+    const events = [];
+    let work = applyParalysis(state, host, 2);
+    for (const [key, id] of [[palsyingStarted, "edge"], [paralysisTriggered, "first"], [paralysisTriggered, "second"]]) {
+        work = units.update(work, host, units.setHook(key, {
+            id, priority: 0,
+            invoke(current, target) {
+                assert.equal(target, host);
+                events.push([id, layers(current, host), current.execution.rngState]);
+                return { state: triggerParalysis(current, host), value: undefined };
+            },
+        }));
+    }
+    const weak = effects.install(work, host, paralysisRetention(0), effectInitial);
+    const strong = effects.install(weak.state, host, paralysisRetention(1), effectInitial);
+    const once = rng.next(strong.state).state;
+    const twice = rng.next(once).state;
+    work = triggerParalysis(strong.state, host);
+    assert.equal(layers(work, host), 2);
+    assert.equal(work.execution.rngState, once.execution.rngState);
+    work = effects.setGroupPriority(work, weak.value, 2);
+    work = triggerParalysis(work, host);
+    assert.equal(layers(work, host), 1);
+    assert.deepEqual(events, [
+        ["edge", 2, once.execution.rngState],
+        ["first", 2, once.execution.rngState], ["second", 2, once.execution.rngState],
+        ["first", 1, twice.execution.rngState], ["second", 1, twice.execution.rngState],
+    ]);
+});
+
+test("decay ignores retention and emits neither a trigger nor a tremor", () => {
+    const { state, host } = setup();
+    let work = effects.install(state, host, resistance(1), effectInitial).state;
+    work = effects.install(work, host, paralysisRetention(1), effectInitial).state;
+    work = units.update(work, host, units.setHook(paralysisTriggered, {
+        id: "unexpected", priority: 0, invoke() { assert.fail("natural decay triggered paralysis"); },
+    }));
+    work = advance(applyParalysis(work, host, 1), 1);
+    assert.equal(layers(work, host), 0);
+    assert.equal(shaking(work, host), false);
+    assert.equal(work.execution.rngState, state.execution.rngState);
+});
+
+test("a direct or re-enabled tremor cannot trigger paralysis and a lost host cannot publish it", () => {
+    const { state, host } = setup();
+    let work = units.update(state, host, units.setHook(paralysisTriggered, {
+        id: "unexpected", priority: 0, invoke() { assert.fail("unexpected trigger"); },
+    }));
+    const immune = effects.install(work, host, palsyingImmunity, effectInitial);
+    work = triggerParalysis(applyParalysis(immune.state, host, 2), host);
+    work = effects.remove(work, immune.value);
+    assert.equal(shaking(work, host), true);
+    work = advance(work, 15);
+    const direct = effects.install(work, host, palsying, effectInitial);
+    work = effects.remove(direct.state, direct.value);
+    work = units.update(work, host, units.setHook(palsyingStarted, {
+        id: "leave", priority: 0,
+        invoke: (current, target) => ({ state: units.remove(current, target, { reason: "SCRIPT" }), value: undefined }),
+    }));
+    work = triggerParalysis(work, host);
+    assert.equal(host.get(work), undefined);
 });

@@ -25,11 +25,42 @@ elementResistance 只用于 EP 损伤，damageResistance 只用于 HP 元素伤�
 
 Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 durationTicks（根初始寿命与恢复初始预算），group 固定为 null。具体爆发通过 `burst.create(input)` 装配 Definition，Input 提供 id、durationTicks、initialize 和可选的 onInstall／onEnable／onDisable／onTick，不提供分组或结束程序。工厂统一处理爆发根的入场与结束通知，并按该根 Effect Ref 登记／撤销宿主扣时 RateRule；具体回调只实现爆发特有业务。EP 恢复由 Elemental 单独推进。Definition／Burst 的泛型保留具体私有 State 与回调配对，实例 Definition 和异构爆发表统一使用公共 `EraseCallbacks`；安装时恢复已经配对的程序。安装时提供普通 DURATION，`duration = remaining = durationTicks`，无需本地时钟覆盖。每个根使用自己的 Effect Ref；当前 Recovery 追踪本轮加入的实际根，不以 Effect 是否存活推断恢复资格；结束的根留下的失效 Ref 不再参与缩时。
 
-持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立于恢复保留；侵蚀的元素／物理预设分别声明耐久减防与普通减防（固定原表 buff_table.json 的 ep_break_water_enemy 为 durable，battle/buff_template_data.json 中 ep_break_water_char 派生 ep_water_def_down 非 durable），普通清洗仅保留前者（[Case 25 §15](../research/cases/25-elemental-burst-recovery-timing.md#15-侵蚀减防的耐久资格2026-12-09)）。再次神经爆发按标准规则重置麻痹层数；麻痹消耗触发的半秒 `palsying` 是独立不可抵抗的控制 Definition，固定 DEADLINE 不因普通抵抗缩短。被取消的攻击保留原有冷却，不追加独立恢复时间。麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。重新施加补满层数而不重置时钟，自然掉层不触发震颤或行动恢复，全部消耗移除 Hook。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。长前摇攻击的独立两秒麻痹触发程序尚未接入。永久性由规则决定，不按数值正负推导。
+持续输出由 onEnable／onDisable 管理，一次性输出属于 onInstall。需要随根结束的灼燃减抗、封技、阻止 SP 回复等产物绑定根 Lifetime。神经眩晕按独立 stunDurationTicks 建立可抵抗 DURATION，不绑定恢复预算；标准恢复与眩晕虽各配置十秒，仍分别计时，零眩晕期限遵守 Effect 安装到期规则。爆发根的时钟走通用 Effect 扣时：宿主 RateRule 仅使实际爆发根的 DURATION 乘当前 burstRecoverySpeed，不将此倍率传播到派生及独立产物。根的 ACTIVE／INACTIVE 状态遵守普通 Effect 的到期策略，扣时不写 EP。永久侵蚀减防与尚未消费的麻痹独立于恢复保留；侵蚀的元素／物理预设分别声明耐久减防与普通减防（固定原表 buff_table.json 的 ep_break_water_enemy 为 durable，battle/buff_template_data.json 中 ep_break_water_char 派生 ep_water_def_down 非 durable），普通清洗仅保留前者（[Case 25 §15](../research/cases/25-elemental-burst-recovery-timing.md#15-侵蚀减防的耐久资格2026-12-09)）。永久性由规则决定，不按数值正负推导。
 
-麻痹层与独立震颤的行为位于 [abnormal/paralysis.ts](../../src/core/effects/abnormal/paralysis.ts)，神经爆发只调用标准施加程序。`paralysisImmunity` 拒绝标准加层／补满及当前 releaseAttempt 拦截，但不暂停已有层的自然衰减；`paralysisAnti` 拒绝并结束麻痹层实例。二者均不直接处理既有独立震颤。`palsyingImmunity` 与 `palsyingAnti` 仅作用于 PALSYING：有效 PALSY 在 releaseAttempt 先取消本轮执行，再触发麻痹层。即使无法产生震颤，本轮释放仍然失败。`paralysisExemptAction(definition)` 声明具体 Action 的释放豁免：不消费麻痹层，不产生相应震颤或中断恢复，也不改变宿主免疫、已有层和自然掉层时钟。已武装的原生独立延迟程序仍在上述支持边界外，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
+### 麻痹层与独立震颤
 
-`palsyingStarted` 是宿主 Hook，独立震颤实际从无到有时同步通知（含直接赋予、免疫解除后重新生效）。安装控制限制后、执行震颤行动中断前派发，以当前宿主 Ref 为上下文；多个有效震颤重叠时不重复通知。麻痹层消耗但震颤被拒绝或抑制、自然掉层及其他行动取消均不触发。该入口供具体内容订阅，不改变标准伤害或麻痹层消费规则。依据见 [Case 19 §10](../research/cases/19-effect-selection-and-immunity.md#10-麻痹震颤有效边沿)。
+[标准麻痹](../../src/core/effects/abnormal/paralysis.ts) 由异常效果领域管理。神经爆发、技能和光环可以共用下列操作与通知。
+
+- `applyParalysis(battle, host, count)` 逐层施加，所有来源在同一宿主上共享一份无限期 STACK。每层都经过 Effect 准入。标准神经爆发先检查 `paralysisImmunity`，未免疫时施加三次一层，免疫时仍结算元素 HP 伤害。直接施加者自行决定是否检查这项普通免疫。`paralysisAnti` 清除已有层并拒绝新层。
+- `paralysisStacks` 读取实际持有层数。`isParalyzed` 只承认有效且未被普通麻痹免疫屏蔽的层。免疫期间保留层与掉层时钟。无 Action 能力的宿主也可持有麻痹层。
+- 默认上限三层。`paralysisLimit(limit)` 是可绑定接触作用域的 Effect，接受一至三的整数，多个生效限额取最小值。加层或降限时先截到当前上限，每超出一层向宿主派发一次 `paralysisOverflow`。撤限不返还溢出层。每次通知都能同步改变后续加层的条件。
+- `paralysisRetention(probability)` 使用 DEFAULT 组按保层概率竞争，概率范围为 [0, 1]。原位调权只改变组内胜者，抽样读取胜者配置的概率。触发时有有效提供者才按赢家的概率抽一次，成功保留，失败或无提供者扣一层。保层不影响释放拒绝、震颤和触发通知。
+
+#### 两个触发时点
+
+[战斗行动](action.md) 的 `combatStarted` 和 `releaseAttempt` 分别检查此时的有效麻痹和行动豁免。`paralysisExemptAction` 同时跳过这两项检查。角色的其他控制限制、既有震颤和自然掉层仍独立生效。
+
+| 时点 | 行动与麻痹的关系 |
+| --- | --- |
+| 释放尝试 | `beforeRelease` 结算完毕后，若仍有有效麻痹，先以 `PALSY` 取消本轮 Execution，再触发麻痹。仅有 `palsyingImmunity` 或 `palsyingAnti` 时也会拒绝本次释放。 |
+| 长前摇满两秒 | 仅在合格行动启动时为该 Execution 安装一次性计时器。到期重新寻找宿主当时的层并调用 `triggerParalysis`，靠有效震颤取消行动。中途首次获层不会补计时。旧层清空后重新获层仍可由原计时器触发。 |
+
+计时器随 Execution 结束，成功释放也会撤销它，防止在后摇触发。已建立的计时器遵循原表强制触发路径，到期不再次检查普通麻痹免疫。仅震颤免疫且无保层时，起手一层的长前摇在两秒耗尽后可正常释放，起手两层则仍有一层能拒绝后续释放。同步重入保护仅覆盖同一麻痹实例正在执行的触发程序，不限制同一轮在不同时间再次触发。
+
+#### 触发与通知
+
+`triggerParalysis(battle, host)` 对当前麻痹层执行强制触发。先尝试安装尚未启用的独立 `palsying`，结算保层或扣层，再请求启用震颤。这样两秒触发引起的行动结束回调无法追溯改变本次保层抽样。震颤免疫抑制生效，Anti 拒绝安装，两者都不阻止层数结算。震颤固定持续半秒，用不可抵抗的 DEADLINE 表达。生效时施加控制限制并取消行动，提前解除后沿用原冷却，不另设恢复期。
+
+三个宿主通知都使用 `Hook<Ref<Unit>, void>`。除逐层溢出的 `paralysisOverflow` 外，两个震颤通知的触发条件各自独立。
+
+- `palsyingStarted` 在震颤从无效变为有效时派发，位于施加控制限制后、震颤取消行动前。直接赋予和解除免疫可产生上升沿，重叠生效不重复派发。Miss.Christine 订阅该通知。
+- `paralysisTriggered` 在麻痹触发、保层或扣层结算后，确认宿主仍存活且有有效震颤时派发。真言 T1 可订阅该通知。仅直接赋予震颤、解除免疫或自然掉层都不产生它。
+
+**精度边界**　计时器按 Execution 隔离，使用有效震颤代替原生状态机接纳。特殊状态拒绝切换、并行行动、后获免疫与特殊结束原因的时序可能有差异。长前摇二次触发来自同版静态推导，未实机验证。见 [Case 19 §9–10](../research/cases/19-effect-selection-and-immunity.md#L186) 和 [Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)。
+
+#### 独立掉层时钟
+
+麻痹拥有私有掉层期限 `decayAt: number | null`，不是普通可抵抗 DURATION。存在有效普通抵抗（包括零比例）或正值 PALSY 专属抗性时创建独立周期；每次成功掉层后按当前联合分母采样下次间隔，十秒基准、0.03s 下限、十秒上限，按项目 30Hz Tick 离散。周期中抗性变化不改既有截止时点；到期且已失去全部相关抗性时只停止计时，不掉层。加层和限额变化保留时钟。自然掉层不抽保层概率，不施加震颤，不发触发通知。最后一层消失时，层实例及其 Hook 一起结束。普通抵抗后获得时按标准 START 通知采样启用前的比例（遵循已核实的静态事件顺序，首次十秒仍是未实机验证的推断）；专属抗性由 ENABLED 通知采样。曾因抑制而未持有时钟的实例重新启用时按当前抗性创建。详见[Case 25 §12](../research/cases/25-elemental-burst-recovery-timing.md#12-2026-12-04-补核麻痹层与抵抗掉层时钟)。
 
 ### 凋亡的普通周期与减攻
 

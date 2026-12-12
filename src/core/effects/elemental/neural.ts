@@ -1,9 +1,8 @@
-import * as units from "../../unit/query.js";
 import * as effects from "../../effect/index.js";
 import { ref } from "../../effect/effect.js";
 import { stun } from "../abnormal/stun.js";
-import { createParalysisEffect, applyParalysis } from "../abnormal/paralysis.js";
-import { hasAction } from "../../unit/capability/action/capability.js";
+import { applyParalysis, paralysisImmunity } from "../abnormal/paralysis.js";
+import { hasImmunity } from "../abnormal/rules.js";
 import { Type } from "../../unit/capability/elemental/capability.js";
 import { hurt } from "./damage.js";
 import * as burst from "../../unit/capability/elemental/burst.js";
@@ -51,17 +50,15 @@ export function createStun(parameters: StunParameters): StunDefinition {
 export type ParalysisDefinition = burst.Definition;
 
 export function createParalysis(parameters: ParalysisParameters): ParalysisDefinition {
-    const paralysis = createParalysisEffect(parameters.paralysisStacks);
-
     return burst.create<burst.State>({
         id: "elemental/neural-paralysis/burst",
         durationTicks: parameters.durationTicks,
         initialize: () => ({ type: Type.NEURAL }),
         onInstall(battle, self) {
             const reference = ref(self);
-            const host = self.ref.host.get(battle)!;
-            if (hasAction(host)) {
-                battle = applyParalysis(battle, units.ref(host), paralysis);
+            const host = self.ref.host;
+            if (!hasImmunity(battle, host, paralysisImmunity)) {
+                battle = applyParalysis(battle, host, parameters.paralysisStacks);
             }
 
             const current = burst.availableHost(battle, reference);

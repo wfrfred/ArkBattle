@@ -29,7 +29,7 @@ import {
     teleportImmunity, isTeleportImmune,
     stun, isStunned, UNABLE_TO_ACT_ID, unableToActImmunity, unableToActAnti,
     createFear, fearImmunity, fearAnti, isFeared, createAttract, attractImmunity, attractAnti, isAttracted,
-    paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, isPalsying, resistance,
+    paralysisStacks as layers, paralysisMechanism, paralysisImmunity, paralysisAnti, palsying, palsyingImmunity, palsyingAnti, isPalsying, resistance,
 } from "../../../dist/core/effects/abnormal/index.js";
 
 function fixture() {
@@ -351,10 +351,6 @@ function neuralBurst(state, host) {
 }
 
 const find = (state, host, id) => effects.forHost(state, host).find(effect => effect.definition.id === id);
-const layers = (state, host) => {
-    const raw = find(state, host, paralysisMechanism.id);
-    return raw === undefined ? 0 : 3 - raw.state.used;
-};
 const start = (state, host) => actions.start(state, actions.ref(host.get(state).action.actions.get(action)));
 
 function advance(state, host, tick) {

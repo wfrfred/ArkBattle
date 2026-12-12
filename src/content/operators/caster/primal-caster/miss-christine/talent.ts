@@ -1,11 +1,9 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { forHost, install, type Definition } from "../../../../../core/effect/index.js";
+import { install, type Definition } from "../../../../../core/effect/index.js";
 import {
-    hasImmunity,
-    paralysisImmunity,
-    paralysisMechanism,
-    palsying,
+    isParalyzed,
+    isPalsying,
     palsyingStarted,
 } from "../../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../core/hook.js";
@@ -141,13 +139,8 @@ export function palsyingDamage(scale: number): Hooks {
         id: "miss-christine/palsying-damage-boost",
         priority: 0,
         invoke(battle, { request }, attack) {
-            const boosted = forHost(battle, request.target).some(
-                (effect) =>
-                    effect.lifecycle === "ACTIVE" &&
-                    ((effect.definition.id === paralysisMechanism.id &&
-                        !hasImmunity(battle, request.target, paralysisImmunity)) ||
-                        effect.definition === palsying),
-            );
+            const boosted =
+                isParalyzed(battle, request.target) || isPalsying(battle, request.target);
 
             return {
                 state: battle,

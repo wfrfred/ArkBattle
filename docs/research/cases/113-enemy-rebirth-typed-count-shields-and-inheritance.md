@@ -22,7 +22,7 @@
 
 集养者两型与派生血珀 `enemy_1367` 的 raw22 自缚是 #9 实际标准身份（复查 C 的完整ID）；孽罪/渎罪奇美拉 `1425` 两型 triggerAnim 装 raw[11,18] FORCE_DISARMED，仅条件生效，污染源入口本模式未证实，记条件生产关联。访问团盾卫等属性/耐性不误作类型盾；弧光锋卫实际失衡开启周期无源纯伤，Holder1372→282，非距离创伤 #23、有源解耦 #22。
 
-囚犯 `1116` 两型、`1118_2`、`1119`，重犯 `1121` 两型的实际预攻击门禁查 PALSY（有效麻痹层，非 PALSYING 震颤）。例如 Holder384 先装4份计数，Holder385 ON_BEFORE_ATTACK 无 PALSY 才消；剩1切R、Holder415下一预攻击切L。#79121/79144 在0x180b0087e/0x180b04ffd 调 Enemy.OnBeforeAttack 后实际 Cast/EnemySkill.CastToTarget，#66693 消费 event26；故计数不是伤害命中/实损或 #21 最新释放接纳问题。现 `hasEffectiveEffect(...paralysisMechanism)` 与 Action.prepare 足够，归 #16 真实查询关联、#21 对照，不重复计算直接新缺口。例：准备阶段有效 PALSY 层但没有震颤也应阻止这一层消耗；未命中的普通攻击不能无条件恢复计数。
+囚犯 `1116` 两型、`1118_2`、`1119`，重犯 `1121` 两型的实际预攻击门禁查 PALSY（有效麻痹层，非 PALSYING 震颤）。例如 Holder384 先装4份计数，Holder385 ON_BEFORE_ATTACK 无 PALSY 才消；剩1切R、Holder415下一预攻击切L。#79121/79144 在0x180b0087e/0x180b04ffd 调 Enemy.OnBeforeAttack 后实际 Cast/EnemySkill.CastToTarget，#66693 消费 event26；故计数不是伤害命中/实损或 #21 最新释放接纳问题。现 `isParalyzed(battle, host)` 与 Action.prepare 足够，归 #16 真实查询关联、#21 对照，不重复计算直接新缺口。例：准备阶段有效 PALSY 层但没有震颤也应阻止这一层消耗；未命中的普通攻击不能无条件恢复计数。
 
 `1071_dftman` 实际 e2c_frozen_atkscale 检查 FROZEN，但原表没有 atk_scale，沿同版本 fallback=1 的已有静态路径；未证实动态补键不宣称有效增伤，为 #20 查询关联。其他普通技能、锁血/复生、独立冷却、伤害/属性和模式选择以实际字段及已定政策组合，不新增独立公共编号。
 
