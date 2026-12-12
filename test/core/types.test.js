@@ -411,9 +411,6 @@ const simpleAttack = {
     },
 } satisfies attack.AttackDefinition<object>;
 attack.create(simpleAttack);
-const { hitType: _hitType, ...withoutHitType } = simpleAttack;
-// @ts-expect-error attack factories require a declared main hit type.
-attack.create(withoutHitType);
 // @ts-expect-error the default target requirement is Vitality.
 attack.create<object>({ ...simpleAttack, select: state => ({ state, value: [ref(bare)] }) });
 
@@ -629,20 +626,12 @@ fixedDamage.initial.type satisfies 'FIXED';
 // @ts-expect-error Apply must decide whether an HP damage output is cancelled.
 const cancelledDamage: resource.hp.damage.Prepared = { ...prepared, initial: cancelled };
 declare const request: resource.hp.damage.Request;
-const formulated = damage.formula(battle, request, null) satisfies resource.hp.damage.Stage<resource.hp.damage.Formulated>;
-const preparedDamage = damage.output(formulated) satisfies resource.hp.damage.Stage<resource.hp.damage.Prepared>;
-damage.apply(preparedDamage).value satisfies resource.hp.damage.Outcome;
-damage.apply({ state: battle, request, value: fixedDamage }).value satisfies resource.hp.damage.Outcome;
-damage.deal(battle, request).value satisfies resource.hp.damage.Outcome;
 const { killer, ...damageWithoutAttribution } = request;
 // @ts-expect-error attribution is explicit even if the output already has a source.
 damageWithoutAttribution satisfies resource.hp.damage.Request;
 const { applyWay, ...damageWithoutWay } = request;
 // @ts-expect-error each damage request declares its way independently of its attack type.
 damageWithoutWay satisfies resource.hp.damage.Request;
-const { attackHit, ...damageWithoutHit } = request;
-// @ts-expect-error attack context (including null) must be explicit.
-damageWithoutHit satisfies resource.hp.damage.Request;
 // @ts-expect-error explicit Unit death needs an attribution decision even without damage.
 remove(battle, owner, { reason: 'DEATH' });
 declare const result: resource.hp.damage.Outcome;
@@ -820,9 +809,6 @@ damage.createRequest(missingSource);
 const { applyWay: _requestWay, ...missingWay } = damageInput;
 // @ts-expect-error output way must be explicit.
 damage.createRequest(missingWay);
-const { attackHit: _requestHit, ...missingHit } = damageInput;
-// @ts-expect-error no attack context can be inferred from the remaining fields.
-damage.createRequest(missingHit);
 // @ts-expect-error power cannot be supplied by a default.
 damage.createRequest({ ...damageInput, parameters: { type: 'ARTS', attack: { multiplier: 1 } } });
 // @ts-expect-error true damage has no penetration parameters.

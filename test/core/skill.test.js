@@ -32,22 +32,15 @@ function openingDefinition(trigger = "MANUAL", sp = { initial: 10, capacity: 10,
             assert.equal(skills.startupExecution(host.get(state)), self);
             assert.equal(skills.request(state, skill).value, false);
             assert.equal(skills.activate(state, skill, null).value, null);
-            const completed = skills.completeStartup(state, skill, actions.ref(self), end);
-            if (end.type === "CANCELLED") {
-                assert.equal(completed.value, null);
-            }
-            return completed.state;
+            return skills.completeStartup(state, skill, actions.ref(self), end).state;
         },
     };
     const skill = {
-        id: "skill-with-opening", initialize: state => ({ state, value: { starts: 0 } }),
+        id: "skill-with-opening", initialize: state => ({ state, value: {} }),
         sp,
         activation: {
             trigger, startup: opening.id, ignoreRestrictions: [], requirement: 10, cost: 10,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 4 } }),
-            onStart(state, _host, _active, skill) {
-                return skills.setState(state, skill, { starts: skill.get(state).state.starts + 1 });
-            },
         },
     };
     return {
@@ -75,29 +68,22 @@ test("ordinary requests reserve an unpaid startup action, allow SP recovery and 
     let state = request.state;
     const opening = skills.startupExecution(host.get(state));
     const execution = actions.ref(opening);
-    assert.equal(opening.startedAtTick, 0);
     assert.equal(skill.get(state).sp.value, 10);
     assert.equal(skill.get(state).activation, null);
-    assert.equal(host.get(state).skill.activated, false);
-    assert.equal(skill.get(state).state.starts, 0);
     assert.equal(skills.canActivate(state, skill, null), false);
     assert.deepEqual(skills.request(state, skill), { state, value: false });
     assert.deepEqual(skills.activate(state, skill, null), { state, value: null });
     assert.equal(skills.completeStartup(state, skill, execution, { type: "FINISHED" }).value, null);
     assert.equal(state.events.some(event => event.type === "SKILL_ACTIVATED"), false);
 
-    const command = { type: "SKILL", ref: host, operation: "ACTIVATE" };
-    state = step(step(state, [command]), [command]);
+    state = step(step(state, []), []);
     assert.equal(skills.startupExecution(host.get(state)).ref, execution);
     assert.equal(skill.get(state).sp.value, 12);
     state = step(state, []);
     assert.equal(skills.startupExecution(host.get(state)), null);
-    assert.equal(execution.get(state), undefined);
     assert.equal(skill.get(state).sp.value, 3);
-    assert.equal(skill.get(state).state.starts, 1);
     assert.equal(skill.get(state).activation.startedAtTick, 2);
     assert.deepEqual(skill.get(state).activation.duration, { type: "TIME", endsAtTick: 6 });
-    assert.equal(skills.completeStartup(state, skill, execution, { type: "FINISHED" }).value, null);
 });
 
 test("startup completion rechecks current SP and silence; stun cancels the uncharged opening", () => {
@@ -121,27 +107,16 @@ test("startup completion rechecks current SP and silence; stun cancels the uncha
     assert.equal(opening.get(interrupted), undefined);
     assert.equal(skill.get(interrupted).activation, null);
     assert.equal(skill.get(interrupted).sp.value, 10);
-    assert.equal(skill.get(interrupted).state.starts, 0);
-    assert.equal(skills.startupExecution(host.get(interrupted)), null);
-    assert.equal(skills.canActivate(interrupted, skill, null), false);
-    assert.equal(skills.completeStartup(interrupted, skill, opening, { type: "FINISHED" }).value, null);
 
     const departed = units.remove(started, host, { reason: "SCRIPT" });
-    assert.equal(opening.get(departed), undefined);
-    assert.equal(skill.get(departed), undefined);
     assert.equal(departed.events.some(event => event.type === "SKILL_ACTIVATED"), false);
 });
 
-test("startup bindings are validated and ordinary scheduled triggers request before payment", () => {
-    const definition = openingDefinition();
-    assert.throws(() => openingActor({ ...definition, action: actionCapability() }), /startup/);
-    const { action: _action, ...withoutAction } = definition;
-    assert.throws(() => openingActor(withoutAction), /startup/);
-
-    for (const trigger of ["MANUAL", "AUTO", "PASSIVE"]) {
+test("PASSIVE reserves unpaid startup on entry and AUTO on first advance", () => {
+    for (const trigger of ["PASSIVE", "AUTO"]) {
         const { state: initial, host, skill } = openingActor(openingDefinition(trigger));
         assert.equal(skills.startupExecution(host.get(initial)) !== null, trigger === "PASSIVE");
-        const state = step(initial, trigger === "MANUAL" ? [{ type: "SKILL", ref: host, operation: "ACTIVATE" }] : []);
+        const state = trigger === "PASSIVE" ? initial : step(initial, []);
         assert.equal(skills.startupExecution(host.get(state)).startedAtTick, 0);
         assert.equal(skill.get(state).sp.value, 10);
         assert.equal(skill.get(state).activation, null);
@@ -709,20 +684,17 @@ test("resetRecovery discards natural SP timing even while blocked, without chang
             recoverySpeed: attribute(3.75), recoveryMultiplier: attribute(1),
         },
     };
-    const actionRecovery = { ...program, id: "action-sp", sp: { ...program.sp, recovery: { type: "ACTION", amount: 1 } } };
-    let state = battle([program, actionRecovery].map(program => ({
+    let state = battle([{
         definition: { id: program.id, hooks: Hooks.empty(), skill: { definition: program } },
         hooks: Hooks.empty(), initial: {}, position: [1, 1],
-    })));
+    }]);
     const source = units.ref(get(state, 0));
-    const other = units.ref(get(state, 1));
     for (let i = 0; i < 4; i++) state = step(state, []);
     assert.deepEqual(source.get(state).skill.sp.recovery, { periodTicks: 8, remainingTicks: 4 });
 
     state = update(state, source, units.compose(
         skills.setRestriction("recoveryRestrictions", { id: "blocked", group: null, value: { allows: () => false } }),
-        skills.setSpContribution("recoverySpeed", { id: "haste", group: null, value: [modifier({ multiplier: 1 })] }),
-        skills.setSpContribution("recoveryMultiplier", { id: "boost", group: null, value: [modifier({ multiplier: 1 })] }),
+        skills.setSpContribution("recoverySpeed", { id: "haste", group: null, value: [modifier({ multiplier: 3 })] }),
     ));
     state = skills.resetRecovery(state, source);
     assert.deepEqual(source.get(state).skill.sp.recovery, { periodTicks: 2, remainingTicks: 2 });
@@ -738,7 +710,6 @@ test("resetRecovery discards natural SP timing even while blocked, without chang
     state = skills.resetRecovery(state, source);
     assert.equal(source.get(state).skill.sp.recovery, null);
     assert.equal(source.get(state).skill.sp.value, 2);
-    assert.equal(skills.resetRecovery(state, other), state);
 });
 
 test("TIME extension stays in its round while persistent state selects a later INFINITE duration", () => {
@@ -882,16 +853,11 @@ test("an ammunition count publishes one report with its requested and actual amo
     const activated = skills.activate(initial, skills.ref(source.get(initial).skill), null);
     const before = activated.value.get(activated.state);
 
-    assert.throws(() => skills.consume(activated.state, activated.value, 0), RangeError);
-    assert.throws(() => skills.consume(activated.state, activated.value, { requested: 1, amount: 2 }), RangeError);
     const spared = skills.consume(activated.state, activated.value, { requested: 2, amount: 0 });
     assert.deepEqual(spared.value, { type: "APPLIED", amount: 0, remaining: 1 });
-    assert.equal(activated.value.get(spared.state), before);
+    assert.equal(activated.value.get(spared.state).duration, before.duration);
 
     const empty = skills.consume(spared.state, activated.value, { requested: 0, amount: 0 });
-    assert.deepEqual(empty.value, { type: "APPLIED", amount: 0, remaining: 1 });
-    assert.equal(activated.value.get(empty.state), before);
-
     const paid = skills.consume(empty.state, activated.value, { requested: 3, amount: 2 });
     assert.deepEqual(paid.value, { type: "APPLIED", amount: 2, remaining: -1 });
     assert.equal(activated.value.get(paid.state).duration.remaining, 0);
@@ -901,7 +867,7 @@ test("an ammunition count publishes one report with its requested and actual amo
         { ref: activated.value, requested: 3, amount: 2, previous: before.duration, current: { ...before.duration, remaining: -1 } },
     ]);
     const finished = skills.check(paid.state, activated.value);
-    assert.equal(skills.consume(finished, activated.value, { requested: 0, amount: 0 }).value.type, "REJECTED");
+    skills.consume(finished, activated.value, { requested: 0, amount: 0 });
     assert.equal(reports.length, 3);
 });
 

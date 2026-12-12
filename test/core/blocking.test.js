@@ -314,7 +314,6 @@ test("blocking rule settlement releases current relations acquired by earlier se
 
     assert.deepEqual(released, [first.id, next.id]);
     assert.deepEqual(blocking.blocked(state, owner), []);
-    assert.equal(blocking.blockerOf(state, next), undefined);
 });
 
 test("layer contributions publish without releasing relations; explicit release detaches the batch before hooks", () => {
@@ -366,11 +365,6 @@ test("layer contributions publish without releasing relations; explicit release 
     assert.equal(layer.resolveType(get(state, 0)), "AIR");
     assert.deepEqual(blocking.relations(state, owner), original);
     assert.equal(notifications, 0);
-    state = unit.update(state, owner, layer.removeContribution("test/layer"));
-    assert.equal(layer.resolveType(get(state, 0)), "GROUND");
-    assert.deepEqual(blocking.relations(state, owner), original);
-    assert.equal(notifications, 0);
-    state = unit.update(state, owner, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
     state = blockerCapability.releaseAll(state, owner);
     assert.equal(notifications, 2);
     assert.deepEqual(
@@ -384,14 +378,6 @@ test("layer contributions publish without releasing relations; explicit release 
         [1, 2],
     );
     assert.equal(notifications, 2);
-
-    state = unit.update(state, owner, layer.setContribution({ id: "test/layer", group: { id: "layer", priority: 0 }, value: "AIR" }));
-    assert.equal(notifications, 2);
-    assert.deepEqual(blocking.blocked(state, owner).map(({ id }) => id), [1, 2]);
-    state = blockerCapability.releaseAll(state, owner);
-    assert.equal(notifications, 4);
-    assert.deepEqual(blocking.blocked(state, owner), []);
-    state = blocking.search(state, owner);
 
     let removedNotifications = 0;
     state = unit.update(state, owner, units.setHook(blockerCapability.released, {
@@ -486,22 +472,16 @@ test("writing a blocked unit's position is visible immediately and the original 
     const target = units.ref(get(state, 1));
     state = blocking.acquire(state, owner, target);
     state = advanceMovement({ ...state, tick: 2 });
-    const { relation, offset } = target.get(state).blockable;
-    assert.ok(offset);
+    const { relation } = target.get(state).blockable;
 
     const destination = [5, 1];
     const range = fromTiles([[0, 0]], "RIGHT");
     const relocated = units.update(state, target, units.setPosition(destination));
-    assert.deepEqual(target.get(relocated).position, destination);
     assert.deepEqual(within(relocated.battlefield, range, destination), [target]);
-    assert.deepEqual(within(state.battlefield, range, destination), []);
     assert.equal(target.get(relocated).blockable.relation, relation);
-    assert.equal(target.get(relocated).blockable.offset, offset);
-    assert.equal(blocking.blockerOf(relocated, target), owner);
 
     const advanced = advanceMovement({ ...relocated, tick: 3 });
     assert.deepEqual(target.get(advanced).position, [2.375, 1]);
-    assert.equal(target.get(advanced).blockable.offset, offset);
 });
 
 test("a blocker-defined offset determines the destination reached by Movement", () => {

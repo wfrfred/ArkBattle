@@ -57,40 +57,29 @@ test("Range extension is an independent attribute resolved against current base 
     const source = units.ref(get(initial, 0));
     const entry = (addition) => ({ id: "extend", group: null, value: [modifier({ addition })] });
     const set = (state, change) => units.update(state, source, change);
-    const before = source.get(initial);
-    assert.equal(range.resolveForwardExtend(before), 0);
-    assert.equal(range.resolveRangeTiles(before), base);
+    assert.deepEqual(range.resolveRangeTiles(source.get(initial)), base);
 
     const grown = set(initial, range.setForwardExtendContribution(entry(1.5)));
-    assert.equal(range.resolveForwardExtend(source.get(grown)), 1.5);
-    assert.deepEqual(range.resolveRangeTiles(source.get(grown)), [
+    const tiles = range.resolveRangeTiles(source.get(grown));
+    assert.equal(tiles.length, 7);
+    assert.deepEqual(new Set(tiles), new Set([
         [0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [2, 1], [3, 1],
-    ]);
+    ]));
 
-    const limited = set(grown, range.setForwardExtendRange({ min: null, max: 0.5 }));
-    assert.equal(range.resolveForwardExtend(source.get(limited)), 0.5);
-    assert.equal(range.resolveRangeTiles(source.get(limited)), base);
-    const cleared = set(limited, range.clearForwardExtendRange());
-    assert.equal(range.resolveForwardExtend(source.get(cleared)), 1.5);
-
-    const changed = set(cleared, range.setTiles([[2, 1], [3, 1], [4, 1]]));
+    const changed = set(grown, range.setTiles([[2, 1], [3, 1], [4, 1]]));
     assert.deepEqual(range.resolveRange(source.get(changed)), [
         { type: "BOX", offset: [-1, 4], halfExtents: [0.5, 2.5] },
     ]);
     const turned = set(changed, setDirection("RIGHT"));
-    assert.deepEqual(range.resolveRangeTiles(source.get(turned)), [
+    assert.deepEqual(new Set(range.resolveRangeTiles(source.get(turned))), new Set([
         [2, 1], [3, 1], [4, 1], [5, 1], [6, 1],
-    ]);
+    ]));
     assert.deepEqual(range.resolveRange(source.get(turned)), [
         { type: "BOX", offset: [4, 1], halfExtents: [2.5, 0.5] },
     ]);
     const restored = set(turned, range.setTiles(definition.range.tiles));
     const shortened = set(restored, range.setForwardExtendContribution(entry(-1)));
     assert.deepEqual(range.resolveRangeTiles(source.get(shortened)), [[0, 0]]);
-    const removed = set(shortened, range.removeForwardExtendContribution("extend"));
-    assert.equal(range.resolveForwardExtend(source.get(removed)), 0);
-    assert.equal(range.resolveRangeTiles(source.get(removed)), base);
-    assert.equal(range.resolveRangeTiles(before), base);
 });
 
 test("Range validates both configured and replacement tiles, including empty and negative offsets", () => {

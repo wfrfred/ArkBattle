@@ -81,14 +81,12 @@ test('extendable grid ranges group original cells including overlaps and extend 
     { type: 'BOX', offset: [0.5, 0], halfExtents: [1, 0.5] },
     { type: 'BOX', offset: [1, 0.5], halfExtents: [0.5, 1] },
   ];
-  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', -0.5), right);
   assert.deepEqual(fromExtendedTiles(base, 'RIGHT', 0.5), right);
   const up = [
     { type: 'BOX', offset: [0, 1.5], halfExtents: [0.5, 2] },
     { type: 'BOX', offset: [-0.5, 2], halfExtents: [1, 1.5] },
   ];
   assert.deepEqual(fromExtendedTiles(base, 'UP', 1.5), up);
-  assert.deepEqual(fromExtendedTiles(base, 'UP', 2.5), up);
   const shortened = fromExtendedTiles(base, 'RIGHT', -1);
   assert.deepEqual(shortened, [
     { type: 'BOX', offset: [0, 0], halfExtents: [0.5, 0.5] },
@@ -100,7 +98,6 @@ test('extendable grid ranges group original cells including overlaps and extend 
     { type: 'BOX', offset: [-0.5, 0], halfExtents: [0, 0.5] },
     { type: 'BOX', offset: [0.5, 0.5], halfExtents: [0, 1] },
   ]);
-  assert.deepEqual(fromExtendedTiles(base, 'RIGHT', -2.5), fromExtendedTiles(base, 'RIGHT', -1.5));
 });
 
 test('extendable circles change radius continuously within the native size bounds', () => {

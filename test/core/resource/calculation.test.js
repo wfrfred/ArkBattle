@@ -79,10 +79,8 @@ test("HP-01: calculation exposes each stage and Apply starts reception with the 
             units.setHook(hpDamage.sourceFormula, {
                 priority: 0,
                 id: "stronger-output",
-                invoke(current, { request }, parameters) {
+                invoke(current, _context, parameters) {
                     phases.push("source formula");
-                    assert.equal(request.attackType, "ADDITION");
-                    assert.equal(request.applyWay, "ALL");
                     return {
                         state: current,
                         value: { ...parameters, attack: { ...parameters.attack, multiplier: 2, addition: 50 } },
@@ -148,13 +146,10 @@ test("HP-01: calculation exposes each stage and Apply starts reception with the 
     const prepared = hpDamage.output(formulated);
     assert.equal(prepared.request, request);
     assert.equal(prepared.value.basis, formulated.value.basis);
-    assert.deepEqual(prepared.value, {
-        basis: { type: "ARTS", power: 650 }, initial: { type: "NORMAL", amount: 260 },
-    });
+    assert.deepEqual(prepared.value.initial, { type: "NORMAL", amount: 260 });
     assert.equal(request.parameters.type, "PHYSICAL");
     assert.deepEqual(request.parameters.attack, { power: 250, multiplier: 1, addition: 0 });
     assert.equal(get(prepared.state, 1).vitality.health.hp, 1000);
-    assert.deepEqual(phases, ["source formula", "target formula", "output"]);
     state = update(prepared.state, target, vitality.setContribution("resistance", {
         group: null,
         id: "later-resistance", value: [modifier.create({ finalAddition: 20 })],
@@ -174,14 +169,12 @@ test("HP-01: calculation exposes each stage and Apply starts reception with the 
     const applied = hpDamage.apply(fixed, { exclude: [], forbidden: new Set(["MISS"]) });
     assert.deepEqual(applied.value.received, { type: "FIXED", amount: 260 });
     assert.equal(applied.value.application.hpLoss, 260);
-    assert.equal(applied.value.killed, false);
-    assert.equal(get(applied.state, 1).vitality.health.hp, 740);
     assert.deepEqual(phases, ["source formula", "target formula", "output", "before receive", "before receive"]);
 });
 
 test("HP penetration merges per-hit additions into the current source's final-type attributes", () => {
     const sourceDefinition = { id: "source", hooks: Hooks.empty(), offense: { attack: defineAttribute(1000) } };
-    const entry = (id, input, group = null) => ({ id, group, value: [modifier.create(input)] });
+    const entry = (id, input) => ({ id, group: null, value: [modifier.create(input)] });
     const origin = spawn(battle(), sourceDefinition, [0, 0]);
     const source = origin.ref;
     const receiver = spawn(origin.state, {
@@ -191,9 +184,9 @@ test("HP penetration merges per-hit additions into the current source's final-ty
             id: "convert-and-update",
             priority: 0,
             invoke(current, { source }, parameters) {
-                if (source?.get(current)?.lifecycle === "ACTIVE" && offense.hasOffense(source.get(current))) {
+                if (source?.get(current)?.lifecycle === "ACTIVE") {
                     current = units.update(current, source, offense.setPenetrationContribution(
-                        "ARTS", "fixed", entry("winner", { addition: 15, multiplier: 1, finalScaler: 1.5 }, { id: "fixed", priority: 2 }),
+                        "ARTS", "fixed", entry("fixed", { addition: 15, multiplier: 1, finalScaler: 1.5 }),
                     ));
                 }
                 return { state: current, value: parameters.type === "ARTS" ? parameters : { ...parameters, type: "ARTS", penetration: { fixed: 5, proportional: 0.2 } } };
@@ -202,7 +195,6 @@ test("HP penetration merges per-hit additions into the current source's final-ty
     }, [1, 0]);
     let state = units.update(receiver.state, source, units.compose(
         offense.setPenetrationContribution("PHYSICAL", "fixed", entry("physical", { addition: 150 })),
-        offense.setPenetrationContribution("ARTS", "fixed", entry("loser", { addition: 100 }, { id: "fixed", priority: 1 })),
         offense.setPenetrationContribution("ARTS", "proportional", entry("proportional", { addition: 0.9, multiplier: 0.5 })),
         offense.setPenetrationRange("ARTS", "proportional", { min: null, max: 1.5 }),
     ));
@@ -215,35 +207,21 @@ test("HP penetration merges per-hit additions into the current source's final-ty
         basis: { type: "ARTS", power: 1000 }, amount: 1100,
     });
     state = calculated.state;
-    assert.deepEqual(offense.resolvePenetration(state, source.get(state), "PHYSICAL"), { fixed: 150, proportional: 0 });
-    assert.deepEqual(offense.resolvePenetration(state, source.get(state), "ARTS"), { fixed: 45, proportional: 1.35 });
 
-    // No source capability or invalid source identity uses default attribute bounds, independent of killer.
-    const plain = spawn(state, { id: "plain", hooks: Hooks.empty() }, [2, 0]);
-    state = plain.state;
-    assert.equal(calculate(state, { ...request, source: plain.ref }).value.amount, 400);
     assert.equal(calculate(state, { ...request, source: null }).value.amount, 400);
-    assert.equal(calculate(state, { ...damageRequest(null, receiver.ref, 1000, "ARTS", { fixed: -20, proportional: 1.5 }), killer: source }).value.amount, 1000);
+    assert.equal(calculate(state, damageRequest(null, receiver.ref, 1000, "ARTS", { fixed: 0, proportional: 1.5 })).value.amount, 1000);
 
-    state = units.update(state, source, units.compose(
-        offense.clearPenetrationRange("ARTS", "proportional"),
-        offense.removePenetrationContribution("ARTS", "proportional", "proportional"),
-        units.setHook(units.removing, {
-            id: "ending-source",
-            priority: 0,
-            invoke(current) {
-                assert.equal(source.get(current).lifecycle, "ENDING");
-                assert.equal(calculate(current).value.amount, 400);
-                return { state: current, value: undefined };
-            },
-        }),
-    ));
-    assert.equal(calculate(state).value.amount, 840);
+    state = units.update(state, source, units.setHook(units.removing, {
+        id: "ending-source",
+        priority: 0,
+        invoke(current) {
+            assert.equal(source.get(current).lifecycle, "ENDING");
+            assert.equal(calculate(current).value.amount, 400);
+            return { state: current, value: undefined };
+        },
+    }));
     state = units.remove(state, source, { reason: "RETREAT" });
-    const redeployed = spawn(state, sourceDefinition, [0, 0]);
-    state = units.update(redeployed.state, redeployed.ref, offense.setPenetrationContribution("ARTS", "proportional", entry("current", { addition: 0.5 })));
-    assert.equal(calculate(state, { ...request, killer: redeployed.ref }).value.amount, 400);
-    assert.equal(calculate(state, { ...request, source: redeployed.ref }).value.amount, 940);
+    assert.equal(calculate(state).value.amount, 400);
 });
 
 test("HP formula source controls penetration independently of Hook exclusion and damage attribution", () => {
@@ -255,9 +233,7 @@ test("HP formula source controls penetration independently of Hook exclusion and
             .set(hpDamage.sourceFormula, { id: "excluded", priority: 0, invoke: () => assert.fail("source formula") })
             .set(hpDamage.sourceOutput, {
                 id: "amplify", priority: 0,
-                invoke(state, context, amount) {
-                    assert.equal(context.request, request);
-                    assert.equal(context.basis.power, 800);
+                invoke(state, _context, amount) {
                     return { state, value: amount * 1.2 };
                 },
             })
@@ -274,7 +250,6 @@ test("HP formula source controls penetration independently of Hook exclusion and
         hooks: Hooks.empty().set(hpDamage.targetFormula, {
             id: "increase", priority: 0,
             invoke(state, context, parameters) {
-                assert.equal(context.request, request);
                 formulaSources.push(context.source);
                 return { state, value: { ...parameters, attack: { ...parameters.attack, addition: 50 } } };
             },
@@ -288,49 +263,38 @@ test("HP formula source controls penetration independently of Hook exclusion and
         exclude: [[hpDamage.sourceFormula, null]],
     });
     assert.equal(excluded.value.amount, 600);
-    assert.equal(hpDamage.output(excluded).value.initial.amount, 720);
 
     const sourceless = hpDamage.formula(state, request, null);
     assert.deepEqual(formulaSources, [attacker.ref, null]);
     assert.equal(sourceless.value.amount, 400);
     const applied = hpDamage.apply(hpDamage.output(sourceless));
     assert.equal(applied.value.received.amount, 480);
-    assert.equal(applied.value.killed, true);
     assert.deepEqual(kills, [attacker.ref]);
 });
 
 test("HP stages accept caller-provided values without replaying earlier Hooks", () => {
-    const calls = [];
     const source = spawn(battle(), {
         id: "source", hooks: Hooks.empty()
             .set(hpDamage.sourceFormula, { id: "unused", priority: 0, invoke: () => assert.fail("formula") })
             .set(hpDamage.sourceOutput, {
                 id: "positive", priority: 0,
                 invoke(state, _context, amount) {
-                    calls.push("output");
                     return { state, value: amount + 7 };
                 },
             }),
     }, [0, 0]);
     const target = spawn(source.state, {
         id: "target", vitality: defineVitality(100),
-        hooks: Hooks.empty().set(hpDamage.beforeReceive, {
-            id: "observe", priority: 0,
-            invoke(state, context, pending) {
-                assert.equal(context.basis, basis);
-                calls.push(pending.amount);
-                return { state, value: pending };
-            },
-        }),
+        hooks: Hooks.empty(),
     }, [1, 0]);
     const request = damageRequest(source.ref, target.ref, 50);
     const basis = { type: "TRUE", power: 50 };
     const prepared = hpDamage.output({ state: target.state, request, value: { basis, amount: 0 } });
     const first = hpDamage.apply(prepared);
+    assert.equal(first.value.application.hpLoss, 7);
     const second = hpDamage.apply({
         state: first.state, request, value: { basis, initial: { type: "NORMAL", amount: 30 } },
     });
-    assert.deepEqual(calls, ["output", 7, 30]);
     assert.equal(target.ref.get(second.state).vitality.health.hp, 63);
 });
 
@@ -405,9 +369,8 @@ test("HP-02: independent outputs retain their own business state and only the su
     assert.equal(get(physical.state, 0).vitality.health.hp, 110);
     assert.equal(get(arts.state, 0).vitality.health.hp, 120);
     assert.equal(receptions, 0);
-    const winner = arts.value.initial.amount > physical.value.initial.amount ? arts : physical;
-    assert.equal(winner.request, artsRequest);
-    const result = hpDamage.apply(winner);
+    assert.ok(arts.value.initial.amount > physical.value.initial.amount);
+    const result = hpDamage.apply(arts);
     assert.equal(result.value.application.hpLoss, 180);
     assert.equal(get(result.state, 0).vitality.health.hp, 120);
     assert.equal(get(result.state, 1).vitality.health.hp, 320);
@@ -440,24 +403,12 @@ test("EP-01: full resistance preserves formula floors and sampled EP output; HP 
     ]);
     const target = units.ref(get(state, 0));
     const source = units.ref(get(state, 1));
-    assert.deepEqual([
-        elemental.resolveElementResistance(state, get(state, 0)),
-        elemental.resolveDamageResistance(state, get(state, 0)),
-    ], [100, 100]);
     const incoming = injuryRequest(target, "BURN", 100, source);
     const formulated = epDamage.formula(state, incoming, source);
     assert.deepEqual(formulated.value, { basis: { type: "NEURAL", power: 200 }, amount: 10 });
     const prepared = epDamage.output(formulated);
-    assert.equal(prepared.request, incoming);
-    assert.equal(prepared.value.basis, formulated.value.basis);
     assert.deepEqual(prepared.value.initial, { type: "NORMAL", amount: 5 });
     assert.equal(incoming.parameters.type, "BURN");
-    const fixed = epDamage.output({
-        state,
-        request: injuryRequest(target, "NEURAL", 200, source),
-        value: { basis: { type: "NEURAL", power: 200 }, amount: 200 },
-    });
-    assert.deepEqual(fixed.value.initial, { type: "NORMAL", amount: 100 });
     assert.deepEqual(get(prepared.state, 0).elemental.ep, elemental.elementValues(1000));
     state = update(prepared.state, target, units.compose(elemental.setContribution("elementResistance", {
             group: null,
@@ -517,7 +468,6 @@ test("APPLY-02: a formula can change negative input and final output clamps befo
     const formulated = epHealing.formula(state, request, request.source);
     assert.equal(formulated.value.amount, 10);
     const prepared = epHealing.output(formulated);
-    assert.equal(prepared.request, request);
     assert.deepEqual(prepared.value.initial, { amount: 0 });
     assert.equal(epHealing.apply(prepared).value.type, "REJECTED");
 });

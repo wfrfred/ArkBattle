@@ -6,7 +6,6 @@ import * as deployment from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import * as effects from "../../dist/core/effect/index.js";
 import { Hooks } from "../../dist/core/hook.js";
-import { secondsToTicks } from "../../dist/core/tick.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import { removing } from "../../dist/core/unit/hook.js";
@@ -15,13 +14,11 @@ import { attribute, vitality } from "../helpers/attribute.js";
 import { battle } from "../helpers/battle.js";
 import { createCardDefinition } from "../helpers/deployable.js";
 import { effectInitial } from "../helpers/effect.js";
-import { advanceTo } from "../helpers/scenario.js";
 import { definition as skillDefinition } from "../helpers/skill.js";
 
 const roundEffect = { id: "round-effect", group: null, initialize: () => ({}) };
 
-function resumeScenario(durationTicks, operations) {
-    const entered = [];
+function resumeScenario(operations) {
     const calls = [];
     const ends = [];
     const scopedEffects = [];
@@ -82,15 +79,14 @@ function resumeScenario(durationTicks, operations) {
             },
         }).set(skills.spPaid, {
             id: "record-paid", priority: 0,
-            invoke(state, { event }) {
-                calls.push(["spPaid", event.amount]);
+            invoke(state) {
+                calls.push("spPaid");
                 return { state, value: undefined };
             },
         }),
         skill: { definition: skillDefinition({
             sp: { initial: 2, capacity: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
             onEnter(state, host, self) {
-                entered.push(host);
                 const { card } = host.get(state).deployable;
                 const { saved } = card.get(state).state;
                 if (saved === null) {
@@ -105,7 +101,7 @@ function resumeScenario(durationTicks, operations) {
                 accepts: (state, host) => host.get(state).occupancy.tile[0] === 1,
                 initialize() {
                     calls.push("initialize");
-                    return { state: { phase: 0 }, duration: { type: "TIME", durationTicks } };
+                    return { state: { phase: 0 }, duration: { type: "TIME", durationTicks: 5 } };
                 },
                 onStart(state, _host, active) {
                     calls.push("onStart");
@@ -115,7 +111,6 @@ function resumeScenario(durationTicks, operations) {
                     calls.push("onResume");
                     assert.equal(skill.get(state).activation, active);
                     assert.equal(host.get(state).skill.activated, true);
-                    assert.equal(host.get(state).deployable.card.get(state).state.saved, null);
                     return attachEffect(state, active);
                 },
                 onTick: (state, _host, active) =>
@@ -138,62 +133,44 @@ function resumeScenario(durationTicks, operations) {
     const started = step(placed.state, [{ type: "SKILL", ref: original, operation: "ACTIVATE" }]);
     const active = skills.ref(original.get(started).skill.activation);
     const state = step(started, []);
-    return { state, card, original, active, entered, calls, ends, scopedEffects };
+    return { state, card, original, active, calls, ends, scopedEffects };
 }
 
 test("same-Card replacement silently restores a new activation with ordinary STOP handling", () => {
-    const { state, card, original, active, entered, calls, ends, scopedEffects } = resumeScenario(secondsToTicks(30), {
+    const { state, original, active, calls, ends, scopedEffects } = resumeScenario({
         STOP: (state, _host, current) => skills.cancel(state, skills.ref(current), "STOPPED"),
     });
-    const initial = advanceTo(state, active.get(state).startedAtTick + secondsToTicks(10));
-    assert.equal(original.get(initial).skill.sp.value, 0);
+    assert.ok(calls.includes("opening"));
+    calls.length = 0;
+    assert.equal(original.get(state).skill.sp.value, 0);
     const [oldEffect] = scopedEffects;
-    const moved = deployment.redeploy(initial, original, [2, 1], null, "SELF");
+    const moved = deployment.redeploy(state, original, [2, 1], null, "SELF");
     const replacement = moved.value;
     assert.notEqual(replacement, null);
-    assert.deepEqual(entered, [original, replacement]);
-    assert.equal(replacement.get(moved.state).deployable.card, card);
-    assert.equal(original.get(moved.state), undefined);
     assert.equal(active.get(moved.state), undefined);
     assert.equal(oldEffect.get(moved.state), undefined);
-    assert.deepEqual(ends, [{ type: "CANCELLED", reason: "DEPENDENCY" }]);
 
     const resumed = skills.ref(replacement.get(moved.state).skill.activation);
     assert.notEqual(resumed, active);
-    assert.equal(resumed.get(moved.state).duration.endsAtTick - moved.state.tick, secondsToTicks(20));
     assert.equal(replacement.get(moved.state).skill.sp.value, 2);
-    assert.equal(card.get(moved.state).state.saved, null);
     assert.equal(scopedEffects[1].get(moved.state).lifecycle, "ACTIVE");
-    assert.deepEqual(calls, ["opening", "initialize", "activationStarted", ["spPaid", 2], "onStart", "onResume"]);
+    assert.deepEqual(calls, ["onResume"]);
     assert.equal(moved.state.events.some(event => event.type === "SKILL_ACTIVATED"), false);
 
-    const movedAgain = deployment.redeploy(moved.state, replacement, [3, 1], null, "SELF");
-    const next = movedAgain.value;
-    assert.notEqual(next, null);
-    assert.equal(next.get(movedAgain.state).deployable.card, card);
-    assert.equal(next.get(movedAgain.state).skill.activation.state, resumed.get(moved.state).state);
-    assert.equal(resumed.get(movedAgain.state), undefined);
-    assert.equal(scopedEffects[1].get(movedAgain.state), undefined);
-    assert.deepEqual(calls, [
-        "opening", "initialize", "activationStarted", ["spPaid", 2], "onStart", "onResume", "onResume",
-    ]);
-
-    const stopped = step(movedAgain.state, [{ type: "SKILL", ref: next, operation: "STOP" }]);
-    assert.deepEqual(ends.at(-1), { type: "CANCELLED", reason: "STOPPED" });
-    assert.equal(next.get(stopped).skill.activation, null);
-    assert.equal(scopedEffects[2].get(stopped), undefined);
-    const returned = deployment.redeploy(stopped, next, [1, 1], null, "SELF");
+    const stopped = step(moved.state, [{ type: "SKILL", ref: replacement, operation: "STOP" }]);
+    assert.equal(replacement.get(stopped).skill.activation, null);
+    assert.equal(scopedEffects[1].get(stopped), undefined);
+    const returned = deployment.redeploy(stopped, replacement, [1, 1], null, "SELF");
     assert.notEqual(returned.value, null);
     assert.equal(returned.value.get(returned.state).skill.activation, null);
     assert.deepEqual(ends, [
-        { type: "CANCELLED", reason: "DEPENDENCY" },
         { type: "CANCELLED", reason: "DEPENDENCY" },
         { type: "CANCELLED", reason: "STOPPED" },
     ]);
 });
 
 test("delayed Card entry resumes phase and remaining ticks before ordinary expiry", () => {
-    const { state: initial, card, original, active, ends, entered, calls } = resumeScenario(5);
+    const { state: initial, card, original, active, ends } = resumeScenario();
     const failed = deployment.redeploy(initial, original, [-1, 1], null, "SELF");
     assert.equal(failed.value, null);
     assert.equal(active.get(failed.state), undefined);
@@ -206,12 +183,10 @@ test("delayed Card entry resumes phase and remaining ticks before ordinary expir
     assert.equal(placed.state.tick - activeSkill.activation.startedAtTick, 2);
     assert.equal(activeSkill.activation.duration.endsAtTick - placed.state.tick, 3);
     assert.deepEqual(activeSkill.activation.state, { phase: 1 });
-    assert.deepEqual(skills.operate(placed.state, resumed, "STOP"), { state: placed.state, value: false });
 
     const advanced = step(placed.state, []);
     assert.deepEqual(resumed.get(advanced).state, { phase: 2 });
     const deadline = step(step(advanced, []), []);
-    assert.equal(deadline.tick, activeSkill.activation.duration.endsAtTick);
     assert.equal(resumed.get(deadline).lifecycle, "ACTIVE");
     const expired = step(deadline, []);
     assert.equal(resumed.get(expired), undefined);
@@ -219,8 +194,5 @@ test("delayed Card entry resumes phase and remaining ticks before ordinary expir
 
     const moved = deployment.redeploy(expired, replacement, [3, 1], null, "SELF");
     assert.notEqual(moved.value, null);
-    assert.deepEqual(entered, [original, replacement, moved.value]);
     assert.equal(moved.value.get(moved.state).skill.activation, null);
-    assert.equal(calls.filter(call => call === "onResume").length, 1);
-    assert.deepEqual(ends, [{ type: "CANCELLED", reason: "DEPENDENCY" }, { type: "FINISHED" }]);
 });

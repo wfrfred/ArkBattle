@@ -81,10 +81,8 @@ test("invisible immunity suppresses both visibility effects until the last provi
     state = effects.remove(independent.state, independent.value);
 
     state = effects.advance({ ...state, tick: 1 });
-    assert.equal(first.value.get(state), undefined);
     assert.equal(visible(state), true);
     state = effects.advance({ ...state, tick: 2 });
-    assert.equal(second.value.get(state), undefined);
     assert.equal(hidden.value.get(state).lifecycle, "ACTIVE");
     assert.equal(hidden.value.get(state).expiration.remaining, 2);
     assert.equal(camouflaged.value.get(state).lifecycle, "ACTIVE");

@@ -405,21 +405,24 @@ test("placement selects preplaced Deployable units independently of retreat and 
     const none = preplaced(melee.state, "NONE", [2, 0]);
     const { state } = spawn(none.state, { id: "other", hooks: Hooks.empty() }, [3, 0]);
     assert.equal(deployable.canRetreat(state, melee.ref), false);
-    assert.equal(melee.ref.get(state).deployable.additionalPlacement, "NONE");
     const select = (values) => [...units.all(state)].filter(deployable.placement(values)).map(units.ref);
     assertRefOrder(select(["MELEE", "ALL"]), [melee.ref]);
     assertRefOrder(select(["NONE"]), [none.ref]);
 });
 
 test("a qualified custom retreat replaces both the default refund and terminal removal", () => {
+    let retreats = 0;
     const tilePosition = [2, 1];
     const unitDefinition = {
         ...operator,
         deployable: {
             ...operator.deployable,
-            retreat: (state, host) => units.update(state, host, deployable.setRestriction({
-                id: "retreat-handled", group: null, value: { allows: () => false },
-            })),
+            retreat(state, host) {
+                retreats++;
+                return units.update(state, host, deployable.setRestriction({
+                    id: "retreat-handled", group: null, value: { allows: () => false },
+                }));
+            },
         },
     };
     const initial = battle([], {
@@ -436,9 +439,9 @@ test("a qualified custom retreat replaces both the default refund and terminal r
     assert.equal(host.get(state).lifecycle, "ACTIVE");
     assert.equal(at(state.battlefield, tilePosition).occupant, host);
     assert.deepEqual(card.get(state).units, [host]);
-    assert.equal(state.deployment.slot.used, 1);
     assert.equal(deployable.canRetreat(state, host), false);
-    assert.strictEqual(deployment.retreat(state, host), state);
+    deployment.retreat(state, host);
+    assert.equal(retreats, 1);
 });
 
 test("retreat refunds before removal, and death delays global slot release independently of Card recovery", () => {

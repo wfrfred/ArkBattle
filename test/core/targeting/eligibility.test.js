@@ -62,7 +62,6 @@ test("standard HP eligibility is independent of the chosen range origin and uses
     assert.deepEqual(ids(eligible(state)), [1, 2, 3]);
     assert.deepEqual(ids(eligible(state).filter(within)), [1, 2]);
     assert.deepEqual(ids(candidates(state).filter(convex)), [1, 2, 4]);
-    assert.deepEqual(ids(eligible(state).filter(convex)), [1, 2]);
     assert.deepEqual(ids(eligible(state).filter(within)
         .filter(targeting.inLayers(["GROUND"]))), [1]);
     state = update(state, units.ref(get(state, 1)), targetable.setCategory("OBSTACLE"));

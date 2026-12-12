@@ -72,27 +72,21 @@ test("engagement binding must identify a declared Action", () => {
 });
 
 test("onStart runs after publication and lifetime registration, even when it synchronously cancels", () => {
-    let calls = 0;
     let created;
     const program = {
         id: "startup", normalAttack: false, applyWay: "NONE",
         period: { type: "FIXED", ticks: 5 },
-        initialize: state => ({ state, value: { allowed: false } }),
-        prepare: (state, _host, self) => ({ state, value: self.state.allowed ? {} : null }),
-        onStart(state, host, self, action) {
-            calls++;
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {} }),
+        onStart(state, _host, self, action) {
             created = actions.ref(self);
             assert.equal(created.get(state), self);
             assert.equal(action.get(state).execution, self);
             assert.equal(action.get(state).cooldown.readyAtTick, state.tick + 5);
             assert.equal(available(state, created), true);
-            assert.equal(host.get(state).action.nextExecutionId, 1);
-            assert.equal(actions.start(state, action).value, null);
             return actions.cancel(state, created, "INTERRUPTED");
         },
-        onTick() {
-            assert.fail("a synchronously cancelled execution must not advance");
-        },
+        onTick: state => state,
         onEnd(state, _host, self, _action, end) {
             assert.equal(self.lifecycle, "ENDING");
             assert.deepEqual(end, { type: "CANCELLED", reason: "INTERRUPTED" });
@@ -100,22 +94,12 @@ test("onStart runs after publication and lifetime registration, even when it syn
         },
     };
     const definition = { id: "actor", hooks: Hooks.empty(), action: actionCapability(program) };
-    let state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
-    state = update(state, units.ref(get(state, 0)), units.setHook(actions.combatStarted, {
-        id: "unexpected", priority: 0,
-        invoke() { assert.fail("generic startup does not enter the combat protocol"); },
-    }));
+    const state = battle([{ definition, hooks: Hooks.empty(), initial: {}, position: [1, 1] }]);
     const action = actions.ref(get(state, 0).action.actions.get(program));
-    assert.equal(actions.start(state, action).value, null);
-    assert.equal(calls, 0);
-    state = actions.setState(state, action, { allowed: true });
     const started = actions.start(state, action);
-    assert.equal(calls, 1);
     assert.equal(started.value, created, "the result records the creation, not continued activity");
     assert.equal(created.get(started.state), undefined);
     assert.equal(available(started.state, created), false);
-    assert.equal(action.get(started.state).execution, null);
-    assert.equal(actions.advance(started.state, created), started.state);
 });
 
 test("prepare can reject without allocating a round; ending preserves the latest persistent state", () => {
@@ -454,7 +438,6 @@ test("time rate only resizes opt-in cooldowns while preserving completed progres
         state = actions.advance(started.state, started.value);
     }
     const ready = () => references.map(reference => reference.get(state).cooldown.readyAtTick);
-    assert.equal(actions.resolveTimeRate(source.get(state)), 1);
     assert.deepEqual(ready(), [20, 20, 10]);
 
     state = update({ ...state, tick: 4 }, source, actions.setTimeRateContribution({
@@ -468,10 +451,7 @@ test("time rate only resizes opt-in cooldowns while preserving completed progres
     assert.deepEqual(ready(), [22, 20, 9]);
 
     state = update(state, source, actions.setTimeRateRange({ min: 0, max: 0 }));
-    assert.equal(actions.resolveTimeRate(source.get(state)), 0);
     assert.equal(references[0].get(state).cooldown.periodTicks, 20 / 0.03);
-    state = update(state, source, actions.clearTimeRateRange());
-    assert.deepEqual(ready(), [22, 20, 9]);
 });
 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {

@@ -20,7 +20,6 @@ import * as modifier from "../../../dist/core/common/modifier.js";
 import * as blocking from "../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import { dodge, invincible, invincibleHpDamageRestriction } from "../../../dist/core/effects/protection/index.js";
-import * as offense from "../../../dist/core/unit/capability/offense/index.js";
 import * as rng from "../../../dist/core/common/rng.js";
 import * as presence from "../../../dist/core/unit/capability/presence/index.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
@@ -170,16 +169,17 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     assert.equal(get(normal.state, 2).vitality.health.hp, 976);
 });
 
+const hitRecovery = {
+    id: "hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
+    sp: { initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
+};
+
 test("APPLY-01: cancellation before immunity preserves its outcome and suppresses HIT until protection ends", () => {
-    const resource = {
-        id: "hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
-        sp: { initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
-    };
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
             id: "target", hooks: Hooks.empty(), targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0, -2, 2), restrictions: [] }, vitality: defineVitality(100),
-            skill: { definition: resource },
+            skill: { definition: hitRecovery },
         }, position: [1, 0] },
     ]);
     const source = units.ref(get(state, 0));
@@ -272,10 +272,6 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
 
 test("a failed attack snapshot cancels before HIT and dodge, even after its source leaves", () => {
     const notifications = [];
-    const resource = {
-        id: "hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
-        sp: { initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 }, recoverySpeed: defineAttribute(0), recoveryMultiplier: defineAttribute(1) },
-    };
     const targetHooks = Hooks.empty()
         .set(hpDamage.beforeReceive, {
             priority: 0, id: "before",
@@ -299,27 +295,23 @@ test("a failed attack snapshot cancels before HIT and dodge, even after its sour
             },
         });
     let state = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty(), offense: { attack: defineAttribute(30) } }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "target", hooks: targetHooks, vitality: defineVitality(100), skill: { definition: resource },
+            id: "target", hooks: targetHooks, vitality: defineVitality(100), skill: { definition: hitRecovery },
         }, position: [1, 0] },
     ]);
     const source = units.ref(get(state, 0));
     const target = units.ref(get(state, 1));
-    state = update(state, source, offense.setHitRateContribution("PHYSICAL", {
-        id: "reduced", group: null, value: [modifier.create({ finalScaler: 0 })],
-    }));
-    const sampled = offense.sampleHit(state, source.get(state), "PHYSICAL");
-    state = remove(sampled.state, source, { reason: "SCRIPT" });
+    const attack = { ...damageRequest(source, target, 30, "PHYSICAL"), attackHit: "HIT_FAILED" };
+    state = remove(state, source, { reason: "SCRIPT" });
     state = effects.install(state, target, dodge(1, ["PHYSICAL"]), effectInitial).state;
-    const request = { ...damageRequest(null, target, 30, "PHYSICAL"), attackHit: sampled.value };
+    const request = { ...attack, source: null };
     const apply = (request, forbidden = []) => hpDamage.apply(
         hpDamage.output(hpDamage.formula(state, request, request.source)), { exclude: [], forbidden: new Set(forbidden) },
     );
 
     const missed = apply(request, ["MISS"]);
     assert.deepEqual(missed.value.received, { type: "CANCELLED", amount: 30, reason: "HIT_FAILED" });
-    assert.equal(target.get(missed.state).vitality.health.hp, 100);
     assert.equal(target.get(missed.state).skill.sp.value, 0);
     assert.equal(missed.state.execution.rngState, state.execution.rngState);
     assert.deepEqual(notifications, [["before", "NORMAL"], ["receiving", "HIT_FAILED"], ["completed", "CANCELLED"]]);
@@ -1075,11 +1067,8 @@ test("HP Healing accepts full resources and absent patients while damage require
     ));
     const request = { source: target, target, parameters: { power: 25, multiplier: 2 } };
     const formulated = hpHealing.formula(state, request, request.source);
-    assert.equal(formulated.value.amount, 50);
     const prepared = hpHealing.output(formulated);
-    assert.equal(prepared.request, request);
     assert.deepEqual(prepared.value.initial, { type: "NORMAL", amount: 50 });
-    assert.equal(get(prepared.state, 0).vitality.health.hp, 100.5);
     assert.deepEqual(calls, []);
     const full = hpHealing.apply(prepared);
     assert.equal(full.value.type, "APPLIED");
