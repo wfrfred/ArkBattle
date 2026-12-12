@@ -211,3 +211,4 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [b7-ambusher-20261211](b7-ambusher-20261211/README.md) | 释放前锁附伤目标、缓存条件与事后自损 |
 | [projectile-source-20261212](projectile-source-20261212/README.md) | W 的 D12 直接致死、盾反伤继承的弹道与塔露拉 S2 回退目标 |
 | [palsy-release-20261212](palsy-release-20261212/README.md) | 麻痹拒绝释放、两秒触发与震颤退出 |
+| [buff-slowdown-20261212](buff-slowdown-20261212/README.md) | 迟钝资格、普通 Buff 周期、抵抗与中途变速 |
