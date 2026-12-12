@@ -1,5 +1,6 @@
 import type { Ref } from "../../core/common/ref.js";
 import type { State as BattleState } from "../../core/battle/index.js";
+import * as timer from "../../core/common/timer.js";
 import { roundToEven } from "../../core/common/math.js";
 import { createRequest, deal, type Nature } from "../../core/battle/resource/hp/damage/index.js";
 
@@ -28,9 +29,7 @@ interface Modifiers {
     readonly movementSpeed: modifier.Modifier | null;
 }
 
-export interface InfectionState {
-    readonly remainingTicks: number;
-}
+export type InfectionState = timer.PeriodicTimer;
 
 export type InfectionEffect = Effect<InfectionState, Unit>;
 
@@ -124,7 +123,7 @@ export function createInfectionEffect(params: InfectionParams): InfectionDefinit
             id: "terrain/infection",
             priority: roundToEven(1000 * (params.attackBonusRatio + params.attackSpeedBonus)),
         },
-        initialize: () => ({ remainingTicks: TICKS_PER_SECOND }),
+        initialize: () => timer.periodic(TICKS_PER_SECOND),
         onEnable(battle, self) {
             return changeModifiers(battle, self.ref.host, `terrain/${self.id}`, {
                 attack: modifier.create({ multiplier: params.attackBonusRatio }),
@@ -139,13 +138,10 @@ export function createInfectionEffect(params: InfectionParams): InfectionDefinit
                 movementSpeed: null,
             }),
         onTick(battle, self) {
-            const remainingTicks = self.state.remainingTicks - 1;
+            const next = timer.advance(self.state, 1);
+            battle = effects.setState(battle, effectRef(self), next.timer);
 
-            battle = effects.setState(battle, effectRef(self), {
-                remainingTicks: remainingTicks === 0 ? TICKS_PER_SECOND : remainingTicks,
-            });
-
-            return remainingTicks === 0
+            return next.triggered
                 ? damage(battle, self.ref.host, params.damage, "ENVIRONMENT")
                 : battle;
         },

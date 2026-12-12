@@ -1,4 +1,5 @@
 import { ref } from "../../../../../core/common/ref.js";
+import * as timer from "../../../../../core/common/timer.js";
 import { install, setState, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasSide, type Sided } from "../../../../../core/unit/capability/classification/index.js";
@@ -17,43 +18,39 @@ type Host = Unit & Occupancy & Sided & skills.SkillCapability;
 type Recovery = NonNullable<Parameters["moduleRecovery"]>;
 
 interface State {
-    readonly nextPulse: number | null;
+    readonly pulse: timer.PeriodicTimer | null;
 }
 
 function recoveryEffect(parameters: Recovery): Definition<State, Host> {
     return {
         id: "swire/module-recovery",
         group: null,
-        initialize: () => ({ nextPulse: null }),
+        initialize: () => ({ pulse: null }),
         onTick(battle, self) {
             const source = self.ref.host.get(battle);
             if (source === undefined) {
                 return battle;
             }
 
-            const nextPulse = self.state.nextPulse;
+            const { pulse } = self.state;
             const qualified =
                 isPresent(source) && nearbyMelee(battle, source, parameters.range).some(() => true);
 
             if (!qualified) {
-                return nextPulse === null
-                    ? battle
-                    : setState(battle, ref(self), { nextPulse: null });
+                return pulse === null ? battle : setState(battle, ref(self), { pulse: null });
             }
-            if (nextPulse === null) {
+            if (pulse === null) {
                 return setState(battle, ref(self), {
-                    nextPulse: battle.tick + parameters.intervalTicks,
+                    pulse: timer.periodic(parameters.intervalTicks),
                 });
             }
-            if (battle.tick < nextPulse) {
-                return battle;
-            }
 
-            battle = setState(battle, ref(self), {
-                nextPulse: nextPulse + parameters.intervalTicks,
-            });
+            const step = timer.advance(pulse, 1);
+            battle = setState(battle, ref(self), { pulse: step.timer });
 
-            return skills.recover(battle, self.ref.host, "EXTERNAL", parameters.sp).state;
+            return step.triggered
+                ? skills.recover(battle, self.ref.host, "EXTERNAL", parameters.sp).state
+                : battle;
         },
     };
 }

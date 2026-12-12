@@ -1,3 +1,4 @@
+import * as timer from "../../../../../core/common/timer.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";
 import { filterTag } from "../../../../../core/unit/capability/classification/index.js";
@@ -24,7 +25,7 @@ const sarkazTag = filterTag("sarkaz");
 
 export interface ShieldState {
     readonly layers: number;
-    readonly remainingTicks: number;
+    readonly recharge: timer.PeriodicTimer;
 }
 
 export type ShieldHost = Unit & Vitality;
@@ -61,7 +62,10 @@ function shieldEffect({
     const definition: ShieldDefinition = {
         id: SHIELD,
         group: null,
-        initialize: () => ({ layers: initialLayers, remainingTicks: interval }),
+        initialize: () => ({
+            layers: initialLayers,
+            recharge: timer.periodic(interval),
+        }),
         onInstall: (state, self) => {
             const ref = effectRef(self);
 
@@ -116,18 +120,17 @@ function shieldEffect({
                 unitHooks.removeHook(receiving, `@effect/${self.id}/shield`),
             ),
         onTick(state, self) {
-            const { layers, remainingTicks } = self.state;
+            const { layers, recharge } = self.state;
             if (layers === capacity) {
                 return state;
             }
 
-            return setState(
-                state,
-                effectRef(self),
-                remainingTicks <= 1
-                    ? { layers: layers + 1, remainingTicks: interval }
-                    : { layers, remainingTicks: remainingTicks - 1 },
-            );
+            const step = timer.advance(recharge, 1);
+
+            return setState(state, effectRef(self), {
+                layers: step.triggered ? layers + 1 : layers,
+                recharge: step.timer,
+            });
         },
     };
 
