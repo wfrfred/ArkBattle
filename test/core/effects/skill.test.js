@@ -24,6 +24,8 @@ test("spare ammunition selects one effective cross-source probability without fa
     const mild = effects.install(second.state, host.ref, spareAmmo(0.25), { ...effectInitial, source: first.ref });
     const strong = effects.install(mild.state, host.ref, spareAmmo(0.75), { ...effectInitial, source: second.ref });
     assert.equal(probability(strong.state), 0.75);
+    const promoted = effects.setGroupPriority(strong.state, mild.value, 2);
+    assert.equal(probability(promoted), 0.25);
     let state = effects.setEnabled(strong.state, strong.value, false);
     assert.equal(probability(state), 0);
     state = effects.remove(state, strong.value);

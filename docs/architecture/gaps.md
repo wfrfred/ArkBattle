@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **12 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离 |
+| 已落地 | **13 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新 |
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
-| 待讨论 / 待落地 | **10 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 待讨论 / 待落地 | **9 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -37,7 +37,7 @@
 | | **#19** | `Basis` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Basis.power` |
 | | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 供移动距离伤害使用 |
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
-| | **#11** | 标准庇护原位调强 + `DEFAULT` 动态重新竞争 | Effect (`reconcile`) | 待讨论 | 触碰覆盖竞争层 |
+| | **#11** | 标准庇护原位调强与 `DEFAULT` 组重新竞争 | Effect (`protection`) | 已落地 | `setGroupPriority`、`setShelterRatio` |
 | | **#15** | 同宿主其他 Effect 真实首次开始同步观察 + 合法终止 `INSTALLING` Ref | Effect (`install`) | 待讨论 | 触碰安装生命周期内核 |
 | **第 5 档** Deck / Card（打包） | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 与 #1/#2/#6 同域审视 |
 | | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 同上 |
@@ -162,8 +162,9 @@
 - **消费者**：干员 1（可露希尔）；另有原生迟钝体系佐证。
 - **依据**：[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md)、[Case 55](../research/cases/55-tactician-support-and-copy.md)。
 
-#### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争
-- **目标与现态**：当前 `mitigation.shelter` 将 `ratio` 封闭在闭包、`priority` 固定于 `Definition`。需支持在不销毁重建的前提下原位更新庇护强度并触发 `DEFAULT` 组重新竞争，保留精确 `Ref`、剩余期限与稳定平手次序。
+#### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争（已落地）
+- `effect.setGroupPriority` 原位更新 ACTIVE 或 INACTIVE 实例的有限优先级，立即在同宿主、同组、同 partition 内重新选胜。平手保留原 ID 顺序，清洗按当前优先级先弱后强。
+- `protection.setShelterRatio` 将 `[0, 1]` 内的减伤比例写入同一实例字段。Receiving 保留原登记位置，Content 决定衰减曲线与更新时机。详见 [Effect 生效状态与覆写](effect.md#4-生效状态与覆写) 和 [庇护回归](../../test/core/effects/protection.test.js)。
 - **消费者**：干员 1（塔露拉）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。
 

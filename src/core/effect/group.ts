@@ -2,7 +2,7 @@ import type { State as BattleState } from "../battle/state.js";
 import type { Lifetime } from "../lifetime/index.js";
 import type { Ref } from "../common/ref.js";
 import type { Unit } from "../unit/unit.js";
-import type { StackEffect } from "./effect.js";
+import type { Effect, StackEffect } from "./effect.js";
 import { refreshTime, remainingTime, validate, type Expiration } from "./expiration.js";
 
 export type Group = {
@@ -19,6 +19,10 @@ export type Group = {
           readonly expirationPolicy: "END" | "DECAY";
       }
 );
+
+export function compareGroupPriority(a: Effect, b: Effect): number {
+    return a.groupPriority - b.groupPriority || b.id - a.id;
+}
 
 export function assertCompatible(existing: Group, incoming: Group): void {
     if (

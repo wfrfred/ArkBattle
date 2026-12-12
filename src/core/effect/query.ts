@@ -4,6 +4,7 @@ import type { Query } from "../common/query.js";
 import { available, type Lifetime } from "../lifetime/index.js";
 import type { Effect, StackEffect } from "./effect.js";
 import type { Definition, StackDefinition } from "./definition.js";
+import { compareGroupPriority } from "./group.js";
 
 export function get<S extends object, H extends Lifetime | null>(
     battle: BattleState,
@@ -65,16 +66,9 @@ export function wins(battle: BattleState, self: Effect): boolean {
         return true;
     }
 
-    return !forGroup(battle, self.ref.host, group.id, self.partition).some((other) => {
-        const competing = other.definition.group;
-
-        return (
-            competing?.type === "DEFAULT" &&
-            structurallyEligible(battle, other) &&
-            (competing.priority > group.priority ||
-                (competing.priority === group.priority && other.id < self.id))
-        );
-    });
+    return !forGroup(battle, self.ref.host, group.id, self.partition).some(
+        (other) => compareGroupPriority(other, self) > 0 && structurallyEligible(battle, other),
+    );
 }
 
 export function hasStack<S extends object, H extends Lifetime | null>(

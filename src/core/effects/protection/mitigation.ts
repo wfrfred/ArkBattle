@@ -1,10 +1,12 @@
 import type { DamageType } from "../../battle/resource/hp/damage/contract.js";
 import * as decrease from "../../battle/resource/hp/decrease.js";
+import type { State as BattleState } from "../../battle/state.js";
 import { assert, assertNonnegativeNumber } from "../../common/assert.js";
+import type { Ref } from "../../common/ref.js";
 import * as rng from "../../battle/rng.js";
-import { ref } from "../../effect/effect.js";
+import { ref, type Effect } from "../../effect/effect.js";
 import type { Definition } from "../../effect/definition.js";
-import { remove } from "../../effect/operations.js";
+import { remove, setGroupPriority } from "../../effect/operations.js";
 import { receivingEffect, type DamageReceivingHost } from "../damage-receiving.js";
 
 export type DodgeDefinition = Definition<object, DamageReceivingHost>;
@@ -13,7 +15,11 @@ export type DamageBlockOnceDefinition = Definition<object, DamageReceivingHost>;
 
 export type ShelterDefinition = Definition<object, DamageReceivingHost>;
 
+export type ShelterEffect = Effect<object, DamageReceivingHost>;
+
 export type DamageReductionDefinition = Definition<object, DamageReceivingHost>;
+
+const shelterId = "protection/shelter";
 
 function assertRatio(value: number, name: string): void {
     assert(
@@ -73,15 +79,32 @@ export function damageBlockOnce(priority = 0): DamageBlockOnceDefinition {
     );
 }
 
+export function setShelterRatio(
+    battle: BattleState,
+    reference: Ref<ShelterEffect>,
+    ratio: number,
+): BattleState {
+    assertRatio(ratio, "shelter ratio");
+    const self = reference.get(battle);
+    if (self === undefined) {
+        return battle;
+    }
+    if (self.definition.id !== shelterId) {
+        throw new TypeError("expected a shelter effect");
+    }
+
+    return setGroupPriority(battle, reference, ratio);
+}
+
 export function shelter(ratio: number, priority = 0): ShelterDefinition {
     assertRatio(ratio, "shelter ratio");
 
     return receivingEffect(
-        "protection/shelter",
-        { id: "protection/shelter", type: "DEFAULT", priority: ratio },
+        shelterId,
+        { id: shelterId, type: "DEFAULT", priority: ratio },
         () => ({}),
         priority,
-        (battle, _self, context, pending) => {
+        (battle, self, context, pending) => {
             if (
                 pending.type !== "NORMAL" ||
                 pending.amount <= 0 ||
@@ -90,7 +113,10 @@ export function shelter(ratio: number, priority = 0): ShelterDefinition {
                 return { state: battle, value: pending };
             }
 
-            return { state: battle, value: { ...pending, amount: pending.amount * (1 - ratio) } };
+            return {
+                state: battle,
+                value: { ...pending, amount: pending.amount * (1 - self.groupPriority) },
+            };
         },
     );
 }

@@ -1,7 +1,7 @@
 import { type State as BattleState, type Result } from "../battle/state.js";
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "../common/object.js";
-import { assertNonnegativeSafeInteger } from "../common/assert.js";
+import { assertFiniteNumber, assertNonnegativeSafeInteger } from "../common/assert.js";
 import { available, end, type Lifetime } from "../lifetime/index.js";
 import { register } from "../lifetime/operations.js";
 import {
@@ -23,7 +23,7 @@ import {
     type EnableContext,
     type RateRule,
 } from "./rules.js";
-import { assertCompatible, mergeStack, validateExpiration } from "./group.js";
+import { assertCompatible, compareGroupPriority, mergeStack, validateExpiration } from "./group.js";
 import {
     type Effect,
     type StackEffect,
@@ -75,6 +75,8 @@ function installInstance(
 ): Result<Ref<Effect> | null> {
     const { source, scopes, expiration, enabled, resistable, durable } = initial;
     const group = definition.group;
+    const groupPriority = group?.type === "DEFAULT" ? group.priority : 0;
+    assertFiniteNumber(groupPriority, "effect group priority");
     validateExpiration(group, expiration, resistable);
 
     if (typeof durable !== "boolean") {
@@ -165,6 +167,7 @@ function installInstance(
         resistable,
         durable,
         partition,
+        groupPriority,
         expiration,
         enabled,
         lifecycle: "INSTALLING",
@@ -260,6 +263,28 @@ export function decreaseStack(
     return amount >= self.stackCount
         ? remove(battle, reference)
         : updateStack(battle, self, { ...self, stackCount: self.stackCount - amount });
+}
+
+export function setGroupPriority(
+    battle: BattleState,
+    reference: Ref<Effect>,
+    priority: number,
+): BattleState {
+    assertFiniteNumber(priority, "effect group priority");
+    const self = reference.get(battle);
+    if (self === undefined || self.lifecycle === "INSTALLING" || self.lifecycle === "ENDING") {
+        return battle;
+    }
+    if (self.definition.group?.type !== "DEFAULT") {
+        throw new TypeError("only DEFAULT effects have a group priority");
+    }
+    if (self.groupPriority === priority) {
+        return battle;
+    }
+
+    const next = { ...self, groupPriority: priority };
+
+    return reconcileGroupActivity(replaceEffect(battle, next), next);
 }
 
 export function setEnabled(
@@ -407,15 +432,13 @@ export function removeMatching(
     reason: string,
     continuing: (battle: BattleState) => boolean = () => true,
 ): BattleState {
-    const defaultPriority = (effect: Effect) =>
-        effect.definition.group?.type === "DEFAULT" ? effect.definition.group.priority : 0;
     // Removing the winner first may enable another candidate that is about to be removed.
     const candidates = [...forHost(battle, host)]
         .filter(
             (effect) =>
                 effect.componentOf === null && effect.lifecycle !== "ENDING" && matches(effect),
         )
-        .sort((a, b) => defaultPriority(a) - defaultPriority(b) || b.id - a.id)
+        .sort(compareGroupPriority)
         .map(effectRef);
 
     for (const reference of candidates) {

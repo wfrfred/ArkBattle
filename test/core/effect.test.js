@@ -279,6 +279,122 @@ test("DEFAULT retains candidates and installs them before priority and enabled d
     assert.equal(offense.resolveAttack(state, owner.get(state)), 110);
 });
 
+const candidate = {
+    id: "candidate",
+    group: { type: "DEFAULT", id: "competition", priority: 2 },
+    initialize: () => ({ count: 0 }),
+};
+
+function tracedCandidate(trace) {
+    const record = event => (state, self) => {
+        trace.push([event, self.id]);
+        return state;
+    };
+    return {
+        ...candidate,
+        onInstall: record("install"),
+        onEnable: record("enable"),
+        onDisable: record("disable"),
+        onEnd: record("end"),
+    };
+}
+
+test("DEFAULT priority changes preserve candidates and resolve ties by original registration", () => {
+    const trace = [];
+    const definition = tracedCandidate(trace);
+    const first = effects.install(battle([]), null, definition, effectInitial);
+    const next = effects.install(first.state, null, definition, {
+        ...effectInitial,
+        expiration: { type: "DURATION", duration: 10, remaining: 7, rate: [] },
+    });
+    let state = effects.setState(next.state, next.value, { count: 4 });
+    const firstId = first.value.get(state).id;
+    const later = next.value.get(state);
+    assert.equal(later.groupPriority, 2);
+    assert.equal(later.lifecycle, "INACTIVE");
+    trace.length = 0;
+    assert.equal(effects.setGroupPriority(state, next.value, 2), state);
+    assert.deepEqual(trace, []);
+
+    state = effects.setGroupPriority(state, next.value, 3);
+    const promoted = next.value.get(state);
+    assert.equal(promoted.lifecycle, "ACTIVE");
+    assert.equal(first.value.get(state).lifecycle, "INACTIVE");
+    assert.equal(promoted.groupPriority, 3);
+    assert.equal(promoted.ref, next.value);
+    assert.equal(promoted.id, later.id);
+    assert.equal(promoted.definition, definition);
+    assert.equal(definition.group.priority, 2);
+    assert.equal(promoted.state, later.state);
+    assert.equal(promoted.expiration, later.expiration);
+    assert.deepEqual(trace, [["disable", firstId], ["enable", later.id]]);
+
+    trace.length = 0;
+    assert.equal(effects.setGroupPriority(state, next.value, 3), state);
+    assert.deepEqual(trace, []);
+    state = effects.setGroupPriority(state, next.value, 2);
+    assert.equal(first.value.get(state).lifecycle, "ACTIVE");
+    const demoted = next.value.get(state);
+    assert.equal(demoted.lifecycle, "INACTIVE");
+    assert.equal(demoted.id, later.id);
+    assert.equal(demoted.state, later.state);
+    assert.equal(demoted.expiration, later.expiration);
+    assert.deepEqual(trace, [["disable", later.id], ["enable", firstId]]);
+});
+
+test("only DEFAULT effects accept priority updates and priorities must be finite", () => {
+    const initial = battle([]);
+    const current = effects.install(initial, null, candidate, effectInitial);
+    for (const priority of [NaN, Infinity, -Infinity]) {
+        const invalid = { ...candidate, group: { ...candidate.group, priority } };
+        assert.throws(() => effects.install(initial, null, invalid, effectInitial), RangeError);
+        assert.throws(() => effects.setGroupPriority(current.state, current.value, priority), RangeError);
+    }
+    for (const group of [null, { type: "UNIQUE", id: "unique" }]) {
+        const other = effects.install(initial, null, { ...candidate, group }, effectInitial);
+        assert.throws(() => effects.setGroupPriority(other.state, other.value, 1), TypeError);
+    }
+});
+
+test("priority changes skip eligibility checks on other hosts, groups and partitions", () => {
+    const initial = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
+    const owner = units.ref(get(initial, 0));
+    const group = { ...candidate.group, partition: (_, source) => source };
+    const current = effects.install(initial, owner, { ...candidate, group }, effectInitial);
+    const checked = [];
+    const probe = {
+        ...candidate,
+        group,
+        canEnable(_, self) { checked.push(self.id); return true; },
+    };
+    const host = effects.install(current.state, null, probe, effectInitial);
+    const partition = effects.install(host.state, owner, probe, { ...effectInitial, source: owner });
+    const other = effects.install(partition.state, owner, {
+        ...probe, group: { ...group, id: "other" },
+    }, effectInitial);
+    assert.deepEqual(checked, [host, partition, other].map(entry => entry.value.get(other.state).id));
+    checked.length = 0;
+    const updated = effects.setGroupPriority(other.state, current.value, 3);
+    assert.equal(current.value.get(updated).groupPriority, 3);
+    assert.deepEqual(checked, []);
+});
+
+test("removeMatching ends weaker candidates newest first before the promoted winner without fallback", () => {
+    const trace = [];
+    const definition = tracedCandidate(trace);
+    const first = effects.install(battle([]), null, definition, effectInitial);
+    const middle = effects.install(first.state, null, definition, effectInitial);
+    const last = effects.install(middle.state, null, definition, effectInitial);
+    const state = effects.setGroupPriority(last.state, middle.value, 3);
+    const [oldest, winner, newest] = [first, middle, last].map(entry => entry.value.get(state).id);
+    trace.length = 0;
+    effects.removeMatching(state, null, () => true, "PURIFIED");
+    assert.deepEqual(trace, [
+        ["end", newest], ["end", oldest],
+        ["disable", winner], ["end", winner],
+    ]);
+});
+
 test("clear retains individual durable effects and explicitly selected identities", () => {
     const enabled = [];
     const ended = [];
@@ -481,7 +597,7 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
         () => effects.install(state, owner, {
             ...extend,
             id: "incompatible-default",
-            group: { ...extend.group, type: "DEFAULT" },
+            group: { ...extend.group, type: "DEFAULT", priority: 0 },
             initialize: () => assert.fail("incompatible group must be detected before installation"),
         }, effectInitial),
         { name: "TypeError", message: /renewal/ },

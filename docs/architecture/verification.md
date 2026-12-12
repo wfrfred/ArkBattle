@@ -40,7 +40,7 @@
 | [Action](action.md) | 持久 Action 与单轮 Execution 独立；冷却、准备、登记后同步启动、取消与释放依当前资格结算，旧执行不影响新轮；选择性时间倍率周期独立接续冷却比例 | [Action](../../test/core/action.test.js) |
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../test/core/skill.test.js) |
 | [Skill 接续](skill.md#接续-time-激活) | 同 Card 换身后用新 Activation 接续已付费 TIME 技能，保存周期相位及剩余时间，旧效果清理，手停与到期后的返程按普通入场处理 | [Skill resume](../../test/core/skill-resume.test.js) |
-| [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；分组竞争和合并保留正确实例及时间预算；清洗按独立实例耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
+| [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；DEFAULT 原位调强仅协调所属分区，竞争和合并保留正确实例及时间预算；清洗按当前强度先弱后强，尊重耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
 | [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果；普通缴械、仅 raw 隐匿 Anti、停顿 DEFAULT 竞争及标准有效身份查询 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
@@ -50,9 +50,9 @@
 | [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空／地缚有效旗标存在期竞争，低优先普通贡献／Definition 默认恢复、实际胜出限制和查询、地缚边沿解除及 raw 浮空禁移独立 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |
 | [Elemental](elemental.md) | 麻痹消费与自然掉层独立采样，震颤与动作恢复、释放豁免各自有效；有效震颤从无到有同步通知 | [麻痹](../../test/core/effects/paralysis.test.js) |
-| [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序；分类型脆弱及固定抵减竞争／权限、来源法术增幅与接收阶段分离、公共单次抵挡成功消费；持续不死多来源及 HP／债务保底而不拦显式离场 | [保护](../../test/core/effects/protection.test.js) |
+| [Effect](effect.md) | 标准保护的取消、减免、吸收、概率与有效输出顺序；庇护原位换位保留 Receiving 登记顺序；分类型脆弱及固定抵减竞争／权限、来源法术增幅与接收阶段分离、公共单次抵挡成功消费；持续不死多来源及 HP／债务保底而不拦显式离场 | [保护](../../test/core/effects/protection.test.js) |
 | [Effect](effect.md#标准属性效果) | 虚弱、三类鼓舞、轻量化、两类精力充沛、四类目标侧属性偷取及标准自然 SP 加值各自竞争，鼓舞标记独立于准入 | [属性效果](../../test/core/effects/attribute.test.js) |
-| [Effect](effect.md#标准弹药免耗) | 标准免耗竞争按最高概率，禁用胜者不改选弱者 | [弹药免耗](../../test/core/effects/skill.test.js) |
+| [Effect](effect.md#标准弹药免耗) | 标准免耗按当前 `groupPriority` 选胜，返回胜者配置概率，禁用胜者不改选弱者 | [弹药免耗](../../test/core/effects/skill.test.js) |
 | [Effect](effect.md) | 坚忍的生命采样与独立属性绑定及乘区；起飞的层级与阻挡变化 | [坚忍](../../test/core/effects/berserk.test.js)、[起飞](../../test/core/effects/liftoff.test.js) |
 
 ## Battlefield、空间与调度

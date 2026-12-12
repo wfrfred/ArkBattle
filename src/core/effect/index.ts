@@ -36,6 +36,7 @@ export {
     setState,
     setExpiration,
     decreaseStack,
+    setGroupPriority,
     setEnabled,
     reconcile,
     setAdmissionRestriction,

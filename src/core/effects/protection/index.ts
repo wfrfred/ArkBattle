@@ -12,10 +12,12 @@ export {
     dodge,
     damageBlockOnce,
     shelter,
+    setShelterRatio,
     damageReduction,
     type DodgeDefinition,
     type DamageBlockOnceDefinition,
     type ShelterDefinition,
+    type ShelterEffect,
     type DamageReductionDefinition,
 } from "./mitigation.js";
 

@@ -16,7 +16,7 @@ import * as rng from "../../../dist/core/common/rng.js";
 import { setMaxMinusHpRatio } from "../../../dist/core/unit/capability/vitality/index.js";
 import { allyBursts } from "../../../dist/core/effects/elemental/index.js";
 import { artsDamageEnhance, fragile } from "../../../dist/core/effects/damage.js";
-import { barrier, damageBlockOnce, damageReduction, dodge, isBarrier, isUndead, setBarrierAmount, shelter, undead } from "../../../dist/core/effects/protection/index.js";
+import { barrier, damageBlockOnce, damageReduction, dodge, isBarrier, isUndead, setBarrierAmount, setShelterRatio, shelter, undead } from "../../../dist/core/effects/protection/index.js";
 
 function fixture(overrides = {}, extraDefinition = {}) {
     const state = battle(Array.from({ length: 3 }, (_, index) => ({
@@ -284,6 +284,8 @@ test("shelter competes by strength, preserves fixed and nonphysical/nonarts dama
     assert.equal(hit(high.state, first, 100, "TRUE").value.application.hpLoss, 100);
     assert.equal(hit(high.state, first, 100, "ELEMENTAL").value.application.hpLoss, 100);
     assert.equal(hit(fixed(high.state, first), first).value.application.hpLoss, 100);
+    const blocked = effects.install(high.state, first, damageBlockOnce(10), effectInitial);
+    assert.deepEqual(hit(blocked.state, first).value.received, { type: "CANCELLED", amount: 100, reason: "BLOCKED" });
     const disabled = effects.setEnabled(high.state, high.value, false);
     assert.equal(hit(disabled, first).value.application.hpLoss, 100);
     const removed = effects.remove(high.state, high.value);
@@ -299,6 +301,46 @@ test("shelter competes by strength, preserves fixed and nonphysical/nonarts dama
     assert.equal(protectedByBarrier.value.get(nowBlocked.state).state.amount, 10);
     const equal = effects.install(protectedByBarrier.state, first, shelter(0.5), effectInitial);
     assert.equal(hit(equal.state, first).value.received.reason, "BLOCKED");
+});
+
+test("changing shelter strength immediately reselects the winner without resetting lifetime or receiving order", () => {
+    const { state, first } = fixture();
+    const a = effects.install(state, first, shelter(0.75, 0), { ...effectInitial, expiration: effects.duration(5) });
+    const reduction = effects.install(a.state, first, damageReduction("PHYSICAL", 20, 0), effectInitial);
+    const b = effects.install(reduction.state, first, shelter(0.5, 0), effectInitial);
+
+    function check(current, ratio, winner, loss) {
+        const instance = a.value.get(current);
+        assert.equal(instance.ref, a.value);
+        assert.equal(instance.expiration.remaining, 4);
+        assert.equal(instance.groupPriority, ratio);
+        assert.equal(instance.lifecycle, winner === a.value ? "ACTIVE" : "INACTIVE");
+        assert.equal(b.value.get(current).lifecycle, winner === b.value ? "ACTIVE" : "INACTIVE");
+        assert.equal(hit(current, first).value.application.hpLoss, loss);
+    }
+
+    const initial = effects.advance(b.state);
+    check(initial, 0.75, a.value, 5);
+    const tied = setShelterRatio(initial, a.value, 0.5);
+    check(tied, 0.5, a.value, 30);
+    const weaker = setShelterRatio(tied, a.value, 0.25);
+    check(weaker, 0.25, b.value, 40);
+    const stronger = setShelterRatio(weaker, a.value, 0.75);
+    check(stronger, 0.75, a.value, 5);
+});
+
+test("shelter updates require a shelter and a finite ratio in [0, 1]", () => {
+    const { state, first } = fixture();
+    const installed = effects.install(state, first, shelter(0.5), effectInitial);
+    for (const ratio of [-0.1, 1.1, NaN, Infinity]) {
+        assert.throws(() => setShelterRatio(installed.state, installed.value, ratio), RangeError);
+    }
+    const none = setShelterRatio(installed.state, installed.value, 0);
+    assert.equal(hit(none, first).value.application.hpLoss, 100);
+    const full = setShelterRatio(none, installed.value, 1);
+    assert.equal(hit(full, first).value.application.hpLoss, 0);
+    const other = effects.install(state, first, damageReduction("PHYSICAL", 20), effectInitial);
+    assert.throws(() => setShelterRatio(other.state, other.value, 0.5), TypeError);
 });
 
 test("fragile amplifies the receiving amount after physical and arts formulas, including ordinary true damage", () => {

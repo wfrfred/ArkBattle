@@ -26,6 +26,7 @@ export interface Effect<
     readonly resistable: boolean;
     readonly durable: boolean;
     readonly partition: Ref<Lifetime> | null | "SHARED";
+    readonly groupPriority: number;
     readonly expiration: Expiration;
     readonly enabled: boolean;
     readonly lifecycle: Lifecycle;

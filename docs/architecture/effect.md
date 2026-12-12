@@ -9,7 +9,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 - 安装、存在与实际生效分开。零时长仍执行安装业务，随后结束，不短暂启用。
 - 独立施加先检查宿主 admission Restriction，再决定新建、合并或拒绝；enable Restriction 只限制实际生效，不改写 enabled 或结束实例。
 - 重复施加先决定新建、合并或拒绝；只有新建初始化私有状态、登记身份和 Lifetime 并运行 onInstall，候补也不例外。
-- DEFAULT 整体覆写先选赢家再检查 enabled 与额外生效条件；禁用或不满足条件的赢家不让弱者补位，赢家结束后候补才可能生效。其他组不参与优先级竞争。
+- DEFAULT 整体覆写先选赢家再检查 enabled 与额外生效条件。禁用或不满足条件的赢家仍占位，优先级变化、结构资格变化或赢家结束都可能使候补接替。其他组不参与优先级竞争。
 - source 记录来源，不自动建立依赖；宿主所有权与显式依赖决定随谁结束。
 - 同一份独立施加可由父 Definition 与静态声明的多个完整组件组成；内部组件与独立派生效果不同，父的生效资格控制内部组件的结构资格。
 - DURATION 在 ACTIVE／INACTIVE 都扣时，只有 ACTIVE 执行业务；最后一次业务先于到期，回调续期按最新状态生效。
@@ -19,13 +19,13 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 `core/effect/` 提供通用实例、查询、安装与生命周期；`core/effects/` 提供标准规则成品；`content/` 提供具体角色的程序及标准成品的使用方式。
 
-`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序和静态组合，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、组件、同组成员、竞争结果与有效层数查询。`rules.ts` 定义及求值宿主准入、生效与时间贡献；`operations.ts` 负责规则登记、安装、启停、层数与时间的业务提交、生命周期结束及 Tick 推进。
+`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序和静态组合，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、组件、同组成员、竞争结果与有效层数查询。`rules.ts` 定义及求值宿主准入、生效与时间贡献；`operations.ts` 负责规则登记、安装、启停、优先级、层数与时间的业务提交、生命周期结束及 Tick 推进。
 
 `BattleState.effects` 统一保存全部 Effect 实例。有宿主时通过宿主 Ref 查询，Unit.hooks 继续保存本地 Hook 登记；属性与限制贡献归对应 Capability。Effect 不解释 HP／EP 的结算流程，完整资源协议由 [Resource](resource.md) 说明。
 
 ## 2. Definition、实例与泛型
 
-Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、私有 state、expiration、enabled、lifecycle、`componentOf`、`resistable` 与 `durable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含六个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）、`resistable`（本次施加的可抵抗资格）及 `durable`（本实例是否在普通清洗中保留）。没有来源、额外依赖、到期限制、可抵抗资格或耐久时，分别显式提供 null、空数组、INFINITE 与相应的 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`、`durable: false`，不暴露给调用者任意覆盖。
+Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、当前竞争优先级 `groupPriority`、私有 state、expiration、enabled、lifecycle、`componentOf`、`resistable` 与 `durable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含六个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）、`resistable`（本次施加的可抵抗资格）及 `durable`（本实例是否在普通清洗中保留）。没有来源、额外依赖、到期限制、可抵抗资格或耐久时，分别显式提供 null、空数组、INFINITE 与相应的 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`、`durable: false`，不暴露给调用者任意覆盖。
 
 私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
 
@@ -63,7 +63,11 @@ Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，
 
 INSTALLING 已登记但尚未运行生效／推进；ACTIVE 执行输出；INACTIVE 保留实例与私有进度但不执行业务；ENDING 不再正常参与，等待收尾移除。enabled 表达外部许可，与竞争决定的 lifecycle 不同。
 
-仅 DEFAULT 组拥有 priority。同宿主同完整 DEFAULT 组先在未结束、具有结构资格的实例中选最高优先级，平局取先安装者。普通实例始终有结构资格；内部组件要求父项 ACTIVE 且可用。组件与其他独立实例及其他父项的组件参加既有全局竞争，不以 componentOf 隔离组。复合父与组件不得共享同一完整 DEFAULT 竞争域，以防父生效资格与子竞争结果形成反馈环；实际安装时校验组冲突。
+DEFAULT 组以 `Definition.group.priority` 初始化实例的 `groupPriority`，两者都必须是有限数值。其他实例的 `groupPriority` 为 0，仅在批量清洗排序时使用。同宿主、同组 id、同 partition 的 DEFAULT 实例按当前 `groupPriority` 竞争，数值越大越强，平手取原实例 ID 较小者。
+
+`setGroupPriority(battle, ref, priority)` 支持 ACTIVE 和 INACTIVE 的 DEFAULT 实例。先校验数值，非有限值抛出 `RangeError`。实例已移除、仍在 INSTALLING 或已进入 ENDING 时直接返回原 BattleState。对存续的 ACTIVE 或 INACTIVE 实例，非 DEFAULT 抛出 `TypeError`，同值更新直接返回原 BattleState。数值改变时先写入实例，再立即调用 `reconcileGroupActivity`，只协调该宿主的这个组及分区。换位沿用已有启停回调，保留 Ref、ID、Definition、剩余期限、私有状态和安装时的 Hook 登记位置。显式删除后重装仍获得新身份和登记次序。
+
+优先级由调用方显式更新。`setState` 不触发竞争协调，Effect 内核也不按 Tick 重算优先级。只有未结束且具有结构资格的实例参与竞争。普通实例始终有结构资格；内部组件要求父项 ACTIVE 且可用。组件与其他独立实例及其他父项的组件参加既有全局竞争，不以 componentOf 隔离组。复合父与组件不得共享同一完整 DEFAULT 竞争域，以防父生效资格与子竞争结果形成反馈环；实际安装时校验组冲突。
 
 `wins` 判断竞争，不检查实例自身 enabled、局部生效条件或宿主 enable 规则；实际启用同时检查自身 Lifetime 可用性、结构资格、enabled、竞争、宿主 enable Restriction 与可选的纯只读 `Definition.canEnable(battle, self)`。具备结构资格但自身禁用或条件不满足的最强者仍占组位置。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
 
@@ -135,7 +139,7 @@ onEnd 请求 Unit 离场会先标记 ENDING，宿主等到整个 Effect Finalize
 
 `clear(battle, host, retain?)` 清洗指定宿主（可为 null）的独立实例，包括未生效候补；每个实例只有在自身 `durable` 为 true 或可选 `retain(effect)` 返回 true 时才保留。耐久由具体施加入口显式声明，不因无限期、自身来源、Definition 或竞争组身份而取得；`retain` 是不改变战斗的实例谓词，可按确切 Ref 保留特定过渡 Effect，或按已知私有 Definition 身份判断。组件随父 Lifetime 结束，不独立参加清洗。
 
-清洗以调用时独立候选为限，独立根 DEFAULT 组内先清弱者再清强者、同优先级反登记顺序，逐项重读仍存在且符合资格的实例，通过普通 `remove` 以 `CLEARED` 原因结束；重入产生的新实例不扩大本次候选。公共 `removeMatching(battle, host, matches, reason, continuing?)` 提供同一选择及结束顺序；标准 Anti 与瞬时净化使用其匹配谓词和 `PURIFIED` 原因，不把普通清洗的耐久保留用于异常反制。耐久不抵抗正常到期、依赖结束或显式移除。
+清洗开始时固定独立候选及其顺序，按当前 `groupPriority` 从低到高排列，同值按原实例 ID 从大到小排列。逐项重读仍存在且符合资格的实例，通过普通 `remove` 以 `CLEARED` 原因结束；重入产生的新实例不扩大本次候选。公共 `removeMatching(battle, host, matches, reason, continuing?)` 提供同一选择及结束顺序；标准 Anti 与瞬时净化使用其匹配谓词和 `PURIFIED` 原因，不把普通清洗的耐久保留用于异常反制。耐久不抵抗正常到期、依赖结束或显式移除。
 
 项目有意采用逐实例保留：原生有名单清洗会先以耐久实例的 Buff key 扩展白名单，可能一并保留同名的非耐久实例。这里不引入该字符串身份，也不以标准 Definition.id 或 group.id 自动扩大保留集合。此边缘差异已经裁决，原生证据见 [Case 01](../research/cases/01-buff-installation-and-parent-scope.md)。
 
@@ -290,7 +294,8 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 - `damageBlockOnce(priority)` 是跨来源共用的单次抵挡（`protection/damage-block-once` DEFAULT 等优先级先登记者胜出）。对符合普通 HP Receiving 的正工作值（包括 FIXED、HP 元素伤害）尝试 BLOCKED，实际成功才结束本实例；禁止 BLOCKED 不消耗，候补独立保留并在赢家结束后补位。正值门槛沿项目标准护盾政策；原生共组及 BlockDamage→FinishBuff 配置见 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
 - 非公共竞争组的计次抵挡仍由具体 Content 的 Effect 通过 HP decrease receiving Hook 与 `BLOCKED` 取消协议实现。泥岩的恢复库存和罗比菈塔造型仪的来源库存各自拥有自己的 State、消耗程序和覆盖政策；目前没有实际内容需要统一的计次盾库存接口。成功抵挡先提交消耗，再执行可能重入的具体后继；独立观察者使用 HP damage Completed。不把专属库存或独立组的盾迁入公共单次抵挡组。
 - `barrier(amount, endWhenDepleted = true, priority = 0, damageTypes = null)` 保存剩余额度，`setBarrierAmount` 允许明确更新及按耗尽政策结束；衰减、补充等具体业务归内容。省略 `damageTypes` 或传 `null` 时不限类型；指定类型列表时，只吸收最终计算类型在列表内的 HP 伤害，不匹配不消耗额度。非正工作值跳过；禁止 BLOCKED 时不耗盾；完整吸收取消伤害，部分吸收减少 NORMAL 工作值。FIXED 即使不允许改值，额度不足时仍会按吸收量消费。依据[抵挡及屏障研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)。
-- `shelter(ratio, priority)` 仅对正数 NORMAL 物理／法术伤害工作值减伤，按普通庇护的原生 DEFAULT 覆盖组取最高比例，候补保留时长及原登记顺序。条件型来源在可获得庇护时安装子项、条件消失时结束子项；不将 enabled 或 canEnable 当作允许候补补位的资格。其他覆盖键、每笔伤害条件竞争不由此推定。
+- `shelter(ratio, priority = 0)` 仅对正数 NORMAL 物理／法术伤害工作值减伤。`ratio` 初始化 `groupPriority`，普通庇护按此值取最高比例。Receiving Hook 从当前 ACTIVE 实例读取同一数值，工作值乘以 `1 - groupPriority`。参数 `priority` 只决定 Receiving 执行顺序，更新比例时保持不变。
+- Content 通过 `setShelterRatio(battle, ref, ratio)` 更新标准庇护，自行决定衰减曲线和更新时机。候补处于 INACTIVE 时也可更新。该操作校验有限比例 `[0, 1]` 及庇护身份，再调用 `setGroupPriority`。直接调用通用接口会跳过比例范围校验。条件型来源按获得或失去庇护的时机安装或结束子项，原生按档换装的效果仍重新安装。见 [Case 72](../research/cases/72-primguard-transport-and-retaliation.md) 和 [Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。其他覆盖键、每笔伤害条件竞争不由此推定。
 - `damageReduction(type, amount, priority)` 按最终 HP 伤害类型（PHYSICAL／ARTS／TRUE／ELEMENTAL）进入独立 DEFAULT 组 `damage/{type}-reduction`（type 小写），同组取最高非负固定抵减量。只对匹配类型的 NORMAL 工作值计算 `max(0, amountBefore - amount)`；不响应 FIXED、LOSS、Adjustment、取消或 EP。归零仍是非取消的工作值，不消耗护盾额度、不重走伤害公式保底。依据 [Case 38 固定值抵减补核](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
 ### 标准伤害增幅
@@ -316,7 +321,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 ### 标准弹药免耗
 
-[spareAmmo(probability)](../../src/core/effects/skill.ts)（`skill/spare-ammo`）使用唯一共享 DEFAULT 竞争组，概率在 [0,1]，priority 取相同数值。`resolveSpareAmmoProbability(battle, host)` 查询当前有效胜者，无宿主或没有有效胜者时返回 0；最高竞争者被停用时遵循 DEFAULT 既有规则，不改选弱者。效果自身不写 Skill State、扣弹或抽样；有明确免耗资格的程序在本轮 Action 的同步启动时取得一次样本，后续实际计数仍调用统一 `consume`。名义量／实扣量及取消契约见 [Skill](skill.md) 和 [Action](action.md)，不为所有 AMMO 或直接消耗节点自动加免耗。依据 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md) 及[免耗证据](../research/evidence/p1g-spare-shot-20261210/README.md)。
+[spareAmmo(probability)](../../src/core/effects/skill.ts)（`skill/spare-ammo`）使用唯一共享 DEFAULT 竞争组，初始优先级取配置概率 `[0, 1]`。`resolveSpareAmmoProbability(battle, host)` 按当前 `groupPriority` 选胜，返回胜者定义中的配置概率，无宿主或没有有效胜者时返回 0；最高竞争者被停用时遵循 DEFAULT 既有规则，不改选弱者。效果自身不写 Skill State、扣弹或抽样；有明确免耗资格的程序在本轮 Action 的同步启动时取得一次样本，后续实际计数仍调用统一 `consume`。名义量／实扣量及取消契约见 [Skill](skill.md) 和 [Action](action.md)，不为所有 AMMO 或直接消耗节点自动加免耗。依据 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md) 及[免耗证据](../research/evidence/p1g-spare-shot-20261210/README.md)。
 
 ### 起飞与坚忍
 

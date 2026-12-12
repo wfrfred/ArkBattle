@@ -39,6 +39,7 @@ export function resolveSpareAmmoProbability(battle: BattleState, host: Ref<Unit>
             isEffectiveEffect(battle, self) &&
             wins(battle, self),
     );
+    // Only the configured probability is bounded to [0, 1]. A competition priority can be any finite number.
     const group = effect?.definition.group;
 
     return group?.type === "DEFAULT" ? group.priority : 0;

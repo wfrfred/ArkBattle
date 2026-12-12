@@ -140,7 +140,7 @@ test("T2 covers distant Kazimierz operators and SOL-X returns the strongest prov
     assert.ok(placed.value);
     state = advanceTo(placed.state, placed.state.tick + 1);
     near(state.deployment.dp.balance, before - placed.value.get(state).deployable.cost + 3);
-    const strongest = ref => effects.forHost(state, ref).find(e => e.source === second.ref && e.lifecycle === "ACTIVE" && e.definition.group?.id === "flametail/team-dodge" && e.definition.group.priority === high.teamDodge);
+    const strongest = ref => effects.forHost(state, ref).find(e => e.source === second.ref && e.lifecycle === "ACTIVE" && e.definition.group?.id === "flametail/team-dodge" && e.groupPriority === high.teamDodge);
     assert.ok(strongest(first.ref));
     assert.ok(strongest(second.ref));
     assert.ok(strongest(placed.value));

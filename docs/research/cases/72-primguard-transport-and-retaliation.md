@@ -20,7 +20,7 @@ S2 的常驻 guard manager 在受击时先排除 BUFF、环境、己方普通来
 这两项各有可区分的跨来源结果。
 
 1. 反击分别读取本笔普通来源和当前弹道的发射者。先前假设“两发弹道的普通来源和击杀归属都为空”缺少实际绑定。下面以同一份盾反伤的两种触发方式区分这三个值。
-2. 标准庇护目前以定义闭包写死 ratio，以只读 `definition.group.priority` 排名，实例 `setState` 和 `reconcile` 不会改此数。反复删装会改 Ref、同强度的先后顺序及既有接收 Hook 身份。建议提供原位对标准庇护调强、同步更新 DEFAULT 组实例优先级与候补的公开操作。例：先装衰减庇护，后装常量庇护，当二者于某 Tick 同强时应保留原先登记顺序；强度随后穿越才换赢家。[标准庇护](../../../src/core/effects/protection/mitigation.ts) · [组选胜](../../../src/core/effect/operations.ts)
+2. 项目已支持通过 `setShelterRatio` 更新原庇护实例的 `groupPriority`，同步改变减伤倍率并重新决定 DEFAULT 组赢家。先装衰减庇护，后装常量庇护，二者同强时仍由先安装者生效；衰减至更弱时才换赢家。整个过程保留 Ref、期限和接收 Hook 登记顺序。[标准庇护](../../../src/core/effects/protection/mitigation.ts) · [组选胜](../../../src/core/effect/query.ts)
 
 ### 2026-12-12 补核 · 回退目标与击杀归属
 
