@@ -2,6 +2,7 @@ import { update } from "../../unit/operations.js";
 import type { State as BattleState } from "../../battle/state.js";
 import type { Ref } from "../../common/ref.js";
 import { TICKS_PER_SECOND } from "../../tick.js";
+import * as timer from "../../common/timer.js";
 import * as units from "../../unit/query.js";
 import type { Unit } from "../../unit/unit.js";
 import * as effects from "../../effect/operations.js";
@@ -47,13 +48,13 @@ export interface TimeScaledDamageParameters {
 
 interface ActionDamageState {
     readonly damage: number;
-    readonly timer: number;
+    readonly timer: timer.PeriodicTimer;
     readonly executions: readonly ExecutionRef[];
 }
 
 export interface TimeScaledDamageState extends BurstState {
     readonly damage: number;
-    readonly timer: number;
+    readonly timer: timer.PeriodicTimer;
 }
 
 function setSpeed(
@@ -96,7 +97,7 @@ export function createActionScaledDamage(
         },
         initialize: () => ({
             damage: parameters.damagePerSecond,
-            timer: TICKS_PER_SECOND,
+            timer: timer.periodic(TICKS_PER_SECOND),
             executions: [],
         }),
         onInstall(battle, self) {
@@ -178,13 +179,13 @@ export function createActionScaledDamage(
             setSpeed(battle, self.ref.host, self.id, parameters.attackSpeed),
         onDisable: (battle, self) => setSpeed(battle, self.ref.host, self.id, null),
         onTick(battle, self) {
-            const timer = self.state.timer - 1;
+            const next = timer.advance(self.state.timer, 1);
             battle = effects.setState(battle, ref(self), {
                 ...self.state,
-                timer: timer === 0 ? TICKS_PER_SECOND : timer,
+                timer: next.timer,
             });
 
-            return timer === 0
+            return next.triggered
                 ? hurt(
                       battle,
                       self.ref.host.get(battle)!,
@@ -242,7 +243,7 @@ export function createTimeScaledDamage(
         initialize: () => ({
             type: Type.MANIA,
             damage: parameters.damagePerSecond,
-            timer: TICKS_PER_SECOND,
+            timer: timer.periodic(TICKS_PER_SECOND),
         }),
         onEnable: (battle, self) =>
             setSpeed(battle, self.ref.host, self.id, parameters.attackSpeed),
@@ -250,18 +251,17 @@ export function createTimeScaledDamage(
         onTick(battle, self) {
             const reference = ref(self);
             const host = self.ref.host.get(battle)!;
-            const timer = self.state.timer - 1;
-            const damage =
-                timer === 0
-                    ? self.state.damage + parameters.damageIncreasePerSecond
-                    : self.state.damage;
+            const next = timer.advance(self.state.timer, 1);
+            const damage = next.triggered
+                ? self.state.damage + parameters.damageIncreasePerSecond
+                : self.state.damage;
             battle = effects.setState(battle, reference, {
                 ...self.state,
                 damage,
-                timer: timer === 0 ? TICKS_PER_SECOND : timer,
+                timer: next.timer,
             });
 
-            return timer === 0 ? hurt(battle, host, "ELEMENTAL", damage, "BUFF", false) : battle;
+            return next.triggered ? hurt(battle, host, "ELEMENTAL", damage, "BUFF", false) : battle;
         },
     });
 }

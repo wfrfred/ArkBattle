@@ -1,4 +1,5 @@
 import { TICKS_PER_SECOND } from "../../tick.js";
+import * as timer from "../../common/timer.js";
 import { assertPositiveSafeInteger } from "../../common/assert.js";
 import type { State as BattleState } from "../../battle/state.js";
 import { blockSkillActivation, blockSpRecovery } from "../abnormal/skill-restrictions.js";
@@ -35,15 +36,7 @@ export interface AttackReductionParameters {
 }
 
 export interface NecrosisClockState extends State {
-    readonly elapsedTicks: number;
-}
-
-function advanceClock<S extends NecrosisClockState>(
-    battle: BattleState,
-    self: Burst<S>,
-    elapsedTicks: number,
-): BattleState {
-    return effects.setState(battle, ref(self), { ...self.state, elapsedTicks });
+    readonly timer: timer.PeriodicTimer;
 }
 
 export type SpDrainDefinition = Definition<NecrosisClockState>;
@@ -54,7 +47,7 @@ export function createSpDrain(parameters: SpDrainParameters): SpDrainDefinition 
     return create<NecrosisClockState>({
         id: "elemental/necrosis/sp-drain",
         durationTicks: parameters.durationTicks,
-        initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0 }),
+        initialize: () => ({ type: Type.NECROSIS, timer: timer.periodic(TICKS_PER_SECOND) }),
         onInstall(battle, self) {
             const reference = ref(self);
             const scopes = [reference];
@@ -78,10 +71,10 @@ export function createSpDrain(parameters: SpDrainParameters): SpDrainDefinition 
         },
         onTick(battle, self) {
             const reference = ref(self);
-            const elapsedTicks = self.state.elapsedTicks + 1;
-            battle = advanceClock(battle, self, elapsedTicks);
+            const next = timer.advance(self.state.timer, 1);
+            battle = effects.setState(battle, reference, { ...self.state, timer: next.timer });
 
-            if (elapsedTicks % TICKS_PER_SECOND !== 0) {
+            if (!next.triggered) {
                 return battle;
             }
 
@@ -100,6 +93,7 @@ export function createSpDrain(parameters: SpDrainParameters): SpDrainDefinition 
 }
 
 export interface AttackReductionState extends NecrosisClockState {
+    readonly elapsedTicks: number;
     readonly reduction: Ref<Effect> | null;
 }
 
@@ -168,7 +162,12 @@ export function createAttackReduction(
     return create<AttackReductionState>({
         id: "elemental/necrosis/attack-reduction",
         durationTicks: parameters.durationTicks,
-        initialize: () => ({ type: Type.NECROSIS, elapsedTicks: 0, reduction: null }),
+        initialize: () => ({
+            type: Type.NECROSIS,
+            timer: timer.periodic(TICKS_PER_SECOND),
+            elapsedTicks: 0,
+            reduction: null,
+        }),
         onEnable: (battle, self) =>
             updateAttack(
                 battle,
@@ -180,10 +179,15 @@ export function createAttackReduction(
         onDisable: (battle, self) => updateAttack(battle, ref(self), null),
         onTick(battle, self) {
             const reference = ref(self);
+            const next = timer.advance(self.state.timer, 1);
             const elapsedTicks = self.state.elapsedTicks + 1;
-            battle = advanceClock(battle, self, elapsedTicks);
-            const pulse = elapsedTicks % TICKS_PER_SECOND === 0;
-            if (pulse) {
+            battle = effects.setState(battle, reference, {
+                ...self.state,
+                timer: next.timer,
+                elapsedTicks,
+            });
+
+            if (next.triggered) {
                 battle = hurt(
                     battle,
                     self.ref.host.get(battle)!,
@@ -197,10 +201,10 @@ export function createAttackReduction(
             const wasReducingAttack =
                 self.state.elapsedTicks < parameters.attackReductionDurationTicks;
             const reachedReductionEnd = elapsedTicks >= parameters.attackReductionDurationTicks;
-            if (!wasReducingAttack || (!pulse && !reachedReductionEnd)) {
+            if (!wasReducingAttack || (!next.triggered && !reachedReductionEnd)) {
                 return battle;
             }
-            if (pulse && availableHost(battle, reference) === undefined) {
+            if (next.triggered && availableHost(battle, reference) === undefined) {
                 return battle;
             }
 
