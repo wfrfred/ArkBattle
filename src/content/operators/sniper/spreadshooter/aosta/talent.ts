@@ -1,8 +1,9 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../../../core/tick.js";
+import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import { blockable } from "../../../../../core/unit/capability/blocking/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -13,19 +14,22 @@ import type { Parameters } from "./parameters.js";
 interface Bleeding {
     readonly attack: number;
     readonly scale: number;
-    readonly nextPulse: number;
+    readonly timer: PeriodicTimer;
 }
 
 const bleeding: effects.Definition<Bleeding, Unit & Vitality> = {
     id: "aosta/bleeding",
     group: { id: "aosta/bleeding", type: "EXTEND" },
-    initialize: (battle) => ({
+    initialize: () => ({
         attack: 0,
         scale: 0,
-        nextPulse: battle.tick + TICKS_PER_SECOND,
+        timer: periodic(TICKS_PER_SECOND),
     }),
     onTick(battle, self) {
-        if (battle.tick < self.state.nextPulse) {
+        const { timer, triggered } = advance(self.state.timer, 1);
+        battle = effects.setState(battle, ref(self), { ...self.state, timer });
+
+        if (!triggered) {
             return battle;
         }
 
@@ -33,9 +37,6 @@ const bleeding: effects.Definition<Bleeding, Unit & Vitality> = {
         if (target === undefined || !canReceiveHp(battle, self.ref.host)) {
             return battle;
         }
-
-        const nextPulse = nextPeriodicTick(self.state.nextPulse, battle.tick, TICKS_PER_SECOND);
-        battle = effects.setState(battle, ref(self), { ...self.state, nextPulse });
 
         if (blockable.hasBlockable(target) && target.blockable.relation !== null) {
             return battle;

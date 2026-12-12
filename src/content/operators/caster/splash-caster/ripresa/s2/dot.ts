@@ -2,8 +2,9 @@ import type { State as BattleState } from "../../../../../../core/battle/index.j
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../../../../core/common/timer.js";
 import * as effects from "../../../../../../core/effect/index.js";
-import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../../../../core/tick.js";
+import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { hasOffense, resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import {
     canReceiveHp,
@@ -18,7 +19,7 @@ type Target = Unit & Vitality;
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 interface Dot {
-    readonly nextPulse: number;
+    readonly timer: PeriodicTimer;
     readonly cachedAttack: number | null;
     readonly scale: number;
 }
@@ -31,25 +32,18 @@ const definition: effects.Definition<Dot, Target> = {
         partition: (battle, source) =>
             source === null ? null : (cardForUnit(battle, source) ?? source),
     },
-    initialize: (battle) => ({
-        nextPulse: battle.tick + TICKS_PER_SECOND,
+    initialize: () => ({
+        timer: periodic(TICKS_PER_SECOND),
         cachedAttack: null,
         scale: 0,
     }),
     onTick(battle, self) {
-        const { nextPulse, cachedAttack, scale } = self.state;
-        if (
-            battle.tick < nextPulse ||
-            cachedAttack === null ||
-            !canReceiveHp(battle, self.ref.host)
-        ) {
+        const { timer, triggered } = advance(self.state.timer, 1);
+        battle = effects.setState(battle, effects.ref(self), { ...self.state, timer });
+        const { cachedAttack, scale } = self.state;
+        if (!triggered || cachedAttack === null || !canReceiveHp(battle, self.ref.host)) {
             return battle;
         }
-
-        battle = effects.setState(battle, effects.ref(self), {
-            ...self.state,
-            nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
-        });
 
         const request = damage.createRequest({
             attackHit: null,

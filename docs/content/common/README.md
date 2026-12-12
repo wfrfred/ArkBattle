@@ -56,4 +56,4 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | --- | --- | --- |
 | [aura.ts](../../../src/content/common/aura.ts) · entryAura | 生效/单位入场采样资格，记录并清理每个精确子 Ref。只有子项因 CLEARED 结束才安排下 Tick 重新校验；普通净化、期限经过与其他结束不自动补装。 | [aura](../../../test/content/common/aura.test.js) |
 | 同上 · contactAura | 生效及 Tick 采样实际空间接触；资格未成立可重试，成立后不因普通拒装/结束或资格变化重建，离开接触/父停用时精确清理；CLEARED 清除记录、下一次接触采样自然重连。子项自身处理动态贡献、后继和独立残留，不强行复用为任意弹道场。 | [aura](../../../test/content/common/aura.test.js) |
-| [effects/poison.ts](../../../src/content/common/effects/poison.ts) | 原生 poison 模板配方：内容给出实际 ID、威力和期限；同 ID 按目标 EXTEND 保留首次威力、周期相位及来源，每秒法术孤立 BUFF 伤害（applyWay:NONE、attackHit:null、普通来源为空、保留击杀归属）。其他重施刷新快照、动态标签或来源公式不同的 DOT 不直接套用。 | [poison](../../../test/content/common/poison.test.js) |
+| [effects/poison.ts](../../../src/content/common/effects/poison.ts) | 内容给出实际 ID、威力和期限。同 ID 按目标 EXTEND，保留首次威力、计时进度及来源。命中当帧不计时，此后每累计 30 个 ACTIVE Tick 结算一次法术孤立 BUFF 伤害（applyWay:NONE、attackHit:null、普通来源为空、保留击杀归属）。停用暂停周期，绝对期限继续。重施刷新快照、动态标签或来源公式不同的 DOT 不直接套用。 | [poison](../../../test/content/common/poison.test.js) |

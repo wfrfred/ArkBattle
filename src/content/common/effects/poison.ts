@@ -1,13 +1,15 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../core/common/timer.js";
 import { install, ref, setState, type Definition } from "../../../core/effect/index.js";
-import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../core/tick.js";
+import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import { isAlive, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
 interface Poison {
-    readonly nextPulse: number;
+    readonly installedAt: number;
+    readonly timer: PeriodicTimer;
 }
 
 export type PoisonApplicator = (
@@ -20,9 +22,17 @@ export function create(id: string, power: number, durationTicks: number): Poison
     const definition: Definition<Poison, Unit & Vitality> = {
         id,
         group: { id, type: "EXTEND" },
-        initialize: (battle) => ({ nextPulse: battle.tick + TICKS_PER_SECOND }),
+        initialize: (battle) => ({ installedAt: battle.tick, timer: periodic(TICKS_PER_SECOND) }),
         onTick(battle, self) {
-            if (battle.tick < self.state.nextPulse) {
+            // A hit before the Effect phase must still wait a full interval.
+            if (battle.tick === self.state.installedAt) {
+                return battle;
+            }
+
+            const { timer, triggered } = advance(self.state.timer, 1);
+            battle = setState(battle, ref(self), { ...self.state, timer });
+
+            if (!triggered) {
                 return battle;
             }
 
@@ -31,8 +41,6 @@ export function create(id: string, power: number, durationTicks: number): Poison
                 return battle;
             }
 
-            const nextPulse = nextPeriodicTick(self.state.nextPulse, battle.tick, TICKS_PER_SECOND);
-            battle = setState(battle, ref(self), { nextPulse });
             const request = createRequest({
                 source: null,
                 attackHit: null,

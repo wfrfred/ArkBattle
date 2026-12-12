@@ -1,16 +1,12 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
+import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import { install, ref, setState, type Definition } from "../../../../../core/effect/index.js";
-import { nextPeriodicTick } from "../../../../../core/tick.js";
 import { filterTag } from "../../../../../core/unit/capability/classification/index.js";
 import { isAlive, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-
-interface Poison {
-    readonly nextPulse: number;
-}
 
 export type Attachment = (
     battle: BattleState,
@@ -24,12 +20,15 @@ export function createTalent(talent: Parameters["talent"]): Attachment {
     }
 
     const id = "underflow/poison";
-    const definition: Definition<Poison, Unit & Vitality> = {
+    const definition: Definition<PeriodicTimer, Unit & Vitality> = {
         id,
         group: { id, type: "EXTEND" },
-        initialize: (battle) => ({ nextPulse: battle.tick + talent.intervalTicks }),
+        initialize: () => periodic(talent.intervalTicks),
         onTick(battle, self) {
-            if (battle.tick < self.state.nextPulse) {
+            const { timer, triggered } = advance(self.state, 1);
+            battle = setState(battle, ref(self), timer);
+
+            if (!triggered) {
                 return battle;
             }
 
@@ -38,13 +37,6 @@ export function createTalent(talent: Parameters["talent"]): Attachment {
                 return battle;
             }
 
-            battle = setState(battle, ref(self), {
-                nextPulse: nextPeriodicTick(
-                    self.state.nextPulse,
-                    battle.tick,
-                    talent.intervalTicks,
-                ),
-            });
             const request = damage.createRequest({
                 source: self.source?.get(battle)?.lifecycle === "ACTIVE" ? self.source : null,
                 killer: self.source,
