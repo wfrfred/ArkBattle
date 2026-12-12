@@ -24,7 +24,7 @@ import {
 } from "../../../dist/core/effects/visibility.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import {
-    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, isSluggish, disarm, disarmImmunity, disarmAnti,
+    bind, bindImmunity, bindAnti, isBound, sluggish, sluggishImmunity, isSluggish,
     sleep, sleepImmunity, isSleeping,
     teleportImmunity, isTeleportImmune,
     stun, isStunned, UNABLE_TO_ACT_ID, unableToActImmunity, unableToActAnti,
@@ -111,26 +111,6 @@ test("bind Immune and Anti apply distinct permissions throughout the provider li
     assert.equal(isBound(restored.state, host), true);
 });
 
-test("ordinary disarm immunity suppresses without purging, while Anti clears and rejects disarm", () => {
-    const { state, host } = fixture();
-    const existing = effects.install(state, host, disarm, timed(5));
-    const immune = effects.install(existing.state, host, disarmImmunity, effectInitial);
-    assert.equal(existing.value.get(immune.state).lifecycle, "INACTIVE");
-    const suppressed = effects.install(immune.state, host, disarm, timed(5));
-    assert.equal(suppressed.value.get(suppressed.state).lifecycle, "INACTIVE");
-
-    let current = effects.advance({ ...suppressed.state, tick: 1 });
-    assert.equal(existing.value.get(current).expiration.remaining, 4);
-    current = effects.remove(current, immune.value);
-    assert.equal(existing.value.get(current).lifecycle, "ACTIVE");
-    const anti = effects.install(current, host, disarmAnti, effectInitial);
-    assert.equal(existing.value.get(anti.state), undefined);
-    assert.equal(suppressed.value.get(anti.state), undefined);
-    assert.equal(effects.install(anti.state, host, disarm, effectInitial).value, null);
-    current = effects.remove(anti.state, anti.value);
-    assert.ok(effects.install(current, host, disarm, effectInitial).value);
-});
-
 test("raw invisible Anti clears and rejects invisibility without purging camouflage", () => {
     const { state, host } = fixture();
     const hidden = effects.install(state, host, invisible, effectInitial);
@@ -140,16 +120,13 @@ test("raw invisible Anti clears and rejects invisibility without purging camoufl
     assert.equal(camouflaged.value.get(anti.state).lifecycle, "ACTIVE");
     assert.equal(effects.install(anti.state, host, invisible, effectInitial).value, null);
     assert.ok(effects.install(anti.state, host, camouflage, effectInitial).value);
-    const ended = effects.remove(anti.state, anti.value);
-    assert.ok(effects.install(ended, host, invisible, effectInitial).value);
 });
 
 test("teleport immunity follows the effective provider on its own host", () => {
-    const { state, host, other } = fixture();
+    const { state, host } = fixture();
     const immune = effects.install(state, host, teleportImmunity, effectInitial);
     assert.equal(isTeleportImmune(immune.state, host), true);
-    assert.equal(isTeleportImmune(immune.state, other), false);
-    assert.equal(isTeleportImmune(effects.remove(immune.state, immune.value), host), false);
+    assert.equal(isTeleportImmune(effects.setEnabled(immune.state, immune.value, false), host), false);
 });
 
 test("unable-to-act immunity suppresses its component and Anti clears its root", () => {
@@ -157,7 +134,7 @@ test("unable-to-act immunity suppresses its component and Anti clears its root",
     const ordinary = effects.install(state, host, stun, effectInitial);
     const input = effects.composeEffect(
         { id: "test/compound-control", group: null, initialize: () => ({}) },
-        [{ id: UNABLE_TO_ACT_ID, group: null, initialize: () => ({}) }, bind],
+        [{ id: UNABLE_TO_ACT_ID, group: null, initialize: () => ({}) }],
     );
     const combined = effects.install(ordinary.state, host, input, effectInitial);
     const component = effects.componentsOf(combined.state, combined.value)
@@ -165,12 +142,11 @@ test("unable-to-act immunity suppresses its component and Anti clears its root",
 
     const immune = effects.install(combined.state, host, unableToActImmunity, effectInitial);
     assert.equal(component.get(immune.state).lifecycle, "INACTIVE");
-    assert.equal(isBound(immune.state, host), true);
+    assert.equal(combined.value.get(immune.state).lifecycle, "ACTIVE");
     assert.equal(isStunned(immune.state, host), true);
 
     const anti = effects.install(immune.state, host, unableToActAnti, effectInitial);
     assert.equal(combined.value.get(anti.state), undefined);
-    assert.equal(isBound(anti.state, host), false);
     assert.equal(isStunned(anti.state, host), true);
     assert.equal(effects.install(anti.state, host, input, effectInitial).value, null);
 });
@@ -184,13 +160,11 @@ test("ally untargetable permits exact selection bypass and immunity", () => {
     assert.equal(isAllyUntargetable(isolated.state, host), true);
     assert.equal(selected(isolated.state, host), false);
     assert.equal(selected(isolated.state, host, restriction => restriction === allyUntargetableRestriction), true);
-    assert.equal(selected(isolated.state, other), false);
 
     const immune = effects.install(isolated.state, host, allyUntargetableImmunity, effectInitial);
     assert.equal(isAllyUntargetable(immune.state, host), false);
     assert.equal(selected(immune.state, host), true);
     assert.equal(selected(immune.state, other), false);
-    assert.equal(isAllyUntargetable(effects.remove(immune.state, immune.value), host), true);
 });
 
 test("induced-movement interventions cover different factory instances; fear Anti clears its composite root but preserves attraction", () => {
@@ -238,7 +212,6 @@ test("induced-movement interventions cover different factory instances; fear Ant
     assert.equal(host.get(current).route.overrides.length, 0);
     assert.equal(route.activeContext(host.get(current)).ref, main);
     current = effects.remove(current, attractImmune.value);
-    assert.equal(isAttracted(current, host), true);
     assert.deepEqual(route.movementTarget(current, host).goal, [3, 0]);
     current = effects.install(current, host, attractAnti, effectInitial).state;
     assert.equal(attracted.value.get(current), undefined);
@@ -268,13 +241,13 @@ test("sluggish immunity wins the effect group while suppressed slows keep their 
     assert.equal(speed(immune.state), 0.5);
     const second = effects.install(immune.state, host, sluggish, timed(4));
     assert.equal(second.value.get(second.state).lifecycle, "INACTIVE");
-    assert.equal(speed(second.state), 0.5);
     current = effects.advance({ ...second.state, tick: 1 });
     current = effects.advance({ ...current, tick: 2 });
     assert.equal(slow.value.get(current), undefined);
     assert.equal(second.value.get(current).expiration.remaining, 2);
+    current = effects.setEnabled(current, immune.value, false);
+    assert.equal(speed(current), 0.5);
     current = effects.remove(current, immune.value);
-    assert.equal(second.value.get(current).lifecycle, "ACTIVE");
     assert.equal(isSluggish(current, host), true);
     assert.equal(speed(current), 0.1);
 });

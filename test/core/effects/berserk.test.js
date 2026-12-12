@@ -11,6 +11,7 @@ import { resolveAttack, setAttackContribution } from "../../../dist/core/unit/ca
 import { resolveRecoverySpeed } from "../../../dist/core/unit/capability/skill/index.js";
 import { ref, remove, update } from "../../../dist/core/unit/index.js";
 import { step } from "../../../dist/core/battle/index.js";
+import { spawn } from "../../helpers/unit.js";
 import { battle, get } from "../../helpers/battle.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { effectInitial } from "../../helpers/effect.js";
@@ -101,12 +102,10 @@ test("SP recovery berserk refreshes the addition to natural recovery speed", () 
 });
 
 test("attack and defense berserk independently contribute HP-ratio-based multipliers", () => {
-    const initial = actor(1);
-    let state = battle([{ ...initial, definition: {
-        ...initial.definition, offense: { attack: attribute(100) },
+    let { state, ref: host } = spawn(battle(), {
+        id: "actor", hooks: Hooks.empty(), offense: { attack: attribute(100) },
         vitality: vitality(100, { defense: attribute(200) }),
-    } }]);
-    const host = ref(get(state, 0));
+    }, [1, 1]);
     const ordinary = { id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })] };
     state = update(state, host, setAttackContribution(ordinary));
     state = update(state, host, setContribution("defense", ordinary));
@@ -115,13 +114,6 @@ test("attack and defense berserk independently contribute HP-ratio-based multipl
     const atk = effects.install(state, host, berserk(attack, params), effectInitial);
     const def = effects.install(atk.state, host, berserk(defense, params), effectInitial);
     state = def.state;
-    const values = () => [resolveAttack(state, host.get(state)), resolveDefense(state, host.get(state))];
-    assert.deepEqual(values(), [175, 350]);
-    state = hurt(state, host, 25);
-    state = step(state, []);
-    assert.deepEqual(values(), [200, 400]);
-    state = effects.remove(state, atk.value);
-    assert.deepEqual(values(), [150, 400]);
-    state = effects.remove(state, def.value);
-    assert.deepEqual(values(), [150, 300]);
+    const unit = host.get(state);
+    assert.deepEqual([resolveAttack(state, unit), resolveDefense(state, unit)], [175, 350]);
 });

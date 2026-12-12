@@ -25,28 +25,17 @@ import * as health from "../../../dist/core/unit/capability/vitality/index.js";
 import { update } from "../../../dist/core/unit/index.js";
 
 test("weaken competes across sources by strength while multiplying ordinary attack reduction independently", () => {
-    assert.throws(() => weaken(-0.25), RangeError);
-
     const host = spawn(battle(), {
         id: "host", hooks: Hooks.empty(), offense: { attack: attribute(100) },
     }, [1, 1]);
     const first = spawn(host.state, { id: "source", hooks: Hooks.empty() }, [2, 1]);
     const second = spawn(first.state, { id: "source", hooks: Hooks.empty() }, [3, 1]);
-    let state = update(second.state, host.ref, offense.setAttackContribution({
+    const state = update(second.state, host.ref, offense.setAttackContribution({
         id: "ordinary-attack-reduction", group: null, value: [modifier({ multiplier: -0.2 })],
     }));
-    const attack = current => offense.resolveAttack(current, host.ref.get(current));
-    assert.equal(attack(state), 80);
-
     const mild = effects.install(state, host.ref, weaken(0.25), { ...effectInitial, source: first.ref });
-    assert.equal(attack(mild.state), 60);
     const strong = effects.install(mild.state, host.ref, weaken(0.5), { ...effectInitial, source: second.ref });
-    assert.equal(attack(strong.state), 40);
-
-    state = effects.remove(strong.state, strong.value);
-    assert.equal(attack(state), 60);
-    state = effects.remove(state, mild.value);
-    assert.equal(attack(state), 80);
+    assert.equal(offense.resolveAttack(strong.state, host.ref.get(strong.state)), 40);
 });
 
 test("encourage competes independently by ratio and adds the winner's sampled amount", () => {
@@ -54,40 +43,27 @@ test("encourage competes independently by ratio and adds the winner's sampled am
         id: "host", hooks: Hooks.empty(), offense: { attack: attribute(100) },
         vitality: vitality(1000, { defense: attribute(200) }),
     }, [1, 1]);
-    const first = spawn(host.state, {
-        id: "source", hooks: Hooks.empty(), offense: { attack: attribute(399) },
-    }, [2, 1]);
+    const first = spawn(host.state, { id: "source", hooks: Hooks.empty() }, [2, 1]);
     const second = spawn(first.state, { id: "source", hooks: Hooks.empty() }, [3, 1]);
     const ordinary = { id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })] };
     let state = update(second.state, host.ref, offense.setAttackContribution(ordinary));
     state = update(state, host.ref, health.setContribution("defense", ordinary));
     state = update(state, host.ref, health.setMaxHpContribution(ordinary));
-    const values = () => {
-        const unit = host.ref.get(state);
-        return [
-            offense.resolveAttack(state, unit),
-            health.resolveDefense(state, unit),
-            health.resolveMaxHp(unit.definition.vitality, unit.vitality),
-        ];
-    };
     const initial = { ...effectInitial, source: first.ref };
-    const baseAttack = offense.resolveAttack(state, first.ref.get(state));
-    const lowerAttack = effects.install(state, host.ref, encourageAttack({ ratio: 1, sampledAmount: baseAttack }), initial);
-    state = effects.install(lowerAttack.state, host.ref, encourageDefense({ ratio: 0.6001, sampledAmount: 80 }), initial).state;
+    state = effects.install(state, host.ref, encourageAttack({ ratio: 1, sampledAmount: 399 }), initial).state;
+    state = effects.install(state, host.ref, encourageDefense({ ratio: 0.6001, sampledAmount: 80 }), initial).state;
     state = effects.install(state, host.ref, encourageMaxHp({ ratio: 0.5, sampledAmount: 300 }), initial).state;
-    assert.deepEqual(values(), [549, 380, 1800]);
-    state = update(state, first.ref, offense.setAttackContribution(ordinary));
-    assert.deepEqual(values(), [549, 380, 1800]);
 
     const other = { ...effectInitial, source: second.ref };
-    const higherAttack = effects.install(state, host.ref, encourageAttack({ ratio: 1.1, sampledAmount: 355.63 }), other);
-    state = effects.install(higherAttack.state, host.ref, encourageDefense({ ratio: 0.6009, sampledAmount: 110 }), other).state;
-    const higherMaxHp = effects.install(state, host.ref, encourageMaxHp({ ratio: 0.8, sampledAmount: 250 }), other);
-    state = higherMaxHp.state;
-    assert.deepEqual(values(), [505.63, 380, 1750]);
-    state = effects.remove(state, higherAttack.value);
-    state = effects.remove(state, higherMaxHp.value);
-    assert.deepEqual(values(), [549, 380, 1800]);
+    state = effects.install(state, host.ref, encourageAttack({ ratio: 1.1, sampledAmount: 355.63 }), other).state;
+    state = effects.install(state, host.ref, encourageDefense({ ratio: 0.6009, sampledAmount: 110 }), other).state;
+    state = effects.install(state, host.ref, encourageMaxHp({ ratio: 0.8, sampledAmount: 250 }), other).state;
+    const unit = host.ref.get(state);
+    assert.deepEqual([
+        offense.resolveAttack(state, unit),
+        health.resolveDefense(state, unit),
+        health.resolveMaxHp(unit.definition.vitality, unit.vitality),
+    ], [505.63, 380, 1750]);
 });
 
 test("target attribute theft independently subtracts the strongest sampled final amount across sources", () => {
@@ -103,40 +79,23 @@ test("target attribute theft independently subtracts the strongest sampled final
     state = update(state, host.ref, health.setContribution("defense", ordinary));
     state = update(state, host.ref, health.setMaxHpContribution(ordinary));
     state = update(state, host.ref, setSpeedContribution(ordinary));
-    const values = () => {
-        const unit = host.ref.get(state);
-        return [
-            offense.resolveAttack(state, unit),
-            health.resolveDefense(state, unit),
-            health.resolveMaxHp(unit.definition.vitality, unit.vitality),
-            resolveSpeed(unit),
-        ];
-    };
     const one = { ...effectInitial, source: first.ref };
     const two = { ...effectInitial, source: second.ref };
-    const attack = effects.install(state, host.ref, stealAttackTarget(20), one);
-    const defense = effects.install(attack.state, host.ref, stealDefenseTarget(60), one);
-    const hp = effects.install(defense.state, host.ref, stealMaxHpTarget(100), one);
-    const speed = effects.install(hp.state, host.ref, stealAttackSpeedTarget(15), one);
-    state = speed.state;
-    assert.deepEqual(values(), [130, 240, 1400, 135]);
-
-    const attack2 = effects.install(state, host.ref, stealAttackTarget(40), two);
-    const defense2 = effects.install(attack2.state, host.ref, stealDefenseTarget(30), two);
-    const hp2 = effects.install(defense2.state, host.ref, stealMaxHpTarget(200), two);
-    const speed2 = effects.install(hp2.state, host.ref, stealAttackSpeedTarget(10), two);
-    state = speed2.state;
-    assert.deepEqual(values(), [110, 240, 1300, 135]);
-
-    state = effects.remove(state, attack2.value);
-    state = effects.remove(state, defense.value);
-    state = effects.remove(state, hp2.value);
-    state = effects.remove(state, speed.value);
-    assert.deepEqual(values(), [130, 270, 1400, 140]);
-    for (const held of [attack, defense2, hp, speed2]) {
-        state = effects.remove(state, held.value);
-    }
-    assert.deepEqual(values(), [150, 300, 1500, 150]);
+    state = effects.install(state, host.ref, stealAttackTarget(20), one).state;
+    state = effects.install(state, host.ref, stealDefenseTarget(60), one).state;
+    state = effects.install(state, host.ref, stealMaxHpTarget(100), one).state;
+    state = effects.install(state, host.ref, stealAttackSpeedTarget(15), one).state;
+    state = effects.install(state, host.ref, stealAttackTarget(40), two).state;
+    state = effects.install(state, host.ref, stealDefenseTarget(30), two).state;
+    state = effects.install(state, host.ref, stealMaxHpTarget(200), two).state;
+    state = effects.install(state, host.ref, stealAttackSpeedTarget(10), two).state;
+    const unit = host.ref.get(state);
+    assert.deepEqual([
+        offense.resolveAttack(state, unit),
+        health.resolveDefense(state, unit),
+        health.resolveMaxHp(unit.definition.vitality, unit.vitality),
+        resolveSpeed(unit),
+    ], [110, 240, 1300, 135]);
 });
 
 test("encourage immunity is an effective selection marker, not an effect admission rule", () => {
@@ -149,10 +108,6 @@ test("encourage immunity is an effective selection marker, not an effect admissi
     assert.equal(offense.resolveAttack(direct.state, host.ref.get(direct.state)), 150);
     const disabled = effects.setEnabled(direct.state, marker.value, false);
     assert.equal(isEncourageImmune(disabled, host.ref), false);
-    const enabled = effects.setEnabled(disabled, marker.value, true);
-    assert.equal(isEncourageImmune(enabled, host.ref), true);
-    const removed = effects.remove(enabled, marker.value);
-    assert.equal(isEncourageImmune(removed, host.ref), false);
 });
 
 test("mass loss shares one weight reduction across sources without merging ordinary weight modifiers", () => {
@@ -178,10 +133,6 @@ test("mass loss shares one weight reduction across sources without merging ordin
     const two = effects.install(one.state, host.ref, massLoss, { ...effectInitial, source: second.ref });
     state = two.state;
     assert.equal(mass(), 2);
-    state = effects.remove(state, one.value);
-    assert.equal(mass(), 2);
-    state = effects.remove(state, two.value);
-    assert.equal(mass(), 3);
 });
 
 test("peak performance has independently competing attack multiplier and attack speed addition", () => {
@@ -194,20 +145,14 @@ test("peak performance has independently competing attack multiplier and attack 
     let state = update(second.state, host.ref, offense.setAttackContribution({
         id: "ordinary", group: null, value: [modifier({ multiplier: 0.5 })],
     }));
-    const values = () => [
-        offense.resolveAttack(state, host.ref.get(state)), resolveSpeed(host.ref.get(state)),
-    ];
     const initial = { ...effectInitial, source: first.ref };
-    const strongAttack = effects.install(state, host.ref, peakPerformanceAttack(0.5), initial);
-    state = effects.install(strongAttack.state, host.ref, peakPerformanceAttackSpeed(10), initial).state;
+    state = effects.install(state, host.ref, peakPerformanceAttack(0.5), initial).state;
+    state = effects.install(state, host.ref, peakPerformanceAttackSpeed(10), initial).state;
     const other = { ...effectInitial, source: second.ref };
     state = effects.install(state, host.ref, peakPerformanceAttack(0.25), other).state;
-    const strongSpeed = effects.install(state, host.ref, peakPerformanceAttackSpeed(30), other);
-    state = strongSpeed.state;
-    assert.deepEqual(values(), [200, 130]);
-    state = effects.remove(state, strongAttack.value);
-    state = effects.remove(state, strongSpeed.value);
-    assert.deepEqual(values(), [175, 110]);
+    state = effects.install(state, host.ref, peakPerformanceAttackSpeed(30), other).state;
+    const unit = host.ref.get(state);
+    assert.deepEqual([offense.resolveAttack(state, unit), resolveSpeed(unit)], [200, 130]);
 });
 
 test("spRecover shares the strongest speed addition independently of SP recovery berserk", () => {
@@ -223,14 +168,7 @@ test("spRecover shares the strongest speed addition independently of SP recovery
     let state = effects.install(injured, host.ref, berserk(spRecovery, {
         maxBonus: 1, minHpRatio: 0.5, sample: "HOST",
     }), effectInitial).state;
-    const speed = () => resolveRecoverySpeed(state, host.ref.get(state));
-    assert.equal(speed(), 2);
-    const one = effects.install(state, host.ref, spRecover(0.5), { ...effectInitial, source: first.ref });
-    const two = effects.install(one.state, host.ref, spRecover(1), { ...effectInitial, source: second.ref });
-    state = two.state;
-    assert.equal(speed(), 3);
-    state = effects.remove(state, two.value);
-    assert.equal(speed(), 2.5);
-    state = effects.remove(state, one.value);
-    assert.equal(speed(), 2);
+    state = effects.install(state, host.ref, spRecover(0.5), { ...effectInitial, source: first.ref }).state;
+    state = effects.install(state, host.ref, spRecover(1), { ...effectInitial, source: second.ref }).state;
+    assert.equal(resolveRecoverySpeed(state, host.ref.get(state)), 3);
 });

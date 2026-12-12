@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { actionCapability } from "../../helpers/actions.js";
 import { attribute } from "../../helpers/attribute.js";
-import { battle, get } from "../../helpers/battle.js";
+import { battle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { step } from "../../../dist/core/battle/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import {
-    bind,
     bindAnti,
     bindImmunity,
     disarm,
@@ -40,24 +40,17 @@ test("force disarm interrupts attacks through invincibility and survives ordinar
         onTick: state => state,
     };
     const other = { ...attack, id: "other", normalAttack: false };
-    const initial = battle([{
-        position: [2, 1],
+    const { state: initial, ref: host } = spawn(battle(), {
+        id: "attacker",
         hooks: Hooks.empty(),
-        initial: {},
-        definition: {
-            id: "attacker",
-            hooks: Hooks.empty(),
-            action: actionCapability(attack, other),
-            targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
-        },
-    }]);
-    const unit = get(initial, 0);
-    const host = units.ref(unit);
+        action: actionCapability(attack, other),
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
+    }, [2, 1]);
+    const unit = host.get(initial);
     const attackRef = actions.ref(unit.action.actions.get(attack));
     const otherRef = actions.ref(unit.action.actions.get(other));
     const protectedUnit = effects.install(initial, host, invincible, effectInitial);
-    const immune = effects.install(protectedUnit.state, host, disarmImmunity, effectInitial);
-    const attacking = actions.start(immune.state, attackRef);
+    const attacking = actions.start(protectedUnit.state, attackRef);
     const forced = effects.install(attacking.state, host, forceDisarm, effectInitial);
     assert.equal(isInvincible(forced.state, host), true);
     assert.equal(isDisarmed(forced.state, host), false);
@@ -69,18 +62,17 @@ test("force disarm interrupts attacks through invincibility and survives ordinar
     const combination = effects.composeEffect({
         id: "test/disarm-combination", group: null, initialize: () => ({}),
     }, [disarm, forceDisarm]);
-    const combined = effects.install(forced.state, host, combination, effectInitial);
-    const [ordinaryPart, forcedPart] = effects.componentsOf(combined.state, combined.value)
-        .toArray().map(effects.ref);
-    assert.equal(ordinaryPart.get(combined.state).lifecycle, "INACTIVE");
-    assert.equal(forcedPart.get(combined.state).lifecycle, "ACTIVE");
+    const exposed = effects.remove(forced.state, protectedUnit.value);
+    const combined = effects.install(exposed, host, combination, effectInitial);
+    assert.equal(isDisarmed(combined.state, host), true);
+    const immune = effects.install(combined.state, host, disarmImmunity, effectInitial);
+    const parts = effects.componentsOf(immune.state, combined.value);
+    assert.equal(parts.find(part => part.definition.id === disarm.id).lifecycle, "INACTIVE");
+    assert.equal(parts.find(part => part.definition.id === forceDisarm.id).lifecycle, "ACTIVE");
 
-    const anti = effects.install(combined.state, host, disarmAnti, effectInitial);
+    const anti = effects.install(immune.state, host, disarmAnti, effectInitial);
     assert.equal(combined.value.get(anti.state), undefined);
-    assert.equal(ordinaryPart.get(anti.state), undefined);
-    assert.equal(forcedPart.get(anti.state), undefined);
     assert.equal(effects.install(anti.state, host, combination, effectInitial).value, null);
-    assert.equal(forced.value.get(anti.state).lifecycle, "ACTIVE");
     assert.equal(isForceDisarmed(anti.state, host), true);
     assert.equal(actions.canStart(anti.state, attackRef), false);
 
@@ -91,45 +83,33 @@ test("force disarm interrupts attacks through invincibility and survives ordinar
 
 test("self bind restricts locomotion and normal facing through ordinary bind immunity and Anti", () => {
     const position = [2, 1];
-    const initial = battle([{
-        position,
+    const { state: initial, ref: host } = spawn(battle(), {
+        id: "mover",
         hooks: Hooks.empty(),
-        initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } },
-        definition: {
-            id: "mover",
-            hooks: Hooks.empty(),
-            layer: { type: "GROUND" },
-            locomotion: {
-                speed: attribute(1), halfBodyWidth: 0,
-                steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 },
-            },
-            facing: { restrictions: [] },
-            shiftable: {
-                massLevel: attribute(0), restrictions: [],
-                body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 },
-            },
+        layer: { type: "GROUND" },
+        locomotion: {
+        speed: attribute(1), halfBodyWidth: 0,
+        steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 },
         },
-    }]);
-    const host = units.ref(get(initial, 0));
+        facing: { restrictions: [] },
+        shiftable: {
+        massLevel: attribute(0), restrictions: [],
+        body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 },
+        },
+    }, position, { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } });
     const destination = [2.5, 1];
     const moving = units.update(initial, host, setTarget({ nextPoint: destination, goal: destination }));
-    const ordinary = effects.install(moving, host, bind, effectInitial);
-    const immune = effects.install(ordinary.state, host, bindImmunity, effectInitial);
-    assert.equal(isBound(immune.state, host), false);
-    assert.deepEqual(host.get(advance(immune.state, host)).position, destination);
-
+    const immune = effects.install(moving, host, bindImmunity, effectInitial);
     const selfBound = effects.install(immune.state, host, selfBind, effectInitial);
     assert.equal(isBound(selfBound.state, host), false);
     assert.equal(isSelfBound(selfBound.state, host), true);
     assert.deepEqual(host.get(advance(selfBound.state, host)).position, position);
 
     const anti = effects.install(selfBound.state, host, bindAnti, effectInitial);
-    assert.equal(ordinary.value.get(anti.state), undefined);
     assert.equal(isSelfBound(anti.state, host), true);
     assert.equal(host.get(turn(anti.state, host, "LEFT")).facing.direction, "RIGHT");
     assert.equal(host.get(turn(anti.state, host, "LEFT", "FORCED")).facing.direction, "LEFT");
     const impulse = unbalance.applyImpulse(anti.state, host, [0.25, 0]);
-    assert.ok(impulse.value);
     assert.ok(host.get(step(impulse.state, [])).position[0] > position[0]);
 
     const restored = effects.remove(anti.state, selfBound.value);

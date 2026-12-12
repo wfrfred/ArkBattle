@@ -44,7 +44,8 @@
 | [Effect](effect.md#同宿主开始通知) | 独立输入同步开始、合并及组件边界、监听资格和候选重读、重入期间的竞争与精确终止 | [开始通知](../../test/core/effect-started.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
-| [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果；普通缴械、仅 raw 隐匿 Anti、停顿 DEFAULT 竞争及标准有效身份查询 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
+| [Effect](effect.md) | 异常干预区分机制身份，覆盖仅 raw 隐匿 Anti、停顿 DEFAULT 竞争及标准有效身份查询 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
+| [Effect](effect.md)、[Blocking](blocking.md) | 普通与强制缴械的无敌和干预差异、自缚的移动与转向限制、禁挡的双端关系解除、放逐的在场身份及组合免疫 | [缴械与自缚](../../test/core/effects/force-disarm-and-self-bind.test.js)、[禁挡与放逐](../../test/core/effects/block-free-and-isolate.test.js) |
 | [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立，普通抵抗 acquired 与 Effect started 时序 | [抵抗](../../test/core/effects/resistance.test.js) |
 | [Effect](effect.md) | 零期限可抵抗输入及同源停顿候补可观察，开始阶段反制眩晕保留行动与阻挡；标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，两套寒冷转换及派生历史独立、跨来源精确清除 Holder、直冻与 Holder 共用减抗 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 冻结专属抗性覆盖三种冻结身份，配对 Holder 分别随各自寒冷父项的时钟结束 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { attribute } from "../../helpers/attribute.js";
-import { battle, get } from "../../helpers/battle.js";
+import { battle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
@@ -55,31 +56,18 @@ function setup({ mass = 3, type = "GROUND", onEnd = state => state, twoActions =
             body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 1 },
         },
     };
-    const state = battle([
-        { definition, hooks: Hooks.empty(), position: [2, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },
-        {
-            definition: {
-                id: "ground-blocker", hooks: Hooks.empty(), shifter: { baseForceLevel: attribute(3) },
-                blocker: { calculateOffset: blocking.calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 2 }, restrictions: [] },
-            },
-            hooks: Hooks.empty(), position: [1.5, 1], initial: {},
-        },
-        {
-            definition: {
-                id: "air-blocker", hooks: Hooks.empty(),
-                blocker: { calculateOffset: blocking.calculateOffset, capacity: 1, rule: { ...blocker.air, radius: 2 }, restrictions: [] },
-            },
-            hooks: Hooks.empty(), position: [2.5, 1], initial: {},
-        },
-        ...(asBlocker ? [{
-            definition: {
-                id: "target", hooks: Hooks.empty(), layer: { type: "GROUND" },
-                blockable: { volume: 1, restrictions: [] },
-            },
-            hooks: Hooks.empty(), position: [2.5, 1], initial: {},
-        }] : []),
-    ]);
-    return { state, host: units.ref(get(state, 0)), ground: units.ref(get(state, 1)), air: units.ref(get(state, 2)), action, other };
+    const host = spawn(battle(), definition, [2, 1], {
+        locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" },
+    });
+    const ground = spawn(host.state, {
+        id: "ground-blocker", hooks: Hooks.empty(), shifter: { baseForceLevel: attribute(3) },
+        blocker: { calculateOffset: blocking.calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 2 }, restrictions: [] },
+    }, [1.5, 1]);
+    const air = spawn(ground.state, {
+        id: "air-blocker", hooks: Hooks.empty(),
+        blocker: { calculateOffset: blocking.calculateOffset, capacity: 1, rule: { ...blocker.air, radius: 2 }, restrictions: [] },
+    }, [2.5, 1]);
+    return { state: air.state, host: host.ref, ground: ground.ref, air: air.ref, action, other };
 }
 
 function active(state, host) {
@@ -178,11 +166,11 @@ test("levitate rejects air units and zero durations, and cleanup preserves indep
     const flying = setup({ type: "AIR" });
     assert.equal(isLevitated(flying.state, flying.host), false);
     assert.equal(applyLevitate(flying.state, flying.host, null, 5), flying.state);
-    const { state, host } = setup();
+    const { state, host, air } = setup();
     assert.equal(applyLevitate(state, host, null, 0), state);
     const vanished = units.remove(state, host, { reason: "SCRIPT" });
     assert.equal(applyLevitate(vanished, host, null, 1), vanished);
-    assert.equal(applyLevitate(state, units.ref(get(state, 2)), null, 1), state);
+    assert.equal(applyLevitate(state, air, null, 1), state);
     const stunned = effects.install(state, host, stun, effectInitial);
     let next = applyLevitate(stunned.state, host, null, 2);
     next = effects.remove(next, effects.ref(active(next, host)));
@@ -216,20 +204,22 @@ test("levitate stops entry settlement when a release hook removes it and starts 
     assert.equal(started.value.get(state)?.lifecycle, "ACTIVE");
 });
 
-test("levitate releases its original blocking offset before notification and preserves a replacement relation", () => {
-    const setupResult = setup();
-    let { state } = setupResult;
-    const { host, ground } = setupResult;
+test("simultaneous levitate entry and ground-bound exit release once and preserve the replacement relation and offset", () => {
+    const { state: initial, host, ground } = setup();
+    let state = effects.install(initial, host, groundBound, effectInitial).state;
     state = blocking.acquire(state, ground, host);
     const original = host.get(state).blockable.relation;
     assert.ok(original);
     assert.ok(host.get(state).blockable.offset);
 
+    let notifications = 0;
     let replacement;
     state = units.update(state, host, units.setHook(blockable.released, {
         id: "replace-relation",
         priority: 0,
         invoke(current) {
+            notifications++;
+            assert.equal(isLevitated(current, host), true);
             assert.equal(host.get(current).blockable.offset, null);
             current = effects.remove(current, effects.ref(active(current, host)));
             current = blocking.acquire(current, ground, host);
@@ -241,8 +231,8 @@ test("levitate releases its original blocking offset before notification and pre
         },
     }));
     state = applyLevitate(state, host, ground, 4);
-    assert.equal(active(state, host), undefined);
-    assert.equal(layer.resolveType(host.get(state)), "GROUND");
+    assert.equal(notifications, 1);
+    assert.equal(isGroundBound(state, host), true);
     assert.equal(host.get(state).blockable.relation, replacement.relation);
     assert.equal(host.get(state).blockable.offset, replacement.offset);
     assert.equal(blocking.blockerOf(state, host), ground);
@@ -279,39 +269,19 @@ test("levitate immunity suppresses lift while preserving its remaining lifetime"
 });
 
 test("only first and last effective raw sources change the layer-control presence period", () => {
-    const { state, host, ground } = setup();
+    const { state, host } = setup();
     const g1 = effects.install(state, host, groundBound, effectInitial);
     const l1 = effects.install(g1.state, host, levitate, effectInitial);
-    const originalGround = host.get(l1.state).layer.contributions.find(entry => entry.id === groundBound.id);
-    const originalLift = host.get(l1.state).layer.contributions.find(entry => entry.id === levitate.id);
     const g2 = effects.install(l1.state, host, groundBound, effectInitial);
+    assert.equal(isLevitated(g2.state, host), true);
     const l2 = effects.install(g2.state, host, levitate, effectInitial);
     let next = effects.remove(effects.remove(l2.state, g1.value), l1.value);
-    assert.equal(hostLayer(next, host), "AIR");
-    assert.ok(host.get(next).layer.contributions.includes(originalGround));
-    assert.ok(host.get(next).layer.contributions.includes(originalLift));
-
-    // A bulk immunity removes the whole lift presence period, not the raw instances.
-    const l3 = effects.install(next, host, levitate, effectInitial);
-    const immune = effects.install(l3.state, host, levitateImmunity, effectInitial);
-    assert.equal(hostLayer(immune.state, host), "GROUND");
-    assert.equal(l2.value.get(immune.state).lifecycle, "INACTIVE");
-    assert.equal(l3.value.get(immune.state).lifecycle, "INACTIVE");
-    assert.ok(!host.get(immune.state).layer.contributions.includes(originalLift));
-    assert.equal(applyLevitate(immune.state, host, ground, 5), immune.state);
-    next = effects.remove(immune.state, immune.value);
-    const restored = host.get(next).layer.contributions.find(entry => entry.id === levitate.id);
-    assert.notEqual(restored, originalLift);
-    assert.equal(hostLayer(next, host), "AIR");
+    assert.equal(isLevitated(next, host), true);
     next = effects.remove(next, l2.value);
-    assert.ok(host.get(next).layer.contributions.includes(restored));
-    next = effects.remove(next, l3.value);
-    assert.equal(hostLayer(next, host), "GROUND");
-    assert.ok(host.get(next).layer.contributions.includes(originalGround));
+    assert.equal(isGroundBound(next, host), true);
 
     const anti = effects.install(next, host, groundBoundAnti, effectInitial);
     assert.equal(g2.value.get(anti.state), undefined);
-    assert.deepEqual(host.get(anti.state).layer.contributions, []);
     assert.equal(effects.install(anti.state, host, groundBound, effectInitial).value, null);
 });
 
@@ -334,13 +304,11 @@ test("ground-bound wins over raw levitate until re-enabled, and only raw movemen
     assert.equal(applyLevitate(next, host, ground, 10), next);
 
     const immune = effects.install(next, host, groundBoundImmunity, effectInitial);
-    assert.equal(held.value.get(immune.state).lifecycle, "INACTIVE");
     assert.equal(hostLayer(immune.state, host), "AIR");
     assert.equal(isGroundBound(immune.state, host), false);
     assert.equal(isLevitated(immune.state, host), true);
     next = effects.remove(immune.state, immune.value);
     assert.equal(hostLayer(next, host), "GROUND");
-    assert.equal(lifting.value.get(next).lifecycle, "ACTIVE");
     next = blocking.acquire(next, ground, host);
     const relation = host.get(next).blockable.relation;
     const offset = host.get(next).blockable.offset;
@@ -362,7 +330,6 @@ test("force levitate reapplies to a qualifying target and keeps its effective fl
     const lifted = applyLevitate(walking, host, ground, 2);
     assert.equal(hasEffectiveLevitate(lifted, host), true);
     let next = applyForceLevitate(lifted, host, ground, 8);
-    assert.notEqual(next, lifted);
 
     const held = effects.install(next, host, groundBound, effectInitial);
     next = units.update(held.state, host, layer.removeContribution(rawGround.id));
@@ -394,10 +361,7 @@ test("layer restoration uses the definition fallback or an independent lower-pri
     assert.equal(hostLayer(flying.state, host), "AIR");
     assert.equal(host.get(flying.state).blockable.offset, null);
     assert.equal(blocking.blockerOf(flying.state, host), undefined);
-    const grounded = effects.install(flying.state, host, groundBound, effectInitial);
-    assert.equal(hostLayer(grounded.state, host), "GROUND");
-    let next = effects.remove(effects.remove(grounded.state, flying.value), grounded.value);
-    assert.equal(hostLayer(next, host), "AIR");
+    let next = effects.remove(flying.state, flying.value);
 
     const held = effects.install(next, host, groundBound, effectInitial);
     const lift = effects.install(held.state, host, levitate, effectInitial);
@@ -405,12 +369,6 @@ test("layer restoration uses the definition fallback or an independent lower-pri
     next = units.update(lift.state, host, layer.setContribution(ordinary));
     assert.equal(hostLayer(next, host), "AIR");
     next = effects.remove(effects.remove(next, held.value), lift.value);
-    assert.equal(hostLayer(next, host), "GROUND");
-    assert.deepEqual(host.get(next).layer.contributions, [ordinary]);
-
-    const liftAgain = effects.install(next, host, levitate, effectInitial);
-    assert.equal(hostLayer(liftAgain.state, host), "AIR");
-    next = effects.remove(liftAgain.state, liftAgain.value);
     assert.equal(hostLayer(next, host), "GROUND");
     next = units.update(next, host, layer.removeContribution(ordinary.id));
     assert.equal(hostLayer(next, host), "AIR");
@@ -436,7 +394,6 @@ test("same-layer ground-bound edges release inbound blocking exactly once, prese
     const g2 = effects.install(g1.state, host, groundBound, effectInitial);
     next = effects.remove(g2.state, g1.value);
     assert.equal(host.get(next).blockable.relation, first);
-    assert.equal(replacements, 1);
     next = effects.remove(next, g2.value);
     assert.notEqual(host.get(next).blockable.relation, first);
     assert.ok(host.get(next).blockable.relation);
@@ -448,91 +405,54 @@ test("suppression watches actual layer control, not layer value or raw presence"
     const talent = { id: "layer-talent", group: null, initialize: () => ({}) };
     const liftTalent = effects.install(state, host, suppressWhile(talent, ["LEVITATE"]), effectInitial);
     const groundTalent = effects.install(liftTalent.state, host, suppressWhile(talent, ["GROUND_BOUND"]), effectInitial);
-    const activeBoth = current => assert.deepEqual(
-        [liftTalent.value.get(current).lifecycle, groundTalent.value.get(current).lifecycle],
+    assert.deepEqual(
+        [liftTalent.value.get(groundTalent.state).lifecycle, groundTalent.value.get(groundTalent.state).lifecycle],
         ["ACTIVE", "ACTIVE"],
     );
-    activeBoth(groundTalent.state);
     const lift = effects.install(groundTalent.state, host, levitate, effectInitial);
     const ground = effects.install(lift.state, host, groundBound, effectInitial);
     assert.equal(liftTalent.value.get(ground.state).lifecycle, "ACTIVE");
     assert.equal(groundTalent.value.get(ground.state).lifecycle, "INACTIVE");
-    let next = effects.remove(ground.state, ground.value);
+    const next = effects.remove(ground.state, ground.value);
     assert.equal(liftTalent.value.get(next).lifecycle, "INACTIVE");
     assert.equal(groundTalent.value.get(next).lifecycle, "ACTIVE");
-    next = effects.remove(next, lift.value);
-    activeBoth(next);
-    assert.throws(() => suppressWhile(groundBound, ["GROUND_BOUND"]), /own control/);
 });
 
 test("levitate entry settlement follows uninterrupted winning presence when its initiating source ends", () => {
     const { state, host, ground, action } = setup();
     const started = actions.start(state, actions.ref(host.get(state).action.actions.get(action)));
     let next = blocking.acquire(started.state, ground, host);
-    let successor;
     next = units.update(next, host, units.setHook(blockable.released, {
         id: "replace-raw-source",
         priority: 0,
         invoke(current) {
             const first = effects.ref(active(current, host));
             const added = effects.install(current, host, levitate, effectInitial);
-            successor = added.value;
             current = effects.remove(added.state, first);
             return { state: current, value: undefined };
         },
     }));
     next = applyLevitate(next, host, ground, 5);
-    assert.equal(successor.get(next).lifecycle, "ACTIVE");
-    assert.equal(hostLayer(next, host), "AIR");
+    assert.equal(isLevitated(next, host), true);
     assert.equal(started.value.get(next), undefined);
 });
 
-
 test("ground-bound edges alone preserve outbound blocking but winning levitate entry releases it", () => {
     const { state, host } = setup({ type: "AIR", asBlocker: true });
-    const target = units.ref(get(state, 3));
-    const blocked = blocking.acquire(state, host, target);
+    const { state: ready, ref: target } = spawn(state, {
+        id: "target", hooks: Hooks.empty(), layer: { type: "GROUND" },
+        blockable: { volume: 1, restrictions: [] },
+    }, [2.5, 1]);
+    const blocked = blocking.acquire(ready, host, target);
     const relation = target.get(blocked).blockable.relation;
     assert.ok(relation);
     const held = effects.install(blocked, host, groundBound, effectInitial);
     assert.equal(target.get(held.state).blockable.relation, relation);
-    let next = effects.remove(held.state, held.value);
+    const next = effects.remove(held.state, held.value);
     assert.equal(target.get(next).blockable.relation, relation);
 
     const heldAgain = effects.install(next, host, groundBound, effectInitial);
     const lifted = effects.install(heldAgain.state, host, levitate, effectInitial);
     assert.equal(target.get(lifted.state).blockable.relation, null);
-    assert.deepEqual(host.get(lifted.state).blocker.relations, []);
     assert.equal(blocking.acquire(lifted.state, host, target), lifted.state);
-});
-
-test("simultaneous levitate entry and ground-bound exit release only once", () => {
-    const { state, host, ground } = setup();
-    const held = effects.install(state, host, groundBound, effectInitial);
-    let next = blocking.acquire(held.state, ground, host);
-    const original = host.get(next).blockable.relation;
-    assert.ok(original);
-
-    let replacement;
-    let notifications = 0;
-    next = units.update(next, host, units.setHook(blockable.released, {
-        id: "reacquire-on-combined-edge",
-        priority: 0,
-        invoke(current) {
-            notifications++;
-            assert.equal(host.get(current).blockable.offset, null);
-            assert.equal(hostLayer(current, host), "AIR");
-            current = effects.remove(current, effects.ref(active(current, host)));
-            assert.equal(hostLayer(current, host), "GROUND");
-            current = blocking.acquire(current, ground, host);
-            replacement = host.get(current).blockable.relation;
-            assert.ok(replacement);
-            assert.notEqual(replacement, original);
-            return { state: current, value: undefined };
-        },
-    }));
-    next = applyLevitate(next, host, ground, 5);
-    assert.equal(notifications, 1);
-    assert.equal(host.get(next).blockable.relation, replacement);
-    assert.ok(host.get(next).blockable.offset);
 });

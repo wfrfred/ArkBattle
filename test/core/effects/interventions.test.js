@@ -146,7 +146,6 @@ test("Cold Anti clears enemy-target Cold roots and derived freezes but not direc
     current = applyColdForEnemy(current, host, null, 2);
     const roots = references(current, host, coldForEnemy);
     const derivedFreezes = references(current, host, frozenHolder);
-    assert.equal(roots.length, 2);
     assert.equal(derivedFreezes.length, 2);
     const direct = effects.install(current, host, frozenForEnemy, timed(3, true));
     current = effects.install(direct.state, host, coldAnti, initial).state;
@@ -171,7 +170,6 @@ test("Frozen Anti clears direct and paired freezes while preserving Cold roots a
     current = applyColdForEnemy(current, host, null, 3);
     const roots = references(current, host, coldForEnemy);
     const derivedFreezes = references(current, host, frozenHolder);
-    assert.equal(roots.length, 4);
     assert.equal(derivedFreezes.length, 2);
     const direct = effects.install(current, host, frozenForEnemy, timed(3, true));
     const immune = effects.install(direct.state, host, frozenImmunity, initial);

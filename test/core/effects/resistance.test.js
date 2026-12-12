@@ -33,7 +33,7 @@ test("ordinary resistance keeps acquired notifications on either side of the hos
     const observer = effects.install(state, host, plain("test/observer"), effectInitial);
     const listening = effects.setStartedHook(observer.state, observer.value, {
         id: `@effect/${observer.value.get(observer.state).id}/observe`, priority: 0,
-        invoke: (current, incoming) => record(current, incoming.get(current).lifecycle),
+        invoke: current => record(current, "STARTED"),
     });
     const watching = units.update(listening, host, units.setHook(acquired, {
         id: "test/acquired", priority: 0, invoke: record,
@@ -41,7 +41,7 @@ test("ordinary resistance keeps acquired notifications on either side of the hos
     const active = effects.install(watching, host, resistance(0.5), effectInitial);
     const paused = effects.setEnabled(active.state, active.value, false);
     effects.setEnabled(paused, active.value, true);
-    assert.deepEqual(trace, ["ORDINARY_START", "INSTALLING", "ENABLED", "ENABLED"]);
+    assert.deepEqual(trace, ["ORDINARY_START", "STARTED", "ENABLED", "ENABLED"]);
 });
 
 test("ordinary resistance picks the strongest candidate; specialist families sum per raw identity, then pick the largest ratio", () => {

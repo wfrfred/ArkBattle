@@ -301,7 +301,8 @@ test("fragile amplifies the receiving amount after physical and arts formulas, i
 test("typed fragile groups apply independently alongside general fragile and exclude EP", () => {
     const { state, source, first } = fixture({}, { elemental: elemental(allyBursts) });
     const ordinary = effects.install(state, first, fragile("GENERAL", 0.5), effectInitial);
-    const physical = effects.install(ordinary.state, first, fragile("PHYSICAL", 0.5), effectInitial);
+    const weak = effects.install(ordinary.state, first, fragile("PHYSICAL", 0.1), effectInitial);
+    const physical = effects.install(weak.state, first, fragile("PHYSICAL", 0.5), effectInitial);
     const arts = effects.install(physical.state, first, fragile("ARTS", 0.25), effectInitial);
     const exposed = effects.install(arts.state, first, fragile("ELEMENTAL", 0.2), effectInitial).state;
     assert.equal(hit(exposed, first, 100, "PHYSICAL").value.application.hpLoss, 225);
