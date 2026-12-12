@@ -18,7 +18,9 @@ S2 启动根据可用充能数 ≥2 设置 mask、切 S2+，否则切 S2；随�
 | 两份标准 c2e_cold 各已消费一次配对 | 已命中的两个寒冷父项保留，来源各自的冻结 Holder 和 −15 RES 项亦在收尾目标键内。没有其他冻结时解除控制；旧父项不能因清除而再消费一次。 |
 | 独立限时 c2e_freeze[double_cold]（如圣聆初雪天赋 sbell2_t2[escape_dead] 的范围目标，DB 别名 c2e_freeze[double_cold][freeze_key] 解析为该 raw 键、换用 c2e_freeze 时长键） | 该限时 raw FROZEN 根未被点名，仍能限制移动和攻击，直到自行到期或被相应反制。其已存在的 c2e_freeze 属性子项也被点名清除；不应把保留 raw 根理解成无条件保留 −15。直冻根在 ON_BUFF_ENABLE 或 ON_ABNORMAL_FLAG_DIRTY 时，若有效冻结且无有效派生子项则能重新安装减抗；无效时结束派生。静态节点足以判断清除对象与重建资格；同帧回调里重建的精确时点未做实机逐帧验证。 |
 
-这两种结果可用普通模式验证，无需两名灵知同时部署。例如灵知 S3 收尾前 1 秒，圣聆初雪在其覆盖内因致死伤害触发天赋，令 A 直接冻结 8 秒；B 位于圣聆初雪的覆盖外但仍在灵知范围内，此时由其他来源施加两次普通寒冷冻结，原寒冷父项至少余 2 秒。两者同被 S3 收尾击中，清除动作后 A 仍受冻结控制，B 应解除冻结（无其他独立来源）；二者均不应因清除属性项而删除仍有效的其他状态。直接冻结分支与既有原表对照见 [Case 95](95-phalanx-charge-and-snow.md)、[圣聆初雪的实际 Holder](../evidence/b5-phalanx-20261211/holder.json)、[本批标准 Buff 与附加见证](../evidence/b6-hexer-20261211/tables.json)。项目现有 [frozenForEnemy](../../../src/core/effects/abnormal/cold/frozen.ts) 同时提供控制与减抗，[寒冷配对](../../../src/core/effects/abnormal/cold/for-enemy.ts) 和直冻使用同一 Definition。按 Definition 批量结束会误解直冻；只结束本技能 Ref 又遗留其他来源的配对 Holder。**待裁决 #20**：建议在标准寒冷／冻结域表达直冻根、配对／维持 Holder、可由标准程序清除及重建的共享减抗，提供面向上述结算的有类型操作；受击名单、触发时点与伤害归灵知。不建议由灵知遍历其他干员私有状态，或把冻结清除并入通用异常 Anti。
+这两种结果可用普通模式验证，无需两名灵知同时部署。例如灵知 S3 收尾前 1 秒，圣聆初雪在其覆盖内因致死伤害触发天赋，令 A 直接冻结 8 秒；B 位于圣聆初雪的覆盖外但仍在灵知范围内，此时由其他来源施加两次普通寒冷冻结，原寒冷父项至少余 2 秒。两者同被 S3 收尾击中，清除动作后 A 仍受冻结控制，B 应解除冻结（无其他独立来源）；二者均不应因清除属性项而删除仍有效的其他状态。直接冻结分支与既有原表对照见 [Case 95](95-phalanx-charge-and-snow.md)、[圣聆初雪的实际 Holder](../evidence/b5-phalanx-20261211/holder.json)、[本批标准 Buff 与附加见证](../evidence/b6-hexer-20261211/tables.json)。
+
+**项目裁决 #20**　[标准冻结](../../architecture/effect.md#寒冷与冻结) 以 `frozenForEnemy` 表达直冻，`frozenHolder` 表达寒冷配对或光环维持的冻结。收尾可用 `removeMatching` 按 Holder 身份清除所有来源，保留独立直冻和寒冷父项。两种对敌冻结共用非叠加的 −15 法抗贡献。项目在有效直冻存续时持续提供减抗，省略原生减抗子项清除与重建之间可能存在的空窗。
 
 ## ISW-α 的真实脆弱公式
 

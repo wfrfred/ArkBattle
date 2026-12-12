@@ -17,7 +17,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenHolder, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -508,7 +508,7 @@ test("control suppression coordinates immediately and preserves the same effect 
     assert.equal(installed.value.get(state).state, original);
     assert.equal(installed.value.get(state).expiration.remaining, 19);
 
-    for (const control of [frozenForAlly, levitate]) {
+    for (const control of [frozenHolder, frozenForAlly, levitate]) {
         const applied = effects.install(state, host, control, timed(2));
         state = applied.state;
         assert.equal(installed.value.get(state).lifecycle, "INACTIVE");
@@ -823,7 +823,7 @@ test("Enemy-target Cold pairs into independently scoped derived freezes without 
     state = advance(state, 2);
     state = applyColdForEnemy(state, host, null, 2);
     assert.equal(active(state, host, coldForEnemy).length, 2);
-    assert.equal(active(state, host, frozenForEnemy).length, 2);
+    assert.equal(active(state, host, frozenHolder).length, 2);
     assert.equal(isCold(state, host), true);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     assert.deepEqual(endings, [{ type: "CANCELLED", reason: "INTERRUPTED" }]);
@@ -837,17 +837,17 @@ test("Enemy-target Cold pairs into independently scoped derived freezes without 
     state = advance(state, 3);
     state = applyColdForEnemy(state, host, null, 2);
     assert.equal(active(state, host, coldForEnemy).length, 3);
-    assert.equal(active(state, host, frozenForEnemy).length, 2);
+    assert.equal(active(state, host, frozenHolder).length, 2);
     state = applyColdForEnemy(state, host, other, 6);
     assert.equal(active(state, host, coldForEnemy).length, 4);
-    assert.equal(active(state, host, frozenForEnemy).length, 4);
+    assert.equal(active(state, host, frozenHolder).length, 4);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     state = advance(state, 6);
-    assert.equal(active(state, host, frozenForEnemy).length, 1);
+    assert.equal(active(state, host, frozenHolder).length, 1);
     assert.equal(canMove(state, host), false);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     state = advance(state, 9);
-    assert.equal(active(state, host, frozenForEnemy).length, 0);
+    assert.equal(active(state, host, frozenHolder).length, 0);
     assert.equal(resolveResistance(state, host.get(state)), 50);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     assert.equal(canMove(state, host), true);
@@ -908,7 +908,7 @@ test("Enemy-target and ally-target Cold do not pair with each other or stack ASP
     assert.equal(actions.resolveSpeed(host.get(state)), 70);
     state = effects.setEnabled(state, pairCold, true);
     state = applyColdForEnemy(state, host, null, 2);
-    const pairFreezes = active(state, host, frozenForEnemy).map(effects.ref);
+    const pairFreezes = active(state, host, frozenHolder).map(effects.ref);
     assert.equal(active(state, host, coldForAlly).length, 1);
 
     state = applyColdForAlly(state, host, null, 6);
@@ -928,40 +928,61 @@ test("Enemy-target and ally-target Cold do not pair with each other or stack ASP
     assert.equal(canMove(state, host), true);
 });
 
-test("Frozen immunity restores only the outputs of still-living enemy-target derived freezes and direct freezes", () => {
+test("clearing all Frozen Holders leaves spent Cold roots and an independent direct freeze", () => {
+    const { state: initial, host, target } = controlFixture(actor([]));
+    let state = applyColdForEnemy(initial, host, target, 6);
+    state = applyColdForEnemy(state, host, host, 6);
+    const roots = active(state, host, coldForEnemy).map(effects.ref);
+    const holders = active(state, host, frozenHolder);
+    assert.deepEqual(new Set(holders.map(effect => effect.source)), new Set([target, host]));
+    assert.equal(active(state, host, frozenForEnemy).length, 0);
+    const direct = effects.install(state, host, frozenForEnemy, { ...timed(2), source: target });
+    assert.equal(resolveResistance(direct.state, host.get(direct.state)), 35);
+
+    state = effects.removeMatching(direct.state, host, effect => effect.definition.id === frozenHolder.id, "PURIFIED");
+    for (const holder of holders) assert.equal(effects.ref(holder).get(state), undefined);
+    for (const root of roots) assert.equal(root.get(state).lifecycle, "ACTIVE");
+    assert.equal(direct.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(isFrozen(state, host), true);
+    assert.equal(resolveResistance(state, host.get(state)), 35);
+
+    state = advance(state, 2);
+    assert.equal(isFrozen(state, host), false);
+    assert.equal(resolveResistance(state, host.get(state)), 50);
+    state = applyColdForEnemy(state, host, target, 3);
+    assert.equal(active(state, host, coldForEnemy).length, 3);
+    assert.equal(active(state, host, frozenHolder).length, 0);
+});
+
+test("Frozen immunity suppresses both enemy freezes and restores only surviving instances", () => {
     // The timer and resistance output follow the template, not current side.
-    let state = controlBattle(actor([]), "ALLY");
-    const host = units.ref(get(state, 0));
-    state = applyColdForEnemy(state, host, null, 4);
+    const { state: initial, host } = controlFixture(actor([]), "ALLY");
+    let state = applyColdForEnemy(initial, host, null, 4);
     state = applyColdForEnemy(state, host, null, 2);
     const roots = active(state, host, coldForEnemy).map(effects.ref);
-    const derivedFreezes = active(state, host, frozenForEnemy).map(effects.ref);
+    const holders = active(state, host, frozenHolder).map(effects.ref);
+    const direct = effects.install(state, host, frozenForEnemy, timed(3));
+    state = direct.state;
     assert.equal(resolveResistance(state, host.get(state)), 35);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     const immune = effects.install(state, host, frozenImmunity, timed(10));
     state = immune.state;
+    for (const freeze of [...holders, direct.value]) assert.equal(freeze.get(state).lifecycle, "INACTIVE");
     assert.equal(isFrozen(state, host), false);
     assert.equal(canMove(state, host), true);
     assert.equal(resolveResistance(state, host.get(state)), 50);
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     state = advance(state, 2);
     assert.equal(roots.filter(reference => reference.get(state)).length, 1);
-    assert.equal(derivedFreezes.filter(reference => reference.get(state)).length, 1);
+    const surviving = holders.filter(reference => reference.get(state));
+    assert.equal(surviving.length, 1);
     state = effects.remove(state, immune.value);
+    assert.equal(surviving[0].get(state).lifecycle, "ACTIVE");
+    assert.equal(direct.value.get(state).lifecycle, "ACTIVE");
     assert.equal(isFrozen(state, host), true);
     assert.equal(canMove(state, host), false);
     assert.equal(resolveResistance(state, host.get(state)), 35);
     state = advance(state, 4);
-    assert.equal(canMove(state, host), true);
-    assert.equal(resolveResistance(state, host.get(state)), 50);
-
-    const direct = effects.install(state, host, frozenForEnemy, timed(5));
-    assert.equal(resolveResistance(direct.state, host.get(direct.state)), 35);
-    const suppress = effects.install(direct.state, host, frozenImmunity, timed(10));
-    assert.equal(resolveResistance(suppress.state, host.get(suppress.state)), 50);
-    const anti = effects.install(suppress.state, host, frozenAnti, timed(10));
-    state = effects.remove(anti.state, suppress.value);
-    assert.equal(direct.value.get(state), undefined);
     assert.equal(canMove(state, host), true);
     assert.equal(resolveResistance(state, host.get(state)), 50);
 });
@@ -994,7 +1015,7 @@ test("inactive cold cannot trigger freeze", () => {
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
     state = applyColdForEnemy(state, host, other, 3);
     const current = effects.ref(active(state, host, coldForEnemy)[0]);
-    assert.equal(active(state, host, frozenForEnemy).length, 0);
+    assert.equal(active(state, host, frozenHolder).length, 0);
     assert.equal(actions.resolveSpeed(host.get(state)), 70);
     state = effects.remove(state, current, "CANCELLED");
     assert.equal(actions.resolveSpeed(host.get(state)), 100);
@@ -1002,7 +1023,7 @@ test("inactive cold cannot trigger freeze", () => {
     state = applyColdForEnemy(state, host, other, 1);
     state = advance(state, 1);
     state = applyColdForEnemy(state, host, other, 3);
-    assert.equal(active(state, host, frozenForEnemy).length, 0);
+    assert.equal(active(state, host, frozenHolder).length, 0);
     state = applyColdForAlly(state, host, other, 3);
     state = applyColdForAlly(state, host, other, 5);
 
@@ -1010,5 +1031,5 @@ test("inactive cold cannot trigger freeze", () => {
     assert.equal(active(state, host, coldForEnemy).length, 1);
     assert.equal(active(state, host, frozenForAlly).length, 1);
     state = applyColdForEnemy(state, host, other, 1);
-    assert.equal(active(state, host, frozenForEnemy).length, 2);
+    assert.equal(active(state, host, frozenHolder).length, 2);
 });

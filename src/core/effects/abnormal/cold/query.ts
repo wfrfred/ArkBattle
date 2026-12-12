@@ -4,7 +4,7 @@ import type { Unit } from "../../../unit/unit.js";
 import { hasEffectiveEffect } from "../rules.js";
 import { coldForAlly } from "./for-ally.js";
 import { coldForEnemy } from "./for-enemy.js";
-import { frozenForAlly, frozenForEnemy } from "./frozen.js";
+import { frozenDefinitions } from "./frozen.js";
 
 export function isCold(battle: BattleState, host: Ref<Unit>): boolean {
     return (
@@ -14,8 +14,5 @@ export function isCold(battle: BattleState, host: Ref<Unit>): boolean {
 }
 
 export function isFrozen(battle: BattleState, host: Ref<Unit>): boolean {
-    return (
-        hasEffectiveEffect(battle, host, frozenForAlly) ||
-        hasEffectiveEffect(battle, host, frozenForEnemy)
-    );
+    return frozenDefinitions.some((definition) => hasEffectiveEffect(battle, host, definition));
 }

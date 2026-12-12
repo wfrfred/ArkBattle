@@ -5,7 +5,7 @@ import {
 } from "../../effect/definition.js";
 import type { Effect, StackEffect } from "../../effect/effect.js";
 import type { Unit } from "../../unit/unit.js";
-import { frozenForAlly, frozenForEnemy } from "./cold/frozen.js";
+import { frozenDefinitions } from "./cold/frozen.js";
 import { groundBound } from "./ground-bound.js";
 import { GROUND_BOUND_ID, LEVITATE_ID, winningLayerControl } from "./layer-control.js";
 import { levitate } from "./levitate.js";
@@ -24,7 +24,7 @@ function controlDefinitions(control: SuppressionControl): readonly Effect["defin
             return [stun];
 
         case "FROZEN":
-            return [frozenForEnemy, frozenForAlly];
+            return frozenDefinitions;
 
         case "LEVITATE":
             return [levitate];

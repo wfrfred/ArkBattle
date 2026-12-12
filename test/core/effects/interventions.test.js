@@ -7,7 +7,7 @@ import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
 import * as actions from "../../../dist/core/unit/capability/action/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { stun, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity, stunPurification, resistableAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, coldForEnemy, coldForAlly, frozenForEnemy, frozenHolder, frozenForAlly, applyColdForEnemy, applyColdForAlly, stunImmunity, stunAnti, coldAnti, frozenAnti, coldImmunity, frozenImmunity, stunPurification, resistableAnti, resistablePurification } from "../../../dist/core/effects/abnormal/index.js";
 
 const initial = { source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false, durable: false };
 const timed = (ticks, resistable = false) => ({ ...initial, resistable, expiration: { type: "DURATION", duration: ticks, remaining: ticks, rate: [] } });
@@ -30,6 +30,10 @@ function fixture(actionDefinitions = []) {
 
 function instance(state, host, definition) {
     return effects.forHost(state, host).find(effect => effect.definition === definition);
+}
+
+function references(state, host, definition) {
+    return effects.forHost(state, host).filter(effect => effect.definition === definition).toArray().map(effects.ref);
 }
 
 test("anti rejects and purges complete roots using declared mechanism identity, including absent components and independently derived effects", () => {
@@ -140,35 +144,42 @@ test("Cold Anti clears enemy-target Cold roots and derived freezes but not direc
     const { state, host } = fixture();
     let current = applyColdForEnemy(state, host, null, 6);
     current = applyColdForEnemy(current, host, null, 2);
-    const roots = effects.forHost(current, host).filter(effect => effect.definition === coldForEnemy).toArray();
-    const derivedFreezes = effects.forHost(current, host).filter(effect => effect.definition === frozenForEnemy).toArray();
+    const roots = references(current, host, coldForEnemy);
+    const derivedFreezes = references(current, host, frozenHolder);
+    assert.equal(roots.length, 2);
     assert.equal(derivedFreezes.length, 2);
     const direct = effects.install(current, host, frozenForEnemy, timed(3, true));
     current = effects.install(direct.state, host, coldAnti, initial).state;
-    assert.ok(roots.every(effect => effects.ref(effect).get(current) === undefined));
-    assert.ok(derivedFreezes.every(effect => effects.ref(effect).get(current) === undefined));
+    assert.ok(roots.every(reference => reference.get(current) === undefined));
+    assert.ok(derivedFreezes.every(reference => reference.get(current) === undefined));
     assert.equal(direct.value.get(current).lifecycle, "ACTIVE");
     assert.equal(applyColdForEnemy(current, host, null, 5), current);
 });
 
-test("Frozen Anti purges derived freezes, not enemy-target Cold roots; failed trigger consumes the trigger opportunity, not Cold", () => {
+test("Frozen Anti clears direct and paired freezes while preserving Cold roots and spent trigger opportunities", () => {
     const { state, host } = fixture();
     let current = applyColdForEnemy(state, host, null, 5);
     const anti = effects.install(current, host, frozenAnti, initial);
     current = applyColdForEnemy(anti.state, host, null, 4);
-    const roots = effects.forHost(current, host).filter(effect => effect.definition === coldForEnemy).toArray();
-    assert.equal(roots.length, 2);
-    assert.equal(instance(current, host, frozenForEnemy), undefined);
+    assert.equal(references(current, host, coldForEnemy).length, 2);
+    assert.equal(instance(current, host, frozenHolder), undefined);
+    assert.equal(effects.install(current, host, frozenForEnemy, timed(3, true)).value, null);
     assert.equal(actions.resolveSpeed(host.get(current)), 70);
     current = effects.remove(current, anti.value);
     current = applyColdForEnemy(current, host, null, 3);
-    assert.equal(instance(current, host, frozenForEnemy), undefined);
+    assert.equal(instance(current, host, frozenHolder), undefined);
     current = applyColdForEnemy(current, host, null, 3);
-    const derivedFreezes = effects.forHost(current, host).filter(effect => effect.definition === frozenForEnemy).toArray();
+    const roots = references(current, host, coldForEnemy);
+    const derivedFreezes = references(current, host, frozenHolder);
+    assert.equal(roots.length, 4);
     assert.equal(derivedFreezes.length, 2);
-    current = effects.install(current, host, frozenAnti, initial).state;
-    assert.ok(derivedFreezes.every(effect => effects.ref(effect).get(current) === undefined));
-    assert.equal(effects.forHost(current, host).filter(effect => effect.definition === coldForEnemy).toArray().length, 4);
+    const direct = effects.install(current, host, frozenForEnemy, timed(3, true));
+    const immune = effects.install(direct.state, host, frozenImmunity, initial);
+    current = effects.install(immune.state, host, frozenAnti, initial).state;
+    current = effects.remove(current, immune.value);
+    assert.equal(direct.value.get(current), undefined);
+    assert.ok(derivedFreezes.every(reference => reference.get(current) === undefined));
+    assert.ok(roots.every(reference => reference.get(current).lifecycle === "ACTIVE"));
 });
 
 test("Ally-target Cold ends on failed Frozen Anti conversion, while Frozen Immune skips conversion", () => {
@@ -202,7 +213,7 @@ test("COLD immunity suppresses enemy-target speed without deleting raw roots, bu
     assert.equal(actions.resolveSpeed(host.get(current)), 70);
     current = effects.install(current, host, coldImmunity, initial).state;
     current = applyColdForEnemy(current, host, null, 5);
-    assert.equal(instance(current, host, frozenForEnemy).lifecycle, "ACTIVE");
+    assert.equal(instance(current, host, frozenHolder).lifecycle, "ACTIVE");
     assert.equal(actions.resolveSpeed(host.get(current)), 100);
     current = applyColdForAlly(current, host, null, 5);
     assert.equal(actions.resolveSpeed(host.get(current)), 70);
@@ -216,7 +227,7 @@ test("FROZEN immunity preserves enemy-target debuff history through independentl
     const immune = effects.install(state, host, frozenImmunity, initial);
     let current = applyColdForEnemy(immune.state, host, null, 6);
     current = applyColdForEnemy(current, host, null, 4);
-    const derivedFreezes = effects.forHost(current, host).filter(effect => effect.definition === frozenForEnemy).toArray().map(effects.ref);
+    const derivedFreezes = references(current, host, frozenHolder);
     assert.equal(derivedFreezes.length, 2);
     assert.ok(derivedFreezes.every(reference => reference.get(current).lifecycle === "INACTIVE"));
     assert.equal(actions.resolveSpeed(host.get(current)), 70);
@@ -229,7 +240,7 @@ test("cold/frozen interventions match both modes but do not convert internal com
     const { state, host } = fixture();
     const root = effects.install(state, host, effects.composeEffect(simple("combined"), [coldForEnemy, frozenForAlly]), initial);
     let current = applyColdForEnemy(root.state, host, null, 5);
-    assert.equal(instance(current, host, frozenForEnemy), undefined);
+    assert.equal(instance(current, host, frozenHolder), undefined);
     current = applyColdForAlly(current, host, null, 4);
     assert.notEqual(instance(current, host, coldForAlly), undefined);
     current = suppress(current, host, [coldForEnemy, coldForAlly, frozenForAlly]);

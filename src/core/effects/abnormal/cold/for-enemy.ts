@@ -13,7 +13,7 @@ import {
 import { available } from "../../../lifetime/index.js";
 import type { Unit } from "../../../unit/unit.js";
 import { hasImmunity } from "../rules.js";
-import { frozenForEnemy } from "./frozen.js";
+import { frozenHolder } from "./frozen.js";
 import { apply, coldSpeed, COLD_IMMUNITY_ID } from "./shared.js";
 
 export interface ColdForEnemyState {
@@ -98,7 +98,7 @@ function installDerivedFreeze(
         return battle;
     }
 
-    const result = install(battle, self.ref.host, frozenForEnemy, {
+    const result = install(battle, self.ref.host, frozenHolder, {
         source: self.source,
         scopes: [reference],
         expiration: { type: "INFINITE" },

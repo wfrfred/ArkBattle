@@ -2,7 +2,9 @@ export { isCold, isFrozen } from "./query.js";
 
 export {
     frozenRestriction,
+    frozenDefinitions,
     frozenForEnemy,
+    frozenHolder,
     frozenForAlly,
     type FrozenDefinition,
 } from "./frozen.js";

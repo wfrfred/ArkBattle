@@ -57,7 +57,18 @@ export const frozenForEnemy: FrozenDefinition = createFrozen(
     frozenWithResistance,
 );
 
+export const frozenHolder: FrozenDefinition = createFrozen(
+    "control/frozen/holder",
+    frozenWithResistance,
+);
+
 export const frozenForAlly: FrozenDefinition = createFrozen(
     "control/frozen/for-ally",
     frozenControl,
 );
+
+export const frozenDefinitions: readonly FrozenDefinition[] = [
+    frozenForEnemy,
+    frozenHolder,
+    frozenForAlly,
+];

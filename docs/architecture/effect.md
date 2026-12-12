@@ -225,7 +225,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫在施加及层消耗程序中检查，停顿免疫通过同一 DEFAULT Effect 覆盖组竞争，使停顿候补停用并保留期限，而不是普通异常 enable 限制。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
-标准异常状态查询统一从 abnormal/index 公开，签名为 `(battle, host: Ref<Unit>) => boolean`：`isStunned`、`isBound`、`isSleeping`、`isSilenced`、`isSluggish`、`isCold`、`isFrozen`、`isLevitated`、`isGroundBound`、`isDisarmed`、`isTrembling`、`isFeared`、`isAttracted`、`isPalsying`。普通查询使用标准机制 ID 及当前有效资格；Cold／Frozen 各合并对敌、对友两预设，Cold 查询原始有效寒冷、不是其攻速子贡献；Palsying 是实际震颤而非麻痹层。浮空／地缚查询当前实际胜出的 Layer 贡献身份，不从裸 AIR／GROUND 或仍有效但落败的异常根推断。缴械保留无敌抑制条件；恐惧、诱导和战栗是有效状态查询，不等同当前路线／阻挡触发的所有后续限制。
+标准异常状态查询统一从 abnormal/index 公开，签名为 `(battle, host: Ref<Unit>) => boolean`：`isStunned`、`isBound`、`isSleeping`、`isSilenced`、`isSluggish`、`isCold`、`isFrozen`、`isLevitated`、`isGroundBound`、`isDisarmed`、`isTrembling`、`isFeared`、`isAttracted`、`isPalsying`。普通查询使用标准机制 ID 及当前有效资格；`isCold` 合并对敌、对我方两套有效寒冷根，`isFrozen` 同时识别对敌直冻、冻结 Holder 和对我方冻结；Palsying 是实际震颤而非麻痹层。浮空／地缚查询当前实际胜出的 Layer 贡献身份，不从裸 AIR／GROUND 或仍有效但落败的异常根推断。缴械保留无敌抑制条件；恐惧、诱导和战栗是有效状态查询，不等同当前路线／阻挡触发的所有后续限制。
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
@@ -253,13 +253,28 @@ stun 向已有 Action、Locomotion、Skill、Blocking 与 Facing 登记各自限
 
 bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能力和强制位移沿用自身资格。sluggish 的各实例独立计时，共享 `control/sluggish` DEFAULT Effect 组（priority 0），只有当前胜出实例登记 0.2 的移速最终乘区；sluggishImmunity 是同组 priority 10 的空 Effect，不登记移速修正。候补独立扣时，免疫结束后仍有效期内的停顿恢复；其它速度修正独立正常结算。
 
-[cold](../../src/core/effects/abnormal/cold/index.ts) 按常规目标预设分别提供 `coldForEnemy`、`coldForAlly`、`frozenForEnemy`、`frozenForAlly`，以及 `applyColdForEnemy(battle, target, source, durationTicks)`、`applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口（零时长及已离场宿主不处理）。ForEnemy／ForAlly 指标准对敌／对我方施加预设，并不是运行时目标阵营校验；同名机制的具体模板由施加者决定，不按宿主阵营或来源 Ref 在运行时倒推出属性效果。寒冷的 ASPD −30 同组贡献不叠加；两套冻结共享限制和中断行为，只有 `frozenForEnemy` 提供同组 RES −15。
+#### 寒冷与冻结
 
-- `coldForAlly` 本身携带攻速减益，普通 COLD Immune 不撤销属性。升格查有效独立 Cold/Freeze，FROZEN Immune 阻止转换；已有冻结刷新名义剩余期限，Frozen Anti 拒绝新冻结／刷新仍结束旧寒冷。未升格的同模板寒冷保留非缩短刷新政策。
-- `coldForEnemy` 保留各自独立的可抵抗根、期限及一次触发资格。接受配对后先登记两根的触发已消费，再各自创建独立 INFINITE、resistable=true 的派生冻结并绑定各自父 Lifetime；不是同一份复合 Buff 的内部组件，也不是合成单一最大期限的冻结。派生冻结安装产生中断回调后检查父的最新资格，父普通停用同时停用其派生控制、结束攻速派生。Cold Anti 清父带走对应派生冻结，Frozen Anti 只清冻结；两根依 raw Cold 机制的抗性扣时。
-- COLD Immune 仅撤去 `coldForEnemy` 受有效 COLD 控制的独立 ASPD 派生，不删除其 raw 根或阻止配对；Frozen Immune 则通过宿主 enable 限制停用两种冻结输出。`coldForEnemy` 的攻速派生按已有派生冻结和有效冻结的历史维护：创建派生冻结时有效冻结可结束攻速派生，已有派生冻结后才获得冻结免疫不会无条件重建攻速。恢复免疫后只保留仍存续的派生实例；Frozen Anti 单独清除派生冻结后的攻速重建时点仍有研究边界，本项目不在该次清除程序额外重建。直接时限 `frozenForEnemy` 与派生冻结共用控制 Definition，不绑定虚构父 Cold。
+[cold](../../src/core/effects/abnormal/cold/index.ts) 提供 `applyColdForEnemy(battle, target, source, durationTicks)` 和 `applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口，零时长及已离场宿主不处理。ForEnemy／ForAlly 由施加者选择，不按当前阵营或来源切换模板。寒冷的 ASPD −30 同组贡献不叠加。
 
-详见 [Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核)。
+| 冻结身份 | 来源与作用域 | 法抗贡献 |
+| --- | --- | --- |
+| `frozenForEnemy` | 对敌直接冻结，按本次独立施加的期限和作用域存续 | −15 |
+| `frozenHolder` | 对敌寒冷配对或维持冻结，分别绑定对应的寒冷根或光环接触 Effect | −15 |
+| `frozenForAlly` | 对我方寒冷升格，沿用已有转换与刷新规则 | 无 |
+
+三种身份共享冻结控制和中断行为。`frozenDefinitions` 汇总三个 Definition，供 `isFrozen`、`frozenImmunity`、`frozenAnti`、`suppressWhile` 的 FROZEN 及 `abnormalResistance(frozenDefinitions, ratio)` 使用。两种对敌冻结共用 `@control/frozen` 贡献组，多个有效来源合计仅降低 15 点法抗。
+
+- `coldForAlly` 本身携带攻速减益，普通 COLD Immune 不撤销属性。升格只查同模板的有效独立寒冷与 `frozenForAlly`，FROZEN Immune 阻止转换；已有冻结刷新名义剩余期限，Frozen Anti 拒绝新冻结／刷新仍结束旧寒冷。未升格的同模板寒冷保留非缩短刷新政策。
+- 两份 `coldForEnemy` 接受配对时先各自消费一次触发资格，再各自安装独立的 `frozenHolder`，设置 INFINITE、`resistable: true`，绑定各自的寒冷 Ref。父项按寒冷专属抗性扣时，冻结专属抗性不改变父项期限。父项到期只带走自己的 Holder，提前清除 Holder 不返还配对资格。派生安装发生中断后重读父项资格，父项停用时停用对应 Holder 并结束攻速派生。
+- `coldAnti` 清除寒冷根及其依赖的 Holder，保留独立直冻。`frozenAnti` 拒装并清除所有冻结身份，保留寒冷根。`frozenImmunity` 通过宿主 enable 限制停用三个身份的输出，解除时仍存续的实例可重新生效。
+- COLD Immune 只撤去 `coldForEnemy` 的独立 ASPD 派生，保留寒冷根与配对资格。有效的派生冻结会结束攻速派生。Holder 尚存时再获得冻结免疫不会无条件重建攻速派生。Frozen Anti 单独清除 Holder 后的攻速重建时点仍有研究边界，本项目不在该次清除程序额外重建。
+
+**精确清除与减抗取舍**　灵知 S3 后续接入时，维持冻结用 `frozenHolder` 绑定光环接触 Effect。收尾伤害结算后，Content 通过 `removeMatching` 匹配 `effect.definition.id === frozenHolder.id`，跨来源结束该目标的全部独立 Holder，保留寒冷根和直冻。
+
+原生收尾先清减抗子项再清 Holder。直冻仍在时，减抗能否在同帧重建尚未验证。若有法术伤害在清除与重建之间结算，实际伤害可能不同。项目将减抗绑定到有效对敌冻结，不单独模拟减抗子项的清除和重建。清完 Holder 后，只要直冻仍有效，−15 法抗持续生效。见 [Case 19 §6](../research/cases/19-effect-selection-and-immunity.md#6-寒冷冻结的派生属性与升级2026-12-04-补核) 和 [Case 100](../research/cases/100-gnosis-cold-freeze-and-fragility.md#s3-维持冻结和终结)。
+
+#### 控制限制与其他异常
 
 abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
@@ -279,7 +294,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 [induced-movement](../../src/core/effects/abnormal/induced-movement/index.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
-`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE／GROUND_BOUND（FROZEN 识别两个冻结变体，LEVITATE／GROUND_BOUND 检查实际胜出的层控制而非 raw 来源或 AIR／GROUND 层值）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
+`silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE／GROUND_BOUND（FROZEN 识别 `frozenDefinitions` 中的全部冻结身份，LEVITATE／GROUND_BOUND 检查实际胜出的层控制而非 raw 来源或 AIR／GROUND 层值）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
 ### 禁挡、放逐与其他标准身份
 

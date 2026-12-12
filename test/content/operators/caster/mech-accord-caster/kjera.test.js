@@ -13,7 +13,7 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
 import { get } from "../../../../../dist/core/battlefield/map/map.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
-import { coldForEnemy, frozenForEnemy } from "../../../../../dist/core/effects/abnormal/index.js";
+import { coldForEnemy, isFrozen } from "../../../../../dist/core/effects/abnormal/index.js";
 import { next } from "../../../../../dist/core/common/rng.js";
 import { targetFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
@@ -52,7 +52,7 @@ test("Kjera S2 pays after 15-tick startup and independently applies Cold before 
         invoke(battle, _context, value) {
             impacts.push({
                 cold: forHost(battle, victim.ref).filter(e => e.definition === coldForEnemy).toArray().length,
-                frozen: forHost(battle, victim.ref).some(e => e.definition === frozenForEnemy),
+                frozen: isFrozen(battle, victim.ref),
             });
             return { state: battle, value };
         },

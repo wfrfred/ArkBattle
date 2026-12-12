@@ -5,12 +5,7 @@ import {
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import {
-    applyColdForEnemy,
-    frozenForAlly,
-    frozenForEnemy,
-} from "../../../../../core/effects/abnormal/index.js";
-import { hasEffectiveEffect } from "../../../../../core/effects/abnormal/rules.js";
+import { applyColdForEnemy, isFrozen } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
@@ -62,9 +57,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                 return battle;
             }
 
-            const frozen = () =>
-                hasEffectiveEffect(battle, target, frozenForEnemy) ||
-                hasEffectiveEffect(battle, target, frozenForAlly);
             const request = createRequest({
                 source: host,
                 target,
@@ -74,14 +66,18 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     type: "PHYSICAL",
                     attack: {
                         power: offense.resolveAttack(battle, source),
-                        multiplier: frozen() ? skill.frozenScale : 1,
+                        multiplier: isFrozen(battle, target) ? skill.frozenScale : 1,
                     },
                 },
             });
             const prepared = output(formula(battle, request, request.source));
             battle = prepared.state;
 
-            if (prepared.value !== undefined && canReceiveHp(battle, target) && !frozen()) {
+            if (
+                prepared.value !== undefined &&
+                canReceiveHp(battle, target) &&
+                !isFrozen(battle, target)
+            ) {
                 battle = applyColdForEnemy(battle, target, host, skill.coldTicks);
             }
 

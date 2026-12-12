@@ -6,7 +6,7 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import { canStart, ref as actionRef } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { forHost, install, removeEnableRestriction, setEnableRestriction } from "../../../../../dist/core/effect/index.js";
-import { coldForEnemy, disarm, frozenForEnemy, resolveResistance, stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { coldForEnemy, disarm, isFrozen, resolveResistance, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../../../dist/core/effects/abnormal/rules.js";
 import { healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
@@ -73,10 +73,10 @@ test("S2 damages before its cold output freezes the second hit, then multiplies 
     const power = parameters.attributes.attack * (1 + parameters.skill.attack);
     state = advanceUntil(state, current => hits(current).length === 1, 12);
     near(hits(state)[0].amount, power);
-    assert.equal(hasEffectiveEffect(state, victim.ref, frozenForEnemy), false);
+    assert.equal(isFrozen(state, victim.ref), false);
     state = advanceUntil(state, current => hits(current).length === 1, 65);
     near(hits(state)[0].amount, power);
-    assert.equal(hasEffectiveEffect(state, victim.ref, frozenForEnemy), true);
+    assert.equal(isFrozen(state, victim.ref), true);
     state = advanceUntil(state, current => hits(current).length === 1, 65);
     near(hits(state)[0].amount, power * parameters.skill.frozenScale);
     assert.equal(forHost(state, victim.ref).filter(effect => effect.definition === coldForEnemy).toArray().length, 1);

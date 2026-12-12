@@ -28,8 +28,7 @@ import {
     bind,
     coldForEnemy,
     coldForAlly,
-    frozenForEnemy,
-    frozenForAlly,
+    frozenDefinitions,
     disarm,
     silence,
     sluggish,
@@ -170,6 +169,8 @@ function unitRadius(unit: Unit): number {
 
 type FlagStatusKind = Exclude<UnitStatus["kind"], "BARRIER">;
 
+const frozenIds = new Set(frozenDefinitions.map((definition) => definition.id));
+
 function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[] {
     const flags = new Set<FlagStatusKind>();
     let barrierTotal = 0;
@@ -193,10 +194,6 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
                 if (!hasImmunity(battle, unitRef(unit), coldImmunity)) {
                     flags.add("COLD");
                 }
-                break;
-            case frozenForEnemy.id:
-            case frozenForAlly.id:
-                flags.add("FROZEN");
                 break;
             case silence.id:
                 flags.add("SILENCE");
@@ -234,6 +231,10 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
                 }
                 break;
             }
+            default:
+                if (frozenIds.has(effect.definition.id)) {
+                    flags.add("FROZEN");
+                }
         }
     }
 
