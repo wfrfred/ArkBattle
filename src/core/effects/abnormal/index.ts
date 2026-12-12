@@ -182,6 +182,7 @@ export {
 
 export {
     type ParalysisExemptAction,
+    type ParalysisLimitState,
     type PalsyingDefinition,
     type ParalysisImmunityDefinition,
     paralysisExemptAction,

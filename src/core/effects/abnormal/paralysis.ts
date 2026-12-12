@@ -181,11 +181,11 @@ export function isParalyzed(battle: BattleState, host: Ref<Unit>): boolean {
     );
 }
 
-interface LimitState {
+export interface ParalysisLimitState {
     readonly limit: number;
 }
 
-export function paralysisLimit(limit: number): EffectDefinition<LimitState, Unit> {
+export function paralysisLimit(limit: number): EffectDefinition<ParalysisLimitState, Unit> {
     assertPositiveSafeInteger(limit, "paralysis stack limit");
 
     if (limit > MAX_STACKS) {
@@ -211,7 +211,8 @@ function enforceLimit(battle: BattleState, self: ParalysisEffect): BattleState {
     for (const provider of effects
         .forHost(battle, host)
         .filter(
-            (effect): effect is effects.Effect<LimitState, Unit> => effect.definition.id === LIMIT,
+            (effect): effect is effects.Effect<ParalysisLimitState, Unit> =>
+                effect.definition.id === LIMIT,
         )) {
         if (isEffectiveEffect(battle, provider)) {
             limit = Math.min(limit, provider.state.limit);
