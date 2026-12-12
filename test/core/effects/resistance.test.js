@@ -106,7 +106,7 @@ test("ordinary periods consume the full resistance step through the expiration t
             if (next.triggered) frames.push(current.tick);
             return effects.setState(current, self.ref, next.timer);
         },
-    }, timed(120));
+    }, timed(119.5));
     let work = periodic.state;
     for (let i = 0; i < 84; i++) work = tick(work);
     assert.deepEqual(frames, [21, 42, 63, 84]);
