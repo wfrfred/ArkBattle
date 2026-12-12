@@ -34,6 +34,8 @@
     },
     "sourceRecords": [
       "attribute-change.json",
+      "burn.json",
+      "experiment.json",
       "qualification-path.json",
       "scan.json",
       "timer.json"
@@ -55,6 +57,30 @@
         "kind": "record",
         "bytes": 95269,
         "sha256": "dde755293ab52576fc00bff46df0a1b515c74209397f8e819c38c3f655342dcf"
+      },
+      {
+        "path": "burn.json",
+        "kind": "record",
+        "bytes": 8730,
+        "sha256": "70ed19fca22c2724de9796a239ace3a76816ffa55943e632833d03834e704b2a"
+      },
+      {
+        "path": "burn.py",
+        "kind": "historical-script",
+        "bytes": 2723,
+        "sha256": "3b19c11eae7dd687ed085ff02728b59caf9ea923398b09a6b9fb790e4c237566"
+      },
+      {
+        "path": "experiment.json",
+        "kind": "record",
+        "bytes": 6199,
+        "sha256": "32e6fba0b06a091c21949d0108d2a17ea00bf14e9dd263f1c9bd7626149b551c"
+      },
+      {
+        "path": "experiment.py",
+        "kind": "historical-script",
+        "bytes": 7857,
+        "sha256": "cbbef1747740bd4bcc4c3746776dd93b46c69ef29d677bbc88117cb90b618f4d"
       },
       {
         "path": "qualification-path.json",

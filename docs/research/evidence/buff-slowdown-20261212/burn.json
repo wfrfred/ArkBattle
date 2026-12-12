@@ -1,0 +1,228 @@
+{
+  "provenance": {
+    "source": {
+      "path": "assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+      "bytes": 31640923,
+      "gitCommit": "9a71210244df6a1db918b9637a43418c4727a5fd"
+    },
+    "clientSha256": {
+      "dll": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+      "metadata": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "reset": "buff-slowdown-20261212/timer.json",
+    "scope": "Mirror JSON pointers, plus ordinary Buff.Reset key literals. No prefab, instance overrides, game execution or active hotfix verification."
+  },
+  "result": {
+    "resetKeys": {
+      "0x1806c8873": {
+        "slot": "0x188d2f180",
+        "encoded": "0xa000f0a3",
+        "literalIndex": 30801,
+        "value": "interval"
+      },
+      "0x1806c88aa": {
+        "slot": "0x188d6d788",
+        "encoded": "0xa0011ead",
+        "literalIndex": 36694,
+        "value": "trig_cnt"
+      },
+      "0x1806c891d": {
+        "slot": "0x188c939b0",
+        "encoded": "0xa000e843",
+        "literalIndex": 29729,
+        "value": "first_trigger_interval"
+      }
+    },
+    "selections": {
+      "/[g]trigger_burn": {
+        "templateKey": "[g]trigger_burn",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfElse, Assembly-CSharp",
+              "_conditionNode": {
+                "$type": "Torappu.Battle.Action.Nodes+CheckContainsBuff, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_buffKeys": [
+                  "trap_xbawea[exclude]"
+                ],
+                "isAND": true,
+                "_loadFromBlackboard": false,
+                "_checkBuffSource": false,
+                "_buffSourceType": "BUFF_SOURCE",
+                "_checkSourceHost": false
+              },
+              "_succeedNodes": null,
+              "_failNodes": [
+                {
+                  "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+                  "_buff": {
+                    "attributes": {
+                      "abnormalFlags": [],
+                      "abnormalImmunes": [],
+                      "abnormalAntis": [],
+                      "abnormalCombos": [],
+                      "abnormalComboImmunes": [],
+                      "attributeModifiers": []
+                    },
+                    "buffKey": "[env]burn_dmg",
+                    "loadFromDB": false,
+                    "isDurableBuff": false,
+                    "isDamageMissable": false,
+                    "isSilenceable": false,
+                    "isStunnable": false,
+                    "isFreezable": false,
+                    "isLevitatable": false,
+                    "isGroundBoundable": false,
+                    "statusResistable": "YES",
+                    "templateKey": "[env]burn_dmg",
+                    "disableOverride": false,
+                    "overrideKey": null,
+                    "overrideType": "DEFAULT",
+                    "maxStackCnt": 1,
+                    "refreshRemainingTimeWhenStackMax": false,
+                    "clearAllStackCntWhenTimeUp": false,
+                    "maxValidStackCnt": -1,
+                    "independentCharacterSource": false,
+                    "overrideEffectKey": "common_combustion_buff_02",
+                    "overrideOnEventPriority": false,
+                    "onEventPriority": "DEFAULT",
+                    "audioSignal": null,
+                    "lifeTimeType": "LIMITED",
+                    "takeSnapshotWhenExtend": false,
+                    "durationKey": "duration",
+                    "remainingTimeKey": null,
+                    "lifeTime": 0.0,
+                    "triggerLifeType": "INFINITY",
+                    "triggerCnt": 0,
+                    "triggerInterval": 0.10000000149011612,
+                    "waitFirstTriggerInterval": true,
+                    "firstTriggerInterval": 0.09000000357627869,
+                    "priority": -1,
+                    "priorityBBKeys": [],
+                    "stripBlackboardParamsWithBuffKey": true,
+                    "blackboard": [],
+                    "enableInitDirectionFromSource": false
+                  },
+                  "_buffOwner": "BUFF_OWNER",
+                  "_useSpecialBuffSource": false,
+                  "_specialBuffSource": "BUFF_SOURCE",
+                  "_isDerivedBuff": false,
+                  "_finishDerivedBuffIfParentFinish": false,
+                  "_inherateSourceProjectileFromParentBuff": false,
+                  "_hookEffectKeyFromSourceProjectile": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "/[env]burn_dmg": {
+        "templateKey": "[env]burn_dmg",
+        "effectKey": "",
+        "onEventPriority": "DEFAULT",
+        "eventToActions": {
+          "ON_BUFF_TRIGGER": [
+            {
+              "$type": "Torappu.Battle.Action.Nodes+BleedingDamagePerSec, Assembly-CSharp",
+              "_damageType": "MAGICAL",
+              "_damageKey": "addOnDamage",
+              "_baseDamageKey": "baseDamage",
+              "_durationToIncreaseKey": "addOnDuration",
+              "_ignoreForSp": true,
+              "_attackType": "BUFF",
+              "_isEnvDamage": true,
+              "_isRatioToMaxHp": false,
+              "_isIncreasingToCap": true,
+              "_skipModifierEvent": false,
+              "_elementDamageType": "NONE"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IsBlackboardZero, Assembly-CSharp",
+              "_var": "ep_scale",
+              "_noVarShowWarning": true
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+IfNot, Assembly-CSharp"
+            },
+            {
+              "$type": "Torappu.Battle.Action.Nodes+BleedingDamagePerSec, Assembly-CSharp",
+              "_damageType": "MAGICAL",
+              "_damageKey": "addOnDamage",
+              "_baseDamageKey": "baseDamage",
+              "_durationToIncreaseKey": "addOnDuration",
+              "_ignoreForSp": true,
+              "_attackType": "BUFF",
+              "_isEnvDamage": true,
+              "_isRatioToMaxHp": false,
+              "_isIncreasingToCap": true,
+              "_skipModifierEvent": false,
+              "_elementDamageType": "FIRE"
+            }
+          ]
+        }
+      },
+      "/[env]burn/eventToActions/ON_BUFF_START/0": {
+        "$type": "Torappu.Battle.Action.Nodes+CreateBuff, Assembly-CSharp",
+        "_buff": {
+          "attributes": {
+            "abnormalFlags": [],
+            "abnormalImmunes": [],
+            "abnormalAntis": [],
+            "abnormalCombos": [],
+            "abnormalComboImmunes": [],
+            "attributeModifiers": []
+          },
+          "buffKey": "[env]burn_dmg",
+          "loadFromDB": false,
+          "isDurableBuff": false,
+          "isDamageMissable": false,
+          "isSilenceable": false,
+          "isStunnable": false,
+          "isFreezable": false,
+          "isLevitatable": false,
+          "isGroundBoundable": false,
+          "statusResistable": "AUTOMATIC",
+          "templateKey": "[env]burn_dmg",
+          "disableOverride": false,
+          "overrideKey": null,
+          "overrideType": "DEFAULT",
+          "maxStackCnt": 1,
+          "refreshRemainingTimeWhenStackMax": false,
+          "clearAllStackCntWhenTimeUp": false,
+          "maxValidStackCnt": -1,
+          "independentCharacterSource": false,
+          "overrideEffectKey": null,
+          "overrideOnEventPriority": false,
+          "onEventPriority": "DEFAULT",
+          "audioSignal": null,
+          "lifeTimeType": "LIMITED",
+          "takeSnapshotWhenExtend": false,
+          "durationKey": "duration",
+          "remainingTimeKey": null,
+          "lifeTime": 0.0,
+          "triggerLifeType": "INFINITY",
+          "triggerCnt": 0,
+          "triggerInterval": 0.10000000149011612,
+          "waitFirstTriggerInterval": true,
+          "firstTriggerInterval": -1.0,
+          "priority": -1,
+          "priorityBBKeys": [],
+          "stripBlackboardParamsWithBuffKey": true,
+          "blackboard": [],
+          "enableInitDirectionFromSource": false
+        },
+        "_buffOwner": "BUFF_OWNER",
+        "_useSpecialBuffSource": false,
+        "_specialBuffSource": "BUFF_SOURCE",
+        "_isDerivedBuff": true,
+        "_finishDerivedBuffIfParentFinish": true,
+        "_inherateSourceProjectileFromParentBuff": false,
+        "_hookEffectKeyFromSourceProjectile": false
+      }
+    }
+  }
+}

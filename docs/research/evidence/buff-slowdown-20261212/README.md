@@ -1,6 +1,6 @@
 # 迟钝与普通 Buff 触发周期
 
-2026-12-12，补核 [Case 39](../../cases/39-death-attribution-and-attribute-ranges.md) 中 [PRTS 所述触发频率补偿](https://prts.wiki/w/衰减率)。Windows PC 客户端指纹与 [12-10 的时间选段](../p1f-time-range-20261210/time.json) 相同，DLL、metadata v29 和模板表 SHA256 见 [timer.json](timer.json)。仅核普通原生静态分支，未运行游戏，未排除活跃 XLua、特化动作或其他间接调用。
+2026-12-12，补核 [Case 39](../../cases/39-death-attribution-and-attribute-ranges.md) 中 [PRTS 所述触发频率补偿](https://prts.wiki/w/衰减率)。Windows PC 客户端指纹与 [12-10 的时间选段](../p1f-time-range-20261210/time.json) 相同，DLL、metadata v29 和模板表 SHA256 见 [timer.json](timer.json)。本批先核对普通原生静态分支，再[隔离执行计时代码](#普通-buff-周期的离线执行)。未启动游戏，未排除活跃 XLua、特化动作或其他间接调用。
 
 ## 资格从哪里来
 
@@ -16,7 +16,7 @@
 4. [属性通知选段](attribute-change.json) 衔接 [ID 36 分发和行动重算](../p1f-time-range-20261210/time.json)。#68236 的迟钝分支只遍历 m_abilities(+0xe0)，通知 slot 62 后经 0x18073acbb 退出。#64528 基类无操作，#94900 的 ResetButKeepProgress 作用于行动自身冷却。#79986、#78286、#78741 未见转交 Buff 计时器，敌人移动时另更新动画。
 5. Buff 内 +0xa8 的 14 处非栈候选中，#66567 为静态热更字段，#66765 为 BuffData.priority。其余来自构造、初始化、读取周期、取得计时器、显式重置和 Tick。#66586 两处直接调用中，#75660 读复活进度，[#103457](../palsy-decay-20261204/README.md) 按普通及麻痹抗性重设专用间隔。另有 #99675 → #68114 → #66836 → #66619，显式将有效周期余量清零。固定模板表中的对应绑定各见 `palsy_resistance_timer` 与 `enemy_duel_round_start[reset_timer]`。两者均无通用迟钝补偿的证据。
 
-## 复查
+## 静态证据复查
 
 从仓库根目录使用 native research 工具环境（Capstone 5.0.7），设置 `game` 为上述客户端目录。两个筛查脚本线性解码至下一已知方法入口，结果用于定位候选，不能证明所有字节都可达或排除跨类内联、别名与间接调用。[timer.py](timer.py) 另核对 E8/E9 命中位于真实指令边界。[scan.py](scan.py) 输出复核时比较 result，provenance 可含本机路径。
 
@@ -29,3 +29,47 @@ cmp /tmp/buff-timer.json "$batch/timer.json"
 ```
 
 其余 JSON 的 result 或 result.windows 逐项使用 `native.py disasm-at <address> --max-bytes <end-address>`，核对 bytesSha256 与所列指令。abilityField 取自 `Torappu.Battle.Entity` 的非静态 m_abilities。
+
+## 普通 Buff 周期的离线执行
+
+[脚本](experiment.py) 在 Unicorn 2.1.4 的 x86-64 虚拟地址空间中按需映射本地 DLL 的页面，先校验 DLL 与 metadata 的 SHA256。使用静态证据中已解析的虚表槽与字段偏移。不启动游戏或加载 DLL 到宿主进程。复跑时从仓库根目录设置 `game` 为客户端目录，在已安装 Capstone 5.0.7、Unicorn 2.1.4 的 Python 环境运行下列命令，`batch` 指向本目录。
+
+```sh
+PYTHONPATH=.agents/skills/arkbattle-native-research/scripts python3 -B "$batch/experiment.py" "$game" > /tmp/buff-experiment.json
+cmp "$batch/experiment.json" /tmp/buff-experiment.json
+```
+
+原生执行 #26697 周期重置、指定首等待时的 #26702、#66647 OnTick、#66776 步长处理、FP 运算、计时器虚分派及 #26709/#26706/#26710、#66646 OnTrigger 与 #66623 扣层。FP.One、EN5 和比较容差取自 #228793 与 #228701 初始化代码选段。计数点是 OnTrigger 内 `_RunActions` 的事件 2，结束点是单层耗尽后发出 #66622 MarkFinish 请求。
+
+输入为持续启用、单层、不限次数，无专属抗性与额外时钟的普通 Buff。手工提供 Buff.Reset 后的字段与资格位、宿主引用和属性读取结果。模拟 IL2CPP 类与元数据初始化，令 XLua 委托为空。动作内容、宿主通知、MarkFinish 内部清理均不执行。切换实验只更改后续属性读取值，不运行外部属性通知。这些结果仅覆盖选定的普通路径。
+
+[实测数据](experiment.json) 的帧号从 1 起，以 float32(1/30) 经原生 FP 转换作为每帧输入。samples 按帧号、Update 入口实参、帧末周期余量、帧末期限余量排列，后三项除以 2³² 得秒。每帧检查原生累计时间、扣除期限与 Update 实参一致，周期常量未改变。4 秒期限、1 秒周期、首等完整周期的结果如下。
+
+| 计时输入 | 事件 2 帧号 | 结束请求帧 |
+| --- | --- | ---: |
+| 正常 | 30、60、90、120 | 120 |
+| 50% 迟钝 | 60、120、180、240 | 240 |
+| 50% 抵抗 | 15、30、45、60 | 60 |
+| 两者并存 | 30、60、90、120 | 120 |
+| 第 13 至 36 帧施加 50% 迟钝 | 42、72、102、132 | 132 |
+| 两资格位均关闭，50% 迟钝 | 30、60、90、120 | 120 |
+| 仅开启抵抗资格，两者并存 | 15、30、45、60 | 60 |
+
+第 12、13、36、37 帧后周期余量约为 0.6000、0.5833、0.2000、0.1667 秒，步长依次为 1/30、1/60、1/60、1/30 秒。第 42 帧触发。所执行路径中未观察到独立的频率补偿。
+
+另按 `[env]burn_dmg` 的计时参数设周期 0.1 秒、首等 0.09 秒，假设期限 1 秒且无黑板覆盖。正常第 3 帧开始每 3 帧一次，迟钝 50% 后第 6 帧开始每 6 帧一次。前 30 帧含第 30 帧共 10 次与 5 次，分别于第 30、60 帧请求结束，均触发 10 次。此处只测计时输入，不执行模板安装与伤害结算。
+
+### 原表可区分样例
+
+[灼烧模板及黑板键](burn.json) 按 JSON Pointer 摘录固定镜像的三处配置。原表第 821106–821235 行的 `[g]trigger_burn` 在触发时检查宿主，未命中 `trap_xbawea[exclude]` 的分支独立创建 `[env]burn_dmg`。该实例明确指定 `statusResistable=YES`，异常列表为空，期限取 `duration`，触发模式 INFINITY，默认周期约 0.10 秒，首等约 0.09 秒。触发动作先执行一次 BleedingDamagePerSec，再按黑板条件决定是否处理元素伤害。区分两种时钟时应计 ON_BUFF_TRIGGER 事件，不能把伤害笔数直接当作触发次数。
+
+外层模板没有设置周期、次数或首等的动作，子项自带黑板为空，启用了 `stripBlackboardParamsWithBuffKey`。[普通 Reset 选段](timer.json) 的三个黑板键依次是 `interval`、`trig_cnt`、`first_trigger_interval`，可能被上游传入的参数覆盖。若沿用默认间隔、期限足够长、没有其他时钟修正或重施，且始终有 50% 迟钝，按普通路径预计首轮约 0.18 秒，后续间隔约 0.20 秒，忽略帧取整。这里只核对模板和读取键，未确认实际关卡入口、最终黑板或实机触发时间。
+
+同表第 821750 行附近的 `[env]burn` 在开始时另装同名效果，指定 AUTOMATIC、异常列表为空且跟随父项结束。不能用该安装路径替代上例。
+
+在仓库根目录设置 `game` 为对应 PC 客户端根目录，`batch` 为本批次目录，执行以下命令复查。复用 12 月 12 日 Reset 选段并核对 DLL 中三条 RIP 相对寻址指令，仅在 DLL 和 metadata 哈希相符时解析相应字符串。
+
+```sh
+PYTHONPATH=.agents/skills/arkbattle-native-research/scripts python3 -B "$batch/burn.py" "$game" > /tmp/burn-check.json
+cmp /tmp/burn-check.json "$batch/burn.json"
+```

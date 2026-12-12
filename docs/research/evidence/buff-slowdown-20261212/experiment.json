@@ -1,0 +1,348 @@
+{
+  "sha256": {
+    "dll": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+    "metadata": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+  },
+  "unicorn": "2.1.4",
+  "one": 4294967296,
+  "delta": 143165584,
+  "epsilon": 42950,
+  "samples": [
+    "tick",
+    "updateDeltaFP",
+    "timerLeftFP",
+    "lifeLeftFP"
+  ],
+  "runs": {
+    "normal": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        30,
+        60,
+        90,
+        120
+      ],
+      "inFirst30": 1,
+      "finish": 120,
+      "samples": [
+        [
+          1,
+          143165584,
+          4151801712,
+          17036703600
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 120,
+        "preprocess": 120,
+        "fastMul": 240,
+        "division": 120,
+        "update": 120,
+        "ready": 124,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "slow": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        60,
+        120,
+        180,
+        240
+      ],
+      "inFirst30": 0,
+      "finish": 240,
+      "samples": [
+        [
+          1,
+          71582792,
+          4223384504,
+          17108286392
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 240,
+        "preprocess": 240,
+        "fastMul": 480,
+        "division": 240,
+        "update": 240,
+        "ready": 244,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "resist": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        15,
+        30,
+        45,
+        60
+      ],
+      "inFirst30": 2,
+      "finish": 60,
+      "samples": [
+        [
+          1,
+          286331168,
+          4008636128,
+          16893538016
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 60,
+        "preprocess": 60,
+        "fastMul": 120,
+        "division": 60,
+        "update": 60,
+        "ready": 64,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "both": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        30,
+        60,
+        90,
+        120
+      ],
+      "inFirst30": 1,
+      "finish": 120,
+      "samples": [
+        [
+          1,
+          143165584,
+          4151801712,
+          17036703600
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 120,
+        "preprocess": 120,
+        "fastMul": 240,
+        "division": 120,
+        "update": 120,
+        "ready": 124,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "change": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        42,
+        72,
+        102,
+        132
+      ],
+      "inFirst30": 0,
+      "finish": 132,
+      "samples": [
+        [
+          1,
+          143165584,
+          4151801712,
+          17036703600
+        ],
+        [
+          12,
+          143165584,
+          2576980288,
+          15461882176
+        ],
+        [
+          13,
+          71582792,
+          2505397496,
+          15390299384
+        ],
+        [
+          36,
+          71582792,
+          858993280,
+          13743895168
+        ],
+        [
+          37,
+          143165584,
+          715827696,
+          13600729584
+        ],
+        [
+          42,
+          143165584,
+          4294967072,
+          12884901664
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 132,
+        "preprocess": 132,
+        "fastMul": 264,
+        "division": 132,
+        "update": 132,
+        "ready": 136,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "ineligible": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        30,
+        60,
+        90,
+        120
+      ],
+      "inFirst30": 1,
+      "finish": 120,
+      "samples": [
+        [
+          1,
+          143165584,
+          4151801712,
+          17036703600
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 120,
+        "preprocess": 120,
+        "update": 120,
+        "ready": 124,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "slowExcluded": {
+      "periodFP": 4294967296,
+      "firstFP": 4294967296,
+      "triggers": [
+        15,
+        30,
+        45,
+        60
+      ],
+      "inFirst30": 2,
+      "finish": 60,
+      "samples": [
+        [
+          1,
+          286331168,
+          4008636128,
+          16893538016
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "tick": 60,
+        "preprocess": 60,
+        "fastMul": 60,
+        "division": 60,
+        "update": 60,
+        "ready": 64,
+        "next": 4,
+        "trigger": 4,
+        "decStack": 1
+      }
+    },
+    "burn": {
+      "periodFP": 429496736,
+      "firstFP": 386547072,
+      "triggers": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        18,
+        21,
+        24,
+        27,
+        30
+      ],
+      "inFirst30": 10,
+      "finish": 30,
+      "samples": [
+        [
+          1,
+          143165584,
+          243381488,
+          4151801712
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "setRemainingTime": 1,
+        "tick": 30,
+        "preprocess": 30,
+        "fastMul": 60,
+        "division": 30,
+        "update": 30,
+        "ready": 40,
+        "next": 10,
+        "trigger": 10,
+        "decStack": 1
+      }
+    },
+    "burnSlow": {
+      "periodFP": 429496736,
+      "firstFP": 386547072,
+      "triggers": [
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54,
+        60
+      ],
+      "inFirst30": 5,
+      "finish": 60,
+      "samples": [
+        [
+          1,
+          71582792,
+          314964280,
+          4223384504
+        ]
+      ],
+      "calls": {
+        "reset": 1,
+        "setRemainingTime": 1,
+        "tick": 60,
+        "preprocess": 60,
+        "fastMul": 120,
+        "division": 60,
+        "update": 60,
+        "ready": 70,
+        "next": 10,
+        "trigger": 10,
+        "decStack": 1
+      }
+    }
+  }
+}
