@@ -20,6 +20,8 @@ export {
 
 export { ref } from "./effect.js";
 
+export { started, setStartedHook, removeStartedHook, type StartedHook } from "./hook.js";
+
 export { get, all, forHost, componentsOf, hasStack, stacks } from "./query.js";
 
 export {

@@ -6,7 +6,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 ## 关键语义
 
-- 安装、存在与实际生效分开。零时长仍执行安装业务，随后结束，不短暂启用。
+- 安装、存在与实际生效分开。独立新实例在自身 onInstall 后同步通知同宿主的有效监听者。零期限也有开始通知，仍到期时直接结束。
 - 独立施加先检查宿主 admission Restriction，再决定新建、合并或拒绝；enable Restriction 只限制实际生效，不改写 enabled 或结束实例。
 - 重复施加先决定新建、合并或拒绝；只有新建初始化私有状态、登记身份和 Lifetime 并运行 onInstall，候补也不例外。
 - DEFAULT 整体覆写先选赢家再检查 enabled 与额外生效条件。禁用或不满足条件的赢家仍占位，优先级变化、结构资格变化或赢家结束都可能使候补接替。其他组不参与优先级竞争。
@@ -19,7 +19,7 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 `core/effect/` 提供通用实例、查询、安装与生命周期；`core/effects/` 提供标准规则成品；`content/` 提供具体角色的程序及标准成品的使用方式。
 
-`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序和静态组合，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`query.ts` 负责实例、组件、同组成员、竞争结果与有效层数查询。`rules.ts` 定义及求值宿主准入、生效与时间贡献；`operations.ts` 负责规则登记、安装、启停、优先级、层数与时间的业务提交、生命周期结束及 Tick 推进。
+`effect.ts` 定义实例及身份，`definition.ts` 定义共享程序和静态组合，`group.ts` 定义分组规则并处理纯合并计算，`expiration.ts` 提供时间类型和纯时间算法，`effects.ts` 维护实例集合及宿主索引，`hook.ts` 管理同宿主的开始通知，`query.ts` 负责实例、组件、同组成员、竞争结果与有效层数查询。`rules.ts` 定义及求值宿主准入、生效与时间贡献；`operations.ts` 负责规则登记、安装、启停、优先级、层数与时间的业务提交、生命周期结束及 Tick 推进。
 
 `BattleState.effects` 统一保存全部 Effect 实例。有宿主时通过宿主 Ref 查询，Unit.hooks 继续保存本地 Hook 登记；属性与限制贡献归对应 Capability。Effect 不解释 HP／EP 的结算流程，完整资源协议由 [Resource](resource.md) 说明。
 
@@ -39,11 +39,11 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 ### 存储与查询
 
-`BattleState.effects` 使用领域集合 `Effects`，内部以 Radix-32 为后端的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引使用原生 Map，按 HostRef 保存同宿主登记顺序及 `HostRules`（admission、enable、rate 三类独立贡献集合），包含 `null` 无宿主空间。索引只记录实例身份与宿主规则，不复制实例，也不是 Unit 的能力状态。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
+`BattleState.effects` 使用领域集合 `Effects`，内部以 Radix-32 为后端的 `Store<Ref<Effect>, Effect>` 以 Ref 为键全局保存完整实例；宿主索引使用原生 Map，按 HostRef 保存同宿主登记顺序、开始监听的 `Hooks` 及 `HostRules`（admission、enable、rate 三类独立贡献集合），包含 `null` 无宿主空间。索引不复制实例，监听登记由 Effect 领域持有。安装新实例时分配一次 Ref，并从 `execution.nextEffectId` 取得全场递增的数字 ID，用于生成独立的 Hook／Contribution 登记名及稳定排序。合并与拒绝不分配新身份。
 
 `all(battle)` 按登记顺序枚举，`forHost(battle, host)` 读取指定宿主的实例，`host = null` 读取无宿主实例。已知精确 Ref 时直接调用 `reference.get(battle)`；已知 Definition 时使用 `effects.get(battle, reference, definition)` 按 Definition 对象身份恢复对应的 `Effect<S, H>` 或 `StackEffect<S, H>`，不额外恢复任意 Self 子类型。重新生效或修改 state 沿用同一个 Ref。
 
-`Effects.add` 与 `remove` 同步维护实例和宿主成员关系，安装时登记并保留到最终注销（包含 INSTALLING／INACTIVE／ENDING）；成员与规则同时清空才移除对应宿主项。`replace` 仅替换完整实例，复用不变的宿主索引。`forHost` 按索引顺序读取同一输入版本的 Store，保留惰性查询及历史版本隔离；不读取后来版本的实例。内容使用领域操作，不直接替换完整实例。
+`Effects.add` 与 `remove` 同步维护实例和宿主成员关系，安装时登记并保留到最终注销（包含 INSTALLING／INACTIVE／ENDING）；最终注销同时清理该实例的开始监听。成员与规则同时清空时移除对应宿主项。`replace` 仅替换完整实例，复用不变的宿主索引。`forHost` 按索引顺序读取同一输入版本的 Store，保留惰性查询及历史版本隔离；不读取后来版本的实例。内容使用领域操作，不直接替换完整实例。
 
 ## 3. 生命周期约束
 
@@ -51,11 +51,21 @@ Definition 是共享行为；实例保存稳定身份、实际来源、分组采
 
 Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，Burst 使用 Effect Ref。任一上游结束都会以 `CANCELLED` 请求 Effect 结束，Effect 保有自己的时间轴。INSTALLING／INACTIVE Effect 仍可作为可用依赖，开始结束的上游拒绝新绑定。资格与请求完成规则见 [Lifetime](lifetime.md)。
 
+### 同宿主开始通知
+
+[started](../../src/core/effect/hook.ts) 是宿主级通知键，监听接口为 `StartedHook = Hook<Ref<Effect>, void>`。新建独立实例经过登记、Lifetime 注册和自身 `onInstall` 后，仍处于 INSTALLING 且可用时，同步派发一次。监听者直接从传入的 Ref 读取最新实例，用 `accepts` 筛选来源、`resistable` 和机制身份。
+
+- 普通实例、零期限输入、DEFAULT 候补和通过 `install + scopes` 独立派生的实例均可通知。拒装、STACK 合并、EXTEND／EXTEND_TIME 续期、旧实例重新启用或调强均不派发。自身 `onInstall` 已结束的实例跳过通知。
+- 复合根的通知早于组件安装。用 `containsDefinition` 匹配根及静态组件声明。组件自身不另发通知。只关心主机制的监听者直接检查根的 `definition.id`。
+- `setStartedHook(battle, listener, hook)` 由监听 Effect 的 Ref 确定宿主，可在 `onInstall` 登记。相同宿主、相同 ID 替换并保留位置。`removeStartedHook(battle, listener, id)` 仅撤销仍属于该监听者的登记。登记不补发存量实例。
+- 按 [Hook 派发规则](hook.md#派发与生命周期) 固定候选并按优先级降序执行，同级按登记顺序。每项从最新状态查找登记，排除输入自身，要求监听者仍 ACTIVE 并满足当前生效条件，再调用 `accepts`。嵌套安装独立取候选。
+- 监听者可以调用 `remove(battle, incoming)` 终止精确输入。每项前及继续安装前重读输入，一旦结束或不可用，停止余下通知、组件安装和启用。正常执行结束流程，保留已执行的安装业务。`install` 仍返回先前分配的 Ref，调用方须按最新状态检查它是否存续。
+
 ### 组成与独立派生
 
 `composeEffect(definition, components)` 组合完整的父 Definition 与真实静态子 Definition 列表；普通定义没有 components 字段。禁止嵌套组合，组件仅允许无组或 DEFAULT，父项可使用全部既有组政策。声明的子项列表也是实际安装来源，`containsDefinition(definition, id)` 匹配自身机制 ID 或其子定义 ID，不从生效状态或运行时查询推导安装前身份。
 
-普通 `install` 实例的 `componentOf` 为 null。复合父执行 onInstall 后，仍处于 INSTALLING 且可用时按声明顺序安装每项组件，自动继承宿主、来源、绑定父 Lifetime，初始 INFINITE、enabled=true、resistable=false、durable=false。组件不作为额外独立准入对象。`componentsOf(battle, parent)` 从宿主索引派生实际存续组件，不另存可变列表。组件依赖边是结构不变量，不得人为解绑。组件保留自身私有状态及正常回调；父未 ACTIVE 时组件无结构生效资格。零期限父可执行安装程序而不能短暂启用组件。普通独立派生仍使用 `install + scopes`，拥有独立的准入、期限及可抵抗资格；父与子之间不自动共享时间流速。
+普通 `install` 实例的 `componentOf` 为 null。复合父完成自身 onInstall 和 started 派发后，仍处于 INSTALLING 且可用时按声明顺序安装每项组件，自动继承宿主、来源、绑定父 Lifetime，初始 INFINITE、enabled=true、resistable=false、durable=false。组件不作为额外独立准入对象。`componentsOf(battle, parent)` 从宿主索引派生实际存续组件，不另存可变列表。组件依赖边是结构不变量，不得人为解绑。组件保留自身私有状态及正常回调；父未 ACTIVE 时组件无结构生效资格。零期限父可执行安装程序而不能短暂启用组件。普通独立派生仍使用 `install + scopes`，拥有独立的准入、期限及可抵抗资格；父与子之间不自动共享时间流速。
 
 父启停和结束协调其组件与相关 DEFAULT 组；组件自身 enabled 意图不被覆盖。组件独立结束不自动重建，重复合并父项不重装组件。回调过程中逐次重读实例；协调沿既有非原子契约，不提供任意依赖的固定点求解。
 
@@ -67,7 +77,7 @@ DEFAULT 组以 `Definition.group.priority` 初始化实例的 `groupPriority`，
 
 `setGroupPriority(battle, ref, priority)` 支持 ACTIVE 和 INACTIVE 的 DEFAULT 实例。先校验数值，非有限值抛出 `RangeError`。实例已移除、仍在 INSTALLING 或已进入 ENDING 时直接返回原 BattleState。对存续的 ACTIVE 或 INACTIVE 实例，非 DEFAULT 抛出 `TypeError`，同值更新直接返回原 BattleState。数值改变时先写入实例，再立即调用 `reconcileGroupActivity`，只协调该宿主的这个组及分区。换位沿用已有启停回调，保留 Ref、ID、Definition、剩余期限、私有状态和安装时的 Hook 登记位置。显式删除后重装仍获得新身份和登记次序。
 
-优先级由调用方显式更新。`setState` 不触发竞争协调，Effect 内核也不按 Tick 重算优先级。只有未结束且具有结构资格的实例参与竞争。普通实例始终有结构资格；内部组件要求父项 ACTIVE 且可用。组件与其他独立实例及其他父项的组件参加既有全局竞争，不以 componentOf 隔离组。复合父与组件不得共享同一完整 DEFAULT 竞争域，以防父生效资格与子竞争结果形成反馈环；实际安装时校验组冲突。
+优先级由调用方显式更新。`setState` 不触发竞争协调，Effect 内核也不按 Tick 重算优先级。`forHost` 和组匹配可查到 INSTALLING 实例，`wins` 仅在具备结构资格的 ACTIVE 和 INACTIVE 实例中选胜。嵌套协调期间，正在安装的输入不会提前压制原赢家。普通实例始终有结构资格；内部组件要求父项 ACTIVE 且可用。组件与其他独立实例及其他父项的组件参加既有全局竞争，不以 componentOf 隔离组。复合父与组件不得共享同一完整 DEFAULT 竞争域，以防父生效资格与子竞争结果形成反馈环；实际安装时校验组冲突。
 
 `wins` 判断竞争，不检查实例自身 enabled、局部生效条件或宿主 enable 规则；实际启用同时检查自身 Lifetime 可用性、结构资格、enabled、竞争、宿主 enable Restriction 与可选的纯只读 `Definition.canEnable(battle, self)`。具备结构资格但自身禁用或条件不满足的最强者仍占组位置。UNIQUE、EXTEND、EXTEND_TIME 和 STACK 通过拒绝重复或合并来保留唯一实例，不参与生效竞争。重新生效调用 onEnable，不重跑 onInstall，也不默认重置状态或样本。
 
@@ -119,7 +129,7 @@ Effect 引擎不解释 Card 或 Unit 的部署归属。需要跨部署保持来�
 
 onInstall 是新实例登记后的一次性程序，早于生效协调；onEnable／onDisable 对应输出启停；onTick 只在当前 ACTIVE 时执行；onStackChange 响应保留实例变层；onEnd 在依赖已清理且实例仍为 ENDING 时收尾。
 
-onInstall 返回后重读实例与时间：复合父仍 INSTALLING 且可用时按声明安装组件；随后仍 INSTALLING 才先结算到期，然后转 INACTIVE 并协调生效。安装回调可以续期，也可结束自己或宿主；外层流程不能恢复已经结束的实例。零时长只执行安装和结束，不运行 onEnable／onTick／onDisable。
+安装顺序为 `onInstall` → 独立实例 `started` → 静态组件安装 → 到期结算 → 转 INACTIVE 并协调生效。每一步沿用最新实例和期限。安装程序可续期，也可结束自己或宿主。零期限输入若仍到期，直接结束，不运行 onEnable／onTick／onDisable。
 
 启停先发布新 lifecycle 再运行回调。onDisable 的多个领域操作不是整体原子事务；需要随标记立即失效的事实必须在相应发布中建立。
 
@@ -221,7 +231,7 @@ Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候�
 
 [resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立 DURATION 的扣量乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 的 resistable 属性继续只影响对应准入／净化，不参与寿命缩时。
 
-普通抵抗的 START（安装、启用前）和抵抗实际 ENABLED 通过标准抗性模块的 `acquired` 宿主 Hook 通知专用程序；不新增 Unit Capability 或通用 Effect 事件，也不把通知变成数值缓存。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
+标准抗性模块保留独立的 Unit `acquired` Hook。普通抵抗在自身 `onInstall` 内通知 `ORDINARY_START`，早于通用 `started`。抵抗实际启用时再通知 `ENABLED`，包括旧实例重新生效。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)；普通周期保持世界 Tick，不默认加速。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
 [visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制。标准 `invisibleAnti` 只拒绝和清除 raw `invisible`，不匹配 `camouflage`；其与同时压制两者的反隐免疫不同。普通缴械免疫／Anti 与 raw 隐匿 Anti 配置证据见 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
 

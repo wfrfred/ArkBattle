@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **13 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新 |
+| 已落地 | **14 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知 |
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
-| 待讨论 / 待落地 | **9 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 待讨论 / 待落地 | **8 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -38,7 +38,7 @@
 | | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 供移动距离伤害使用 |
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
 | | **#11** | 标准庇护原位调强与 `DEFAULT` 组重新竞争 | Effect (`protection`) | 已落地 | `setGroupPriority`、`setShelterRatio` |
-| | **#15** | 同宿主其他 Effect 真实首次开始同步观察 + 合法终止 `INSTALLING` Ref | Effect (`install`) | 待讨论 | 触碰安装生命周期内核 |
+| | **#15** | 同宿主其他 Effect 首次开始同步通知与 `INSTALLING` 终止 | Effect (`install`) | 已落地 | `started`、`remove` |
 | **第 5 档** Deck / Card（打包） | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 与 #1/#2/#6 同域审视 |
 | | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 同上 |
 | | **#1** | `Deck` 持久登记 / 手牌成员 / 库存 / 可部署解耦 | Deck | 回退重议 | 同上 |
@@ -168,8 +168,8 @@
 - **消费者**：干员 1（塔露拉）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。
 
-#### #15 同宿主其他 Effect 真实首次开始同步观察与 `INSTALLING` 终止（详见 §5）
-- **目标与现态**：当前 `Effect.install` 在 `onInstall` 后进组件、执行 `settleExpiration` 与 `reconcile`，缺少公共的「同宿主其他 Effect 真实首次开始」同步观察派发，也不支持在开始阶段合法终止精确 incoming `INSTALLING` Ref。
+#### #15 同宿主其他 Effect 真实首次开始同步观察与 `INSTALLING` 终止（已落地，详见 §5）
+- [Effect 开始通知](effect.md#同宿主开始通知) 在独立新实例完成自身 `onInstall` 后、组件与生效前同步派发。监听者可精确移除输入，保留安装业务。`INSTALLING` 仍可按宿主查询，在嵌套协调中暂不参与 DEFAULT 选胜。
 - **消费者**：干员 3（流明、溯光星源、老鲤）+ 模式 1（霍尔海雅 ISW-α）。
 - **依据**：[Case 01](../research/cases/01-buff-installation-and-parent-scope.md)、[Case 88](../research/cases/88-lumen-resistable-healing.md)、[Case 90](../research/cases/90-core-caster-winds-and-spells.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 104](../research/cases/104-merchant-fees-and-lee-charms.md)。
 
@@ -225,10 +225,10 @@
 
 ## 5. 附表 B：`#15` 真实开始通知的统一约束
 
-1. **按订阅谓词过滤任意同宿主输入**：不能先实现仅限「可抵抗」的专用事件（溯光星源普通战斗已按停顿与来源筛选任意 Effect 开始，流明筛可抵抗，老鲤筛异常/非冷冻结，霍尔海雅 ISW 筛任意输入）。
-2. **仅真实首次开始触发**：包含短命输入，不依赖 `ACTIVE` 枚举；被准入拒绝、延时续期、覆盖组旧候补重新 `enabled` 均不等于首次开始。
-3. **观察时点与合法终止**：必须在输入已登记 / `onInstall` 后、尚未生效时派发同步观察（纯 admission 太早、无果效后继，`onEnable` 太晚），且允许观察者在开始阶段合法终止精确的 incoming `INSTALLING` Ref（老鲤消耗符反晕并拦下该输入）。
-4. **与 `Case 01` 合并对齐**：明确区分「登记」、「输入自身开始动作 / started」、「同宿主其他 Buff 的 START 通知」、「覆盖组启用」四个不同事实。
+1. `setStartedHook` 与 `removeStartedHook` 按监听 Effect 的 Ref 管理同宿主登记。`accepts` 可筛可抵抗性（流明）、同源主停顿（溯光星源）、根及静态组件的异常身份（老鲤），也可观察任意其他输入（霍尔海雅 ISW）。
+2. 仅独立新实例派发一次，包括零期限和落选候补。拒装、合并、续期、旧实例重新启用、静态组件和自身安装时已结束的输入均不派发。
+3. 固定候选后逐项复查登记和监听者资格。输入在通知中被 `remove` 终止后跳过后续监听、组件和启用。老鲤反制眩晕时，原行动与阻挡关系保持不变。
+4. 区分登记、输入自身 `onInstall`、同宿主 `started` 与覆盖组启用。普通抵抗保留独立的 `acquired` 契约。见[内核验收](../../test/core/effect-started.test.js)、[控制场景](../../test/core/effects/control.test.js)与[抵抗时序](../../test/core/effects/resistance.test.js)。
 
 ## 6. 明确不列为 Core 缺口的收敛边界
 

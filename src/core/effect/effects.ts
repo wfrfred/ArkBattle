@@ -2,16 +2,19 @@ import { Store } from "../common/collection/store.js";
 import { radixMap } from "../common/collection/radix.js";
 import { create, type Query } from "../common/query.js";
 import type { Ref } from "../common/ref.js";
+import { Hooks } from "../hook.js";
 import { ref, type Effect, type HostRef } from "./effect.js";
+import { started } from "./hook.js";
 import type { HostRules } from "./rules.js";
 
 interface HostRecord {
     readonly references: readonly Ref<Effect>[];
     readonly rules: HostRules;
+    readonly hooks: Hooks;
 }
 
 const emptyRules: HostRules = { admission: [], enable: [], rate: [] };
-const emptyHost: HostRecord = { references: [], rules: emptyRules };
+const emptyHost: HostRecord = { references: [], rules: emptyRules, hooks: Hooks.empty() };
 
 export class Effects {
     readonly #store: Store<Ref<Effect>, Effect>;
@@ -65,6 +68,18 @@ export class Effects {
             : this.withHost(this.#store, host, { ...previous, rules });
     }
 
+    hooksForHost(host: HostRef): Hooks {
+        return this.#hosts.get(host)?.hooks ?? emptyHost.hooks;
+    }
+
+    setHostHooks(host: HostRef, hooks: Hooks): Effects {
+        const previous = this.#hosts.get(host) ?? emptyHost;
+
+        return previous.hooks === hooks
+            ? this
+            : this.withHost(this.#store, host, { ...previous, hooks });
+    }
+
     add(self: Effect): Effects {
         const reference = ref(self);
         const store = this.#store.add(reference, self);
@@ -86,8 +101,15 @@ export class Effects {
         const store = this.#store.remove(reference);
         const host = this.#hosts.get(reference.host)!;
         const references = host.references.filter((entry) => entry !== reference);
+        let hooks = host.hooks;
 
-        return this.withHost(store, reference.host, { ...host, references });
+        for (const entry of hooks.get(started)) {
+            if (entry.listener === reference) {
+                hooks = hooks.remove(started, entry.id);
+            }
+        }
+
+        return this.withHost(store, reference.host, { ...host, references, hooks });
     }
 
     private withHost(

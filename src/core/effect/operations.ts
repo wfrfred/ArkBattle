@@ -16,7 +16,6 @@ import * as entries from "../common/collection/entries.js";
 import type { Restriction } from "../restriction.js";
 import {
     allowsAdmission,
-    allowsEnable,
     durationRate,
     type HostRules,
     type AdmissionContext,
@@ -33,14 +32,15 @@ import {
     ref as effectRef,
 } from "./effect.js";
 import { elapse, expired, extendTime, fullDuration, refreshTime } from "./expiration.js";
+import { dispatchStarted } from "./hook.js";
 import {
     all,
+    canActivate,
     componentsOf,
     forGroup,
     forHost,
     hasStack,
-    structurallyEligible,
-    wins,
+    isInstalling,
 } from "./query.js";
 
 export function install<S extends object, H extends Lifetime | null>(
@@ -178,12 +178,13 @@ function installInstance(
     battle = register(battle, reference, host === null ? scopes : [host, ...scopes]);
     battle = (definition as Definition).onInstall?.(battle, self) ?? battle;
 
+    if (componentOf === null && isInstalling(battle, reference)) {
+        battle = dispatchStarted(battle, reference);
+    }
+
     if (isComposite(definition)) {
         for (const component of definition.components) {
-            if (
-                reference.get(battle)?.lifecycle !== "INSTALLING" ||
-                !available(battle, reference)
-            ) {
+            if (!isInstalling(battle, reference)) {
                 break;
             }
 
@@ -203,7 +204,7 @@ function installInstance(
             ).state;
         }
     }
-    if (reference.get(battle)?.lifecycle === "INSTALLING") {
+    if (isInstalling(battle, reference)) {
         battle = settleExpiration(battle, reference);
         const latest = reference.get(battle);
         if (latest?.lifecycle === "INSTALLING") {
@@ -547,13 +548,7 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
     }
 
     const definition = self.definition as Definition;
-    const active =
-        self.enabled &&
-        available(battle, reference) &&
-        structurallyEligible(battle, self) &&
-        wins(battle, self) &&
-        allowsEnable(battle, { self }) &&
-        (definition.canEnable?.(battle, self) ?? true);
+    const active = canActivate(battle, self);
     if (active === (self.lifecycle === "ACTIVE")) {
         return battle;
     }

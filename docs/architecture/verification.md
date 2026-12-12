@@ -41,11 +41,12 @@
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../test/core/skill.test.js) |
 | [Skill 接续](skill.md#接续-time-激活) | 同 Card 换身后用新 Activation 接续已付费 TIME 技能，保存周期相位及剩余时间，旧效果清理，手停与到期后的返程按普通入场处理 | [Skill resume](../../test/core/skill-resume.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；DEFAULT 原位调强仅协调所属分区，竞争和合并保留正确实例及时间预算；清洗按当前强度先弱后强，尊重耐久和精确保留身份 | [Effect](../../test/core/effect.test.js) |
+| [Effect](effect.md#同宿主开始通知) | 独立输入同步开始、合并及组件边界、监听资格和候选重读、重入期间的竞争与精确终止 | [开始通知](../../test/core/effect-started.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../test/core/effects/interventions.test.js) |
 | [Effect](effect.md) | 已接入的反制／免疫绑定到正确的具体机制，特殊绑定体现实际业务结果；普通缴械、仅 raw 隐匿 Anti、停顿 DEFAULT 竞争及标准有效身份查询 | [异常免疫](../../test/core/effects/abnormal-immunity.test.js) |
-| [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立 | [抵抗](../../test/core/effects/resistance.test.js) |
-| [Effect](effect.md) | 标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，寒冷两套转换及派生历史独立、Cold／Frozen 双预设查询 | [控制](../../test/core/effects/control.test.js) |
+| [Effect](effect.md) | 普通与专属抵抗聚合、实际层数及下限换算，寿命与周期独立，普通抵抗 acquired 与 Effect started 时序 | [抵抗](../../test/core/effects/resistance.test.js) |
+| [Effect](effect.md) | 零期限可抵抗输入及同源停顿候补可观察，开始阶段反制眩晕保留行动与阻挡；标准控制按各自许可和身份作用于行动、技能、移动、阻挡；可选控制抑制同步启停且保留实例与期限，寒冷两套转换及派生历史独立、Cold／Frozen 双预设查询 | [控制](../../test/core/effects/control.test.js) |
 | [Effect](effect.md) | 寒冷与冻结的专属抗性作用于对应期限，不把派生项的抗性错误传播到父项 | [寒冷抗性](../../test/core/effects/cold-resistance.test.js) |
 | [Effect](effect.md) | 沉睡的组合受选、接收、阻挡与局部豁免；浮空／地缚有效旗标存在期竞争，低优先普通贡献／Definition 默认恢复、实际胜出限制和查询、地缚边沿解除及 raw 浮空禁移独立 | [沉睡](../../test/core/effects/sleep.test.js)、[浮空](../../test/core/effects/levitate.test.js) |
 | [Effect](effect.md)、[Navigation](navigation.md) | 恐惧／诱导按实际资格接管路线，来源、到期与旧路线恢复 | [诱导移动](../../test/core/effects/induced-movement.test.js) |

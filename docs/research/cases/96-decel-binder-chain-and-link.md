@@ -16,7 +16,7 @@
 
 ## 停顿开始与天赋受者
 
-溯光的叠速监听挂在敌人身上，Holder 5213 event36。#102631 读取同宿主这次真正启动的主 Buff 的逻辑键，比对 `sluggish`，接着比较主 Buff 的来源与监听来源相等，再往来源加层。铃兰、其他来源的停顿均不贡献。本次攻击造成伤害、目标当下减速和后来覆盖选胜都不是计数条件。项目扩展 #15：同宿主的其他 Effect 实际开始后同步派发给现有合格监听，以受者、开始的标准身份和来源作筛选，各来源各算层。该事件不是 Effect 的 ON_ENABLE、周期或 HP 成功事件。安装免疫在 NewBuff 之前拒绝的输入没有开始；已开始、后来在异常抗性或覆盖竞争中失效的输入与之不同；按已有安装顺序，不能以返回安装成功或当下 enabled 代替开始通知。PRTS 的停顿免疫备注不能推出“只要当前速度没降就忽略开始”。铃兰天赋实际检查宿主当前持有生效停顿，按周期刷新脆弱，因此是另一种观察。[真实程序](../evidence/b6-decel-binder-20261211/holder.json) · [安装与开始顺序](01-buff-installation-and-parent-scope.md) · [PRTS 溯光星源](https://prts.wiki/index.php?oldid=451934)
+溯光的叠速监听挂在敌人身上，Holder 5213 event36。#102631 读取同宿主这次真正启动的主 Buff 的逻辑键，比对 `sluggish`，接着比较主 Buff 的来源与监听来源相等，再往来源加层。铃兰、其他来源的停顿均不贡献。本次攻击造成伤害、目标当下减速和后来覆盖选胜都不是计数条件。项目已通过 [Effect 的 `started`](../../architecture/effect.md#同宿主开始通知)（#15）提供同宿主的开始通知，监听者按主机制身份及来源筛选，各来源各算层。安装免疫在 NewBuff 之前拒绝的输入没有开始；已开始、后来在异常抗性或覆盖竞争中失效的输入与之不同；按已有安装顺序，不能以返回安装成功或当下 enabled 代替开始通知。PRTS 的停顿免疫备注不能推出“只要当前速度没降就忽略开始”。铃兰天赋实际检查宿主当前持有生效停顿，按周期刷新脆弱，因此是另一种观察。[真实程序](../evidence/b6-decel-binder-20261211/holder.json) · [安装与开始顺序](01-buff-installation-and-parent-scope.md) · [PRTS 溯光星源](https://prts.wiki/index.php?oldid=451934)
 
 溯光另一项天赋对每名受者单独计时。接触建立当前模式标记，独立的 `[check]` 每 0.1s 查同源普通或 S3 标记，无标记时自清，持续在界内才升至高档脆弱。两模式重叠则可持续。初次接触配置 advancedOptions=1、ignoreTargetFree=0，按同类 TargetValidator 核实的入口排除当时敌对 TargetFree。已入场的附着及后续不可选，与首次进入的检查不同。PRTS 将其合写成无视无法选择，项目保留上述阶段边界。[接触链](../evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md) · [本案实际接触配置](../evidence/b6-decel-binder-20261211/prefabs.json)
 

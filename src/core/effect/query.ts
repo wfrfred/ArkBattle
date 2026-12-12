@@ -2,9 +2,10 @@ import type { State as BattleState } from "../battle/state.js";
 import type { Ref } from "../common/ref.js";
 import type { Query } from "../common/query.js";
 import { available, type Lifetime } from "../lifetime/index.js";
-import type { Effect, StackEffect } from "./effect.js";
+import { ref, type Effect, type StackEffect } from "./effect.js";
 import type { Definition, StackDefinition } from "./definition.js";
 import { compareGroupPriority } from "./group.js";
+import { allowsEnable } from "./rules.js";
 
 export function get<S extends object, H extends Lifetime | null>(
     battle: BattleState,
@@ -38,6 +39,10 @@ export function componentsOf(battle: BattleState, parent: Ref<Effect>): Query<Ef
     return forHost(battle, parent.host).filter((effect) => effect.componentOf === parent);
 }
 
+export function isInstalling(battle: BattleState, reference: Ref<Effect>): boolean {
+    return reference.get(battle)?.lifecycle === "INSTALLING" && available(battle, reference);
+}
+
 export function structurallyEligible(battle: BattleState, self: Effect): boolean {
     return (
         self.componentOf === null ||
@@ -66,8 +71,26 @@ export function wins(battle: BattleState, self: Effect): boolean {
         return true;
     }
 
+    if (self.lifecycle === "INSTALLING") {
+        return false;
+    }
+
     return !forGroup(battle, self.ref.host, group.id, self.partition).some(
-        (other) => compareGroupPriority(other, self) > 0 && structurallyEligible(battle, other),
+        (other) =>
+            other.lifecycle !== "INSTALLING" &&
+            compareGroupPriority(other, self) > 0 &&
+            structurallyEligible(battle, other),
+    );
+}
+
+export function canActivate(battle: BattleState, self: Effect): boolean {
+    return (
+        self.enabled &&
+        available(battle, ref(self)) &&
+        structurallyEligible(battle, self) &&
+        wins(battle, self) &&
+        allowsEnable(battle, { self }) &&
+        ((self.definition as Definition).canEnable?.(battle, self) ?? true)
     );
 }
 

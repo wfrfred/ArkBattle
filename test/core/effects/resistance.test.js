@@ -1,12 +1,13 @@
 // Contract: [Effect](../../../docs/architecture/effect.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, get } from "../../helpers/battle.js";
+import { battle } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
 import { effectInitial } from "../../helpers/effect.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as effects from "../../../dist/core/effect/index.js";
 import * as units from "../../../dist/core/unit/index.js";
-import { resistance, abnormalResistance, resolveResistance } from "../../../dist/core/effects/abnormal/index.js";
+import { acquired, resistance, abnormalResistance, resolveResistance } from "../../../dist/core/effects/abnormal/index.js";
 
 const plain = id => ({ id, group: null, initialize: () => ({}) });
 const timed = (duration, resistable = true) => ({
@@ -18,12 +19,30 @@ const remaining = (ref, state) => ref.get(state).expiration.remaining;
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`);
 
 function fixture() {
-    const state = battle([{
-        hooks: Hooks.empty(), initial: {}, position: [1, 1],
-        definition: { id: "receiver", hooks: Hooks.empty() },
-    }]);
-    return { state, host: units.ref(get(state, 0)) };
+    const { state, ref: host } = spawn(battle(), { id: "receiver", hooks: Hooks.empty() }, [1, 1]);
+    return { state, host };
 }
+
+test("ordinary resistance keeps acquired notifications on either side of the host effect start", () => {
+    const { state, host } = fixture();
+    const trace = [];
+    const record = (current, event) => {
+        trace.push(event);
+        return { state: current, value: undefined };
+    };
+    const observer = effects.install(state, host, plain("test/observer"), effectInitial);
+    const listening = effects.setStartedHook(observer.state, observer.value, {
+        id: `@effect/${observer.value.get(observer.state).id}/observe`, priority: 0,
+        invoke: (current, incoming) => record(current, incoming.get(current).lifecycle),
+    });
+    const watching = units.update(listening, host, units.setHook(acquired, {
+        id: "test/acquired", priority: 0, invoke: record,
+    }));
+    const active = effects.install(watching, host, resistance(0.5), effectInitial);
+    const paused = effects.setEnabled(active.state, active.value, false);
+    effects.setEnabled(paused, active.value, true);
+    assert.deepEqual(trace, ["ORDINARY_START", "INSTALLING", "ENABLED", "ENABLED"]);
+});
 
 test("ordinary resistance picks the strongest candidate; specialist families sum per raw identity, then pick the largest ratio", () => {
     const { state, host } = fixture();

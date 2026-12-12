@@ -4,7 +4,7 @@
 
 ## 存储与领域职责
 
-所有登记使用类型化 Key。Unit 的生命周期、资源、Action、Skill、Blocking、Elemental 等本地登记统一存于 `Unit.hooks`；全局 Unit 观察存于 Battle 的 Hooks 集合，Card 与 Life Points 的 Hook 各自存于所属领域的 Hooks 集合。存储一致不合并业务阶段或宿主所有权。
+所有登记使用类型化 Key。Unit 的生命周期、资源、Action、Skill、Blocking、Elemental 等本地登记统一存于 `Unit.hooks`；全局 Unit 观察存于 Battle 的 Hooks 集合，Card 与 Life Points 的 Hook 各自存于所属领域的 Hooks 集合。Effect 的 `started` 登记存于 Effect 宿主索引。存储一致不合并业务阶段或宿主所有权。
 
 各领域自行派发，不建立万能业务广播器。公共集合负责存取，公共 dispatch 负责共同调用协议；它们不判断 ACTIVE、资源资格或业务是否应继续。
 
@@ -45,6 +45,7 @@ accepts 只读。通知使用 void；取消、固定数值等工作值转换由�
 | 场景 | 必要语义 |
 | --- | --- |
 | Battle unit entered | Unit 与占格登记后、Unit 本地 `entered` 前同步派发 `battle.unit.entered`。Unit 进入 ENDING 或注销后停止剩余入场通知。 |
+| [Effect started](effect.md#同宿主开始通知) | 独立新实例在 onInstall 后、组件和生效前通知同宿主其他有效 Effect。逐项重读监听资格，输入结束或不可用时停止。 |
 | Unit entered／tick | 固定候选，每项前要求当前宿主 ACTIVE |
 | Card beforeDeploy | 资格通过并提交本次消费后、Unit.initialize 前，同步从本次 Card 派发 `card.beforeDeploy`；固定 Card.DeployRequest，接续 Unit.Input 工作值，拒绝不派发 |
 | Unit removing | 使用首次结束快照与输入构造 Departure，在发布 ENDING 后执行，早于 Lifetime 自动请求依赖者结束 |

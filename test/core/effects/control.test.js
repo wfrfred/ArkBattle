@@ -1,8 +1,9 @@
-// Contract: [effect](../../../docs/architecture/effect.md#10-标准效果库与候选范围).
+// Contract: [effect](../../../docs/architecture/effect.md#10-标准效果库与候选范围), [started](../../../docs/architecture/effect.md#同宿主开始通知).
 import { attribute as defineAttribute, vitality as defineVitality } from "../../helpers/attribute.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle, get } from "../../helpers/battle.js";
+import { spawn } from "../../helpers/unit.js";
 import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
@@ -16,7 +17,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, levitate, blockSkillActivation, blockSpRecovery, bind, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, frozenAnti, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -64,17 +65,24 @@ function active(state, host, definition) {
     return effects.forHost(state, host).filter(effect => effect.definition === definition && effect.lifecycle === "ACTIVE").toArray();
 }
 
-function controlBattle(content, side = "ENEMY") {
+function controlFixture(content, side = "ENEMY") {
     const definition = {
         ...content.definition,
         side: { value: side },
         vitality: defineVitality(100, { resistance: defineAttribute(50, 0, 100) }),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: defineAttribute(0), restrictions: [] },
     };
-    return battle([
-        { hooks: Hooks.empty(), definition, position: [1, 1], initial: { locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" } } },
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "blockable", hooks: Hooks.empty(), layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] } }, position: [1.5, 1] },
-    ]);
+    const host = spawn(battle(), definition, [1, 1], {
+        locomotion: { mode: "WALK" }, facing: { direction: "RIGHT" },
+    });
+    const target = spawn(host.state, {
+        id: "blockable", hooks: Hooks.empty(), layer: { type: "GROUND" }, blockable: { volume: 1, restrictions: [] },
+    }, [1.5, 1]);
+    return { state: target.state, host: host.ref, target: target.ref };
+}
+
+function controlBattle(content, side) {
+    return controlFixture(content, side).state;
 }
 
 function moveSpeed(state, reference) {
@@ -92,6 +100,103 @@ function withActions(content, definitions) {
 function actionRef(state, host, definition) {
     return actions.ref(host.get(state).action.actions.get(definition));
 }
+
+function startedListener(...hooks) {
+    return {
+        id: "test/started-listener", group: null, initialize: () => ({}),
+        onInstall(state, self) {
+            for (const hook of hooks) {
+                state = effects.setStartedHook(state, effects.ref(self), { ...hook, id: `@effect/${self.id}/${hook.id}` });
+            }
+            return state;
+        },
+    };
+}
+
+test("a resistable effect starts once between installation and immediate expiration without enabling", () => {
+    const { state, host } = controlFixture(actor([]));
+    const events = [];
+    const listener = startedListener({
+        id: "resistable", priority: 0,
+        accepts: (state, incoming) => incoming.get(state).resistable,
+        invoke(state, incoming) {
+            assert.equal(incoming.get(state).lifecycle, "INSTALLING");
+            events.push("started");
+            return { state, value: undefined };
+        },
+    });
+    const watching = effects.install(state, host, listener, effectInitial);
+    const ignored = effects.install(watching.state, host, bind, effectInitial);
+    effects.install(ignored.state, host, {
+        id: "test/instant", group: null, initialize: () => ({}),
+        onInstall(state) { events.push("install"); return state; },
+        onEnable() { assert.fail("expired effect enabled"); },
+        onEnd(state) { events.push("end"); return state; },
+    }, { ...timed(0), resistable: true });
+    assert.deepEqual(events, ["install", "started", "end"]);
+});
+
+test("a same-source sluggish starts while suppressed and does not start again when immunity ends", () => {
+    const { state, host, target: source } = controlFixture(actor([]));
+    const seen = [];
+    const listener = startedListener({
+        id: "sluggish", priority: 0,
+        accepts(state, incoming) {
+            const effect = incoming.get(state);
+            return effect.definition.id === sluggish.id && effect.source === source;
+        },
+        invoke(state, incoming) {
+            seen.push(incoming);
+            return { state, value: undefined };
+        },
+    });
+    const watching = effects.install(state, host, listener, { ...effectInitial, source });
+    const immune = effects.install(watching.state, host, sluggishImmunity, { ...effectInitial, source });
+    const slow = effects.install(immune.state, host, sluggish, { ...timed(4), source });
+    const other = effects.install(slow.state, host, sluggish, { ...timed(4), source: host });
+    assert.equal(slow.value.get(other.state).lifecycle, "INACTIVE");
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0], slow.value);
+    const enabled = effects.remove(other.state, immune.value);
+    assert.equal(slow.value.get(enabled).lifecycle, "ACTIVE");
+    assert.equal(seen.length, 1);
+});
+
+test("removing an incoming composite stun preserves installation costs, the running action and blocking", () => {
+    const content = actor([], () => assert.fail("action interrupted"));
+    const { state, host, target } = controlFixture(content);
+    const prior = effects.install(state, host, stun, { ...effectInitial, enabled: false });
+    let intercepted;
+    const listener = startedListener({
+        id: "late", priority: 0,
+        invoke() { assert.fail("dispatch continued after removal"); },
+    }, {
+        id: "intercept", priority: 1,
+        accepts: (state, incoming) => effects.containsDefinition(incoming.get(state).definition, stun.id),
+        invoke(state, incoming) {
+            intercepted = incoming;
+            return { state: effects.remove(state, incoming), value: undefined };
+        },
+    });
+    const watching = effects.install(prior.state, host, listener, effectInitial);
+    const blockingState = blocking.search(watching.state, host);
+    const running = actions.start(blockingState, actionRef(blockingState, host, content.action));
+    assert.equal(blocking.blockerOf(running.state, target), host);
+    const combined = effects.composeEffect({
+        id: "test/costly-stun", group: null, initialize: () => ({}),
+        onInstall: state => sp.pay(state, host, 5).state,
+    }, [stun, {
+        id: "test/probe", group: null, initialize: () => ({}),
+        onInstall() { assert.fail("component installed after interception"); },
+    }]);
+    const incoming = effects.install(running.state, host, combined, effectInitial);
+    assert.equal(incoming.value, intercepted);
+    assert.equal(incoming.value.get(incoming.state), undefined);
+    assert.equal(prior.value.get(incoming.state).lifecycle, "INACTIVE");
+    assert.equal(host.get(incoming.state).skill.sp.value, 5);
+    assert.equal(running.value.get(incoming.state).lifecycle, "ACTIVE");
+    assert.equal(blocking.blockerOf(incoming.state, target), host);
+});
 
 test("disarm interrupts only normal attacks and overlapping sources withdraw independently", () => {
     const content = actor([]);
