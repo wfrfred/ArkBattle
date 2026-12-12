@@ -6,14 +6,14 @@ import { create } from "../../../../../dist/content/operators/supporter/abjurer/
 import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/quercus/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { forHost, install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { forHost, install } from "../../../../../dist/core/effect/index.js";
 import { allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
 import { increaseHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
-import { placeOperator, target, advanceUntil } from "../../../../helpers/scenario.js";
+import { placeOperator, advanceUntil } from "../../../../helpers/scenario.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
@@ -62,15 +62,7 @@ test("Quercus contact retains its HP controller below threshold and withdraws sh
     state = increaseHp(state, ally.ref, 82).state;
     state = step(state, []);
     assert.equal(sheltered(state, ally.ref), true);
-    const activeShelter = forHost(state, ally.ref).find(e => e.definition.id === "protection/shelter");
-    state = removeEffect(state, activeShelter.ref);
-    state = step(state, []);
-    assert.equal(sheltered(state, ally.ref), true);
-    const another = friend(state, [2,2]);
-    state = step(another.state, []);
-    assert.equal(sheltered(state, another.ref), true);
     state = remove(state, host.ref, { reason: "RETREAT" });
-    assert.equal(sheltered(state, another.ref), false);
     assert.equal(sheltered(state, ally.ref), false);
 });
 

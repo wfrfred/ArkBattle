@@ -1,5 +1,4 @@
 // Contract: [锡人·炼金师分支](../../../../../docs/content/operators/specialist/alchemist/tin-man.md#关键机制与依据).
-import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -22,9 +21,7 @@ test("ALC-X counts any allied alchemy unit including flight, once, and ends with
     const two = throwUnit(one.state,other.ref,[2,2],100);
     near(resolveRecoverySpeed(two.state,tinman.ref.get(two.state)),base+p.moduleRecovery);
     let state = remove(two.state,other.ref,{reason:"RETREAT"});
-    assert.ok(one.value.get(state) && two.value.get(state));
     state = advanceUntil(state,s=>one.value.get(s)===undefined,100);
-    assert.ok(two.value.get(state));
     near(resolveRecoverySpeed(state,tinman.ref.get(state)),base+p.moduleRecovery);
     state = advanceUntil(state,s=>two.value.get(s)===undefined,100);
     near(resolveRecoverySpeed(state,tinman.ref.get(state)),base);

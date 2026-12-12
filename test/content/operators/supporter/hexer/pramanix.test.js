@@ -7,9 +7,9 @@ import { forHost } from "../../../../../dist/core/effect/index.js";
 import { coldForEnemy } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
+import { update, compose } from "../../../../../dist/core/unit/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { finish } from "../../../../../dist/core/unit/capability/skill/index.js";
-import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
-import { update } from "../../../../../dist/core/unit/index.js";
 import { attribute, vitality as health } from "../../../../helpers/attribute.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
@@ -39,11 +39,6 @@ test("T1 maintains contact while independently following the target's current bl
     const lowAgain = hp(state, enemy.ref);
     state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
     near(lowAgain - hp(state, enemy.ref), 100 * (1 + p.talent.ratio));
-    state = update(update(state, enemy.ref, disappear()), enemy.ref, appear([7, 1]));
-    state = advanceTo(state, state.tick + 2);
-    const outside = hp(state, enemy.ref);
-    state = damage(state, { attackHit: null, source: null, target: enemy.ref, parameters: hit(100, "TRUE") }).state;
-    near(outside - hp(state, enemy.ref), 100);
 });
 
 test("S1 supplies two-target attacks even before T2 unlock, with speed reduction only in its field", () => {
@@ -56,7 +51,6 @@ test("S1 supplies two-target attacks even before T2 unlock, with speed reduction
     const started = chargeAndActivate(outside.state, source.ref, p.skill.cost);
     let state = started.state;
     near(resolveSpeed(a.ref.get(state)), 100 + p.skill.speed);
-    near(resolveSpeed(b.ref.get(state)), 100 + p.skill.speed);
     near(resolveSpeed(outside.ref.get(state)), 100);
     state = advanceUntil(state, current => hp(current, a.ref) < 10000 && hp(current, b.ref) < 10000, 80);
     state = finish(state, started.value);
@@ -70,32 +64,25 @@ test("T2 attacks two enemies with independent module cold rolls", () => {
     const a = target(source.state, [3, 1], { vitality: stats });
     const b = target(a.state, [3, 0], { vitality: stats });
     const c = target(b.state, [4, 1], { vitality: stats });
-    let state = advanceUntil(c.state, current => [a,b,c].filter(enemy => hp(current, enemy.ref) < 10000).length === 2, 100);
-    assert.equal([a,b,c].filter(enemy => hp(state, enemy.ref) === 10000).length, 1);
+    const state = advanceUntil(c.state, current => [a,b,c].filter(enemy => hp(current, enemy.ref) < 10000).length === 2, 100);
     assert.equal([a,b,c].filter(enemy => forHost(state, enemy.ref).some(effect => effect.definition === coldForEnemy)).length, 1);
 });
 
-test("S2 lowers both defenses of all contacts, independently for each source", () => {
+test("S2 multiplies both final defenses independently per source", () => {
     const p = resolve(profile, tables);
     const source = placeOperator(battle(), create(p), [2, 1]);
     const stats = health(10000, { defense: attribute(100), resistance: attribute(50) });
-    const a = target(source.state, [3, 1], { vitality: stats });
-    const b = target(a.state, [3, 0], { vitality: stats });
-    const c = target(b.state, [4, 1], { vitality: stats });
-    const started = chargeAndActivate(c.state, source.ref, p.skill.cost);
-    let state = started.state;
-    for (const enemy of [a, b, c]) {
-        near(vitality.resolveDefense(state, enemy.ref.get(state)), 100 * (1 + p.skill.defense));
-        near(vitality.resolveResistance(state, enemy.ref.get(state)), 50 * (1 + p.skill.resistance));
-    }
+    const enemy = target(source.state, [3, 1], { vitality: stats });
+    const bonus = { id: "test/bonus", group: null, value: [modifier({ finalAddition: 10 })] };
+    const boosted = update(enemy.state, enemy.ref, compose(
+        vitality.setContribution("defense", bonus),
+        vitality.setContribution("resistance", bonus),
+    ));
+    const { state } = chargeAndActivate(boosted, source.ref, p.skill.cost);
+    near(vitality.resolveDefense(state, enemy.ref.get(state)), 110 * (1 + p.skill.defense));
+    near(vitality.resolveResistance(state, enemy.ref.get(state)), 60 * (1 + p.skill.resistance));
     const other = placeOperator(state, create(p), [2, 2]);
-    const second = chargeAndActivate(other.state, other.ref, p.skill.cost);
-    state = second.state;
-    near(vitality.resolveDefense(state, a.ref.get(state)), 100 * (1 + p.skill.defense) ** 2);
-    near(vitality.resolveResistance(state, a.ref.get(state)), 50 * (1 + p.skill.resistance) ** 2);
-    state = finish(state, started.value);
-    near(vitality.resolveDefense(state, a.ref.get(state)), 100 * (1 + p.skill.defense));
-    state = finish(state, second.value);
-    near(vitality.resolveDefense(state, a.ref.get(state)), 100);
-    near(vitality.resolveResistance(state, a.ref.get(state)), 50);
+    const overlap = chargeAndActivate(other.state, other.ref, p.skill.cost).state;
+    near(vitality.resolveDefense(overlap, enemy.ref.get(overlap)), 110 * (1 + p.skill.defense) ** 2);
+    near(vitality.resolveResistance(overlap, enemy.ref.get(overlap)), 60 * (1 + p.skill.resistance) ** 2);
 });

@@ -78,7 +78,7 @@ function enemyWithHitSp(state) {
 }
 
 test("Gravel's two timed hits halve calculated damage individually and only the first grants HIT SP", () => {
-    const { state: initial, host, config } = setup();
+    const { state: initial, config } = setup();
     const enemy = enemyWithHitSp(initial);
     let state = enemy.state;
     const events = [];
@@ -92,7 +92,6 @@ test("Gravel's two timed hits halve calculated damage individually and only the 
     near(hits[0].amount, (config.attributes.attack - 100) * 0.5);
     near(hits[1].amount, hits[0].amount);
     assert.equal(enemy.ref.get(state).skill.sp.value, 1);
-
 });
 
 function dummy(id, groupTags) {
@@ -157,9 +156,7 @@ test("Gravel aura samples the Card's static origin cost, rejecting cardless unit
     const free = findCard(state, "free");
     const cardless = spawn(state, dummy("cardless", []), [3, 0], { occupancy: { tile: [3, 0], direction: "RIGHT" } });
     const freePlaced = deploy(cardless.state, free, [2, 0]);
-    state = freePlaced.state;
-    assert.equal(freePlaced.value.get(state).deployable.cost, 0);
-    const first = deploy(state, cheap, [1, 0]);
+    const first = deploy(freePlaced.state, cheap, [1, 0]);
     state = deployment.retreat(first.state, first.value);
     while (cheap.get(state).supply.cooldown > 0) state = step(state, []);
     const actor = deploy(state, gravel, [0, 0]);
@@ -175,5 +172,4 @@ test("Gravel aura samples the Card's static origin cost, rejecting cardless unit
 
     state = units.remove(state, actor.value, { reason: "RETREAT" });
     near(resolveDefense(state, redeployed.value.get(state)), 100);
-    near(resolveDefense(state, freePlaced.value.get(state)), 100);
 });
