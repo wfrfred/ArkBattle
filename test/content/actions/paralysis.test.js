@@ -76,17 +76,18 @@ test("a first neural burst in beforeRelease rejects that attack even if tremor c
 
 test("clearing tremor before half a second allows restart as soon as the original cooldown permits", () => {
     const { state, host, action, execution } = setup({ release: 1 });
-    let current = advance(state, execution, 5);
+    let current = advance(state, execution, 4);
     assert.equal(isPalsying(current, host), true);
-    assert.equal(actions.canStart(current, action), false);
     current = effects.removeMatching(current, host, effect => effect.definition === palsying, "PURIFIED");
-    assert.ok(actions.start(current, action).value);
+    assert.equal(actions.canStart(current, action), false);
+    assert.ok(actions.start(advance(current, execution, 5), action).value);
 });
 
 test("the two-second timer consumes the current layer before interruption can grant retention", () => {
+    let layersAtEnd;
     const { state, host, execution } = setup({
         onEnd(current, source) {
-            assert.equal(paralysisStacks(current, source), 1);
+            layersAtEnd = paralysisStacks(current, source);
             return effects.install(current, source, paralysisRetention(1), effectInitial).state;
         },
     });
@@ -96,6 +97,7 @@ test("the two-second timer consumes the current layer before interruption can gr
     current = advance(current, execution, 59);
     assert.equal(paralysisStacks(current, host), 2);
     current = advance(current, execution, 60);
+    assert.equal(layersAtEnd, 1);
     assert.equal(paralysisStacks(current, host), 1);
     assert.equal(isPalsying(current, host), true);
     assert.equal(execution.get(current), undefined);

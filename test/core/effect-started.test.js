@@ -106,7 +106,7 @@ test("nested installation and removal preserve the old winner until the incoming
     assert.deepEqual(trace, ["enabled", "strong", "nested", "disabled", "enabled"]);
 });
 
-test("listeners skip themselves and other hosts and lose eligibility immediately when disabled or ended", () => {
+test("started rechecks local registrations and listener eligibility during dispatch", () => {
     const trace = [];
     const host = spawn(battle(), { id: "host", hooks: Hooks.empty() }, [1, 1]);
     const inhibitor = definition("inhibitor");
@@ -115,6 +115,9 @@ test("listeners skip themselves and other hosts and lose eligibility immediately
             effect.definition === inhibitor,
         ),
         onInstall(state, self) {
+            state = register(state, self, "revoke", 3, battle =>
+                effects.removeStartedHook(battle, effects.ref(self), hookId(self, "revoked")));
+            state = register(state, self, "revoked", 2, () => assert.fail("revoked listener"));
             state = register(state, self, "pause", 1, (battle, incoming) => {
                 trace.push(incoming);
                 return effects.setEnabled(battle, effects.ref(self), false);
