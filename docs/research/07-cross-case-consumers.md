@@ -12,6 +12,6 @@
 | 鼓舞竞争倍率与贡献量 | 空 | — | S2 实际标准鼓舞来源，参与同一按属性的跨来源竞争。[Case 19](cases/19-effect-selection-and-immunity.md) · [Case 98](cases/98-bard-inspiration-seaborn-and-dust.md) |
 | 冻结标准构成 | — | 极光 | S2 实际标准寒冷配对及有效冻结查询，是与精确冻结清洗交互的生产方而非清洗者。[极光既有配方证据](../content/operators/defender/duelist/aurora.md) · [Case 100](cases/100-gnosis-cold-freeze-and-fragility.md) |
 | 距离伤的公式来源与实际伤害来源 | 暗索、夜魔 | — | 暗索 X 与夜魔 S2 的距离伤实际复用该机制族，保留真实源结算但不读取该来源的公式／穿透。[Case 15](cases/15-locomotion-native-semantics.md) · [Case 105](cases/105-hookmaster-harpoon-and-vortex.md) · [Case 106](cases/106-pusher-weedy-cannon-and-rupture.md) |
-| 标准 rupture 竞争身份 | 夜魔 | — | S2 与温蒂及工程蓄水炮使用同一竞争键和延长政策，保留初次来源、威力及采样相位。[Case 106](cases/106-pusher-weedy-cannon-and-rupture.md) |
+| 原生 `rupture` 覆盖键 | 夜魔 | — | 原生 S2 与温蒂及工程蓄水炮共用覆盖键，见 [Case 106](cases/106-pusher-weedy-cannon-and-rupture.md)。项目不实现跨干员续期，见 [#23](../architecture/gaps.md#23-移动创伤的跨干员续期)。 |
 
 去重：**9 名名单外干员**，其中直接契约使用者 6 名（松桐、凯尔希·思衡托、缇缇、空、暗索、夜魔），其余 3 名为同场实际供给、报告消费或配对冻结生产方（假日威龙陈、新约能天使、极光）。同一机制的多个消费者不另建重复案例；松桐与夜魔各在两行出现，不重复计人数。

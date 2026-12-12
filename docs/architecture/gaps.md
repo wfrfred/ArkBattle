@@ -9,11 +9,11 @@
 
 | 维度 | 统计 | 说明 |
 | --- | --- | --- |
-| 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
+| 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
 | 已落地 | **12 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离 |
-| 接受差异，不实现 | **1 项（`#10`）** | [真实弹道发射者](#10-真实弹道发射者)保留编号，记录已知差异与重评条件 |
-| 待讨论 / 待落地 | **11 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
+| 待讨论 / 待落地 | **10 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -25,7 +25,7 @@
 | | **#14** | 标准额度盾按最终 HP 伤害类型准入 | Effect (`protection`) | 已落地 | 无管线改动 |
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 已落地 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 已落地 | 复用现有限制和查询 |
-| | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22**（已满足） |
+| | **#23** | [移动创伤的跨干员续期](#23-移动创伤的跨干员续期) | Effect | 接受差异，不实现 | 温蒂与工程蓄水炮同组，夜魔独立 |
 | **第 2 档** 单能力窄口原语 | **#12** | 更新已有 Unit 的世界坐标 | Unit | 已落地 | 独立 |
 | | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 已落地 | 独立 |
 | | **#7** | 新 Unit 静默恢复已生效技能活动期 | Skill | 已落地 | 独立 |
@@ -35,7 +35,7 @@
 | **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 已落地 | `Prepared.initial` |
 | | **#10** | [真实弹道发射者](#10-真实弹道发射者) | HP Damage | 接受差异，不实现 | 保留现有 Request，由 Content 显式传递所需信息 |
 | | **#19** | `Basis` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Basis.power` |
-| | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 解锁 **#23** |
+| | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 供移动距离伤害使用 |
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
 | | **#11** | 标准庇护原位调强 + `DEFAULT` 动态重新竞争 | Effect (`reconcile`) | 待讨论 | 触碰覆盖竞争层 |
 | | **#15** | 同宿主其他 Effect 真实首次开始同步观察 + 合法终止 `INSTALLING` Ref | Effect (`install`) | 待讨论 | 触碰安装生命周期内核 |
@@ -80,11 +80,10 @@
 - **消费者**：干员 10（克莱门莎、黍、余、暴躁铁皮、烛煌、白铁、酒神、遥、隐德来希、安洁莉娜）+ 名单外 1（缇缇）+ 模式生产者 2（霍尔海雅 / 安洁莉娜 ISW）；敌人 27 家族 / 34 ID（另含名单外派生血珀 `1367`）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)、[Case 99](../research/cases/99-stainless-devices-and-host-attack.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)–[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
-#### #23 标准 `rupture`（移动创伤）
-- **位置**：`src/core/effects/`
-- **目标与现态**：新增跨来源共享覆盖键与 `EXTEND` 策略的标准 `rupture` 工厂，续期时保留首源、每格伤害、相位与采样基线；沿用自采距离、单次位移 `> 4` 格拒伤及结束采样政策，不新增全局距离时钟。无源公式由已落地的 **#22** 提供。
-- **消费者**：干员 1（温蒂本体及蓄水炮）+ 名单外 1（夜魔 S2）。
-- **依据**：[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
+#### #23 移动创伤的跨干员续期
+- **裁决（2026-12-12）**　接受差异，不实现。移出 Core 待办，不新增标准 `rupture` 工厂或全局竞争键。
+- **原生配置**　[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md) 记载温蒂 S3、工程蓄水炮和夜魔 S2 共用 `rupture` 覆盖键，后施加者仅补足首项剩余时间。配置本身无法确认该跨干员联动是否出于设计意图。
+- **项目选择**　接入时由 Content 让温蒂和工程蓄水炮共用一个 `EXTEND` 组，保留首源、威力、采样基线和相位。夜魔的移动创伤和减速独立于该组。两组可同时结算距离伤害，互不续期。距离采样与无源公式仍沿用 [Navigation](navigation.md#强制位移) 和 [Resource](resource.md#固定-request-与当前工作值)。
 
 ---
 

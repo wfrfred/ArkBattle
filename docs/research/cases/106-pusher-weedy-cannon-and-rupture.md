@@ -15,8 +15,9 @@
 - N：水炮 category=装置、卡 UNIQUE、有限供给、人口0、阻挡0；两类空格部署，5费、离场后35s再部署，精一15s／精二20s自动销毁，亦可手撤，返还普通半费规则仅适用于手撤；源离场 `die_to_kill_token` 清场，初始/结束补牌使用 charge_token 标准。炮攻击 2.4s，3-2（自身及前三格），单体最近地面敌人；追踪速10，force 0，精二基础力+1。攻击动画 Attack_Loop 119F、第1F事件，缩放至攻击周期；不是因为素材有 Attack_Begin/End 就额外接两段动作。S3 专属 sktok_weedy_token 由主人触发才用，不能单独手动免费开；26F第10F发射，最近地空敌人，范围4-1且独立从炮的面向和空间选取，炮自身是施力来源。社区明确伤害 ATK 采用温蒂而非炮面板，技能等级跟随主人，本体和水炮各有弹体，两个力档各自读取，不合并成一笔高力推击。武器一技能和二技能不触发炮 S3。
 - N：T2 炮上安装 base_force_level=1；x-5 是中心和四邻格，periodic_sp 只给所属温蒂（每3s +1），离开接触/移除光环结束精确子项；非永久增加自主回技，技能阻回正常适用。X2/3 的炮光环对温蒂的同一接触条件分别给 ATK+15/20%、间隔2.5/2s，非炮自身加ATK。Y2/3 修改 token 冷却 −5/−8s；一级 Y 动态力只给温蒂，不转移给炮。X1 `return_deploy_cost` 事件13 先判实际 root tile 类型 ALL/RANGED，再 #103592 取 in-field COST×0.5 转整后 ModifyCost；先全额支付后返费，普通撤退返费独立。现 Core entered 已有本次部署 cost 以及 DP.modify；无需新卡费用模板，不以原始静态费用取代。
 
-## 标准 rupture（独立新契约；#23）
+## 移动创伤的原生覆盖键与项目取舍
 
 - N：温蒂本体 S3 附件 weedy_s_3[rupture]、炮 S3 weedy_s_3_token[rupture]，以及独立干员夜魔 S2 nightm_s_2 均用 templateKey=rupture、overrideKey=rupture、overrideType=3。跨三种来源按目标只保留首项、仅刷新剩余期限（不缩短原剩余期限），不改变首源、首威力、采样基线或周期相位。此身份既不等同各自的 knockback 也不等同钩索X牵引伤；后者使用独立 key 与结束条件。夜魔 S2 专三实际 value=1200，duration=10s、interval=.066；温蒂各级 value=1200、duration=4–8s，interval=.066。
 - N：Holder rupture 事件0初始化基线、事件2周期结算、事件1结束再结算。原生采用累计实际距离（自主/受力均可），差值>4格时仅更新基线，0距离不产生实际 HP 扣减。每格固定威力×距离差，真实 BUFF 输出，非随当前来源 ATK、普通攻击倍率、重量或名义推进距离。来源伤害分账与无源公式按 Case105/#22，而不是在这里重定义伤害权限。
-- D：按既定 [Navigation](../../architecture/navigation.md#强制位移) 政策由独立 Effect 自采实际 Unit.position，不新建全局5帧累计时钟；记录基线、移动增量，周期约2 Tick，结束额外收尾。保持 EXTEND 的首项原生 ID 竞争组、来源与基线。Core 已支持 EXTEND 刷新，缺少跨来源标准 Definition 和对应接入程序；推荐在 Core effects 中建 rupture，项目既定 #22 的真实伤害接口提供公式/来源分离。先后两来源分别以不同威力和期限测试，切勿在来源代码各建一个私有 ID。除本项无新增公共行为架构裁决。
+- D　[项目裁决 #23](../../architecture/gaps.md#23-移动创伤的跨干员续期) 接受差异，不实现温蒂与夜魔之间的跨干员续期。温蒂和工程蓄水炮共用一个 `EXTEND` 组，续期保留首源、威力、基线和相位。夜魔 S2 独立，两组重叠时分别结算。
+- D　按 [Navigation](../../architecture/navigation.md#强制位移) 政策由各 Effect 自采 `Unit.position`，周期约 2 Tick，结束时再采样。单次距离差超过 4 格时只更新基线。沿用 [#22 的公式来源分离](../../architecture/resource.md#固定-request-与当前工作值)，不新增全局距离时钟。
