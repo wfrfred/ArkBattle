@@ -98,7 +98,7 @@ function hit(state, target, nature, options = null) {
         source: null, killer: null, target, attackType: "NORMAL", applyWay: "NONE", nature,
         attackHit: null, hitRecovery: true, parameters: parameters(100, "TRUE"),
     };
-    return hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), options);
+    return hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), options);
 }
 
 test("isolate retains presence and its own timed identity through combination immunity", () => {
@@ -141,7 +141,7 @@ test("isolate retains presence and its own timed identity through combination im
         source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
         parameters: { type: "EROSION", power: 100 },
     };
-    const injury = epDamage.applyDamage(request, epDamage.calculateDamage(work, request, null), {
+    const injury = epDamage.apply(epDamage.output(epDamage.formula(work, request, request.source)), {
         exclude: [], forbidden: new Set(), ignore: r => r === invincibleEpDamageRestriction,
     });
     assert.equal(injury.value.type, "REJECTED");

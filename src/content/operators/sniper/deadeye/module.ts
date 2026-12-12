@@ -13,7 +13,7 @@ export function distanceDamage(bonus: DistanceBonus | null): Hooks {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(damage.output, {
+    return Hooks.empty().set(damage.sourceOutput, {
         id: "deadeye/distance-damage",
         priority: 0,
         invoke(battle, { request }, amount) {

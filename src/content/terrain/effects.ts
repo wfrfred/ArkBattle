@@ -1,12 +1,7 @@
 import type { Ref } from "../../core/common/ref.js";
 import type { State as BattleState } from "../../core/battle/index.js";
 import { roundToEven } from "../../core/common/math.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-    type Nature,
-} from "../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal, type Nature } from "../../core/battle/resource/hp/damage/index.js";
 
 import * as effects from "../../core/effect/index.js";
 import { type Definition, type Effect, ref as effectRef } from "../../core/effect/index.js";
@@ -118,7 +113,7 @@ function damage(battle: BattleState, host: Ref<Unit>, amount: number, nature: Na
         },
     });
 
-    return applyDamage(request, calculateDamage(battle, request, null), null).state;
+    return deal(battle, request).state;
 }
 
 export function createInfectionEffect(params: InfectionParams): InfectionDefinition {

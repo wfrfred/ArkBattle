@@ -35,7 +35,7 @@ export function createS2(
             group: null,
             value: [modifier({ addition: skill.speed })],
         }),
-        setHook(ep.output, {
+        setHook(ep.sourceOutput, {
             id: skill.id,
             priority: 0,
             invoke(battle, { request }, amount) {
@@ -51,7 +51,10 @@ export function createS2(
             },
         }),
     );
-    const end = compose(actions.removeSpeedContribution(skill.id), removeHook(ep.output, skill.id));
+    const end = compose(
+        actions.removeSpeedContribution(skill.id),
+        removeHook(ep.sourceOutput, skill.id),
+    );
     const opening = startup.create("harold/skill-startup", 10);
     const definition = {
         id: skill.id,

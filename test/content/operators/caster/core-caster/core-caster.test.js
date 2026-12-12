@@ -7,6 +7,7 @@ import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters as damageParameters } from "../../../../helpers/vitality.js";
+import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { invincible } from "../../../../../dist/core/effects/protection/index.js";
 import { create } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
@@ -31,6 +32,14 @@ test("CCR-Y gains SP during calculation against elite and boss targets even if t
     const blocked = hit(strong.state, boss.ref);
     assert.equal(blocked.value.type, "REJECTED");
     assert.equal(sp(blocked.state), sp(strong.state) + 1);
+
+    const request = hpDamage.createRequest({
+        source: normal.ref, target: elite.ref, attackHit: null, applyWay: "RANGED",
+        parameters: damageParameters(100, "ARTS"),
+    });
+    const formulated = hpDamage.formula(protectedState, request, source.ref);
+    assert.equal(sp(formulated.state), sp(protectedState) + 1);
+    assert.equal(formulated.request.source, normal.ref);
 });
 
 

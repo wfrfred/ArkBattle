@@ -83,11 +83,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) 
                         },
                     },
                 });
-                battle = damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
+                battle = damage.deal(battle, request).state;
             }
 
             return selfDestruct(battle, car);

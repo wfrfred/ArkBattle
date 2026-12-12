@@ -297,7 +297,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 - `fragile(type, ratio, priority)` 表达标准脆弱，在正数 NORMAL HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。`FragileType` 包含 GENERAL（物理／法术／真实）、PHYSICAL、ARTS、ELEMENTAL（各匹配对应 HP 类型，不含 EP）。四者各自独立 DEFAULT 竞争组，键分别为 `damage/fragile`、`damage/physical-fragile`、`damage/arts-fragile`、`damage/elemental-fragile`，同组取最高比例。各组与其他接收效果按登记优先级及顺序正常结算，不响应 LOSS、FIXED、Adjustment 或已取消工作值，不另区分攻击方式、环境来源。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)、[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)及 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
 
-- `artsDamageEnhance(ratio, priority)` 共享 `damage/arts-enhance` DEFAULT 组内选择最高有限非负比例；在来源 `damage.output` 阶段，按最终 ARTS 类型将工作值乘 `1 + ratio`，排除 LOSS。安装时登记、结束时撤除，只有当前 ACTIVE 实例参与；与目标侧 ARTS 脆弱及固定抵减独立。来源按现有派发宿主确定，遵循 [Resource](resource.md) 的 Calculate→Apply 顺序，后续接收阶段固定或取消不回溯重算来源输出。具体内容的额外攻击资格不由共享竞争组推定。依据 [Case 38 固定值抵减与来源法术倍率许可](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
+- `artsDamageEnhance(ratio, priority)` 共享 `damage/arts-enhance` DEFAULT 组内选择最高有限非负比例；在 `damage.sourceOutput` Hook 中，按最终 ARTS 类型将工作值乘 `1 + ratio`，排除 LOSS。安装时登记、结束时撤除，只有当前 ACTIVE 实例参与；与目标侧 ARTS 脆弱及固定抵减独立。来源按现有派发宿主确定，遵循 [Resource](resource.md) 的 Calculate→Apply 顺序，后续接收阶段固定或取消不回溯重算来源输出。具体内容的额外攻击资格不由共享竞争组推定。依据 [Case 38 固定值抵减与来源法术倍率许可](../research/cases/38-damage-classification-and-permissions.md#2026-12-10-补核固定值抵减与来源法术倍率许可)。
 
 ### 标准属性效果
 

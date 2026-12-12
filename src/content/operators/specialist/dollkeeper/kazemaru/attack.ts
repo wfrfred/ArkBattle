@@ -1,11 +1,7 @@
 import { topK } from "../../../../../core/common/collection/order.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
@@ -63,7 +59,7 @@ export function strike(
     }
 
     const source = host.get(battle)!;
-    const request = createRequest({
+    const request = damage.createRequest({
         source: host,
         target,
         attackHit,
@@ -73,13 +69,13 @@ export function strike(
             attack: { power: resolveAttack(battle, source), multiplier: scale },
         },
     });
-    const calculated = calculateDamage(battle, request, null);
+    const prepared = damage.output(damage.formula(battle, request, request.source));
     const current =
-        calculated.value === undefined
-            ? calculated.state
-            : (beforeApply?.(calculated.state) ?? calculated.state);
+        prepared.value === undefined
+            ? prepared.state
+            : (beforeApply?.(prepared.state) ?? prepared.state);
 
-    return applyDamage(request, { ...calculated, state: current }, null).state;
+    return damage.apply({ ...prepared, state: current }).state;
 }
 
 export function createNormal() {

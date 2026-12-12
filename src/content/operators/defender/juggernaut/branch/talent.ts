@@ -38,11 +38,7 @@ export function hooks(ratio: number | null, moduleDefense: number | null): Hooks
             };
 
             return {
-                state: healing.applyHealing(
-                    request,
-                    healing.calculateHealing(battle, request, null),
-                    null,
-                ).state,
+                state: healing.heal(battle, request).state,
                 value: undefined,
             };
         },

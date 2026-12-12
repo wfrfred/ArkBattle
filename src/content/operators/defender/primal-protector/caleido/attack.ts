@@ -12,11 +12,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { selectTarget } from "../action.js";
 import type { Caleido } from "./unit.js";
@@ -55,7 +51,7 @@ export function strike(
                 nature: "DAMAGE",
                 parameters: { type: "MANIA", power: resolveAttack(battle, source) * maniaRatio },
             };
-            battle = ep.applyDamage(request, ep.calculateDamage(battle, request, null), null).state;
+            battle = ep.deal(battle, request).state;
 
             source = host.get(battle);
 
@@ -78,7 +74,7 @@ export function strike(
                 attack: { power: resolveAttack(battle, source), multiplier: scale },
             },
         });
-        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+        battle = deal(battle, request).state;
     }
 
     return battle;

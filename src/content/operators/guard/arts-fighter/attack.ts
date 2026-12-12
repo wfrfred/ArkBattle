@@ -42,11 +42,7 @@ export function artsOutput<E extends object>(
             applyWay: "MELEE",
             parameters: { type: "ARTS", attack: { power: resolveAttack(battle, attacker) } },
         });
-        battle = damage.applyDamage(
-            request,
-            damage.calculateDamage(battle, request, null),
-            null,
-        ).state;
+        battle = damage.deal(battle, request).state;
     }
 
     return battle;

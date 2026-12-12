@@ -1,8 +1,9 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import {
-    applyDamage,
-    calculateDamage,
+    apply,
+    formula,
+    output,
     createRequest,
     sourceFormula,
     type AttackType,
@@ -41,11 +42,11 @@ export function artsDamageWithoutSourceFormula(
         parameters: { type: "ARTS", attack: { power, multiplier: scale } },
     });
 
-    return applyDamage(
-        request,
-        calculateDamage(battle, request, { exclude: [[sourceFormula, null]] }),
-        null,
-    ).state;
+    const formulated = formula(battle, request, request.source, {
+        exclude: [[sourceFormula, null]],
+    });
+
+    return apply(output(formulated)).state;
 }
 
 function reflectArts(scale: number): ReceivingHook {

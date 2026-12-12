@@ -3,14 +3,16 @@ import type * as receivingProtocol from "../../receiving.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
 import * as hooks from "../../../../hook.js";
-import type { Application, Calculated, Outcome, Parameters, Request } from "./contract.js";
+import type * as resource from "../../stage.js";
+import type { Application, Outcome, Parameters, Request } from "./contract.js";
 
 export interface Context {
     readonly request: Request;
 }
 
+export type FormulaContext = resource.FormulaContext<Request>;
+
 export interface ReceivingContext extends Context {
-    readonly calculated: Calculated;
     readonly forbidden: ReadonlySet<Reason>;
 }
 
@@ -23,13 +25,12 @@ export interface AppliedContext extends CommitContext {
 }
 
 export interface CompletedContext extends Context {
-    readonly calculated: Calculated | undefined;
     readonly outcome: Outcome;
 }
 
-export type SourceFormulaHook = hooks.Hook<Context, Parameters>;
+export type SourceFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
-export type TargetFormulaHook = hooks.Hook<Context, Parameters>;
+export type TargetFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
 export type OutputHook = hooks.Hook<Context, number>;
 
@@ -47,7 +48,7 @@ export const targetFormula = hooks.key<TargetFormulaHook, Unit & Vitality>(
     "resource.hp.healing.targetFormula",
 );
 
-export const output = hooks.key<OutputHook, Unit>("resource.hp.healing.output");
+export const sourceOutput = hooks.key<OutputHook, Unit>("resource.hp.healing.sourceOutput");
 
 export const beforeReceive = hooks.key<ReceivingHook, Unit & Vitality>(
     "resource.hp.healing.beforeReceive",

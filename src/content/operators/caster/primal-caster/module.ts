@@ -7,7 +7,7 @@ export function burstDamage(scale: number): Hooks {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(damage.output, {
+    return Hooks.empty().set(damage.sourceOutput, {
         id: "primal-caster/burst-damage",
         priority: 0,
         invoke(battle, { request }, amount) {

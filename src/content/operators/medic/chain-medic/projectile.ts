@@ -155,11 +155,7 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                     },
                 };
 
-                battle = healing.applyHealing(
-                    request,
-                    healing.calculateHealing(battle, request, null),
-                    null,
-                ).state;
+                battle = healing.heal(battle, request).state;
             }
 
             return battle;

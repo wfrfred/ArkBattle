@@ -27,7 +27,7 @@ function convertDamage(skill: Skill): ReceivingHook {
             if (
                 context.type !== "DAMAGE" ||
                 context.request.nature === "LOSS" ||
-                (context.calculated.type !== "PHYSICAL" && context.calculated.type !== "ARTS") ||
+                (context.basis.type !== "PHYSICAL" && context.basis.type !== "ARTS") ||
                 pending.type === "CANCELLED" ||
                 pending.amount <= 0
             ) {
@@ -50,8 +50,7 @@ function convertDamage(skill: Skill): ReceivingHook {
             };
 
             return {
-                state: ep.applyDamage(request, ep.calculateDamage(battle, request, null), null)
-                    .state,
+                state: ep.deal(battle, request).state,
                 value:
                     pending.type === "NORMAL"
                         ? { ...pending, amount: pending.amount * (1 - skill.damageReduction) }

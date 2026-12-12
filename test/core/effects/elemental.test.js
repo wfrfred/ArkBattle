@@ -52,7 +52,7 @@ function receiverBattle(preset = 'ALLY', overrides = {}) {
 }
 function element(work, type, tick = work.tick, power = 1000) {
   const request = { target: unitRef(getUnit(work, 0)), source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type, power } };
-  return epDamage.applyDamage(request, epDamage.calculateDamage({ ...work, tick }, request, null), null);
+  return epDamage.deal({ ...work, tick }, request);
 }
 function advance(work, tick) {
   for (let next = work.tick + 1; next <= tick; next++) {
@@ -207,7 +207,7 @@ function battle(preset, type) {
     timing: { type: 'FIXED', durationTicks: 0, triggers: [{ type: 'RELEASE', offsetTicks: 0 }] }, select,
     output(work, source, self) {
       const request = { source, target: self.state.round.targets[0], attackType: 'ADDITION', applyWay: 'MELEE', nature: 'DAMAGE', parameters: { type, power: 1000 } };
-      work = epDamage.applyDamage(request, epDamage.calculateDamage(work, request, null), null).state;
+      work = epDamage.deal(work, request).state;
       return output(work, source, self);
     },
   });
@@ -240,7 +240,7 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
   assert.equal(events.filter(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1).length, 1);
 
   const request = { target: unitRef(victim(runtime)), source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: 'NEURAL', power: 1000 } };
-  runtime = epDamage.applyDamage(request, epDamage.calculateDamage(runtime, request, null), null).state;
+  runtime = epDamage.deal(runtime, request).state;
   while (runtime.tick <= 365) events.push(...(runtime = stepBattle(runtime, [])).events);
   const cancelled = events.filter(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1);
   assert.equal(cancelled.length, 4);

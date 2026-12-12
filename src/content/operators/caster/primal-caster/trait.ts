@@ -21,10 +21,10 @@ export function epFromArtsDamage(id: string, type: Type, ratio: number): damage.
     return {
         id,
         priority: 0,
-        invoke(battle, { request, calculated, received }) {
+        invoke(battle, { request, basis, received }) {
             const target = request.target.get(battle);
             if (
-                calculated.type !== "ARTS" ||
+                basis.type !== "ARTS" ||
                 request.nature === "LOSS" ||
                 received.amount <= 0 ||
                 target === undefined ||
@@ -43,7 +43,7 @@ export function epFromArtsDamage(id: string, type: Type, ratio: number): damage.
             };
 
             return {
-                state: ep.applyDamage(injury, ep.calculateDamage(battle, injury, null), null).state,
+                state: ep.deal(battle, injury).state,
                 value: undefined,
             };
         },

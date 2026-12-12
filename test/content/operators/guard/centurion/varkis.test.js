@@ -44,7 +44,7 @@ function setHpRatio(state, target, ratio) {
 
 function heal(state, target, power) {
     const request = { source: null, target, parameters: { power, multiplier: 1 } };
-    return healing.applyHealing(request, healing.calculateHealing(state, request, null), null).state;
+    return healing.heal(state, request).state;
 }
 
 function damageTarget(state, source, target, amount) {

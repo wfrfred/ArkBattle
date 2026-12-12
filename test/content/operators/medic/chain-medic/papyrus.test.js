@@ -20,7 +20,7 @@ const ally = (state,position,maxHp=10000,profession={base:"GUARD",sub:"FIGHTER",
     target(state,position,{side:{value:"ALLY"},vitality:vitality(maxHp),profession});
 const hit = (state,receiver,amount) => {
     const request = damage.createRequest({attackHit: null,source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
-    return damage.applyDamage(request,damage.calculateDamage(state,request,null),null).state;
+    return damage.deal(state, request).state;
 };
 const shield = (state,receiver) => {
     const parent = effects.forHost(state,receiver).find(effect=>effect.definition.id==="papyrus/healing-barrier");

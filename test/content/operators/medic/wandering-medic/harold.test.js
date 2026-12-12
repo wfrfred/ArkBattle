@@ -23,7 +23,7 @@ function ally(state, position) {
 
 function injure(state, receiver, power) {
     const request = {source: null, target: receiver, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: {type: "BURN", power}};
-    return ep.applyDamage(request, ep.calculateDamage(state, request, null), null).state;
+    return ep.deal(state, request).state;
 }
 
 const remaining = (state, receiver) => receiver.get(state).elemental.ep.BURN;
@@ -50,7 +50,7 @@ test("Critical Care prioritizes EP injury over HP and multiplies only severe EP 
     const wound = ally(medic.state, [2, 1]);
     const severe = ally(wound.state, [3, 1]);
     const request = damage.createRequest({ attackHit: null, source: null, target: wound.ref, applyWay: "NONE", parameters: {type: "TRUE", attack: {power: 8000}} });
-    let state = damage.applyDamage(request, damage.calculateDamage(severe.state, request, null), null).state;
+    let state = damage.deal(severe.state, request).state;
     state = injure(injure(state, wound.ref, 400), severe.ref, 800);
     state = chargeAndRequest(state, medic.ref, 100);
     const started = state.tick;

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/lappland/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/lord/lappland/unit.js";
-import { createRequest, calculateDamage, applyDamage } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { isSilenced, silenceImmunity } from "../../../../../dist/core/effects/abnormal/index.js";
@@ -51,7 +51,7 @@ function receive(state, target, type) {
     const request = createRequest({
         attackHit: null, source: null, target, applyWay: "NONE", parameters: { type, attack: { power: 2000 } },
     });
-    return applyDamage(request, calculateDamage(state, request, null), null);
+    return deal(state, request);
 }
 
 test("Lappland's talent silences a target on hit", () => {

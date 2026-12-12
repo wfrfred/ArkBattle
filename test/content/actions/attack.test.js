@@ -200,7 +200,7 @@ test("bound healing keeps its receivers when a later selection restriction would
             for (const target of self.state.round.targets) {
                 for (const power of [20, 5]) {
                     const request = { source, target, parameters: { power, multiplier: 1 } };
-                    state = healing.applyHealing(request, healing.calculateHealing(state, request, null), null).state;
+                    state = healing.heal(state, request).state;
                 }
             }
             return state;
@@ -218,7 +218,7 @@ test("bound healing keeps its receivers when a later selection restriction would
             source: null, target, attackHit: null,
             attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
         };
-        state = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
+        state = hpDamage.deal(state, request).state;
     }
     const [selected] = recipients(state, source).value;
     assert.equal(selected, first.ref);

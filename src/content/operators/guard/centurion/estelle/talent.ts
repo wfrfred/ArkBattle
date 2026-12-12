@@ -51,11 +51,7 @@ function selfHealing(
             };
 
             return {
-                state: healing.applyHealing(
-                    request,
-                    healing.calculateHealing(state, request, null),
-                    null,
-                ).state,
+                state: healing.heal(state, request).state,
                 value: undefined,
             };
         },

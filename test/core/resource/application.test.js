@@ -64,13 +64,13 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
             id: "formula",
             invoke(state, _context, current) { formulaCalls.push("source"); return { state, value: current }; },
         })
-        .set(hpDamage.output, {
+        .set(hpDamage.sourceOutput, {
             priority: 0,
             id: "boost",
             accepts() { formulaCalls.push("boost-accepts"); return true; },
             invoke(state, _context, current) { formulaCalls.push("boost"); return { state, value: current + 100 }; },
         })
-        .set(hpDamage.output, {
+        .set(hpDamage.sourceOutput, {
             priority: 0,
             id: "keep",
             invoke(state, _context, current) { formulaCalls.push("keep"); return { state, value: current + 1 }; },
@@ -80,7 +80,7 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
             id: "nested",
             invoke(state) {
                 const inner = damageRequest(null, units.ref(get(state, 2)), 5);
-                return { state: hpDamage.applyDamage(inner, hpDamage.calculateDamage(state, inner, null), null).state, value: undefined };
+                return { state: hpDamage.deal(state, inner).state, value: undefined };
             },
         })
         .set(hpDamage.completed, completion("source", "shared"))
@@ -133,22 +133,25 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
         }, position: [2, 0] },
     ]);
     const request = damageRequest(units.ref(get(state, 0)), units.ref(get(state, 1)), 10);
-    const first = hpDamage.calculateDamage(state, request, {
-        exclude: [[hpDamage.targetFormula, null], [hpDamage.output, "boost"], [hpDamage.beforeReceive, null], [hpDecrease.receiving, null]],
+    const formulated = hpDamage.formula(state, request, request.source, {
+        exclude: [[hpDamage.targetFormula, null], [hpDamage.sourceOutput, null]],
     });
-    assert.equal(first.value.output.amount, 11);
+    const first = hpDamage.output(formulated, {
+        exclude: [[hpDamage.sourceOutput, "boost"], [hpDamage.beforeReceive, null], [hpDecrease.receiving, null]],
+    });
+    assert.equal(first.value.initial.amount, 11);
     assert.deepEqual(formulaCalls, ["source", "keep"]);
-    const applied = hpDamage.applyDamage(request, first, null);
+    const applied = hpDamage.apply(first);
     assert.equal(applied.value.application.hpLoss, 16);
     assert.deepEqual(receptions, ["before", "outer", "late-receiving", "nested"]);
     assert.deepEqual(completions, ["nested:shared", "target:shared", "target:kept", "source:shared", "source:kept"]);
 
     formulaCalls.length = receptions.length = completions.length = 0;
     const sameName = key(hpDamage.targetFormula.name);
-    const second = hpDamage.calculateDamage(applied.state, request, { exclude: [[sameName, null]] });
-    assert.equal(second.value.output.amount, 121);
+    const second = hpDamage.output(hpDamage.formula(applied.state, request, request.source, { exclude: [[sameName, null]] }));
+    assert.equal(second.value.initial.amount, 121);
     assert.deepEqual(formulaCalls, ["source", "target", "boost-accepts", "boost", "keep"]);
-    const excluded = hpDamage.applyDamage(request, second, {
+    const excluded = hpDamage.apply(second, {
         forbidden: new Set(),
         exclude: [[hpDecrease.receiving, null], [hpDamage.completed, "shared"]],
     });
@@ -157,7 +160,7 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     assert.deepEqual(completions, ["nested:shared", "target:kept", "source:kept"]);
 
     receptions.length = completions.length = 0;
-    const normal = hpDamage.applyDamage(request, { state: excluded.state, value: second.value }, {
+    const normal = hpDamage.apply({ ...second, state: excluded.state }, {
         forbidden: new Set(),
         exclude: [[hpDamage.beforeReceive, null]],
     });
@@ -224,7 +227,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     );
     const request = damageRequest(source, target, 30);
     const missedAttack = { ...request, attackHit: "HIT_FAILED" };
-    const result = hpDamage.applyDamage(missedAttack, hpDamage.calculateDamage(state, missedAttack, null), null);
+    const result = hpDamage.deal(state, missedAttack);
     assert.equal(result.value.type, "CANCELLED");
     assert.deepEqual(result.value.received, { type: "CANCELLED", amount: 30, reason: "MISS" });
     assert.equal(get(result.state, 1).vitality.health.hp, 100);
@@ -232,7 +235,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.deepEqual(receivedSp, []);
     assert.equal(commits, 0);
 
-    const rejected = hpDamage.applyDamage(missedAttack, hpDamage.calculateDamage(state, missedAttack, null), {
+    const rejected = hpDamage.apply(hpDamage.output(hpDamage.formula(state, missedAttack, missedAttack.source)), {
         exclude: [],
         forbidden: new Set(["MISS"]),
     });
@@ -243,7 +246,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
 
     state = update(rejected.state, target, units.removeHook(hpDamage.beforeReceive, "enable-immunity"));
     state = effects.remove(state, protection);
-    const accepted = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const accepted = hpDamage.deal(state, request);
     assert.equal(accepted.value.application.hpLoss, 30);
     assert.equal(get(accepted.state, 1).skill.sp.value, 1);
     assert.deepEqual(receivedSp, [1]);
@@ -259,7 +262,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
             };
         },
     }));
-    const zeroed = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const zeroed = hpDamage.deal(state, request);
     assert.equal(zeroed.value.type, "APPLIED");
     assert.equal(zeroed.value.application.hpLoss, 0);
     assert.equal(get(zeroed.state, 1).skill.sp.value, 1);
@@ -310,8 +313,8 @@ test("a failed attack snapshot cancels before HIT and dodge, even after its sour
     state = remove(sampled.state, source, { reason: "SCRIPT" });
     state = effects.install(state, target, dodge(1, ["PHYSICAL"]), effectInitial).state;
     const request = { ...damageRequest(null, target, 30, "PHYSICAL"), attackHit: sampled.value };
-    const apply = (request, forbidden = []) => hpDamage.applyDamage(
-        request, hpDamage.calculateDamage(state, request, null), { exclude: [], forbidden: new Set(forbidden) },
+    const apply = (request, forbidden = []) => hpDamage.apply(
+        hpDamage.output(hpDamage.formula(state, request, request.source)), { exclude: [], forbidden: new Set(forbidden) },
     );
 
     const missed = apply(request, ["MISS"]);
@@ -356,7 +359,7 @@ test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant ch
     state = update(state, target, vitality.setRestriction({ group: null, id: "separate", value: separateMechanism }));
     const request = damageRequest(source, target, 30);
     const options = { exclude: [], forbidden: new Set(), ignore: restriction => restriction === invincibleHpDamageRestriction };
-    const rejected = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), options);
+    const rejected = hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), options);
     assert.equal(rejected.value.type, "REJECTED");
     assert.equal(get(rejected.state, 1).vitality.health.hp, 100);
 
@@ -377,18 +380,18 @@ test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant ch
         invoke(current) {
             current = effects.install(current, target, invincible, effectInitial).state;
             const next = damageRequest(source, target, 5);
-            const applied = hpDamage.applyDamage(next, hpDamage.calculateDamage(current, next, null), null);
+            const applied = hpDamage.deal(current, next);
             nested = applied.value.type;
             return { state: applied.state, value: undefined };
         },
     }));
-    const accepted = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), options);
+    const accepted = hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), options);
     assert.equal(accepted.value.application.hpLoss, 30);
     assert.equal(nested, "REJECTED");
     assert.equal(get(accepted.state, 1).vitality.health.hp, 70);
-    assert.equal(hpDamage.applyDamage(request, hpDamage.calculateDamage(accepted.state, request, null), null).value.type, "REJECTED");
+    assert.equal(hpDamage.deal(accepted.state, request).value.type, "REJECTED");
     state = remove(accepted.state, target, { reason: "SCRIPT" });
-    assert.equal(hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), { exclude: [], forbidden: new Set(), ignore: () => true }).value.type, "REJECTED");
+    assert.equal(hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), { exclude: [], forbidden: new Set(), ignore: () => true }).value.type, "REJECTED");
 });
 
 test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline while Applied preserves the report", () => {
@@ -399,7 +402,7 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
     const source = units.ref(get(state, 0));
     const target = units.ref(get(state, 1));
     const preparation = damageRequest(null, target, 40);
-    state = hpDamage.applyDamage(preparation, hpDamage.calculateDamage(state, preparation, null), null).state;
+    state = hpDamage.deal(state, preparation).state;
     const calls = [];
     let observed;
     let healingNotifications = 0;
@@ -444,10 +447,7 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
                     observed = application;
                     const request = healingRequest(null, target, 10);
                     return {
-                        state: hpHealing.applyHealing(
-                            request,
-                            hpHealing.calculateHealing(current, request, null), null,
-                        ).state,
+                        state: hpHealing.heal(current, request).state,
                         value: undefined,
                     };
                 },
@@ -465,10 +465,7 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
                     calls.push("beforeCommit");
                     const request = healingRequest(null, target, 25);
                     return {
-                        state: hpHealing.applyHealing(
-                            request,
-                            hpHealing.calculateHealing(current, request, null), null,
-                        ).state,
+                        state: hpHealing.heal(current, request).state,
                         value: undefined,
                     };
                 },
@@ -485,7 +482,7 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
         ),
     );
     const request = damageRequest(source, target, 30);
-    const result = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const result = hpDamage.deal(state, request);
     assert.deepEqual(calls, ["receiving", "beforeCommit", "targetApplied", "sourceApplied"]);
     assert.deepEqual(result.value.application, { before: { hp: 145, minusHp: 0 }, after: { hp: 115, minusHp: 0 }, hpLoss: 30, minusHpGain: 0 });
     assert.equal(get(result.state, 1).vitality.health.hp, 125);
@@ -504,7 +501,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     let commits = 0;
     let applied = 0;
     const preparation = damageRequest(null, source, 40);
-    state = hpDamage.applyDamage(preparation, hpDamage.calculateDamage(state, preparation, null), null).state;
+    state = hpDamage.deal(state, preparation).state;
     state = update(
         state,
         target,
@@ -516,10 +513,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
                     invoke(current, context, pending) {
                         receivingForbiddens.push(context.forbidden);
                         const recovery = healingRequest(null, source, 6);
-                        current = hpHealing.applyHealing(
-                            recovery,
-                            hpHealing.calculateHealing(current, recovery, null), null,
-                        ).state;
+                        current = hpHealing.heal(current, recovery).state;
                         const next = hpDecrease.cancel(pending, "MISS", context.forbidden);
                         if (context.forbidden.has("MISS")) {
                             assert.equal(next, pending);
@@ -546,10 +540,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
                         }
                         const reflection = damageRequest(target, source, 10);
                         return {
-                            state: hpDamage.applyDamage(
-                                reflection,
-                                hpDamage.calculateDamage(current, reflection, null), null,
-                            ).state,
+                            state: hpDamage.deal(current, reflection).state,
                             value: next,
                         };
                     },
@@ -591,7 +582,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
         ),
     );
     const request = damageRequest(source, target, 20);
-    const result = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const result = hpDamage.deal(state, request);
     assert.deepEqual(result.value, { type: "CANCELLED", received: { type: "CANCELLED", amount: 20, reason: "MISS" } });
     assert.equal(get(result.state, 0).vitality.health.hp, 56);
     assert.equal(get(result.state, 1).vitality.health.hp, 100);
@@ -599,7 +590,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     assert.equal(applied, 0);
     assert.equal(receivingForbiddens[0].size, 0);
 
-    const accepted = hpDamage.applyDamage(request, hpDamage.calculateDamage(result.state, request, null), { exclude: [], forbidden });
+    const accepted = hpDamage.apply(hpDamage.output(hpDamage.formula(result.state, request, request.source)), { exclude: [], forbidden });
     assert.equal(accepted.value.type, "APPLIED");
     assert.equal(accepted.value.received.type, "FIXED");
     assert.equal(accepted.value.application.hpLoss, 20);
@@ -618,7 +609,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
             return { state: current, value: hpDecrease.cancel(pending, "MISS", context.forbidden) };
         },
     }));
-    const independent = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const independent = hpDamage.deal(state, request);
     assert.equal(independent.value.type, "CANCELLED");
     assert.equal(independent.value.received.reason, "MISS");
     assert.equal(get(independent.state, 0).vitality.health.hp, 48);
@@ -635,7 +626,7 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
     const calls = [];
     let committedReport;
     let state = battle([
-        { hooks: Hooks.empty(), initial: {}, definition: { id: "source-without-vitality", hooks: Hooks.empty().set(hpDamage.output, {
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source-without-vitality", hooks: Hooks.empty().set(hpDamage.sourceOutput, {
             priority: 0,
             id: "strong-output", invoke(current, _context, amount) { calls.push("output"); return { state: current, value: amount * 2 }; },
         }) }, position: [0, 0] },
@@ -708,11 +699,11 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
         ),
     );
     const zeroDamage = damageRequest(source, target, 0);
-    assert.equal(hpDamage.applyDamage(zeroDamage, hpDamage.calculateDamage(state, zeroDamage, null), null).value.type, "REJECTED");
+    assert.equal(hpDamage.deal(state, zeroDamage).value.type, "REJECTED");
     assert.deepEqual(calls, ["output"]);
     calls.length = 0;
     const positiveDamage = damageRequest(source, target, 10);
-    const absorbed = hpDamage.applyDamage(positiveDamage, hpDamage.calculateDamage(state, positiveDamage, null), null);
+    const absorbed = hpDamage.deal(state, positiveDamage);
     assert.equal(absorbed.value.type, "APPLIED");
     assert.equal(absorbed.value.received.amount, 0);
     assert.equal(absorbed.value.application.hpLoss, 0);
@@ -730,7 +721,7 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
             return { state: remove(current, request.target, { reason: "SCRIPT" }), value: undefined };
         },
     }));
-    const departed = hpDamage.applyDamage(positiveDamage, hpDamage.calculateDamage(state, positiveDamage, null), null);
+    const departed = hpDamage.deal(state, positiveDamage);
     assert.equal(departed.value.type, "APPLIED");
     assert.equal(departed.value.application, committedReport);
     assert.deepEqual(departed.value.application, absorbed.value.application);
@@ -763,7 +754,7 @@ test("HP-05/06: LOSS applies against an invincible absent target without HIT rec
     state = effects.install(state, target, invincible, effectInitial).state;
     state = update(state, target, presence.disappear());
     const request = { ...damageRequest(null, target, 40), attackType: "NONE", nature: "LOSS" };
-    const applied = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const applied = hpDamage.deal(state, request);
     assert.equal(applied.value.type, "APPLIED");
     assert.equal(applied.value.application.hpLoss, 35);
     assert.equal(target.get(applied.state), undefined);
@@ -784,8 +775,7 @@ test("EP-05: environmental EP can be cancelled by a nature-specific immunity hoo
         source: null, target, attackType: "NONE", applyWay: "NONE", nature: "ENVIRONMENT",
         parameters: { type: "EROSION", power: 100 },
     };
-    const first = epDamage.calculateDamage(state, environment, null);
-    const unprotected = epDamage.applyDamage(environment, first, null);
+    const unprotected = epDamage.deal(state, environment);
     assert.equal(unprotected.value.type, "APPLIED");
     assert.equal(unprotected.value.application.epLoss, 50);
     state = update(unprotected.state, target, units.setHook(epDamage.beforeReceive, {
@@ -798,14 +788,15 @@ test("EP-05: environmental EP can be cancelled by a nature-specific immunity hoo
         }),
     }));
     const ordinary = { ...environment, nature: "DAMAGE" };
-    const accepted = epDamage.applyDamage(ordinary, epDamage.calculateDamage(state, ordinary, null), null);
+    const accepted = epDamage.deal(state, ordinary);
     assert.equal(accepted.value.type, "APPLIED");
     assert.equal(accepted.value.application.epLoss, 50);
-    const immune = epDamage.applyDamage(environment, epDamage.calculateDamage(accepted.state, environment, null), null);
+    const immune = epDamage.deal(accepted.state, environment);
     assert.equal(immune.value.type, "CANCELLED");
     assert.equal(immune.value.received.reason, "UNHURTABLE");
     assert.equal(get(immune.state, 0).elemental.ep.EROSION, 900);
-    const bypassed = epDamage.applyDamage(environment, epDamage.calculateDamage(immune.state, environment, null), {
+    const prepared = epDamage.output(epDamage.formula(immune.state, environment, environment.source));
+    const bypassed = epDamage.apply(prepared, {
         forbidden: new Set(),
         exclude: [[epDamage.beforeReceive, "environment-immunity"]],
     });
@@ -850,10 +841,7 @@ test("HP-03: Applied can recover zero HP and preserve blocking before death conf
                     hpGain: 0, minusHpLoss: 0, overflow: 0,
                 });
                 const recovery = healingRequest(null, target, 20);
-                const attempted = hpHealing.applyHealing(
-                    recovery,
-                    hpHealing.calculateHealing(zeroRecovery.state, recovery, null), null,
-                );
+                const attempted = hpHealing.heal(zeroRecovery.state, recovery);
                 assert.equal(attempted.value.type, "REJECTED");
                 const resumed = advanceActions(attempted.state);
                 assert.equal(get(resumed, 1)?.lifecycle, "ACTIVE");
@@ -895,7 +883,7 @@ test("HP-03: Applied can recover zero HP and preserve blocking before death conf
         },
     }));
     const request = damageRequest(source, target, 100);
-    const result = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), {
+    const result = hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), {
         forbidden: new Set(),
         exclude: [[hpDecrease.targetKilled, "kill-reward"]],
     });
@@ -914,7 +902,7 @@ test("HP-03: Applied can recover zero HP and preserve blocking before death conf
             return { state: vitality.increaseHp(current, target, 20).state, value: undefined };
         },
     }));
-    const rescued = hpDamage.applyDamage(request, hpDamage.calculateDamage(rescuing, request, null), null);
+    const rescued = hpDamage.deal(rescuing, request);
     assert.equal(rescued.value.killed, false);
     const guard = get(rescued.state, 1);
     assert.equal(guard.lifecycle, "ACTIVE");
@@ -994,7 +982,7 @@ test("KILL-02: nested damage owns its kill even while Lifetime defers the victim
         id: "additional-damage",
         invoke(current) {
             const request = { ...damageRequest(otherSource, target, 40), killer };
-            nested = hpDamage.applyDamage(request, hpDamage.calculateDamage(current, request, null), null);
+            nested = hpDamage.deal(current, request);
             assert.equal(get(nested.state, target.id).lifecycle, "ENDING");
             return { state: nested.state, value: undefined };
         },
@@ -1003,7 +991,7 @@ test("KILL-02: nested damage owns its kill even while Lifetime defers the victim
         id: "damage-on-end", group: null, initialize: () => ({}),
         onEnd(current) {
             const request = damageRequest(source, target, 10);
-            outer = hpDamage.applyDamage(request, hpDamage.calculateDamage(current, request, null), null);
+            outer = hpDamage.deal(current, request);
             assert.equal(get(outer.state, target.id).lifecycle, "ENDING");
             return outer.state;
         },
@@ -1037,12 +1025,12 @@ test("KILL-02: damage started by Completed cannot change the already determined 
         invoke(current, { outcome }) {
             observed = outcome;
             const request = damageRequest(null, target, 40);
-            nested = hpDamage.applyDamage(request, hpDamage.calculateDamage(current, request, null), null);
+            nested = hpDamage.deal(current, request);
             return { state: nested.state, value: undefined };
         },
     }));
     const request = damageRequest(source, target, 10);
-    const result = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const result = hpDamage.deal(state, request);
 
     assert.equal(observed.killed, false);
     assert.equal(result.value.killed, false);
@@ -1086,11 +1074,14 @@ test("HP Healing accepts full resources and absent patients while damage require
         ),
     ));
     const request = { source: target, target, parameters: { power: 25, multiplier: 2 } };
-    const calculated = hpHealing.calculateHealing(state, request, null);
-    assert.equal(calculated.value.amount, 50);
-    assert.equal(get(calculated.state, 0).vitality.health.hp, 100.5);
+    const formulated = hpHealing.formula(state, request, request.source);
+    assert.equal(formulated.value.amount, 50);
+    const prepared = hpHealing.output(formulated);
+    assert.equal(prepared.request, request);
+    assert.deepEqual(prepared.value.initial, { type: "NORMAL", amount: 50 });
+    assert.equal(get(prepared.state, 0).vitality.health.hp, 100.5);
     assert.deepEqual(calls, []);
-    const full = hpHealing.applyHealing(request, calculated, null);
+    const full = hpHealing.apply(prepared);
     assert.equal(full.value.type, "APPLIED");
     assert.equal(full.value.received.amount, 40);
     assert.deepEqual(full.value.application, { before: { hp: 100.5, minusHp: 0 }, after: { hp: 100.5, minusHp: 0 }, hpGain: 0, minusHpLoss: 0, overflow: 40 });
@@ -1101,26 +1092,26 @@ test("HP Healing accepts full resources and absent patients while damage require
         type: "TRUE", attack: { power: 30, multiplier: 1, addition: 0 },
     } };
     const epLoss = { target, source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 200 } };
-    state = hpDamage.applyDamage(hpLoss, hpDamage.calculateDamage(full.state, hpLoss, null), null).state;
-    state = epDamage.applyDamage(epLoss, epDamage.calculateDamage(state, epLoss, null), null).state;
+    state = hpDamage.deal(full.state, hpLoss).state;
+    state = epDamage.deal(state, epLoss).state;
     assert.equal(get(state, 0).vitality.health.hp, 70.5);
     assert.equal(get(state, 0).elemental.ep.NEURAL, 800);
 
     state = update(state, target, presence.disappear());
-    assert.equal(hpDamage.applyDamage(hpLoss, hpDamage.calculateDamage(state, hpLoss, null), null).value.type, "REJECTED");
-    assert.equal(epDamage.applyDamage(epLoss, epDamage.calculateDamage(state, epLoss, null), null).value.type, "REJECTED");
-    const hpRestored = hpHealing.applyHealing(request, hpHealing.calculateHealing(state, request, null), null);
+    assert.equal(hpDamage.deal(state, hpLoss).value.type, "REJECTED");
+    assert.equal(epDamage.deal(state, epLoss).value.type, "REJECTED");
+    const hpRestored = hpHealing.heal(state, request);
     assert.equal(hpRestored.value.application.hpGain, 30);
     assert.deepEqual(damageCommits, [[100.5, 70.5]]);
     const epRequest = { target, source: null, parameters: { power: 100 } };
-    const epRestored = epHealing.applyHealing(epRequest, epHealing.calculateHealing(hpRestored.state, epRequest, null), null);
+    const epRestored = epHealing.heal(hpRestored.state, epRequest);
     assert.equal(epRestored.value.application.epGain.NEURAL, 100);
     state = epRestored.state;
 
     state = update(state, target, presence.appear([0, 0]));
-    const hpAccepted = hpDamage.applyDamage(hpLoss, hpDamage.calculateDamage(state, hpLoss, null), null);
+    const hpAccepted = hpDamage.deal(state, hpLoss);
     assert.equal(hpAccepted.value.application.hpLoss, 30);
-    const epAccepted = epDamage.applyDamage(epLoss, epDamage.calculateDamage(hpAccepted.state, epLoss, null), null);
+    const epAccepted = epDamage.deal(hpAccepted.state, epLoss);
     assert.equal(epAccepted.value.application.epLoss, 200);
 });
 

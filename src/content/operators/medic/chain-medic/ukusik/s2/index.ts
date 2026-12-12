@@ -91,19 +91,14 @@ export function createS2(parameters: Parameters, skill: Skill) {
                     hitRecovery: false,
                     parameters: { type: "TRUE", attack: { power: amount } },
                 });
-                battle = damage.applyDamage(
+                battle = damage.apply({
+                    state: battle,
                     request,
-                    {
-                        state: battle,
-                        value: {
-                            type: "TRUE",
-                            power: amount,
-                            formulaAmount: amount,
-                            output: { type: "NORMAL", amount },
-                        },
+                    value: {
+                        basis: { type: "TRUE", power: amount },
+                        initial: { type: "NORMAL", amount },
                     },
-                    null,
-                ).state;
+                }).state;
 
                 if (ref(active).get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;

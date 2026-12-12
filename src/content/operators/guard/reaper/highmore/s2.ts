@@ -61,11 +61,7 @@ function deathHealing(ratio: number): Definition<object, Unit> {
                         };
 
                         return {
-                            state: hp.applyHealing(
-                                request,
-                                hp.calculateHealing(battle, request, null),
-                                null,
-                            ).state,
+                            state: hp.heal(battle, request).state,
                             value: undefined,
                         };
                     },

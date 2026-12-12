@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import {
@@ -66,7 +62,7 @@ export function strikeTargets(
                 attack: { power: resolveAttack(battle, attacker), multiplier: scale },
             },
         });
-        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+        battle = deal(battle, request).state;
     }
 
     return battle;

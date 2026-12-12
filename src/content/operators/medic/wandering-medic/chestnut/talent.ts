@@ -27,7 +27,7 @@ export function outputHooks(groundScale: number, skillMultiplier?: HealingMultip
 
     const restoreMultiplier = skillMultiplier ?? (() => 1);
 
-    return Hooks.empty().set(ep.output, {
+    return Hooks.empty().set(ep.sourceOutput, {
         id: "chestnut/elemental-healing",
         priority: 0,
         invoke(state, { request }, amount) {

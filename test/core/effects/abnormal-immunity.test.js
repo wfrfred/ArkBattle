@@ -284,7 +284,7 @@ test("sleep combo immunity withdraws the complete sleep mechanism, not unrelated
     function permissions(current) {
         const hp = damage(current, { attackHit: null, source: other, target: host, parameters: parameters(1, "TRUE") });
         const request = { source: other, target: host, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 1 } };
-        const ep = epDamage.applyDamage(request, epDamage.calculateDamage(current, request, null), null);
+        const ep = epDamage.deal(current, request);
         return [
             allowsRestrictions(current, other.get(current))(host.get(current)),
             hp.value.type,
@@ -347,7 +347,7 @@ function neuralBurst(state, host) {
         source: null, target: host, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
         parameters: { type: "NEURAL", power: 1000 },
     };
-    return epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null).state;
+    return epDamage.deal(state, request).state;
 }
 
 const find = (state, host, id) => effects.forHost(state, host).find(effect => effect.definition.id === id);

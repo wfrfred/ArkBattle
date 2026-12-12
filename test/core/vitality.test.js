@@ -69,7 +69,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
         parameters: { type: "TRUE", attack: { power: amount, multiplier: 1, addition: 0 } },
     });
     const initialLoss = loss(60);
-    state = hpDamage.applyDamage(initialLoss, hpDamage.calculateDamage(state, initialLoss, null), null).state;
+    state = hpDamage.deal(state, initialLoss).state;
     assert.deepEqual(damageCommits, [[100, 40]]);
     state = effects.install(state, target, healFree, effectInitial).state;
     state = effects.install(state, target, {
@@ -126,7 +126,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
         },
     }));
     const lethal = loss(200);
-    state = hpDamage.applyDamage(lethal, hpDamage.calculateDamage(state, lethal, null), null).state;
+    state = hpDamage.deal(state, lethal).state;
     assert.equal(get(state, 0), undefined);
 });
 
@@ -180,7 +180,7 @@ test("HP-08: Health protection commits before its consequences and preserves the
                         }));
                         const recovery = healingRequest(null, request.target, 10);
                         return {
-                            state: hpHealing.applyHealing(recovery, hpHealing.calculateHealing(current, recovery, null), null).state,
+                            state: hpHealing.heal(current, recovery).state,
                             value: undefined,
                         };
                     },
@@ -209,7 +209,7 @@ test("HP-08: Health protection commits before its consequences and preserves the
         },
     }));
     const request = damageRequest(source, target, 150);
-    const protectedHit = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), {
+    const protectedHit = hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), {
         exclude: [[vitality.lossCommitting, null], [vitality.lossCommitted, null]], forbidden: new Set(),
     });
     assert.equal(protectedHit.value.type, "APPLIED");
@@ -233,7 +233,7 @@ test("HP-08: Health protection commits before its consequences and preserves the
             return { state: remove(current, context.request.target, { reason: "SCRIPT" }), value };
         },
     }));
-    const unavailable = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const unavailable = hpDamage.deal(state, request);
     assert.deepEqual(unavailable.value, { type: "UNAVAILABLE", received: { type: "FIXED", amount: 150 } });
     assert.equal(get(unavailable.state, target.id), undefined);
     assert.equal(committed, 1);
@@ -288,13 +288,13 @@ test("HP-09: Vitality settles life debt across damage, recovery and MaxHP change
     state = update(state, target, vitality.setMaxMinusHpRatio(1));
 
     const initial = damageRequest(null, target, 150);
-    const first = hpDamage.applyDamage(initial, hpDamage.calculateDamage(state, initial, null), null);
+    const first = hpDamage.deal(state, initial);
     assert.deepEqual(first.value.application, {
         before: { hp: 100, minusHp: 0 }, after: { hp: 1, minusHp: 50 }, hpLoss: 99, minusHpGain: 50,
     });
     assert.equal(first.value.killed, false);
     const followUp = damageRequest(null, target, 30);
-    const second = hpDamage.applyDamage(followUp, hpDamage.calculateDamage(first.state, followUp, null), null);
+    const second = hpDamage.deal(first.state, followUp);
     assert.deepEqual(get(second.state, 0).vitality.health, { hp: 1, minusHp: 80 });
     assert.equal(second.value.application.hpLoss, 0);
     assert.equal(second.value.application.minusHpGain, 30);
@@ -331,8 +331,7 @@ test("HP-09: Vitality settles life debt across damage, recovery and MaxHP change
     assert.deepEqual([committing, committed, healing], [2, 2, 0]);
 
     const capacityRecovery = healingRequest(units.ref(get(lowerCapacity, 1)), target, 1);
-    const departedRecovery = hpHealing.applyHealing(capacityRecovery,
-        hpHealing.calculateHealing(lowerCapacity, capacityRecovery, null), null);
+    const departedRecovery = hpHealing.heal(lowerCapacity, capacityRecovery);
     assert.equal(departedRecovery.value.type, "APPLIED");
     assert.equal(departedRecovery.value.application, capacityReport);
     assert.deepEqual(capacityReport.before, { hp: 1, minusHp: 80 });
@@ -343,18 +342,18 @@ test("HP-09: Vitality settles life debt across damage, recovery and MaxHP change
     assert.equal(recoveryEvents[0].amount, 0);
 
     const recovery = healingRequest(null, target, 100);
-    const restored = hpHealing.applyHealing(recovery, hpHealing.calculateHealing(second.state, recovery, null), null);
+    const restored = hpHealing.heal(second.state, recovery);
     assert.deepEqual(restored.value.application, {
         before: { hp: 1, minusHp: 80 }, after: { hp: 21, minusHp: 0 }, hpGain: 20, minusHpLoss: 80, overflow: 0,
     });
     const excess = healingRequest(null, target, 200);
-    const overflowing = hpHealing.applyHealing(excess, hpHealing.calculateHealing(restored.state, excess, null), null);
+    const overflowing = hpHealing.heal(restored.state, excess);
     assert.deepEqual(overflowing.value.application, {
         before: { hp: 21, minusHp: 0 }, after: { hp: 100, minusHp: 0 }, hpGain: 79, minusHpLoss: 0, overflow: 121,
     });
 
     const lethal = damageRequest(null, target, 20);
-    const ended = hpDamage.applyDamage(lethal, hpDamage.calculateDamage(second.state, lethal, null), null);
+    const ended = hpDamage.deal(second.state, lethal);
     assert.deepEqual(ended.value.application, {
         before: { hp: 1, minusHp: 80 }, after: { hp: 0, minusHp: 100 }, hpLoss: 1, minusHpGain: 20,
     });
@@ -409,6 +408,6 @@ test("living requires a positive HP ACTIVE host but not spatial presence", () =>
     assert.equal(vitality.living(target.get(absent)), true);
     remove(absent, target, {reason: "RETREAT"});
     const lethal = damageRequest(null, target, 100);
-    hpDamage.applyDamage(lethal, hpDamage.calculateDamage(initial, lethal, null), null);
+    hpDamage.deal(initial, lethal);
     assert.deepEqual(observed, ["retreat", "zero-hp", "death"]);
 });

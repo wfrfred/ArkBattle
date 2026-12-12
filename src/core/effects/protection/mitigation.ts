@@ -37,7 +37,7 @@ export function dodge(
         () => ({}),
         priority,
         (battle, _self, context, pending) => {
-            if (chance === 0 || !types.has(context.calculated.type)) {
+            if (chance === 0 || !types.has(context.basis.type)) {
                 return { state: battle, value: pending };
             }
 
@@ -85,7 +85,7 @@ export function shelter(ratio: number, priority = 0): ShelterDefinition {
             if (
                 pending.type !== "NORMAL" ||
                 pending.amount <= 0 ||
-                (context.calculated.type !== "PHYSICAL" && context.calculated.type !== "ARTS")
+                (context.basis.type !== "PHYSICAL" && context.basis.type !== "ARTS")
             ) {
                 return { state: battle, value: pending };
             }
@@ -110,7 +110,7 @@ export function damageReduction(
         () => ({}),
         priority,
         (battle, _self, context, pending) => {
-            if (pending.type !== "NORMAL" || context.calculated.type !== type) {
+            if (pending.type !== "NORMAL" || context.basis.type !== type) {
                 return { state: battle, value: pending };
             }
 

@@ -45,7 +45,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 公开入口为 [elemental/index.ts](../../src/core/unit/capability/elemental/index.ts)。available 只判断已知 Elemental 宿主的 ACTIVE 与生命资格，不含空间存在。实际接收还检查 Recovery 是否建立及相应 Restriction；当前中立阵营默认拒绝损伤。恢复期间拒收 EP 损伤与显式恢复，安装中的根和恢复结束后仍存活的根本身不构成拒收。公开 `getRecovery(self)` 与 `isRecovering(self)` 查询当前恢复；恢复型别读取 Recovery.type，`currentType` 仍只查询损伤最深的 EP 型别。根身份查询使用实际 Effect Ref。
 
-损伤规则读取 `{self,request,type}`，type 来自本次 Calculated；恢复规则读取 `{self,request}`。两者分别登记，不借用 HP 接收规则。无敌和 Presence 通过 EP 损伤限制表达；Presence 不直接限制明确恢复、自然回复或已有 Burst。Targeting 的 EP 谓词另检查目标侧限制、阵营与需要恢复的资源，不为候选查询伪造完整计算结果；HP 行动附加 EP 输出也不自动套用 EP 索敌条件。
+损伤规则读取 `{self,request,type}`，type 来自本次 `basis.type`；恢复规则读取 `{self,request}`。两者分别登记，不借用 HP 接收规则。无敌和 Presence 通过 EP 损伤限制表达；Presence 不直接限制明确恢复、自然回复或已有 Burst。Targeting 的 EP 谓词另检查目标侧限制、阵营与需要恢复的资源，不为候选查询伪造完整计算结果；HP 行动附加 EP 输出也不自动套用 EP 索敌条件。
 
 EP Damage.Request 必填 nature=DAMAGE／ENVIRONMENT，环境身份由输出方显式提供。Restriction、BeforeReceive／Receiving 等直接读取 request.nature，沿现有流程拒绝或取消本笔环境损伤；标签不改变抗性公式、Burst 或 Hook 派发。普通攻击的附加 EP 输出明确使用 DAMAGE。
 

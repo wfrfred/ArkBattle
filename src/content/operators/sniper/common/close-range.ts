@@ -15,8 +15,8 @@ export function closeRangeAttack(id: string, trait: CloseRange): Hooks {
     return Hooks.empty().set(damage.sourceFormula, {
         id,
         priority: 0,
-        accepts(battle, { request }) {
-            const source = request.source?.get(battle);
+        accepts(battle, { request, source: host }) {
+            const source = host?.get(battle);
             const target = request.target.get(battle);
 
             return (

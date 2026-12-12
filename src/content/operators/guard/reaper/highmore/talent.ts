@@ -13,8 +13,7 @@ export function createHooks(amount: number | null) {
                       parameters: { power: amount },
                   };
 
-                  return ep.applyHealing(request, ep.calculateHealing(battle, request, null), null)
-                      .state;
+                  return ep.heal(battle, request).state;
               }),
           );
 }

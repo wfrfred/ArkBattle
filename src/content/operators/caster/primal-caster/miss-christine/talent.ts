@@ -74,11 +74,7 @@ function receiver(scale: number): Definition<object, Unit & Vitality> {
                         });
 
                         return {
-                            state: damage.applyDamage(
-                                request,
-                                damage.calculateDamage(current, request, null),
-                                null,
-                            ).state,
+                            state: damage.deal(current, request).state,
                             value: undefined,
                         };
                     },

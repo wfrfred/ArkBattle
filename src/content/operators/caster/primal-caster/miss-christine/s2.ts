@@ -94,11 +94,7 @@ function launchField(skill: Skill) {
                     },
                 });
 
-                battle = damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
+                battle = damage.deal(battle, request).state;
             }
 
             if (ref(self).get(battle)?.lifecycle !== "ACTIVE" || !canReceiveHp(battle, target)) {
@@ -119,11 +115,7 @@ function launchField(skill: Skill) {
                     },
                 },
             });
-            battle = damage.applyDamage(
-                request,
-                damage.calculateDamage(battle, request, null),
-                null,
-            ).state;
+            battle = damage.deal(battle, request).state;
         }
 
         return battle;

@@ -68,7 +68,7 @@ export function artsHit<U extends Operator>(
         },
     });
 
-    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+    return damage.deal(battle, request).state;
 }
 
 export function createProjectile<U extends Operator>(id: string, hit: Hit<U>) {

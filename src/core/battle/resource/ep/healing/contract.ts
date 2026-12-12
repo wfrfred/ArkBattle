@@ -1,4 +1,5 @@
 import type { Ref } from "../../../../common/ref.js";
+import type * as resource from "../../stage.js";
 import type { Unit, Id } from "../../../../unit/unit.js";
 import type { Elemental } from "../../../../unit/capability/elemental/capability.js";
 import type { HealingApplication } from "../../../../unit/capability/elemental/operations.js";
@@ -20,12 +21,18 @@ export interface Request {
     readonly parameters: Parameters;
 }
 
-export interface Calculated {
+export type Stage<Value> = resource.Stage<Request, Value>;
+
+export interface Formulated {
     readonly amount: number;
 }
 
 export interface Pending {
     readonly amount: number;
+}
+
+export interface Prepared {
+    readonly initial: Pending;
 }
 
 export type Application = HealingApplication;

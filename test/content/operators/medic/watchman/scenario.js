@@ -31,7 +31,7 @@ export function hit(state, receiver, power, type = "TRUE") {
         parameters: { type, attack: { power } },
     });
 
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), null).state;
+    return damage.deal(state, request).state;
 }
 
 export const hp = (state, reference) => reference.get(state).vitality.health.hp;

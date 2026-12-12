@@ -1,9 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
@@ -63,7 +59,7 @@ export function strikeTargets(
                 attack: { power: resolveAttack(battle, source), multiplier: scale },
             },
         });
-        battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+        battle = deal(battle, request).state;
     }
 
     return battle;

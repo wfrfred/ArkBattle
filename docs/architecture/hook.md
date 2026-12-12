@@ -70,4 +70,4 @@ Exclusion 是 `[key, id]`：按 Key 对象身份匹配，id 为 null 时排除�
 
 Options.exclude 和匹配函数供领域派发器过滤候选，公共 dispatch 不解释业务键。整阶段被排除时不执行其 accepts／invoke；单项排除保留其余项的顺序和重入规则。同键若被本次操作在多个宿主派发，匹配作用于全部这些派发，不另加宿主协议。
 
-选项只属于本次调用；独立阶段、嵌套操作和内部完整操作是否接收它，由调用接口明确决定，不能隐式传播。四种 Resource 的 Calculate／Apply 分别接受选项，其适用范围和与 forbidden／Restriction 豁免的区别只在 [Resource](resource.md)维护。
+选项只属于本次调用；独立阶段、嵌套操作和内部完整操作是否接收它，由调用接口明确决定，不能隐式传播。四种伤疗的 Formula、Output 和 Apply 分别接受选项，其适用范围和与 forbidden／Restriction 豁免的区别只在 [Resource](resource.md)维护。

@@ -48,12 +48,12 @@ function reflection(id: string, scale: number): ReceivingHook {
                 },
             });
             // DamageViaAttr preserves the source identity but omits source calculation modifiers.
-            const calculated = damage.calculateDamage(battle, request, {
+            const formulated = damage.formula(battle, request, request.source, {
                 exclude: [[damage.sourceFormula, null]],
             });
 
             return {
-                state: damage.applyDamage(request, calculated, null).state,
+                state: damage.apply(damage.output(formulated)).state,
                 value: pending,
             };
         },

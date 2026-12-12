@@ -1,4 +1,4 @@
-import { output } from "../../../../core/battle/resource/ep/damage/index.js";
+import { sourceOutput } from "../../../../core/battle/resource/ep/damage/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { blocker } from "../../../../core/unit/capability/blocking/index.js";
 
@@ -7,7 +7,7 @@ export function blockedElementalDamage(scale: number): Hooks {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(output, {
+    return Hooks.empty().set(sourceOutput, {
         id: "primal-protector/blocked-elemental-damage",
         priority: 0,
         invoke(battle, { request }, amount) {

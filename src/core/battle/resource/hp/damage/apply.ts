@@ -4,7 +4,7 @@ import type { Ref } from "../../../../common/ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { canReceiveHp, canReceiveDamage } from "../../../../unit/capability/vitality/query.js";
 import { appendEvents, type Result, type State as BattleState } from "../../../state.js";
-import type { Calculated, Outcome, Request } from "./contract.js";
+import type { Basis, Outcome, Prepared, Request, Stage } from "./contract.js";
 import { decrease, confirmDeath } from "../apply.js";
 import { cancel, type Pending, type Reason } from "../decrease.js";
 import {
@@ -23,24 +23,24 @@ export interface ApplyOptions extends Options {
     readonly forbidden: ReadonlySet<Reason>;
 }
 
-export function applyDamage(
-    request: Request,
-    calculated: Result<Calculated | undefined>,
-    options: ApplyOptions | null,
+export function apply(
+    prepared: Stage<Prepared>,
+    options: ApplyOptions | null = null,
 ): Result<Outcome> {
-    let battle = calculated.state;
-    const calculation = calculated.value;
+    let battle = prepared.state;
+    const { request, value } = prepared;
     if (
-        calculation === undefined ||
-        calculation.output.amount === 0 ||
+        value === undefined ||
+        value.initial.amount === 0 ||
         !canReceiveHp(battle, request.target)
     ) {
-        return complete(battle, request, calculation, { type: "REJECTED" }, options);
+        return complete(battle, request, value?.basis, { type: "REJECTED" }, options);
     }
 
+    const { basis, initial } = value;
     const context = {
         request,
-        calculated: calculation,
+        basis,
         forbidden: options?.forbidden ?? new Set<Reason>(),
     };
     const before = dispatch<ReceivingContext, Pending, ReceivingHook>(
@@ -48,7 +48,7 @@ export function applyDamage(
         request.target,
         beforeReceive,
         context,
-        calculation.output,
+        initial,
         options,
     );
     battle = before.state;
@@ -57,7 +57,7 @@ export function applyDamage(
         return complete(
             battle,
             request,
-            calculation,
+            basis,
             before.value.type === "CANCELLED"
                 ? { type: "CANCELLED", received: before.value }
                 : { type: "REJECTED" },
@@ -74,7 +74,7 @@ export function applyDamage(
     battle = committed.state;
     const outcome = committed.value;
     if (outcome.type !== "APPLIED") {
-        return complete(battle, request, calculation, outcome, options);
+        return complete(battle, request, basis, outcome, options);
     }
 
     const { received, application } = outcome;
@@ -102,7 +102,7 @@ export function applyDamage(
     return complete(
         death.state,
         request,
-        calculation,
+        basis,
         {
             type: "APPLIED",
             received,
@@ -116,16 +116,16 @@ export function applyDamage(
 function complete(
     battle: BattleState,
     request: Request,
-    calculated: Calculated | undefined,
+    basis: Basis | undefined,
     outcome: Outcome,
     options: Options | null,
 ): Result<Outcome> {
-    if (outcome.type === "CANCELLED" && calculated !== undefined) {
+    if (outcome.type === "CANCELLED" && basis !== undefined) {
         battle = appendEvents(battle, [
             {
                 type: "DAMAGE",
                 targetUnitId: request.target.id,
-                damageType: calculated.type,
+                damageType: basis.type,
                 amount: 0,
                 tick: battle.tick,
             },
@@ -136,7 +136,7 @@ function complete(
         request.source !== null && request.source !== request.target
             ? [request.target, request.source]
             : [request.target];
-    const context = { request, calculated, outcome };
+    const context = { request, outcome };
 
     for (const owner of observers) {
         battle = dispatch(battle, owner, completed, context, undefined, options).state;

@@ -31,7 +31,7 @@ const output = (state, source, victim, power = 100) => {
         source, target: victim, applyWay: "MELEE", attackHit: null,
         parameters: { type: "PHYSICAL", attack: { power } },
     });
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), null).state;
+    return damage.deal(state, request).state;
 };
 
 test("T1 keeps separate source and enemy windows, clears unfinished timers but retains completed marks until departure", () => {
@@ -106,7 +106,7 @@ test("T2 increases natural DP recovery while deployed and heals continuously onl
             source: null, target: source.ref, applyWay: "NONE", attackHit: null,
             parameters: { type: "ARTS", attack: { power: 100 } },
         });
-        return damage.applyDamage(request, damage.calculateDamage(current, request, null), null).state;
+        return damage.deal(current, request).state;
     };
     let state = hurt(source.state);
     const baseline = hp(state, source.ref);

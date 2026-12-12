@@ -3,11 +3,7 @@ import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { roundHit, create as createAttack } from "../../../../common/actions/attack.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { targets } from "../targeting.js";
 import type { Ethan } from "./unit.js";
@@ -76,7 +72,7 @@ export function createNormal(attachments: readonly Attachment[]) {
                         attack: { power: resolveAttack(battle, attacker) },
                     },
                 });
-                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+                battle = deal(battle, request).state;
             }
 
             return battle;

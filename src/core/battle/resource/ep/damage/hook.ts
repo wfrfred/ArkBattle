@@ -1,19 +1,22 @@
 import type { Unit } from "../../../../unit/unit.js";
-import type { Elemental, Type } from "../../../../unit/capability/elemental/capability.js";
+import type { Elemental } from "../../../../unit/capability/elemental/capability.js";
+import type * as resource from "../../stage.js";
 import type * as receivingProtocol from "../../receiving.js";
 import * as hooks from "../../../../hook.js";
-import type { Application, Calculated, Parameters, Pending, Reason, Request } from "./contract.js";
+import type { Application, Basis, Parameters, Pending, Reason, Request } from "./contract.js";
 
 export interface Context {
     readonly request: Request;
 }
 
+export type FormulaContext = resource.FormulaContext<Request>;
+
 export interface OutputContext extends Context {
-    readonly type: Type;
+    readonly basis: Basis;
 }
 
 export interface ReceivingContext extends Context {
-    readonly calculated: Calculated;
+    readonly basis: Basis;
     readonly forbidden: ReadonlySet<Reason>;
 }
 
@@ -25,9 +28,9 @@ export interface AppliedContext extends CommitContext {
     readonly application: Application;
 }
 
-export type SourceFormulaHook = hooks.Hook<Context, Parameters>;
+export type SourceFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
-export type TargetFormulaHook = hooks.Hook<Context, Parameters>;
+export type TargetFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
 export type OutputHook = hooks.Hook<OutputContext, number>;
 
@@ -43,7 +46,7 @@ export const targetFormula = hooks.key<TargetFormulaHook, Unit & Elemental>(
     "resource.ep.damage.targetFormula",
 );
 
-export const output = hooks.key<OutputHook, Unit>("resource.ep.damage.output");
+export const sourceOutput = hooks.key<OutputHook, Unit>("resource.ep.damage.sourceOutput");
 
 export const beforeReceive = hooks.key<ReceivingHook, Unit & Elemental>(
     "resource.ep.damage.beforeReceive",

@@ -65,9 +65,9 @@ test("PRI-X's hidden talent increases outgoing attack multiplier during unconsum
         source: host, target: victim.ref, applyWay: "RANGED",
         parameters: { type: "ARTS", attack: { power: parameters.attributes.attack } },
     });
-    const ordinary = damage.calculateDamage(victim.state, request, null).value.output.amount;
+    const ordinary = damage.output(damage.formula(victim.state, request, request.source)).value.initial.amount;
     const state = applyParalysis(victim.state, victim.ref, createParalysisEffect(3));
-    const boosted = damage.calculateDamage(state, request, null).value.output.amount;
+    const boosted = damage.output(damage.formula(state, request, request.source)).value.initial.amount;
     near(boosted, ordinary * parameters.palsyingBonus);
 });
 
@@ -93,7 +93,7 @@ test("S2 leaves a field on the selected root tile and occupies the caster until 
     state = update(state, original.ref, appear([7, 1]));
     const arrival = target(state, [5, 1.5], { layer: { type: "AIR" }, elemental: elemental(enemyBursts) });
     const injury = { source: null, target: arrival.ref, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 1000 } };
-    state = ep.applyDamage(injury, ep.calculateDamage(arrival.state, injury, null), null).state;
+    state = ep.deal(arrival.state, injury).state;
     const firstPulse = advanceUntil(state, current => hits(current).length > 0, 60);
     assert.deepEqual(hits(firstPulse).map(hit => [hit.targetUnitId, hit.damageType]), [
         [arrival.ref.id, "ELEMENTAL"], [arrival.ref.id, "ARTS"],

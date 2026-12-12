@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
@@ -72,7 +68,7 @@ export function punch(
                 },
             });
 
-            return applyDamage(request, calculateDamage(state, request, null), null).state;
+            return deal(state, request).state;
         },
     } satisfies Pick<
         PreparedAttackDefinition<object, object, Jackie>,

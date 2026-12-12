@@ -69,11 +69,11 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                     },
                 },
             });
-            const calculated = damage.calculateDamage(battle, request, {
+            const formulated = damage.formula(battle, request, request.source, {
                 exclude: [[damage.sourceFormula, null]],
             });
 
-            return damage.applyDamage(request, calculated, null).state;
+            return damage.apply(damage.output(formulated)).state;
         },
     };
 

@@ -7,7 +7,7 @@ import * as effects from "../../../../../dist/core/effect/index.js";
 import { bind, sluggish, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { calculateDamage, createRequest } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { createRequest, formula, output } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -21,11 +21,14 @@ test("T1 counts different enemy definition IDs only, caps the post-defense bonus
     const p = resolve(profile, tables);
     const source = placeOperator(battle(), create(p), [1, 1]);
     const victim = target(source.state, [3, 0], { vitality: vitality(10000, { defense: attribute(100) }) });
-    const calculate = (state, host) => calculateDamage(state, createRequest({
-        attackHit: null,
-        source: host, target: victim.ref, applyWay: "MELEE",
-        parameters: { type: "PHYSICAL", attack: { power: 200 } },
-    }), null).value.output.amount;
+    const calculate = (state, host) => {
+        const request = createRequest({
+            attackHit: null,
+            source: host, target: victim.ref, applyWay: "MELEE",
+            parameters: { type: "PHYSICAL", attack: { power: 200 } },
+        });
+        return output(formula(state, request, request.source)).value.initial.amount;
+    };
     let state = victim.state;
     let count = 0;
     for (const [id, distinct] of [["a", true], ["a", false], ["b", true], ["c", true], ["d", true], ["e", false]]) {

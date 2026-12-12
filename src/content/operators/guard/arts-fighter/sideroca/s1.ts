@@ -27,11 +27,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     },
                 };
 
-                return healing.applyHealing(
-                    request,
-                    healing.calculateHealing(battle, request, null),
-                    null,
-                ).state;
+                return healing.heal(battle, request).state;
             },
         },
     } satisfies Definition<object, object, Sideroca>;

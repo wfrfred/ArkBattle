@@ -116,7 +116,7 @@ beforeRelease 返回继续或中断及恢复时长；released 表示已到达成
 
 每次 `output` 进入前，攻击模板已确认宿主与本轮 Execution 仍为 ACTIVE，可直接读取当前宿主。输出中发生可能同步改变状态的操作后，具体程序按后续业务资格重新读取；逐目标处理不将前一目标的宿主或执行样本作为后继资格。
 
-攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。普通直接攻击用精确 Ref 和 `canReceiveHp` 确认目标存活资格后读取实时 ATK，按 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求并执行 Calculate／Apply。入口即丧失目标资格时不发起伤害结算，区别于结算期间失去资格所产生的 Completed。延迟输出的攻击力回退、伤害来源及击杀归属归具体命中程序，见 [Projectile](projectile.md#7-命中与内容状态)。
+攻击模板不解释输出操作或决定伤疗数值。输出程序自行确定命中的接收者、数值采样与结算顺序，按实际能力要求直接调用 Core 资源操作；使用固定伤害或治疗不要求 `Offense`。普通直接攻击用精确 Ref 和 `canReceiveHp` 确认目标存活资格后读取实时 ATK，按 [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求并调用 `deal`。入口即丧失目标资格时不发起伤害结算，区别于结算期间失去资格所产生的 Completed。延迟输出的攻击力回退、伤害来源及击杀归属归具体命中程序，见 [Projectile](projectile.md#7-命中与内容状态)。
 
 output 接收当前从零开始的段序。RELEASE 每次完整执行释放许可、onRelease、释放事件与通知、output、afterOutput；OUTPUT 仅调用 output，不重复释放通知、ACTION 回复或 afterOutput。
 

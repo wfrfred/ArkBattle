@@ -54,19 +54,14 @@ function loss(
                 parameters: { type: "TRUE", attack: { power: amount } },
             });
 
-            return damage.applyDamage(
+            return damage.apply({
+                state: battle,
                 request,
-                {
-                    state: battle,
-                    value: {
-                        type: "TRUE",
-                        power: amount,
-                        formulaAmount: amount,
-                        output: { type: "NORMAL", amount },
-                    },
+                value: {
+                    basis: { type: "TRUE", power: amount },
+                    initial: { type: "NORMAL", amount },
                 },
-                null,
-            ).state;
+            }).state;
         },
     };
 }
@@ -94,8 +89,7 @@ function defer(skill: Skill): EffectDefinition<object, Recipient> {
                             context.request.nature === "LOSS" ||
                             pending.type !== "NORMAL" ||
                             pending.amount <= 0 ||
-                            (context.calculated.type !== "PHYSICAL" &&
-                                context.calculated.type !== "ARTS")
+                            (context.basis.type !== "PHYSICAL" && context.basis.type !== "ARTS")
                         ) {
                             return { state, value: pending };
                         }

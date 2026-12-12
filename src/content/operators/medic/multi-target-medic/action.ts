@@ -49,11 +49,7 @@ function heal<E extends object>(
             target,
             parameters: { power: resolveAttack(battle, source), multiplier: scale },
         };
-        battle = healing.applyHealing(
-            request,
-            healing.calculateHealing(battle, request, null),
-            null,
-        ).state;
+        battle = healing.heal(battle, request).state;
     }
 
     return battle;

@@ -37,7 +37,7 @@ function enemy(state, position) {
 
 function injure(state, host, type, power, source = null) {
     const request = { source, target: host, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: { type, power } };
-    return ep.applyDamage(request, ep.calculateDamage(state, request, null), null);
+    return ep.deal(state, request);
 }
 
 function incoming(state, host, power) {

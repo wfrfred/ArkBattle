@@ -88,7 +88,7 @@ test("T1 unlocks a single lasting dodge and module attack bonus on outputs even 
             source: source.ref, target: victim.ref, applyWay: "RANGED", attackHit: "HIT_FAILED",
             parameters: { type: "PHYSICAL", attack: { power: source.parameters.attributes.attack } },
         });
-        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+        return damage.deal(battle, request).state;
     };
     for (let i = 1; i < source.parameters.talent.count; i++) state = makeOutput(state);
     assert.equal(forHost(state, source.ref).some(e => e.definition.id === "protection/dodge"), false);

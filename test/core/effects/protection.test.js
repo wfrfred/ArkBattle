@@ -38,7 +38,7 @@ function hit(state, target, power = 100, type = "PHYSICAL", options = {}) {
         source, killer: null, target, attackType, applyWay: "NONE", nature,
         attackHit: null, hitRecovery: true, parameters: parameters(power, type),
     };
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), {
+    return damage.apply(damage.output(damage.formula(state, request, request.source)), {
         exclude: [], forbidden: new Set(forbidden),
     });
 }
@@ -339,7 +339,7 @@ test("physical and elemental fragile each select their strongest source independ
     assert.equal(hit(exposed, first, 100, "ELEMENTAL").value.application.hpLoss, 150);
     assert.equal(hit(exposed, first, 100, "ARTS").value.application.hpLoss, 150);
     const ep = { target: first, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "BURN", power: 100 } };
-    assert.equal(epDamage.applyDamage(ep, epDamage.calculateDamage(exposed, ep, null), null).value.received.amount, 100);
+    assert.equal(epDamage.deal(exposed, ep).value.received.amount, 100);
 
     const weaker = effects.remove(effects.remove(exposed, physicalHigh.value), elementalHigh.value);
     assert.equal(hit(weaker, first, 100, "PHYSICAL").value.application.hpLoss, 187.5);
@@ -398,7 +398,7 @@ test("damage reduction selects the strongest fixed amount per final HP damage ty
     }));
     assert.equal(hit(converted, first).value.application.hpLoss, 85);
     const ep = { target: first, source, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "BURN", power: 100 } };
-    assert.equal(epDamage.applyDamage(ep, epDamage.calculateDamage(protectedState, ep, null), null).value.received.amount, 100);
+    assert.equal(epDamage.deal(protectedState, ep).value.received.amount, 100);
 });
 
 test("arts damage enhancement selects the strongest source output and stacks with receiving arts fragile", () => {

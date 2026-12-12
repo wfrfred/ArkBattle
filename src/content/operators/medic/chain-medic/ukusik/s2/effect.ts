@@ -56,11 +56,7 @@ function recovery(attack: number, scale: number): effects.Definition<Recovery, T
                 parameters: { power: attack, multiplier: scale },
             };
 
-            return healing.applyHealing(
-                request,
-                healing.calculateHealing(battle, request, null),
-                null,
-            ).state;
+            return healing.heal(battle, request).state;
         },
     };
 }

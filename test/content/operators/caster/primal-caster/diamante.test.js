@@ -16,7 +16,7 @@ const profile = {elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, s
 
 function injure(state, target, power, type = "NECROSIS") {
     const request = { source: null, target, attackType:"NONE", applyWay:"NONE", nature:"DAMAGE", parameters:{type,power} };
-    return ep.applyDamage(request,ep.calculateDamage(state, request, null),null).state;
+    return ep.deal(state, request).state;
 }
 
 test("talent grants one current attack bonus for in-range necrosis recovery only", () => {

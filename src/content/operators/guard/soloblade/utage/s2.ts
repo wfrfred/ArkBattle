@@ -1,4 +1,4 @@
-import { applyDamage, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
 import { update } from "../../../../../core/unit/index.js";
@@ -37,7 +37,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                 battle = update(battle, host, apply);
                 const current = host.get(battle)!;
                 const amount = current.vitality.health.hp * skill.hpLossRatio;
-                const request = createRequest({
+                const request = damage.createRequest({
                     attackHit: null,
                     source: host,
                     target: host,
@@ -50,19 +50,14 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     },
                 });
 
-                battle = applyDamage(
+                battle = damage.apply({
+                    state: battle,
                     request,
-                    {
-                        state: battle,
-                        value: {
-                            type: "TRUE",
-                            power: amount,
-                            formulaAmount: amount,
-                            output: { type: "NORMAL", amount },
-                        },
+                    value: {
+                        basis: { type: "TRUE", power: amount },
+                        initial: { type: "NORMAL", amount },
                     },
-                    null,
-                ).state;
+                }).state;
 
                 return ref(self).get(battle)?.lifecycle === "ACTIVE"
                     ? resetAttack(battle, host, attack)

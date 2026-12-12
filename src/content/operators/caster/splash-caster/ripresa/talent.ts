@@ -13,21 +13,19 @@ import type { Parameters } from "./parameters.js";
 import type { Ripresa } from "./unit.js";
 
 export function createSplashDamage(talent: Parameters["talent"]) {
-    type Calculated = ReturnType<typeof damage.calculateDamage>["value"];
-
     const amplify =
         talent === null
-            ? (calculated: Calculated) => calculated
-            : (calculated: Calculated, targetCount: number) =>
-                  calculated?.type === "ARTS" && targetCount >= talent.minimumTargets
+            ? (prepared: damage.Prepared | undefined) => prepared
+            : (prepared: damage.Prepared | undefined, targetCount: number) =>
+                  prepared?.basis.type === "ARTS" && targetCount >= talent.minimumTargets
                       ? {
-                            ...calculated,
-                            output: {
-                                ...calculated.output,
-                                amount: calculated.output.amount * talent.scale,
+                            ...prepared,
+                            initial: {
+                                ...prepared.initial,
+                                amount: prepared.initial.amount * talent.scale,
                             },
                         }
-                      : calculated;
+                      : prepared;
 
     return function splashDamage(
         battle: BattleState,
@@ -53,15 +51,8 @@ export function createSplashDamage(talent: Parameters["talent"]) {
                 attack: { power: resolveAttack(battle, source), multiplier: attackScale },
             },
         });
-        const calculated = damage.calculateDamage(battle, request, null);
+        const prepared = damage.output(damage.formula(battle, request, request.source));
 
-        return damage.applyDamage(
-            request,
-            {
-                state: calculated.state,
-                value: amplify(calculated.value, targetCount),
-            },
-            null,
-        ).state;
+        return damage.apply({ ...prepared, value: amplify(prepared.value, targetCount) }).state;
     };
 }

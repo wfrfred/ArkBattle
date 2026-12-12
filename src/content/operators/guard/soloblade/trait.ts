@@ -1,8 +1,5 @@
-import { output } from "../../../../core/battle/resource/hp/damage/index.js";
-import {
-    applyHealing,
-    calculateHealing,
-} from "../../../../core/battle/resource/hp/healing/index.js";
+import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
+import { heal } from "../../../../core/battle/resource/hp/healing/index.js";
 import { healFree } from "../../../../core/effects/protection/index.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
@@ -33,7 +30,7 @@ export function attackHealing(amount: number): Hooks {
                 };
             },
         })
-        .set(output, {
+        .set(sourceOutput, {
             id: "soloblade/trait-heal",
             priority: 0,
             accepts(battle, { request }) {
@@ -54,11 +51,7 @@ export function attackHealing(amount: number): Hooks {
                 };
 
                 return {
-                    state: applyHealing(
-                        healRequest,
-                        calculateHealing(battle, healRequest, null),
-                        null,
-                    ).state,
+                    state: heal(battle, healRequest).state,
                     value,
                 };
             },

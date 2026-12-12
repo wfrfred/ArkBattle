@@ -135,8 +135,7 @@ export function spores(skill: Skill) {
             },
         });
 
-        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-            .state;
+        return damage.deal(battle, request).state;
     }
 
     function affect(battle: BattleState, self: projectiles.Projectile<Cloud>) {

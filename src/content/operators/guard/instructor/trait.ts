@@ -8,13 +8,13 @@ export function unblockedAttack(scale: number): Hooks {
     return Hooks.empty().set(damage.sourceFormula, {
         id: "instructor/unblocked-attack",
         priority: 0,
-        accepts(battle, { request }) {
+        accepts(battle, { request, source }) {
             const target = request.target.get(battle);
 
             return (
                 request.nature !== "LOSS" &&
                 target !== undefined &&
-                (!hasBlockable(target) || blockerOf(battle, ref(target)) !== request.source)
+                (!hasBlockable(target) || blockerOf(battle, ref(target)) !== source)
             );
         },
         invoke: (state, _context, value) => ({

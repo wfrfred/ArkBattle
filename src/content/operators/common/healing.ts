@@ -43,11 +43,7 @@ export function createTrackingHeal<H extends Unit & Sided & Offense>({
                     multiplier,
                 },
             };
-            const result = healing.applyHealing(
-                request,
-                healing.calculateHealing(battle, request, null),
-                null,
-            );
+            const result = healing.heal(battle, request);
 
             return result.value.type === "APPLIED" && onHealed !== undefined
                 ? onHealed(result.state, target)

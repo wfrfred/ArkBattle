@@ -23,7 +23,7 @@ const relocate = (state, ref, position) => update(update(state,ref,disappear()),
 function hit(state, receiver, attackType, amount) {
     const request = damage.createRequest({attackHit:null,source:null,target:receiver,attackType,applyWay:"NONE",
         parameters:{type:"TRUE",attack:{power:amount}}});
-    return damage.applyDamage(request,damage.calculateDamage(state,request,null),null).state;
+    return damage.deal(state, request).state;
 }
 
 test("S1 contact installs independent damage and weaken; after source retreat the cached output persists and contact loss ends it", () => {

@@ -623,12 +623,17 @@ Hooks.empty().set(decrease.receiving, { id: 'rewrite', priority: 0, invoke: (sta
 decrease.cancel(cancelled, 'BLOCKED');
 // @ts-expect-error an HP dodge reason is outside EP's cancellation protocol.
 resource.ep.damage.cancel({ type: 'NORMAL', amount: 10 }, 'MISS', new Set());
-declare const calculated: resource.hp.damage.Calculated;
-const fixedDamage = { ...calculated, output: decrease.fix(calculated.output) } satisfies resource.hp.damage.Calculated;
-fixedDamage.output.type satisfies 'FIXED';
+declare const prepared: resource.hp.damage.Prepared;
+const fixedDamage = { ...prepared, initial: decrease.fix(prepared.initial) } satisfies resource.hp.damage.Prepared;
+fixedDamage.initial.type satisfies 'FIXED';
 // @ts-expect-error Apply must decide whether an HP damage output is cancelled.
-const cancelledDamage: resource.hp.damage.Calculated = { ...calculated, output: cancelled };
+const cancelledDamage: resource.hp.damage.Prepared = { ...prepared, initial: cancelled };
 declare const request: resource.hp.damage.Request;
+const formulated = damage.formula(battle, request, null) satisfies resource.hp.damage.Stage<resource.hp.damage.Formulated>;
+const preparedDamage = damage.output(formulated) satisfies resource.hp.damage.Stage<resource.hp.damage.Prepared>;
+damage.apply(preparedDamage).value satisfies resource.hp.damage.Outcome;
+damage.apply({ state: battle, request, value: fixedDamage }).value satisfies resource.hp.damage.Outcome;
+damage.deal(battle, request).value satisfies resource.hp.damage.Outcome;
 const { killer, ...damageWithoutAttribution } = request;
 // @ts-expect-error attribution is explicit even if the output already has a source.
 damageWithoutAttribution satisfies resource.hp.damage.Request;

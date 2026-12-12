@@ -49,7 +49,7 @@ const timer: effects.Definition<object, Target> = {
 };
 
 export function pursuitHooks(talent: NonNullable<Parameters["pursuit"]>): Hooks {
-    return Hooks.empty().set(damage.output, {
+    return Hooks.empty().set(damage.sourceOutput, {
         id: "vulpisfoglia/pursuit",
         priority: 0,
         invoke(battle, { request }, amount) {
@@ -85,11 +85,7 @@ export function pursuitHooks(talent: NonNullable<Parameters["pursuit"]>): Hooks 
                     attack: { power: resolveAttack(battle, unit), multiplier: talent.scale },
                 },
             });
-            battle = damage.applyDamage(
-                addition,
-                damage.calculateDamage(battle, addition, null),
-                null,
-            ).state;
+            battle = damage.deal(battle, addition).state;
 
             if (
                 source.get(battle)?.lifecycle === "ACTIVE" &&

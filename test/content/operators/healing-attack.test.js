@@ -91,7 +91,7 @@ test("tracking-heal successor runs on a zero-amount APPLIED result but not CANCE
         if (!cancel) {
             // Fill the bound recipient before the projectile reaches it.
             const request = { source: null, target: patient, parameters: { power: 500, multiplier: 1 } };
-            state = healing.applyHealing(request, healing.calculateHealing(state, request, null), null).state;
+            state = healing.heal(state, request).state;
             outcomes.length = 0;
         }
         state = advanceUntil(state, s => s.events.some(e => e.type === "HEAL"), 30);

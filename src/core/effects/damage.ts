@@ -1,4 +1,4 @@
-import { output } from "../battle/resource/hp/damage/hook.js";
+import { sourceOutput } from "../battle/resource/hp/damage/hook.js";
 import type { DamageType } from "../battle/resource/hp/damage/contract.js";
 import { assertNonnegativeNumber } from "../common/assert.js";
 import { ref } from "../effect/effect.js";
@@ -31,7 +31,7 @@ export function artsDamageEnhance(ratio: number, priority = 0): ArtsDamageEnhanc
             return update(
                 battle,
                 self.ref.host,
-                setHook(output, {
+                setHook(sourceOutput, {
                     id: `@effect/${self.id}/${id}`,
                     priority,
                     invoke(current, context, amount) {
@@ -39,7 +39,7 @@ export function artsDamageEnhance(ratio: number, priority = 0): ArtsDamageEnhanc
                             state: current,
                             value:
                                 reference.get(current)?.lifecycle === "ACTIVE" &&
-                                context.type === "ARTS" &&
+                                context.basis.type === "ARTS" &&
                                 context.request.nature !== "LOSS"
                                     ? amount * (1 + ratio)
                                     : amount,
@@ -49,7 +49,7 @@ export function artsDamageEnhance(ratio: number, priority = 0): ArtsDamageEnhanc
             );
         },
         onEnd: (battle, self) =>
-            update(battle, self.ref.host, removeHook(output, `@effect/${self.id}/${id}`)),
+            update(battle, self.ref.host, removeHook(sourceOutput, `@effect/${self.id}/${id}`)),
     };
 }
 
@@ -69,7 +69,7 @@ export function fragile(type: FragileType, ratio: number, priority = 0): Fragile
             if (
                 pending.type !== "NORMAL" ||
                 pending.amount <= 0 ||
-                !damageTypes.includes(context.calculated.type)
+                !damageTypes.includes(context.basis.type)
             ) {
                 return { state: battle, value: pending };
             }

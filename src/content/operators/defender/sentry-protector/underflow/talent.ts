@@ -61,13 +61,11 @@ export function createTalent(talent: Parameters["talent"]): Attachment {
                 },
             });
 
-            return damage.applyDamage(
-                request,
-                damage.calculateDamage(battle, request, {
-                    exclude: [[damage.sourceFormula, null]],
-                }),
-                null,
-            ).state;
+            const formulated = damage.formula(battle, request, request.source, {
+                exclude: [[damage.sourceFormula, null]],
+            });
+
+            return damage.apply(damage.output(formulated)).state;
         },
     };
 

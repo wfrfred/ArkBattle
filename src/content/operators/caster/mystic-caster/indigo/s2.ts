@@ -71,11 +71,7 @@ function advanceAura(
                 attack: { power: resolveAttack(battle, source), multiplier: skill.damageScale },
             },
         });
-        battle = damage.applyDamage(
-            request,
-            damage.calculateDamage(battle, request, null),
-            null,
-        ).state;
+        battle = damage.deal(battle, request).state;
     }
 
     return battle;

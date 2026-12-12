@@ -110,11 +110,7 @@ export function createS2(skill: Skill, normal: { readonly id: string }, attach: 
                         attack: { power: offense.resolveAttack(battle, current) },
                     },
                 });
-                battle = damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
+                battle = damage.deal(battle, request).state;
             }
 
             return battle;

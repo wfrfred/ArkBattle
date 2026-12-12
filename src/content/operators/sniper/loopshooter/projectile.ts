@@ -104,7 +104,7 @@ export function output(
         },
     });
 
-    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+    return damage.deal(battle, request).state;
 }
 
 export function advanceAge<S extends Flight>(

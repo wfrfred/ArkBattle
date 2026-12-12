@@ -2,14 +2,19 @@
 
 本页规定 HP／EP Damage、Healing 与有符号 HP Adjustment 的结算契约。HP 状态、债务和提交干预见 [Vitality](vitality.md)，EP 状态与爆发见 [Elemental](elemental.md)；登记、优先级与同步候选见 [Hook](hook.md)，结束偏序见 [Lifetime](lifetime.md)。具体公开类型由 [resource/index.ts](../../src/core/battle/resource/index.ts) 提供。普通 Damage／Healing 保留各自的 Request、计算与业务通知；HP 按减少、增加方向共享接收与提交前协议，不建立中央事件目录。
 
-原生依据集中在[公式与概率](../research/cases/10-weak-damage-and-critical.md)、[生命应用](../research/cases/11-damage-apply-and-hp-application.md)、[接收阶段](../research/cases/28-damage-hooks-and-event-granularity.md)、[治疗](../research/cases/29-hp-and-ep-healing-settlement.md)、[分类与权限](../research/cases/38-damage-classification-and-permissions.md)及[死亡归属](../research/cases/39-death-attribution-and-attribute-ranges.md)。Calculate／Apply 的划分及下述明确标出的规则是项目选择，不要求逐步复刻原生 Modifier。
+原生依据集中在[公式与概率](../research/cases/10-weak-damage-and-critical.md)、[生命应用](../research/cases/11-damage-apply-and-hp-application.md)、[接收阶段](../research/cases/28-damage-hooks-and-event-granularity.md)、[治疗](../research/cases/29-hp-and-ep-healing-settlement.md)、[分类与权限](../research/cases/38-damage-classification-and-permissions.md)及[死亡归属](../research/cases/39-death-attribution-and-attribute-ranges.md)。公式、输出与应用的划分及下述明确标出的规则是项目选择，不要求逐步复刻原生 Modifier。
 
-## Calculate 与 Apply 的语义边界
+## 公式、输出与应用
 
-Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与后继。两阶段分别接续 BattleState。计算成功不保证最终可接收，Calculate 本身不提交本笔资源、不产生本笔受击或受治疗响应；计算 Hook 发起的独立操作正常完成并保留在返回状态中。 具有明确跳过公式的特殊机制可直接提供已确定的 Calculated（如宴 S2 的生命流失），仍使用 Apply；不由 Request 构造方式决定是否执行 Calculate。
+HP／EP 伤害和治疗各自提供 `formula → output → apply` 三个原语。普通伤害用 `deal(battle, request)`，普通治疗用 `heal(battle, request)`，均等价于 `apply(output(formula(battle, request, request.source)))`。需要选择公式来源、排除 Hook 或插入业务时，调用者显式组合阶段。HP Adjustment 只有应用，不生成伤疗公式或输出。
+
+`Stage<Value>` 在 `Result<Value | undefined>` 外保留同一笔 `request`。每个阶段接续上一步的 State，不持有之前的 State。输入只描述下一步所需的事实，不记录执行路径：可以直接给 Output 提供 Formulated（如[酒神 S2](../research/cases/101-ritualist-neural-pulse-and-cage.md) 的已定 EP 损伤，仍需来源输出），或给 Apply 提供 Prepared（如宴 S2 的生命流失）。没有可继续结算的结果时才使用 `value: undefined`。
+
+公式和输出都不提交本笔资源，不产生本笔受击或受治疗响应。两者分别在入口、Hook 派发中及派发后检查基础目标资格；独立的嵌套操作正常完成。目标失效时保留最新 State 和原 Request，Output 接到失败结果不再派发，Apply 拒绝该笔并照常执行适用的完成通知。计算成功也不保证应用时仍可接收。
 
 ```text
-来源 Formula → 目标 Formula → 基础公式 → 来源 Output → Calculated
+来源 Formula → 目标 Formula → 基础公式 → Formulated
+→ 来源 Output → Prepared
 
 非零计算输出与基础目标资格
 → BeforeReceive → 最新接收资格 → HP Damage 攻击失手判定
@@ -27,28 +32,28 @@ Calculate 计算一笔输出；Apply 让目标接收该输出并完成资源与�
 - 接收中不逐项截零，全部接收完成后才将未取消的 amount 截为非负。正数计算输出接收为零，或实际变化为零，仍可成功。
 - 资源报告在写点固定，后续嵌套恢复、伤害、属性变化或离场不重算；Applied 只通知成功提交。UI 仅消费实际变化，普通伤疗成功零变化仍有对应零值 Event，参见 [Event](event.md)。
 
-Outcome 使用 type 判别：REJECTED 表示未获受理，CANCELLED 保留取消工作值，UNAVAILABLE 表示接收后失去继续提交资格，APPLIED 携带 received 与 Application。EP Healing 没有取消协议，因而没有 CANCELLED。Calculate 无法继续时返回 undefined 并保留已完成状态。
+Outcome 使用 type 判别：REJECTED 表示未获受理，CANCELLED 保留取消工作值，UNAVAILABLE 表示接收后失去继续提交资格，APPLIED 携带 received 与 Application。EP Healing 没有取消协议，因而没有 CANCELLED。
 
-项目保留来源 Output 在 Calculate、目标 BeforeReceive 在 Apply 的阶段划分。已核原生前置中断尚无支持范围内要求反转两者的冲突样本。[顺序调查](../research/cases/28-damage-hooks-and-event-granularity.md#6-目标前置与来源输出能否交换) 奥术法阵按逐目标正输出尝试施加沉默；后续抵挡或将接收量归零不撤销已完成的沉默，特殊入口和实际沉默资格仍按内容核对。[奥术法阵](../research/cases/26-arcane-circle-chain-silence.md)
+来源 Output 在目标 BeforeReceive 之前执行。已核原生前置中断尚无支持范围内要求反转两者的冲突样本。[顺序调查](../research/cases/28-damage-hooks-and-event-granularity.md#6-目标前置与来源输出能否交换) 奥术法阵按逐目标正输出尝试施加沉默；后续抵挡或将接收量归零不撤销已完成的沉默，特殊入口和实际沉默资格仍按内容核对。[奥术法阵](../research/cases/26-arcane-circle-chain-silence.md)
 
 ## 固定 Request 与当前工作值
 
 Request 保存来源、目标、初始 parameters 及发起时确定的事实。来源与目标使用 Typed Ref；source 可为 null，来源已注销或 ENDING 时不派发其普通输出 Hook，但不否定目标仍可接收已采样输出。
 
-Formula 以原始 Parameters 为初值逐项接续。当前参数可改变伤害类型；基础公式、OutputContext.type 与 Calculated.type 使用改变后的实际类型，不重新读取 Request.parameters.type。防御与抗性在 Formula 后采样，Apply 不因之后属性变化自动重算。
+`formula(battle, request, source)` 的第三个参数是公式来源。`FormulaContext.source` 决定来源公式 Hook 的宿主及 HP 物法穿透。来源公式 Hook 自查位置、阻挡关系或给自身回复技力时使用该宿主。`request.source` 仍决定来源输出、应用与通知。传 `null` 时不派来源公式、不取来源穿透，仍执行目标公式、保留逐笔穿透及真实归属。仅排除 `sourceFormula` 不会跳过穿透。[距离伤害](../research/cases/105-hookmaster-harpoon-and-vortex.md#x-距离伤实际采样公式来源与归属分离)
 
-HP Damage 的 `Calculated` 保存同一笔计算的四项事实。
+Formula 以原始 Parameters 为初值逐项接续。伤害按双方 Hook 后的最终类型计算防抗与保底，不重新读取 `request.parameters.type`。伤害的 Formulated 和 Prepared 共享同一个不可变 Basis，治疗没有伤害类型或跨阶段威力，不带 Basis。
 
 | 字段 | 取值时点 |
 | --- | --- |
-| `type` | 双方 Formula Hook 执行完后的最终伤害类型 |
-| `power` | 按最终参数计算的威力 `max(0, power × multiplier + addition)`，尚未计算防御、抗性或保底 |
-| `formulaAmount` | 防御、抗性和保底计算完成后，交给来源 Output Hook 的数值 |
-| `output` | 来源 Output Hook 执行完成且截为非负的结果，以 `Pending<Reason, "NORMAL" \| "FIXED">` 表达初始接收工作值 |
+| `basis.type` | HP 最终伤害类型或 EP 最终损伤类型，用于输出、接收、限制与提交 |
+| `basis.power` | 防抗前的最终非负威力，HP 按乘加后的数值、EP 按最终参数的 power |
+| `Formulated.amount` | 伤害防抗、保底或治疗公式完成后的金额，作为来源 `sourceOutput` Hook 的初值 |
+| `Prepared.initial` | 首个 `beforeReceive` 的工作值。Output 结束后截为非负；允许取消的业务默认是 `NORMAL`，EP 治疗只含 amount |
 
-`calculateDamage` 产生 `NORMAL` 输出，需要从第一道接收 Hook 就固定数值的调用方可对该输出使用 `hp.decrease.fix`。对于明确跳过 Calculate 并直接提交已定真实伤害的路径，调用方可提供同一数额作为威力、公式结果与输出量。接收和提交阶段的 Hook 可从 `calculated.power` 读取保存的威力。[防抗前威力证据](../research/cases/96-decel-binder-chain-and-link.md#链接传导的计算边界)
+使用原语时可以在 Output 后修改接收初值或接续其他业务的 State，不自动重算公式。直接应用已定真实伤害的调用者可提供相同的威力与初始数额，无须构造历史公式结果。接收和提交阶段使用 `basis.power` 读取防抗前威力，不从初始攻击或扣血量倒推。[防抗前威力证据](../research/cases/96-decel-binder-chain-and-link.md#链接传导的计算边界)
 
-Context 只保留本阶段所需的固定事实：基础为 request，普通业务接收增加 calculated 及本次取消权限，提交增加 received，Applied 增加固定 application，HP 的 Completed 保存同一最终 outcome。目标从 request.target 取得。Calculated 不复制来源、目标或实时 HP／Effect；弹道和跨阶段业务所需样本由具体内容明确保存，不能用命中时查询来源冒充发射时采样。
+Context 只保存所需的固定事实：基础为 request，伤害的输出和接收增加 basis，允许取消的接收增加 forbidden，提交增加 received，Applied 增加固定 application。HP Completed 仅含 request 和 outcome。目标从 request.target 取得，弹道和跨阶段业务所需的额外样本由具体内容明确保存。
 
 ### 请求分类
 
@@ -77,13 +82,13 @@ HP 的三种 Nature、EP 的两种 Nature 分别使用各自同一管线。ENVIR
 
 HP Damage 的 `attackHit: AttackHit | null` 必须显式声明，无构造默认值；HIT／HIT_FAILED 表示已启动的攻击轮快照，null 表示无该轮上下文的独立输出（如周期伤害、反伤、自损）。本轮真实／元素主攻击等不需按物法命中率抽样时，攻击上下文明确为 HIT；不能用最终数学伤害类型、attackType、applyWay、nature 或 source 推断快照。共享该攻击轮的多目标、多段、附伤及已发弹道传递同一快照，不在 Apply 再抽样。独立输出不因来源存在而参加判定。
 
-在 BeforeReceive 和最新接收资格通过之后，HP Damage 若非 BUFF 且 attackHit 为 HIT_FAILED，对当前工作值调用 `cancel(pending, "HIT_FAILED", forbidden)`，然后继续 Receiving 与 Completed；不改变 Calculate，也不省略正常接收派发。已取消者保留原原因、禁止 HIT_FAILED 则保留原工作值；禁止 MISS 不豁免 HIT_FAILED。该前置取消阻止普通 HIT 回复与标准闪避抽样。零输出与准入拒绝的原门槛保持不变。BUFF 不受攻击失手取消影响，EP 不使用这项命中上下文。
+在 BeforeReceive 和最新接收资格通过之后，HP Damage 若非 BUFF 且 attackHit 为 HIT_FAILED，对当前工作值调用 `cancel(pending, "HIT_FAILED", forbidden)`，然后继续 Receiving 与 Completed；不改变公式与输出，也不省略正常接收派发。已取消者保留原原因、禁止 HIT_FAILED 则保留原工作值；禁止 MISS 不豁免 HIT_FAILED。该前置取消阻止普通 HIT 回复与标准闪避抽样。零输出与准入拒绝的原门槛保持不变。BUFF 不受攻击失手取消影响，EP 不使用这项命中上下文。
 
 项目选择：弹道在来源离场、source 变为 null 后仍按真实发射轮快照结算；独立无源输出明确使用 null。命中快照与来源身份／击杀归属解耦，不把原生 Unity-null 过滤外推为项目的在途规则。原生边界见[案例38](../research/cases/38-damage-classification-and-permissions.md)。
 
 ## 基础公式与弱点选择
 
-HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK；单笔乘加量与单位属性贡献是不同输入。物理／法术在来源、目标 Formula Hook 结束后，按最终伤害类型读取最新 source 的对应 [Offense](capability.md#offense) 穿透属性。仅 ACTIVE 且具有 Offense 的来源有效；不存在、ENDING 或无 Offense 的来源使用零基础、空贡献和默认范围，不以 killer 代替来源，不随 ATK 采样缓存穿透。
+HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK；单笔乘加量与单位属性贡献是不同输入。物理／法术在来源、目标 Formula Hook 结束后，按最终伤害类型读取最新公式来源的对应 [Offense](capability.md#offense) 穿透属性。仅 ACTIVE 且具有 Offense 的来源有效；不存在、ENDING 或无 Offense 的来源使用零基础、空贡献和默认范围，不以 killer 代替来源，不随 ATK 采样缓存穿透。
 
 物法 Parameters 保留本笔 fixed／proportional 数值，各自作为不参与组竞争的临时 addition 修正，与该叶属性胜出贡献统一归并，在 multiplier、finalAddition、finalScaler 之前进入加算层，最终按该叶当前范围一次钳制；无有效来源仍按相应默认范围处理本笔修正。不先钳制来源属性再独立叠加本笔穿透，也不登记临时贡献 ID。类型转换时由最终 Parameters 提供本笔修正。默认范围内固定穿透不会令有效防御为负；比例范围若显式允许超过1，则负有效防御或抗性可提高伤害，不再钳制 `1-proportional`。来源实时求值及公式依据 [Case 38](../research/cases/38-damage-classification-and-permissions.md)；保留逐笔穿透修正是项目扩展。
 
@@ -95,19 +100,19 @@ HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK
 | HP 元素 | `max(0.05p, p×(1-damageResistance/100))`；无 Elemental 时抗性为 0 |
 | EP 损伤 | `max(0.05p, p×(1-elementResistance/100))`，`p=max(0, power)` |
 | HP 治疗 | `max(0, power×multiplier)` |
-| EP 治疗 | power，不使用 HP 治疗量或元素抗性 |
+| EP 治疗 | `max(0, power)`，不使用 HP 治疗量或元素抗性 |
 
 抗性属性范围与 5% 基础保底分开；Output 可以继续降到保底以下，后续不再套用保底。HP 元素伤害与 EP 损伤使用独立抗性。所有数值遵守有限数值契约，正常资源与变化量保留小数。
 
 ### 弱点伤害的项目规则
 
-物理、法术从同一输入 State 分别执行完整 Calculate，以包含 Output 的最终数额选较高分支，接续该分支的完整 State 后 Apply 一次。未选分支的事件、RNG、ID 与嵌套结果全部丢弃；不串行接续两次计算，也不选中后重算。这依赖纯状态契约，区别于[原生无事件试算](../research/cases/10-weak-damage-and-critical.md)。相等结果和固定弱点的选择归具体内容，尚未接入。
+物理、法术从同一输入 State 分别执行 Formula 和 Output，以 Prepared.initial.amount 选较高分支，将该分支的 State、Request 和 Prepared 一并传给 Apply，仅应用一次。未选分支的事件、RNG、ID 与嵌套结果全部丢弃；不串行接续两次计算，也不选中后重算。这依赖纯状态契约，区别于[原生无事件试算](../research/cases/10-weak-damage-and-critical.md)。相等结果和固定弱点的选择归具体内容，尚未接入。
 
 ## 接收工作值、数值固定与取消
 
 HP Damage／Healing 保留各自的 beforeReceive；准入后的目标 receiving 和来源 beforeCommit 分别归 hp.decrease／hp.increase。同一方向共享 Reason、Pending、Next、fix、cancel；共享 Context 以 type 区分 DAMAGE／ADJUSTMENT 或 HEALING／ADJUSTMENT。普通 HP beforeReceive 接续同方向 Pending，但保留普通业务的 Context。内容按实际适用性判断 type 和普通请求分类，不将所有减少视为伤害或所有增加视为治疗。EP Damage 的 beforeReceive 与 receiving 仍使用同一业务 ReceivingHook、不同键；EP Healing 只有 beforeReceive，Pending 仅含 amount，没有准入后的 receiving 或取消协议。
 
-HP Damage 的首个 `beforeReceive` 直接读取 `Calculated.output`。确定 `FIXED` 后，取消权限仍由这次 Apply 的 `forbidden` 独立决定。[固定接收的实际用例](../research/cases/71-reaper-heartcandle.md#心烛与原敌人是两次结算)
+HP 伤害、HP 治疗与 EP 损伤都用本域 `Pending<Reason, "NORMAL" | "FIXED">` 表达 `Prepared.initial`，首个 `beforeReceive` 直接读取该值。调用者可在 Apply 前使用本域 `fix`；数值固定与本次 Apply 的 `forbidden` 取消权限相互独立。[固定接收的实际用例](../research/cases/71-reaper-heartcandle.md#心烛与原敌人是两次结算)
 
 | 当前 Pending | 可返回的后继 | 数值约束 |
 | --- | --- | --- |
@@ -131,7 +136,7 @@ MISS 是目标成功闪避，HIT_FAILED 是来源未命中，BLOCKED 是抵挡�
 
 ## 本次 Hook 排除、取消权限与接收豁免
 
-三项政策独立，不写入 Request／Calculated，不自动传播到嵌套操作：
+三项政策独立，不写入 Request 或阶段结果，不自动传播到嵌套操作：
 
 | 政策 | 本次作用范围 |
 | --- | --- |
@@ -139,9 +144,9 @@ MISS 是目标成功闪避，HIT_FAILED 是来源未命中，BLOCKED 是抵挡�
 | ApplyOptions.forbidden | HP Damage、EP Damage、HP Healing 的取消权限；Apply 一次建立 ReceivingContext.forbidden，接收／提交／Applied 共用，Hook 显式传给 cancel |
 | ApplyOptions.ignore | HP／EP Damage 的接收 Restriction 豁免；每次复检解析最新有效贡献，再豁免匹配定义，不恢复竞争落败项 |
 
-Calculate 与 Apply 分别接受必填的 Options 或 ApplyOptions；`null` 表示本次没有额外策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／爆发／恢复通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
+Formula、Output 分别接受 Options；Apply 接受 ApplyOptions（EP 治疗为 Options）。省略或传 `null` 表示本阶段没有额外策略。阶段之间不隐式转发，`deal` 和 `heal` 不附带策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／爆发／恢复通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
 
-ignore 不绕过 ACTIVE、存活、元素恢复或中立默认前提。HP Restriction 接收实际 ReceivingContext，EP 接收 `{self, request, type}`，实际 type 来自 Calculated；不为索敌伪造计算结果。HP Healing 没有接收限制数组，EP Healing 保留自己的 healingRestrictions，均不增加本次 ignore；EP Healing 也没有 forbidden。
+ignore 不绕过 ACTIVE、存活、元素恢复或中立默认前提。HP Restriction 接收实际 ReceivingContext，EP 接收 `{self, request, type}`，实际 type 来自 `basis.type`；不为索敌伪造计算结果。HP Healing 没有接收限制数组，EP Healing 保留自己的 healingRestrictions，均不增加本次 ignore；EP Healing 也没有 forbidden。
 
 Hook 的固定 Context、priority、候选快照与重入资格只在 [Hook](hook.md) 定义。sourceFormula／targetFormula、targetApplied／sourceApplied 是不同角色；同一 Unit 承担两个角色仍分别 Applied，HP Damage／Healing 的 Completed 对同一宿主只通知一次；EP Damage／Healing 不派发 Completed：正变化由 `damaged`／`healed` 通知，调用者直接取得最终 Outcome；没有独立业务需求时不为接口对称性增加失败、取消或完成通知。
 

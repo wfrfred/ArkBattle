@@ -41,7 +41,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                 if (
                     context.type !== "DAMAGE" ||
                     context.request.nature === "LOSS" ||
-                    context.calculated.type !== "ARTS" ||
+                    context.basis.type !== "ARTS" ||
                     (context.request.attackType !== "NORMAL" &&
                         context.request.attackType !== "SPLASH")
                 ) {
@@ -75,11 +75,7 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
                 });
 
                 return {
-                    state: damage.applyDamage(
-                        request,
-                        damage.calculateDamage(battle, request, null),
-                        null,
-                    ).state,
+                    state: damage.deal(battle, request).state,
                     value: pending,
                 };
             },

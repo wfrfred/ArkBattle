@@ -1,6 +1,7 @@
 import {
-    applyDamage,
-    calculateDamage,
+    apply,
+    formula,
+    output,
     createRequest,
 } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
@@ -77,14 +78,14 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     },
                 },
             });
-            const calculated = calculateDamage(battle, request, null);
-            battle = calculated.state;
+            const prepared = output(formula(battle, request, request.source));
+            battle = prepared.state;
 
-            if (calculated.value !== undefined && canReceiveHp(battle, target) && !frozen()) {
+            if (prepared.value !== undefined && canReceiveHp(battle, target) && !frozen()) {
                 battle = applyColdForEnemy(battle, target, host, skill.coldTicks);
             }
 
-            return applyDamage(request, { ...calculated, state: battle }, null).state;
+            return apply({ ...prepared, state: battle }).state;
         },
     });
     const start = compose(

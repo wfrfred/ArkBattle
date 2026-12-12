@@ -55,26 +55,22 @@ function hit(
             attack: { power: resolveAttack(battle, source) },
         },
     });
-    const calculated = damage.calculateDamage(battle, request, null);
+    const prepared = damage.output(damage.formula(battle, request, request.source));
 
     // MultiMeleeAttack splits each calculated damage, not the input attack.
-    return damage.applyDamage(
-        request,
-        {
-            state: calculated.state,
-            value:
-                calculated.value === undefined
-                    ? undefined
-                    : {
-                          ...calculated.value,
-                          output: {
-                              ...calculated.value.output,
-                              amount: calculated.value.output.amount * 0.5,
-                          },
+    return damage.apply({
+        ...prepared,
+        value:
+            prepared.value === undefined
+                ? undefined
+                : {
+                      ...prepared.value,
+                      initial: {
+                          ...prepared.value.initial,
+                          amount: prepared.value.initial.amount * 0.5,
                       },
-        },
-        null,
-    ).state;
+                  },
+    }).state;
 }
 
 export function createNormal() {

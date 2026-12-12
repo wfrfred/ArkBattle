@@ -2,20 +2,16 @@ export type { Options, Exclusion } from "../../../../hook.js";
 
 export type { AttackType, ApplyWay } from "../../damage.js";
 
-export { calculateDamage } from "./calculate.js";
-
-export { applyDamage } from "./apply.js";
-
-export type { ApplyOptions } from "./apply.js";
-
-export { fix, cancel } from "./contract.js";
-
 export type {
     Event,
     Nature,
-    Request,
     Parameters,
-    Calculated,
+    Request,
+    Stage,
+    Basis,
+    Formulated,
+    Initial,
+    Prepared,
     Reason,
     Pending,
     Next,
@@ -23,19 +19,11 @@ export type {
     Outcome,
 } from "./contract.js";
 
-export {
-    sourceFormula,
-    targetFormula,
-    output,
-    beforeReceive,
-    receiving,
-    beforeCommit,
-    targetApplied,
-    sourceApplied,
-} from "./hook.js";
+export { fix, cancel } from "./contract.js";
 
 export type {
     Context,
+    FormulaContext,
     OutputContext,
     ReceivingContext,
     CommitContext,
@@ -47,3 +35,18 @@ export type {
     BeforeCommitHook,
     AppliedHook,
 } from "./hook.js";
+
+export {
+    sourceFormula,
+    targetFormula,
+    sourceOutput,
+    beforeReceive,
+    receiving,
+    beforeCommit,
+    targetApplied,
+    sourceApplied,
+} from "./hook.js";
+
+export { formula, output, deal } from "./operations.js";
+
+export { apply, type ApplyOptions } from "./apply.js";

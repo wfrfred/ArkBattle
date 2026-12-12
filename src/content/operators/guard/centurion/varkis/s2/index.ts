@@ -35,11 +35,7 @@ export function createS2(
                     multiplier: 1,
                 },
             };
-            battle = healing.applyHealing(
-                request,
-                healing.calculateHealing(battle, request, null),
-                null,
-            ).state;
+            battle = healing.heal(battle, request).state;
 
             return strikeIfAlive(battle, host, self, skill.attackScale);
         },

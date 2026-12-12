@@ -11,11 +11,7 @@ import {
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
@@ -99,7 +95,7 @@ function chargeAttack(force: number) {
                 },
             });
 
-            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+            return deal(battle, request).state;
         },
     });
 }

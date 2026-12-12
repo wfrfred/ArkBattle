@@ -79,7 +79,7 @@ test("explicit damage inputs keep independent source and killer identities throu
     const initial = battle([
         { hooks: Hooks.empty(), initial: {}, position: [0, 0], definition: {
             id: "source", hooks: Hooks.empty()
-                .set(hp.damage.output, {
+                .set(hp.damage.sourceOutput, {
                     id: "bonus", priority: 0,
                     invoke(state, _context, amount) {
                         outputCalls++;
@@ -111,7 +111,7 @@ test("explicit damage inputs keep independent source and killer identities throu
             source: identity, killer, target, attackHit: null, applyWay: "RANGED",
             parameters: { type: "PHYSICAL", attack: { power, multiplier: 2 } },
         });
-        return hp.damage.applyDamage(request, hp.damage.calculateDamage(state, request, null), null);
+        return hp.damage.deal(state, request);
     }
     const active = hit(initial, source, source, 50);
     assert.equal(target.get(active.state).vitality.health.hp, 890);

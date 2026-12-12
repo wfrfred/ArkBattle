@@ -1,31 +1,20 @@
 export type { Options, Exclusion } from "../../../../hook.js";
 
-export { calculateHealing } from "./calculate.js";
-
-export { applyHealing } from "./apply.js";
-
 export type {
     Event,
-    Request,
     Parameters,
-    Calculated,
+    Request,
+    Stage,
+    Formulated,
+    Prepared,
     Pending,
     Application,
     Outcome,
 } from "./contract.js";
 
-export {
-    sourceFormula,
-    targetFormula,
-    output,
-    beforeReceive,
-    beforeCommit,
-    targetApplied,
-    sourceApplied,
-} from "./hook.js";
-
 export type {
     Context,
+    FormulaContext,
     ReceivingContext,
     CommitContext,
     AppliedContext,
@@ -36,3 +25,17 @@ export type {
     BeforeCommitHook,
     AppliedHook,
 } from "./hook.js";
+
+export {
+    sourceFormula,
+    targetFormula,
+    sourceOutput,
+    beforeReceive,
+    beforeCommit,
+    targetApplied,
+    sourceApplied,
+} from "./hook.js";
+
+export { formula, output, heal } from "./operations.js";
+
+export { apply } from "./apply.js";

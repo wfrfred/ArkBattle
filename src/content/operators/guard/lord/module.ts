@@ -20,15 +20,15 @@ export function artsDamage(scale: number) {
     return Hooks.empty().set(damage.sourceFormula, {
         id: "lord/module-arts",
         priority: 0,
-        invoke(battle, { request }, parameters) {
-            const source = request.source?.get(battle);
+        invoke(battle, { request, source: host }, parameters) {
+            const source = host?.get(battle);
             if (source === undefined || !hasOffense(source)) {
                 return { state: battle, value: parameters };
             }
 
             const addition = damage.createRequest({
                 attackHit: request.attackHit,
-                source: request.source,
+                source: host,
                 target: request.target,
                 attackType: "ADDITION",
                 applyWay: "NONE",
@@ -40,12 +40,12 @@ export function artsDamage(scale: number) {
                     },
                 },
             });
-            const calculated = damage.calculateDamage(battle, addition, {
+            const formulated = damage.formula(battle, addition, addition.source, {
                 exclude: [[damage.sourceFormula, null]],
             });
 
             return {
-                state: damage.applyDamage(addition, calculated, null).state,
+                state: damage.apply(damage.output(formulated)).state,
                 value: parameters,
             };
         },

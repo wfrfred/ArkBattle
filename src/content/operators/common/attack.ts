@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
@@ -56,7 +52,7 @@ export function createMeleeAttack({
                 parameters: { type: damageType, attack: { power: resolveAttack(battle, source) } },
             });
 
-            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+            return deal(battle, request).state;
         },
     });
 }

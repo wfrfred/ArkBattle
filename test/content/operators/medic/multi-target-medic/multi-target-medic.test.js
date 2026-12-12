@@ -39,11 +39,7 @@ test("Multi-target medic selects at most three of the most injured allies", () =
             applyWay: "NONE",
             parameters: { type: "TRUE", attack: { power: 1000 * (i + 1) } },
         });
-        state = damage.applyDamage(
-            request,
-            damage.calculateDamage(friend.state, request, null),
-            null,
-        ).state;
+        state = damage.deal(friend.state, request).state;
     }
     state = advanceUntil(state, (current) => current.events.some((e) => e.type === "HEAL"), 180);
     assert.deepEqual(

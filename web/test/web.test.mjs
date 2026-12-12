@@ -348,7 +348,7 @@ test("projection reports elemental recovery independently of the root effect, an
             nature: "DAMAGE",
             parameters: { type, power },
         };
-        const applied = epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+        const applied = epDamage.deal(state, request);
         state = applied.state;
         return applied.value.application.burst;
     };

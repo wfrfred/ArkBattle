@@ -31,7 +31,7 @@ function abyssalAura(scale: number) {
             update(
                 battle,
                 self.ref.host,
-                setHook(damage.output, {
+                setHook(damage.sourceOutput, {
                     id: `@effect/${self.id}/damage`,
                     priority: 0,
                     accepts(state, { request }) {
@@ -47,7 +47,11 @@ function abyssalAura(scale: number) {
                 }),
             ),
         onDisable: (battle, self) =>
-            update(battle, self.ref.host, removeHook(damage.output, `@effect/${self.id}/damage`)),
+            update(
+                battle,
+                self.ref.host,
+                removeHook(damage.sourceOutput, `@effect/${self.id}/damage`),
+            ),
     } satisfies Definition<object, Unit>;
 
     return entryAura(

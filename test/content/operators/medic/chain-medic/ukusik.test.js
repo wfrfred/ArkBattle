@@ -21,7 +21,7 @@ const config = {elite:2,level:80,potential:5,trust:100,skillIndex:0,skillLevel:1
 const ally = (state, position, overrides = {}) => target(state,position,{side:{value:"ALLY"},...overrides});
 const hit = (state, receiver, amount) => {
     const request = damage.createRequest({attackHit: null,source:null,target:receiver,applyWay:"NONE",parameters:{type:"TRUE",attack:{power:amount}}});
-    return damage.applyDamage(request,damage.calculateDamage(state,request,null),null).state;
+    return damage.deal(state, request).state;
 };
 const hp = (state, receiver) => receiver.get(state).vitality.health.hp;
 const hasEffect = (state, receiver, id) => effects.forHost(state,receiver).some(e => e.definition.id === id);

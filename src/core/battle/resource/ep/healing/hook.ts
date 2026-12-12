@@ -1,15 +1,16 @@
 import type { Unit } from "../../../../unit/unit.js";
 import type { Elemental } from "../../../../unit/capability/elemental/capability.js";
 import * as hooks from "../../../../hook.js";
-import type { Application, Calculated, Parameters, Pending, Request } from "./contract.js";
+import type * as resource from "../../stage.js";
+import type { Application, Parameters, Pending, Request } from "./contract.js";
 
 export interface Context {
     readonly request: Request;
 }
 
-export interface ReceivingContext extends Context {
-    readonly calculated: Calculated;
-}
+export type FormulaContext = resource.FormulaContext<Request>;
+
+export type ReceivingContext = Context;
 
 export interface CommitContext extends ReceivingContext {
     readonly received: Pending;
@@ -19,9 +20,9 @@ export interface AppliedContext extends CommitContext {
     readonly application: Application;
 }
 
-export type SourceFormulaHook = hooks.Hook<Context, Parameters>;
+export type SourceFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
-export type TargetFormulaHook = hooks.Hook<Context, Parameters>;
+export type TargetFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
 export type OutputHook = hooks.Hook<Context, number>;
 
@@ -39,7 +40,7 @@ export const targetFormula = hooks.key<TargetFormulaHook, Unit & Elemental>(
     "resource.ep.healing.targetFormula",
 );
 
-export const output = hooks.key<OutputHook, Unit>("resource.ep.healing.output");
+export const sourceOutput = hooks.key<OutputHook, Unit>("resource.ep.healing.sourceOutput");
 
 export const beforeReceive = hooks.key<ReceivingHook, Unit & Elemental>(
     "resource.ep.healing.beforeReceive",

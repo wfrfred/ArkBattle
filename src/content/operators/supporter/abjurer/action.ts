@@ -49,8 +49,7 @@ export function createNormal(id: string, speed: number, timing: ScaledAttackTimi
                 },
             });
 
-            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-                .state;
+            return damage.deal(battle, request).state;
         },
     );
 

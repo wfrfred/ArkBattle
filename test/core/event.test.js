@@ -29,16 +29,14 @@ test("EVENT-01: resource operations emit actual changes and only HP cancellation
         source: null, target,
         attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "ELEMENTAL", attack: { power: 50, multiplier: 1, addition: 0 } },
     };
-    state = hpDamage.applyDamage(hp, hpDamage.calculateDamage(state, hp, null), null).state;
+    state = hpDamage.deal(state, hp).state;
     const elementalRecovery = { source: null, target, parameters: { power: 40 } };
-    state = epHealing.applyHealing(
-        elementalRecovery, epHealing.calculateHealing(state, elementalRecovery, null), null,
-    ).state;
+    state = epHealing.heal(state, elementalRecovery).state;
     const injury = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 100 } };
-    state = epDamage.applyDamage(injury, epDamage.calculateDamage(state, injury, null), null).state;
-    state = epHealing.applyHealing(elementalRecovery, epHealing.calculateHealing(state, elementalRecovery, null), null).state;
+    state = epDamage.deal(state, injury).state;
+    state = epHealing.heal(state, elementalRecovery).state;
     const recovery = { source: null, target, parameters: { power: 30, multiplier: 1 } };
-    state = hpHealing.applyHealing(recovery, hpHealing.calculateHealing(state, recovery, null), null).state;
+    state = hpHealing.heal(state, recovery).state;
     state = update(state, target, units.setHook(epDamage.receiving, {
         priority: 0,
         id: "reduction",
@@ -47,7 +45,7 @@ test("EVENT-01: resource operations emit actual changes and only HP cancellation
             value: { ...pending, amount: pending.amount - 200 },
         }),
     }));
-    state = epDamage.applyDamage(injury, epDamage.calculateDamage(state, injury, null), null).state;
+    state = epDamage.deal(state, injury).state;
 
     for (const [operation, direction] of [[hpDamage, hpDecrease], [hpHealing, hpIncrease], [epDamage, epDamage]]) {
         state = update(state, target, units.setHook(operation.beforeReceive, {
@@ -59,9 +57,9 @@ test("EVENT-01: resource operations emit actual changes and only HP cancellation
             }),
         }));
     }
-    const cancelledDamage = hpDamage.applyDamage(hp, hpDamage.calculateDamage(state, hp, null), null);
-    const cancelledHealing = hpHealing.applyHealing(recovery, hpHealing.calculateHealing(cancelledDamage.state, recovery, null), null);
-    const cancelledInjury = epDamage.applyDamage(injury, epDamage.calculateDamage(cancelledHealing.state, injury, null), null);
+    const cancelledDamage = hpDamage.deal(state, hp);
+    const cancelledHealing = hpHealing.heal(cancelledDamage.state, recovery);
+    const cancelledInjury = epDamage.deal(cancelledHealing.state, injury);
     assert.deepEqual(
         [cancelledDamage.value.type, cancelledHealing.value.type, cancelledInjury.value.type],
         ["CANCELLED", "CANCELLED", "CANCELLED"],
@@ -88,13 +86,13 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
     }, position: [1, 1] }]);
     const target = units.ref(get(state, 0));
     const injury = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "BURN", power: 1000 } };
-    state = epDamage.applyDamage(injury, epDamage.calculateDamage(state, injury, null), null).state;
+    state = epDamage.deal(state, injury).state;
     state = update(state, target, presence.appear([4, 1]));
     const lethal = {
         source: null, target,
         attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power: 2000, multiplier: 1, addition: 0 } },
     };
-    state = hpDamage.applyDamage(lethal, hpDamage.calculateDamage(state, lethal, null), null).state;
+    state = hpDamage.deal(state, lethal).state;
 
     assert.equal(get(state, 0), undefined);
     assert.deepEqual(state.events.map(({ type }) => type), [
@@ -121,7 +119,7 @@ test("EVENT-03: typed Content events share the ordered transient output and matc
         attackHit: null, hitRecovery: true, killer: null,
         parameters: { type: "TRUE", attack: { power: 10, multiplier: 1, addition: 0 } },
     };
-    const damaged = hpDamage.applyDamage(damage, hpDamage.calculateDamage(first, damage, null), null).state;
+    const damaged = hpDamage.deal(first, damage).state;
     const second = emitEvent(damaged, sameId, { text: "different contract" });
     const final = emitEvent(second, cue, { unitId: target.id, charges: 1 });
 

@@ -9,7 +9,7 @@ import { resolve } from "../../../../../dist/content/operators/guard/lord/leto/p
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
 import { receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
-import { sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { createRequest, formula, output, apply, sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { setHitRateContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -123,4 +123,27 @@ test("LOR-X adds a separate Arts request sharing the attack hit result, without 
     }));
     state = advanceUntil(state, () => received.length === 2, 100);
     assert.deepEqual(received, [["ADDITION", "HIT_FAILED"], ["NORMAL", "HIT_FAILED"]]);
+});
+
+test("LOR-X attributes the addition to the formula host and preserves the original damage source", () => {
+    const host = lappland({ module: { id: "uniequip_002_whitew", level: 1 } });
+    const other = lapplandTarget(host.state, [3, 1]);
+    const received = [];
+    const victim = lapplandTarget(other.state, [4, 1], {
+        hooks: Hooks.empty().set(receiving, {
+            id: "observe-attribution", priority: 1,
+            invoke(state, { request }, pending) {
+                received.push([request.attackType, request.source, request.killer]);
+                return { state, value: pending };
+            },
+        }),
+    });
+    const request = createRequest({
+        source: other.ref, target: victim.ref, attackHit: null, applyWay: "RANGED",
+        parameters: { type: "PHYSICAL", attack: { power: 500 } },
+    });
+    const formulated = formula(victim.state, request, host.ref);
+    assert.deepEqual(received, [["ADDITION", host.ref, host.ref]]);
+    apply(output(formulated));
+    assert.deepEqual(received, [["ADDITION", host.ref, host.ref], ["NORMAL", other.ref, other.ref]]);
 });

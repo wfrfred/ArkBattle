@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import { selectBlocker } from "../targeting.js";
 import * as targeting from "../../../core/battle/targeting/index.js";
 import { hatred } from "../../common/targeting.js";
@@ -59,7 +55,7 @@ export function createMelee(): Attack {
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });
 
-            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+            return deal(battle, request).state;
         },
     });
 }

@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../core/battle/resource/hp/damage/index.js";
 import { ref as executionRef } from "../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
@@ -72,7 +68,7 @@ export function createGroupAttack(id: string, timing: ScaledAttackTiming, compar
                         attack: { power: resolveAttack(battle, attacker) },
                     },
                 });
-                battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+                battle = deal(battle, request).state;
             }
 
             return battle;

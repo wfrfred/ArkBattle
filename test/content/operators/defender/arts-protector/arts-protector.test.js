@@ -26,7 +26,7 @@ test("AST-X bypasses the source formula, sharing the attack hit only for the add
             id: "scenario/arts-normal-dodge", priority: 0,
             invoke: (battle, context, pending) => ({
                 state: battle,
-                value: context.type === "DAMAGE" && context.calculated.type === "ARTS" && context.request.attackType === "NORMAL" && context.request.applyWay === "MELEE"
+                value: context.type === "DAMAGE" && context.basis.type === "ARTS" && context.request.attackType === "NORMAL" && context.request.applyWay === "MELEE"
                     ? cancel(pending, "MISS", context.forbidden) : pending,
             }),
         }),

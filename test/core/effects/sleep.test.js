@@ -83,7 +83,7 @@ function hit(state, host, nature = "DAMAGE", ignore) {
         source: null, killer: null, target: host, attackType: "NORMAL", applyWay: "NONE", nature,
         attackHit: null, hitRecovery: true, parameters: parameters(100, "TRUE"),
     };
-    return hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), {
+    return hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), {
         exclude: [], forbidden: new Set(), ignore,
     });
 }
@@ -93,7 +93,7 @@ function injury(state, host, nature = "DAMAGE", ignore) {
         source: null, target: host, attackType: "NORMAL", applyWay: "NONE", nature,
         parameters: { type: "EROSION", power: 100 },
     };
-    return epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), {
+    return epDamage.apply(epDamage.output(epDamage.formula(state, request, request.source)), {
         exclude: [], forbidden: new Set(), ignore,
     });
 }
@@ -173,7 +173,7 @@ test("sleep denies HP and EP damage, not raw HP loss or healing, with independen
     const loss = hit(work, host, "LOSS");
     assert.equal(loss.value.application.hpLoss, 100);
     const healing = { source: null, target: host, parameters: { power: 100, multiplier: 1 } };
-    const healed = hpHealing.applyHealing(healing, hpHealing.calculateHealing(loss.state, healing, null), null);
+    const healed = hpHealing.heal(loss.state, healing);
     assert.equal(host.get(healed.state).vitality.health.hp, 1000);
 
     const protection = effects.install(work, host, invincible, effectInitial);

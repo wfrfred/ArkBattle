@@ -19,8 +19,8 @@ export function eliteHitSp(sp: number): Hooks {
     return Hooks.empty().set(sourceFormula, {
         id: "core-caster/elite-hit-sp",
         priority: 0,
-        invoke(state, { request }, parameters) {
-            const source = request.source?.get(state);
+        invoke(state, { request, source: host }, parameters) {
+            const source = host?.get(state);
             const target = request.target.get(state);
             if (
                 source !== undefined &&

@@ -67,8 +67,7 @@ export function createProjectile(id: string, durationTicks: number) {
                 },
             });
 
-            return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-                .state;
+            return damage.deal(battle, request).state;
         },
     );
 }

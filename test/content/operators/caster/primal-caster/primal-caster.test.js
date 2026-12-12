@@ -22,7 +22,7 @@ test("PRI-X multiplies elemental HP damage during recovery from a different elem
         source: null, target: victim.ref, attackType: "NONE", applyWay: "NONE",
         nature: "DAMAGE", parameters: {type: "NEURAL", power: 1000}
     };
-    const injured = ep.applyDamage(request, ep.calculateDamage(victim.state, request, null), null);
+    const injured = ep.deal(victim.state, request);
     const hit = damage(injured.state, {attackHit: null,source: source.ref, target: victim.ref, parameters: parameters(200, "ELEMENTAL")});
     near(hit.value.application.hpLoss, 200*1.1);
 });

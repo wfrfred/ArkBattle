@@ -3,7 +3,7 @@ import type { DamageRestriction } from "../../../../unit/capability/elemental/re
 import type { Result } from "../../../state.js";
 import { available, canReceiveDamage } from "../../../../unit/capability/elemental/query.js";
 import { receiveDamage, commitDamage } from "../../../../unit/capability/elemental/operations.js";
-import type { Calculated, Outcome, Pending, Reason, Request } from "./contract.js";
+import type { Outcome, Pending, Prepared, Reason, Stage } from "./contract.js";
 import {
     type CommitContext,
     type ReceivingContext,
@@ -20,21 +20,26 @@ export interface ApplyOptions extends Options {
     readonly forbidden: ReadonlySet<Reason>;
 }
 
-export function applyDamage(
-    request: Request,
-    calculated: Result<Calculated | undefined>,
-    options: ApplyOptions | null,
+export function apply(
+    prepared: Stage<Prepared>,
+    options: ApplyOptions | null = null,
 ): Result<Outcome> {
-    let battle = calculated.state;
-    const damage = calculated.value;
+    let battle = prepared.state;
+    const { request, value } = prepared;
     const target = request.target.get(battle);
-    if (damage === undefined || damage.amount === 0 || target === undefined || !available(target)) {
+    if (
+        value === undefined ||
+        value.initial.amount === 0 ||
+        target === undefined ||
+        !available(target)
+    ) {
         return { state: battle, value: { type: "REJECTED" } };
     }
 
+    const { basis, initial } = value;
     const context = {
         request,
-        calculated: damage,
+        basis,
         forbidden: options?.forbidden ?? new Set<Reason>(),
     };
     const before = dispatch<ReceivingContext, Pending, ReceivingHook>(
@@ -42,12 +47,12 @@ export function applyDamage(
         request.target,
         beforeReceive,
         context,
-        { amount: damage.amount, type: "NORMAL" },
+        initial,
         options,
     );
     battle = before.state;
 
-    if (!canReceiveDamage(battle, request, damage.type, options?.ignore)) {
+    if (!canReceiveDamage(battle, request, basis.type, options?.ignore)) {
         return {
             state: battle,
             value:
@@ -63,14 +68,14 @@ export function applyDamage(
     if (received.type === "CANCELLED") {
         return { state: battle, value: { type: "CANCELLED", received } };
     }
-    if (!canReceiveDamage(battle, request, damage.type, options?.ignore)) {
+    if (!canReceiveDamage(battle, request, basis.type, options?.ignore)) {
         return { state: battle, value: { type: "UNAVAILABLE", received } };
     }
 
     const commit: CommitContext = { ...context, received };
     battle = dispatch(battle, request.source, beforeCommit, commit, undefined, options).state;
 
-    if (!canReceiveDamage(battle, request, damage.type, options?.ignore)) {
+    if (!canReceiveDamage(battle, request, basis.type, options?.ignore)) {
         return { state: battle, value: { type: "UNAVAILABLE", received } };
     }
 

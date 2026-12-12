@@ -64,8 +64,7 @@ export function createProjectile(id: string, multiplier: number, talent: Paramet
             },
         });
 
-        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-            .state;
+        return damage.deal(battle, request).state;
     }
 
     return singleTarget.create<Indigo, { readonly attack: number; readonly attackHit: AttackHit }>(

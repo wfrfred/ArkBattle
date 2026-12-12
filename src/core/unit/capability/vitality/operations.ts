@@ -121,7 +121,7 @@ export function commitDecrease(
             {
                 type: "DAMAGE",
                 targetUnitId: target.id,
-                damageType: context.calculated.type,
+                damageType: context.basis.type,
                 amount: application.hpLoss,
                 tick: battle.tick,
             },

@@ -17,7 +17,7 @@ const healFreeInitial = {source:null,scopes:[],enabled:true,resistable:false,dur
 const ally = (state, position) => target(state, position, { side:{ value:"ALLY" } });
 const hit = (state, receiver, amount) => {
     const request = damage.createRequest({attackHit: null,source:null,target:receiver,parameters:{type:"TRUE",attack:{power:amount}},applyWay:"NONE"});
-    return damage.applyDamage(request, damage.calculateDamage(state,request,null),null).state;
+    return damage.deal(state, request).state;
 };
 
 test("Chain healing selects a new primary on arrival, jumps through a full-HP airborne ally, and heals bound targets despite later healFree", () => {

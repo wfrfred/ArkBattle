@@ -59,7 +59,7 @@ test("Skill and elemental recovery end notifications observe cleared state while
     const activated = skills.activate(state, skills.ref(owner.get(state).skill), null);
     assert.notEqual(activated.value, null);
     const request = { source: null, target: owner, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 1000 } };
-    const burst = epDamage.applyDamage(request, epDamage.calculateDamage(activated.state, request, null), null);
+    const burst = epDamage.deal(activated.state, request);
     assert.notEqual(burst.value.application.burst, null);
     state = remove(burst.state, owner, { reason: "SCRIPT" });
     assert.equal(owner.get(state), undefined);

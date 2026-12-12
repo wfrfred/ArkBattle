@@ -5,7 +5,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { retreat, slot } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
-import { calculateDamage, createRequest } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { createRequest, formula, output } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { at } from "../../../../../dist/core/battlefield/occupancy.js";
 import { canRetreat } from "../../../../../dist/core/unit/capability/deployable/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
@@ -66,10 +66,13 @@ test("TAC-Y increases the target's taunt while blocked and only its own owner re
     state = step(enemy.state, []);
     assert.equal(blockerOf(state, enemy.ref), car);
     assert.equal(resolveTaunt(state, enemy.ref.get(state)), 1);
-    const calculate = (source) => calculateDamage(state, createRequest({
-        attackHit: null, source, target: enemy.ref, applyWay: "RANGED",
-        parameters: { type: "PHYSICAL", attack: { power: 100 } },
-    }), null).value.output.amount;
+    const calculate = (source) => {
+        const request = createRequest({
+            attackHit: null, source, target: enemy.ref, applyWay: "RANGED",
+            parameters: { type: "PHYSICAL", attack: { power: 100 } },
+        });
+        return output(formula(state, request, request.source)).value.initial.amount;
+    };
     near(calculate(owner), 165);
     near(calculate(other.ref), 100);
     state = retreat(state, car);

@@ -2,11 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
@@ -43,7 +39,7 @@ export function appearance(area: readonly TilePosition[], scale: number) {
                     attack: { power: resolveAttack(battle, current), multiplier: scale },
                 },
             });
-            battle = applyDamage(request, calculateDamage(battle, request, null), null).state;
+            battle = deal(battle, request).state;
         }
 
         return battle;

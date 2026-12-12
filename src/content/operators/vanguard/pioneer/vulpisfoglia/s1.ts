@@ -60,11 +60,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                         },
                     },
                 });
-                battle = damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
+                battle = damage.deal(battle, request).state;
 
                 return ref(self).get(battle)?.lifecycle === "ACTIVE"
                     ? strike(battle, host, target, hit)

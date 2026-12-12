@@ -22,7 +22,7 @@ export function physicalResistance(
             return (
                 context.type === "DAMAGE" &&
                 pending.type === "NORMAL" &&
-                context.calculated.type === "PHYSICAL" &&
+                context.basis.type === "PHYSICAL" &&
                 context.request.nature !== "LOSS" &&
                 target !== undefined &&
                 hpRatio(target) > protection.threshold

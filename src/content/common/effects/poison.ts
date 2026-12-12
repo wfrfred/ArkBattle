@@ -1,9 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../core/battle/resource/hp/damage/index.js";
+import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { install, ref, setState, type Definition } from "../../../core/effect/index.js";
 import { TICKS_PER_SECOND, nextPeriodicTick } from "../../../core/tick.js";
@@ -50,7 +46,7 @@ export function create(id: string, power: number, durationTicks: number): Poison
                 },
             });
 
-            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+            return deal(battle, request).state;
         },
     };
 

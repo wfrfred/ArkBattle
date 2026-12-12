@@ -12,9 +12,8 @@ export function blockedDamage(scale: number) {
     return Hooks.empty().set(damage.sourceFormula, {
         id: "tactician/blocked-damage",
         priority: 0,
-        invoke(battle, { request }, parameters) {
+        invoke(battle, { request, source }, parameters) {
             const target = request.target.get(battle);
-            const source = request.source;
             const blockingUnit =
                 target !== undefined && blockable.hasBlockable(target)
                     ? blockerOf(battle, ref(target))?.get(battle)

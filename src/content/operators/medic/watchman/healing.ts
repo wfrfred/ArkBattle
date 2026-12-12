@@ -49,8 +49,7 @@ export function heal(
         },
     };
 
-    return healing.applyHealing(request, healing.calculateHealing(battle, request, null), null)
-        .state;
+    return healing.heal(battle, request).state;
 }
 
 export function createNormal(id: string, speedPerSecond: number, timing: SingleScaledAttackTiming) {

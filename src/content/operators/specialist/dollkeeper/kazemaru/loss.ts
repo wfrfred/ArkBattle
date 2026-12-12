@@ -1,11 +1,11 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { applyDamage, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 
 export function loseHp(battle: BattleState, host: Ref<Unit & Vitality>, amount: number) {
-    const request = createRequest({
+    const request = damage.createRequest({
         source: host,
         target: host,
         attackHit: null,
@@ -15,17 +15,9 @@ export function loseHp(battle: BattleState, host: Ref<Unit & Vitality>, amount: 
         parameters: { type: "TRUE", attack: { power: amount } },
     });
 
-    return applyDamage(
+    return damage.apply({
+        state: battle,
         request,
-        {
-            state: battle,
-            value: {
-                type: "TRUE",
-                power: amount,
-                formulaAmount: amount,
-                output: { type: "NORMAL", amount },
-            },
-        },
-        null,
-    ).state;
+        value: { basis: { type: "TRUE", power: amount }, initial: { type: "NORMAL", amount } },
+    }).state;
 }

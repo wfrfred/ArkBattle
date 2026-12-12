@@ -29,7 +29,7 @@ export function receive(
             multiplier: data.scale,
         },
     };
-    battle = hp.applyHealing(restore, hp.calculateHealing(battle, restore, null), null).state;
+    battle = hp.heal(battle, restore).state;
 
     const current = target.get(battle);
     if (current?.lifecycle !== "ACTIVE" || !hasElemental(current)) {
@@ -44,5 +44,5 @@ export function receive(
         parameters: { power: attack * data.ratio * data.scale },
     };
 
-    return ep.applyHealing(request, ep.calculateHealing(battle, request, null), null).state;
+    return ep.heal(battle, request).state;
 }

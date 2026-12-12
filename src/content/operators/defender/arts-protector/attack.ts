@@ -1,7 +1,9 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import {
-    applyDamage,
-    calculateDamage,
+    apply,
+    formula,
+    output,
+    deal,
     createRequest,
     type Request,
 } from "../../../../core/battle/resource/hp/damage/index.js";
@@ -36,13 +38,13 @@ function withAdditionalArts(scale: number) {
             hasSkill(source) && source.skill.activation?.lifecycle === "ACTIVE"
                 ? ref(source.skill.activation)
                 : null;
-        const calculated = calculateDamage(battle, request, null);
-        battle = calculated.state;
+        const prepared = output(formula(battle, request, request.source));
+        battle = prepared.state;
         const current = host.get(battle);
         if (
             current?.lifecycle === "ACTIVE" &&
             active?.get(battle)?.lifecycle === "ACTIVE" &&
-            calculated.value !== undefined
+            prepared.value !== undefined
         ) {
             battle = artsDamageWithoutSourceFormula(
                 battle,
@@ -55,7 +57,7 @@ function withAdditionalArts(scale: number) {
             );
         }
 
-        return applyDamage(request, { ...calculated, state: battle }, null).state;
+        return apply({ ...prepared, state: battle }).state;
     };
 }
 
@@ -66,8 +68,7 @@ export function createStrike(
 ) {
     const settle =
         additionalArtsScale === null
-            ? (battle: BattleState, request: Request) =>
-                  applyDamage(request, calculateDamage(battle, request, null), null).state
+            ? (battle: BattleState, request: Request) => deal(battle, request).state
             : withAdditionalArts(additionalArtsScale);
 
     return (

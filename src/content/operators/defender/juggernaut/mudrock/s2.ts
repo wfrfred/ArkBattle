@@ -24,11 +24,7 @@ import {
 } from "../../../../../core/unit/capability/skill/index.js";
 
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import {
-    calculateDamage,
-    applyDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 
 import { sort } from "../../../../../core/common/collection/order.js";
 
@@ -130,7 +126,7 @@ function createAttackS2({
                         attack: { power, multiplier: attackScale },
                     },
                 });
-                state = applyDamage(request, calculateDamage(state, request, null), null).state;
+                state = deal(state, request).state;
                 const { state: nextState, value: applyStun } = rng.chance(state, stunChance);
                 state = nextState;
                 const survivor = target.get(state);

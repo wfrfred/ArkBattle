@@ -1,4 +1,5 @@
 import type { Penetration } from "../../../../unit/capability/offense/capability.js";
+import type * as resource from "../../stage.js";
 import type { Pending, Reason } from "../decrease.js";
 import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
@@ -109,11 +110,23 @@ export function createRequest(input: RequestInput): Request {
     };
 }
 
-export interface Calculated {
+export type Stage<Value> = resource.Stage<Request, Value>;
+
+export interface Basis {
     readonly type: DamageType;
     readonly power: number;
-    readonly formulaAmount: number;
-    readonly output: Pending<Reason, "NORMAL" | "FIXED">;
+}
+
+export interface Formulated {
+    readonly basis: Basis;
+    readonly amount: number;
+}
+
+export type Initial = Pending<Reason, "NORMAL" | "FIXED">;
+
+export interface Prepared {
+    readonly basis: Basis;
+    readonly initial: Initial;
 }
 
 export type Application = DecreaseApplication;

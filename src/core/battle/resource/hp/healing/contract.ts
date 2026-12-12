@@ -1,4 +1,5 @@
-import type { Pending } from "../increase.js";
+import type { Pending, Reason } from "../increase.js";
+import type * as resource from "../../stage.js";
 import type { IncreaseApplication } from "../../../../unit/capability/vitality/operations.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit, Id } from "../../../../unit/unit.js";
@@ -22,8 +23,16 @@ export interface Request {
     readonly parameters: Parameters;
 }
 
-export interface Calculated {
+export type Stage<Value> = resource.Stage<Request, Value>;
+
+export interface Formulated {
     readonly amount: number;
+}
+
+export type Initial = Pending<Reason, "NORMAL" | "FIXED">;
+
+export interface Prepared {
+    readonly initial: Initial;
 }
 
 export type Application = IncreaseApplication;

@@ -14,11 +14,11 @@ export function hooks(groundDefense: number, airScale: number): Hooks {
         hooks = hooks.set(sourceFormula, {
             id: "cloudtrail/low-altitude-turbulence",
             priority: 0,
-            invoke(battle, { request }, parametersIn) {
+            invoke(battle, { source }, parametersIn) {
                 return {
                     state: battle,
                     value:
-                        request.source !== null && airborne(battle, request.source)
+                        source !== null && airborne(battle, source)
                             ? {
                                   ...parametersIn,
                                   attack: {

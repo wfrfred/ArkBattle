@@ -76,9 +76,9 @@ export function commitDamage(
     battle: BattleState,
     context: DamageCommitContext,
 ): Result<DamageApplication> {
-    const { request, calculated, received } = context;
+    const { request, basis, received } = context;
     const target = request.target;
-    const type = calculated.type;
+    const type = basis.type;
     const self = target.get(battle)!;
     const maximum = query.resolveMaxEp(battle, self);
     const epBefore = Math.min(maximum, self.elemental.ep[type]);

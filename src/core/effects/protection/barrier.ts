@@ -60,7 +60,7 @@ export function barrier(
                 pending.amount <= 0 ||
                 self.state.amount === 0 ||
                 context.forbidden.has("BLOCKED") ||
-                (types !== null && !types.has(context.calculated.type))
+                (types !== null && !types.has(context.basis.type))
             ) {
                 return { state: battle, value: pending };
             }

@@ -96,8 +96,7 @@ export function createProjectile(skill: Ignition): Projectile {
             },
         });
 
-        return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null)
-            .state;
+        return damage.deal(battle, request).state;
     }
 
     function hitMain(battle: BattleState, self: projectiles.Projectile<State>) {

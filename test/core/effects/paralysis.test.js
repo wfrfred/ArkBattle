@@ -40,7 +40,7 @@ function burst(state, host) {
         source: null, target: host, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
         parameters: { type: "NEURAL", power: 1000 },
     };
-    return epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null).state;
+    return epDamage.deal(state, request).state;
 }
 
 function advance(state, tick) {

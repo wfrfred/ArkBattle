@@ -44,11 +44,11 @@ function hit(state, receiver, type, power, attackType = "NORMAL") {
         attackType,
         parameters: { type, attack: { power } },
     });
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), null).state;
+    return damage.deal(state, request).state;
 }
 function heal(state, receiver, power) {
     const request = { source: null, target: receiver, parameters: { power, multiplier: 1 } };
-    return healing.applyHealing(request, healing.calculateHealing(state, request, null), null)
+    return healing.heal(state, request)
         .state;
 }
 

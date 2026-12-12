@@ -132,11 +132,7 @@ function hit(chainConfig: Chain, attackScale: number) {
                 },
             });
 
-            battle = damage.applyDamage(
-                request,
-                damage.calculateDamage(battle, request, null),
-                null,
-            ).state;
+            battle = damage.deal(battle, request).state;
         }
 
         return battle;

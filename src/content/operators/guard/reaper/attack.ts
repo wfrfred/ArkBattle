@@ -102,11 +102,7 @@ export function behavior<H extends Operator>(timing: ScaledAttackTiming, scale =
                         attack: { power: resolveAttack(battle, source), multiplier: scale },
                     },
                 });
-                battle = damage.applyDamage(
-                    request,
-                    damage.calculateDamage(battle, request, null),
-                    null,
-                ).state;
+                battle = damage.deal(battle, request).state;
             }
 
             return battle;

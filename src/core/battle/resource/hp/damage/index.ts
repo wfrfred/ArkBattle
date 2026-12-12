@@ -13,7 +13,11 @@ export type {
     ParametersInput,
     Request,
     RequestInput,
-    Calculated,
+    Stage,
+    Basis,
+    Formulated,
+    Initial,
+    Prepared,
     Application,
     Outcome,
 } from "./contract.js";
@@ -22,6 +26,7 @@ export { createRequest } from "./contract.js";
 
 export type {
     Context,
+    FormulaContext,
     OutputContext,
     ReceivingContext,
     CommitContext,
@@ -38,15 +43,13 @@ export type {
 export {
     sourceFormula,
     targetFormula,
-    output,
+    sourceOutput,
     beforeReceive,
     targetApplied,
     sourceApplied,
     completed,
 } from "./hook.js";
 
-export { calculateDamage } from "./calculate.js";
+export { formula, output, deal } from "./operations.js";
 
-export { applyDamage } from "./apply.js";
-
-export type { ApplyOptions } from "./apply.js";
+export { apply, type ApplyOptions } from "./apply.js";

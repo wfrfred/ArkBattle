@@ -34,7 +34,7 @@ const release = (state, ref) => state.events.some(e => e.type === "ACTION_RELEAS
 const hit = (state, target, type = "PHYSICAL", attackHit = null, options = null) => {
     const request = damage.createRequest({ source: null, target, applyWay: "MELEE", attackHit,
         parameters: { type, attack: { power: 1000 } } });
-    return damage.applyDamage(request, damage.calculateDamage(state, request, null), options);
+    return damage.apply(damage.output(damage.formula(state, request, request.source)), options);
 };
 const missed = result => result.value.type === "CANCELLED" && result.value.received.reason === "MISS";
 const relocate = (state, ref, position) => update(update(state, ref, disappear()), ref, appear(position));

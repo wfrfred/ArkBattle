@@ -75,7 +75,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
             return update(
                 battle,
                 self.ref.host,
-                setHook(damage.output, {
+                setHook(damage.sourceOutput, {
                     id: `@effect/${self.id}/output`,
                     priority: 0,
                     invoke(state, _context, value) {
@@ -109,7 +109,11 @@ export function hooks(talent: Parameters["talent"]): Hooks {
             );
         },
         onDisable: (battle, self) =>
-            update(battle, self.ref.host, removeHook(damage.output, `@effect/${self.id}/output`)),
+            update(
+                battle,
+                self.ref.host,
+                removeHook(damage.sourceOutput, `@effect/${self.id}/output`),
+            ),
     };
 
     return Hooks.empty().set(entered, {

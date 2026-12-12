@@ -4,8 +4,7 @@ import { type Unit, ref as unitRef } from "../../../../../core/unit/index.js";
 
 import { hasVitality, resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
-    calculateHealing,
-    applyHealing,
+    heal,
     type Request as HealingRequest,
 } from "../../../../../core/battle/resource/hp/healing/index.js";
 
@@ -22,5 +21,5 @@ export function healSelf(state: BattleState, reference: Ref<Unit>, ratio: number
         parameters: { power: maxHp * ratio, multiplier: 1 },
     };
 
-    return applyHealing(request, calculateHealing(state, request, null), null).state;
+    return heal(state, request).state;
 }

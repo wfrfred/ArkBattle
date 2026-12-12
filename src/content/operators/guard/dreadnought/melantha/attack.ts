@@ -1,8 +1,4 @@
-import {
-    applyDamage,
-    calculateDamage,
-    createRequest,
-} from "../../../../../core/battle/resource/hp/damage/index.js";
+import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
 import {
@@ -89,7 +85,7 @@ function createAttack(): Attack<State, object, Host> {
                 parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
             });
 
-            return applyDamage(request, calculateDamage(battle, request, null), null).state;
+            return deal(battle, request).state;
         },
     });
 }

@@ -27,7 +27,7 @@ const dodgeOnce: effects.Definition<object, Unit & Vitality> = {
                         reference.get(battle)?.lifecycle !== "ACTIVE" ||
                         context.type !== "DAMAGE" ||
                         context.request.nature === "LOSS" ||
-                        context.calculated.type !== "PHYSICAL" ||
+                        context.basis.type !== "PHYSICAL" ||
                         pending.type === "CANCELLED"
                     ) {
                         return { state: battle, value: pending };

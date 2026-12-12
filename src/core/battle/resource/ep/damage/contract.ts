@@ -1,4 +1,5 @@
 import * as receiving from "../../receiving.js";
+import type * as resource from "../../stage.js";
 import type { AttackType, ApplyWay } from "../../damage.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit, Id } from "../../../../unit/unit.js";
@@ -29,9 +30,20 @@ export interface Request {
     readonly parameters: Parameters;
 }
 
-export interface Calculated {
-    readonly type: Type;
+export type Stage<Value> = resource.Stage<Request, Value>;
+
+export type Basis = Parameters;
+
+export interface Formulated {
+    readonly basis: Basis;
     readonly amount: number;
+}
+
+export type Initial = Pending<Reason, "NORMAL" | "FIXED">;
+
+export interface Prepared {
+    readonly basis: Basis;
+    readonly initial: Initial;
 }
 
 export type Reason = "UNSPECIFIED" | "UNHURTABLE" | "INTERRUPT";

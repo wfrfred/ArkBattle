@@ -1,78 +1,79 @@
 import type { Options } from "../../../../hook.js";
+import type { Ref } from "../../../../common/ref.js";
 import type { Result, State as BattleState } from "../../../state.js";
 import { hasOffense } from "../../../../unit/capability/offense/capability.js";
 import { resolvePenetration } from "../../../../unit/capability/offense/query.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
 import {
-    isAlive,
+    living,
     resolveDefense,
     resolveResistance,
 } from "../../../../unit/capability/vitality/query.js";
 import { hasElemental } from "../../../../unit/capability/elemental/capability.js";
 import { resolveDamageResistance } from "../../../../unit/capability/elemental/query.js";
-import type { Calculated, Parameters, Request } from "./contract.js";
-import { dispatch, sourceFormula, targetFormula, output as outputKey } from "./hook.js";
+import type { Formulated, Outcome, Parameters, Prepared, Request, Stage } from "./contract.js";
+import { dispatchFormula, dispatchOutput } from "../../stage.js";
+import { sourceFormula, targetFormula, sourceOutput } from "./hook.js";
+import { apply } from "./apply.js";
 
-export function calculateDamage(
+export function formula(
     battle: BattleState,
     request: Request,
-    options: Options | null,
-): Result<Calculated | undefined> {
-    const unavailable = (current: BattleState) => {
-        const target = request.target.get(current);
-
-        return target?.lifecycle !== "ACTIVE" || !isAlive(target);
-    };
-    if (unavailable(battle)) {
-        return { state: battle, value: undefined };
+    source: Ref<Unit> | null,
+    options: Options | null = null,
+): Stage<Formulated> {
+    const { state, value } = dispatchFormula(
+        battle,
+        { request, source },
+        sourceFormula,
+        targetFormula,
+        living,
+        options,
+    );
+    if (value === undefined) {
+        return { state, request, value: undefined };
     }
 
-    let parameters = request.parameters;
-
-    const context = { request };
-
-    for (const [owner, key] of [
-        [request.source, sourceFormula],
-        [request.target, targetFormula],
-    ] as const) {
-        const result = dispatch(battle, owner, key, context, parameters, options, unavailable);
-        battle = result.state;
-        parameters = result.value;
-    }
-
-    const target = request.target.get(battle);
-    if (target?.lifecycle !== "ACTIVE" || !isAlive(target)) {
-        return { state: battle, value: undefined };
-    }
-
+    const { target, parameters } = value;
     const attack = parameters.attack;
     const power = Math.max(0, attack.power * attack.multiplier + attack.addition);
-    const formulaAmount = formula(battle, request.source?.get(battle), target, parameters, power);
-    const output = dispatch(
-        battle,
-        request.source,
-        outputKey,
-        { ...context, type: parameters.type },
-        formulaAmount,
-        options,
-        unavailable,
-    );
+    const amount = resolveAmount(state, source?.get(state), target, parameters, power);
 
     return {
-        state: output.state,
-        value: unavailable(output.state)
-            ? undefined
-            : {
-                  type: parameters.type,
-                  power,
-                  formulaAmount,
-                  output: { type: "NORMAL", amount: Math.max(0, output.value) },
-              },
+        state,
+        request,
+        value: { basis: { type: parameters.type, power }, amount },
     };
 }
 
-function formula(
+export function output(
+    formulated: Stage<Formulated>,
+    options: Options | null = null,
+): Stage<Prepared> {
+    const { state, request, value } = formulated;
+    if (value === undefined) {
+        return { state, request, value: undefined };
+    }
+
+    const { basis, amount } = value;
+    const result = dispatchOutput(state, { request, basis }, sourceOutput, amount, living, options);
+
+    return {
+        state: result.state,
+        request,
+        value:
+            result.value === undefined
+                ? undefined
+                : { basis, initial: { type: "NORMAL", amount: result.value } },
+    };
+}
+
+export function deal(battle: BattleState, request: Request): Result<Outcome> {
+    return apply(output(formula(battle, request, request.source)));
+}
+
+function resolveAmount(
     battle: BattleState,
     source: Unit | undefined,
     target: Unit & Vitality,

@@ -172,7 +172,7 @@ test("Unit death preserves its attribution through Effect responses and the orig
         attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true,
         parameters: { type: "TRUE", attack: { power: 40, multiplier: 1, addition: 0 } },
     };
-    const ended = hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null);
+    const ended = hpDamage.deal(state, request);
     assert.equal(ended.value.killed, true);
     assert.equal(killer.get(ended.state).skill.sp.value, 1);
     assert.deepEqual(observed, ["death-response", "victim-prepare", "effect-disabled", "effect-ended", "victim-removed"]);

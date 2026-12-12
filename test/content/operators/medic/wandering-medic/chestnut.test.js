@@ -40,7 +40,7 @@ function setup(skillIndex, highMaxEp = 5000) {
 
 function injure(state, target, power) {
     const request = {source: null, target, parameters: {type: "BURN", power}, nature: "DAMAGE", applyWay: "NONE", attackType: "NONE"};
-    return ep.applyDamage(request, ep.calculateDamage(state, request, null), null).state;
+    return ep.deal(state, request).state;
 }
 function wound(state, target, power) {
     return damage(state, {attackHit: null,source: null, target, parameters: parameters(power, "TRUE")}).state;

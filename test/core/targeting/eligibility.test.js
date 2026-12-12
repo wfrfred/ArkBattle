@@ -35,11 +35,11 @@ function wound(state, target, power) {
         source: null, target,
         attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: { type: "TRUE", attack: { power, multiplier: 1, addition: 0 } },
     };
-    return hpDamage.applyDamage(request, hpDamage.calculateDamage(state, request, null), null).state;
+    return hpDamage.deal(state, request).state;
 }
 function injure(state, target, power) {
     const request = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power } };
-    return epDamage.applyDamage(request, epDamage.calculateDamage(state, request, null), null);
+    return epDamage.deal(state, request);
 }
 
 test("standard HP eligibility is independent of the chosen range origin and uses current spatial facts", () => {

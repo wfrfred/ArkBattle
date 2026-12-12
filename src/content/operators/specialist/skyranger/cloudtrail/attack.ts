@@ -38,7 +38,7 @@ export function hitPhysical(
         },
     });
 
-    return damage.applyDamage(request, damage.calculateDamage(battle, request, null), null).state;
+    return damage.deal(battle, request).state;
 }
 
 const launchNormal = singleTarget.create<Cloudtrail, Snapshot>(

@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | 去重公共契约总数 | **24 项（`#1–#24`）** | 22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **11 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续与 HP 伤害计算结果 |
-| 待讨论 / 待落地 | **13 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
+| 已落地 | **12 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离 |
+| 待讨论 / 待落地 | **12 项** | 其中 `#1`、`#5` 曾试实现但因架构问题回退，须按整领域重审 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -24,17 +24,17 @@
 | | **#14** | 标准额度盾按最终 HP 伤害类型准入 | Effect (`protection`) | 已落地 | 无管线改动 |
 | | **#18** | 标准鼓舞竞争倍率与采样加值分离 | Effect (`attribute`) | 已落地 | 无引擎改动 |
 | | **#9** | 9 项标准异常 / 限制 / 免疫子身份（含 `BLOCK_FREE`） | Effect (`abnormal` 等) | 已落地 | 复用现有限制和查询 |
-| | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22** |
+| | **#23** | 标准 `rupture`（移动创伤，跨源 `EXTEND`） | Effect | 待讨论 | 结算依赖 **#22**（已满足） |
 | **第 2 档** 单能力窄口原语 | **#12** | 更新已有 Unit 的世界坐标 | Unit | 已落地 | 独立 |
 | | **#17** | `ammo.consume` 部分免耗（`3/2`）与合法 `0/0` 计数 | Skill (`ammo`) | 已落地 | 独立 |
 | | **#7** | 新 Unit 静默恢复已生效技能活动期 | Skill | 已落地 | 独立 |
 | | **#20** | 冻结组成拆分（根 / 配对 Holder / 独立减抗）与按身份清洗 | Effect (`cold`) | 待讨论 | 配合 **#15**（老鲤） |
 | | **#16** | 标准麻痹细契约（增量 / 临时 cap / overflow / 留层 / 真实状态） | Effect (`paralysis`) | 待讨论 | 配合 **#21** |
 | | **#21** | `Action` 预释放观察 → 最终释放接纳两阶段 | Action (`release`) | 待讨论 | 配合 **#16** |
-| **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 已落地 | `Calculated.output` |
+| **第 3 档** HP 伤害管线（打包） | **#8** | HP Damage 初始 `FIXED` 接收权限进入首个 `beforeReceive` | HP Damage | 已落地 | `Prepared.initial` |
 | | **#10** | HP Damage 真实弹道发射者（独立于 `source`/`killer`） | HP Damage | 待讨论 | Request 来源身份 |
-| | **#19** | `Calculated` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Calculated.power` |
-| | **#22** | 公式源与真实伤害源分离（`NONE` 跳源公式及源穿透） | HP Damage | 待讨论 | 解锁 **#23** |
+| | **#19** | `Basis` 保留防抗前实际最终威力 | HP Damage | 已落地 | `Basis.power` |
+| | **#22** | 公式源与真实伤害源分离（`null` 跳源公式及源穿透） | HP Damage | 已落地 | 解锁 **#23** |
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟（不含状态抗性加速） | Effect / Action | 回退重议 | `Action.Period` 已有 `PERIOD/DELTA` 决议 |
 | | **#11** | 标准庇护原位调强 + `DEFAULT` 动态重新竞争 | Effect (`reconcile`) | 待讨论 | 触碰覆盖竞争层 |
 | | **#15** | 同宿主其他 Effect 真实首次开始同步观察 + 合法终止 `INSTALLING` Ref | Effect (`install`) | 待讨论 | 触碰安装生命周期内核 |
@@ -81,7 +81,7 @@
 
 #### #23 标准 `rupture`（移动创伤）
 - **位置**：`src/core/effects/`
-- **目标与现态**：新增跨来源共享覆盖键与 `EXTEND` 策略的标准 `rupture` 工厂，续期时保留首源、每格伤害、相位与采样基线；沿用自采距离、单次位移 `> 4` 格拒伤及结束采样政策，不新增全局距离时钟。伤害计算跳过源穿透部分依赖 **#22**。
+- **目标与现态**：新增跨来源共享覆盖键与 `EXTEND` 策略的标准 `rupture` 工厂，续期时保留首源、每格伤害、相位与采样基线；沿用自采距离、单次位移 `> 4` 格拒伤及结束采样政策，不新增全局距离时钟。无源公式由已落地的 **#22** 提供。
 - **消费者**：干员 1（温蒂本体及蓄水炮）+ 名单外 1（夜魔 S2）。
 - **依据**：[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
 
@@ -128,10 +128,10 @@
 
 ### 第 3 档：`HP Damage` 管线整体收口
 
-本组共同涉及 `Request → Calculated → ReceivingContext`。领域契约见 [Resource](resource.md)，实现归 [contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[calculate.ts](../../src/core/battle/resource/hp/damage/calculate.ts) 和 [apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)。
+本组共同涉及 `Request → Formulated → Prepared → ReceivingContext`。领域契约见 [Resource](resource.md)，实现归 [contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[operations.ts](../../src/core/battle/resource/hp/damage/operations.ts) 和 [apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)。
 
 #### #8 初始 `FIXED` 接收权限（已落地）
-- `Calculated.output` 保存 `NORMAL` 或 `FIXED` 的初始接收工作值，首个 `beforeReceive` 直接读取它。具体取消权限由 Apply 的 `forbidden` 决定。[接收契约](resource.md#接收工作值数值固定与取消)
+- `Prepared.initial` 保存 `NORMAL` 或 `FIXED` 的初始接收工作值，首个 `beforeReceive` 直接读取它。具体取消权限由 Apply 的 `forbidden` 决定。[接收契约](resource.md#接收工作值数值固定与取消)
 - **消费者**：干员 1（隐德来希 S3）。
 - **依据**：[Case 71](../research/cases/71-reaper-heartcandle.md)。
 
@@ -140,13 +140,13 @@
 - **消费者**：干员 2（塔露拉反击识别敌友弹与发射者；W 佐证）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 84](../research/cases/84-artilleryman-w-mines-and-attached-bombs.md)。
 
-#### #19 `Calculated` 保留防抗前实际最终威力（已落地）
-- `Calculated.power` 保存双方 Formula 后、防抗前的最终威力。`formulaAmount` 保存防抗及保底后的公式结果，`output` 保存来源 Output Hook 后的工作值。[计算结果契约](resource.md#固定-request-与当前工作值)
+#### #19 `Basis` 保留防抗前实际最终威力（已落地）
+- `Basis` 保存最终伤害类型和防抗前威力。公式结果 `Formulated.amount` 供 Output 使用，`Prepared.initial` 供 Apply 使用。输出、接收与提交通过 `basis.power` 读取同一威力。[计算结果契约](resource.md#固定-request-与当前工作值)
 - **消费者**：干员 1（溯光星源；另有模式消费者霍尔海雅 ISW-α3）。
 - **依据**：[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 90](../research/cases/90-core-caster-winds-and-spells.md)。
 
-#### #22 公式来源选择与真实伤害来源分离
-- **目标与现态**：当前 `calculateDamage` 的来源公式与 `Offense` 穿透均绑定 `request.source`，仅排除 `sourceFormula` 仍会套用来源穿透。需支持显式 `NONE` 公式源：同时跳过来源 Formula 与来源 `Offense` 穿透，保留目标 Formula、真实 `source` 输出 / Apply 与击杀归属。独立于 **#19**，解锁 **#23**。
+#### #22 公式来源选择与真实伤害来源分离（已落地）
+- `formula(battle, request, null)` 跳过来源公式和来源 `Offense` 穿透，保留逐笔穿透与目标公式。`output` 和 `apply` 仍使用原始 Request 的真实来源与击杀归属。仅排除 `sourceFormula` 时仍读取公式来源穿透。[L1 代表场景](../../test/core/resource/calculation.test.js)
 - **消费者**：干员 2（歌蕾蒂娅 X 距离伤、温蒂 `rupture`）+ 名单外 2（暗索 X、夜魔 S2）。
 - **依据**：[Case 105](../research/cases/105-hookmaster-harpoon-and-vortex.md)、[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
 

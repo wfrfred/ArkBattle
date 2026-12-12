@@ -2,7 +2,7 @@ import type { Options } from "../../../../hook.js";
 import type { Result } from "../../../state.js";
 import { available, canReceiveHealing } from "../../../../unit/capability/elemental/query.js";
 import { commitHealing } from "../../../../unit/capability/elemental/operations.js";
-import type { Calculated, Outcome, Pending, Request } from "./contract.js";
+import type { Outcome, Pending, Prepared, Stage } from "./contract.js";
 import {
     type ReceivingContext,
     type ReceivingHook,
@@ -13,30 +13,26 @@ import {
     sourceApplied,
 } from "./hook.js";
 
-export function applyHealing(
-    request: Request,
-    calculated: Result<Calculated | undefined>,
-    options: Options | null,
-): Result<Outcome> {
-    let battle = calculated.state;
-    const healing = calculated.value;
+export function apply(prepared: Stage<Prepared>, options: Options | null = null): Result<Outcome> {
+    let battle = prepared.state;
+    const { request, value } = prepared;
     const target = request.target.get(battle);
     if (
-        healing === undefined ||
-        healing.amount === 0 ||
+        value === undefined ||
+        value.initial.amount === 0 ||
         target === undefined ||
         !available(target)
     ) {
         return { state: battle, value: { type: "REJECTED" } };
     }
 
-    const context = { request, calculated: healing };
+    const context = { request };
     const before = dispatch<ReceivingContext, Pending, ReceivingHook>(
         battle,
         request.target,
         beforeReceive,
         context,
-        { amount: healing.amount },
+        value.initial,
         options,
     );
     battle = before.state;

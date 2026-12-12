@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { output } from "../../../../core/battle/resource/hp/damage/index.js";
+import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition, type Effect } from "../../../../core/effect/index.js";
@@ -49,7 +49,7 @@ export function outputRecovery(id: string, recover: Recovery): OutputRecoveryDef
             return update(
                 battle,
                 self.ref.host,
-                setHook(output, {
+                setHook(sourceOutput, {
                     id: `@effect/${self.id}/output`,
                     priority: 0,
                     invoke(battle, _context, value) {
@@ -75,7 +75,11 @@ export function outputRecovery(id: string, recover: Recovery): OutputRecoveryDef
             );
         },
         onDisable(battle, self) {
-            return update(battle, self.ref.host, removeHook(output, `@effect/${self.id}/output`));
+            return update(
+                battle,
+                self.ref.host,
+                removeHook(sourceOutput, `@effect/${self.id}/output`),
+            );
         },
         onTick(battle, self) {
             const state = flush(self.state, battle.tick);
@@ -130,7 +134,7 @@ export function traitHooks(amount: number): Hooks {
                 parameters: { power: amount, multiplier: 1 },
             };
 
-            return hp.applyHealing(request, hp.calculateHealing(battle, request, null), null).state;
+            return hp.heal(battle, request).state;
         }),
     ).set(entered, {
         id: "reaper/heal-free",

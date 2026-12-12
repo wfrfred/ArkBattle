@@ -19,7 +19,7 @@ test("Elemental recovery operates independently at full HP", () => {
         source: victim.ref, target: host.ref, applyWay: "NONE", attackType: "NORMAL",
         nature: "DAMAGE", parameters: { type: "NEURAL", power: 200 },
     };
-    let state = ep.applyDamage(request, ep.calculateDamage(victim.state, request, null), null).state;
+    let state = ep.deal(victim.state, request).state;
     const before = host.ref.get(state).elemental.ep.NEURAL;
     state = advanceUntil(state, current => victim.ref.get(current).vitality.health.hp < 10000, 30);
     state = advanceTo(state, state.tick + 3);

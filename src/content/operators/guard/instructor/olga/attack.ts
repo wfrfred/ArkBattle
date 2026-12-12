@@ -100,12 +100,12 @@ export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
                     attack: { power: resolveAttack(battle, source), multiplier: scale },
                 },
             });
-            const calculated = damage.calculateDamage(battle, request, null);
-            const result = damage.applyDamage(request, calculated, null);
+            const prepared = damage.output(damage.formula(battle, request, request.source));
+            const result = damage.apply(prepared);
 
             return onHit !== undefined &&
                 result.value.type === "APPLIED" &&
-                calculated.value?.type === "PHYSICAL" &&
+                prepared.value?.basis.type === "PHYSICAL" &&
                 canReceiveHp(result.state, target) &&
                 isPresent(target.get(result.state)!)
                 ? onHit(result.state, host, target)

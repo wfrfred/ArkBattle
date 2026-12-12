@@ -60,7 +60,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                             };
                         },
                     }),
-                    setHook(damage.output, {
+                    setHook(damage.sourceOutput, {
                         id,
                         priority: 0,
                         invoke(state, _context, value) {
@@ -78,7 +78,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
             return update(
                 battle,
                 self.ref.host,
-                compose(removeHook(targetKilled, id), removeHook(damage.output, id)),
+                compose(removeHook(targetKilled, id), removeHook(damage.sourceOutput, id)),
             );
         },
     };
