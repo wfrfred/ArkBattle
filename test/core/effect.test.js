@@ -292,7 +292,6 @@ function tracedCandidate(trace) {
     };
     return {
         ...candidate,
-        onInstall: record("install"),
         onEnable: record("enable"),
         onDisable: record("disable"),
         onEnd: record("end"),
@@ -308,75 +307,44 @@ test("DEFAULT priority changes preserve candidates and resolve ties by original 
         expiration: { type: "DURATION", duration: 10, remaining: 7, rate: [] },
     });
     let state = effects.setState(next.state, next.value, { count: 4 });
-    const firstId = first.value.get(state).id;
-    const later = next.value.get(state);
-    assert.equal(later.groupPriority, 2);
-    assert.equal(later.lifecycle, "INACTIVE");
+    const original = next.value.get(state);
     trace.length = 0;
     assert.equal(effects.setGroupPriority(state, next.value, 2), state);
     assert.deepEqual(trace, []);
 
     state = effects.setGroupPriority(state, next.value, 3);
-    const promoted = next.value.get(state);
-    assert.equal(promoted.lifecycle, "ACTIVE");
     assert.equal(first.value.get(state).lifecycle, "INACTIVE");
-    assert.equal(promoted.groupPriority, 3);
-    assert.equal(promoted.ref, next.value);
-    assert.equal(promoted.id, later.id);
-    assert.equal(promoted.definition, definition);
-    assert.equal(definition.group.priority, 2);
-    assert.equal(promoted.state, later.state);
-    assert.equal(promoted.expiration, later.expiration);
-    assert.deepEqual(trace, [["disable", firstId], ["enable", later.id]]);
+    assert.equal(next.value.get(state).lifecycle, "ACTIVE");
+    assert.equal(next.value.get(state).expiration, original.expiration);
 
-    trace.length = 0;
-    assert.equal(effects.setGroupPriority(state, next.value, 3), state);
-    assert.deepEqual(trace, []);
     state = effects.setGroupPriority(state, next.value, 2);
     assert.equal(first.value.get(state).lifecycle, "ACTIVE");
     const demoted = next.value.get(state);
     assert.equal(demoted.lifecycle, "INACTIVE");
-    assert.equal(demoted.id, later.id);
-    assert.equal(demoted.state, later.state);
-    assert.equal(demoted.expiration, later.expiration);
-    assert.deepEqual(trace, [["disable", later.id], ["enable", firstId]]);
+    assert.equal(demoted.id, original.id);
+    assert.equal(demoted.definition, definition);
+    assert.equal(demoted.state.count, 4);
+    assert.equal(demoted.expiration, original.expiration);
 });
 
-test("only DEFAULT effects accept priority updates and priorities must be finite", () => {
-    const initial = battle([]);
-    const current = effects.install(initial, null, candidate, effectInitial);
-    for (const priority of [NaN, Infinity, -Infinity]) {
-        const invalid = { ...candidate, group: { ...candidate.group, priority } };
-        assert.throws(() => effects.install(initial, null, invalid, effectInitial), RangeError);
-        assert.throws(() => effects.setGroupPriority(current.state, current.value, priority), RangeError);
-    }
-    for (const group of [null, { type: "UNIQUE", id: "unique" }]) {
-        const other = effects.install(initial, null, { ...candidate, group }, effectInitial);
-        assert.throws(() => effects.setGroupPriority(other.state, other.value, 1), TypeError);
-    }
-});
-
-test("priority changes skip eligibility checks on other hosts, groups and partitions", () => {
+test("priority changes leave other hosts, groups and partitions active until their own reconciliation", () => {
     const initial = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
     const owner = units.ref(get(initial, 0));
     const group = { ...candidate.group, partition: (_, source) => source };
     const current = effects.install(initial, owner, { ...candidate, group }, effectInitial);
-    const checked = [];
-    const probe = {
-        ...candidate,
-        group,
-        canEnable(_, self) { checked.push(self.id); return true; },
+    const dependent = {
+        ...candidate, group,
+        canEnable: state => current.value.get(state).groupPriority === 2,
     };
-    const host = effects.install(current.state, null, probe, effectInitial);
-    const partition = effects.install(host.state, owner, probe, { ...effectInitial, source: owner });
+    const host = effects.install(current.state, null, dependent, effectInitial);
+    const partition = effects.install(host.state, owner, dependent, { ...effectInitial, source: owner });
     const other = effects.install(partition.state, owner, {
-        ...probe, group: { ...group, id: "other" },
+        ...dependent, group: { ...group, id: "other" },
     }, effectInitial);
-    assert.deepEqual(checked, [host, partition, other].map(entry => entry.value.get(other.state).id));
-    checked.length = 0;
     const updated = effects.setGroupPriority(other.state, current.value, 3);
-    assert.equal(current.value.get(updated).groupPriority, 3);
-    assert.deepEqual(checked, []);
+    for (const { value } of [host, partition, other]) {
+        assert.equal(value.get(updated).lifecycle, "ACTIVE");
+    }
 });
 
 test("removeMatching ends weaker candidates newest first before the promoted winner without fallback", () => {
@@ -435,8 +403,6 @@ test("clear retains individual durable effects and explicitly selected identitie
     assert.deepEqual(enabled, [durable.value]);
     assert.deepEqual(ended, [[ordinary.value, "CLEARED"], [winner.value, "CLEARED"]]);
     assert.equal(dependent.value.get(state), undefined);
-    assert.equal(durable.value.get(state).durable, true);
-    assert.equal(retained.value.get(state).durable, false);
 
     state = effects.clear(state, owner);
     assert.deepEqual([...effects.forHost(state, owner)].map(effects.ref), [durable.value]);

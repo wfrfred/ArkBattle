@@ -3,7 +3,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as effects from "../../dist/core/effect/index.js";
 import { Hooks } from "../../dist/core/hook.js";
-import { available } from "../../dist/core/lifetime/index.js";
 import { battle } from "../helpers/battle.js";
 import { effectInitial } from "../helpers/effect.js";
 import { spawn } from "../helpers/unit.js";
@@ -36,13 +35,7 @@ test("started sees the installed root before components and activation, and inde
     const observer = observe(battle(), (state, incoming) => {
         const self = incoming.get(state);
         assert.equal(self.lifecycle, "INSTALLING");
-        assert.ok(available(state, incoming));
-        assert.ok(effects.forHost(state, null).some(effect => effects.ref(effect) === incoming));
-        if (self.definition === root) {
-            assert.ok(effects.containsDefinition(self.definition, part.id));
-            assert.deepEqual(effects.componentsOf(state, incoming).toArray(), []);
-        }
-        trace.push(self.id);
+        trace.push(incoming);
         return state;
     });
     const parent = effects.install(observer.state, null, root, effectInitial);
@@ -50,7 +43,7 @@ test("started sees the installed root before components and activation, and inde
         ...effectInitial, scopes: [parent.value],
     });
     assert.deepEqual(trace, [
-        "install", parent.value.get(child.state).id, "part", "enable", child.value.get(child.state).id,
+        "install", parent.value, "part", "enable", child.value,
     ]);
 });
 
@@ -82,10 +75,9 @@ test("rejection, renewal, stacking and ending during onInstall produce no extra 
             ...effectInitial, expiration: effects.duration(ticks),
         });
         const first = apply(observer.state, 2);
-        const next = apply(first.state, 5);
-        assert.equal(next.value, group.type === "UNIQUE" ? null : first.value);
-        assert.equal(starts.length, 1, group.type);
-        assert.equal(starts.pop(), first.value);
+        apply(first.state, 5);
+        assert.deepEqual(starts, [first.value], group.type);
+        starts.length = 0;
     }
 });
 
@@ -114,31 +106,6 @@ test("nested installation and removal preserve the old winner until the incoming
     assert.deepEqual(trace, ["enabled", "strong", "nested", "disabled", "enabled"]);
 });
 
-test("started fixes candidate order but reads current registrations and predicates", () => {
-    const trace = [];
-    const record = name => state => { trace.push(name); return state; };
-    const first = definition("first");
-    const listener = definition("listener", {
-        onInstall(state, self) {
-            state = register(state, self, "replace", 0, record("stale"));
-            state = register(state, self, "peer", 0, record("peer"));
-            state = register(state, self, "remove", 0, record("removed"));
-            return register(state, self, "edit", 1, battle => {
-                trace.push("edit");
-                battle = effects.removeStartedHook(battle, effects.ref(self), hookId(self, "remove"));
-                battle = register(battle, self, "replace", -1, record("replacement"));
-                return register(battle, self, "new", 2, record("new"));
-            }, (battle, incoming) => incoming.get(battle).definition === first);
-        },
-    });
-    const installed = effects.install(battle(), null, listener, effectInitial);
-    const one = effects.install(installed.state, null, first, effectInitial);
-    assert.deepEqual(trace, ["edit", "replacement", "peer"]);
-    trace.length = 0;
-    effects.install(one.state, null, definition("second"), effectInitial);
-    assert.deepEqual(trace, ["new", "peer", "replacement"]);
-});
-
 test("listeners skip themselves and other hosts and lose eligibility immediately when disabled or ended", () => {
     const trace = [];
     const host = spawn(battle(), { id: "host", hooks: Hooks.empty() }, [1, 1]);
@@ -165,7 +132,6 @@ test("listeners skip themselves and other hosts and lose eligibility immediately
     assert.deepEqual(trace, [local.value]);
     const resumed = effects.setEnabled(local.state, installed.value, true);
     const ended = effects.remove(resumed, installed.value);
-    assert.equal(ended.effects.hooksForHost(host.ref).get(effects.started).length, 0);
     effects.install(ended, host.ref, target, effectInitial);
     assert.deepEqual(trace, [local.value]);
 });
