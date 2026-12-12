@@ -1,0 +1,160 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        }
+      }
+    }
+  },
+  "result": [
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/TriggerAutoSkill.Execute",
+      "address": "0x1811f0530",
+      "end": "0x1811f07a2",
+      "bytesSha256": "3f7772379a2faef43f69b68c23ffbb761006a299c7eb8a36ac99d39a089b87f2",
+      "instructions": [
+        "0x1811f06fa mov edx, dword ptr [rsi + 0x18]",
+        "0x1811f06fd xor r8d, r8d",
+        "0x1811f0700 mov rcx, r14",
+        "0x1811f0703 call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x1811f0708 mov rcx, qword ptr [rip + 0x7aa05a9]",
+        "0x1811f070f mov rbp, rax",
+        "0x1811f0712 cmp dword ptr [rcx + 0xe0], 0",
+        "0x1811f0719 jne 0x1811f0720",
+        "0x1811f071b call 0x1804a6700",
+        "0x1811f0720 xor r8d, r8d",
+        "0x1811f0723 xor edx, edx",
+        "0x1811f0725 mov rcx, rbp",
+        "0x1811f0728 call 0x186ed7790 UnityEngine.Object.op_Equality",
+        "0x1811f072d test al, al",
+        "0x1811f072f je 0x1811f074a",
+        "0x1811f0731 cmp byte ptr [rsi + 0x1c], 0",
+        "0x1811f0735 je 0x1811f074a",
+        "0x1811f0737 xor r8d, r8d",
+        "0x1811f073a mov edx, 8",
+        "0x1811f073f mov rcx, r14",
+        "0x1811f0742 call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x1811f0747 mov rbp, rax",
+        "0x1811f074a test rdi, rdi",
+        "0x1811f074d je 0x1811f079c",
+        "0x1811f074f mov r8d, dword ptr [rbx + 0x20]",
+        "0x1811f0753 xor r9d, r9d",
+        "0x1811f0756 mov rdx, rbp",
+        "0x1811f0759 mov rcx, rdi",
+        "0x1811f075c call 0x1809d3300 Torappu.Battle.CastSkill.UseAutoSkillToTarget"
+      ],
+      "methodIndex": 102085
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/IfDamageTargetSide.Execute",
+      "address": "0x181219000",
+      "end": "0x181219132",
+      "bytesSha256": "ef1e87970aa441d091dedfdb84a4535a31d3148436fef2728f2cef2c5b503358",
+      "instructions": [
+        "0x181219063 mov edx, dword ptr [rsi + 0x14]",
+        "0x181219066 xor r8d, r8d",
+        "0x181219069 mov rcx, rbx",
+        "0x18121906c call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x181219071 mov edx, dword ptr [rsi + 0x18]",
+        "0x181219074 xor r8d, r8d",
+        "0x181219077 mov rcx, rbx",
+        "0x18121907a mov rdi, rax",
+        "0x18121907d call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x181219082 mov rcx, qword ptr [rip + 0x7a77c2f]",
+        "0x181219089 mov rbx, rax",
+        "0x18121908c cmp dword ptr [rcx + 0xe0], 0",
+        "0x181219093 jne 0x18121909a",
+        "0x181219095 call 0x1804a6700",
+        "0x18121909a xor r8d, r8d",
+        "0x18121909d xor edx, edx",
+        "0x18121909f mov rcx, rdi",
+        "0x1812190a2 call 0x186ed7790 UnityEngine.Object.op_Equality",
+        "0x1812190a7 test al, al",
+        "0x1812190a9 jne 0x1812190f7",
+        "0x1812190ab mov rcx, qword ptr [rip + 0x7a77c06]",
+        "0x1812190b2 cmp dword ptr [rcx + 0xe0], 0",
+        "0x1812190b9 jne 0x1812190c0",
+        "0x1812190bb call 0x1804a6700",
+        "0x1812190c0 xor r8d, r8d",
+        "0x1812190c3 xor edx, edx",
+        "0x1812190c5 mov rcx, rbx",
+        "0x1812190c8 call 0x186ed7790 UnityEngine.Object.op_Equality",
+        "0x1812190cd test al, al",
+        "0x1812190cf jne 0x1812190f7",
+        "0x1812190d1 test rdi, rdi",
+        "0x1812190d4 je 0x18121912c",
+        "0x1812190d6 mov edx, dword ptr [rsi + 0x10]",
+        "0x1812190d9 xor r8d, r8d",
+        "0x1812190dc mov ecx, dword ptr [rdi + 0x1c]",
+        "0x1812190df call 0x180b6e8d0 Torappu.Battle.BattleUtil.ConvertSideType",
+        "0x1812190e4 test rbx, rbx",
+        "0x1812190e7 je 0x18121912c",
+        "0x1812190e9 mov ecx, dword ptr [rbx + 0x1c]",
+        "0x1812190ec and ecx, eax",
+        "0x1812190ee cmp ecx, dword ptr [rbx + 0x1c]",
+        "0x1812190f1 jne 0x1812190f7",
+        "0x1812190f3 mov al, 1",
+        "0x1812190f5 jmp 0x181219117",
+        "0x1812190f7 xor al, al",
+        "0x1812190f9 jmp 0x181219117"
+      ],
+      "methodIndex": 102823
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CheckEntityEquals.Execute",
+      "address": "0x1812234d0",
+      "end": "0x1812235a7",
+      "bytesSha256": "e0ebc7cc377d34f20615890d290ab42897f9fc66c0d0460a049f5223c54aa542",
+      "instructions": [
+        "0x18122352f mov edx, dword ptr [rdi + 0x10]",
+        "0x181223532 xor r8d, r8d",
+        "0x181223535 mov rcx, rbx",
+        "0x181223538 call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x18122353d mov edx, dword ptr [rdi + 0x14]",
+        "0x181223540 xor r8d, r8d",
+        "0x181223543 mov rcx, rbx",
+        "0x181223546 mov rsi, rax",
+        "0x181223549 call 0x18109d720 Torappu.Battle.Action.Nodes.GetActionTarget",
+        "0x18122354e mov rcx, qword ptr [rip + 0x7a6d763]",
+        "0x181223555 mov rbx, rax",
+        "0x181223558 cmp dword ptr [rcx + 0xe0], 0",
+        "0x18122355f jne 0x181223566",
+        "0x181223561 call 0x1804a6700",
+        "0x181223566 xor r8d, r8d",
+        "0x181223569 mov rdx, rbx",
+        "0x18122356c mov rcx, rsi",
+        "0x18122356f call 0x186ed7790 UnityEngine.Object.op_Equality"
+      ],
+      "methodIndex": 103066
+    }
+  ]
+}

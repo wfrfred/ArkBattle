@@ -1,0 +1,672 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-12"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-12",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "fallback.json#/provenance/client/dll",
+          "nested-projectile.json#/provenance/client/dll",
+          "projectile-death.json#/provenance/client/dll",
+          "rkbomb-native.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "fallback.json#/provenance/client/metadata",
+          "nested-projectile.json#/provenance/client/metadata",
+          "projectile-death.json#/provenance/client/metadata",
+          "rkbomb-native.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "fallback.json",
+      "nested-projectile.json",
+      "projectile-death.json",
+      "rkbomb-config.json",
+      "rkbomb-native.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "extract-rkbomb.py",
+        "kind": "historical-script",
+        "bytes": 6943,
+        "sha256": "b96e721c744c54ba0df0a45afaef20381f43b2197c8d975e9e64d3ef55de7be4"
+      },
+      {
+        "path": "fallback.json",
+        "kind": "record",
+        "bytes": 6688,
+        "sha256": "739f9198e4fae1ee473cb7a9f5390a01426df2324bd201140734e72f71c91f71"
+      },
+      {
+        "path": "nested-projectile.json",
+        "kind": "record",
+        "bytes": 58818,
+        "sha256": "4eaa01a0729c2f139e04106d5568a85153f2e55897a51eb2d5bb8367efd39902"
+      },
+      {
+        "path": "projectile-death.json",
+        "kind": "record",
+        "bytes": 28508,
+        "sha256": "e7b461fb25433f23ef9f661e5becd3af3b001930fdfaa926e581ddc04d94e05b"
+      },
+      {
+        "path": "rkbomb-config.json",
+        "kind": "record",
+        "bytes": 40158,
+        "sha256": "da34fc2c39550528dfcc83847d12cb3da98f4e7514dee0bff082915197ed0254"
+      },
+      {
+        "path": "rkbomb-native.json",
+        "kind": "record",
+        "bytes": 106218,
+        "sha256": "082df5dc308a2436d17f217b613b612ff74dad62375fa3801ae55862061234f6"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 64494,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/0"
+          ],
+          "fullname": "Torappu.Battle.Ability.DoAttach",
+          "address": "0x18060ab70"
+        },
+        {
+          "index": 64533,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Ability.AddPassiveBuffs",
+          "address": "0x18060a250"
+        },
+        {
+          "index": 66564,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/7"
+          ],
+          "fullname": "Torappu.Battle.Buff.get_source",
+          "address": "0x1806d08c0"
+        },
+        {
+          "index": 66613,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/6"
+          ],
+          "fullname": "Torappu.Battle.Buff.Reset",
+          "address": "0x1806c7cb0"
+        },
+        {
+          "index": 66673,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/21"
+          ],
+          "fullname": "Torappu.Battle.Buff.OnTakeDamage",
+          "address": "0x1806c7170"
+        },
+        {
+          "index": 66754,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/22"
+          ],
+          "fullname": "Torappu.Battle.Buff._RunActions",
+          "address": "0x1806ce230"
+        },
+        {
+          "index": 66755,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/5",
+            "nested-projectile.json#/result/5/method",
+            "projectile-death.json#/result/39",
+            "rkbomb-native.json#/result/methods/8"
+          ],
+          "fullname": "Torappu.Battle.Buff._RunActionsCore",
+          "address": "0x1806cddb0"
+        },
+        {
+          "index": 66824,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/5"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.NewBuff",
+          "address": "0x1806db390"
+        },
+        {
+          "index": 66909,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/20"
+          ],
+          "fullname": "Torappu.Battle.Buff/BuffContainer.OnTakeDamage",
+          "address": "0x1806ebed0"
+        },
+        {
+          "index": 67203,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/0",
+            "nested-projectile.json#/result/0/method",
+            "projectile-death.json#/result/5",
+            "rkbomb-native.json#/result/methods/11"
+          ],
+          "fullname": "Torappu.Battle.Context.TakeSnapshot",
+          "address": "0x180709130"
+        },
+        {
+          "index": 67204,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/1",
+            "nested-projectile.json#/result/1/method",
+            "projectile-death.json#/result/40",
+            "rkbomb-native.json#/result/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Context.BeginChangeGard",
+          "address": "0x180708f80"
+        },
+        {
+          "index": 67206,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/2",
+            "nested-projectile.json#/result/2/method",
+            "projectile-death.json#/result/41",
+            "rkbomb-native.json#/result/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Context._DuplicateAll",
+          "address": "0x180709420"
+        },
+        {
+          "index": 67221,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/3",
+            "nested-projectile.json#/result/3/method",
+            "projectile-death.json#/result/3",
+            "rkbomb-native.json#/result/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Context/ChangeGuard.set_source",
+          "address": "0x180706a80"
+        },
+        {
+          "index": 67229,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Context/ChangeGuard.set_modifier",
+          "address": "0x1807068d0"
+        },
+        {
+          "index": 67231,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/4",
+            "nested-projectile.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Context/ChangeGuard.set_projectile",
+          "address": "0x1807069f0"
+        },
+        {
+          "index": 67240,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/6",
+            "nested-projectile.json#/result/6/method",
+            "projectile-death.json#/result/42"
+          ],
+          "fullname": "Torappu.Battle.Context/ChangeGuard.Dispose",
+          "address": "0x180706030"
+        },
+        {
+          "index": 67970,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/21"
+          ],
+          "fullname": "Torappu.Battle.Entity.set_hp",
+          "address": "0x18074cf40"
+        },
+        {
+          "index": 68079,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/4"
+          ],
+          "fullname": "Torappu.Battle.Entity.AddBuff",
+          "address": "0x180732b50"
+        },
+        {
+          "index": 68080,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/3"
+          ],
+          "fullname": "Torappu.Battle.Entity.AddBuff",
+          "address": "0x180732cb0"
+        },
+        {
+          "index": 68162,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/22"
+          ],
+          "fullname": "Torappu.Battle.Entity.SetHpInternal",
+          "address": "0x180740c40"
+        },
+        {
+          "index": 68170,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/29"
+          ],
+          "fullname": "Torappu.Battle.Entity.FinishMe",
+          "address": "0x180736ba0"
+        },
+        {
+          "index": 68187,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/26"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnHpZero",
+          "address": "0x18073c8b0"
+        },
+        {
+          "index": 68190,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/34",
+            "rkbomb-native.json#/result/methods/24"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnFinish",
+          "address": "0x18073c380"
+        },
+        {
+          "index": 68202,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/15",
+            "rkbomb-native.json#/result/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Entity.ApplyModifier",
+          "address": "0x180733590"
+        },
+        {
+          "index": 68204,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/18"
+          ],
+          "fullname": "Torappu.Battle.Entity._OnApplyingModifier",
+          "address": "0x1807437f0"
+        },
+        {
+          "index": 68220,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/18"
+          ],
+          "fullname": "Torappu.Battle.Entity.DoApplyModifier",
+          "address": "0x1807353d0"
+        },
+        {
+          "index": 68246,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/19"
+          ],
+          "fullname": "Torappu.Battle.Entity.OnTakeDamage",
+          "address": "0x18073db90"
+        },
+        {
+          "index": 73048,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/14"
+          ],
+          "fullname": "Torappu.Battle.Modifier..ctor",
+          "address": "0x180954390"
+        },
+        {
+          "index": 73050,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x180952050"
+        },
+        {
+          "index": 73051,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/13"
+          ],
+          "fullname": "Torappu.Battle.Modifier.NewDamageModifierAfterCalculate",
+          "address": "0x1809522a0"
+        },
+        {
+          "index": 73341,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/2"
+          ],
+          "fullname": "Torappu.Battle.Projectile.get_source",
+          "address": "0x180972fc0"
+        },
+        {
+          "index": 73497,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/0"
+          ],
+          "fullname": "Torappu.Battle.Projectile/ActionController.OnHitTarget",
+          "address": "0x1809624b0"
+        },
+        {
+          "index": 73505,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/1"
+          ],
+          "fullname": "Torappu.Battle.Projectile/ActionController._RunActions",
+          "address": "0x180963d70"
+        },
+        {
+          "index": 73506,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/8",
+            "nested-projectile.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Projectile/ActionController.RunActionsOnTile",
+          "address": "0x180962e70"
+        },
+        {
+          "index": 78740,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/24"
+          ],
+          "fullname": "Torappu.Battle.Enemy.OnHpZero",
+          "address": "0x180aeae40"
+        },
+        {
+          "index": 78743,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/27"
+          ],
+          "fullname": "Torappu.Battle.Enemy.FinishMe",
+          "address": "0x180ae7020"
+        },
+        {
+          "index": 78789,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/31"
+          ],
+          "fullname": "Torappu.Battle.Enemy.OnFinish",
+          "address": "0x180aea8e0"
+        },
+        {
+          "index": 79969,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/32"
+          ],
+          "fullname": "Torappu.Battle.Unit.OnFinish",
+          "address": "0x180b45b40"
+        },
+        {
+          "index": 79984,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/25"
+          ],
+          "fullname": "Torappu.Battle.Unit.OnHpZero",
+          "address": "0x180b45eb0"
+        },
+        {
+          "index": 80569,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/15"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CalculateDamageByAtkNoSource",
+          "address": "0x180b6cf30"
+        },
+        {
+          "index": 80570,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/11"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CalculateCachedAtkDamageFromProjectile",
+          "address": "0x180b6cc70"
+        },
+        {
+          "index": 95616,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/1"
+          ],
+          "fullname": "Torappu.Battle.Abilities.PassiveBuffAbility.GetPassiveBuffs",
+          "address": "0x180ff4680"
+        },
+        {
+          "index": 98446,
+          "mode": "disasm",
+          "records": [
+            "nested-projectile.json#/result/7",
+            "nested-projectile.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes.GetActionTarget",
+          "address": "0x18109d720"
+        },
+        {
+          "index": 100264,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/8"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ApplyDamage.Execute",
+          "address": "0x1811545f0"
+        },
+        {
+          "index": 100275,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/9"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/ApplyCacheAtkDamageFromProjectile.CreateDamageModifier",
+          "address": "0x181153c80"
+        },
+        {
+          "index": 100347,
+          "mode": "disasm",
+          "records": [
+            "rkbomb-native.json#/result/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/InverseDamage.Execute",
+          "address": "0x181161010"
+        },
+        {
+          "index": 102085,
+          "mode": "disasm",
+          "records": [
+            "fallback.json#/result/0"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/TriggerAutoSkill.Execute",
+          "address": "0x1811f0530"
+        },
+        {
+          "index": 102823,
+          "mode": "disasm",
+          "records": [
+            "fallback.json#/result/1",
+            "rkbomb-native.json#/result/methods/23"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/IfDamageTargetSide.Execute",
+          "address": "0x181219000"
+        },
+        {
+          "index": 103066,
+          "mode": "disasm",
+          "records": [
+            "fallback.json#/result/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckEntityEquals.Execute",
+          "address": "0x1812234d0"
+        },
+        {
+          "index": 104171,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/6"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x181299800"
+        },
+        {
+          "index": 104172,
+          "mode": "disasm",
+          "records": [
+            "projectile-death.json#/result/4"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x1812995c0"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.Nodes/ApplyCacheAtkDamageFromProjectile",
+          "records": [
+            "projectile-death.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Context",
+          "records": [
+            "nested-projectile.json#/types/1",
+            "projectile-death.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Context/Snapshot",
+          "records": [
+            "nested-projectile.json#/types/0",
+            "projectile-death.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Modifier",
+          "records": [
+            "projectile-death.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Projectile",
+          "records": [
+            "projectile-death.json#/types/2"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/anon/76d3c22213155a6eeaed6d0e36b96036.bin",
+          "sha256": "a95d8fabb1a6a65cfa358e7b4d6608b81ffd28520764009a992f2bd338e890e6",
+          "records": [
+            "rkbomb-config.json#/provenance/scripts"
+          ],
+          "bytes": 487229
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4247_oxi.b4ca79.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_4247_oxi.b4ca79.ab",
+          "sha256": "f98302c864f68bebd3c2d73fcc194ae88c4879fbc969e4296ffc5b6ee00e54b5",
+          "records": [
+            "rkbomb-config.json#/provenance/comparedWithCase72/0"
+          ],
+          "bytes": 37998
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "rkbomb-config.json#/provenance/comparedWithCase72/1"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_27.05e1d8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/battle/enm_pfb_27.05e1d8.ab",
+          "sha256": "59cb573dede8f485cfdcfa1b3621bd9fb9fc4511c79c29b43313198b71d05d41",
+          "records": [
+            "rkbomb-config.json#/result/prefab/source"
+          ],
+          "bytes": 494340
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/PersistentData/Bundles/config/buff_template_holder.cb7c54.ab",
+          "sha256": "8307c1a6242d448dbd2c86ed1206af1d7bc692be920ab3a83ee8c89e5668d073",
+          "records": [
+            "rkbomb-config.json#/result/holder/source"
+          ],
+          "bytes": 2255959
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

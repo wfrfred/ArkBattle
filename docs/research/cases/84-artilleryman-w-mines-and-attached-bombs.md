@@ -25,6 +25,10 @@
 
 D12 实际 RangedAttack 为 useCachedAtkOnly=true、transferSource=false。建弹存 W 当时 ATK，各接收者在爆炸时用自己的当前防御。本笔 HP source=null，无普通来源公式和 W 的 Y 固定穿防，发射者身份、击杀归属与原轮 attackHit 仍分开处理。有效发射者可在专用缓存弹计算阶段执行 X，当 W 已退场，保留缓存 ATK 与发射轮命中样本，失去 W 的光环及来源模组附加。与维什戴尔同用缓存计算入口，但两人的 transferSource 配置不同。[缓存节点](../evidence/b4-artilleryman-20261211/native.json) · [当前穿透及 transferSource](../evidence/p1f-penetration-20261210/README.md) · [已定命中快照政策](../../architecture/resource.md)
 
+### D12 直接致死时的来源
+
+2026-12-12 补核。W 在场且有效时，弹道动作在命中前把发射者 W 放入 `Context.source`。缓存弹的 `transferSource=false` 清空公式和 `Modifier.source` 使用的局部来源。若本笔直接造成普通死亡，#68190 从仍在运行的弹道动作取得 W，向她派发击杀通知。X 模组的事件 4 另行比较 `BUFF_SOURCE` 和 `PROJECTILE_SOURCE`。在这条路径上两者恰好相等。同步嵌套的反伤可以有另一位击杀者。[调用证据](../evidence/projectile-source-20261212/README.md) · [反伤对照](72-primguard-transport-and-retaliation.md#2026-12-12-补核--回退目标与击杀归属)
+
 ## 天赋与模组
 
 | 部件 | 生效条件与边界 |

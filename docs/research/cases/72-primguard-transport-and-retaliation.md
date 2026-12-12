@@ -19,8 +19,23 @@ S2 的常驻 guard manager 在受击时先排除 BUFF、环境、己方普通来
 
 这两项各有可区分的跨来源结果。
 
-1. 两发来源字段及击杀归属均空的弹道可分别来自友方和敌方，只有后者有反击资格且其发射者可成为中心。HP Request 当前没有弹道发射者身份，接收 Hook 也没有这次弹道上下文。即使遍历活跃 Projectile，同一位置的多弹也不能唯一对应本笔请求。建议 HP Damage 的请求保留独立、可空的精确发射者 Ref，通过弹道请求构造处传入；不改变公式来源、命中样本或击杀归属。[HP Request](../../../src/core/battle/resource/hp/damage/contract.ts) · [接收 Hook](../../../src/core/battle/resource/hp/damage/hook.ts) · [Projectile](../../../src/core/projectile/projectile.ts)
+1. 反击分别读取本笔普通来源和当前弹道的发射者。先前假设“两发弹道的普通来源和击杀归属都为空”缺少实际绑定。下面以同一份盾反伤的两种触发方式区分这三个值。
 2. 标准庇护目前以定义闭包写死 ratio，以只读 `definition.group.priority` 排名，实例 `setState` 和 `reconcile` 不会改此数。反复删装会改 Ref、同强度的先后顺序及既有接收 Hook 身份。建议提供原位对标准庇护调强、同步更新 DEFAULT 组实例优先级与候补的公开操作。例：先装衰减庇护，后装常量庇护，当二者于某 Tick 同强时应保留原先登记顺序；强度随后穿越才换赢家。[标准庇护](../../../src/core/effects/protection/mitigation.ts) · [组选胜](../../../src/core/effect/operations.ts)
+
+### 2026-12-12 补核 · 回退目标与击杀归属
+
+普通来源为空时，#102085 在 0x1811f073a 选择目标类型 8。#98446 读取当前快照的 projectile，弹道有效就取其 source，无弹道就返回空。#102823 检查阵营时任一对象为空均返回 false。此时反击仍可通过其他门禁，中心交给 #93445 的后备选择器。[实际条件](../evidence/b3-primal-guard-20261211/holder.json) · [目标与阵营读取](../evidence/projectile-source-20261212/fallback.json) · [弹道栈和跳表](../evidence/projectile-source-20261212/nested-projectile.json)
+
+主线 `main_16-10` 的异质源石虫（`enemy_10126_rkbomb`）在盾生效期间受击，Holder 3083 事件 10 可对合格攻击者同步反伤。#100347 走固定威力 200 的法术伤害，分类 NORMAL，普通来源为空，允许常规接收。该值还要经过法抗等结算。下表假定攻击者合法、虫仍有效，以同步归零时会捕获的程序来源表示击杀归属。[反伤与死亡来源补证](../evidence/projectile-source-20261212/README.md)
+
+| 触发方式 | 反伤的普通来源 | 当前弹道发射者 | 反伤的击杀归属 |
+| --- | --- | --- | --- |
+| 塔露拉自行发动普通近战攻击 | 空 | 空 | 异质源石虫 |
+| 有效远程干员的有源普攻弹命中 | 空 | 外层普攻的发射者 | 异质源石虫 |
+
+第一行在 S2 可发动且没有防御窗口时，原生给反击的输入目标为空。若用 `source ?? killer`，会直接把虫送入输入目标验证。后备选择器也可能选中这只虫，两个分支的最终中心并不必然不同。第二行是命中期间同步发起的另一笔伤害，沿用外层弹道上下文；反伤自身没有发射新弹。普通弹道主伤直接致死另见 [W 的 D12](84-artilleryman-w-mines-and-attached-bombs.md#d12-直接致死时的来源)。这两个例子均为本机客户端静态路径推导。
+
+更容易观察中心差别的组合是精二塔露拉的足迹。足迹以塔露拉为来源周期攻击盾仍有效的虫，虫盾对这笔 BUFF 伤害也能回敬一笔 NORMAL 法伤。若塔露拉正阻挡另一名合格敌人，且虫本身能通过反击输入验证，原生空输入走阻挡优先，错误回退则会先选虫。此例以两次攻击各自的分类和筛选为准，属于条件推导。[足迹原表](../evidence/b3-primal-guard-20261211/tables.json) · [足迹的有源伤害](../evidence/b3-primal-guard-20261211/holder.json) · [输入与后备选择器](../evidence/b3-primal-guard-20261211/prefabs.json)
 
 ## 从实际伤害派生元素损伤
 
