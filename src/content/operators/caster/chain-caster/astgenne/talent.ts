@@ -1,5 +1,11 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { install, setState, type Definition } from "../../../../../core/effect/index.js";
+import * as timer from "../../../../../core/common/timer.js";
+import {
+    install,
+    resolveRate,
+    setState,
+    type Definition,
+} from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
@@ -7,7 +13,7 @@ import type { Parameters } from "./parameters.js";
 
 interface State {
     readonly stacks: number;
-    readonly remainingTicks: number;
+    readonly timer: timer.PeriodicTimer;
 }
 
 const id = "astgenne/research";
@@ -24,23 +30,22 @@ function research({ interval, maxStacks, speed }: NonNullable<Parameters["talent
     return {
         id,
         group: null,
-        initialize: () => ({ stacks: 0, remainingTicks: interval }),
+        initialize: () => ({ stacks: 0, timer: timer.periodic(interval) }),
         onEnable: (battle, self) =>
             self.state.stacks === 0
                 ? battle
                 : update(battle, self.ref.host, bonus(self.state.stacks)),
         onTick(battle, self) {
-            const { stacks, remainingTicks } = self.state;
+            const { stacks } = self.state;
             if (stacks === maxStacks) {
                 return battle;
             }
-            if (remainingTicks > 1) {
-                return setState(battle, ref(self), { stacks, remainingTicks: remainingTicks - 1 });
-            }
 
-            battle = setState(battle, ref(self), { stacks: stacks + 1, remainingTicks: interval });
+            const next = timer.advance(self.state.timer, resolveRate(battle, self));
+            const nextStacks = next.triggered ? stacks + 1 : stacks;
+            battle = setState(battle, ref(self), { stacks: nextStacks, timer: next.timer });
 
-            return update(battle, self.ref.host, bonus(stacks + 1));
+            return next.triggered ? update(battle, self.ref.host, bonus(nextStacks)) : battle;
         },
         onDisable: (battle, self) =>
             update(battle, self.ref.host, actions.removeSpeedContribution(id)),

@@ -1,6 +1,7 @@
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
 import type { Ref } from "../../../../../../core/common/ref.js";
+import * as timer from "../../../../../../core/common/timer.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { camouflage } from "../../../../../../core/effects/visibility.js";
 import { nextPeriodicTick, TICKS_PER_SECOND } from "../../../../../../core/tick.js";
@@ -16,7 +17,7 @@ import type { Target } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
 
 interface Recovery {
-    readonly nextPulse: number;
+    readonly timer: timer.PeriodicTimer;
     readonly attack: number;
     readonly scale: number;
 }
@@ -30,23 +31,17 @@ function recovery(attack: number, scale: number): effects.Definition<Recovery, T
             partition: (battle, source) =>
                 source === null ? null : (cardForUnit(battle, source) ?? source),
         },
-        initialize: (battle) => ({
-            nextPulse: battle.tick + TICKS_PER_SECOND,
+        initialize: () => ({
+            timer: timer.periodic(TICKS_PER_SECOND),
             attack,
             scale,
         }),
         onTick(battle, self) {
-            const { nextPulse, attack, scale } = self.state;
-            if (battle.tick < nextPulse) {
-                return battle;
-            }
+            const { attack, scale } = self.state;
+            const next = timer.advance(self.state.timer, effects.resolveRate(battle, self));
+            battle = effects.setState(battle, ref(self), { ...self.state, timer: next.timer });
 
-            battle = effects.setState(battle, ref(self), {
-                ...self.state,
-                nextPulse: nextPeriodicTick(nextPulse, battle.tick, TICKS_PER_SECOND),
-            });
-
-            if (!canReceiveHp(battle, self.ref.host)) {
+            if (!next.triggered || !canReceiveHp(battle, self.ref.host)) {
                 return battle;
             }
 
