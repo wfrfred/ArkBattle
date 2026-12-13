@@ -49,6 +49,14 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>) {
     return immediate(
         skill,
         attack,
-        createSupport({ attack: skill.attack, melee, ranged: { double: true } }, attack.id),
+        createSupport(
+            {
+                attack: skill.attack,
+                melee,
+                ranged: { randomDoubleShot: true },
+                refreshClonesOnStart: false,
+            },
+            attack.id,
+        ),
     );
 }

@@ -16,9 +16,9 @@ import type { Muelsyse } from "./unit.js";
 interface Support<S extends object> {
     readonly attack: number;
     readonly speed?: number;
-    readonly melee?: effects.Definition<S, Flow>;
-    readonly ranged?: RangedMode;
-    readonly refresh?: boolean;
+    readonly melee: effects.Definition<S, Flow> | null;
+    readonly ranged: RangedMode | null;
+    readonly refreshClonesOnStart: boolean;
 }
 
 export function createSupport<S extends object>(options: Support<S>, attack: string) {
@@ -63,7 +63,7 @@ export function createSupport<S extends object>(options: Support<S>, attack: str
                 }).state;
             }
 
-            if (imprint(unit)?.mode === "RANGED" && options.ranged?.double) {
+            if (imprint(unit)?.mode === "RANGED" && options.ranged?.randomDoubleShot) {
                 return resetAttack(battle, host, "normal-attack");
             }
 
@@ -75,7 +75,7 @@ export function createSupport<S extends object>(options: Support<S>, attack: str
             const unit = host.get(battle);
 
             return unit?.lifecycle === "ACTIVE" &&
-                options.ranged?.double &&
+                options.ranged?.randomDoubleShot &&
                 imprint(unit)?.mode === "RANGED"
                 ? resetAttack(battle, host, "normal-attack")
                 : battle;
@@ -125,7 +125,7 @@ export function createSupport<S extends object>(options: Support<S>, attack: str
             durable: false,
         }).state;
 
-        return opening && options.refresh && isMain(flow) && current(battle, host)
+        return opening && options.refreshClonesOnStart && isMain(flow) && current(battle, host)
             ? flow.definition.refresh(battle, ref(flow))
             : battle;
     }

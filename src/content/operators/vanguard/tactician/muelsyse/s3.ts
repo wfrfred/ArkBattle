@@ -83,24 +83,24 @@ function meleeMode(
                     setHook(blocker.acquired, {
                         id,
                         priority: 0,
-                        invoke: (state, { relation }) => ({
-                            state: hold(state, parent, relation.blocked),
+                        invoke: (battle, { relation }) => ({
+                            state: hold(battle, parent, relation.blocked),
                             value: undefined,
                         }),
                     }),
                     setHook(blocker.released, {
                         id,
                         priority: 0,
-                        invoke(state, { relation }) {
+                        invoke(battle, { relation }) {
                             const held = effects
-                                .forHost(state, relation.blocked)
+                                .forHost(battle, relation.blocked)
                                 .find(
                                     (effect) =>
                                         effect.definition === heldStun && effect.source === host,
                                 );
 
                             return {
-                                state: held ? effects.remove(state, ref(held)) : state,
+                                state: held ? effects.remove(battle, ref(held)) : battle,
                                 value: undefined,
                             };
                         },
@@ -192,9 +192,9 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
         {
             attack: skill.attack,
             melee: meleeMode(skill),
-            refresh: true,
+            refreshClonesOnStart: true,
             ranged: {
-                double: false,
+                randomDoubleShot: false,
                 onCast: (battle, host, target) =>
                     effects.install(battle, target, bind, {
                         source: host,

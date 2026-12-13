@@ -41,13 +41,13 @@ export function createTheft(flow: Parameters["flow"]) {
                     id,
                     priority: 0,
                     accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
-                    invoke(state, context, pending) {
+                    invoke(battle, context, pending) {
                         if (context.request === request) {
-                            state = attack.apply(state, host, request.target, []);
-                            state = defense.apply(state, host, request.target, []);
+                            battle = attack.apply(battle, host, request.target, []);
+                            battle = defense.apply(battle, host, request.target, []);
                         }
 
-                        return { state, value: pending };
+                        return { state: battle, value: pending };
                     },
                 }),
             );
@@ -61,7 +61,7 @@ export function createTheft(flow: Parameters["flow"]) {
 }
 
 export interface RangedMode {
-    readonly double: boolean;
+    readonly randomDoubleShot: boolean;
     readonly onCast?: (
         battle: BattleState,
         host: Ref<Flow>,
@@ -71,7 +71,7 @@ export interface RangedMode {
 
 interface Round {
     readonly type: "PHYSICAL" | "ARTS";
-    readonly mode: "MELEE" | "RANGED" | undefined;
+    readonly mode: "MELEE" | "RANGED" | null;
 }
 
 const normal: AttackTiming = {
@@ -82,7 +82,7 @@ const normal: AttackTiming = {
     maxScale: 1,
     triggers: [{ type: "RELEASE", offsetTicks: 9 }],
 };
-const double: AttackTiming = {
+const doubleShotTiming: AttackTiming = {
     ...normal,
     triggers: [
         { type: "RELEASE", offsetTicks: 9 },
@@ -119,9 +119,9 @@ export function createNormal(
             const source = host.get(battle)!;
             const copy = imprint(source);
             const type = copy?.damage ?? "ARTS";
-            const mode = copy?.mode;
+            const mode = copy?.mode ?? null;
             const pool = candidates(battle, source);
-            if (mode === "RANGED" && ranged(battle, host)?.double) {
+            if (mode === "RANGED" && ranged(battle, host)?.randomDoubleShot) {
                 const choices = pool.toArray();
                 if (!choices.length) {
                     return { state: battle, value: null };
@@ -133,7 +133,7 @@ export function createNormal(
                     state: first.state,
                     value: {
                         targets: [ref(choices[first.value]!)],
-                        timing: double,
+                        timing: doubleShotTiming,
                         hitType: type,
                         data: { type, mode },
                     },

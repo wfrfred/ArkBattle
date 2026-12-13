@@ -13,7 +13,16 @@ interface Income {
 
 export function createS1(skill: Extract<Skill, { type: "S1" }>) {
     const attack = createRangedAttack("muelsyse/s1-attack", 12, "projectile_chr_mlyss");
-    const support = createSupport(skill, attack.id);
+    const support = createSupport(
+        {
+            attack: skill.attack,
+            speed: skill.speed,
+            melee: null,
+            ranged: null,
+            refreshClonesOnStart: false,
+        },
+        attack.id,
+    );
 
     function income(battle: BattleState, active: skills.Activation<Income>) {
         const next = active.state.next;
