@@ -301,7 +301,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction、disarmRestriction、trembleRestriction、silenceRestriction、blockSkillActivationRestriction 与 spRecoveryRestriction 定义；不同 Effect 来源以独立登记 ID 引用相应定义。Skill 可按定义身份豁免自身的启动限制，但不会解除异常、撤销登记或改变其他领域的限制，见 [Skill](skill.md#4-restriction程序与-hook)。
 
-`disarm` 限制及中断`normalAttack` 为 true 的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
+`disarm` 限制及中断`normalAttack` 为 true 的行动（包括普通攻击相关的储能、普通治疗及替代普攻），不禁用独立行动、阻挡或移动。`isInvincible` 按机制 ID 和当前有效资格查询普通无敌，也包括有效沉睡和放逐。无敌生效时暂停普通缴械，失去最后一项无敌时剩余缴械重新生效。无敌不是隐匿或普通受选限制。
 
 `tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制`normalAttack` 为 true 的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及宿主 `engagementAttack` 绑定判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗，折桠开场使用其独立固定期限。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
@@ -324,7 +324,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 - `blockFree` 和 `isBlockFree` 提供禁挡身份。启用时先发布取得与维持关系的双端限制。被挡方走 `blockable.release`，在关系解除通知前清掉剩余偏移。主动挡人一侧走普通限制维护。结束撤销该实例的限制，后续由正常搜索重接。[阻挡契约](blocking.md)
 - `isolate`、`isIsolated` 和 `isolateImmunity` 提供在场放逐。有效组合登记行动、移动、转向、技能发动和双向阻挡限制，取消既有 Action，复用无敌的选敌及 HP／EP 伤害准入规则，并为放逐登记独立的受选和伤害限制身份。普通无敌查询包含放逐。组合免疫只抑制放逐实例，保留其计时。具体搬运、回传及范围由 Content 决定。[Case 72](../research/cases/72-primguard-transport-and-retaliation.md) · [Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)
 - `forceDisarm` 与 `isForceDisarmed` 提供强制缴械。宿主无敌时它仍限制并中断普攻。普通缴械免疫只抑制普通缴械组件。同根有普通和强制两种缴械时，普通缴械 Anti 匹配整根，结束根及其所有组件。[Case 19](../research/cases/19-effect-selection-and-immunity.md) · [Case 72](../research/cases/72-primguard-transport-and-retaliation.md)
-- `selfBind` 和 `isSelfBound` 提供自缚，限制自主移动及普通转向。普通束缚免疫与 Anti 匹配普通束缚，推拉按位移领域的资格结算。`teleportImmunity` 和 `isTeleportImmune` 提供共享免传资格，由具体传送入口读取。[Case 35](../research/cases/35-facing-and-turning-conditions.md) · [Case 78](../research/cases/78-yu-firewall-and-teleport.md)
+- `selfBind` 和 `isSelfBound` 提供自缚，以独立于普通束缚的限制身份阻止自主移动及普通转向。普通束缚免疫与 Anti 匹配普通束缚，推拉按位移领域的资格结算。`teleportImmunity` 和 `isTeleportImmune` 提供共享免传资格，由具体传送入口读取。[Case 35](../research/cases/35-facing-and-turning-conditions.md) · [Case 78](../research/cases/78-yu-firewall-and-teleport.md)
 - `doze`、`isDozing` 和 `dozeImmunity` 提供小睡及其免疫。限制普通攻击与其他 Action 的启动。按实际需要排除小睡单位的触发器查询有效身份。受击唤醒、执行中的动作及一般伤疗接收仍待取证。[Case 33](../research/cases/33-targeting-and-targetable-pipeline.md) · [Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)
 - `UNABLE_TO_ACT_ID` 对应 `STUNNED_NO_AMPLIFY_DAMAGE`。`unableToActImmunity` 按该身份抑制，`unableToActAnti` 按该身份拒装或结束整份效果。烛煌的过渡普通免疫与重燃主效果 Anti 分开装配。已证公开契约是匹配身份，施加程序及伤害修正待取证。[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)
 - `allyUntargetableImmunity` 仅抑制已有 `allyUntargetable` 效果。`isAllyUntargetable` 读取有效状态，选择器可按 `allyUntargetableRestriction` 的身份豁免该限制。[Case 33](../research/cases/33-targeting-and-targetable-pipeline.md) · [Case 99](../research/cases/99-stainless-devices-and-host-attack.md)

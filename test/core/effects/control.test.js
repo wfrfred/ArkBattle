@@ -316,7 +316,14 @@ test("invincibility temporarily suppresses disarm without removing it or its clo
     let state = controlBattle(withActions(content, [attack]));
     const host = units.ref(get(state, 0));
     const first = effects.install(state, host, invincible, effectInitial);
-    const second = effects.install(first.state, host, invincible, effectInitial);
+    const protection = effects.composeEffect({
+        id: "test/protection", group: null, initialize: () => ({}),
+        onDisable(current) {
+            assert.equal(isInvincible(current, host), false);
+            return current;
+        },
+    }, [{ ...invincible }]);
+    const second = effects.install(first.state, host, protection, effectInitial);
     const attacking = actions.start(second.state, actionRef(second.state, host, attack));
     const disabled = effects.install(attacking.state, host, disarm, timed(3));
     state = disabled.state;

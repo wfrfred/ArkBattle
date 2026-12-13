@@ -3,7 +3,6 @@ import { update as updateUnit } from "../../unit/operations.js";
 
 import type { State as BattleState } from "../../battle/state.js";
 import type { Ref } from "../../common/ref.js";
-import { forHost } from "../../effect/query.js";
 import { reconcile } from "../../effect/operations.js";
 import { ref } from "../../effect/effect.js";
 import type { Definition } from "../../effect/definition.js";
@@ -81,9 +80,7 @@ export function isInvincible(battle: BattleState, host: Ref<Unit>): boolean {
     return (
         isSleeping(battle, host) ||
         isIsolated(battle, host) ||
-        forHost(battle, host).some(
-            (effect) => effect.definition === invincible && effect.lifecycle === "ACTIVE",
-        )
+        hasEffectiveEffect(battle, host, invincible)
     );
 }
 
