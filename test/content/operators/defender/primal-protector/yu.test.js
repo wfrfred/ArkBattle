@@ -173,25 +173,44 @@ test("S2 rechecks the delayed target's immunities and current WALK path without 
     assert.equal(moved(costly([[3, 0], [3, 1], [3, 2]])), false);
 });
 
-test("S2 ends the old pull while keeping accumulated velocity", () => {
+test("S2 ends pulls present on landing but keeps velocity and a pull started by removal", () => {
     const host = setup(1);
-    const source = target(host.state, [6, 1], { shifter: { baseForceLevel: attribute(0) } });
+    const source = target(host.state, [4, 1], {
+        side: { value: "ALLY" }, shifter: { baseForceLevel: attribute(0) },
+        blocker: { capacity: 1, rule: blocker.ground, calculateOffset, restrictions: [] },
+    });
     const victim = walker(source.state, [4, 1], {
+        ...block,
         shiftable: {
             massLevel: attribute(0), restrictions: [],
             body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 },
         },
     });
-    const ready = advanceTo(cast(victim.state, host.ref), 19);
-    const linked = pull.apply(ready, source.ref, victim.ref, {
-        scope: source.ref, point: { type: "FIXED", position: [6, 1] },
+    const ready = advanceTo(cast(acquire(victim.state, source.ref, victim.ref), host.ref), 19);
+    const start = (state, position) => pull.apply(state, source.ref, victim.ref, {
+        scope: source.ref, point: { type: "FIXED", position },
         forceLevel: 0, nearStop: [], brake: "ONCE",
     });
-    const moving = unbalance.setVelocity(linked.state, linked.value.unbalance, [0.05, 0]);
-    const moved = step(moving, []);
-    assert.ok(victim.ref.get(moved).position[0] < 3);
-    assert.equal(linked.value.get(moved), undefined);
-    near(linked.value.unbalance.get(moved).velocity[0], 0.05);
+    const hooked = update(ready, victim.ref, setHook(blockable.released, {
+        id: "test/release", priority: 0,
+        invoke(state) {
+            const linked = start(state, [6, 1]);
+            state = unbalance.setVelocity(linked.state, linked.value.unbalance, [0.05, 0]);
+            state = install(state, victim.ref, {
+                id: "test/rebound", group: null, initialize: () => ({}),
+                onEnd(state) {
+                    const [x, y] = victim.ref.get(state).position;
+                    assert.ok(x < 3);
+                    return start(state, [x, y + 1]).state;
+                },
+            }, { ...effectInitial, scopes: [linked.value] }).state;
+            return { state, value: undefined };
+        },
+    }));
+    const moved = step(hooked, []);
+    const [vx, vy] = victim.ref.get(moved).shiftable.unbalance.velocity;
+    near(vx, 0.05);
+    assert.ok(vy > 0);
 });
 
 test("S3 uses both current tiles for Arts cooperation independently of projectiles, starting after Begin", () => {

@@ -67,7 +67,6 @@ function teleport(battle: BattleState, target: Ref<Unit & Vitality>, tile: TileP
         return battle;
     }
 
-    const pulls = shiftable.hasShiftable(unit) ? unit.shiftable.unbalance?.pulls : null;
     if (blockable.hasBlockable(unit)) {
         battle = blockable.release(battle, ref(unit));
     }
@@ -84,8 +83,14 @@ function teleport(battle: BattleState, target: Ref<Unit & Vitality>, tile: TileP
         ? update(y.state, ref(current), appear(position))
         : update(y.state, target, setPosition(position));
 
-    if (pulls) {
-        for (const previous of pulls.keys()) {
+    const landed = target.get(battle);
+    if (
+        landed !== undefined &&
+        shiftable.hasShiftable(landed) &&
+        landed.shiftable.unbalance !== null
+    ) {
+        // Release can start a pull, and removing it can start another.
+        for (const previous of landed.shiftable.unbalance.pulls.keys()) {
             battle = pull.remove(battle, previous);
         }
     }
