@@ -255,6 +255,34 @@ import * as warfarin from "../../../dist/content/operators/medic/physician/warfa
 import * as warfarinUnit from "../../../dist/content/operators/medic/physician/warfarin/unit.js";
 import * as lumen from "../../../dist/content/operators/medic/therapist/lumen/parameters.js";
 import * as lumenUnit from "../../../dist/content/operators/medic/therapist/lumen/unit.js";
+import * as amiya from "../../../dist/content/operators/caster/core-caster/amiya/parameters.js";
+import * as amiyaUnit from "../../../dist/content/operators/caster/core-caster/amiya/unit.js";
+import * as hoolheyak from "../../../dist/content/operators/caster/core-caster/hoolheyak/parameters.js";
+import * as hoolheyakUnit from "../../../dist/content/operators/caster/core-caster/hoolheyak/unit.js";
+import * as logos from "../../../dist/content/operators/caster/core-caster/logos/parameters.js";
+import * as logosUnit from "../../../dist/content/operators/caster/core-caster/logos/unit.js";
+import * as ebenholz from "../../../dist/content/operators/caster/mystic-caster/ebenholz/parameters.js";
+import * as ebenholzUnit from "../../../dist/content/operators/caster/mystic-caster/ebenholz/unit.js";
+import * as viy from "../../../dist/content/operators/caster/mystic-caster/viy/parameters.js";
+import * as viyUnit from "../../../dist/content/operators/caster/mystic-caster/viy/unit.js";
+import * as blazeTheIgnitingSpark from "../../../dist/content/operators/caster/primal-caster/blaze-the-igniting-spark/parameters.js";
+import * as blazeTheIgnitingSparkUnit from "../../../dist/content/operators/caster/primal-caster/blaze-the-igniting-spark/unit.js";
+import * as nymph from "../../../dist/content/operators/caster/primal-caster/nymph/parameters.js";
+import * as nymphUnit from "../../../dist/content/operators/caster/primal-caster/nymph/unit.js";
+import * as mantra from "../../../dist/content/operators/caster/primal-caster/mantra/parameters.js";
+import * as mantraUnit from "../../../dist/content/operators/caster/primal-caster/mantra/unit.js";
+import * as santalla from "../../../dist/content/operators/caster/splash-caster/santalla/parameters.js";
+import * as santallaUnit from "../../../dist/content/operators/caster/splash-caster/santalla/unit.js";
+import * as dusk from "../../../dist/content/operators/caster/splash-caster/dusk/parameters.js";
+import * as duskUnit from "../../../dist/content/operators/caster/splash-caster/dusk/unit.js";
+import * as passenger from "../../../dist/content/operators/caster/chain-caster/passenger/parameters.js";
+import * as passengerUnit from "../../../dist/content/operators/caster/chain-caster/passenger/unit.js";
+import * as lapplandTheDecadenza from "../../../dist/content/operators/caster/mech-accord-caster/lappland-the-decadenza/parameters.js";
+import * as lapplandTheDecadenzaUnit from "../../../dist/content/operators/caster/mech-accord-caster/lappland-the-decadenza/unit.js";
+import * as carnelian from "../../../dist/content/operators/caster/phalanx-caster/carnelian/parameters.js";
+import * as carnelianUnit from "../../../dist/content/operators/caster/phalanx-caster/carnelian/unit.js";
+import * as pramanixThePrerita from "../../../dist/content/operators/caster/phalanx-caster/pramanix-the-prerita/parameters.js";
+import * as pramanixThePreritaUnit from "../../../dist/content/operators/caster/phalanx-caster/pramanix-the-prerita/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -377,6 +405,20 @@ const sixStarRoster = [
     entry(eyjafjallaTheHvitAska, eyjafjallaTheHvitAskaUnit, 1, ["uniequip_002_agoat2", "uniequip_003_agoat2"], 3, 90),
     entry(warfarin, warfarinUnit, 1, ["uniequip_002_bldsk"], 2, 80),
     entry(lumen, lumenUnit, 1, ["uniequip_002_lumen", "uniequip_003_lumen"], 3, 90),
+    entry(amiya, amiyaUnit, 1, ["uniequip_002_amiya"], 3, 80),
+    entry(hoolheyak, hoolheyakUnit, 1, ["uniequip_002_heyak", "uniequip_003_heyak", "uniequip_004_heyak"], 3, 90),
+    entry(logos, logosUnit, 1, ["uniequip_002_logos", "uniequip_003_logos"], 3, 90),
+    entry(ebenholz, ebenholzUnit, 1, ["uniequip_002_ebnhlz", "uniequip_003_ebnhlz", "uniequip_004_ebnhlz"], 3, 90),
+    entry(viy, viyUnit, 1, ["uniequip_002_veen"], 3, 90),
+    entry(blazeTheIgnitingSpark, blazeTheIgnitingSparkUnit, 1, ["uniequip_002_blaze2", "uniequip_003_blaze2"], 3, 90),
+    entry(nymph, nymphUnit, 1, ["uniequip_002_nymph", "uniequip_003_nymph"], 3, 90),
+    entry(mantra, mantraUnit, 1, ["uniequip_002_mantra"], 3, 90),
+    entry(santalla, santallaUnit, 1, ["uniequip_002_sntlla"], 2, 80),
+    entry(dusk, duskUnit, 1, ["uniequip_002_dusk", "uniequip_003_dusk", "uniequip_004_dusk"], 3, 90),
+    entry(passenger, passengerUnit, 1, ["uniequip_002_pasngr", "uniequip_003_pasngr", "uniequip_004_pasngr"], 3, 90),
+    entry(lapplandTheDecadenza, lapplandTheDecadenzaUnit, 1, ["uniequip_002_whitw2"], 3, 90),
+    entry(carnelian, carnelianUnit, 1, ["uniequip_002_billro", "uniequip_003_billro"], 3, 90),
+    entry(pramanixThePrerita, pramanixThePreritaUnit, 1, ["uniequip_002_sbell2"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
