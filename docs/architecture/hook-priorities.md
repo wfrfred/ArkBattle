@@ -83,6 +83,17 @@
 | 2000 | [Mon3tr S3 返程](../../src/content/operators/medic/chain-medic/mon3tr/s3/assault.ts) | 项目。原模板只有事件 27。需要在本笔提交后切换，尚无要求返程早于其他后继的证据。 |
 | 0 | [无畏者重生后继](../../src/content/operators/guard/dreadnought/module.ts) | 项目统一取 0。斯卡蒂事件 82 为 −3000；若出现同宿主的其他提交后响应，需复核恢复生命与其他响应的顺序。 |
 
+## 效果
+
+### effect.started
+
+[同宿主开始通知](effect.md#同宿主开始通知)发生在新实例启用前。监听者结束本次输入后，该实例的开始通知停止派发。
+
+| 优先级 | 机制 | 依据与顺序 |
+| ---: | --- | --- |
+| 1000 | [老鲤反制符](../../src/content/operators/specialist/merchant/lee/talent.ts) | 原生 [Case 104](../research/cases/104-merchant-fees-and-lee-charms.md) Holder 784。拦截本次眩晕或冻结，先于流明的应急治疗。 |
+| 0 | [流明应急治疗](../../src/content/operators/medic/therapist/lumen/talent.ts)、[溯光星源同源停顿](../../src/content/operators/supporter/decel-binder/astgenne-the-lightchaser/talent.ts) | 分别按可抵抗性、来源及机制身份筛选。无需等待输入赢得覆盖竞争。 |
+
 ## 投放、入场与离场
 
 普通部署依次经过 `card.beforeDeploy`、初始化、`battle.unit.entered` 和 `unit.entered`。撤离时先派发 `unit.removing`，注销后按快照派发 `unit.removed`。见[部署](deployment.md)与[生命周期](hook.md#派发与生命周期)。下列数值均为项目编排。
@@ -121,6 +132,7 @@
 | 优先级 | 机制 | 依据与顺序 |
 | ---: | --- | --- |
 | 10000 | [确认死亡时临时登记击杀通知](../../src/core/battle/resource/hp/apply.ts) | [击杀者响应](resource.md#L196)时仍能读取受害者的阻挡关系。击杀者自己的 `targetKilled` 在另一轮派发。 |
+| 2000 | [老鲤 S2 离场结算](../../src/content/operators/specialist/merchant/lee/s2.ts) | 老鲤死亡或离场时仍阻挡标记目标才引爆。需在解除阻挡前读取实际关系。 |
 | 1000 | [元素恢复清理](../../src/core/unit/capability/elemental/recovery.ts)、[阻挡方](../../src/core/unit/capability/blocking/blocker/operations.ts)和[可阻挡方](../../src/core/unit/capability/blocking/blockable/operations.ts)解除关系 | 先于普通离场程序，三者同级。详见[阻挡](blocking.md)。 |
 | 0 | [耀骑士临光 S2](../../src/content/operators/guard/dreadnought/nearl-the-radiant-knight/s2.ts)等普通离场处理 | 在后续卡牌回收采样前先挂再部署倍率。 |
 

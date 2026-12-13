@@ -87,7 +87,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 #### #23 移动创伤的跨干员续期
 - **裁决（2026-12-12）**　接受差异，不实现。移出 Core 待办，不新增标准 `rupture` 工厂或全局竞争键。
 - **原生配置**　[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md) 记载温蒂 S3、工程蓄水炮和夜魔 S2 共用 `rupture` 覆盖键，后施加者仅补足首项剩余时间。配置本身无法确认该跨干员联动是否出于设计意图。
-- **项目选择**　接入时由 Content 让温蒂和工程蓄水炮共用一个 `EXTEND` 组，保留首源、威力、采样基线和相位。夜魔的移动创伤和减速独立于该组。两组可同时结算距离伤害，互不续期。距离采样与无源公式仍沿用 [Navigation](navigation.md#强制位移) 和 [Resource](resource.md#固定-request-与当前工作值)。
+- **项目选择**　[温蒂和工程蓄水炮](../content/operators/specialist/push-stroker/weedy.md)共用私有 `EXTEND` 组，保留首源、威力、采样基线和相位。夜魔的移动创伤和减速独立于该组。两组可同时结算距离伤害，互不续期。[距离采样](../../src/content/common/effects/distance.ts)与无源公式沿用 [Navigation](navigation.md#强制位移) 和 [Resource](resource.md#固定-request-与当前工作值)。
 
 ---
 
