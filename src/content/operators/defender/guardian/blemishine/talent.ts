@@ -140,6 +140,7 @@ export function deploymentRecovery(amount: number | null) {
                 accepts: (battle, target) =>
                     ref(target) !== host &&
                     ally(target) &&
+                    allowsRestrictions(battle, host.get(battle)!)(target) &&
                     kazimierz(target) &&
                     hasProfession(target) &&
                     target.definition.profession.base !== "TOKEN" &&

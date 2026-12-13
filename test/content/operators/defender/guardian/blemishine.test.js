@@ -16,7 +16,7 @@ import { create as modifier } from "../../../../../dist/core/common/modifier.js"
 import { install } from "../../../../../dist/core/effect/index.js";
 import { isSleeping, sleep } from "../../../../../dist/core/effects/abnormal/index.js";
 import { healFree, invincible } from "../../../../../dist/core/effects/protection/index.js";
-import { invisible } from "../../../../../dist/core/effects/visibility.js";
+import { allyUntargetableRestriction, invisible } from "../../../../../dist/core/effects/visibility.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -64,20 +64,32 @@ test("Sword and Shield gives one SP per normal healing release across the map an
     assert.equal(sp(state, healer.ref), 1);
 });
 
-test("GUA-Y grants Blemishine SP for another Kazimierz deployment, independently of HIT recovery", () => {
+test("GUA-Y grants Blemishine SP only for a targetable fellow Kazimierz deployment", () => {
     const p = config(0, { module: { id: "uniequip_002_blemsh", level: 3 } });
     const g = gravelParameters({ ...profile, level: 70, skillIndex: 0 }, tables);
+    const knight = gravel.create(g);
+    const restricted = {
+        ...knight,
+        targetable: {
+            ...knight.targetable,
+            restrictions: [{ id: "test/ally", group: null, value: allyUntargetableRestriction }],
+        },
+    };
     const state = battle([], {
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
         initialCards: [
             { definition: blemishine.createCard(p), unitDefinition: blemishine.create(p) },
-            { definition: gravel.createCard(g), unitDefinition: gravel.create(g) },
+            { definition: gravel.createCard(g), unitDefinition: restricted },
+            { definition: gravel.createCard(g), unitDefinition: knight },
         ],
     });
-    const [first, second] = cards.all(state);
+    const [first, second, third] = cards.all(state);
     const host = deployUnit(state, { card: first.ref, tilePosition: [1,1], direction: "RIGHT", quote: null });
     assert.equal(sp(host.state, host.value), 0);
-    const ally = deployUnit(host.state, { card: second.ref, tilePosition: [6,1], direction: "RIGHT", quote: null });
+    const denied = deployUnit(host.state, { card: second.ref, tilePosition: [5,1], direction: "RIGHT", quote: null });
+    assert.notEqual(denied.value, null);
+    assert.equal(sp(denied.state, host.value), 0);
+    const ally = deployUnit(denied.state, { card: third.ref, tilePosition: [6,1], direction: "RIGHT", quote: null });
     assert.equal(sp(ally.state, host.value), 3);
 });
 
