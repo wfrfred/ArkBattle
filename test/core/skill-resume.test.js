@@ -4,6 +4,7 @@ import test from "node:test";
 import { step } from "../../dist/core/battle/index.js";
 import * as deployment from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operations.js";
 import * as effects from "../../dist/core/effect/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
@@ -128,7 +129,7 @@ function resumeScenario(operations) {
         unitDefinition,
     }] });
     const [card] = [...cards.all(initial)].map(cards.ref);
-    const placed = cards.deploy(initial, { card, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
+    const placed = deployUnit(initial, { card, tilePosition: [1, 1], direction: "RIGHT", quote: null });
     const original = placed.value;
     const started = step(placed.state, [{ type: "SKILL", ref: original, operation: "ACTIVATE" }]);
     const active = skills.ref(original.get(started).skill.activation);
@@ -175,16 +176,16 @@ test("delayed Card entry resumes phase and remaining ticks before ordinary expir
     assert.equal(failed.value, null);
     assert.equal(active.get(failed.state), undefined);
     const waiting = step(failed.state, []);
-    const placed = cards.deploy(waiting, { card, tilePosition: [2, 1], direction: "RIGHT", quote: null, restrictions: [] });
-    const replacement = placed.value;
-    assert.notEqual(replacement, null);
-    const activeSkill = replacement.get(placed.state).skill;
+    const placed = cards.deploy(waiting, { card, tilePosition: [2, 1], direction: "RIGHT", quote: null });
+    const [replacement] = card.get(placed).units;
+    assert.ok(replacement);
+    const activeSkill = replacement.get(placed).skill;
     const resumed = skills.ref(activeSkill.activation);
-    assert.equal(placed.state.tick - activeSkill.activation.startedAtTick, 2);
-    assert.equal(activeSkill.activation.duration.endsAtTick - placed.state.tick, 3);
+    assert.equal(placed.tick - activeSkill.activation.startedAtTick, 2);
+    assert.equal(activeSkill.activation.duration.endsAtTick - placed.tick, 3);
     assert.deepEqual(activeSkill.activation.state, { phase: 1 });
 
-    const advanced = step(placed.state, []);
+    const advanced = step(placed, []);
     assert.deepEqual(resumed.get(advanced).state, { phase: 2 });
     const deadline = step(step(advanced, []), []);
     assert.equal(resumed.get(deadline).lifecycle, "ACTIVE");

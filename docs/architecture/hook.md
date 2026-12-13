@@ -49,7 +49,7 @@ accepts 只读。通知使用 void；取消、固定数值等工作值转换由�
 | Unit entered／tick | 固定候选，每项前要求当前宿主 ACTIVE |
 | [Deck cardAdded](deployment.md#新牌登记) | 新牌、完整顺序和 Lifetime 登记后派发。新牌载荷固定，逐项复查最新 Deck 监听。 |
 | [Card unitInitHooks](deployment.md#初始化快照) | 部署支付前或场下查询开始时固定全部条目。Unit 登记后、入场或查询前派发，逐项检查 ACTIVE，按 Ref 读取最新 Unit。 |
-| Card beforeDeploy | 资格通过并提交本次消费后、Unit.initialize 前，同步从本次 Card 派发 `card.beforeDeploy`；固定 Card.DeployRequest，接续 Unit.Input 工作值，拒绝不派发 |
+| Card beforeDeploy | 仅在 Card 创建 Unit 时派发。提交本次消费后、Unit.initialize 前从 Card 读取 `card.beforeDeploy`，固定 DeployRequest，接续 Unit.Input。独立 Draw 与无实体投放不派发 |
 | Unit removing | 使用首次结束快照与输入构造 Departure，在发布 ENDING 后执行，早于 Lifetime 自动请求依赖者结束 |
 | Unit removed | 注销前捕获最新 Hook 对象及 priority 快照，注销后执行，Departure 沿用首次结束的快照与输入 |
 | Battle unit removed | `battle.unit.removed` 在 Unit 本地 `removed` 后派发 |

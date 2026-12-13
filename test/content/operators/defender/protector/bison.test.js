@@ -5,6 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/bison/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/defender/protector/bison/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
@@ -36,8 +37,8 @@ test("Bison cross-cover starts on entry and covers rear allies of eligible base 
     near(cards.queryUnit(initial, card, resolveDefense), p.attributes.defense);
     const rear = ally(initial, [2, 1], "GUARD");
     const front = ally(rear.state, [4, 1], "GUARD");
-    const host = cards.deploy(front.state, {
-        card, tilePosition: [3, 1], direction: "RIGHT", restrictions: [],
+    const host = deployUnit(front.state, {
+        card, tilePosition: [3, 1], direction: "RIGHT",
         quote: { dp: null, stock: 1, slots: 1 },
     });
     near(resolveDefense(host.state, host.value.get(host.state)), p.attributes.defense + 50);

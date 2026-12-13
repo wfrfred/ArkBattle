@@ -7,7 +7,7 @@ import type { State as BattleState, Result } from "../state.js";
 import type { TilePosition } from "../../geometry/coordinate.js";
 import type { Direction } from "../../geometry/direction.js";
 import type { Card } from "./deck/card/card.js";
-import { deploy, recycle } from "./deck/card/operations.js";
+import { deploy, redeployUnit, recycle } from "./deck/card/operations.js";
 import * as deck from "./deck/operations.js";
 import * as dp from "./dp/operations.js";
 import * as slot from "./slot/operations.js";
@@ -32,8 +32,7 @@ export function resolveDeploymentCommands(
                 tilePosition: command.tilePosition,
                 direction: command.direction,
                 quote: null,
-                restrictions: [],
-            }).state;
+            });
         } else {
             battle = retreat(battle, command.ref);
         }
@@ -92,7 +91,7 @@ export function redeploy(
         );
     }
 
-    const result = deploy(battle, {
+    const result = redeployUnit(battle, {
         card,
         tilePosition,
         direction: nextDirection,
@@ -101,13 +100,6 @@ export function redeploy(
             stock: 0,
             slots: card.get(battle)!.definition.slot,
         },
-        restrictions: [
-            {
-                id: "@deployment/cooldown",
-                group: null,
-                value: { allows: () => true },
-            },
-        ],
     });
 
     if (result.value === null && kind === "SELF") {

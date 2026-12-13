@@ -5,6 +5,7 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 import { create, createCard } from "../../../../../dist/content/operators/specialist/dollkeeper/kazemaru/unit.js";
 import { resolve, operatorId, tokenId } from "../../../../../dist/content/operators/specialist/dollkeeper/kazemaru/parameters.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { all } from "../../../../../dist/core/unit/index.js";
 
 const base = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
@@ -18,7 +19,7 @@ export function setup(configuration = {}, options = {}, tile = [2, 1]) {
         ...options,
     });
     const card = cards.all(initial).find(card => card.unitDefinition.id === operatorId).ref;
-    const deployed = cards.deploy(initial, { card, tilePosition: tile, direction: "RIGHT", quote: null, restrictions: [] });
+    const deployed = deployUnit(initial, { card, tilePosition: tile, direction: "RIGHT", quote: null });
     assert.ok(deployed.value);
     return { state: deployed.state, host: deployed.value, card, p };
 }

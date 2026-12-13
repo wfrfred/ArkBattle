@@ -33,9 +33,10 @@ test("Owner departure removes machines but preserves unselectable stock until th
     assert.equal(cards.isListed(state, remaining), false);
     assert.equal(cards.isInHand(state, remaining), false);
 
-    const request = { card: deviceCard, tilePosition: [0, 0], direction: "RIGHT", quote: null, restrictions: [] };
+    const request = { card: deviceCard, tilePosition: [0, 0], direction: "RIGHT", quote: null };
     state = waitForCooldown(state, deviceCard);
     assert.equal(cards.canDeploy(state, request), false);
+    assert.equal(cards.deploy(state, request), state);
     state = waitForCooldown(state, ownerCard);
     state = deploy(state, ownerCard, [1, 0]).state;
     const refreshed = deviceCard.get(state);
@@ -51,16 +52,18 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
         module: { id: "uniequip_002_cathy", level: 1 },
     }, [1, 0]);
     assert.equal(deviceCard.get(initial).supply.stock, 4);
-    const request = tilePosition => ({ card: deviceCard, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    const request = tilePosition => ({ card: deviceCard, tilePosition, direction: "RIGHT", quote: null });
     const first = deploy(initial, deviceCard, [2, 0]);
     assert.equal(first.state.deployment.slot.used, 1);
     assert.equal(cards.canDeploy(first.state, request([4, 0])), false);
+    assert.equal(cards.deploy(first.state, request([4, 0])), first.state);
     let state = waitForCooldown(first.state, deviceCard);
     const second = deploy(state, deviceCard, [4, 0]);
     state = waitForCooldown(second.state, deviceCard);
     assert.equal(deviceCard.get(state).supply.stock, 2);
     assert.equal(cards.isInHand(state, deviceCard.get(state)), true);
     assert.equal(cards.canDeploy(state, request([6, 0])), false);
+    assert.equal(cards.deploy(state, request([6, 0])), state);
     const balance = state.deployment.dp.balance;
     state = remove(state, first.value, { reason: "RETREAT" });
     assert.equal(state.deployment.dp.balance, balance);

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { Hooks } from "../../dist/core/hook.js";
 import { step } from "../../dist/core/battle/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operations.js";
 import { attribute, vitality } from "./attribute.js";
 import { battle, emptyDeployment } from "./battle.js";
 import { spawn } from "./unit.js";
@@ -21,8 +22,8 @@ export function deployOperator({ create, createCard }, parameters, tilePosition,
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
     const [card] = cards.all(initial);
-    const deployed = cards.deploy(initial, {
-        card: card.ref, tilePosition, direction: "RIGHT", quote: null, restrictions: [],
+    const deployed = deployUnit(initial, {
+        card: card.ref, tilePosition, direction: "RIGHT", quote: null,
     });
     assert.ok(deployed.value);
     return { initial, card: card.ref, state: deployed.state, ref: deployed.value };

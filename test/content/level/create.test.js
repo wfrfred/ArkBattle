@@ -91,14 +91,15 @@ test("level assembly owns predefines, selected births and stage resources, not t
     let battle = initialize({ ...input, initialCards: [...input.initialCards, melanthaCard()] });
     const [card] = cards.all(battle);
     assert.deepEqual(cards.positions(battle, card.ref), [[0, 0], [1, 0], [2, 0]]);
-    const deployed = cards.deploy(battle, { card: card.ref, tilePosition: [2, 0], direction: "LEFT", quote: null, restrictions: [] });
-    assert.ok(deployed.value);
-    assert.equal(deployed.value.get(deployed.state).definition.id, "char_208_melan");
-    assert.equal(deployed.state.deployment.dp.balance, 50 - 13);
-    battle = step(deployed.state, []);
+    battle = cards.deploy(battle, { card: card.ref, tilePosition: [2, 0], direction: "LEFT", quote: null });
+    const [deployed] = card.ref.get(battle).units;
+    assert.ok(deployed);
+    assert.equal(deployed.get(battle).definition.id, "char_208_melan");
+    assert.equal(battle.deployment.dp.balance, 50 - 13);
+    battle = step(battle, []);
     assert.ok(all(battle).some(unit => unit.definition.id === action.key));
-    battle = retreat(battle, deployed.value);
-    assert.equal(deployed.value.get(battle), undefined);
+    battle = retreat(battle, deployed);
+    assert.equal(deployed.get(battle), undefined);
     assert.equal(card.ref.get(battle).supply.cooldown, 1800);
 });
 

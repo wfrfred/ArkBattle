@@ -7,6 +7,7 @@ import { battle } from "../helpers/battle.js";
 import { createCardDefinition } from "../helpers/deployable.js";
 import { retreat } from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operations.js";
 import { setDirection } from "../../dist/core/unit/capability/occupancy/index.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as units from "../../dist/core/unit/query.js";
@@ -69,13 +70,13 @@ test("occupancy pairs notify once and an old departure cannot clear the replacem
         ],
     });
     const [supportCard, unitCard] = [...cards.all(state)].map(cards.ref);
-    const placedSupport = cards.deploy(
+    const placedSupport = deployUnit(
         state,
-        { card: supportCard, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] },
+        { card: supportCard, tilePosition: [2, 1], direction: null, quote: null },
     );
     state = placedSupport.state;
     let replacement;
-    const request = { card: unitCard, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
+    const request = { card: unitCard, tilePosition: [2, 1], direction: null, quote: null };
     state = cards.setHook(state, unitCard, cards.beforeDeploy, {
         id: "replace-on-leave", priority: 0,
         invoke(current, _request, input) {
@@ -86,7 +87,7 @@ test("occupancy pairs notify once and an old departure cannot clear the replacem
                     hooks: input.hooks.set(unitLifecycle.removed, {
                         id: "replace-on-leave", priority: 0,
                         invoke: (current) => {
-                            const result = cards.deploy(current, request);
+                            const result = deployUnit(current, request);
                             assert.notEqual(result.value, null);
                             replacement = result.value;
                             return { state: result.state, value: undefined };
@@ -96,13 +97,13 @@ test("occupancy pairs notify once and an old departure cannot clear the replacem
             };
         },
     });
-    const placedUnit = cards.deploy(state, request);
+    const placedUnit = deployUnit(state, request);
     state = placedUnit.state;
     const denied = cards.deploy(state, {
         ...request,
         quote: { dp: 0, stock: 1, slots: 0 },
     });
-    assert.equal(denied.value, null);
+    assert.equal(denied, state);
     state = retreat(state, placedUnit.value);
     const pair = placedSupport.value.get(state).occupancy.pair;
     assert.notEqual(replacement, placedUnit.value);
@@ -121,7 +122,7 @@ test("occupancy pairs notify once and an old departure cannot clear the replacem
 
     state = retreat(state, placedSupport.value);
     assert.equal(replacement.get(state).occupancy.pair, null);
-    const returned = cards.deploy(state, { card: supportCard, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
+    const returned = deployUnit(state, { card: supportCard, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(returned.value, null);
     assert.notEqual(returned.value, replacement);
     state = returned.state;

@@ -1,13 +1,13 @@
 import * as conditions from "../../dist/content/terrain/condition.js";
 import { get as getTile } from "../../dist/core/battlefield/map/map.js";
 import { Hooks } from "../../dist/core/hook.js";
-import { dp } from "../../dist/core/battle/deployment/deck/card/index.js";
+import { dp, standardDeployment } from "../../dist/core/battle/deployment/deck/card/index.js";
 
 export function createCardDefinition({
     cost = 0, redeployTicks = 0, slots = 0,
     consumption = 1, stock = 1, stockLimit = 1, activeLimit = 1,
     policy = "UNIQUE", increase = true,
-    placement = "ALL", allowedSiteConditions = [conditions.normal], deploymentRestrictions = [], selectionRestrictions = [], hooks = Hooks.empty(),
+    placement = "ALL", allowedSiteConditions = [conditions.normal], selectionRestrictions = [], hooks = Hooks.empty(),
     initialize = battle => ({ state: battle, value: {} }),
     ...rest
 } = {}) {
@@ -19,16 +19,13 @@ export function createCardDefinition({
             consumption, stock, stockLimit, activeLimit, cooldown: redeployTicks,
         },
         selectionRestrictions,
-        deploymentRestrictions: [{
-            id: "deployment/site",
-            group: null,
-            value: { allows(battle, { request }) {
-                const tile = getTile(battle.battlefield.map, request.tilePosition);
-                return tile !== undefined && tile.state.placement !== "NONE" &&
-                    (placement === "ALL" || tile.state.placement === "ALL" || tile.state.placement === placement) &&
-                    (tile.state.siteCondition === null || allowedSiteConditions.includes(tile.state.siteCondition));
-            } },
-        }, ...deploymentRestrictions],
+        deployment: standardDeployment,
+        acceptsUnitPlacement(battle, request) {
+            const tile = getTile(battle.battlefield.map, request.tilePosition);
+            return tile !== undefined &&
+                (placement === "ALL" || tile.state.placement === "ALL" || tile.state.placement === placement) &&
+                (tile.state.siteCondition === null || allowedSiteConditions.includes(tile.state.siteCondition));
+        },
         hooks, initialize, ...rest,
     };
 }

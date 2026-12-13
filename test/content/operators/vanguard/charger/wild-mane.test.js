@@ -6,6 +6,7 @@ import { resolve } from "../../../../../dist/content/operators/vanguard/charger/
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
 import { create as createOperatorCard } from "../../../../../dist/content/operators/common/card.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { placeOperator, target as addTarget, chargeAndActivate, advanceUntil, advanceTo } from "../../../../helpers/scenario.js";
@@ -65,7 +66,7 @@ function deckSetup(overrides) {
     return { state, wild, guard, p };
 }
 function deploy(state, card, tilePosition) {
-    return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 test("Wild Mane talent discounts only in-hand guard cards up to five stacks, consumed only on next successful guard deployment", () => {
     const { state: initial, wild, guard } = deckSetup({ module: moduleX });

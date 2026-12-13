@@ -5,6 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/executor/gravel/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/specialist/executor/gravel/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -18,7 +19,7 @@ function findCard(state, id) {
     return cards.ref(card);
 }
 function deploy(state, card, tilePosition) {
-    return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 
 test("EXE-X refunds eighty percent of the actual deployment cost", () => {

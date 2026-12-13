@@ -97,23 +97,15 @@ function createCard(
             cooldown: secondsToTicks(parameters.attributes.redeployTime),
         },
         selectionRestrictions: [requireActiveOwner(owner)],
-        deploymentRestrictions: [
-            {
-                id: "artificer/device-deployment",
-                group: null,
-                value: {
-                    allows(current, { request }) {
-                        const tile = getTile(current.battlefield.map, request.tilePosition);
+        deployment: card.standardDeployment,
+        acceptsUnitPlacement(current, request) {
+            const tile = getTile(current.battlefield.map, request.tilePosition);
 
-                        return (
-                            tile !== undefined &&
-                            (tile.state.siteCondition === null ||
-                                tile.state.siteCondition === normalSite)
-                        );
-                    },
-                },
-            },
-        ],
+            return (
+                tile !== undefined &&
+                (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
+            );
+        },
         hooks: Hooks.empty(),
         initialize: (current) => ({ state: current, value: {} }),
     };

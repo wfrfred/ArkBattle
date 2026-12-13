@@ -10,13 +10,15 @@ const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, 
 export const mod = { id: "uniequip_002_mitm", level: 3 };
 
 export function request(card, tilePosition, direction = null) {
-    return { card, tilePosition, direction, quote: null, restrictions: [] };
+    return { card, tilePosition, direction, quote: null };
 }
 
 export function deploy(state, card, tile, direction = null) {
-    const placed = cards.deploy(state, request(card, tile, direction));
-    assert.ok(placed.value);
-    return placed;
+    const previous = card.get(state).units;
+    state = cards.deploy(state, request(card, tile, direction));
+    const value = card.get(state).units.find(ref => !previous.includes(ref));
+    assert.ok(value);
+    return { state, value };
 }
 
 export function setup(config = {}) {

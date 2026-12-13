@@ -291,9 +291,10 @@ test("each supported operator deploys its real card and binds each selected skil
             assert.deepEqual(cards.positions(state, hand.ref), [[entry.column, 0]], entry.id);
             const deployed = cards.deploy(state, {
                 card: hand.ref, tilePosition: [entry.column, 0], direction: "RIGHT",
-                quote: null, restrictions: [],
+                quote: null,
             });
-            const unit = deployed.value?.get(deployed.state);
+            const [ref] = hand.ref.get(deployed).units;
+            const unit = ref?.get(deployed);
             assert.equal(unit?.definition.id, entry.id);
             assert.equal(unit.skill.definition.id, unitDefinition.skill.definition.id);
         }

@@ -9,6 +9,7 @@ import { resolve } from "../../../../../dist/content/operators/vanguard/charger/
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/fang-the-fire-sharpened/unit.js";
 import { create as standardCard } from "../../../../../dist/content/operators/common/card.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { replace } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -37,7 +38,7 @@ function otherCard(id, base = "GUARD") {
 }
 
 function deploy(state, card, tilePosition) {
-    return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 
 test("Withdrawal discounts registered operator cards until a holder deploys successfully", () => {
@@ -73,17 +74,14 @@ test("Withdrawal discounts registered operator cards until a holder deploys succ
     assert.equal(cost(ready), 5);
     assert.equal(cost(token), 10);
 
-    const failed = deploy(state, ready, [1, 0]);
-    assert.equal(failed.value, null);
-    state = failed.state;
-    const tokenEntered = deploy(state, token, [3, 0]);
-    assert.ok(tokenEntered.value);
-    state = tokenEntered.state;
+    const failed = cards.deploy(state, { card: ready, tilePosition: [1, 0], direction: "RIGHT", quote: null });
+    assert.equal(failed, state);
+    state = cards.deploy(state, { card: token, tilePosition: [3, 0], direction: "RIGHT", quote: null });
+    assert.ok(token.get(state).units[0]);
     assert.equal(cost(ready), 5);
     const balance = state.deployment.dp.balance;
-    const entered = deploy(state, ready, [2, 0]);
-    assert.ok(entered.value);
-    state = entered.state;
+    state = cards.deploy(state, { card: ready, tilePosition: [2, 0], direction: "RIGHT", quote: null });
+    assert.ok(ready.get(state).units[0]);
     assert.equal(state.deployment.dp.balance, balance - 5);
     assert.equal(cost(active), 10);
     assert.equal(cost(ready), 7);

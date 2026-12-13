@@ -33,31 +33,24 @@ function createCard(owner: Owner, cooldown: number): card.Definition<object, "DE
         slot: 0,
         supply: { stock: 1, stockLimit: 1, activeLimit: 1, consumption: 1, cooldown },
         selectionRestrictions: [requireActiveOwner(owner)],
-        deploymentRestrictions: [
-            {
-                id: "tactician/rally-site",
-                group: null,
-                value: {
-                    allows(battle, { request }) {
-                        const host = resolveOwner(battle)?.get(battle);
+        deployment: card.standardDeployment,
+        acceptsUnitPlacement(battle, request) {
+            const host = resolveOwner(battle)?.get(battle);
 
-                        return (
-                            host !== undefined &&
-                            hasRange(host) &&
-                            hasOccupancy(host) &&
-                            request.direction === null &&
-                            lowlandSite(battle, request.tilePosition) &&
-                            at(battle.battlefield, request.tilePosition)?.support == null &&
-                            containsTile(
-                                host.occupancy.tile,
-                                host.range.tiles,
-                                host.occupancy.direction,
-                            )(request.tilePosition)
-                        );
-                    },
-                },
-            },
-        ],
+            return (
+                host !== undefined &&
+                hasRange(host) &&
+                hasOccupancy(host) &&
+                request.direction === null &&
+                lowlandSite(battle, request.tilePosition) &&
+                at(battle.battlefield, request.tilePosition)?.support == null &&
+                containsTile(
+                    host.occupancy.tile,
+                    host.range.tiles,
+                    host.occupancy.direction,
+                )(request.tilePosition)
+            );
+        },
         initialize: (battle) => ({ state: battle, value: {} }),
         hooks: Hooks.empty(),
     };

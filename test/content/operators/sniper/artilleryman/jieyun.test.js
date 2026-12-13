@@ -22,20 +22,21 @@ test("Jieyun's first deployment alone receives the cost discount and persistent 
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 1 } },
     });
     const card = cards.ref(cards.all(state).find(entry => entry.unitDefinition.id === "char_4078_bdhkgt"));
-    const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null, restrictions: [] };
+    const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null };
 
-    const first = cards.deploy(state, request);
-    state = first.state;
-    assert.ok(first.value);
-    assert.equal(first.value.get(state).deployable.cost, parameters.attributes.cost + parameters.talent.costAdjustment);
-    near(resolveAttack(state, first.value.get(state)), parameters.attributes.attack * (1 + parameters.talent.attack));
+    state = cards.deploy(state, request);
+    const [first] = card.get(state).units;
+    assert.ok(first);
+    assert.equal(first.get(state).deployable.cost, parameters.attributes.cost + parameters.talent.costAdjustment);
+    near(resolveAttack(state, first.get(state)), parameters.attributes.attack * (1 + parameters.talent.attack));
 
-    state = retreat(state, first.value);
+    state = retreat(state, first);
     state = advanceTo(state, state.tick + card.get(state).supply.cooldown);
-    const second = cards.deploy(state, request);
-    assert.ok(second.value);
-    assert.equal(second.value.get(second.state).deployable.cost, Math.floor(parameters.attributes.cost * 1.5));
-    near(resolveAttack(second.state, second.value.get(second.state)), parameters.attributes.attack);
+    state = cards.deploy(state, request);
+    const [second] = card.get(state).units;
+    assert.ok(second);
+    assert.equal(second.get(state).deployable.cost, Math.floor(parameters.attributes.cost * 1.5));
+    near(resolveAttack(state, second.get(state)), parameters.attributes.attack);
 });
 
 function wheel(state) {

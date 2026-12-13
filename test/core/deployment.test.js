@@ -1,6 +1,8 @@
 // Contract: [deployment](../../docs/architecture/deployment.md).
 import { attribute as defineAttribute, vitality as defineVitality } from "../helpers/attribute.js";
 import { Hooks } from "../../dist/core/hook.js";
+import * as effects from "../../dist/core/effect/index.js";
+import { effectInitial } from "../helpers/effect.js";
 import * as unitLifecycle from "../../dist/core/unit/hook.js";
 import * as unitObservers from "../../dist/core/battle/unit-hook.js";
 import test from "node:test";
@@ -11,6 +13,7 @@ import * as deployment from "../../dist/core/battle/deployment/index.js";
 import { step } from "../../dist/core/battle/index.js";
 import * as deck from "../../dist/core/battle/deployment/deck/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operations.js";
 import { available } from "../../dist/core/lifetime/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as deployable from "../../dist/core/unit/capability/deployable/index.js";
@@ -41,7 +44,8 @@ const commonCard = {
         activeLimit: 1,
         cooldown: 10,
     },
-    deploymentRestrictions: [],
+    deployment: cards.standardDeployment,
+    acceptsUnitPlacement: () => true,
     selectionRestrictions: [],
     hooks: Hooks.empty(),
     initialize: (state) => ({ state, value: {} }),
@@ -211,10 +215,8 @@ test("different Card definitions can deploy the same Unit Definition used by an 
 
     for (const [card, tile] of [[discounted, [2, 1]], [regular, [2, 0]]]) {
         const reference = cards.ref(card);
-        const result = cards.deploy(state, { card: reference, tilePosition: tile, direction: null, quote: null, restrictions: [] });
-        assert.notEqual(result.value, null);
-        state = result.state;
-        const unit = result.value.get(state);
+        state = cards.deploy(state, { card: reference, tilePosition: tile, direction: null, quote: null });
+        const unit = reference.get(state).units[0].get(state);
         assert.strictEqual(unit.definition, operator);
         assert.equal(unit.deployable.cost, card.definition.dp.parameters.cost);
         assert.equal(unit.deployable.slots, card.definition.slot);
@@ -264,21 +266,21 @@ test("beforeDeploy consumes a one-shot bonus for nested queries but the deployme
     const definition = { ...operatorCard, hooks };
     let state = battle([], { deployment: account, initialCards: [{ definition, unitDefinition: operator }] });
     const [card] = [...cards.all(state)].map(cards.ref);
-    const request = { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] };
+    const request = { card, tilePosition: [0, 0], direction: null, quote: null };
     state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("bonus", 0.1, 125));
     state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("follow-up", 0.25, 150));
     state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("bonus", 0.25, 125));
     assert.equal(cards.queryUnit(state, card, health), 175);
     const rejected = cards.deploy(state, { ...request, quote: { dp: 51, slots: 1, stock: 1 } });
-    assert.equal(rejected.value, null);
-    assert.equal(cards.queryUnit(rejected.state, card, health), 175);
+    assert.equal(rejected, state);
+    assert.equal(cards.queryUnit(rejected, card, health), 175);
 
-    const placed = cards.deploy(rejected.state, request);
-    const unit = placed.value.get(placed.state);
+    state = cards.deploy(rejected, request);
+    const unit = card.get(state).units[0].get(state);
     assert.equal(unit.vitality.health.hp, 175);
     assert.equal(vitality.hpRatio(unit), 1);
     assert.deepEqual(unit.hooks.get(cards.unitInitHooks), []);
-    assert.equal(cards.queryUnit(placed.state, card, health), 125);
+    assert.equal(cards.queryUnit(state, card, health), 125);
 });
 
 test("queryUnit samples a busy Card on a full map without entering or changing the next battle step", () => {
@@ -315,7 +317,7 @@ test("queryUnit samples a busy Card on a full map without entering or changing t
     units.add(created.state, created.value);
     assert.deepEqual(entered, [100, 125]);
 
-    const placed = cards.deploy(state, { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
+    const placed = deployUnit(state, { card, tilePosition: [0, 0], direction: null, quote: null });
     state = deck.setHook(placed.state, deck.cardAdded, {
         id: "unexpected", priority: 0, invoke: () => assert.fail("sampling added a Card"),
     });
@@ -362,7 +364,7 @@ test("removal during Card initialization skips remaining work and entry while ke
         state = unitObservers.setHook(state, unitObservers.entered, unexpected);
         const [card] = [...cards.all(state)].map(cards.ref);
         assert.equal(cards.queryUnit(state, card, unexpected.invoke), undefined);
-        const placed = cards.deploy(state, { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
+        const placed = deployUnit(state, { card, tilePosition: [0, 0], direction: null, quote: null });
         assert.equal(placed.value.get(placed.state), undefined);
         assert.equal(deployment.cardForUnit(placed.state, placed.value), card);
         assert.equal(placed.state.deployment.dp.balance, 40);
@@ -402,7 +404,10 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
     };
     let state = battle([], {
         deployment: account, initialCards: [
-            { definition: operatorCard, unitDefinition: definition },
+            {
+                definition: { ...operatorCard, acceptsUnitPlacement: (_, request) => request.tilePosition[1] === 0 },
+                unitDefinition: definition,
+            },
             { definition: operatorCard, unitDefinition: definition },
         ],
     });
@@ -451,141 +456,158 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
             };
         },
     });
-    const request = { card, tilePosition: [2, 1], direction: "LEFT", quote: null, restrictions: [] };
-    const duplicate = { group: null, id: "placement", value: { allows: () => true } };
-    assert.throws(() => cards.deploy(state, { ...request, restrictions: [duplicate, { ...duplicate }] }), /duplicate restriction identity/);
+    const request = { card, tilePosition: [2, 1], direction: "LEFT", quote: null };
     const invalid = { ...request, quote: { dp: -1, stock: 1, slots: 1 } };
-    for (const operation of [cards.canDeploy, cards.deploy]) {
+    for (const operation of [cards.canDeploy, cards.deploy, deployUnit]) {
         assert.throws(() => operation(state, invalid), RangeError);
     }
-    const rejected = {
-        ...request,
-        restrictions: [
-            {
-                group: null,
-                id: "front-row-only",
-                value: { allows: (_current, { request: current }) => current.tilePosition[1] === 0 },
-            },
-        ],
-    };
-    assert.equal(cards.canDeploy(state, rejected), false);
-    assert.deepEqual(cards.deploy(state, rejected), {
-        state,
-        value: null,
-    });
-    assert.deepEqual(preparations, []);
-    assert.deepEqual(deployments, []);
 
-    const allowed = {
-        ...rejected,
-        tilePosition: [2, 0],
-    };
+    assert.equal(cards.deploy(state, request), state);
+    assert.equal(deployUnit(state, request).value, null);
+    const allowed = { ...request, tilePosition: [2, 0] };
     assert.equal(cards.canDeploy(state, allowed), true);
     const positions = cards.positions(state, card);
-    assert.ok(positions.some(([, row]) => row !== 0));
-    assert.ok(positions.some(([column, row]) => row === 0 && column === 2));
+    assert.ok(positions.every(([, row]) => row === 0));
+    assert.ok(positions.some(([column]) => column === 2));
+    assert.deepEqual(cards.directions(state, card, allowed.tilePosition), [null, "UP", "RIGHT", "DOWN", "LEFT"]);
     assert.deepEqual(preparations, []);
     assert.deepEqual(constructions, []);
-    const deployed = cards.deploy(state, allowed);
-    state = deployed.state;
-    assert.notEqual(deployed.value, null);
+
+    state = cards.deploy(state, allowed);
+    const unit = card.get(state).units[0];
     assert.deepEqual(preparations, [allowed]);
-    assert.deepEqual(deployments, [{ id: deployed.value.id, tile: [2, 0] }]);
+    assert.deepEqual(deployments, [{ id: unit.id, tile: [2, 0] }]);
     assert.deepEqual(constructions, [{ dp: 40, stock: 0, slots: 1 }]);
     assert.equal(entered, true);
-    assert.deepEqual(deployed.value.get(state).occupancy.tile, [2, 0]);
-    assert.equal(deployed.value.get(state).occupancy.direction, "LEFT");
-    assert.equal(deployed.value.get(state).facing.direction, "LEFT");
+    assert.equal(unit.get(state).occupancy.direction, "LEFT");
+    assert.equal(unit.get(state).facing.direction, "LEFT");
 });
 
-test("DEPLOY-RESTRICTION-01: policy overrides retain resource and occupancy prerequisites while zero quotes remain legal", () => {
+test("a quoted unit placement can replace readiness while retaining supply, slot and site checks", () => {
     let state = battle([], {
-        deployment: { ...account, dp: { ...account.dp, initial: 0, min: -5 }, slot: { limit: 0 } },
+        deployment: { ...account, dp: { ...account.dp, initial: 0 }, slot: { limit: 0 } },
         initialCards: [{ definition: operatorCard, unitDefinition: operator }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
-    const permit = { allows: () => true };
-    const request = {
-        card, tilePosition: [2, 0], direction: null, quote: null,
-        restrictions: [
-            ...["cooldown", "active-limit", "slots", "placement", "stock", "dp", "map", "occupancy"].map(name => ({ group: null, id: `@deployment/${name}`, value: permit })),
-        ],
-    };
-    const reject = candidate => assert.deepEqual(cards.deploy(state, candidate), {
-        state, value: null,
+    const [card] = [...cards.all(state)].map(cards.ref);
+    state = deck.replace(state, cards.supply.setCooldown(card.get(state), 5));
+    const quote = { dp: null, stock: 0, slots: 0 };
+    const request = { card, tilePosition: [2, 0], direction: null, quote };
+    assert.equal(cards.deploy(state, request), state);
+    assert.equal(deployUnit(state, request).value, null);
+    const quoted = input => ({ ...input, quote: input.quote ?? quote });
+    state = cards.setDeploymentContribution(state, card, "window", 1, {
+        canDeploy: (current, input) => input.tilePosition[1] === 0 && cards.unitDeployment.canDeploy(current, quoted(input)),
+        deploy: (current, input) => cards.unitDeployment.deploy(current, quoted(input)),
     });
-    const unavailable = { ...request, quote: { dp: null, stock: 2, slots: 0 } };
-    reject(unavailable);
-    assert.equal(cards.canDeploy(state, unavailable), false);
-    reject({ ...request, quote: { dp: 6, stock: 0, slots: 0 } });
-    reject({ ...request, quote: { dp: null, stock: 0, slots: 0 }, tilePosition: [2, -1] });
-
-    const free = { ...request, quote: { dp: null, stock: 0, slots: 0 } };
-    const first = cards.deploy(state, free);
-    state = first.state;
-    assert.notEqual(first.value, null);
-    reject(free);
-    const zero = { ...free, tilePosition: [3, 0], quote: { dp: 0, stock: 0, slots: 0 } };
-    const second = cards.deploy(state, zero);
-    state = second.state;
-    assert.notEqual(second.value, null);
-    assert.equal(card.get(state).supply.stock, 1);
-    assert.equal(state.deployment.dp.balance, 0);
-    assert.equal(state.deployment.slot.used, 0);
-    assert.equal(first.value.get(state).deployable.cost, 10);
-    assert.equal(second.value.get(state).deployable.slots, 0);
-});
-
-test("Card Definition rejects duplicate restriction IDs", () => {
-    const restrictions = [
-        { group: null, id: "placement", value: { allows: () => false } },
-        { group: null, id: "placement", value: { allows: () => true } },
-    ];
-    const state = battle([], {
-        deployment: account,
-        initialCards: [{ definition: operatorCard, unitDefinition: operator }],
-    });
-
-    for (const key of ["deploymentRestrictions", "selectionRestrictions"]) {
-        assert.throws(() => cards.initialize(state, {
-            definition: { ...operatorCard, [key]: restrictions },
-            unitDefinition: operator,
-        }), /duplicate restriction identity/);
+    assert.equal(cards.deploy(state, { ...request, tilePosition: [2, 1] }), state);
+    for (const extra of [{ stock: 2 }, { slots: 1 }, { dp: 1 }]) {
+        assert.equal(cards.deploy(state, { ...request, quote: { ...quote, ...extra } }), state);
     }
+
+    state = step(state, [{ type: "DEPLOY_UNIT", ref: card, tilePosition: request.tilePosition, direction: null }]);
+    const [unit] = card.get(state).units;
+    assert.equal(unit.get(state).deployable.cost, 10);
+    assert.equal(unit.get(state).deployable.slots, 0);
+    assert.equal(card.get(state).supply.stock, 1);
+    assert.equal(cards.isInHand(state, card.get(state)), false);
 });
 
-test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Request overrides are local", () => {
-    const permit = { allows: () => true };
+const denyDeployment = { canDeploy: () => false, deploy: () => assert.fail("deployment denied") };
+
+test("manual overrides compete as a pair and resolve again for each command", () => {
+    let state = battle([], { deployment: account, initialCards: [{ definition: operatorCard, unitDefinition: operator }] });
+    const [card] = [...cards.all(state)].map(cards.ref);
+    const request = { card, tilePosition: [2, 0], direction: "LEFT", quote: null };
+    const once = {
+        canDeploy: (_, { direction, tilePosition: [x, y] }) => direction === "LEFT" && x === 2 && y === 0,
+        deploy: current => cards.removeDeploymentContribution(current, card, "a"),
+    };
+    const next = {
+        canDeploy: (_, { direction }) => direction === "RIGHT",
+        deploy: current => cards.removeDeploymentContribution(current, card, "z"),
+    };
+    state = cards.setDeploymentContribution(state, card, "z", 1, next);
+    state = cards.setDeploymentContribution(state, card, "a", 0, once);
+    assert.equal(cards.deploy(state, request), state);
+    state = cards.setDeploymentContribution(state, card, "a", 1, once);
+    assert.deepEqual(cards.positions(state, card), [[2, 0]]);
+    assert.deepEqual(cards.directions(state, card, [2, 0]), ["LEFT"]);
+    const command = { type: "DEPLOY_UNIT", ref: card, tilePosition: [2, 0], direction: "LEFT" };
+    const commands = [command, { ...command, direction: "RIGHT" }];
+    const used = step(state, commands);
+    assert.equal(cards.resolveDeployment(card.get(used)), cards.standardDeployment);
+    assert.deepEqual(used.deployment.history, []);
+    assert.equal(used.deployment.dp.balance, 50);
+    assert.deepEqual(step(state, commands), used);
+    assert.equal(step(used, [command]).deployment.history.length, 1);
+});
+
+test("a target action can change its card before Draw without creating a Unit or paying", () => {
+    const definition = {
+        ...commonCard, policy: "DEFAULT", slot: 0,
+        supply: { ...commonCard.supply, consumption: 0, stock: 0 },
+        acceptsUnitPlacement: () => false,
+        hooks: Hooks.empty().set(cards.beforeDeploy, { id: "unexpected", priority: 0, invoke: () => assert.fail("unit preparation") }),
+        deployment: {
+            canDeploy(current, { card, direction, tilePosition }) {
+                const self = card.get(current);
+                return direction === null && cards.supply.isReady(self)
+                    && deployment.dp.canPay(current.deployment.dp, cards.dp.resolveCost(current, self))
+                    && at(current.battlefield, tilePosition)?.occupant != null;
+            },
+            deploy(current, { card, tilePosition }) {
+                const target = at(current.battlefield, tilePosition).occupant;
+                const marked = effects.install(current, target, {
+                    id: "test/mark", group: null, initialize: () => ({}),
+                    onInstall: state => cards.setState(state, card, { target }),
+                }, effectInitial);
+                return marked.value === null ? marked.state : cards.draw(marked.state, card, 0);
+            },
+        },
+        initialize: current => ({ state: current, value: { target: null } }),
+    };
+    const tile = [2, 0];
+    const initial = battle([], { deployment: account, initialCards: [{ definition, unitDefinition: operator }] });
+    const [card] = [...cards.all(initial)].map(cards.ref);
+    const { state, ref } = spawn(initial, operator, tile, { occupancy: { tile, direction: null } });
+    const request = { card, tilePosition: tile, direction: null, quote: null };
+    assert.deepEqual(cards.directions(deployment.dp.modify(state, -41), card, tile), []);
+    const ready = deployment.dp.modify(state, -40);
+    assert.deepEqual(cards.directions(ready, card, tile), [null]);
+    const immune = effects.setAdmissionRestriction(ready, ref, {
+        id: "test/immune", group: null, value: { allows: () => false },
+    });
+    assert.equal(cards.canDeploy(immune, request), true);
+    assert.equal(cards.deploy(immune, request), immune);
+    const empty = units.remove(ready, ref, { reason: "SCRIPT" });
+    assert.equal(cards.deploy(empty, request), empty);
+    const replacement = spawn(empty, operator, tile, { occupancy: { tile, direction: null } });
+    const used = cards.deploy(replacement.state, request);
+    assert.equal(card.get(used).state.target, replacement.ref);
+    assert.equal(card.get(used).supply.cooldown, 10);
+    assert.equal(cards.deploy(used, request), used);
+    assert.equal(used.deployment.dp.balance, 10);
+    assert.equal(used.deployment.slot.used, 0);
+    assert.deepEqual(used.deployment.history, []);
+    assert.deepEqual(card.get(used).units, []);
+});
+
+test("external restrictions gate both manual overrides and explicit unit deployment", () => {
+    let state = battle([], { deployment: account, initialCards: [{ definition: operatorCard, unitDefinition: operator }] });
+    const [card] = [...cards.all(state)].map(cards.ref);
+    const request = { card, tilePosition: [2, 0], direction: null, quote: null };
     const deny = { allows: () => false };
-    let state = battle([], {
-        deployment: { ...account, slot: { limit: 0 } },
-        initialCards: [{ unitDefinition: operator, definition: {
-            ...operatorCard, supply: { ...operatorCard.supply, activeLimit: 0 },
-            deploymentRestrictions: [
-                { group: null, id: "@deployment/cooldown", value: deny },
-                { id: "@deployment/active-limit", value: deny, group: { id: "permission", priority: 1 } },
-            ],
-        } }],
-    });
-    const card = cards.ref([...cards.all(state)][0]);
-    state = deck.replace(state, cards.supply.setCooldown(card.get(state), 10));
-    state = cards.setDeploymentRestriction(state, card, { group: null, id: "@deployment/cooldown", value: permit });
-    state = cards.setDeploymentRestriction(state, card, {
-        id: "@deployment/slots", value: deny, group: { id: "permission", priority: 2 },
-    });
-    const request = { card, tilePosition: [2, 0], direction: null, quote: null, restrictions: [] };
-    const allowed = { ...request, restrictions: [
-        { id: "@deployment/slots", value: permit, group: { id: "permission", priority: 2 } },
-    ] };
-    state = cards.removeDeploymentRestriction(state, card, "@deployment/cooldown");
-    assert.equal(cards.canDeploy(state, allowed), true);
+    const permit = { allows: () => true };
+    state = cards.setDeploymentContribution(state, card, "window", 1, cards.unitDeployment);
+    state = cards.setDeploymentRestriction(state, card, { id: "a", group: { id: "lock", priority: 1 }, value: permit });
+    state = cards.setDeploymentRestriction(state, card, { id: "b", group: { id: "lock", priority: 2 }, value: deny });
+    assert.equal(cards.deploy(state, request), state);
+    assert.equal(deployUnit(state, request).value, null);
+    state = cards.setDeploymentRestriction(state, card, { id: "b", group: { id: "lock", priority: 0 }, value: deny });
+    assert.equal(cards.canDeploy(state, request), true);
+    state = cards.setDeploymentRestriction(state, card, { id: "c", group: null, value: deny });
     assert.equal(cards.canDeploy(state, request), false);
-    const rejected = { ...allowed, restrictions: [
-        ...allowed.restrictions,
-        { group: null, id: "@deployment/cooldown", value: deny },
-    ] };
-    assert.equal(cards.canDeploy(state, rejected), false);
-    assert.notEqual(cards.deploy(state, allowed).value, null);
+    assert.equal(cards.canDeploy(cards.removeDeploymentRestriction(state, card, "c"), request), true);
 });
 
 test("listing and hand restrictions are independent and only hand restrictions gate normal deployment", () => {
@@ -606,12 +628,12 @@ test("listing and hand restrictions are independent and only hand restrictions g
     assertRefOrder(ordered.filter(self => cards.isListed(state, self)).map(cards.ref), [excluded]);
     assertRefOrder(ordered.filter(self => cards.isInHand(state, self)).map(cards.ref), [unlisted]);
 
-    const request = { card: excluded, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
+    const request = { card: excluded, tilePosition: [2, 1], direction: null, quote: null };
     assert.equal(cards.canDeploy(state, request), false);
-    assert.notEqual(cards.deploy(state, { ...request, card: unlisted }).value, null);
+    assert.equal(unlisted.get(cards.deploy(state, { ...request, card: unlisted })).units.length, 1);
 });
 
-test("independent hiding sources survive a single deployment participation override", () => {
+test("independent hiding sources gate manual overrides and free unit placement", () => {
     let state = battle([], {
         deployment: account,
         initialCards: [{ unitDefinition: operator, definition: {
@@ -632,25 +654,15 @@ test("independent hiding sources survive a single deployment participation overr
     assert.equal(cards.isEligible(state, card.get(state)), true);
     assert.equal(cards.isListed(state, card.get(state)), false);
     assert.equal(cards.isInHand(state, card.get(state)), false);
-    const request = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
+    const request = { card, tilePosition: [2, 1], direction: null, quote: null };
     assert.deepEqual(cards.positions(state, card), []);
     assert.equal(cards.canDeploy(state, request), false);
-    const rejected = cards.deploy(state, request);
-    assert.equal(rejected.state, state);
-    assert.equal(rejected.value, null);
-
-    const allowed = { ...request, restrictions: [
-        { id: "@deployment/participation", group: null, value: { allows: () => true } },
-    ] };
-    assert.equal(cards.canDeploy(state, allowed), true);
-    const deployed = cards.deploy(state, allowed);
-    assert.notEqual(deployed.value, null);
-    state = deployed.state;
-    const next = { ...request, tilePosition: [3, 1] };
-    assert.equal(cards.canDeploy(state, next), false);
+    state = cards.setDeploymentContribution(state, card, "override", 1, cards.unitDeployment);
+    assert.equal(cards.deploy(state, request), state);
+    assert.equal(deployUnit(state, request).value, null);
     state = cards.removeSelectionRestriction(state, card, "a");
     assertSelection(state, card, true);
-    assert.equal(cards.canDeploy(state, next), true);
+    assert.equal(cards.canDeploy(state, request), true);
 });
 
 test("placement selects preplaced Deployable units independently of retreat and distinguishes NONE from absence", () => {
@@ -691,8 +703,8 @@ test("a qualified custom retreat replaces both the default refund and terminal r
         initialCards: [{ definition: operatorCard, unitDefinition }],
     });
     const [card] = [...cards.all(initial)].map(cards.ref);
-    const deployed = cards.deploy(initial, {
-        card, tilePosition, direction: null, quote: null, restrictions: [],
+    const deployed = deployUnit(initial, {
+        card, tilePosition, direction: null, quote: null,
     });
     const host = deployed.value;
     const state = deployment.retreat(deployed.state, host);
@@ -754,7 +766,7 @@ test("retreat refunds before removal, and death delays global slot release indep
         ],
     });
     const [card, nextCard] = [...cards.all(state)].map(cards.ref);
-    const first = cards.deploy(state, { card, tilePosition, direction: null, quote: null, restrictions: [] });
+    const first = deployUnit(state, { card, tilePosition, direction: null, quote: null });
     const firstUnit = first.value;
     assertRefOrder([...deck.ordered(first.state)].map(cards.ref), [card, nextCard]);
     state = deployment.retreat(first.state, firstUnit);
@@ -766,7 +778,7 @@ test("retreat refunds before removal, and death delays global slot release indep
         { reason: "RETREAT", dp: 45, stage: 1, stock: 1, cooldown: 10, slots: 0 },
     ]);
 
-    const returning = { card, tilePosition, direction: null, quote: null, restrictions: [] };
+    const returning = { card, tilePosition, direction: null, quote: null };
     assertSelection(state, card, true);
     assert.equal(cards.canDeploy(state, returning), false);
     state = cards.setSelectionRestriction(state, card, { id: "hide", group: null, value: hidden });
@@ -774,7 +786,7 @@ test("retreat refunds before removal, and death delays global slot release indep
         state = step(state, []);
     }
     state = cards.removeSelectionRestriction(state, card, "hide");
-    const second = cards.deploy(state, returning);
+    const second = deployUnit(state, returning);
     assert.notEqual(second.value, null);
     state = second.state;
     assert.notEqual(second.value, first.value);
@@ -800,10 +812,8 @@ test("retreat refunds before removal, and death delays global slot release indep
     while (state.tick < releasedAt) {
         state = step(state, []);
     }
-    const next = { card: nextCard, tilePosition, direction: null, quote: null, restrictions: [] };
-    assert.deepEqual(cards.deploy(state, next), {
-        state, value: null,
-    });
+    const next = { card: nextCard, tilePosition, direction: null, quote: null };
+    assert.equal(cards.deploy(state, next), state);
 
     const released = step(state, []);
     const adjusted = cards.dp.setCostContribution(card.get(released), {
@@ -814,9 +824,9 @@ test("retreat refunds before removal, and death delays global slot release indep
         }),
     });
     const surcharged = deck.replace(released, adjusted);
-    assert.equal(cards.deploy(surcharged, returning).state.deployment.dp.balance, 11);
+    assert.equal(cards.deploy(surcharged, returning).deployment.dp.balance, 11);
     const restored = deck.replace(surcharged, cards.dp.removeCostContribution(adjusted, "next-deployment-cost"));
-    assert.equal(cards.deploy(restored, returning).state.deployment.dp.balance, 10);
+    assert.equal(cards.deploy(restored, returning).deployment.dp.balance, 10);
 
     const placedOnRelease = step(state, [{ direction: null, type: "DEPLOY_UNIT", ref: nextCard, tilePosition }]);
     assert.equal(placedOnRelease.deployment.history.at(-1)?.card, nextCard);
@@ -834,10 +844,10 @@ test("slot limit contributions affect new deployments without changing occupied 
         })),
     });
     const requests = [...cards.all(state)].map((card, index) => ({
-        card: cards.ref(card), tilePosition: [index + 1, 1], direction: null, quote: null, restrictions: [],
+        card: cards.ref(card), tilePosition: [index + 1, 1], direction: null, quote: null,
     }));
     const [first, second, third, free] = requests;
-    const occupied = cards.deploy(state, first);
+    const occupied = deployUnit(state, first);
     assert.notEqual(occupied.value, null);
     state = occupied.state;
     assert.equal(cards.canDeploy(state, second), false);
@@ -845,14 +855,14 @@ test("slot limit contributions affect new deployments without changing occupied 
     const bonus = { group: null, id: "extra-slot", value: modifier.create({ addition: 1 }) };
     state = slot.setLimitContribution(state, bonus);
     assert.equal(slot.remaining(state), 1);
-    const extra = cards.deploy(state, second);
+    const extra = deployUnit(state, second);
     assert.notEqual(extra.value, null);
 
     state = slot.removeLimitContribution(extra.state, bonus.id);
     assert.equal(slot.remaining(state), 0);
     assert.equal(state.deployment.slot.used, 2);
     assert.equal(cards.canDeploy(state, third), false);
-    const withoutSlot = cards.deploy(state, free);
+    const withoutSlot = deployUnit(state, free);
     assert.notEqual(withoutSlot.value, null);
     assert.equal(withoutSlot.state.deployment.slot.used, 2);
 });
@@ -871,7 +881,7 @@ test("an unlimited slot configuration remains unlimited with limit contributions
     assert.equal(slot.resolveLimit(state), null);
     assert.equal(slot.remaining(state), null);
     const card = cards.ref([...cards.all(state)][0]);
-    const deployed = cards.deploy(state, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
+    const deployed = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(deployed.value, null);
     assert.equal(deployed.state.deployment.slot.used, 1);
 });
@@ -907,9 +917,10 @@ test("special movement replaces the Unit on the same Card using current deployme
             return { state: current, value: undefined };
         },
     });
-    const placed = cards.deploy(state, {
+    state = cards.setDeploymentContribution(state, card, "window", 1, denyDeployment);
+    const placed = deployUnit(state, {
         card, tilePosition: [2, 1], direction: "LEFT",
-        quote: { dp: 8, stock: 1, slots: 2 }, restrictions: [],
+        quote: { dp: 8, stock: 1, slots: 2 },
     });
     const original = placed.value;
     assert.equal(original.get(placed.state).deployable.cost, 10);
@@ -952,7 +963,7 @@ test("special movement replaces the Unit on the same Card using current deployme
 });
 
 test("rejected movement ends the old Unit and recycles its Card exactly once without refund", () => {
-    for (const [kind, tilePosition] of [["SELF", [3, 1]], ["EXTERNAL", [2, -1]]]) {
+    for (const [kind, tilePosition] of [["SELF", [3, 1]], ["EXTERNAL", [4, 1]]]) {
         const initial = battle([
             { hooks: Hooks.empty(), definition: operator, position: [3, 1], initial: { occupancy: { direction: null, tile: [3, 1] } } },
         ], {
@@ -962,8 +973,17 @@ test("rejected movement ends the old Unit and recycles its Card exactly once wit
         const blocker = get(initial, 0).ref;
         assert.deepEqual(deployment.redeploy(initial, blocker, [4, 1], null, kind), { state: initial, value: null });
         const card = cards.ref([...cards.all(initial)][0]);
-        const placed = cards.deploy(initial, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
-        const moved = deployment.redeploy(placed.state, placed.value, tilePosition, null, kind);
+        const placed = deployUnit(initial, { card, tilePosition: [2, 1], direction: null, quote: null });
+        const lockedOnExit = unitObservers.setHook(placed.state, unitObservers.removed, {
+            id: "test/lock-on-exit", priority: 0,
+            invoke: current => ({
+                state: cards.setDeploymentRestriction(current, card, {
+                    id: "test/lock", group: null, value: { allows: () => false },
+                }),
+                value: undefined,
+            }),
+        });
+        const moved = deployment.redeploy(kind === "EXTERNAL" ? lockedOnExit : placed.state, placed.value, tilePosition, null, kind);
         assert.equal(moved.value, null);
         const state = moved.state;
         assert.equal(placed.value.get(state), undefined);
@@ -985,7 +1005,7 @@ test("scripts and expiry unlink without recycling or refund", () => {
             initialCards: [{ definition: operatorCard, unitDefinition: operator }],
         });
         const card = cards.ref([...cards.all(initial)][0]);
-        const placed = cards.deploy(initial, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
+        const placed = deployUnit(initial, { card, tilePosition: [2, 1], direction: null, quote: null });
         const unit = placed.value;
         const removed = units.remove(placed.state, unit, { reason });
         const current = card.get(removed);
@@ -1011,8 +1031,8 @@ test("default cards start cooldown even without stock consumption and only expli
             }],
         });
         const card = cards.ref([...cards.all(initial)][0]);
-        const request = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
-        const deployed = cards.deploy(initial, request);
+        const request = { card, tilePosition: [2, 1], direction: null, quote: null };
+        const deployed = deployUnit(initial, request);
         assert.notEqual(deployed.value, null);
         const reference = deployed.value;
         assert.equal(card.get(deployed.state).supply.cooldown, 2);
@@ -1028,7 +1048,7 @@ test("default cards start cooldown even without stock consumption and only expli
         }
         assert.equal(cards.canDeploy(state, request), false);
         state = step(state, []);
-        const redeployed = cards.deploy(state, request);
+        const redeployed = deployUnit(state, request);
         assert.notEqual(redeployed.value, null);
         assert.equal(card.get(redeployed.state).supply.stock, 0);
         assert.equal(card.get(redeployed.state).supply.cooldown, 2);
@@ -1066,7 +1086,7 @@ test("queued recovery preserves the current interval and transfers at most one a
         const { stock, pending, cooldown } = card.get(state).supply;
         assert.deepEqual({ stock, pending, cooldown }, expected);
     };
-    const first = cards.deploy(state, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
+    const first = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(first.value, null);
     state = deployment.retreat(first.state, first.value);
     assertSupply({ stock: 0, pending: 1, cooldown: 2 });
@@ -1090,8 +1110,8 @@ test("queued recovery preserves the current interval and transfers at most one a
     assertSelection(state, card, true);
     assert.deepEqual(observedStock, { self: 1, registered: 1 });
 
-    const next = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
-    const deployed = cards.deploy(state, next);
+    const next = { card, tilePosition: [2, 1], direction: null, quote: null };
+    const deployed = deployUnit(state, next);
     assert.notEqual(deployed.value, null);
     state = deployed.state;
     assertSupply({ stock: 0, pending: 2, cooldown: 4 });
@@ -1130,7 +1150,7 @@ test("stock limit includes pending recovery and active limit only gates new depl
         }],
     });
     const card = cards.ref([...cards.all(state)][0]);
-    const first = cards.deploy(state, { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] });
+    const first = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(first.value, null);
     state = first.state;
     const stockBonus = { group: null, id: "extra-stock", value: modifier.create({ addition: 2 }) };
@@ -1155,18 +1175,18 @@ test("stock limit includes pending recovery and active limit only gates new depl
         [0, 0, 0, false],
     );
 
-    const request = { card, tilePosition: [3, 1], direction: null, quote: null, restrictions: [] };
+    const request = { card, tilePosition: [3, 1], direction: null, quote: null };
     assertSelection(state, card, true);
     assert.equal(cards.canDeploy(state, request), false);
     const activeBonus = { group: null, id: "extra-active", value: modifier.create({ addition: 1 }) };
     const withActiveBonus = cards.supply.setActiveLimitContribution(card.get(state), activeBonus);
     state = deck.replace(state, withActiveBonus);
-    const extra = cards.deploy(state, request);
+    const extra = deployUnit(state, request);
     assert.notEqual(extra.value, null);
     const restored = cards.supply.removeActiveLimitContribution(card.get(extra.state), activeBonus.id);
     state = deck.replace(extra.state, cards.supply.recharge(restored, 1));
     assertRefOrder(card.get(state).units, [first.value, extra.value]);
-    const third = { card, tilePosition: [4, 1], direction: null, quote: null, restrictions: [] };
+    const third = { card, tilePosition: [4, 1], direction: null, quote: null };
     assert.equal(cards.canDeploy(state, third), false);
 });
 
@@ -1184,10 +1204,8 @@ test("natural DP recovery can fund deployment during the same battle step", () =
     const state = step(initial, []);
     const card = cards.ref([...cards.all(state)][0]);
     const tilePosition = [2, 1];
-    const request = { card, tilePosition, direction: null, quote: null, restrictions: [] };
-    assert.deepEqual(cards.deploy(state, request), {
-        state, value: null,
-    });
+    const request = { card, tilePosition, direction: null, quote: null };
+    assert.equal(cards.deploy(state, request), state);
 
     const deployed = step(state, [{ direction: null, type: "DEPLOY_UNIT", ref: card, tilePosition }]);
     assert.equal(deployed.deployment.history.at(-1)?.card, card);

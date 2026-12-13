@@ -13,6 +13,7 @@ import * as offense from "../../../../../dist/core/unit/capability/offense/index
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { dodge, damageBlockOnce } from "../../../../../dist/core/effects/protection/index.js";
 import { isStunned } from "../../../../../dist/core/effects/abnormal/index.js";
@@ -127,7 +128,7 @@ test("T2 covers distant Kazimierz operators and SOL-X returns the strongest prov
     const card = cards.ref(cards.all(second.state).find(entry => entry.unitDefinition.id === "char_237_gravel"));
     const before = second.state.deployment.dp.balance;
     assert.equal(before, 90);
-    const placed = cards.deploy(second.state, { card, tilePosition: [7, 1], direction: "RIGHT", quote: null, restrictions: [] });
+    const placed = deployUnit(second.state, { card, tilePosition: [7, 1], direction: "RIGHT", quote: null });
     assert.ok(placed.value);
     state = advanceTo(placed.state, placed.state.tick + 1);
     near(state.deployment.dp.balance, before - placed.value.get(state).deployable.cost + 3);

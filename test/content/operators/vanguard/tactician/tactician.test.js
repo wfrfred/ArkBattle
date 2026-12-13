@@ -17,8 +17,10 @@ import { deploy, mod, request, setup, wrecks } from "./scenario.js";
 
 test("one oriented rally site consumes no DP or slots, retains its identity through defeat, refill and retreat, and departs with its owner", () => {
     let { state, owner, ownerCard, tokenCard, p } = setup();
-    assert.equal(cards.canDeploy(state, request(tokenCard, [1, 1])), false);
-    assert.equal(cards.canDeploy(state, request(tokenCard, [3, 1], "RIGHT")), false);
+    for (const denied of [request(tokenCard, [1, 1]), request(tokenCard, [3, 1], "RIGHT")]) {
+        assert.equal(cards.canDeploy(state, denied), false);
+        assert.equal(cards.deploy(state, denied), state);
+    }
     const dp = state.deployment.dp.balance;
     const placed = deploy(state, tokenCard, [3, 1]);
     const car = placed.value;

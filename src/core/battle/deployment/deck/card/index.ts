@@ -1,6 +1,6 @@
 export type { UnitDefinition, Card, Policy } from "./card.js";
 
-export type { Definition } from "./definition.js";
+export type { Definition, Deployment } from "./definition.js";
 
 export type {
     DeploymentContext,
@@ -14,6 +14,8 @@ export type { Quote, DeployRequest } from "./request.js";
 
 export {
     ref,
+    setDeploymentContribution,
+    removeDeploymentContribution,
     setDeploymentRestriction,
     removeDeploymentRestriction,
     setSelectionRestriction,
@@ -26,9 +28,17 @@ export { all } from "../deck.js";
 
 export { add } from "../operations.js";
 
-export { isEligible, isListed, isInHand, canDeploy, positions } from "./query.js";
+export {
+    isEligible,
+    isListed,
+    isInHand,
+    resolveDeployment,
+    canDeploy,
+    positions,
+    directions,
+} from "./query.js";
 
-export { deploy, setState } from "./operations.js";
+export { deploy, draw, standardDeployment, unitDeployment, setState } from "./operations.js";
 
 export {
     beforeDeploy,

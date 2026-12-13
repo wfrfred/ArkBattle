@@ -10,6 +10,6 @@ export {
     type State,
 } from "./dp.js";
 
-export { resolveMax, resolveMin, resolveRecoverySpeed } from "./query.js";
+export { canPay, resolveMax, resolveMin, resolveRecoverySpeed } from "./query.js";
 
 export { modify, pay } from "./operations.js";

@@ -95,7 +95,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的部署限制（[原表与 Prefab 初值的核对证据](../research/evidence/placement-20261209/README.md)）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的 `acceptsUnitPlacement`（[原表与 Prefab 初值的核对证据](../research/evidence/placement-20261209/README.md)）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &
@@ -139,6 +139,6 @@ type Device = Unit & Sided & ProfessionCapability<"TRAP"> & Tags;
 
 具体单位解析其本次配置与所需参数，声明实际宿主类型与完整 Definition。干员共享的静态配置、解析与构造入口见 [Data](data.md#干员静态资料) 和[接口约定](api-conventions.md#内容命名与构造入口)。
 
-编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。需要参与场下采样的固有天赋装入 [Card 初始化快照](deployment.md#初始化快照)，实战光环和技能监听留在 Unit。直接构造 Unit 会跳过卡定义中的程序。普通 Card 直接在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂；部署格资格是具体干员声明的固有配置，费用和再部署时间使用已解析数值。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
+编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。需要参与场下采样的固有天赋装入 [Card 初始化快照](deployment.md#初始化快照)，实战光环和技能监听留在 Unit。直接构造 Unit 会跳过卡定义中的程序。普通 Card 在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂，提供固有落点条件、费用和再部署时间。拥有[专属投放行为](deployment.md#卡牌投放行为)的卡仍提供真实的 Unit Definition。由技能窗口临时改写其他牌时，在来源 Effect 上维护行为贡献的登记与撤销。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
 
 同宿主变更与私有写回、状态接续遵循[接口约定](api-conventions.md)与[领域能力](capability.md)。

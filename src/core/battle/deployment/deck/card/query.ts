@@ -1,20 +1,19 @@
-import { resolveEntries, type Contribution } from "../../../../common/contribution.js";
-import { set } from "../../../../common/collection/entries.js";
+import { resolveEntries } from "../../../../common/contribution.js";
+import { allows } from "../../../../restriction.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { TilePosition } from "../../../../geometry/coordinate.js";
+import { DIRECTIONS, type Direction } from "../../../../geometry/direction.js";
 import { at } from "../../../../battlefield/occupancy.js";
 import { get as getTile } from "../../../../battlefield/map/map.js";
 import type { State as BattleState } from "../../../state.js";
 import type { Card } from "./card.js";
+import type { Deployment } from "./definition.js";
 import { resolveCost } from "./dp/query.js";
-import {
-    allowsSelection,
-    type DeploymentRestriction,
-    type SelectionContext,
-} from "./restriction.js";
-import { hasSupply } from "./supply/query.js";
+import { allowsSelection, type SelectionContext } from "./restriction.js";
+import { hasSupply, resolveActiveLimit } from "./supply/query.js";
 import { validateRequest, type DeployRequest, type Quote } from "./request.js";
 import { canPay } from "../../dp/query.js";
+import { remaining } from "../../slot/query.js";
 
 function isInUse(self: Card): boolean {
     return self.policy === "UNIQUE" && self.units.length > 0;
@@ -36,86 +35,116 @@ export function isInHand(battle: BattleState, self: Card): boolean {
     return canSelect(battle, self, "IN_HAND");
 }
 
-function allowsDeployment(
-    battle: BattleState,
-    self: Card,
-    request: DeployRequest,
-    quote: Quote,
-    restrictions: readonly Contribution<DeploymentRestriction>[],
-): boolean {
-    if (self.supply.stock < quote.stock) {
-        return false;
-    }
-    if (quote.dp !== null && !canPay(battle.deployment.dp, quote.dp)) {
-        return false;
-    }
+export function resolveDeployment(self: Card): Deployment {
+    return resolveEntries(self.deploymentContributions)[0]?.value ?? self.definition.deployment;
+}
+
+export function admittedCard(battle: BattleState, request: DeployRequest): Card | undefined {
+    validateRequest(request);
 
     if (getTile(battle.battlefield.map, request.tilePosition) === undefined) {
-        return false;
+        return undefined;
     }
 
-    const slot = self.unitDefinition.occupancy.slot;
-    const occupancy = at(battle.battlefield, request.tilePosition);
-    if ((slot === "SUPPORT" ? occupancy?.support : occupancy?.occupant) != null) {
-        return false;
+    const self = request.card.get(battle);
+    if (
+        self === undefined ||
+        !allowsSelection(battle, self, "IN_HAND") ||
+        !allows(battle, { request }, self.deploymentRestrictions)
+    ) {
+        return undefined;
     }
 
-    const context = { request };
+    return self;
+}
 
-    return restrictions.every((entry) => entry.value.allows(battle, context));
+export function authorized(battle: BattleState, request: DeployRequest): Deployment | undefined {
+    const self = admittedCard(battle, request);
+    if (self === undefined) {
+        return undefined;
+    }
+
+    const deployment = resolveDeployment(self);
+
+    return deployment.canDeploy(battle, request) ? deployment : undefined;
 }
 
 export function canDeploy(battle: BattleState, request: DeployRequest): boolean {
-    validateRequest(request);
-
-    const self = request.card.get(battle);
-    if (self === undefined) {
-        return false;
-    }
-
-    const quote = request.quote ?? {
-        dp: resolveCost(battle, self),
-        stock: self.definition.supply.consumption,
-        slots: self.definition.slot,
-    };
-
-    const restrictions = resolveEntries(
-        request.restrictions.reduce(set, self.deploymentRestrictions),
-    );
-
-    return allowsDeployment(battle, self, request, quote, restrictions);
+    return authorized(battle, request) !== undefined;
 }
 
+const choices = [null, ...DIRECTIONS];
+
 export function positions(battle: BattleState, reference: Ref<Card>): readonly TilePosition[] {
-    const result: TilePosition[] = [];
-    const self = reference.get(battle);
-    if (self === undefined) {
-        return result;
+    if (reference.get(battle) === undefined) {
+        return [];
     }
 
-    const restrictions = resolveEntries(self.deploymentRestrictions);
-    const quote: Quote = {
-        dp: resolveCost(battle, self),
-        stock: self.definition.supply.consumption,
-        slots: self.definition.slot,
-    };
+    const result: TilePosition[] = [];
     const { rows, columns } = battle.battlefield.map;
 
     for (let row = 0; row < rows; row++) {
         for (let column = 0; column < columns; column++) {
             const tilePosition: TilePosition = [column, row];
-            const request: DeployRequest = {
-                card: reference,
-                tilePosition,
-                direction: null,
-                quote: null,
-                restrictions: [],
-            };
-            if (allowsDeployment(battle, self, request, quote, restrictions)) {
+            if (
+                choices.some((direction) =>
+                    canDeploy(battle, { card: reference, tilePosition, direction, quote: null }),
+                )
+            ) {
                 result.push(tilePosition);
             }
         }
     }
 
     return result;
+}
+
+export function directions(
+    battle: BattleState,
+    reference: Ref<Card>,
+    tilePosition: TilePosition,
+): readonly (Direction | null)[] {
+    return choices.filter((direction) =>
+        canDeploy(battle, { card: reference, tilePosition, direction, quote: null }),
+    );
+}
+
+export function defaultQuote(self: Card, cost: number): Quote {
+    return { dp: cost, stock: self.definition.supply.consumption, slots: self.definition.slot };
+}
+
+export function canPlaceUnit(battle: BattleState, request: DeployRequest): boolean {
+    const self = request.card.get(battle)!;
+    const quote = request.quote ?? defaultQuote(self, resolveCost(battle, self));
+
+    if (
+        self.supply.stock < quote.stock ||
+        (quote.dp !== null && !canPay(battle.deployment.dp, quote.dp))
+    ) {
+        return false;
+    }
+
+    const available = remaining(battle);
+    const limit = resolveActiveLimit(self);
+    if (
+        (available !== null && quote.slots > available) ||
+        (limit !== null && self.units.length >= limit)
+    ) {
+        return false;
+    }
+
+    if (
+        getTile(battle.battlefield.map, request.tilePosition)!.state.placement === "NONE" ||
+        !self.definition.acceptsUnitPlacement(battle, request)
+    ) {
+        return false;
+    }
+
+    const occupancy = at(battle.battlefield, request.tilePosition);
+
+    return (
+        (self.unitDefinition.occupancy.slot === "SUPPORT"
+            ? occupancy?.support
+            : occupancy?.occupant) == null
+    );
 }

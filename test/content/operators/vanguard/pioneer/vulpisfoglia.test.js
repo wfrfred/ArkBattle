@@ -9,6 +9,7 @@ import * as offense from "../../../../../dist/core/unit/capability/offense/index
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { resolveRecoverySpeed } from "../../../../../dist/core/battle/deployment/dp/index.js";
@@ -186,8 +187,8 @@ test("SOL-Y grants camouflage only on first Card deployment, retries after an in
     let state = advanceTo(preset.state, 16);
     assert.equal(concealed(state, preset.ref), false);
     const card = cards.ref(cards.all(state).find(entry => entry.unitDefinition.id === "char_4026_vulpis"));
-    const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null, restrictions: [] };
-    const first = cards.deploy(state, request);
+    const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null };
+    const first = deployUnit(state, request);
     assert.ok(first.value);
     const parent = effects.forHost(first.state, first.value)
         .find(e => e.definition.id === "vulpisfoglia/first-camouflage").ref;
@@ -210,7 +211,7 @@ test("SOL-Y grants camouflage only on first Card deployment, retries after an in
     assert.equal(concealed(state, first.value), false);
     state = retreat(state, first.value);
     state = advanceTo(state, state.tick + card.get(state).supply.cooldown);
-    const second = cards.deploy(state, request);
+    const second = deployUnit(state, request);
     assert.ok(second.value);
     state = advanceTo(second.state, second.state.tick + 16);
     assert.equal(concealed(state, second.value), false);

@@ -5,6 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/parameters.js";
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { target as addTarget, advanceTo } from "../../../../helpers/scenario.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
@@ -32,7 +33,7 @@ function deckSetup(overrides) {
     return { state, wild, p };
 }
 function deploy(state, card, tilePosition) {
-    return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 
 test("CHG-X returns current cost and receives two DP for a credited enemy kill", () => {

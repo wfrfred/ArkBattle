@@ -11,7 +11,7 @@
 ## 共享程序与边界
 
 - [card.ts](../../../../../src/content/operators/vanguard/tactician/card.ts) 的 `supplyHooks` 按主人身份和召唤物 ID 复用选点牌，主人每次入场将库存设为 1 并清除冷却。[owner.ts](../../../../../src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
-- [主人选卡限制](../../../../../src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。普通部署沿用在手限制，另按当前主人的位置、朝向和攻击范围校验落点，用 `lowlandSite` 检查低地许可。
+- [主人选卡限制](../../../../../src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。所有投放都要求主人在场。援军的 `acceptsUnitPlacement` 要求无方向、支援槽为空，按当前主人的位置、朝向和攻击范围校验落点，用 `lowlandSite` 检查低地许可。
 - [rally-point.ts](../../../../../src/content/operators/vanguard/tactician/rally-point.ts) 提供当前活态、主动自毁／手撤接管、归零前转换及恢复程序：点态保留身份、占格和卡，禁攻、禁挡、禁止再撤、恢复后接续活态；另提供禁普通治疗 Hook。刷新时长、活态阻挡容量与转换后继按援军配置。
 - [trait.ts](../../../../../src/content/operators/vanguard/tactician/trait.ts) 的 `blockedDamage`／`blockedTaunt` 分别组织主人来源公式及援军阻挡关系对敌方仇恨的贡献。普通选敌与标准攻击直接组合公共机制。独立备战点、分裂、援军额外生成及特化形态／刷新后继应按真实内容机制证实，不从渡桥车与残骸推定全分支。
 

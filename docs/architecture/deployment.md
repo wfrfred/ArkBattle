@@ -1,11 +1,11 @@
 # Deployment、Card 与 Unit 生命周期
 
-Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 提供选卡和场下属性查询，完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。当前支持普通按格部署、特殊移动、主动撤退及被动死亡。
+Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 提供选卡和场下属性查询，完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。支持普通按格部署、行为覆盖、无实体投放、特殊移动、主动撤退及被动死亡。
 
 ## 关键语义
 
-- Deck 全序覆盖全部登记牌，选卡按目的实时过滤。普通部署只复用在手目的的外部限制，供给、冷却及报价另行检查。
-- 预览与执行使用同一请求、报价契约和资格流程；拒绝不消费，成功先支付再构造与入场。
+- Deck 全序覆盖全部登记牌，选卡按目的实时过滤。所有投放先检查在手目的的外部限制和独立部署禁用。
+- 预览与执行共用请求判定。每次手动投放使用一个有效行为，可以创建 Unit，也可以只处理当前格上的目标。
 - 本次来源 Card、COST、退款依据与额度在登记前由 Deployable 构造，账户仍归 Deployment。
 - 主动撤退在请求离场前返还 DP。Card 常规离场回收由自身装配的 `removed` 结算；自身特殊移动失败另行回收。
 - Unit 注销及结构占格释放先于本地 removed，再全局 removed；各集合内部遵守公共 priority。
@@ -22,7 +22,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | Card 集合、新增通知、排序、费用截断上限 | Deck |
 | DP 余额、上下限和自然回复 | DP |
 | 全局部署位上限、占用和待归还份额 | Slot |
-| 单卡库存、费用阶段、时钟、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
+| 单卡库存、费用阶段、时钟、投放行为覆盖、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
 | 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
@@ -39,9 +39,9 @@ Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格�
 
 `card.initialize(battle, { definition, unitDefinition })` 检查 Definition 与私有状态和策略的配对，创建 Ref、运行 Card Definition 的初始化并返回完整实例。`card.add(battle, self)` 接收已合法构造的 `Card`，将完整实例按 Ref 登记，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`card.all(battle)` 与 `deck.ordered(battle)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
 
-`Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例持有以公共 `EraseCallbacks` 擦除输入的 Definition；精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
+`Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例的 Definition 通过 `EraseCallbacks` 擦除私有回调输入，保留 `acceptsUnitPlacement` 的请求签名。精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
-`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 和运行时 Card 共用 [Restrictions](../../src/core/battle/deployment/deck/card/restriction.ts)，分别保存部署限制 `deploymentRestrictions` 和选卡限制 `selectionRestrictions`。初始化后只读取运行时列表。
+`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡限制，初始化时检查 ID 唯一。实例持有选卡与[动态部署限制](../../src/core/battle/deployment/deck/card/restriction.ts)，部署限制和投放行为覆盖初始为空。
 
 Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 `card.advance` 提交计时变化，再执行 `Definition.onTick`。[Card 操作](../../src/core/battle/deployment/deck/card/operations.ts)
 
@@ -106,23 +106,61 @@ Content 通过 `SelectionRestriction` 读取 `{ self, purpose }`。召唤牌主�
 
 ## 部署历史
 
-`battle.deployment.history` 是本场成功 Card 部署的只读序列，每条保存 `card: Ref<Card>` 和 `unit: Ref<Unit & Deployable>`。`card.deploy` 按实际部署顺序追加，在 Unit 初始化后、任何 `entered` 前发布记录。拒绝部署和无 Card 的直接 Unit 登记不产生记录。`card.deploy` 成功时返回新 Unit Ref，失败时返回 null；Card 身份已由 Request 提供。
+`battle.deployment.history` 只记录通过 Card 创建的 Unit，每条保存 `card: Ref<Card>` 和 `unit: Ref<Unit & Deployable>`。部署程序在 Unit 构造后、登记及初始化快照前追加记录。资格拒绝、无实体投放和无 Card 的直接 Unit 登记都不产生记录。
 
 Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；具体 Content 可以用此事实决定 [Effect 来源分组](effect.md#来源分组)。Card 的 `units: readonly Ref<Unit & Deployable>[]` 初始为空，每次部署成功构造 Unit 后、登记并派发 `entered` 前先追加新 Ref；在 Card 装配的 `removed` 结算时，无论离场原因，都解除该关联。该列表含 `ENDING`，与仅记录历史的 Deployment 不同。局部 removed 中先于 Card 关联结算的 Hook 可能看到已经注销但尚未解除关联的实例。
 
 ## 请求与统一资格
 
-`Card.DeployRequest` 明确 Card Ref、落点、方向（`null` 表示未指定）、报价选择及本次限制。普通 Command 同样显式提供方向，生成默认请求；Content 可以直接构造请求并提供本次业务的报价和策略。
+[`DeployRequest`](../../src/core/battle/deployment/deck/card/request.ts) 只含来源 `card`、落点 `tilePosition`、方向 `direction` 和本次报价 `quote`。四项必填。方向为 `null` 表示本次请求无方向，不作通配符。玩家的 `DEPLOY_UNIT` 命令使用默认报价 `null`。需要特殊报价的程序直接构造请求。
 
-`quote` 为必填字段，取值为 `Card.Quote | null`。null 表示在查询或执行时从当前 Card 读取有效 DP 费用、`supply.consumption` 与 `slot`；非 null 则完整指定本次 DP、库存和额度消费。Quote 中的 dp 为 null 表示不支付，零表示正常零费；stock／slots 可为零。consumption 为必填非负安全整数。公开请求查询与执行共用请求校验，合法请求中的未知 Card 不通过资格。
+[公共门禁](../../src/core/battle/deployment/deck/card/query.ts) 由手动投放、显式创建和特殊移动共享，每次请求按下列顺序检查一次。
 
-固定前提由代码检查：Card 存在、资源足够、支付后不低于 DP 下限、落点合法、同 Slot 不冲突。不能用限制豁免保留无法履行的消费承诺。冷却、同卡在场上限、部署位上限及普通地块许可属于可配置限制，其默认限制 ID 分别为 `@deployment/cooldown`、`@deployment/active-limit`、`@deployment/slots`、`@deployment/placement`。
+1. 校验显式报价。非空的 `dp` 必须为非负有限数，`stock` 与 `slots` 必须为非负安全整数。即使缺卡或具体行为不收费，非法报价仍抛错。
+2. 确认地图上存在落点、牌已登记。缺格时不求值任何限制或行为。
+3. 检查 `allowsSelection(battle, self, "IN_HAND")`。所有行为均受主人在场、外部隐藏和出战资格约束。仅复用选卡的外部条件，供给和使用中状态由行为按需检查。例如特殊移动可以用零库存完成零消耗部署。
+4. 对原始请求检查实例上的 `deploymentRestrictions`。各组按 Contribution 选胜，所有胜出项和未分组项都须允许本次操作。
 
-默认部署限制 `@deployment/participation` 仅以 IN_HAND 目的检查选卡限制。供给数量由本次报价结算，同卡在场上限与冷却各有独立限制。特殊请求可以按 ID 覆盖指定部署限制，免费报价本身不会绕过主人或外部隐藏条件。若内容确需替换 participation，该次限制须保留仍适用的主人检查。
+`setDeploymentRestriction`／`removeDeploymentRestriction` 维护跨操作生效的外部禁用。`setSelectionRestriction`／`removeSelectionRestriction` 维护独立的选卡条件。每个列表按来源 ID 替换或撤销。请求和报价均不能覆盖这些限制。只需临时禁止玩家投放时，可登记判定恒拒绝的投放行为，它只在竞争胜出期间阻止手动操作。
 
-两组限制各自校验列表内 ID 唯一，各自按 Contribution 分组选胜，所有胜出限制都允许时通过。部署列表先合并默认项，Definition 同 ID 覆盖默认项。`setDeploymentRestriction`、`setSelectionRestriction` 按 ID 替换，`removeDeploymentRestriction`、`removeSelectionRestriction` 删除后不恢复默认或 Definition 旧项。`DeployRequest.restrictions` 仅接受 `DeploymentRestriction`，单独检查 ID 唯一并仅对本次请求覆盖部署列表，不改动 Card。
+## 卡牌投放行为
 
-部署资格读取传入的 BattleState。`card.canDeploy(battle, request)` 返回本次请求是否满足全部资格；`card.positions(battle, cardRef)` 查询普通 Card 当前可部署的全部地块，使用未指定方向、默认报价及空的本次限制列表。特殊请求需要逐格调用 `card.canDeploy`。部署限制使用 `DeploymentContext`，仅包含原始 `request: DeployRequest`（quote 可为 null）。调度器先推进部署领域，再处理本 Tick 的部署命令。
+[Card Definition](../../src/core/battle/deployment/deck/card/definition.ts) 必填 `deployment`。一个 `Deployment` 将只读的 `canDeploy` 和提交状态的 `deploy` 配成一对。卡牌始终绑定 `unitDefinition` 供身份、职业与场下查询使用。是否创建 Unit 由投放行为决定，与供给策略相互独立。
+
+- `card.setDeploymentContribution(battle, ref, id, priority, value)` 重读卡牌并写回整对行为，同 ID 原位替换。所有来源在唯一的覆盖组中竞争，优先级必须有限，数值大者优先，平手取 ID 字典序较小者。Effect 在启用时登记，停用或结束时用 `card.removeDeploymentContribution(battle, ref, id)` 撤销自身来源。
+- `card.resolveDeployment(self)` 取当前胜者。没有覆盖时才取默认行为。撤销胜者会让余下来源重新参与选择。胜者拒绝或执行失败均不再尝试其他行为。
+- `card.canDeploy(battle, request)` 判断允许尝试。查询不抽随机数、不写状态、不执行投放。`card.deploy(battle, request)` 返回 BattleState，从当前状态重新判定，拒绝时返回原状态，获准时立即执行同一对行为中的提交程序。业务成功和消费时点归该程序，公共派发不自动回滚同步回调已产生的变化。
+
+### 命令与预览
+
+[`step`](../../src/core/battle/step.ts) 在本 Tick 的部署资源推进之后、技能推进之前处理部署命令。每条命令使用前一条产生的状态。回放只需重新绑定来源 Card 并保留落点和方向。目标换人、窗口关闭等变化都按执行时的牌和格内状态处理。预览的目标 Ref、行为、价格和属性样本均不随命令保存。
+
+`card.positions(battle, ref)` 按行扫描地图。每格依次尝试无方向、上、右、下、左，任一方向通过即收录并转到下一格。`card.directions(battle, ref, tile)` 按相同顺序返回该格全部合法方向。两者都走默认报价的 `card.canDeploy`，特殊报价需逐请求查询。
+
+Web 按 `isInHand` 显示手牌和真实资源，只在拖牌时扫描该牌落点。落格时仅 `null` 可用就直接提交，有合法实际方向则让玩家选向。选向期间按当前状态更新合法集合，若所有实际方向均失效则取消。指针命中与方向提示使用同一集合。
+
+### 单位创建与消费
+
+[`card.unitDeployment`](../../src/core/battle/deployment/deck/card/operations.ts) 提供通过公共门禁后可组合的单位创建行为。默认报价取当前牌价、`supply.consumption` 和 `slot`。显式报价整份替代默认值，`dp: null` 跳过验资和付款，`dp: 0` 仍按零额判定。检查库存、支付后余额下限、部署位、同卡在场上限、地格许可、`definition.acceptsUnitPlacement` 和对应的空槽。地格的 `placement` 必须满足 `placement !== "NONE"`，OCCUPANT 和 SUPPORT 分槽检查。固定谓词读取当前 Battle，可组合方向、职业地形、特殊场地或主人范围等条件。
+
+| 入口 | 冷却检查 | 手动覆盖 | 结果 |
+| --- | --- | --- | --- |
+| 普通牌的 `card.standardDeployment` | 另查 `supply.isReady` | 参与 | BattleState |
+| 内部 `deployUnit` | 同普通牌 | 跳过 | 状态和新 Unit Ref，拒绝时 Ref 为 null |
+| `deployment.redeploy` | 省略 | 跳过 | 同上，失败结算见[特殊移动](#特殊移动) |
+
+Content 可在手动行为中组合自己的可用条件与 `unitDeployment`，例如[思衡托待投放](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)在指定范围内使用免费报价，窗口期间原有冷却继续推进。行为回调只用于已通过公共门禁的请求。组合时判定与执行须使用相同的状态、目标、方向和有效报价，不得直接拿提交程序作独立部署入口。
+
+`card.draw(battle, ref, count)` 重读最新卡，扣除已核准的库存数量并按策略写回。DEFAULT 即使消耗为零也启动冷却，UNIQUE 与 QUEUED 保留原有回收时点。跳过 Draw 则不产生这次消耗和冷却。付款、部署位、构造前 Hook、建造与历史由调用方另行处理。
+
+### 无实体投放的组合边界
+
+以下是 Core 机制的验收场景，完整技能由各干员后续接入。
+
+- [流形复制](../research/cases/55-tactician-support-and-copy.md)在开窗时为已有供体登记临时行为，为需禁用的其他牌登记拒绝行为。使用时复查在手资格、主流形窗口及明确方向，允许冷却中或付不起原价的供体。执行时调用一次 `queryUnit`，采样失败保留窗口，成功后撤销本来源。供体不付款、不 Draw、不入场。窗口中新牌是否补登仍待核实。
+- [风雪之眼](../research/cases/24-deployment-cost-and-supply.md#2026-12-11-补核策士的手牌资格与重叠式投放)可用自带行为检查无方向、供给、冷却、当前占格目标和 `deployment.dp.canPay`，按当前牌价验资，净耗零。令 `acceptsUnitPlacement` 恒拒绝以禁止创建实体。先施加标记，再从安装返回的状态 Draw。项目以 `install` 返回非空 Ref 作为接纳点，标记在同步回调中被清除仍消费，安装拒绝则不 Draw。一次性附加需由业务自行结算。
+
+这两类行为均不占部署位、不触发 `beforeDeploy`，也不写入新的单位部署历史。
 
 ## 普通部署流程
 
@@ -162,7 +200,7 @@ DEATH 传入 `TICKS_PER_SECOND` 作为归还延迟，其他离场立即归还占
 
 `deployment.redeploy(battle, reference: Ref<Unit & Deployable>, tilePosition: TilePosition, direction: Direction | null, kind: "SELF" | "EXTERNAL")` 返回 `Result<Ref<Unit & Deployable> | null>`。Unit 不存在、已进入 ENDING 或无来源 Card 时返回原状态及 null。direction 为 null 时沿用旧实例的 occupancy.direction。
 
-先完整结束旧 Unit（SELF 对应 REDEPLOY_SELF，EXTERNAL 对应 REDEPLOY_EXTERNAL），两种原因均立即归还旧部署位，不返还 DP。旧 Unit 离场后，使用原 Card 执行正常 `card.deploy`，本次报价为 `{ dp: null, stock: 0, slots: card.definition.slot }`，本次覆盖冷却限制，其他普通部署资格仍然有效。落点资格在旧 Unit 离场后判定，原地部署也不额外豁免地块限制。
+先完整结束旧 Unit（SELF 对应 REDEPLOY_SELF，EXTERNAL 对应 REDEPLOY_EXTERNAL），两种原因均立即归还旧部署位，不返还 DP。离场后重读原 Card，通过公共门禁和共用单位创建判定，报价为 `{ dp: null, stock: 0, slots: card.definition.slot }`。跳过手动覆盖与冷却检查，正常 Draw。原地移动也复查落点。返程若允许原格的特殊地形，可由 Content 在 `acceptsUnitPlacement` 中按本次返程状态放宽高级地形要求，见[贝洛内](../research/cases/64-fighter-threshold-and-bellone.md#清算的移动身份与结束)。
 
 成功使用当前 Card 基础费用、COST、Unit 的返费配置和本次额度，生成新 Unit 身份、关联和历史记录，正常派发 entered；不复制旧实例的部署事实。失败不恢复旧 Unit，SELF 补做一次 Card 回收，EXTERNAL 已在旧 Unit 离场时回收，不重复执行。HP、SP 和技能状态等具体接续由 Content 通过离场和部署流程处理。
 
@@ -180,7 +218,7 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 ## 构造前 Hook
 
-`type BeforeDeployHook = Hook<DeployRequest, UnitInput<UnitDefinition>>`。资格通过并提交 DP、部署位、库存和部署间隔之后，`Unit.initialize` 之前，直接从本次 Card 的 Hooks 同步派发 `card.beforeDeploy`；拒绝部署不派发。Context 固定为原始 DeployRequest（quote 可为 null），工作值为本次 Unit.Input，初始 hooks 为 `Hooks.empty()`。内容可以调整本次 Unit 的 definition、initial 和 hooks，已确认的落点及支付事实不属于修改职责。初始化快照独立于这份输入，构造前撤销登记只影响下一次取快照。
+`type BeforeDeployHook = Hook<DeployRequest, UnitInput<UnitDefinition>>`。仅创建 Unit 时派发。资格通过并提交 DP、部署位、库存和部署间隔之后，`Unit.initialize` 之前，直接从本次 Card 的 Hooks 同步派发 `card.beforeDeploy`；拒绝部署不派发。Context 固定为原始 DeployRequest（quote 可为 null），工作值为本次 Unit.Input，初始 hooks 为 `Hooks.empty()`。内容可以调整本次 Unit 的 definition、initial 和 hooks，已确认的落点及支付事实不属于修改职责。初始化快照独立于这份输入，构造前撤销登记只影响下一次取快照。
 
 公共候选、priority、替换和嵌套派发见 [Hook](hook.md)。多卡共享的效果通过同一个 Effect Ref 读取最新状态，并在可能重入的操作前先发布机会消耗。构造前时点本身不保证重入安全；同组优惠或报价等更早使用的机会仍须在可能重入的操作前消费，不用 Event 执行业务。全场观察者通过 `battle.unit.entered` 及 Deployable 的 Card 关联区分部署入场；不提供额外的 Card 后置通知或全局 deployed Hook。
 
@@ -188,7 +226,7 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 `stock` 是可用库存。`QUEUED` 的 `supply.pending` 是待恢复份数，总持有量为 `stock + pending`。Supply 的公开接口由 Card 的 `supply` 命名空间导出。`consume` 只扣 `stock`，库存不足时拒绝。`recharge` 直接增加可用库存。`enqueue` 要求 `Card<S, "QUEUED">`，增加待恢复份数。通用 Card 可通过 `card.policy === "QUEUED"` 收窄。两种补充都受总持有上限约束。
 
-每张卡保存一个 `cooldown`，记录当前段的剩余 Tick。DEFAULT 部署后开始冷却，普通离场保留库存。默认消耗为零的 Card（如风雪之眼）普通部署不扣库存，仍启动冷却；库存容量不限不等于免消耗。见[原生策略与消费行为](../research/cases/24-deployment-cost-and-supply.md#计时与消耗是不同的原生维度)。UNIQUE 普通离场立即归还一份库存并开始冷却。两种策略都等冷却到零才允许再次部署。QUEUED 普通离场追加一份待恢复库存，已在推进的恢复段保留余时。QUEUED 的可用库存可以在恢复期间部署。
+每张卡保存一个 `cooldown`，记录当前段的剩余 Tick。DEFAULT 在 Draw 时开始冷却，普通离场保留库存。默认消耗为零的 Card（如风雪之眼）普通部署不扣库存，仍启动冷却；库存容量不限不等于免消耗。见[原生策略与消费行为](../research/cases/24-deployment-cost-and-supply.md#计时与消耗是不同的原生维度)。UNIQUE 普通离场立即归还一份库存并开始冷却。两种策略的普通手动部署都要求冷却到零。QUEUED 普通离场追加一份待恢复库存，已在推进的恢复段保留余时。QUEUED 的可用库存可以在恢复期间部署。
 
 调度器每 Tick 通过 Deck 逐张调用 `card.advance`。Card 先推进库存和冷却，再用已发布的状态执行 `Definition.onTick`。暂停保留余时。QUEUED 中一段到期时，将一份从 `pending` 移到 `stock`，必要时用有效时长开始下一段。每次推进最多恢复一份，包括零时长。`setCooldown`、`reduceCooldown` 只改当前余时，设置为零后由下一次正常推进结算队列。时长 Contribution 作用于未来段。
 

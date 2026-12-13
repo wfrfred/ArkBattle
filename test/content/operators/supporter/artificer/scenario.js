@@ -6,9 +6,11 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 export const base = { elite: 2, level: 70, potential: 5, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 
 export function deploy(state, card, tilePosition, direction = "RIGHT") {
-    const result = cards.deploy(state, { card, tilePosition, direction, quote: null, restrictions: [] });
-    assert.ok(result.value);
-    return result;
+    const previous = card.get(state).units;
+    state = cards.deploy(state, { card, tilePosition, direction, quote: null });
+    const value = card.get(state).units.find(ref => !previous.includes(ref));
+    assert.ok(value);
+    return { state, value };
 }
 
 export function setup(parameters, unit, configuration, tile) {

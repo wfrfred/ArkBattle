@@ -16,6 +16,7 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { resolveResistance } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { camouflage, invisible, allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
 import { invincible } from "../../../../../dist/core/effects/protection/index.js";
@@ -78,7 +79,7 @@ test("Double Chant adds attack only on repeated casts in the same deployment", (
     });
     const [card] = cards.all(state);
     function deploy() {
-        const deployed = cards.deploy(state, { card: card.ref, tilePosition: [1, 0], direction: "RIGHT", quote: null, restrictions: [] });
+        const deployed = deployUnit(state, { card: card.ref, tilePosition: [1, 0], direction: "RIGHT", quote: null });
         assert.ok(deployed.value);
         state = deployed.state;
         return deployed.value;
@@ -208,7 +209,7 @@ test("upgraded Flame Breath follows eligible caster cards through addition, susp
         return added.value.ref;
     }
     function deploy(card, tilePosition) {
-        const result = cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+        const result = deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
         assert.ok(result.value);
         state = result.state;
         return result.value;
@@ -260,7 +261,7 @@ test("roster and field Flame Breath compete by strength, but only roster sources
     const roster = definition => forHost(initial, null).find(effect => effect.definition === definition).ref;
     const [card] = cards.all(initial);
     const ordinary = eyja(initial, { elite: 1, level: 80, skillIndex: 0 });
-    const deployed = cards.deploy(ordinary.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
+    const deployed = deployUnit(ordinary.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null });
     let state = deployed.state;
     assert.equal(sampleAttack(state, card.ref), 122);
     assert.equal(attack(state, deployed.value), 122);

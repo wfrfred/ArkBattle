@@ -11,6 +11,7 @@ import { createRosterEffects } from "../../../../../dist/content/operators/snipe
 import * as specter from "../../../../../dist/content/operators/guard/centurion/specter/unit.js";
 import { resolve as resolveSpecter } from "../../../../../dist/content/operators/guard/centurion/specter/parameters.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -26,7 +27,7 @@ test("Abyssal Intuition applies to the deployed teammate without deploying Andre
         {definition: createCard(p), unitDefinition: create(p)},
     ], deployment: {costCeiling: 99, dp: {initial: 99, min: 0, max: 99, recoveryInterval: null}, slot: {limit: null}} });
     const card = cards.all(initial).find(card => card.unitDefinition.id === "char_143_ghost");
-    const deployed = cards.deploy(initial, {card: card.ref, tilePosition: [2, 1], direction: "RIGHT", quote: null, restrictions: []});
+    const deployed = deployUnit(initial, {card: card.ref, tilePosition: [2, 1], direction: "RIGHT", quote: null});
     assert.ok(deployed.value);
     near(resolveSpeed(deployed.value.get(deployed.state)), teammate.attributes.attackSpeed + p.speed);
 });

@@ -12,11 +12,12 @@ import { Tile } from "../../../../geometry/coordinate.js";
 import { Hooks } from "../../../../hook.js";
 import { replace } from "../operations.js";
 import type { Card } from "./card.js";
+import type { Deployment } from "./definition.js";
 import { resolveBaseCost, resolveCost, resolveIncrease } from "./dp/query.js";
 import { consume, enqueue, recharge, setCooldown } from "./supply/operations.js";
-import { resolveCooldown } from "./supply/query.js";
+import { isReady, resolveCooldown } from "./supply/query.js";
 import type { DeployRequest } from "./request.js";
-import { canDeploy } from "./query.js";
+import { admittedCard, authorized, canPlaceUnit, defaultQuote } from "./query.js";
 import { dispatch as prepareDeployment, unitInitHooks } from "./hook.js";
 import { registerUnit } from "./unit.js";
 import * as dp from "../../dp/operations.js";
@@ -32,35 +33,73 @@ export function setState<T extends Card>(
     return state === self.state ? battle : replace(battle, { ...self, state });
 }
 
-export function deploy(
+export function deploy(battle: BattleState, request: DeployRequest): BattleState {
+    const deployment = authorized(battle, request);
+
+    return deployment === undefined ? battle : deployment.deploy(battle, request);
+}
+
+export function draw(battle: BattleState, reference: Ref<Card>, count: number): BattleState {
+    const self = reference.get(battle)!;
+    const next = consume(self, count);
+
+    return replace(
+        battle,
+        self.policy === "DEFAULT" ? setCooldown(next, resolveCooldown(self)) : next,
+    );
+}
+
+/** Base for manual behaviors that supply their own availability and quote. */
+export const unitDeployment: Deployment = {
+    canDeploy: canPlaceUnit,
+    deploy: (battle, request) => placeUnit(battle, request).state,
+};
+
+export const standardDeployment: Deployment = {
+    canDeploy: (battle, request) =>
+        isReady(request.card.get(battle)!) && canPlaceUnit(battle, request),
+    deploy: unitDeployment.deploy,
+};
+
+export function deployUnit(
     battle: BattleState,
     request: DeployRequest,
 ): Result<Ref<Unit & Deployable> | null> {
-    if (!canDeploy(battle, request)) {
+    return checkedPlacement(battle, request, standardDeployment.canDeploy);
+}
+
+export function redeployUnit(
+    battle: BattleState,
+    request: DeployRequest,
+): Result<Ref<Unit & Deployable> | null> {
+    return checkedPlacement(battle, request, unitDeployment.canDeploy);
+}
+
+function checkedPlacement(
+    battle: BattleState,
+    request: DeployRequest,
+    canPlace: Deployment["canDeploy"],
+): Result<Ref<Unit & Deployable> | null> {
+    if (admittedCard(battle, request) === undefined || !canPlace(battle, request)) {
         return { state: battle, value: null };
     }
 
+    return placeUnit(battle, request);
+}
+
+function placeUnit(battle: BattleState, request: DeployRequest): Result<Ref<Unit & Deployable>> {
     const self = request.card.get(battle)!;
     // beforeDeploy may consume the last use and revoke its registration.
     const snapshot = self.hooks.get(unitInitHooks);
     const cost = resolveCost(battle, self);
     const baseCost = resolveBaseCost(self);
-    const quote = request.quote ?? {
-        dp: cost,
-        stock: self.definition.supply.consumption,
-        slots: self.definition.slot,
-    };
+    const quote = request.quote ?? defaultQuote(self, cost);
     if (quote.dp !== null) {
         battle = dp.pay(battle, quote.dp).state;
     }
 
     battle = slot.occupy(battle, quote.slots);
-    let consumedCard = consume(self, quote.stock);
-    if (self.policy === "DEFAULT") {
-        consumedCard = setCooldown(consumedCard, resolveCooldown(self));
-    }
-
-    battle = replace(battle, consumedCard);
+    battle = draw(battle, request.card, quote.stock);
     const prepared = prepareDeployment(battle, request, {
         definition: self.unitDefinition,
         position: Tile.center(request.tilePosition),

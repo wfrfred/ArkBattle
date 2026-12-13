@@ -23,7 +23,8 @@ const cardDefinition = {
     supply: {
         consumption: 1, stock: 1, stockLimit: 1, activeLimit: 1, cooldown: 0,
     },
-    deploymentRestrictions: [], selectionRestrictions: [], hooks: Hooks.empty(),
+    deployment: cards.standardDeployment, acceptsUnitPlacement: () => true,
+    selectionRestrictions: [], hooks: Hooks.empty(),
     initialize: (current) => ({ state: current, value: {} }),
 };
 

@@ -8,6 +8,7 @@ import { create as createOperatorCard } from "../../../../../dist/content/operat
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { replace as replaceCard } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -109,7 +110,7 @@ function findCard(state, id) {
     return cards.ref(card);
 }
 function deploy(state, card, tilePosition) {
-    return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 
 test("Gravel X3 cuts only existing Kazimierz redeployment timers once", () => {

@@ -1,5 +1,6 @@
 import {
     dp,
+    standardDeployment,
     beforeDeploy,
     removeHook,
     unitInitHooks,
@@ -44,27 +45,18 @@ export function create({
             cooldown: secondsToTicks(redeployTime),
         },
         selectionRestrictions: [],
-        deploymentRestrictions: [
-            {
-                id: "deployment/site",
-                group: null,
-                value: {
-                    allows(battle, { request }) {
-                        const tile = getTile(battle.battlefield.map, request.tilePosition);
+        deployment: standardDeployment,
+        acceptsUnitPlacement(battle, request) {
+            const tile = getTile(battle.battlefield.map, request.tilePosition);
 
-                        return (
-                            tile !== undefined &&
-                            tile.state.placement !== "NONE" &&
-                            (placement === "ALL" ||
-                                tile.state.placement === placement ||
-                                tile.state.placement === "ALL") &&
-                            (tile.state.siteCondition === null ||
-                                tile.state.siteCondition === normalSite)
-                        );
-                    },
-                },
-            },
-        ],
+            return (
+                tile !== undefined &&
+                (placement === "ALL" ||
+                    tile.state.placement === placement ||
+                    tile.state.placement === "ALL") &&
+                (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
+            );
+        },
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
     };
