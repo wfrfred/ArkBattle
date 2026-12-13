@@ -33,7 +33,7 @@
 
 ## 3. 输出请求与命中上下文
 
-1. 根据实际行动/输出选择资源类别、攻击方式、性质、来源和归属，并确定威力实时读取还是快照、HIT 许可及公式豁免。
+1. 按[请求分类](../../../../docs/architecture/resource.md#请求分类)区分伤害、生命流失（`LOSS`）、治疗与有符号 HP 调整。根据实际行动和输出确定攻击方式、来源、归属、威力采样时点、HIT 许可及公式豁免。
 2. 为普通攻击保留其真实攻击轮命中样本；独立输出使用自身上下文。治疗明确区分选敌与接收：
 
 | 情形 | 要点 |
@@ -43,9 +43,10 @@
 | 独立 DOT、反伤、自损、元素爆发等 | 依据自身资源性质、来源及作用方式；不属于攻击轮时显式 `attackHit: null`，是否绑定该轮依证据。 |
 | 明确目标的 Healing | **healFree 只限制普通 HP 治疗选择，不是接收免疫**。落点重选、后续跳跃与附件准入按实际资格，已绑定的直接结算与附着后周期治疗按接收契约。 |
 
-3. 使用所属 Calculate/Apply 完整操作，保持公式与接收阶段的职责；负生命、LOSS、正常伤害和治疗的分类见 Resource 契约。
+3. 普通伤害用 `deal`，普通治疗用 `heal`。需要指定公式来源、排除 Hook 或插入业务时，按 [Formula → Output → Apply](../../../../docs/architecture/resource.md#公式输出与应用) 组合所需阶段。
+4. 来源修改公式算出的输出量用 `sourceOutput`，修改目标处理后的待提交量用 `settling`。Apply 中目标 `receiving` 和来源 `settling` 依次分轮派发，优先级只在各自轮内有效。EP 治疗跳过 `receiving`。取消与固定数值见[接收契约](../../../../docs/architecture/resource.md#接收工作值数值固定与取消)。
 
-**范例**：[守望者 healing.ts](../../../../src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）；[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害、来源与公式豁免。普通伤害轮样本见第 1 节极光 attack.ts。
+**范例**：[守望者 healing.ts](../../../../src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）、[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害与公式豁免、[近战普攻 createMeleeAttack](../../../../src/content/operators/common/attack.ts) 的轮级命中样本传递。
 
 高频误区：每个输出重新抽攻击轮命中率；因弹道或治疗者部署位而使用 RANGED；在已绑定的直接/周期 Healing 接收阶段再次检查 healFree。
 
