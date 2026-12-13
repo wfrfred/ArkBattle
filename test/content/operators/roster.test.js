@@ -177,6 +177,10 @@ import * as skadi from "../../../dist/content/operators/guard/dreadnought/skadi/
 import * as skadiUnit from "../../../dist/content/operators/guard/dreadnought/skadi/unit.js";
 import * as nearlTheRadiantKnight from "../../../dist/content/operators/guard/dreadnought/nearl-the-radiant-knight/parameters.js";
 import * as nearlTheRadiantKnightUnit from "../../../dist/content/operators/guard/dreadnought/nearl-the-radiant-knight/unit.js";
+import * as mountain from "../../../dist/content/operators/guard/fighter/mountain/parameters.js";
+import * as mountainUnit from "../../../dist/content/operators/guard/fighter/mountain/unit.js";
+import * as bellone from "../../../dist/content/operators/guard/fighter/bellone/parameters.js";
+import * as belloneUnit from "../../../dist/content/operators/guard/fighter/bellone/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -260,6 +264,8 @@ const sixStarRoster = [
     entry(silverashTheReignfrost, silverashTheReignfrostUnit, 0, ["uniequip_002_svash2"], 3, 90),
     entry(skadi, skadiUnit, 0, ["uniequip_002_skadi", "uniequip_003_skadi"], 3, 90),
     entry(nearlTheRadiantKnight, nearlTheRadiantKnightUnit, 0, ["uniequip_002_nearl2", "uniequip_003_nearl2"], 3, 90),
+    entry(mountain, mountainUnit, 0, ["uniequip_002_f12yin", "uniequip_003_f12yin"], 3, 90),
+    entry(bellone, belloneUnit, 0, ["uniequip_002_demetr"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 

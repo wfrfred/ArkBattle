@@ -2,19 +2,19 @@
 
 ## 分支特性与一级模组
 
-- 基础：常规阻挡容量为 1，普通单目标近战物理攻击，自身合格阻挡者优先。已实现；原表 `character_table.char_155_tiger`。
-- FGT-X：额外提供 15% 物理闪避概率。已实现；原表 `uniequip_002_chyue`、`uniequip_002_jaksel` 的 `prob`，走标准伤判及成功取消通知。独立闪避来源分别抽样，不作概率直接加和，见[杰克](jackie.md)及 [Case 38 §5](../../../../research/cases/38-damage-classification-and-permissions.md)。
-- FGT-Y：生命比例严格超过一半时额外获得 10 攻速；原表 `uniequip_002_f12yin`、`uniequip_003_chyue`，后者显式含 `hp_ratio=0.5`。未实现，实际检查周期、重新满足条件及边界时点待核。
+- 基础阻挡容量 1，普通单目标近战物理攻击，优先选择自身合格阻挡者。原表 `character_table.char_155_tiger` 等，使用标准 Blocker 和 [melee](../../../../../src/content/common/targeting.ts)。
+- FGT-X 额外提供 15% 物理闪避。原表 `uniequip_002_jaksel`、`uniequip_003_f12yin` 的 `prob`，各自直接装配标准 [dodge](../../../../../src/core/effects/protection/index.ts)。各来源独立判定，成功取消后停止抽样，见 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)。
+- FGT-Y 在生命比例大于或等于 50% 时额外获得 10 攻速，部署及每 Tick 检查，跌破后再回到半血即恢复。山从组件取得门槛，贝洛内的黑板亦有 `hp_ratio`。见 [Case 64](../../../../research/cases/64-fighter-threshold-and-bellone.md)。
 
 ## 共享程序与边界
 
-- 尚无独立分支共享程序；阻挡使用标准 Blocker，近战选择使用 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee`，X 直接安装标准 [dodge](../../../../../src/core/effects/protection/index.ts)（物理），无需额外封装。
-- [杰克](jackie.md) 的成功闪避后攻速奖励、S2 反击属于个体机制，不是 X 所有角色自带的后继。未来按 Y 的条件攻速及实际配置核实生命门槛更新，不从个体受击天赋推出共性。
+- [module.ts](../../../../../src/content/operators/guard/fighter/module.ts) 的 `createModuleY` 维护条件攻速，`moduleYHooks` 按模组配置在入场时装配。门槛遵循项目数值精度，独立于精力充沛。
+- 闪避成功后的攻速、反击与战栗分别归杰克、山。高阶模组对天赋的替换由各自的参数解析和天赋程序处理。
 
 ## 已接入干员
 
-- [杰克](jackie.md)（X）。
+- [杰克](jackie.md)（X）、[山](mountain.md)（X、Y）、[贝洛内](bellone.md)（Y，含牵绊）。
 
 ## 分支验收
 
-- 无独立 L3；标准闪避由公共伤判承担，[杰克 L4](../../../../../test/content/operators/guard/fighter/jackie.test.js) 验收个人闪避后继和反击，不替代 Y 验收。
+- [斗士 L3](../../../../../test/content/operators/guard/fighter/fighter.test.js) 验证 Y 的满血、恰半、跌破及重复跨线。X 的独立闪避由公共伤判负责，成功后继见各干员验收。
