@@ -1,9 +1,12 @@
-// Contract: [Ethan](../../../../../docs/content/operators/specialist/ambusher/ethan.md).
+// Contract: [Ambusher](../../../../../docs/content/operators/specialist/ambusher/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/ambusher/ethan/parameters.js";
 import { create } from "../../../../../dist/content/operators/specialist/ambusher/ethan/unit.js";
+import { resolve as resolveMizuki } from "../../../../../dist/content/operators/specialist/ambusher/mizuki/parameters.js";
+import { create as createMizuki } from "../../../../../dist/content/operators/specialist/ambusher/mizuki/unit.js";
+import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
@@ -12,7 +15,7 @@ import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { attribute } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, advanceUntil, near } from "../../../../helpers/scenario.js";
+import { placeOperator, target, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
 
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_ethan", level: 3 };
@@ -68,4 +71,33 @@ test("Ambusher hits all ground targets in range but not airborne targets", () =>
     assert.ok(first.ref.get(state).vitality.health.hp < 10000);
     assert.ok(second.ref.get(state).vitality.health.hp < 10000);
     assert.equal(airborne.ref.get(state).vitality.health.hp, 10000);
+});
+
+test("AMB-X slows with distinct names stack only inside both current ranges", () => {
+    const ethan = setup({ module: moduleX }, battle([]), [4, 1]);
+    const mizuki = placeOperator(ethan.state, createMizuki(resolveMizuki({
+        ...profile, skillIndex: 2, module: { id: "uniequip_002_mizuki", level: 1 },
+    }, tables)), [2, 1]);
+    const victim = enemy(mizuki.state, [5, 1]);
+    let state = step(victim.state, []);
+    near(moveSpeed(state, victim.ref), 0.8);
+    state = chargeAndRequest(state, mizuki.ref, 60);
+    state = advanceUntil(state, s => mizuki.ref.get(s).skill.activation !== null, 35);
+    state = step(state, []);
+    near(moveSpeed(state, victim.ref), 0.64);
+    state = skills.finish(state, skills.ref(mizuki.ref.get(state).skill.activation));
+    near(moveSpeed(step(state, []), victim.ref), 0.8);
+});
+
+test("AMB-Y replaces the base dodge with one 65% check", () => {
+    const definition = createMizuki(resolveMizuki({
+        ...profile, module: { id: "uniequip_003_mizuki", level: 1 },
+    }, tables));
+    const hit = seed => {
+        const host = placeOperator(battle([], { rngState: seed }), definition, [2, 1]);
+        return damage(host.state, { attackHit: null, source: null, target: host.ref, parameters: parameters(1000, "ARTS") }).value;
+    };
+    // Seed 1 opens at 0.627. Seed 2 draws 0.734 then 0.325, exposing a second dodge check.
+    assert.equal(hit(1).received.reason, "MISS");
+    assert.equal(hit(2).type, "APPLIED");
 });

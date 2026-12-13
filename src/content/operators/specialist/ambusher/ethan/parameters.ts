@@ -4,6 +4,7 @@ import type { Configuration, SkillSelection } from "../../../common/parameters/c
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../../../data/blackboard.js";
 import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
+import { resolveSlowScale } from "../module.js";
 
 export const operatorId = "char_355_ethan";
 
@@ -47,12 +48,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         [moduleX],
     );
     const talent = talents.find((entry) => entry.key === "1");
-    const aura = talents.find((entry) => entry.key === "10");
     if (configuration.elite > 0 && talent === undefined) {
         throw new TypeError("missing Ethan bind talent");
-    }
-    if (configuration.module !== null && aura === undefined) {
-        throw new TypeError("missing Ethan module talent");
     }
 
     return {
@@ -69,7 +66,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       chance: value(talent.blackboard, "prob"),
                       bindTicks: secondsToTicks(value(talent.blackboard, "frozen_duration")),
                   },
-        slowScale: aura === undefined ? null : 1 + value(aura.blackboard, "move_speed"),
+        slowScale: configuration.module === null ? null : resolveSlowScale(talents),
     };
 }
 

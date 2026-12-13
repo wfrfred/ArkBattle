@@ -2,9 +2,8 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
-import { roundHit, create as createAttack } from "../../../../common/actions/attack.js";
-import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { create as createAttack } from "../../../../common/actions/attack.js";
+import { strike, timing } from "../attack.js";
 import { targets } from "../targeting.js";
 import type { Ethan } from "./unit.js";
 
@@ -21,14 +20,7 @@ export function createNormal(attachments: readonly Attachment[]) {
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            triggers: [{ type: "RELEASE", offsetTicks: 19 }],
-            durationTicks: 105,
-            minScale: 0.1,
-            maxScale: 1,
-        },
+        timing: timing(105, 19),
         select(battle, host) {
             const self = host.get(battle)!;
 
@@ -57,22 +49,7 @@ export function createNormal(attachments: readonly Attachment[]) {
                     battle = attach(battle, source, target);
                 }
 
-                const attacker = host.get(battle);
-                if (!canReceiveHp(battle, target) || attacker === undefined) {
-                    continue;
-                }
-
-                const request = createRequest({
-                    attackHit: roundHit(self.state.round),
-                    source: host,
-                    target,
-                    applyWay: "MELEE",
-                    parameters: {
-                        type: "PHYSICAL",
-                        attack: { power: resolveAttack(battle, attacker) },
-                    },
-                });
-                battle = deal(battle, request).state;
+                battle = strike(battle, host, self, target, 1);
             }
 
             return battle;
