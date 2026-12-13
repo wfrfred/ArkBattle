@@ -1,7 +1,11 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Contribution } from "../../../core/common/contribution.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
-import type { Card } from "../../../core/battle/deployment/deck/card/index.js";
+import type {
+    Card,
+    SelectionRestriction,
+} from "../../../core/battle/deployment/deck/card/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
 export type Owner =
@@ -22,4 +26,14 @@ export function activeOwner(owner: Owner): (battle: BattleState) => Ref<Unit> | 
 
     return (battle) =>
         owner.reference.get(battle)?.units.find((unit) => unit.get(battle)?.lifecycle === "ACTIVE");
+}
+
+export function requireActiveOwner(owner: Owner): Contribution<SelectionRestriction> {
+    const resolveOwner = activeOwner(owner);
+
+    return {
+        id: "summon/active-owner",
+        group: null,
+        value: { allows: (battle) => resolveOwner(battle) !== undefined },
+    };
 }

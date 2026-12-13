@@ -3,11 +3,11 @@ import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/operations.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { Hooks } from "../../../../core/hook.js";
-import { entered, removing, ref, type Unit } from "../../../../core/unit/index.js";
+import { entered, ref, type Unit } from "../../../../core/unit/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
-import { activeOwner, ownerOf, type Owner } from "../../common/summon-owner.js";
+import { ownerOf, requireActiveOwner, type Owner } from "../../common/summon-owner.js";
 
 export interface SupplyParameters {
     readonly attributes: { readonly cost: number; readonly redeployTime: number };
@@ -38,14 +38,6 @@ export function recharge(
     const current = deviceCard(battle, ownerOf(battle, host), tokenId);
 
     return current === undefined ? battle : replace(battle, card.supply.recharge(current, count));
-}
-
-function endSupply(battle: BattleState, host: Ref<Unit>, tokenId: string): BattleState {
-    const current = deviceCard(battle, ownerOf(battle, host), tokenId);
-
-    return current === undefined
-        ? battle
-        : replace(battle, card.supply.consume(current, current.supply.stock));
 }
 
 function initializeSupply(
@@ -79,23 +71,14 @@ export function supplyHooks(
     parameters: SupplyParameters,
     device: (owner: Owner) => DeviceDefinition,
 ) {
-    return Hooks.empty()
-        .set(entered, {
-            id: "artificer/device-supply",
-            priority: 0,
-            invoke: (battle, self) => ({
-                state: initializeSupply(battle, ref(self), tokenId, parameters, device),
-                value: undefined,
-            }),
-        })
-        .set(removing, {
-            id: "artificer/end-device-supply",
-            priority: 0,
-            invoke: (battle, { unit }) => ({
-                state: endSupply(battle, ref(unit), tokenId),
-                value: undefined,
-            }),
-        });
+    return Hooks.empty().set(entered, {
+        id: "artificer/device-supply",
+        priority: 0,
+        invoke: (battle, self) => ({
+            state: initializeSupply(battle, ref(self), tokenId, parameters, device),
+            value: undefined,
+        }),
+    });
 }
 
 function createCard(
@@ -103,8 +86,6 @@ function createCard(
     tokenId: string,
     parameters: SupplyParameters,
 ): card.Definition<object, "DEFAULT"> {
-    const resolveOwner = activeOwner(owner);
-
     return {
         policy: "DEFAULT",
         dp: { parameters: card.dp.create({ cost: parameters.attributes.cost }) },
@@ -116,7 +97,7 @@ function createCard(
             consumption: 1,
             cooldown: secondsToTicks(parameters.attributes.redeployTime),
         },
-        selectionRestrictions: [],
+        selectionRestrictions: [requireActiveOwner(owner)],
         deploymentRestrictions: [
             {
                 id: "artificer/device-deployment",
@@ -126,7 +107,6 @@ function createCard(
                         const tile = getTile(current.battlefield.map, request.tilePosition);
 
                         return (
-                            resolveOwner(current) !== undefined &&
                             tile !== undefined &&
                             (tile.state.siteCondition === null ||
                                 tile.state.siteCondition === normalSite)

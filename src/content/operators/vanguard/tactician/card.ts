@@ -10,7 +10,7 @@ import { hasRange } from "../../../../core/unit/capability/range/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { entered, removing, ref, remove, type Unit } from "../../../../core/unit/index.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
-import { activeOwner, ownerOf, type Owner } from "../../common/summon-owner.js";
+import { activeOwner, ownerOf, requireActiveOwner, type Owner } from "../../common/summon-owner.js";
 import { reinforcements } from "./owner.js";
 import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
 
@@ -32,7 +32,7 @@ function createCard(owner: Owner, cooldown: number): card.Definition<object, "DE
         dp: { parameters: card.dp.create({ cost: 0 }) },
         slot: 0,
         supply: { stock: 1, stockLimit: 1, activeLimit: 1, consumption: 1, cooldown },
-        selectionRestrictions: [],
+        selectionRestrictions: [requireActiveOwner(owner)],
         deploymentRestrictions: [
             {
                 id: "tactician/rally-site",
@@ -111,10 +111,7 @@ export function supplyHooks(
             priority: 0,
             invoke(battle, { unit }) {
                 const host = ref(unit);
-                const existing = findCard(battle, ownerOf(battle, host));
-                if (existing !== undefined) {
-                    battle = replace(battle, card.supply.consume(existing, existing.supply.stock));
-                }
+
                 for (const reinforcement of reinforcements(battle, host).map(ref)) {
                     battle = remove(battle, reinforcement, { reason: "SCRIPT" });
                 }

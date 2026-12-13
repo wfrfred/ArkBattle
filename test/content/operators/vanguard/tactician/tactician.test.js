@@ -46,9 +46,18 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     assert.equal(car.get(state), undefined);
     assert.equal(wrecks(state).length, 0);
     state = advanceTo(state, state.tick + ownerCard.get(state).supply.cooldown);
-    state = deploy(state, ownerCard, [2, 1], "LEFT").state;
+    const redeployed = deploy(state, ownerCard, [2, 1], "LEFT");
+    state = redeployed.state;
     assert.equal(tokenCard.get(state).supply.stock, 1);
+    assert.equal(cards.isInHand(state, tokenCard.get(state)), true);
     assert.ok(cards.positions(state, tokenCard).some(([x, y]) => x === 1 && y === 1));
+
+    state = retreat(state, redeployed.value);
+    const unused = tokenCard.get(state);
+    assert.equal(unused.supply.stock, 1);
+    assert.equal(cards.isEligible(state, unused), false);
+    assert.equal(cards.isListed(state, unused), false);
+    assert.equal(cards.isInHand(state, unused), false);
 });
 
 test("TAC-Y increases the target's taunt while blocked and only its own owner receives the damage multiplier", () => {

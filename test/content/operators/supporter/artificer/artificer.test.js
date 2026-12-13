@@ -1,4 +1,4 @@
-// Contract: [Roberta](../../../../../docs/content/operators/supporter/artificer/roberta.md) and [Catherine](../../../../../docs/content/operators/supporter/artificer/catherine.md).
+// Contract: [工匠](../../../../../docs/content/operators/supporter/artificer/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as robertaUnit from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
@@ -22,15 +22,28 @@ test("CRA-X increases device stock limit and lowers its deployment cost without 
     assert.equal(initial.deployment.dp.balance - deployed.state.deployment.dp.balance, 3);
 });
 
-test("Owner departure clears machines and disables their supply until her next deployment", () => {
-    const { state: initial, owner, deviceCard, ownerCard } = setup(robertaParameters, robertaUnit, {}, [1, 0]);
+test("Owner departure removes machines but preserves unselectable stock until the same card refreshes on reentry", () => {
+    const { state: initial, owner, deviceCard, ownerCard } = setup(robertaParameters, robertaUnit, { module }, [1, 0]);
     const placed = deploy(initial, deviceCard, [0, 0]);
     let state = remove(placed.state, owner, { reason: "RETREAT" });
     assert.equal(placed.value.get(state), undefined);
-    assert.equal(deviceCard.get(state).supply.stock, 0);
+    const remaining = deviceCard.get(state);
+    assert.equal(remaining.supply.stock, 2);
+    assert.equal(cards.isEligible(state, remaining), false);
+    assert.equal(cards.isListed(state, remaining), false);
+    assert.equal(cards.isInHand(state, remaining), false);
+
+    const request = { card: deviceCard, tilePosition: [0, 0], direction: "RIGHT", quote: null, restrictions: [] };
+    state = waitForCooldown(state, deviceCard);
+    assert.equal(cards.canDeploy(state, request), false);
     state = waitForCooldown(state, ownerCard);
     state = deploy(state, ownerCard, [1, 0]).state;
-    assert.equal(deviceCard.get(state).supply.stock, 3);
+    const refreshed = deviceCard.get(state);
+    assert.equal(refreshed.supply.stock, 3);
+    assert.equal(cards.isEligible(state, refreshed), true);
+    assert.equal(cards.isListed(state, refreshed), true);
+    assert.equal(cards.isInHand(state, refreshed), true);
+    assert.equal(cards.canDeploy(state, request), true);
 });
 
 test("Catherine starts with four CRA-X devices but cooldown and the two-device limit still apply without withdrawal refunds", () => {
@@ -46,6 +59,7 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
     const second = deploy(state, deviceCard, [4, 0]);
     state = waitForCooldown(second.state, deviceCard);
     assert.equal(deviceCard.get(state).supply.stock, 2);
+    assert.equal(cards.isInHand(state, deviceCard.get(state)), true);
     assert.equal(cards.canDeploy(state, request([6, 0])), false);
     const balance = state.deployment.dp.balance;
     state = remove(state, first.value, { reason: "RETREAT" });
