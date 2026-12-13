@@ -11,7 +11,7 @@ import type { Blocker } from "../../core/unit/capability/blocking/index.js";
 import { resolveTaunt, type Targetable } from "../../core/unit/capability/targetable/capability.js";
 import { hasRoute, remainingDistance } from "../../core/unit/capability/route/index.js";
 import { isPresent } from "../../core/unit/capability/presence/index.js";
-import { living } from "../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, living, type Vitality } from "../../core/unit/capability/vitality/index.js";
 
 type Target = Unit & Targetable;
 
@@ -105,4 +105,14 @@ export function melee(
         .take(count)
         .map(ref)
         .toArray();
+}
+
+export function retainPrimary<T extends Unit & Vitality>(
+    battle: BattleState,
+    selected: readonly Ref<T>[],
+    primary: Ref<T>,
+): readonly Ref<T>[] {
+    return canReceiveHp(battle, primary) && !selected.includes(primary)
+        ? [...selected.slice(0, -1), primary]
+        : selected;
 }

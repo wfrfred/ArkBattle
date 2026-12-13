@@ -15,6 +15,7 @@ import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { create, resetAttack, roundHit } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
+import { retainPrimary } from "../../../../common/targeting.js";
 import { targets } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
 import type { Attachment } from "./talent.js";
@@ -59,11 +60,7 @@ export function createS2(skill: Skill, normal: { readonly id: string }, attach: 
             const original = self.state.round.targets[0];
             const selected = select(battle, host.get(battle)!, skill.maxTargets);
 
-            // The native melee release retains the initial target in the last slot if still alive.
-            const receivers =
-                canReceiveHp(battle, original) && !selected.includes(original)
-                    ? [...selected.slice(0, -1), original]
-                    : selected;
+            const receivers = retainPrimary(battle, selected, original);
 
             for (const target of receivers) {
                 const source = host.get(battle);
