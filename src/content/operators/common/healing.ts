@@ -14,14 +14,34 @@ import {
 } from "../../common/actions/attack.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
 
-export type Healed = (battle: BattleState, target: Ref<Unit & Vitality>) => BattleState;
+export interface HealSnapshot {
+    readonly power: number;
+}
 
 export interface TrackingHealParameters<H extends Unit & Sided & Offense> {
     readonly timing: SingleAttackTiming;
     readonly projectile: singleTarget.Parameters;
     readonly multiplier: number;
     readonly select: AttackDefinition<H>["select"];
-    readonly onHealed?: Healed;
+}
+
+export function healOnHit(
+    battle: BattleState,
+    host: Ref<Unit & Offense>,
+    target: Ref<Unit & Vitality>,
+    snapshot: HealSnapshot,
+    multiplier: number,
+) {
+    const source = host.get(battle);
+
+    return healing.heal(battle, {
+        source: source === undefined ? null : host,
+        target,
+        parameters: {
+            power: source === undefined ? snapshot.power : resolveAttack(battle, source),
+            multiplier,
+        },
+    });
 }
 
 export function createTrackingHeal<H extends Unit & Sided & Offense>({
@@ -29,28 +49,21 @@ export function createTrackingHeal<H extends Unit & Sided & Offense>({
     projectile,
     multiplier,
     select,
-    onHealed,
 }: TrackingHealParameters<H>) {
-    const launch = singleTarget.create<Unit & ActionCapability & H, { readonly power: number }>(
+    const launch = singleTarget.create<Unit & ActionCapability & H, HealSnapshot>(
         projectile,
-        (battle, host, target, snapshot) => {
-            const source = host.get(battle);
-            const request = {
-                source: source === undefined ? null : host,
-                target,
-                parameters: {
-                    power: source === undefined ? snapshot.power : resolveAttack(battle, source),
-                    multiplier,
-                },
-            };
-            const result = healing.heal(battle, request);
-
-            return result.value.type === "APPLIED" && onHealed !== undefined
-                ? onHealed(result.state, target)
-                : result.state;
-        },
+        (battle, host, target, snapshot) =>
+            healOnHit(battle, host, target, snapshot, multiplier).state,
     );
 
+    return createHealAction<H>(timing, select, launch);
+}
+
+export function createHealAction<H extends Unit & Sided & Offense>(
+    timing: SingleAttackTiming,
+    select: AttackDefinition<H>["select"],
+    launch: ReturnType<typeof singleTarget.create<Unit & ActionCapability & H, HealSnapshot>>,
+) {
     return attack<H>({
         id: "normal-heal",
         normalAttack: true,

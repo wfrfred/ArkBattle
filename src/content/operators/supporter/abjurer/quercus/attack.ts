@@ -1,4 +1,6 @@
-import type { Healed } from "../../../common/healing.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { TrackingHealParameters } from "../../../common/healing.js";
+import type { Operator } from "../../../common/unit.js";
 import * as abjurer from "../action.js";
 
 const timing = {
@@ -13,12 +15,23 @@ const timing = {
 export function createNormal() {
     return abjurer.createNormal("projectile_quercu", 10, timing);
 }
-export function createRestore(healScale: number, releaseTicks: number, onHealed?: Healed) {
-    return abjurer.restore(
-        "projectile_quercu_heal",
-        5,
-        { ...timing, maxScale: null, triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }] },
-        healScale,
-        onHealed,
-    );
+
+export function createRestoreParameters(
+    healScale: number,
+    releaseTicks: number,
+): TrackingHealParameters<Operator> {
+    return {
+        projectile: {
+            id: "projectile_quercu_heal",
+            speedPerSecond: 5,
+            lifetimeTicks: secondsToTicks(10),
+        },
+        timing: {
+            ...timing,
+            maxScale: null,
+            triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
+        },
+        multiplier: healScale,
+        select: abjurer.selectHealTarget,
+    };
 }

@@ -6,7 +6,7 @@ import { secondsToTicks } from "../../../../core/tick.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
@@ -15,12 +15,10 @@ import {
     create as attack,
     faceTarget,
     type ScaledAttackTiming,
-    type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred } from "../../../common/targeting.js";
-import { createTrackingHeal, type Healed } from "../../common/healing.js";
 import type { Operator } from "../../common/unit.js";
 
 export function createNormal(id: string, speed: number, timing: ScaledAttackTiming) {
@@ -85,35 +83,21 @@ export function createNormal(id: string, speed: number, timing: ScaledAttackTimi
     });
 }
 
-export function restore(
-    id: string,
-    speed: number,
-    timing: SingleScaledAttackTiming,
-    scale: number,
-    onHealed?: Healed,
-) {
-    return createTrackingHeal<Operator>({
-        timing,
-        projectile: { id, speedPerSecond: speed, lifetimeTicks: secondsToTicks(10) },
-        multiplier: scale,
-        ...(onHealed === undefined ? {} : { onHealed }),
-        select: (battle, host) => {
-            const self = host.get(battle)!;
+export function selectHealTarget(battle: BattleState, host: Ref<Operator>) {
+    const self = host.get(battle)!;
 
-            return {
-                state: battle,
-                value: topK(
-                    all(battle)
-                        .filter(targeting.healing(self)(battle))
-                        .filter(targeting.inCategories(["DEFAULT"]))
-                        .filter(hasLayer)
-                        .filter(targeting.inRange(self.position, resolveRange(self))),
-                    1,
-                    chain(targeting.hpRatio, hatred(battle)),
-                ).map(ref),
-            };
-        },
-    });
+    return {
+        state: battle,
+        value: topK(
+            all(battle)
+                .filter(targeting.healing(self)(battle))
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(hasLayer)
+                .filter(targeting.inRange(self.position, resolveRange(self))),
+            1,
+            chain(targeting.hpRatio, hatred(battle)),
+        ).map(ref),
+    };
 }
 
 export function select(normal: string, restore: string) {

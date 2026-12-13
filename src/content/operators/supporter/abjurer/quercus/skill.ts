@@ -5,7 +5,15 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update, type Change } from "../../../../../core/unit/index.js";
-import { createRestore } from "./attack.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
+import {
+    createHealAction,
+    createTrackingHeal,
+    healOnHit,
+    type HealSnapshot,
+} from "../../../common/healing.js";
+import type { Operator } from "../../../common/unit.js";
+import { createRestoreParameters } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Quercus } from "./unit.js";
 
@@ -76,7 +84,7 @@ export function createS1(
     healScale: number,
     normal: { readonly id: string },
 ) {
-    const action = createRestore(healScale, 13);
+    const action = createTrackingHeal(createRestoreParameters(healScale, 13));
     const definition = mode(
         s,
         normal,
@@ -99,19 +107,23 @@ export function createS2(
     healScale: number,
     normal: { readonly id: string },
 ) {
-    const action = createRestore(
-        healScale,
-        25,
-        s.spGain === 0
-            ? undefined
-            : (battle, target) => {
-                  const recipient = target.get(battle);
+    const { timing, select, projectile, multiplier } = createRestoreParameters(healScale, 25);
+    const launch = singleTarget.create<Operator, HealSnapshot>(
+        projectile,
+        (battle, host, target, snapshot) => {
+            const { state, value } = healOnHit(battle, host, target, snapshot, multiplier);
+            if (value.type !== "APPLIED" || s.spGain === 0) {
+                return state;
+            }
 
-                  return recipient !== undefined && skills.hasSkill(recipient)
-                      ? skills.recover(battle, ref(recipient), "EXTERNAL", s.spGain).state
-                      : battle;
-              },
+            const recipient = target.get(state);
+
+            return recipient !== undefined && skills.hasSkill(recipient)
+                ? skills.recover(state, ref(recipient), "EXTERNAL", s.spGain).state
+                : state;
+        },
     );
+    const action = createHealAction<Operator>(timing, select, launch);
     const definition = mode(
         s,
         normal,

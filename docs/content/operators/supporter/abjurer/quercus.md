@@ -9,7 +9,7 @@
 ## 关键机制与依据
 
 - **天赋**：合格友军（包括自身）进入范围建立接触并获得受方 HP 控制器；控制器独立维护血量比例大于等于阈值时的标准庇护，阈值随模组升级、比例随潜能。HP 条件或资格变化不重建控制器，离开接触或来源退出结束控制器及下属庇护。依据 [PRTS](https://prts.wiki/w/夏栎)、原表及[普通光环绑定](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)。
-- **S2**：技能期增加攻速，实际治疗成功应用后通过 EXTERNAL 给目标1 SP，仍取决于 SP 接收限制；治疗后满血不追溯改写已应用结算。依据原表、[PRTS](https://prts.wiki/w/夏栎)。
+- **S2**：技能期增加攻速。已发出的治疗弹独立结算，技能结束或夏栎撤退不影响在途弹的回技。命中治疗结果为 `APPLIED` 时通过 `EXTERNAL` 给目标 1 SP，仍受 SP 接收限制。目标在弹道到达前已满血、实际恢复量为零也可回技，`CANCELLED` 不回技。技能数值依据原表、[PRTS](https://prts.wiki/w/夏栎)，结果判定遵循[项目治疗契约](../../../../architecture/resource.md)。
 
 ## 取舍与未核实项
 
