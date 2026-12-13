@@ -7,12 +7,15 @@ import { all, type Unit } from "../../../../core/unit/index.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-export function candidates(battle: BattleState, self: Operator) {
+export function eligible(battle: BattleState, self: Operator) {
     return all(battle)
         .filter(targeting.damage(self)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter(targeting.inRange(self.position, resolveRange(self)));
+        .filter(targeting.inLayers(["GROUND", "AIR"]));
+}
+
+export function candidates(battle: BattleState, self: Operator) {
+    return eligible(battle, self).filter(targeting.inRange(self.position, resolveRange(self)));
 }
 
 export function compare(battle: BattleState) {
