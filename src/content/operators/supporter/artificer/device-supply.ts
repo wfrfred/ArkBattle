@@ -3,7 +3,7 @@ import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { Hooks } from "../../../../core/hook.js";
-import { entered, ref, type Unit } from "../../../../core/unit/index.js";
+import { all, entered, ref, type Unit } from "../../../../core/unit/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
@@ -18,15 +18,29 @@ export interface SupplyParameters {
 
 type DeviceDefinition = card.UnitDefinition & { readonly deviceOwner: Owner["reference"] };
 
+function matchesDevice(definition: Unit["definition"], owner: Owner, tokenId: string) {
+    return (
+        definition.id === tokenId &&
+        "deviceOwner" in definition &&
+        definition.deviceOwner === owner.reference
+    );
+}
+
 function deviceCard(battle: BattleState, owner: Owner, tokenId: string): card.Card | undefined {
     return card
         .all(battle)
-        .find(
-            (candidate) =>
-                candidate.unitDefinition.id === tokenId &&
-                "deviceOwner" in candidate.unitDefinition &&
-                candidate.unitDefinition.deviceOwner === owner.reference,
-        );
+        .find((candidate) => matchesDevice(candidate.unitDefinition, owner, tokenId));
+}
+
+export function deployedDevices(battle: BattleState, host: Ref<Unit>, tokenId: string) {
+    const owner = ownerOf(battle, host);
+
+    return all(battle)
+        .filter(
+            (unit) => unit.lifecycle === "ACTIVE" && matchesDevice(unit.definition, owner, tokenId),
+        )
+        .map(ref)
+        .toArray();
 }
 
 export function recharge(

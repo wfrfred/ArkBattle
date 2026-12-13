@@ -5,6 +5,8 @@ import * as robertaUnit from "../../../../../dist/content/operators/supporter/ar
 import * as robertaParameters from "../../../../../dist/content/operators/supporter/artificer/roberta/parameters.js";
 import * as catherineUnit from "../../../../../dist/content/operators/supporter/artificer/catherine/unit.js";
 import * as catherineParameters from "../../../../../dist/content/operators/supporter/artificer/catherine/parameters.js";
+import * as stainlessUnit from "../../../../../dist/content/operators/supporter/artificer/stainless/unit.js";
+import * as stainlessParameters from "../../../../../dist/content/operators/supporter/artificer/stainless/parameters.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { advanceTo } from "../../../../helpers/scenario.js";
@@ -74,3 +76,16 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
 function waitForCooldown(state, ref) {
     return advanceTo(state, state.tick + ref.get(state).supply.cooldown);
 }
+
+test("CRA-Y uses the selected device cooldown and keeps stock separate from active capacity", () => {
+    const { state, deviceCard } = setup(stainlessParameters, stainlessUnit, {
+        skillIndex: 2, module: { id: "uniequip_003_ironmn", level: 1 },
+    }, [0, 0]);
+    const first = deploy(state, deviceCard, [2, 0]);
+    assert.equal(first.state.deployment.dp.balance, state.deployment.dp.balance - 10);
+    assert.equal(deviceCard.get(first.state).supply.cooldown, 300);
+    const second = deploy(waitForCooldown(first.state, deviceCard), deviceCard, [4, 0]);
+    const ready = waitForCooldown(second.state, deviceCard);
+    assert.equal(deviceCard.get(ready).supply.stock, 1);
+    assert.equal(cards.canDeploy(ready, { card: deviceCard, tilePosition: [6, 0], direction: "RIGHT", quote: null }), false);
+});

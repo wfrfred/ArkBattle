@@ -21,6 +21,6 @@ export function setup(parameters, unit, configuration, tile) {
     });
     const ownerCard = cards.all(initial).find(card => card.unitDefinition.id === parameters.operatorId).ref;
     const { state, value: owner } = deploy(initial, ownerCard, tile);
-    const deviceCard = cards.all(state).find(card => card.unitDefinition.id === parameters.tokenId).ref;
+    const deviceCard = cards.all(state).find(card => card.unitDefinition.id === (parameters.tokenId ?? p.skill.device.id)).ref;
     return { p, state, owner, ownerCard, deviceCard };
 }

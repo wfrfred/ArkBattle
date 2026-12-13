@@ -108,8 +108,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const limits = resolveDeviceLimits(token, configuration.elite);
-    const { cost, stockLimit } = deviceSupply(standard.module, tokenId, {
+    const { cost, stockLimit, redeployTime } = deviceSupply(standard.module, tokenId, {
         cost: attributes.cost,
+        redeployTime: attributes.redeployTime,
         stockLimit: limits.stockLimit,
     });
 
@@ -128,7 +129,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 recoverySpeed: attributes.recoverySpeed,
                 taunt: attributes.taunt,
                 cost,
-                redeployTime: attributes.redeployTime,
+                redeployTime,
             },
             initialStock: value(ownerTalent.blackboard, "cnt"),
             stockLimit,
