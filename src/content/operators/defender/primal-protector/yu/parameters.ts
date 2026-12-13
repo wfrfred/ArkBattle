@@ -135,6 +135,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       count: value(second, "cnt"),
                       hp: value(second, "hp_recovery_per_sec_by_max_hp_ratio"),
                       ep: value(second, "ep_heal_ratio"),
+                      intervalTicks: secondsToTicks(value(second, "interval")),
                   },
         personal: resolveAmplification(module, configuration, "21"),
         shared: resolveAmplification(module, configuration, "20"),

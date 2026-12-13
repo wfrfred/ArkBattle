@@ -11,6 +11,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { createOverlay } from "../../../../../dist/core/battle/battlefield.js";
 import { acquire, calculateOffset } from "../../../../../dist/core/battle/blocking/index.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
+import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { bind, isolate, selfBind, teleportImmunity } from "../../../../../dist/core/effects/abnormal/index.js";
 import { enemyBursts } from "../../../../../dist/core/effects/elemental/index.js";
@@ -22,7 +23,7 @@ import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/
 import { pull, unbalance } from "../../../../../dist/core/unit/capability/shifting/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
-import { resolveRecoverySpeed as hpRate } from "../../../../../dist/core/unit/capability/vitality/index.js";
+import { resolveRecoverySpeed as hpRate, setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { remove, setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
 import { clementiaBlinkImmunity, shuBlinkImmunity, yuBlinkImmunity } from "../../../../../dist/content/common/effects/blink.js";
 import { resolve } from "../../../../../dist/content/operators/defender/primal-protector/yu/parameters.js";
@@ -229,9 +230,18 @@ test("Interrupted S3 shares recipient-specific regeneration and X2 Burn amplific
     near(hpRate(state, a.ref.get(state)), 15);
     near(hpRate(state, b.ref.get(state)), 30);
     near(epRate(state, b.ref.get(state)), 0);
-    state = advanceTo(state, state.tick + 6);
+    const installed = state.tick;
+    state = step(state, []);
     near(epRate(state, a.ref.get(state)), 15);
     near(epRate(state, b.ref.get(state)), 30);
+    state = update(state, a.ref, setMaxHpContribution({
+        id: "test/hp", group: null, value: [modifier({ addition: 1000 })],
+    }));
+    near(hpRate(state, a.ref.get(state)), 30);
+    state = advanceTo(state, installed + 29);
+    near(epRate(state, a.ref.get(state)), 15);
+    state = step(state, []);
+    near(epRate(state, a.ref.get(state)), 30);
     const other = target(state, [5, 2], vulnerable);
     state = injury(other.state, other.ref, 1000, "EROSION");
     state = injury(state, victim.ref, 1000);

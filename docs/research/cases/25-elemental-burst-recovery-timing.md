@@ -205,7 +205,7 @@ EP不只有ATK附带：固定量、按HP伤害量、AOE及是否经过公式各�
 
 完整安装输入扫描覆盖1180包／33411个相关MonoBehaviour，0失败，见[rare-inputs.json](../evidence/resource-mechanisms-20261114/recovery-elemental/rare-inputs.json)。扫描包含数字属性29、字符串属性名和内联节点；只看attributeModifiers数组会漏掉模板程序更新的真实属性。
 
-余 `char_2026_yu` 第二天赋的ToggleablePassiveBuffAbility（7714492335250386474）实际装 `yu_t_2[heal]`，ProfessionCntToggleChecker（-4131437825277186518）由黑板cnt覆盖阈值。角色表的 `ep_heal_ratio=.015`，潜能提升 `.02`。模板每.2秒重新采样当前MaxHP×比例，写黑板再更新EP自然回复属性；S3另以Aura为其他干员安装同一程序。配置、checker消费、实际Talent／模板见[ep-regeneration-content.json](../evidence/resource-mechanisms-20261114/recovery-elemental/ep-regeneration-content.json)。
+余 `char_2026_yu` 第二天赋的 ToggleablePassiveBuffAbility（7714492335250386474）安装 `yu_t_2[heal]`，ProfessionCntToggleChecker（-4131437825277186518）从黑板读取人数阈值 `cnt`。角色表的 `ep_heal_ratio` 为 0.015，潜能提升后为 0.02。首个有效 Tick 采样受益者当前最大生命 × 比例，写入黑板并更新 EP 自然回复速度。天赋黑板 `interval=1` 覆盖模板默认的 0.2 秒，后续每秒重采。S3 通过光环为其他干员安装同一程序。见[实际天赋与模板](../evidence/resource-mechanisms-20261114/recovery-elemental/ep-regeneration-content.json)及 [Case 78 周期补核](78-yu-firewall-and-teleport.md#阻挡与元素来源)。
 
 属性29生效后，Entity的普通timer每到期给各型EP加1，走SetEpInternal，不构造ElementHeal。OnAttributeDirty先以dt=0接续旧timer，再按新速率重设间隔或使timer无效。与自然HP相同，原生按每资源单位脉冲；项目已选择逐Tick小数回复，本轮不改回脉冲或三帧刷新。
 

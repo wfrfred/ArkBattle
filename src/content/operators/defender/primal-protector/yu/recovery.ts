@@ -50,7 +50,7 @@ function recovery(talent: NonNullable<Parameters["recovery"]>, share: boolean) {
     const child: effects.Definition<PeriodicTimer, Recipient> = {
         id: "yu/recovery",
         group: null,
-        initialize: () => periodic(6),
+        initialize: () => periodic(talent.intervalTicks, 0),
         onEnable: (battle, self) =>
             update(
                 battle,
