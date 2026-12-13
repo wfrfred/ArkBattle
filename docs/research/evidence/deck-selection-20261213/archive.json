@@ -1,0 +1,1908 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-13"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-13",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "external.json#/provenance/client/dll",
+          "native-filters.json#/provenance/client/dll",
+          "native-getters.json#/provenance/client/dll",
+          "native-rune-tail.json#/provenance/client/dll",
+          "native-sideeffects.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "external.json#/provenance/client/metadata",
+          "native-filters.json#/provenance/client/metadata",
+          "native-getters.json#/provenance/client/metadata",
+          "native-rune-tail.json#/provenance/client/metadata",
+          "native-sideeffects.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "config-filters.json",
+      "contrast.json",
+      "external.json",
+      "native-filters.json",
+      "native-getters.json",
+      "native-rune-tail.json",
+      "native-sideeffects.json",
+      "verify-result.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "config-filters.json",
+        "kind": "record",
+        "bytes": 55244,
+        "sha256": "edb630149275156d41db5db5a241c8b9332f1e026edd56dc6d5ebd6fa93341c8"
+      },
+      {
+        "path": "contrast.json",
+        "kind": "record",
+        "bytes": 5781,
+        "sha256": "25d0ba859f58a127e6763aebdc9c77399af4aa6115dc3faf4e4d7fb3457c64fc"
+      },
+      {
+        "path": "external.json",
+        "kind": "record",
+        "bytes": 67252,
+        "sha256": "fa474e040c3d2ebdefd01bbff0b5aa195066074859ffa35c2b8de3ae30cd306e"
+      },
+      {
+        "path": "external.md",
+        "kind": "historical-report",
+        "bytes": 7303,
+        "sha256": "22c9ef28ce970215715707a3988c2b6c12d75462039269e15e81c651f9430e3f"
+      },
+      {
+        "path": "extract_filters.py",
+        "kind": "historical-script",
+        "bytes": 11786,
+        "sha256": "5c2c5afbd5e9a363d1826ef31bab358dbd131bba7c7d3895b7dfda52c4cef15e"
+      },
+      {
+        "path": "filters.md",
+        "kind": "historical-report",
+        "bytes": 8901,
+        "sha256": "fe4d17eb89cd004945b77d166e823c0429e04a7a8e28aace4303fd44b074b19e"
+      },
+      {
+        "path": "getters.md",
+        "kind": "historical-report",
+        "bytes": 3987,
+        "sha256": "c1e0ad967bb38ccb771cd046f032867be265a02a9c74ebe597e0e7fa19f6a217"
+      },
+      {
+        "path": "native-filters.json",
+        "kind": "record",
+        "bytes": 61791,
+        "sha256": "d2980ef159f956b37c9b9f01460f0b14f41d381d2c8117b0e3d3c2829b72b2dd"
+      },
+      {
+        "path": "native-getters.json",
+        "kind": "record",
+        "bytes": 234524,
+        "sha256": "c4d35bf08b2853427daebf5ac729b7b2bd69a6f253cf90bc4a0431209d3742f2"
+      },
+      {
+        "path": "native-rune-tail.json",
+        "kind": "record",
+        "bytes": 11443,
+        "sha256": "43d4f6d31c3d182913a7936d489a1a77e067c96dd8c9d237939b6590dd5de00c"
+      },
+      {
+        "path": "native-sideeffects.json",
+        "kind": "record",
+        "bytes": 129869,
+        "sha256": "5eb43595bf9da2fa6c6ba270b731f3682f66f28aa5bd1cf919538ac3b9b44b5c"
+      },
+      {
+        "path": "rune-tail.md",
+        "kind": "historical-report",
+        "bytes": 1283,
+        "sha256": "fe6b1512ffa315d86328e5286e413a677743b1a7e46d32c3f52b701f4c6c1903"
+      },
+      {
+        "path": "sideeffects.md",
+        "kind": "historical-report",
+        "bytes": 5028,
+        "sha256": "42afc444411c8ab537acb28fbfb0def85af1eed0f5acc351d577da3836bb8a67"
+      },
+      {
+        "path": "verify-result.json",
+        "kind": "record",
+        "bytes": 4158,
+        "sha256": "3e575fcfa898ac30108fe4cb07f575ece208217ecfda6b4b7ceda22b4edaf1ba"
+      },
+      {
+        "path": "verify.md",
+        "kind": "historical-report",
+        "bytes": 3005,
+        "sha256": "4a807dec3561526f641a7a98c8874c7e766c9a6b7a6284c8958993b012b83d39"
+      },
+      {
+        "path": "verify.py",
+        "kind": "historical-script",
+        "bytes": 6491,
+        "sha256": "eb9603c89c0592a13e61522efbf139d2bc6e9766a0883c5c817f7d6980c13712"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 26703,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/0"
+          ],
+          "fullname": "Torappu.PeriodicTimer.Update",
+          "address": "0x181e4ad70"
+        },
+        {
+          "index": 31766,
+          "mode": "metadata",
+          "records": [
+            "native-rune-tail.json#/signatures/3"
+          ],
+          "fullname": "Torappu.Blackboard.TryGetInt",
+          "address": "0x18237aaa0"
+        },
+        {
+          "index": 31774,
+          "mode": "metadata",
+          "records": [
+            "native-getters.json#/signatures/6",
+            "native-sideeffects.json#/signatures/1"
+          ],
+          "fullname": "Torappu.Blackboard.GetBoolOrDefault",
+          "address": "0x182379a30"
+        },
+        {
+          "index": 31799,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/11"
+          ],
+          "fullname": "Torappu.BuffData.GetOverrideKey",
+          "address": "0x18237c110"
+        },
+        {
+          "index": 33522,
+          "mode": "disasm",
+          "records": [
+            "native-rune-tail.json#/result/2",
+            "native-rune-tail.json#/result/2/method"
+          ],
+          "fullname": "Torappu.RuneData/Selector..ctor",
+          "address": "0x18257a730"
+        },
+        {
+          "index": 66156,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/54",
+            "native-sideeffects.json#/result/54/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController.PlayerOp_Spawn",
+          "address": "0x180664d60"
+        },
+        {
+          "index": 66169,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/58",
+            "native-sideeffects.json#/result/58/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController._SpawnInternal",
+          "address": "0x1806756b0"
+        },
+        {
+          "index": 66216,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/35",
+            "native-sideeffects.json#/result/51",
+            "native-sideeffects.json#/result/51/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController.SortDeckRuntime",
+          "address": "0x180668af0"
+        },
+        {
+          "index": 66282,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/24"
+          ],
+          "fullname": "Torappu.Battle.BattleController.CreateCardBuffWithBlackboard",
+          "address": "0x180653520"
+        },
+        {
+          "index": 66283,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/25"
+          ],
+          "fullname": "Torappu.Battle.BattleController.CreateCardBuffByCardWithBlackboard",
+          "address": "0x180652ef0"
+        },
+        {
+          "index": 66284,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/29"
+          ],
+          "fullname": "Torappu.Battle.BattleController.AddDeckBuff",
+          "address": "0x1806507a0"
+        },
+        {
+          "index": 66293,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/15",
+            "native-sideeffects.json#/result/15/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController._GenerateDeckDict",
+          "address": "0x18066ebc0"
+        },
+        {
+          "index": 66340,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/55",
+            "native-sideeffects.json#/result/55/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController/PlayerOperationQueue.AppendSpawn",
+          "address": "0x1806d27b0"
+        },
+        {
+          "index": 66343,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/56",
+            "native-sideeffects.json#/result/56/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController/PlayerOperationQueue.Drain",
+          "address": "0x1806d2c00"
+        },
+        {
+          "index": 66344,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/57",
+            "native-sideeffects.json#/result/57/method"
+          ],
+          "fullname": "Torappu.Battle.BattleController/PlayerOperationQueue._DoExecuteOperation",
+          "address": "0x1806d2e70"
+        },
+        {
+          "index": 66530,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/0",
+            "native-getters.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.BObject.Init",
+          "address": "0x1806b61d0"
+        },
+        {
+          "index": 66540,
+          "mode": "metadata",
+          "records": [
+            "native-getters.json#/signatures/0"
+          ],
+          "fullname": "Torappu.Battle.BObject.OnInit",
+          "address": "0x180527f60"
+        },
+        {
+          "index": 66541,
+          "mode": "metadata",
+          "records": [
+            "native-getters.json#/signatures/1"
+          ],
+          "fullname": "Torappu.Battle.BObject.OnPostInit",
+          "address": "0x180527f60"
+        },
+        {
+          "index": 66613,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/12"
+          ],
+          "fullname": "Torappu.Battle.Buff.Reset",
+          "address": "0x1806c7cb0"
+        },
+        {
+          "index": 66755,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/37"
+          ],
+          "fullname": "Torappu.Battle.Buff._RunActionsCore",
+          "address": "0x1806cddb0"
+        },
+        {
+          "index": 67241,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrderSelectorList",
+          "address": "0x1806faeb0"
+        },
+        {
+          "index": 67242,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrderSelector",
+          "address": "0x1806fb0b0"
+        },
+        {
+          "index": 67243,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrder",
+          "address": "0x1806fb420"
+        },
+        {
+          "index": 67244,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.CardUtil.CollectByDeckSelector",
+          "address": "0x1806facb0"
+        },
+        {
+          "index": 67245,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.CardUtil._IsInOrder",
+          "address": "0x1806fb980"
+        },
+        {
+          "index": 67246,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.CardUtil._IsInOrderMask",
+          "address": "0x1806fb800"
+        },
+        {
+          "index": 67254,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/2",
+            "native-sideeffects.json#/result/46",
+            "native-sideeffects.json#/result/46/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.get_cards",
+          "address": "0x1807110c0"
+        },
+        {
+          "index": 67266,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/23",
+            "native-sideeffects.json#/result/23/method"
+          ],
+          "fullname": "Torappu.Battle.Deck..ctor",
+          "address": "0x180710870"
+        },
+        {
+          "index": 67268,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/34",
+            "native-sideeffects.json#/result/34/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.PreprocessDeck",
+          "address": "0x18070cf40"
+        },
+        {
+          "index": 67279,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/59",
+            "native-sideeffects.json#/result/59/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.SpawnCharacterOrToken",
+          "address": "0x18070ed00"
+        },
+        {
+          "index": 67282,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/61",
+            "native-sideeffects.json#/result/61/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.SpawnCharacterOrToken",
+          "address": "0x18070ee40"
+        },
+        {
+          "index": 67286,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/0",
+            "external.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.ActivateHiddenCard",
+          "address": "0x18070a1d0"
+        },
+        {
+          "index": 67287,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/1",
+            "external.json#/result/1/method",
+            "native-sideeffects.json#/result/47",
+            "native-sideeffects.json#/result/47/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.HideCard",
+          "address": "0x18070bf70"
+        },
+        {
+          "index": 67288,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/49",
+            "native-sideeffects.json#/result/49/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.OnFixedUpdate",
+          "address": "0x18070c8d0"
+        },
+        {
+          "index": 67289,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/60",
+            "native-sideeffects.json#/result/60/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.FindCard",
+          "address": "0x18070b990"
+        },
+        {
+          "index": 67298,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/45",
+            "native-sideeffects.json#/result/45/method"
+          ],
+          "fullname": "Torappu.Battle.Deck.OnCardListChanged",
+          "address": "0x18070c420"
+        },
+        {
+          "index": 67309,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/8"
+          ],
+          "fullname": "Torappu.Battle.Deck.Compare",
+          "address": "0x18070afe0"
+        },
+        {
+          "index": 67318,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/23"
+          ],
+          "fullname": "Torappu.Battle.Deck.AllowOverrideRawCost",
+          "address": "0x18070aa60"
+        },
+        {
+          "index": 67329,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/1",
+            "native-getters.json#/result/1/method",
+            "native-sideeffects.json#/signatures/11"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_state",
+          "address": "0x180705c20"
+        },
+        {
+          "index": 67330,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/39",
+            "native-sideeffects.json#/result/39/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.set_state",
+          "address": "0x180705fc0"
+        },
+        {
+          "index": 67332,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/13"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isInfinity"
+        },
+        {
+          "index": 67334,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/1/slots/6",
+            "native-getters.json#/types/2/slots/6",
+            "native-getters.json#/result/2",
+            "native-getters.json#/result/2/method",
+            "native-sideeffects.json#/result/42",
+            "native-sideeffects.json#/result/42/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_ignoreExcludeFromBattle",
+          "address": "0x180704370"
+        },
+        {
+          "index": 67335,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/1/slots/7",
+            "native-getters.json#/types/2/slots/7",
+            "native-getters.json#/result/3",
+            "native-getters.json#/result/3/method",
+            "native-sideeffects.json#/result/43",
+            "native-sideeffects.json#/result/43/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_notShowInDeck",
+          "address": "0x180704dc0"
+        },
+        {
+          "index": 67337,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/4",
+            "native-getters.json#/result/4/method",
+            "native-sideeffects.json#/result/40",
+            "native-sideeffects.json#/result/40/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_remainingCnt",
+          "address": "0x180705710"
+        },
+        {
+          "index": 67357,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/1/slots/12",
+            "native-getters.json#/types/2/slots/12",
+            "native-getters.json#/types/3/slots/12",
+            "native-getters.json#/result/5",
+            "native-getters.json#/result/5/method",
+            "native-sideeffects.json#/signatures/10"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isHidden",
+          "address": "0x180704720"
+        },
+        {
+          "index": 67358,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/1/slots/13",
+            "native-getters.json#/types/2/slots/13",
+            "native-getters.json#/types/3/slots/13",
+            "native-getters.json#/result/6",
+            "native-getters.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isHiddenExcludeInternal",
+          "address": "0x1807045b0"
+        },
+        {
+          "index": 67359,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/signatures/0",
+            "native-getters.json#/types/1/slots/14",
+            "native-getters.json#/types/2/slots/14",
+            "native-getters.json#/result/7",
+            "native-getters.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isHiddenByCardState",
+          "address": "0x1807044e0"
+        },
+        {
+          "index": 67360,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/70",
+            "native-sideeffects.json#/result/70/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isAvailable",
+          "address": "0x1807043d0"
+        },
+        {
+          "index": 67361,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/signatures/2",
+            "native-getters.json#/types/1/slots/15",
+            "native-getters.json#/types/2/slots/15",
+            "native-getters.json#/types/3/slots/15",
+            "native-getters.json#/result/8",
+            "native-getters.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isShowInCardList",
+          "address": "0x180704b00"
+        },
+        {
+          "index": 67362,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/signatures/3",
+            "native-getters.json#/result/9",
+            "native-getters.json#/result/9/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isInHand",
+          "address": "0x180704840"
+        },
+        {
+          "index": 67363,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/10",
+            "native-getters.json#/result/10/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isShow",
+          "address": "0x180704ba0"
+        },
+        {
+          "index": 67364,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/66",
+            "native-sideeffects.json#/result/66/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_readyToSpawn",
+          "address": "0x1807055e0"
+        },
+        {
+          "index": 67366,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/12"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isMaxDeployed",
+          "address": "0x1807049d0"
+        },
+        {
+          "index": 67376,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/11",
+            "native-getters.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_isHiddenInternal",
+          "address": "0x180704680"
+        },
+        {
+          "index": 67380,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/signatures/2",
+            "native-sideeffects.json#/result/26",
+            "native-sideeffects.json#/result/26/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card..ctor",
+          "address": "0x180703430"
+        },
+        {
+          "index": 67381,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/37",
+            "native-sideeffects.json#/result/37/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.Init",
+          "address": "0x1806fe300"
+        },
+        {
+          "index": 67383,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/12",
+            "native-getters.json#/result/12/method",
+            "native-sideeffects.json#/result/48",
+            "native-sideeffects.json#/result/48/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.SetHidden",
+          "address": "0x180700680"
+        },
+        {
+          "index": 67386,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/2"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.CheckBuildable",
+          "address": "0x1806fc230"
+        },
+        {
+          "index": 67387,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/71",
+            "native-sideeffects.json#/result/71/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.CheckDrawable",
+          "address": "0x1806fc600"
+        },
+        {
+          "index": 67388,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/72",
+            "native-sideeffects.json#/result/72/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.Draw",
+          "address": "0x1806fd610"
+        },
+        {
+          "index": 67397,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/30"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.AddDeckBuff",
+          "address": "0x1806fbf90"
+        },
+        {
+          "index": 67398,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/31"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.AddDeckBuffWithKey",
+          "address": "0x1806fbe90"
+        },
+        {
+          "index": 67409,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/26"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.CreateCardBuffByBuff",
+          "address": "0x1806fccb0"
+        },
+        {
+          "index": 67410,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/27"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.CreateCardBuffByCard",
+          "address": "0x1806fcdd0"
+        },
+        {
+          "index": 67411,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/28"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.AddCardBuff",
+          "address": "0x1806fbd70"
+        },
+        {
+          "index": 67427,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/14"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.GetCardBuffStackCount",
+          "address": "0x1806fe0e0"
+        },
+        {
+          "index": 67436,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/50",
+            "native-sideeffects.json#/result/50/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.OnTick",
+          "address": "0x1806ff1c0"
+        },
+        {
+          "index": 67439,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/signatures/3",
+            "native-sideeffects.json#/result/32",
+            "native-sideeffects.json#/result/32/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card._PreprocessRunes",
+          "address": "0x180702290"
+        },
+        {
+          "index": 67443,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/13",
+            "native-getters.json#/result/13/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.SetExcludeFromBattle",
+          "address": "0x180700610"
+        },
+        {
+          "index": 67452,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/32"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddDeckBuff",
+          "address": "0x18071a070"
+        },
+        {
+          "index": 67453,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/33"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddDeckBuffWithKey",
+          "address": "0x180719ed0"
+        },
+        {
+          "index": 67565,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/CardBuff..ctor",
+          "address": "0x180718640"
+        },
+        {
+          "index": 67575,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/31",
+            "native-sideeffects.json#/result/31/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/<>c__DisplayClass167_0.<.ctor>b__0",
+          "address": "0x18072d0e0"
+        },
+        {
+          "index": 67577,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/44",
+            "native-sideeffects.json#/result/44/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/<>c__DisplayClass168_0.<Init>b__0",
+          "address": "0x18072d620"
+        },
+        {
+          "index": 67582,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/2/slots/4",
+            "native-getters.json#/result/14",
+            "native-getters.json#/result/14/method",
+            "native-sideeffects.json#/result/41",
+            "native-sideeffects.json#/result/41/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/CharacterCard.get_isInfinity",
+          "address": "0x180719230"
+        },
+        {
+          "index": 67586,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/28",
+            "native-sideeffects.json#/result/28/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/CharacterCard.TouchPrefab",
+          "address": "0x180718fa0"
+        },
+        {
+          "index": 67589,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/3"
+          ],
+          "fullname": "Torappu.Battle.Deck/CharacterCard.CheckBuildable",
+          "address": "0x180718c10"
+        },
+        {
+          "index": 67590,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/25",
+            "native-sideeffects.json#/result/25/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/CharacterCard..ctor",
+          "address": "0x180719080"
+        },
+        {
+          "index": 67593,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/3/slots/4",
+            "native-getters.json#/result/15",
+            "native-getters.json#/result/15/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.get_isInfinity",
+          "address": "0x18072caf0"
+        },
+        {
+          "index": 67594,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/3/slots/6",
+            "native-getters.json#/result/16",
+            "native-getters.json#/result/16/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.get_ignoreExcludeFromBattle",
+          "address": "0x18072c890"
+        },
+        {
+          "index": 67595,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/types/3/slots/7",
+            "native-getters.json#/result/17",
+            "native-getters.json#/result/17/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.get_notShowInDeck",
+          "address": "0x18072cd70"
+        },
+        {
+          "index": 67598,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/signatures/1",
+            "native-getters.json#/types/3/slots/14",
+            "native-getters.json#/result/18",
+            "native-getters.json#/result/18/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.get_isHiddenByCardState",
+          "address": "0x18072ca70"
+        },
+        {
+          "index": 67599,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/69",
+            "native-sideeffects.json#/result/69/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.get_readyToSpawn",
+          "address": "0x18072cf00"
+        },
+        {
+          "index": 67610,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/19",
+            "native-getters.json#/result/19/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard..ctor",
+          "address": "0x18072c650"
+        },
+        {
+          "index": 67618,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/20",
+            "native-getters.json#/result/20/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.OnHostSpawned",
+          "address": "0x18072bc10"
+        },
+        {
+          "index": 67619,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/21",
+            "native-getters.json#/result/21/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.OnHostRecycled",
+          "address": "0x18072bbb0"
+        },
+        {
+          "index": 67622,
+          "mode": "metadata",
+          "records": [
+            "native-getters.json#/signatures/4"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.OnFetchDataFromPrefab",
+          "address": "0x18072b970"
+        },
+        {
+          "index": 67623,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/22",
+            "native-getters.json#/result/22/method"
+          ],
+          "fullname": "Torappu.Battle.Deck/TokenCard.OnReset",
+          "address": "0x18072bcf0"
+        },
+        {
+          "index": 67689,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.DeckSelector.Verify",
+          "address": "0x18071ee90"
+        },
+        {
+          "index": 73697,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/30",
+            "native-sideeffects.json#/result/30/method"
+          ],
+          "fullname": "Torappu.Battle.BattleFactory.TouchCharacter",
+          "address": "0x180968c40"
+        },
+        {
+          "index": 79709,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/23",
+            "native-getters.json#/result/23/method"
+          ],
+          "fullname": "Torappu.Battle.Token.get_isInfinity",
+          "address": "0x180b31e50"
+        },
+        {
+          "index": 79710,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/24",
+            "native-getters.json#/result/24/method"
+          ],
+          "fullname": "Torappu.Battle.Token.get_ignoreExcludeFromBattle",
+          "address": "0x180b31d30"
+        },
+        {
+          "index": 79711,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/25",
+            "native-getters.json#/result/25/method"
+          ],
+          "fullname": "Torappu.Battle.Token.get_notShowInDeck",
+          "address": "0x180b32210"
+        },
+        {
+          "index": 80551,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.BattleUtil.CheckProfessionMask",
+          "address": "0x180b6dc20"
+        },
+        {
+          "index": 85062,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/16",
+            "native-sideeffects.json#/result/16/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.PreprocessPlayerDeckList",
+          "address": "0x180ce86a0"
+        },
+        {
+          "index": 85063,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/17",
+            "native-sideeffects.json#/result/17/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.PreprocessCharacterCard",
+          "address": "0x180ce8480"
+        },
+        {
+          "index": 85064,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/18",
+            "native-sideeffects.json#/result/18/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.PreProcessDeckCards",
+          "address": "0x180ce8420"
+        },
+        {
+          "index": 85065,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/19",
+            "native-sideeffects.json#/result/19/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.SortDeck",
+          "address": "0x180ce8880"
+        },
+        {
+          "index": 85066,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/21",
+            "native-sideeffects.json#/result/21/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.SortDeckRuntime",
+          "address": "0x180ce8820"
+        },
+        {
+          "index": 85094,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/22",
+            "native-sideeffects.json#/result/22/method"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode.OnCardListChanged",
+          "address": "0x180ce7560"
+        },
+        {
+          "index": 85136,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/7"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/DefaultGameMode/<>c.<SortDeck>b__74_0",
+          "address": "0x180d1a5d0"
+        },
+        {
+          "index": 87928,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/7",
+            "native-sideeffects.json#/result/7/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.PreprocessBattlePlayerData",
+          "address": "0x180da3b30"
+        },
+        {
+          "index": 87936,
+          "mode": "disasm",
+          "records": [
+            "native-rune-tail.json#/signatures/0",
+            "native-sideeffects.json#/result/11",
+            "native-sideeffects.json#/result/11/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.Verify",
+          "address": "0x180db1d70"
+        },
+        {
+          "index": 87941,
+          "mode": "metadata",
+          "records": [
+            "native-rune-tail.json#/signatures/1",
+            "native-sideeffects.json#/signatures/9"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.VerifyGroupTag",
+          "address": "0x180db1380"
+        },
+        {
+          "index": 87942,
+          "mode": "disasm",
+          "records": [
+            "native-rune-tail.json#/result/5",
+            "native-rune-tail.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.VerifyHeightTypeMask",
+          "address": "0x180db14d0"
+        },
+        {
+          "index": 87943,
+          "mode": "metadata",
+          "records": [
+            "native-rune-tail.json#/signatures/2"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.VerifyFilterTag",
+          "address": "0x180db1070"
+        },
+        {
+          "index": 87944,
+          "mode": "disasm",
+          "records": [
+            "native-rune-tail.json#/result/3",
+            "native-rune-tail.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Rune.VerifyUnitSide",
+          "address": "0x180db1c90"
+        },
+        {
+          "index": 87974,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/1",
+            "native-sideeffects.json#/result/1/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager..ctor",
+          "address": "0x180dae370"
+        },
+        {
+          "index": 87983,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/8",
+            "native-sideeffects.json#/result/8/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager.PreprocessBattlePlayerData",
+          "address": "0x180dab280"
+        },
+        {
+          "index": 87986,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/signatures/5",
+            "native-sideeffects.json#/result/9",
+            "native-sideeffects.json#/result/9/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager.PreprocessCharacter",
+          "address": "0x180dab6d0"
+        },
+        {
+          "index": 87989,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/5"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager.PreprocessCardBuff",
+          "address": "0x180dab510"
+        },
+        {
+          "index": 87990,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/6"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager.PreprocessDeckData",
+          "address": "0x180dab8e0"
+        },
+        {
+          "index": 87992,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/2",
+            "native-sideeffects.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager._RegisterRuneClasses",
+          "address": "0x180dace90"
+        },
+        {
+          "index": 87993,
+          "mode": "metadata",
+          "records": [
+            "native-sideeffects.json#/signatures/4"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager._Register"
+        },
+        {
+          "index": 87996,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/0",
+            "native-sideeffects.json#/result/0/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.RuneManager..cctor",
+          "address": "0x180dae0c0"
+        },
+        {
+          "index": 88181,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/4",
+            "native-sideeffects.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Internal.BasicCharacterRune.get_targetMask",
+          "address": "0x180d9d280"
+        },
+        {
+          "index": 88182,
+          "mode": "disasm",
+          "records": [
+            "native-sideeffects.json#/result/5",
+            "native-sideeffects.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Internal.BasicCharacterRune.PreprocessCharacter",
+          "address": "0x180d9ced0"
+        },
+        {
+          "index": 88210,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/26",
+            "native-getters.json#/result/26/method",
+            "native-sideeffects.json#/result/6",
+            "native-sideeffects.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Runes.Internal.CExcludedFromBattle.DoPreprocessChar",
+          "address": "0x180d9fa70"
+        },
+        {
+          "index": 98441,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/40"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionNode.get_executeCondition",
+          "address": "0x181095430"
+        },
+        {
+          "index": 98442,
+          "mode": "metadata",
+          "records": [
+            "native-filters.json#/signatures/4"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionNode.Execute"
+        },
+        {
+          "index": 99790,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateCardFilterByProfession.Execute",
+          "address": "0x18110f9b0"
+        },
+        {
+          "index": 99808,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/17"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateDeckCardBuffsWithSelectOrderList.Execute",
+          "address": "0x18110fd10"
+        },
+        {
+          "index": 99830,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/15"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateCardBuffWithDeckSelector.Execute",
+          "address": "0x18110e8a0"
+        },
+        {
+          "index": 99851,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/10"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/BaseCreateCardBuff.DoCreateCardBuff",
+          "address": "0x181106cc0"
+        },
+        {
+          "index": 99906,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/19"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateCardBuffWithSelectOrder.Execute",
+          "address": "0x18110ed40"
+        },
+        {
+          "index": 99916,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/20"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.Execute",
+          "address": "0x1811196e0"
+        },
+        {
+          "index": 99918,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/21"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap._SwapCardByCount",
+          "address": "0x18111a0b0"
+        },
+        {
+          "index": 99919,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/22"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.GenerateCostDic",
+          "address": "0x1811199e0"
+        },
+        {
+          "index": 99937,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/4",
+            "external.json#/result/4/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/HideCardById.Execute",
+          "address": "0x181115a10"
+        },
+        {
+          "index": 99940,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/2",
+            "external.json#/result/2/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/HideCardByTokenOrHostUid.Execute",
+          "address": "0x181115c30"
+        },
+        {
+          "index": 100122,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/41"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AddGlobalBlackboard.Execute",
+          "address": "0x181151970"
+        },
+        {
+          "index": 100550,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/16"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithDeckSelector.Execute",
+          "address": "0x181170ed0"
+        },
+        {
+          "index": 100555,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/18"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithSelectOrder.Execute",
+          "address": "0x181171590"
+        },
+        {
+          "index": 100559,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/34"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/SortDeck.Execute",
+          "address": "0x18117b2a0"
+        },
+        {
+          "index": 100586,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/5",
+            "external.json#/result/5/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/HideCard.Execute",
+          "address": "0x181178190"
+        },
+        {
+          "index": 100590,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/6",
+            "external.json#/result/6/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/HideCard/<>c__DisplayClass5_0.<Execute>b__0",
+          "address": "0x18117dff0"
+        },
+        {
+          "index": 102644,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/36"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/CheckBuildCnt.Execute",
+          "address": "0x1812094d0"
+        },
+        {
+          "index": 104079,
+          "mode": "disasm",
+          "records": [
+            "external.json#/result/3",
+            "external.json#/result/3/method"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard.Execute",
+          "address": "0x181287ac0"
+        },
+        {
+          "index": 104170,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/39"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.CheckExecute",
+          "address": "0x181298d70"
+        },
+        {
+          "index": 104171,
+          "mode": "disasm",
+          "records": [
+            "native-filters.json#/methods/38"
+          ],
+          "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+          "address": "0x181299800"
+        },
+        {
+          "index": 228324,
+          "mode": "disasm",
+          "records": [
+            "native-rune-tail.json#/result/4",
+            "native-rune-tail.json#/result/4/method"
+          ],
+          "fullname": "Torappu.PlayerSideCategories.CheckBelongToMask",
+          "address": "0x186a46f30"
+        },
+        {
+          "index": 229520,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/27",
+            "native-getters.json#/result/27/method"
+          ],
+          "fullname": "Torappu.EnableStateWithKey.SetState",
+          "address": "0x186a73950"
+        },
+        {
+          "index": 229521,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/28",
+            "native-getters.json#/result/28/method"
+          ],
+          "fullname": "Torappu.EnableStateWithKey.IsEnable",
+          "address": "0x186a738b0"
+        },
+        {
+          "index": 232183,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/29",
+            "native-getters.json#/result/29/method"
+          ],
+          "fullname": "Torappu.Config.RemoteConfig..ctor",
+          "address": "0x186b0daa0"
+        },
+        {
+          "index": 232207,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/30",
+            "native-getters.json#/result/30/method"
+          ],
+          "fullname": "Torappu.Config.RemoteConfig.get_enableBattleDeckHiddenReason",
+          "address": "0x186b0e3f0"
+        },
+        {
+          "index": 232249,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/31",
+            "native-getters.json#/result/31/method"
+          ],
+          "fullname": "Torappu.Config.RemoteConfig.SetResponse",
+          "address": "0x186b0d970"
+        },
+        {
+          "index": 232250,
+          "mode": "disasm",
+          "records": [
+            "native-getters.json#/result/32",
+            "native-getters.json#/result/32/method"
+          ],
+          "fullname": "Torappu.Config.RemoteConfig/InternalConfig..ctor",
+          "address": "0x186b09740"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.Action.ActionNode",
+          "records": [
+            "native-filters.json#/types/13"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/BaseCreateCardBuff",
+          "records": [
+            "native-filters.json#/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateCardBuffWithSelectOrder",
+          "records": [
+            "native-filters.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateCardFilterByProfession",
+          "records": [
+            "native-filters.json#/types/8"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithDeckSelector",
+          "records": [
+            "native-filters.json#/types/10"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithSelectOrder",
+          "records": [
+            "native-filters.json#/types/11"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/CreateDeckCardBuffsWithSelectOrderList",
+          "records": [
+            "native-filters.json#/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/HideCard",
+          "records": [
+            "external.json#/metadata/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/HideCardById",
+          "records": [
+            "external.json#/metadata/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/HideCardByTokenOrHostUid",
+          "records": [
+            "external.json#/metadata/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard",
+          "records": [
+            "external.json#/metadata/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard/InfoType",
+          "records": [
+            "external.json#/metadata/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap",
+          "records": [
+            "native-filters.json#/types/9"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BattleCharacterData",
+          "records": [
+            "external.json#/metadata/1",
+            "native-filters.json#/types/3",
+            "native-getters.json#/types/8",
+            "native-sideeffects.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BattleCharacterData/SharedData",
+          "records": [
+            "native-filters.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BattleEntityData",
+          "records": [
+            "external.json#/metadata/0",
+            "native-getters.json#/types/7",
+            "native-sideeffects.json#/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BattlePlayerData",
+          "records": [
+            "native-sideeffects.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck",
+          "records": [
+            "native-filters.json#/types/1",
+            "native-getters.json#/types/5",
+            "native-sideeffects.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck/Card",
+          "records": [
+            "native-filters.json#/types/2",
+            "native-getters.json#/types/1",
+            "native-sideeffects.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck/Card/State",
+          "records": [
+            "native-getters.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck/CharacterCard",
+          "records": [
+            "native-getters.json#/types/2",
+            "native-sideeffects.json#/virtuals/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck/Options",
+          "records": [
+            "native-getters.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Deck/TokenCard",
+          "records": [
+            "native-getters.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.DeckSelector",
+          "records": [
+            "native-filters.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Runes.Internal.CExcludedFromBattle",
+          "records": [
+            "native-sideeffects.json#/virtuals/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Runes.Rune",
+          "records": [
+            "native-sideeffects.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Runes.Rune/CharacterInOut",
+          "records": [
+            "native-getters.json#/types/9",
+            "native-sideeffects.json#/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Runes.RuneManager",
+          "records": [
+            "native-sideeffects.json#/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Token",
+          "records": [
+            "native-getters.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.BuffData",
+          "records": [
+            "native-filters.json#/types/12"
+          ]
+        },
+        {
+          "name": "Torappu.Config.RemoteConfig/InternalConfig",
+          "records": [
+            "native-getters.json#/types/11"
+          ]
+        },
+        {
+          "name": "Torappu.EnableStateWithKey",
+          "records": [
+            "native-getters.json#/types/10"
+          ]
+        },
+        {
+          "name": "Torappu.PeriodicTimer",
+          "records": [
+            "native-sideeffects.json#/virtuals/2"
+          ]
+        },
+        {
+          "name": "Torappu.ProfessionCategory",
+          "records": [
+            "external.json#/metadata/3"
+          ]
+        },
+        {
+          "name": "Torappu.RuneData",
+          "records": [
+            "native-sideeffects.json#/types/8"
+          ]
+        },
+        {
+          "name": "Torappu.RuneData/Selector",
+          "records": [
+            "native-rune-tail.json#/types/0",
+            "native-sideeffects.json#/types/9"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]skills.9ad938.ab",
+          "sha256": "7446dd7126fe46e427768c291da9e4e91ae21249d06002dd4d43370995e204a0",
+          "records": [
+            "config-filters.json#/inputs/battle~1prefabs~1[uc]skills.9ad938.ab"
+          ],
+          "bytes": 1377178
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/prefabs/[uc]equips.77da25.ab",
+          "sha256": "48dc9bb913127c922254c3cd2c60a56ac11ebcabe539746ceffb9da8be18408f",
+          "records": [
+            "config-filters.json#/inputs/battle~1prefabs~1[uc]equips.77da25.ab"
+          ],
+          "bytes": 756668
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack/char_496_wildmn.a77fbe.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_496_wildmn.a77fbe.ab",
+          "sha256": "501706aec537b40dfa9ecd60fd00554d842170e370e8aa7d04a5613b40ea4580",
+          "records": [
+            "config-filters.json#/inputs/charpack~1char_496_wildmn.a77fbe.ab"
+          ],
+          "bytes": 22276
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_20.dfcf0d.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_20.dfcf0d.ab",
+          "sha256": "4c7c3dfed352a242f823d57bdb330a65a5ba32f5be8472c50159bdcf3b68bcc6",
+          "records": [
+            "external.json#/prefabs/0/bundle"
+          ],
+          "bytes": 472457
+        },
+        {
+          "kind": "bundle",
+          "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+          "sha256": "e587919c76b216aa8257bb4aaf40519fb58522d3c49a89d278f7cac31fe7f439",
+          "records": [
+            "external.json#/prefabs/1/bundle"
+          ],
+          "bytes": 413920
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

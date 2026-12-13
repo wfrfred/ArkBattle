@@ -1,0 +1,2128 @@
+{
+  "collectedOn": "2026-12-13",
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920"
+    }
+  },
+  "scope": "Selected instruction VAs and PE regions. # is a unique direct target metadata index. Enums are table 8 offset, compressed bytes and signed value. No XLua or runtime verification.",
+  "types": [
+    {
+      "typename": "Torappu.Battle.DeckSelector",
+      "fields": [
+        {
+          "name": "categoryMask",
+          "typeName": "Torappu.ProfessionCategory",
+          "offset": 16,
+          "unboxedOffset": 0
+        },
+        {
+          "name": "filterTag",
+          "typeName": "string",
+          "offset": 24,
+          "unboxedOffset": 8
+        },
+        {
+          "name": "subprofessionTag",
+          "typeName": "string",
+          "offset": 32,
+          "unboxedOffset": 16
+        },
+        {
+          "name": "onlySelectMe",
+          "typeName": "bool",
+          "offset": 40,
+          "unboxedOffset": 24
+        },
+        {
+          "name": "excludeMe",
+          "typeName": "bool",
+          "offset": 41,
+          "unboxedOffset": 25
+        },
+        {
+          "name": "mapTags",
+          "typeName": "string[]",
+          "offset": 48,
+          "unboxedOffset": 32
+        },
+        {
+          "name": "enableOverride",
+          "typeName": "bool",
+          "offset": 56,
+          "unboxedOffset": 40
+        },
+        {
+          "name": "excludeNotInHand",
+          "typeName": "bool",
+          "offset": 57,
+          "unboxedOffset": 41
+        },
+        {
+          "name": "excludeNotShowInCardList",
+          "typeName": "bool",
+          "offset": 58,
+          "unboxedOffset": 42
+        },
+        {
+          "name": "excludeHiddenByCardState",
+          "typeName": "bool",
+          "offset": 59,
+          "unboxedOffset": 43
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Deck",
+      "fields": [
+        {
+          "name": "m_cards",
+          "typeName": "Torappu.Battle.Deck/Card[]",
+          "offset": 80,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Deck/Card",
+      "fields": [
+        {
+          "name": "m_cardBuffs",
+          "typeName": "type(kind=0x15, data=0x188f5c3a0)",
+          "offset": 320,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.BattleCharacterData",
+      "fields": [
+        {
+          "name": "profession",
+          "typeName": "Torappu.ProfessionCategory",
+          "offset": 112,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.BattleCharacterData/SharedData",
+      "fields": [
+        {
+          "name": "buildCnt",
+          "typeName": "int",
+          "offset": 32,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/BaseCreateCardBuff",
+      "fields": [
+        {
+          "name": "_lifeType",
+          "typeName": "Torappu.Battle.Deck/Card/CardBuff/LifeType",
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_isRatio",
+          "typeName": "bool",
+          "offset": 20,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_enableMaxStackCount",
+          "typeName": "bool",
+          "offset": 21,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_filterIsInHand",
+          "typeName": "bool",
+          "offset": 22,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_useCardBuffKey",
+          "typeName": "bool",
+          "offset": 23,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_cardBuffKey",
+          "typeName": "string",
+          "offset": 24,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/CreateCardBuffWithSelectOrder",
+      "fields": [
+        {
+          "name": "_selectOrder",
+          "typeName": "Torappu.Battle.CardUtil/SelectOrderMask",
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_useTokenAsSouurceCard",
+          "typeName": "bool",
+          "offset": 36,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_deckSelector",
+          "typeName": "Torappu.Battle.DeckSelector",
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_sourceType",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "offset": 88,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_count",
+          "typeName": "int",
+          "offset": 92,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_emitPredefinedLocationReached",
+          "typeName": "bool",
+          "offset": 96,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/CreateDeckCardBuffsWithSelectOrderList",
+      "fields": [
+        {
+          "name": "_createCardBuff",
+          "typeName": "bool",
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_createDeckBuff",
+          "typeName": "bool",
+          "offset": 33,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_deckBuff",
+          "typeName": "Torappu.Battle.DeckBuff",
+          "offset": 40,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_actionSource",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "offset": 88,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_selectors",
+          "typeName": "type(kind=0x15, data=0x188e4a640)",
+          "offset": 96,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_useTokenAsSouurceCard",
+          "typeName": "bool",
+          "offset": 104,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/CreateCardFilterByProfession",
+      "fields": [
+        {
+          "name": "_profession",
+          "typeName": "Torappu.ProfessionCategory",
+          "offset": 32,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap",
+      "fields": [
+        {
+          "name": "_selector",
+          "typeName": "Torappu.Battle.DeckSelector",
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_rightSelector",
+          "typeName": "Torappu.Battle.DeckSelector",
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_countKey",
+          "typeName": "string",
+          "offset": 112,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_sourceType",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "offset": 120,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_deckBuff",
+          "typeName": "Torappu.Battle.DeckBuff",
+          "offset": 128,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_minCostReduceKey",
+          "typeName": "string",
+          "offset": 176,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_emitPredefinedLocationReached",
+          "typeName": "bool",
+          "offset": 184,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithDeckSelector",
+      "fields": [
+        {
+          "name": "_deckBuff",
+          "typeName": "Torappu.Battle.DeckBuff",
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_actionSource",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_deckSelector",
+          "typeName": "Torappu.Battle.DeckSelector",
+          "offset": 72,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithSelectOrder",
+      "fields": [
+        {
+          "name": "_deckBuff",
+          "typeName": "Torappu.Battle.DeckBuff",
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_actionSource",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_deckSelector",
+          "typeName": "Torappu.Battle.DeckSelector",
+          "offset": 72,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_selectOrder",
+          "typeName": "Torappu.Battle.CardUtil/SelectOrderMask",
+          "offset": 120,
+          "unboxedOffset": null
+        },
+        {
+          "name": "_useTokenAsSouurceCard",
+          "typeName": "bool",
+          "offset": 124,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.BuffData",
+      "fields": [
+        {
+          "name": "buffKey",
+          "typeName": "string",
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "name": "disableOverride",
+          "typeName": "bool",
+          "offset": 56,
+          "unboxedOffset": null
+        },
+        {
+          "name": "overrideKey",
+          "typeName": "string",
+          "offset": 64,
+          "unboxedOffset": null
+        },
+        {
+          "name": "independentCharacterSource",
+          "typeName": "bool",
+          "offset": 88,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "typename": "Torappu.Battle.Action.ActionNode",
+      "fields": []
+    }
+  ],
+  "enums": {
+    "Torappu.ProfessionCategory": {
+      "NONE": [
+        283524,
+        "00",
+        0
+      ],
+      "WARRIOR": [
+        283525,
+        "02",
+        1
+      ],
+      "SNIPER": [
+        283526,
+        "04",
+        2
+      ],
+      "TANK": [
+        283527,
+        "08",
+        4
+      ],
+      "MEDIC": [
+        283528,
+        "10",
+        8
+      ],
+      "SUPPORT": [
+        283529,
+        "20",
+        16
+      ],
+      "CASTER": [
+        283530,
+        "40",
+        32
+      ],
+      "SPECIAL": [
+        283531,
+        "8080",
+        64
+      ],
+      "TOKEN": [
+        283533,
+        "8100",
+        128
+      ],
+      "TRAP": [
+        283535,
+        "8200",
+        256
+      ],
+      "PIONEER": [
+        283537,
+        "8400",
+        512
+      ]
+    },
+    "Torappu.Battle.CardUtil/SelectOrder": {
+      "NONE": [
+        180401,
+        "00",
+        0
+      ],
+      "FROM_LEFT": [
+        180402,
+        "02",
+        1
+      ],
+      "MIDDLE": [
+        180403,
+        "04",
+        2
+      ],
+      "FROM_RIGHT": [
+        180404,
+        "06",
+        3
+      ],
+      "NEXT_TO_RIGHT": [
+        180405,
+        "08",
+        4
+      ],
+      "NEXT_TO_LEFT": [
+        180406,
+        "0a",
+        5
+      ],
+      "ENUM": [
+        180407,
+        "0c",
+        6
+      ]
+    },
+    "Torappu.Battle.CardUtil/SelectOrderMask": {
+      "NONE": [
+        180408,
+        "00",
+        0
+      ],
+      "FROM_LEFT": [
+        180409,
+        "04",
+        2
+      ],
+      "MIDDLE": [
+        180410,
+        "08",
+        4
+      ],
+      "FROM_RIGHT": [
+        180411,
+        "10",
+        8
+      ],
+      "NEXT_TO_RIGHT": [
+        180412,
+        "20",
+        16
+      ],
+      "NEXT_TO_LEFT": [
+        180413,
+        "40",
+        32
+      ],
+      "NEXT_TO": [
+        180414,
+        "60",
+        48
+      ],
+      "FROM_LEFT_OR_RIGHT": [
+        180415,
+        "14",
+        10
+      ]
+    }
+  },
+  "methodSpecBase": "0x18774bd90",
+  "methodSpecs": {
+    "0x188d357a0": [
+      "0xc008bafd",
+      286078,
+      [
+        259565,
+        749,
+        -1
+      ],
+      "System.Collections.Generic.List`1.Add"
+    ],
+    "0x188d10620": [
+      "0xc0081e4d",
+      266022,
+      [
+        259625,
+        12354,
+        -1
+      ],
+      "System.Collections.Generic.List`1/Enumerator.MoveNext"
+    ],
+    "0x188d37108": [
+      "0xc008bb13",
+      286089,
+      [
+        259611,
+        749,
+        -1
+      ],
+      "System.Collections.Generic.List`1.RemoveRange"
+    ],
+    "0x188d367d0": [
+      "0xc008bb0b",
+      286085,
+      [
+        259597,
+        749,
+        -1
+      ],
+      "System.Collections.Generic.List`1.IndexOf"
+    ],
+    "0x188c471c8": [
+      "0xc0032137",
+      102555,
+      [
+        228387,
+        5166,
+        -1
+      ],
+      "Torappu.ListDict`2.Add"
+    ],
+    "0x188cfee68": [
+      "0xc008c779",
+      287676,
+      [
+        259565,
+        13017,
+        -1
+      ],
+      "System.Collections.Generic.List`1.Add"
+    ],
+    "0x188cffc48": [
+      "0xc008c785",
+      287682,
+      [
+        259565,
+        7700,
+        -1
+      ],
+      "System.Collections.Generic.List`1.Add"
+    ],
+    "0x188db39b8": [
+      "0xc0092039",
+      299036,
+      [
+        228146,
+        -1,
+        749
+      ],
+      "Torappu.CollectionExtensions.StableBubbleSort"
+    ]
+  },
+  "literals": {
+    "0x188cc4c60": [
+      "0xa0010041",
+      32800,
+      "max_stack_cnt"
+    ],
+    "0x188d255c8": [
+      "0xa000dac7",
+      28003,
+      "cnt"
+    ]
+  },
+  "slotDispatch": [
+    "0x180005631 mov rax, qword ptr [rbx]",
+    "0x180005634 lea rdx, [rdi + 0x14]",
+    "0x180005638 add rdx, rdx",
+    "0x18000563b mov rcx, rbx",
+    "0x18000563e mov r8, qword ptr [rax + rdx*8]",
+    "0x180005642 mov rdx, qword ptr [rax + rdx*8 + 8]",
+    "0x180005647 mov rbx, qword ptr [rsp + 0x30]",
+    "0x18000564c add rsp, 0x20",
+    "0x180005650 pop rdi",
+    "0x180005651 jmp r8"
+  ],
+  "methods": [
+    {
+      "fullname": "Torappu.Battle.DeckSelector.Verify",
+      "methodIndex": 67689,
+      "address": "0x18071ee90",
+      "parameters": [
+        "candidateCard",
+        "sourceCard"
+      ],
+      "returns": "bool",
+      "slot": 4,
+      "selectedInstructions": [
+        "0x18071eed0 test rdi, rdi",
+        "0x18071eed3 je 0x18071f047",
+        "0x18071eed9 xor edx, edx",
+        "0x18071eedb mov rcx, rdi",
+        "0x18071eede call 0x180704150 #67345",
+        "0x18071eee3 test rax, rax",
+        "0x18071eee6 je 0x18071f047",
+        "0x18071eeec cmp byte ptr [rbx + 0x2a], 0",
+        "0x18071eef0 je 0x18071ef04",
+        "0x18071eef2 xor edx, edx",
+        "0x18071eef4 mov rcx, rdi",
+        "0x18071eef7 call 0x180704b00 #67361",
+        "0x18071eefc test al, al",
+        "0x18071eefe je 0x18071f047",
+        "0x18071ef04 cmp byte ptr [rbx + 0x2b], 0",
+        "0x18071ef08 je 0x18071ef1f",
+        "0x18071ef0a mov ecx, 0xe",
+        "0x18071ef0f mov rdx, rdi",
+        "0x18071ef12 call 0x180005610",
+        "0x18071ef17 test al, al",
+        "0x18071ef19 jne 0x18071f047",
+        "0x18071ef52 call 0x1806524c0 #66128",
+        "0x18071ef57 test al, al",
+        "0x18071ef59 je 0x18071f047",
+        "0x18071ef5f cmp byte ptr [rbx + 0x19], 0",
+        "0x18071ef63 je 0x18071ef6e",
+        "0x18071ef65 cmp rdi, rsi",
+        "0x18071ef68 je 0x18071f047",
+        "0x18071ef6e cmp byte ptr [rbx + 0x18], 0",
+        "0x18071ef72 jne 0x18071f031",
+        "0x18071ef78 mov esi, dword ptr [rbx]",
+        "0x18071ef8d mov edx, dword ptr [rax + 0x70]",
+        "0x18071ef90 xor r9d, r9d",
+        "0x18071ef93 mov r8b, 1",
+        "0x18071ef96 mov ecx, esi",
+        "0x18071ef98 call 0x180b6dc20 #80551",
+        "0x18071ef9d test al, al",
+        "0x18071ef9f je 0x18071f047",
+        "0x18071efd1 call 0x180b59420 #80419",
+        "0x18071efd6 test al, al",
+        "0x18071efd8 je 0x18071f047",
+        "0x18071efda cmp byte ptr [rbx + 0x29], 0",
+        "0x18071efde je 0x18071efee",
+        "0x18071efe0 xor edx, edx",
+        "0x18071efe2 mov rcx, rdi",
+        "0x18071efe5 call 0x180704840 #67362",
+        "0x18071efea test al, al",
+        "0x18071efec je 0x18071f047",
+        "0x18071efee mov rcx, qword ptr [rbx + 0x10]",
+        "0x18071f016 call 0x180b594d0 #80422",
+        "0x18071f01b test al, al",
+        "0x18071f01d je 0x18071f047",
+        "0x18071f01f mov al, 1",
+        "0x18071f031 cmp rdi, rsi",
+        "0x18071f034 sete al",
+        "0x18071f04c xor al, al"
+      ],
+      "regions": [
+        "0x18071ee90"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.BattleUtil.CheckProfessionMask",
+      "methodIndex": 80551,
+      "address": "0x180b6dc20",
+      "parameters": [
+        "mask",
+        "category",
+        "passIfMaskIsNone"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x180b6dc6a test sil, sil",
+        "0x180b6dc6d je 0x180b6dc85",
+        "0x180b6dc6f test ebx, ebx",
+        "0x180b6dc71 jne 0x180b6dc85",
+        "0x180b6dc73 mov al, 1",
+        "0x180b6dc85 and ebx, edi",
+        "0x180b6dc87 cmp ebx, edi",
+        "0x180b6dc89 sete al"
+      ],
+      "regions": [
+        "0x180b6dc20"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck.get_cards",
+      "methodIndex": 67254,
+      "address": "0x1807110c0",
+      "parameters": [],
+      "returns": "Torappu.Battle.Deck/Card[]",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1807110f3 mov rcx, qword ptr [rdx + 0x30]",
+        "0x1807110f7 test rcx, rcx",
+        "0x1807110fa jne 0x180711106",
+        "0x1807110fc mov rax, qword ptr [rbx + 0x50]",
+        "0x180711100 add rsp, 0x20",
+        "0x180711104 pop rbx",
+        "0x180711105 ret",
+        "0x180711106 xor r8d, r8d",
+        "0x180711109 mov rdx, rbx"
+      ],
+      "regions": [
+        "0x1807110c0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil.CollectByDeckSelector",
+      "methodIndex": 67244,
+      "address": "0x1806facb0",
+      "parameters": [
+        "cards",
+        "sourceCard",
+        "selector"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fad40 call 0x180704fa0 #67349",
+        "0x1806fad64 call 0x18065b4f0 #65964",
+        "0x1806fada8 mov rbp, qword ptr [rbx + 0x50]",
+        "0x1806fadd0 cmp eax, dword ptr [rbp + 0x18]",
+        "0x1806fadd3 jge 0x1806fae6e",
+        "0x1806fade2 mov rdi, qword ptr [rsi]",
+        "0x1806fade5 test rdi, rdi",
+        "0x1806fade8 je 0x1806fae1a",
+        "0x1806fadea xor r9d, r9d",
+        "0x1806faded mov r8, r14",
+        "0x1806fadf0 mov rdx, rdi",
+        "0x1806fadf3 mov rcx, r12",
+        "0x1806fadf6 call 0x18071ee90 #67689",
+        "0x1806fadfb test al, al",
+        "0x1806fadfd je 0x1806fae1a",
+        "0x1806fadff mov rcx, qword ptr [r15]",
+        "0x1806fae02 test rcx, rcx",
+        "0x1806fae05 je 0x1806fae9f",
+        "0x1806fae0b mov r8, qword ptr [rip + 0x863a98e]",
+        "0x1806fae12 mov rdx, rdi",
+        "0x1806fae15 call 0x1805222d0",
+        "0x1806fae1a inc ebx",
+        "0x1806fae1c add rsi, 8",
+        "0x1806fae20 mov eax, ebx",
+        "0x1806fae22 jmp 0x1806fadd0"
+      ],
+      "regions": [
+        "0x1806fad23"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrderSelectorList",
+      "methodIndex": 67241,
+      "address": "0x1806faeb0",
+      "parameters": [
+        "resultCards",
+        "side",
+        "selectors",
+        "sourceCard",
+        "targetCnt"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fafb0 mov esi, dword ptr [rsp + 0xc0]",
+        "0x1806fafc0 mov rdx, qword ptr [rip + 0x8615659]",
+        "0x1806fafc7 lea rcx, [rsp + 0x60]",
+        "0x1806fafcc call 0x185dbea50",
+        "0x1806fafd1 test al, al",
+        "0x1806fafd3 je 0x1806fb028",
+        "0x1806fafd5 mov qword ptr [rsp + 0x20], r14",
+        "0x1806fafda mov r9, r15",
+        "0x1806fafdd mov r8, qword ptr [rsp + 0x70]",
+        "0x1806fafe2 mov edx, r12d",
+        "0x1806fafe5 mov rcx, rdi",
+        "0x1806fafe8 call 0x1806fb0b0 #67242",
+        "0x1806fafed mov rax, qword ptr [rdi]",
+        "0x1806faff0 test rax, rax",
+        "0x1806faff3 je 0x1806fb09a",
+        "0x1806faff9 cmp dword ptr [rax + 0x18], esi",
+        "0x1806faffc jle 0x1806fafc0",
+        "0x1806faffe mov r8d, dword ptr [rax + 0x18]",
+        "0x1806fb002 sub r8d, esi",
+        "0x1806fb005 mov r9, qword ptr [rip + 0x863c0fc]",
+        "0x1806fb00c mov edx, esi",
+        "0x1806fb00e mov rcx, rax",
+        "0x1806fb011 call 0x184daf930"
+      ],
+      "regions": [
+        "0x1806faeb0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrderSelector",
+      "methodIndex": 67242,
+      "address": "0x1806fb0b0",
+      "parameters": [
+        "resultCards",
+        "side",
+        "selector",
+        "sourceCard"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fb193 call 0x18065b4f0 #65964",
+        "0x1806fb1d7 mov rsi, qword ptr [rbx + 0x50]",
+        "0x1806fb248 mov r15, qword ptr [rsi + rax*8 + 0x20]",
+        "0x1806fb24d test r13, r13",
+        "0x1806fb250 je 0x1806fb3eb",
+        "0x1806fb256 lea rcx, [r13 + 0x18]",
+        "0x1806fb25a xor r9d, r9d",
+        "0x1806fb25d mov r8, r14",
+        "0x1806fb260 mov rdx, r15",
+        "0x1806fb263 call 0x18071ee90 #67689",
+        "0x1806fb268 test al, al",
+        "0x1806fb26a jne 0x1806fb288",
+        "0x1806fb26c test r14, r14",
+        "0x1806fb26f je 0x1806fb3e1",
+        "0x1806fb275 xor edx, edx",
+        "0x1806fb277 mov rcx, r14",
+        "0x1806fb27a call 0x180704b00 #67361",
+        "0x1806fb27f test al, al",
+        "0x1806fb281 je 0x1806fb2a5",
+        "0x1806fb283 cmp r15, r14",
+        "0x1806fb286 jne 0x1806fb2a5",
+        "0x1806fb288 mov rcx, qword ptr [rsp + 0x30]",
+        "0x1806fb28d test rcx, rcx",
+        "0x1806fb290 je 0x1806fb3e6",
+        "0x1806fb296 mov r8, qword ptr [rip + 0x863a503]",
+        "0x1806fb29d mov rdx, r15",
+        "0x1806fb2a0 call 0x1805222d0",
+        "0x1806fb2a5 inc edi",
+        "0x1806fb2a7 jmp 0x1806fb220",
+        "0x1806fb2d4 mov qword ptr [rsp + 0x40], 1",
+        "0x1806fb2dd mov qword ptr [rsp + 0x48], r14",
+        "0x1806fb312 mov r9d, edi",
+        "0x1806fb315 mov r8d, dword ptr [r13 + 0x10]",
+        "0x1806fb319 lea rdx, [rsp + 0x70]",
+        "0x1806fb31e mov ecx, r15d",
+        "0x1806fb321 call 0x1806fb800 #67246",
+        "0x1806fb326 test al, al",
+        "0x1806fb328 je 0x1806fb367",
+        "0x1806fb32a mov rsi, qword ptr [r12]",
+        "0x1806fb360 call 0x1805222d0",
+        "0x1806fb365 xor esi, esi",
+        "0x1806fb367 inc edi",
+        "0x1806fb369 mov rax, qword ptr [rsp + 0x30]",
+        "0x1806fb36e jmp 0x1806fb2c2"
+      ],
+      "regions": [
+        "0x1806fb0b0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil.CollectBySelectOrder",
+      "methodIndex": 67243,
+      "address": "0x1806fb420",
+      "parameters": [
+        "resultCards",
+        "selectCount",
+        "side",
+        "selectOrderMask",
+        "selector",
+        "sourceCard"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fb447 mov r13d, edx",
+        "0x1806fb514 call 0x18065b4f0 #65964",
+        "0x1806fb558 mov r14, qword ptr [rbx + 0x50]",
+        "0x1806fb5e9 mov r15, qword ptr [r14 + rax*8 + 0x20]",
+        "0x1806fb5ee xor r9d, r9d",
+        "0x1806fb5f1 mov r8, rsi",
+        "0x1806fb5f4 mov rdx, r15",
+        "0x1806fb5f7 mov rcx, r12",
+        "0x1806fb5fa call 0x18071ee90 #67689",
+        "0x1806fb5ff test al, al",
+        "0x1806fb601 jne 0x1806fb61f",
+        "0x1806fb603 test rsi, rsi",
+        "0x1806fb606 je 0x1806fb7c3",
+        "0x1806fb60c xor edx, edx",
+        "0x1806fb60e mov rcx, rsi",
+        "0x1806fb611 call 0x180704b00 #67361",
+        "0x1806fb616 test al, al",
+        "0x1806fb618 je 0x1806fb63c",
+        "0x1806fb61a cmp r15, rsi",
+        "0x1806fb61d jne 0x1806fb63c",
+        "0x1806fb61f mov rcx, qword ptr [rsp + 0x40]",
+        "0x1806fb624 test rcx, rcx",
+        "0x1806fb627 je 0x1806fb7c8",
+        "0x1806fb62d mov r8, qword ptr [rip + 0x863a16c]",
+        "0x1806fb634 mov rdx, r15",
+        "0x1806fb637 call 0x1805222d0",
+        "0x1806fb63c inc edi",
+        "0x1806fb63e jmp 0x1806fb5c0",
+        "0x1806fb677 mov dword ptr [rsp + 0x60], r13d",
+        "0x1806fb67c mov qword ptr [rsp + 0x68], rsi",
+        "0x1806fb6ab mov r9d, edi",
+        "0x1806fb6ae mov r8d, dword ptr [rsp + 0x118]",
+        "0x1806fb6b6 lea rdx, [rsp + 0x90]",
+        "0x1806fb6be mov ecx, r15d",
+        "0x1806fb6c1 call 0x1806fb800 #67246",
+        "0x1806fb6c6 test al, al",
+        "0x1806fb6c8 je 0x1806fb708",
+        "0x1806fb6ca mov r14, qword ptr [r12]",
+        "0x1806fb700 call 0x1805222d0",
+        "0x1806fb705 xor r14d, r14d",
+        "0x1806fb708 inc edi",
+        "0x1806fb70a mov rax, qword ptr [rsp + 0x40]",
+        "0x1806fb70f jmp 0x1806fb660"
+      ],
+      "regions": [
+        "0x1806fb420"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil._IsInOrder",
+      "methodIndex": 67245,
+      "address": "0x1806fb980",
+      "parameters": [
+        "maxCnt",
+        "param",
+        "selectOrder",
+        "currentIndex",
+        "cards"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fb9e2 mov edx, 0xffffffff",
+        "0x1806fb9e7 cmp qword ptr [rsi + 8], rcx",
+        "0x1806fb9eb je 0x1806fba10",
+        "0x1806fb9fe mov r8, qword ptr [rip + 0x863adcb]",
+        "0x1806fba05 mov rdx, qword ptr [rsi + 8]",
+        "0x1806fba09 call 0x185012110",
+        "0x1806fba0e mov edx, eax",
+        "0x1806fba10 lea ecx, [rbp - 1]",
+        "0x1806fba13 test ecx, ecx",
+        "0x1806fba15 je 0x1806fba85",
+        "0x1806fba17 sub ecx, 1",
+        "0x1806fba1a je 0x1806fba5c",
+        "0x1806fba1c sub ecx, 1",
+        "0x1806fba1f je 0x1806fba51",
+        "0x1806fba21 sub ecx, 1",
+        "0x1806fba24 je 0x1806fba3e",
+        "0x1806fba26 cmp ecx, 1",
+        "0x1806fba29 jne 0x1806fba7a",
+        "0x1806fba2b test edx, edx",
+        "0x1806fba2d js 0x1806fba7a",
+        "0x1806fba2f mov eax, edx",
+        "0x1806fba31 sub eax, dword ptr [rsi]",
+        "0x1806fba33 cmp ebx, eax",
+        "0x1806fba35 jl 0x1806fba7a",
+        "0x1806fba37 cmp ebx, edx",
+        "0x1806fba39 setl al",
+        "0x1806fba3c jmp 0x1806fbabb",
+        "0x1806fba3e test edx, edx",
+        "0x1806fba40 js 0x1806fba7a",
+        "0x1806fba42 mov ecx, dword ptr [rsi]",
+        "0x1806fba44 add ecx, edx",
+        "0x1806fba46 cmp ebx, ecx",
+        "0x1806fba48 jg 0x1806fba7a",
+        "0x1806fba4a cmp ebx, edx",
+        "0x1806fba4c setg al",
+        "0x1806fba4f jmp 0x1806fbabb",
+        "0x1806fba85 cmp ebx, dword ptr [rsi]",
+        "0x1806fba87 setl al"
+      ],
+      "regions": [
+        "0x1806fb980"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.CardUtil._IsInOrderMask",
+      "methodIndex": 67246,
+      "address": "0x1806fb800",
+      "parameters": [
+        "maxCnt",
+        "param",
+        "selectOrderMask",
+        "currentIndex",
+        "cards"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fb8a4 mov ecx, 6",
+        "0x1806fb8de mov ecx, ebx",
+        "0x1806fb8e0 and ecx, 0x1f",
+        "0x1806fb8e3 bt r13d, ecx",
+        "0x1806fb8e7 jae 0x1806fb913",
+        "0x1806fb8e9 movups xmm0, xmmword ptr [r14]",
+        "0x1806fb8ed mov qword ptr [rsp + 0x28], rsi",
+        "0x1806fb8f2 lea rdx, [rsp + 0x40]",
+        "0x1806fb8f7 mov r9d, ebp",
+        "0x1806fb8fa mov qword ptr [rsp + 0x20], r12",
+        "0x1806fb8ff mov r8d, eax",
+        "0x1806fb902 movaps xmmword ptr [rsp + 0x40], xmm0",
+        "0x1806fb907 mov ecx, r15d",
+        "0x1806fb90a call 0x1806fb980 #67245",
+        "0x1806fb90f test al, al",
+        "0x1806fb911 jne 0x1806fb943",
+        "0x1806fb913 inc ebx",
+        "0x1806fb915 cmp ebx, edi",
+        "0x1806fb917 jl 0x1806fb8d0"
+      ],
+      "regions": [
+        "0x1806fb87a"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateCardFilterByProfession.Execute",
+      "methodIndex": 99790,
+      "address": "0x18110f9b0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18110fae4 call 0x18065b400 #65965",
+        "0x18110faf7 call 0x1807110c0 #67254",
+        "0x18110fb4c call 0x180704150 #67345",
+        "0x18110fb5a mov r12d, dword ptr [rax + 0x70]",
+        "0x18110fb5e xor edx, edx",
+        "0x18110fb60 mov r15d, dword ptr [r15 + 0x20]",
+        "0x18110fb75 and r15d, r12d",
+        "0x18110fb78 cmp r15d, dword ptr [rax + 0x70]",
+        "0x18110fb7c mov r15, qword ptr [rsp + 0x70]",
+        "0x18110fb81 jne 0x18110fba1",
+        "0x18110fb83 mov r8, qword ptr [rsp + 0x78]",
+        "0x18110fb88 mov r9, rbx",
+        "0x18110fb8b mov rdx, qword ptr [rsp + 0x30]",
+        "0x18110fb90 mov rcx, r15",
+        "0x18110fb93 mov qword ptr [rsp + 0x20], 0",
+        "0x18110fb9c call 0x181106cc0 #99851",
+        "0x18110fba1 inc edi",
+        "0x18110fba3 inc rsi",
+        "0x18110fba6 add r14, 8",
+        "0x18110fbaa cmp rsi, qword ptr [rsp + 0x38]",
+        "0x18110fbaf jl 0x18110fb31"
+      ],
+      "regions": [
+        "0x18110fab3"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/BaseCreateCardBuff.DoCreateCardBuff",
+      "methodIndex": 99851,
+      "address": "0x181106cc0",
+      "parameters": [
+        "sourceBuff",
+        "blackboard",
+        "card"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x181106d27 test rcx, rcx",
+        "0x181106d2a jne 0x181106e6c",
+        "0x181106d30 mov qword ptr [rsp + 0x50], r14",
+        "0x181106d35 cmp byte ptr [rbx + 0x16], cl",
+        "0x181106d38 je 0x181106d55",
+        "0x181106d3a test rbp, rbp",
+        "0x181106d3d je 0x181106e8a",
+        "0x181106d43 xor edx, edx",
+        "0x181106d45 mov rcx, rbp",
+        "0x181106d48 call 0x180704840 #67362",
+        "0x181106d4d test al, al",
+        "0x181106d4f je 0x181106e51",
+        "0x181106d55 cmp byte ptr [rbx + 0x15], 0",
+        "0x181106d59 jne 0x181106d6e",
+        "0x181106d5b cmp byte ptr [rbx + 0x17], 0",
+        "0x181106d5f je 0x181106e0f",
+        "0x181106d65 mov r14, qword ptr [rbx + 0x18]",
+        "0x181106d69 jmp 0x181106e12",
+        "0x181106d7c call 0x1806d03b0 #66556",
+        "0x181106d81 xor edx, edx",
+        "0x181106d83 mov rcx, rax",
+        "0x181106d86 call 0x1861155e0 #247670",
+        "0x181106d8b test al, al",
+        "0x181106d8d jne 0x181106e51",
+        "0x181106d93 xor edx, edx",
+        "0x181106d95 mov rcx, rsi",
+        "0x181106d98 call 0x1806cf9a0 #66579",
+        "0x181106d9d test rax, rax",
+        "0x181106da0 je 0x181106e51",
+        "0x181106db9 mov rdx, qword ptr [rip + 0x7bbdea0]",
+        "0x181106dc0 xor r9d, r9d",
+        "0x181106dc3 mov r8d, 1",
+        "0x181106dc9 mov qword ptr [rsp + 0x20], 0",
+        "0x181106dd2 mov rcx, rax",
+        "0x181106dd5 call 0x182379fb0 #31775",
+        "0x181106dda xor edx, edx",
+        "0x181106ddc mov rcx, rsi",
+        "0x181106ddf mov r14d, eax",
+        "0x181106de2 call 0x1806d03b0 #66556",
+        "0x181106de7 test rbp, rbp",
+        "0x181106dea je 0x181106e8a",
+        "0x181106df0 xor r8d, r8d",
+        "0x181106df3 mov rdx, rax",
+        "0x181106df6 mov rcx, rbp",
+        "0x181106df9 call 0x1806fe0e0 #67427",
+        "0x181106dfe cmp r14d, eax",
+        "0x181106e01 jle 0x181106e51",
+        "0x181106e4c call 0x180653520 #66282",
+        "0x181106e51 mov r14, qword ptr [rsp + 0x50]"
+      ],
+      "regions": [
+        "0x181106cc0",
+        "0x181106d30"
+      ]
+    },
+    {
+      "fullname": "Torappu.BuffData.GetOverrideKey",
+      "methodIndex": 31799,
+      "address": "0x18237c110",
+      "parameters": [],
+      "returns": "string",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x18237c158 cmp byte ptr [rbx + 0x38], cl",
+        "0x18237c15b jne 0x18237c180",
+        "0x18237c15d mov rcx, qword ptr [rbx + 0x40]",
+        "0x18237c161 xor edx, edx",
+        "0x18237c163 call 0x1861155e0 #247670",
+        "0x18237c168 test al, al",
+        "0x18237c16a je 0x18237c176",
+        "0x18237c16c mov rax, qword ptr [rbx + 0x18]",
+        "0x18237c170 add rsp, 0x20",
+        "0x18237c174 pop rbx",
+        "0x18237c175 ret",
+        "0x18237c176 mov rax, qword ptr [rbx + 0x40]"
+      ],
+      "regions": [
+        "0x18237c110"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Buff.Reset",
+      "methodIndex": 66613,
+      "address": "0x1806c7cb0",
+      "parameters": [
+        "config",
+        "container",
+        "source",
+        "ability",
+        "extraBlackboard",
+        "extraBlackboard2",
+        "sourceProjectile"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806c8b61 cmp byte ptr [rax + 0x58], r15b",
+        "0x1806c8b65 jne 0x1806c8bf1",
+        "0x1806c8b6b xor edx, edx",
+        "0x1806c8b6d mov rcx, rax",
+        "0x1806c8b70 call 0x18237c110 #31799",
+        "0x1806c8bca mov qword ptr [rsi + 0x210], rbx"
+      ],
+      "regions": [
+        "0x1806c7e4c"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card/CardBuff..ctor",
+      "methodIndex": 67565,
+      "address": "0x180718640",
+      "parameters": [
+        "sourceBuff",
+        "lifeType",
+        "key",
+        "cardAnimOnPlay",
+        "modifiers"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x180718870 call 0x1806d03b0 #66556",
+        "0x180718875 lea rcx, [rbp + 0x48]",
+        "0x180718879 mov qword ptr [rbp + 0x48], rax"
+      ],
+      "regions": [
+        "0x180718640"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.GetCardBuffStackCount",
+      "methodIndex": 67427,
+      "address": "0x1806fe0e0",
+      "parameters": [
+        "stackKey"
+      ],
+      "returns": "int",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fe1d5 call 0x180718b30 #67560",
+        "0x1806fe1da xor r8d, r8d",
+        "0x1806fe1dd mov rdx, rsi",
+        "0x1806fe1e0 mov rcx, rax",
+        "0x1806fe1e3 call 0x186112890",
+        "0x1806fe1e8 test al, al",
+        "0x1806fe1ea je 0x1806fe1b0",
+        "0x1806fe1ec inc edi"
+      ],
+      "regions": [
+        "0x1806fe0e0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateCardBuffWithDeckSelector.Execute",
+      "methodIndex": 99830,
+      "address": "0x18110e8a0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18110ea58 call 0x18065b4f0 #65964",
+        "0x18110ea7b call 0x18070b990 #67289",
+        "0x18110eaed call 0x1806facb0 #67244",
+        "0x18110eb54 test al, al",
+        "0x18110eb56 je 0x18110eb75",
+        "0x18110eb58 mov qword ptr [rsp + 0x20], r12",
+        "0x18110eb5d mov r9, qword ptr [rsp + 0x90]",
+        "0x18110eb65 mov r8, r15",
+        "0x18110eb68 mov rdx, r14",
+        "0x18110eb6b mov rcx, rsi",
+        "0x18110eb6e call 0x181106cc0 #99851",
+        "0x18110eb73 jmp 0x18110eb40",
+        "0x18110eba6 mov dil, 1"
+      ],
+      "regions": [
+        "0x18110e8a0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithDeckSelector.Execute",
+      "methodIndex": 100550,
+      "address": "0x181170ed0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18117107b call 0x18065b4f0 #65964",
+        "0x18117109e call 0x18070b990 #67289",
+        "0x181171110 call 0x1806facb0 #67244",
+        "0x18117127f call 0x1806507a0 #66284"
+      ],
+      "regions": [
+        "0x181170ed0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateDeckCardBuffsWithSelectOrderList.Execute",
+      "methodIndex": 99808,
+      "address": "0x18110fd10",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18110fee2 call 0x18065b4f0 #65964",
+        "0x18110fee7 mov r14, rax",
+        "0x18110feea xor edx, edx",
+        "0x18110feec mov rcx, rbx",
+        "0x18110feef cmp byte ptr [rdi + 0x68], sil",
+        "0x18110fef3 je 0x18110fefc",
+        "0x18110fef5 call 0x180acd760 #78081",
+        "0x18110fefa jmp 0x18110ff01",
+        "0x18110fefc call 0x180aca960 #78079",
+        "0x18110ff12 call 0x18070b990 #67289",
+        "0x18110ff17 mov r14, rax",
+        "0x18110ff1a test rax, rax",
+        "0x18110ff1d je 0x181110254",
+        "0x18110ff6d xor r8d, r8d",
+        "0x18110ff70 mov rdx, qword ptr [rip + 0x7c15651]",
+        "0x18110ff77 mov rcx, r15",
+        "0x18110ff7a call 0x182379fb0 #31775",
+        "0x18110ff7f mov qword ptr [rsp + 0x28], rsi",
+        "0x18110ff84 mov dword ptr [rsp + 0x20], eax",
+        "0x18110ff88 mov r9, r14",
+        "0x18110ff8b mov r8, qword ptr [rdi + 0x60]",
+        "0x18110ff8f mov edx, dword ptr [rbx + 0x20]",
+        "0x18110ff92 lea rcx, [rsp + 0x38]",
+        "0x18110ff97 call 0x1806faeb0 #67241",
+        "0x18110ff9c cmp byte ptr [rdi + 0x21], 0",
+        "0x18110ffa0 je 0x18111010f",
+        "0x1811100f9 call 0x1806507a0 #66284",
+        "0x18111010f cmp byte ptr [rdi + 0x20], 0",
+        "0x181110113 je 0x1811101dc",
+        "0x181110188 call 0x181106cc0 #99851",
+        "0x1811101ea cmp dword ptr [rax + 0x18], 0",
+        "0x1811101ee setg bl"
+      ],
+      "regions": [
+        "0x18110fd10"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateDeckBuffWithSelectOrder.Execute",
+      "methodIndex": 100555,
+      "address": "0x181171590",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x181171755 call 0x18065b4f0 #65964",
+        "0x18117175a mov rbx, rax",
+        "0x18117175d xor edx, edx",
+        "0x18117175f mov rcx, rdi",
+        "0x181171762 cmp byte ptr [rsi + 0x7c], r12b",
+        "0x181171766 je 0x18117176f",
+        "0x181171768 call 0x180acd760 #78081",
+        "0x18117176d jmp 0x181171774",
+        "0x18117176f call 0x180aca960 #78079",
+        "0x181171785 call 0x18070b990 #67289",
+        "0x18117178a mov r14, rax",
+        "0x18117178d test rax, rax",
+        "0x181171790 je 0x18117198d",
+        "0x1811717dd xor r8d, r8d",
+        "0x1811717e0 mov rdx, qword ptr [rip + 0x7bb3de1]",
+        "0x1811717e7 mov rcx, r15",
+        "0x1811717ea call 0x182379fb0 #31775",
+        "0x1811717ef movups xmm0, xmmword ptr [rsi + 0x48]",
+        "0x181171821 mov r9d, dword ptr [rsi + 0x78]",
+        "0x181171825 mov r8d, dword ptr [rdi + 0x20]",
+        "0x181171829 mov edx, eax",
+        "0x18117182b lea rcx, [rsp + 0x48]",
+        "0x181171830 call 0x1806fb420 #67243",
+        "0x1811718ff call 0x1806507a0 #66284",
+        "0x181171949 cmp dword ptr [rax + 0x18], 0",
+        "0x18117194d setg dil"
+      ],
+      "regions": [
+        "0x181171590"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CreateCardBuffWithSelectOrder.Execute",
+      "methodIndex": 99906,
+      "address": "0x18110ed40",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18110ef13 call 0x18065b400 #65965",
+        "0x18110ef2f call 0x180acd760 #78081",
+        "0x18110ef34 jmp 0x18110ef3b",
+        "0x18110ef36 call 0x180aca960 #78079",
+        "0x18110ef4c call 0x18070b990 #67289",
+        "0x18110efce mov r9d, dword ptr [rdi + 0x20]",
+        "0x18110efd2 mov r8d, dword ptr [rbx + 0x20]",
+        "0x18110efd6 mov edx, dword ptr [rdi + 0x5c]",
+        "0x18110efd9 lea rcx, [rsp + 0x48]",
+        "0x18110efde call 0x1806fb420 #67243",
+        "0x18110f0d1 mov rax, qword ptr [rdi + 0x18]",
+        "0x18110f0e2 xor edx, edx",
+        "0x18110f0e4 mov rcx, rax",
+        "0x18110f0e7 call 0x1861155e0 #247670",
+        "0x18110f0ec test al, al",
+        "0x18110f0ee jne 0x18110f169",
+        "0x18110f11f call 0x1811070a0 #99845",
+        "0x18110f157 call 0x180652ef0 #66283",
+        "0x18110f15c mov r12, qword ptr [rsp + 0xb0]",
+        "0x18110f164 jmp 0x18110f080",
+        "0x18110f169 mov qword ptr [rsp + 0x20], r15",
+        "0x18110f16e mov r9, r13",
+        "0x18110f171 mov r8, r14",
+        "0x18110f174 mov rdx, r12",
+        "0x18110f177 mov rcx, rdi",
+        "0x18110f17a call 0x181106cc0 #99851",
+        "0x18110f297 cmp dword ptr [rax + 0x18], 0",
+        "0x18110f29b setg bl"
+      ],
+      "regions": [
+        "0x18110ed40"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.Execute",
+      "methodIndex": 99916,
+      "address": "0x1811196e0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x181119807 mov rdx, qword ptr [rdi + 0x70]",
+        "0x18111980b xor r9d, r9d",
+        "0x18111980e mov r8d, 1",
+        "0x181119814 mov qword ptr [rsp + 0x20], 0",
+        "0x18111981d mov rcx, rbp",
+        "0x181119820 call 0x182379fb0 #31775",
+        "0x181119825 mov esi, eax",
+        "0x181119827 test eax, eax",
+        "0x181119829 jle 0x1811198ff",
+        "0x18111989c mov edx, dword ptr [rbx + 0x20]",
+        "0x1811198da call 0x18111a0b0 #99918",
+        "0x1811198df mov r15, qword ptr [rsp + 0x98]",
+        "0x1811198e7 mov r14, qword ptr [rsp + 0x90]",
+        "0x1811198ef mov rbx, qword ptr [rsp + 0xa0]",
+        "0x1811198f7 add rsp, 0x70",
+        "0x1811198fb pop rdi",
+        "0x1811198fc pop rsi",
+        "0x1811198fd pop rbp",
+        "0x1811198fe ret"
+      ],
+      "regions": [
+        "0x1811197e4",
+        "0x18111984e",
+        "0x1811198e7"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap._SwapCardByCount",
+      "methodIndex": 99918,
+      "address": "0x18111a0b0",
+      "parameters": [
+        "side",
+        "cnt",
+        "deckbuff",
+        "blackboard",
+        "buffKey"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x18111a1b6 call 0x18065b4f0 #65964",
+        "0x18111a1d1 call 0x18070aa60 #67318",
+        "0x18111a1d6 test al, al",
+        "0x18111a1d8 je 0x18111a4ee",
+        "0x18111a20a lea r9, [r15 + 0x40]",
+        "0x18111a20e lea r8, [r15 + 0x10]",
+        "0x18111a22a call 0x1811199e0 #99919",
+        "0x18111a22f mov rax, qword ptr [rsp + 0x40]",
+        "0x18111a234 test rax, rax",
+        "0x18111a237 je 0x18111a587",
+        "0x18111a23d cmp dword ptr [rax + 0x18], r14d",
+        "0x18111a241 je 0x18111a4ee",
+        "0x18111a264 call 0x18071e7e0 #67648",
+        "0x18111a2a4 call 0x182379fb0 #31775",
+        "0x18111a2c0 call 0x18070a950 #67314",
+        "0x18111a32f call 0x18070b990 #67289",
+        "0x18111a376 call 0x1806fbe90 #67398",
+        "0x18111a3ea call 0x180668af0 #66216",
+        "0x18111a3ef xor r8d, r8d",
+        "0x18111a3f2 xor edx, edx",
+        "0x18111a3f4 mov rcx, rdi",
+        "0x18111a3f7 call 0x18070c420 #67298",
+        "0x18111a4e5 cmp dword ptr [rax + 0x18], 0",
+        "0x18111a4e9 setg al",
+        "0x18111a4ec jmp 0x18111a552",
+        "0x18111a4ee xor al, al",
+        "0x18111a4f0 jmp 0x18111a552"
+      ],
+      "regions": [
+        "0x18111a0b0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/Svash2LRCardPositionSwap.GenerateCostDic",
+      "methodIndex": 99919,
+      "address": "0x1811199e0",
+      "parameters": [
+        "cnt",
+        "deck",
+        "defaultSelector",
+        "rightSelector",
+        "ret"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x181119ad7 call 0x1807110c0 #67254",
+        "0x181119b58 mov r14, qword ptr [rsi + rax*8 + 0x20]",
+        "0x181119b5d test r14, r14",
+        "0x181119b60 je 0x181119b94",
+        "0x181119b62 xor r9d, r9d",
+        "0x181119b65 xor r8d, r8d",
+        "0x181119b68 mov rdx, r14",
+        "0x181119b6b mov rcx, r15",
+        "0x181119b6e call 0x18071ee90 #67689",
+        "0x181119b73 test al, al",
+        "0x181119b75 je 0x181119b94",
+        "0x181119b77 mov rcx, qword ptr [rsp + 0x48]",
+        "0x181119b7c test rcx, rcx",
+        "0x181119b7f je 0x181119ff8",
+        "0x181119b85 mov r8, qword ptr [rip + 0x7c1bc14]",
+        "0x181119b8c mov rdx, r14",
+        "0x181119b8f call 0x1805222d0",
+        "0x181119b94 inc edi",
+        "0x181119b96 jmp 0x181119b30",
+        "0x181119ba6 cmp dword ptr [rcx + 0x18], 2",
+        "0x181119baa jl 0x181119f7f",
+        "0x181119bb0 mov eax, dword ptr [rcx + 0x18]",
+        "0x181119bb3 mov dword ptr [rsp + 0x40], eax",
+        "0x181119bb7 lea edi, [rax - 1]",
+        "0x181119bba mov esi, r12d",
+        "0x181119bbd mov r15d, dword ptr [rsp + 0xb0]",
+        "0x181119bc5 cmp esi, r15d",
+        "0x181119bc8 jge 0x181119d52",
+        "0x181119bce mov r14, qword ptr [rsp + 0xc8]",
+        "0x181119bd6 cmp edi, esi",
+        "0x181119bd8 jle 0x181119d52",
+        "0x181119bee mov edx, edi",
+        "0x181119bf0 call 0x184df0d80",
+        "0x181119bf5 xor r9d, r9d",
+        "0x181119bf8 xor r8d, r8d",
+        "0x181119bfb mov rdx, rax",
+        "0x181119bfe mov rcx, r14",
+        "0x181119c01 call 0x18071ee90 #67689",
+        "0x181119c06 mov rcx, qword ptr [rsp + 0x48]",
+        "0x181119c0b test al, al",
+        "0x181119c0d jne 0x181119c13",
+        "0x181119c0f dec edi",
+        "0x181119c11 jmp 0x181119bd6",
+        "0x181119c3c call 0x180705c80 #67331",
+        "0x181119c6e call 0x180705010 #67352",
+        "0x181119c7c mov r9, qword ptr [rip + 0x7b2d545]",
+        "0x181119c83 mov r8d, eax",
+        "0x181119c86 mov edx, r15d",
+        "0x181119c89 mov rcx, r14",
+        "0x181119c8c call 0x184d73550",
+        "0x181119cbf call 0x180705c80 #67331",
+        "0x181119cf1 call 0x180705010 #67352",
+        "0x181119d0f call 0x184d73550",
+        "0x181119d29 lea eax, [r15 + r15]",
+        "0x181119d2d cmp dword ptr [rcx + 0x18], eax",
+        "0x181119d30 je 0x181119d3e",
+        "0x181119d32 inc esi",
+        "0x181119d34 mov rcx, qword ptr [rsp + 0x48]",
+        "0x181119d39 jmp 0x181119bc5",
+        "0x181119d52 mov edi, dword ptr [rsp + 0x40]",
+        "0x181119d56 dec edi",
+        "0x181119d93 call 0x180705c80 #67331",
+        "0x181119dad call 0x184d752e0",
+        "0x181119db2 test al, al",
+        "0x181119db4 jne 0x181119f61",
+        "0x181119dba nop word ptr [rax + rax]",
+        "0x181119dc0 cmp edi, r12d",
+        "0x181119dc3 jle 0x181119f50",
+        "0x181119df7 call 0x180705c80 #67331",
+        "0x181119e11 call 0x184d752e0",
+        "0x181119e16 test al, al",
+        "0x181119e18 je 0x181119e1e",
+        "0x181119e1a dec edi",
+        "0x181119e1c jmp 0x181119dc0",
+        "0x181119e4d call 0x180705c80 #67331",
+        "0x181119e7f call 0x180705010 #67352",
+        "0x181119e9d call 0x184d73550",
+        "0x181119ed0 call 0x180705c80 #67331",
+        "0x181119f03 call 0x180705010 #67352",
+        "0x181119f21 call 0x184d73550"
+      ],
+      "regions": [
+        "0x1811199e0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck.AllowOverrideRawCost",
+      "methodIndex": 67318,
+      "address": "0x18070aa60",
+      "parameters": [],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x18070aa9f cmp qword ptr [rbx + 0xb8], rcx",
+        "0x18070aaa6 jne 0x18070aab0",
+        "0x18070aaa8 mov al, 1",
+        "0x18070aaaa add rsp, 0x20",
+        "0x18070aaae pop rbx",
+        "0x18070aaaf ret",
+        "0x18070aab0 mov rcx, qword ptr [rbx + 0xb8]",
+        "0x18070aab7 xor edx, edx",
+        "0x18070aab9 call 0x18071ee30 #67639",
+        "0x18070aabe xor edx, edx",
+        "0x18070aac0 mov rcx, rax",
+        "0x18070aac3 add rsp, 0x20",
+        "0x18070aac7 pop rbx",
+        "0x18070aac8 jmp 0x1861155e0 #247670"
+      ],
+      "regions": [
+        "0x18070aa60"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.BattleController.CreateCardBuffWithBlackboard",
+      "methodIndex": 66282,
+      "address": "0x180653520",
+      "parameters": [
+        "sourceBuff",
+        "blackboard",
+        "card",
+        "lifeType",
+        "isRatio",
+        "key"
+      ],
+      "returns": "Torappu.Battle.Deck/Card/CardBuff",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806535f7 call 0x180726d70 #67520",
+        "0x18065379c jmp 0x1806fccb0 #67409"
+      ],
+      "regions": [
+        "0x1806535b1"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.BattleController.CreateCardBuffByCardWithBlackboard",
+      "methodIndex": 66283,
+      "address": "0x180652ef0",
+      "parameters": [
+        "sourceCard",
+        "blackboard",
+        "card",
+        "lifeType",
+        "isRatio",
+        "key"
+      ],
+      "returns": "Torappu.Battle.Deck/Card/CardBuff",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x180652fc7 call 0x180726d70 #67520",
+        "0x18065316c jmp 0x1806fcdd0 #67410"
+      ],
+      "regions": [
+        "0x180652f81"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.CreateCardBuffByBuff",
+      "methodIndex": 67409,
+      "address": "0x1806fccb0",
+      "parameters": [
+        "sourceBuff",
+        "lifeType",
+        "key",
+        "cardAnimOnPlay",
+        "modifiers"
+      ],
+      "returns": "Torappu.Battle.Deck/Card/CardBuff",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fcd59 call 0x180718640 #67565",
+        "0x1806fcd67 call 0x1806fbd70 #67411"
+      ],
+      "regions": [
+        "0x1806fcd13"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.CreateCardBuffByCard",
+      "methodIndex": 67410,
+      "address": "0x1806fcdd0",
+      "parameters": [
+        "sourceCard",
+        "lifeType",
+        "key",
+        "cardAnimOnPlay",
+        "modifiers"
+      ],
+      "returns": "Torappu.Battle.Deck/Card/CardBuff",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fce79 call 0x1807183a0 #67564",
+        "0x1806fce87 call 0x1806fbd70 #67411"
+      ],
+      "regions": [
+        "0x1806fce33"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.AddCardBuff",
+      "methodIndex": 67411,
+      "address": "0x1806fbd70",
+      "parameters": [
+        "cardBuff"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fbdcb mov rcx, qword ptr [rdi + 0x140]",
+        "0x1806fbdd2 test rcx, rcx",
+        "0x1806fbdd5 je 0x1806fbe8a",
+        "0x1806fbddb mov r8, qword ptr [rip + 0x8603086]",
+        "0x1806fbde2 mov rdx, rbx",
+        "0x1806fbde5 call 0x1805222d0",
+        "0x1806fbe6d jmp 0x180702930 #67396"
+      ],
+      "regions": [
+        "0x1806fbdc6"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.BattleController.AddDeckBuff",
+      "methodIndex": 66284,
+      "address": "0x1806507a0",
+      "parameters": [
+        "card",
+        "deckBuff",
+        "nullableBlackboard"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x18065083b call 0x1806fbf90 #67397"
+      ],
+      "regions": [
+        "0x1806507a0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.AddDeckBuff",
+      "methodIndex": 67397,
+      "address": "0x1806fbf90",
+      "parameters": [
+        "deckBuff",
+        "nullableBlackboard"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fc00f call 0x18071a070 #67452"
+      ],
+      "regions": [
+        "0x1806fbf90"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card.AddDeckBuffWithKey",
+      "methodIndex": 67398,
+      "address": "0x1806fbe90",
+      "parameters": [
+        "deckBuff",
+        "nullableBlackboard",
+        "buffKey"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806fbf24 call 0x180719ed0 #67453"
+      ],
+      "regions": [
+        "0x1806fbe90"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddDeckBuff",
+      "methodIndex": 67452,
+      "address": "0x18071a070",
+      "parameters": [
+        "deckBuff",
+        "blackboard"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x18071a14a call 0x18071cf50 #67474",
+        "0x18071a14f mov rcx, qword ptr [rdi + 0x10]",
+        "0x18071a153 test rcx, rcx",
+        "0x18071a156 je 0x18071a1ed",
+        "0x18071a15c mov r8, qword ptr [rip + 0x85e5ae5]",
+        "0x18071a163 mov rdx, rbx",
+        "0x18071a166 call 0x1805222d0",
+        "0x18071a1a2 jmp 0x1807017f0 #67403"
+      ],
+      "regions": [
+        "0x18071a0ef"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddDeckBuffWithKey",
+      "methodIndex": 67453,
+      "address": "0x180719ed0",
+      "parameters": [
+        "deckBuff",
+        "blackboard",
+        "overrideBuffKey"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x180719fb3 call 0x18071cf50 #67474",
+        "0x180719fb8 lea rcx, [rbx + 0x50]",
+        "0x180719fbc mov qword ptr [rbx + 0x50], rbp",
+        "0x180719fc0 mov rdx, rbp",
+        "0x180719fc3 call 0x1804a5fa0",
+        "0x180719fc8 mov rcx, qword ptr [rdi + 0x10]",
+        "0x180719fcc test rcx, rcx",
+        "0x180719fcf je 0x18071a05f",
+        "0x180719fd5 mov r8, qword ptr [rip + 0x85e5c6c]",
+        "0x180719fdc mov rdx, rbx",
+        "0x180719fdf call 0x1805222d0",
+        "0x18071a004 call 0x1807017f0 #67403"
+      ],
+      "regions": [
+        "0x180719f58"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/SortDeck.Execute",
+      "methodIndex": 100559,
+      "address": "0x18117b2a0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x18117b3d4 call 0x180668af0 #66216",
+        "0x18117b3d9 mov al, 1",
+        "0x18117b3db jmp 0x18117b3fb"
+      ],
+      "regions": [
+        "0x18117b2a0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.BattleController.SortDeckRuntime",
+      "methodIndex": 66216,
+      "address": "0x180668af0",
+      "parameters": [
+        "side",
+        "sorter"
+      ],
+      "returns": "void",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x180668c10 call 0x1807110c0 #67254",
+        "0x180668c35 call 0x1807110c0 #67254",
+        "0x180668cd8 mov r9, qword ptr [rip + 0x874acd9]",
+        "0x180668cdf mov r8d, 0xffffffff",
+        "0x180668ce5 mov rdx, r15",
+        "0x180668ce8 mov rcx, qword ptr [rsp + 0x38]",
+        "0x180668ced call 0x1847627b0",
+        "0x180668d04 call 0x1807110c0 #67254",
+        "0x180668d6f call 0x180ce8820 #85066",
+        "0x180668e1c call 0x18070c800 #67297"
+      ],
+      "regions": [
+        "0x180668af0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/CheckBuildCnt.Execute",
+      "methodIndex": 102644,
+      "address": "0x1812094d0",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x181209590 call 0x186a42f80 #228618",
+        "0x18120963a mov r8d, dword ptr [r14 + 0x10]",
+        "0x18120963e xor r9d, r9d",
+        "0x181209641 mov rdx, qword ptr [rip + 0x7b1bf80]",
+        "0x181209648 mov rcx, rbp",
+        "0x18120964b mov qword ptr [rsp + 0x20], 0",
+        "0x181209654 call 0x182379fb0 #31775",
+        "0x181209669 call 0x180accff0 #78159",
+        "0x18120967e mov ebx, dword ptr [rax + 0x20]",
+        "0x1812096a9 mov r10, qword ptr [rsi + 0x18]",
+        "0x1812096ad mov r8, rax",
+        "0x1812096b0 mov r9, qword ptr [rsi + 0x28]",
+        "0x1812096b4 mov rdx, rbx",
+        "0x1812096b7 mov rcx, qword ptr [rsi + 0x40]",
+        "0x1812096bb call r10"
+      ],
+      "regions": [
+        "0x181209564"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Buff._RunActionsCore",
+      "methodIndex": 66755,
+      "address": "0x1806cddb0",
+      "parameters": [
+        "ev",
+        "setMeAsTarget",
+        "evIndex"
+      ],
+      "returns": "Torappu.Battle.Context/Snapshot",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1806ce05b call 0x181299800 #104171"
+      ],
+      "regions": [
+        "0x1806cddb0"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.ActionUtil.RunActions",
+      "methodIndex": 104171,
+      "address": "0x181299800",
+      "parameters": [
+        "actions",
+        "sourceType",
+        "blackboard",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x1812998c2 mov r14b, 1",
+        "0x18129993a movzx edx, r14b",
+        "0x18129993e mov rcx, rdi",
+        "0x181299941 call 0x181298d70 #104170",
+        "0x181299946 test al, al",
+        "0x181299948 je 0x1812999ed",
+        "0x18129994e mov ecx, 6",
+        "0x181299953 mov qword ptr [rsp + 0x20], r15",
+        "0x181299958 mov r9d, ebp",
+        "0x18129995b mov r8, r12",
+        "0x18129995e mov rdx, rdi",
+        "0x181299961 call 0x18004bc60",
+        "0x181299966 movzx r14d, al",
+        "0x18129996a inc ebx",
+        "0x18129996c mov edi, ebx",
+        "0x18129996e jmp 0x1812998d0",
+        "0x1812999ed xor al, al"
+      ],
+      "regions": [
+        "0x1812998af"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.ActionUtil.CheckExecute",
+      "methodIndex": 104170,
+      "address": "0x181298d70",
+      "parameters": [
+        "nextAction",
+        "lastOneIsSucceed"
+      ],
+      "returns": "bool",
+      "slot": 65535,
+      "selectedInstructions": [
+        "0x181298dcd mov rax, qword ptr [rdx + 0x190]",
+        "0x181298dd4 mov rdx, qword ptr [rdx + 0x198]",
+        "0x181298ddb call rax",
+        "0x181298ddd test eax, eax",
+        "0x181298ddf je 0x181298e09",
+        "0x181298de1 sub eax, 1",
+        "0x181298de4 je 0x181298dfb",
+        "0x181298de6 cmp eax, 1",
+        "0x181298de9 je 0x181298df8",
+        "0x181298df8 xor bl, 1",
+        "0x181298dfb movzx eax, bl"
+      ],
+      "regions": [
+        "0x181298d70"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.ActionNode.get_executeCondition",
+      "methodIndex": 98441,
+      "address": "0x181095430",
+      "parameters": [],
+      "returns": "Torappu.Battle.Action.ActionNode/ExecuteCondition",
+      "slot": 5,
+      "selectedInstructions": [
+        "0x18109546b mov eax, 1"
+      ],
+      "regions": [
+        "0x181095430"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.Action.Nodes/AddGlobalBlackboard.Execute",
+      "methodIndex": 100122,
+      "address": "0x181151970",
+      "parameters": [
+        "blackboard",
+        "sourceType",
+        "snapshot"
+      ],
+      "returns": "bool",
+      "slot": 6,
+      "selectedInstructions": [
+        "0x181151ab1 call 0x1806bb900 #66454",
+        "0x181151ab6 mov edx, dword ptr [rbx + 0x20]",
+        "0x181151ab9 addss xmm0, xmm6",
+        "0x181151abd mov r8, r14",
+        "0x181151ac0 mov qword ptr [rsp + 0x20], rbp",
+        "0x181151ac5 mov rcx, rdi",
+        "0x181151ac8 movaps xmm3, xmm0",
+        "0x181151acb call 0x1806bb580 #66441"
+      ],
+      "regions": [
+        "0x1811519d9"
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "index": 67359,
+      "fullname": "Torappu.Battle.Deck/Card.get_isHiddenByCardState",
+      "address": 6449808608,
+      "slot": 14
+    },
+    {
+      "index": 67598,
+      "fullname": "Torappu.Battle.Deck/TokenCard.get_isHiddenByCardState",
+      "address": 6449973872,
+      "slot": 14
+    },
+    {
+      "index": 67361,
+      "fullname": "Torappu.Battle.Deck/Card.get_isShowInCardList",
+      "address": 6449810176,
+      "slot": 15
+    },
+    {
+      "index": 67362,
+      "fullname": "Torappu.Battle.Deck/Card.get_isInHand",
+      "address": 6449809472,
+      "slot": 65535
+    },
+    {
+      "index": 98442,
+      "fullname": "Torappu.Battle.Action.ActionNode.Execute",
+      "address": 0,
+      "slot": 6
+    }
+  ]
+}

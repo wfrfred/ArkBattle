@@ -1,0 +1,349 @@
+{
+  "collectedOn": "2026-12-13",
+  "scope": "Excerpted Rune.Verify (#87936) continuation and defaults. Source hashes cover whole disasm windows. # denotes unique direct targets. No hotfix or gameplay verification.",
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920"
+    }
+  },
+  "types": [
+    {
+      "index": 5198,
+      "typename": "Torappu.RuneData/Selector",
+      "fields": [
+        {
+          "name": "playerSideMask",
+          "typeName": "Torappu.PlayerSideMask",
+          "offset": 24
+        },
+        {
+          "name": "sideType",
+          "typeName": "Torappu.Battle.SideType",
+          "offset": 28
+        },
+        {
+          "name": "charIdFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 32
+        },
+        {
+          "name": "charIdExcludeFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 40
+        },
+        {
+          "name": "groupTagFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 96
+        },
+        {
+          "name": "filterTagFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 104
+        },
+        {
+          "name": "filterTagExcludeFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 112
+        },
+        {
+          "name": "subProfessionExcludeFilter",
+          "typeName": "type(kind=0x15, data=0x188fc25b0)",
+          "offset": 120
+        },
+        {
+          "name": "heightTypeMask",
+          "typeName": "Torappu.TileData/HeightTypeMask",
+          "offset": 136
+        }
+      ]
+    }
+  ],
+  "signatures": [
+    {
+      "index": 87936,
+      "fullname": "Torappu.Battle.Runes.Rune.Verify",
+      "slot": 65535,
+      "address": "0x180db1d70",
+      "parameters": [
+        "character"
+      ]
+    },
+    {
+      "index": 87941,
+      "fullname": "Torappu.Battle.Runes.Rune.VerifyGroupTag",
+      "slot": 65535,
+      "address": "0x180db1380",
+      "parameters": [
+        "characterData"
+      ]
+    },
+    {
+      "index": 87943,
+      "fullname": "Torappu.Battle.Runes.Rune.VerifyFilterTag",
+      "slot": 65535,
+      "address": "0x180db1070",
+      "parameters": [
+        "unit"
+      ]
+    },
+    {
+      "index": 31766,
+      "fullname": "Torappu.Blackboard.TryGetInt",
+      "slot": 65535,
+      "address": "0x18237aaa0",
+      "parameters": [
+        "key",
+        "value"
+      ]
+    }
+  ],
+  "result": [
+    {
+      "method": null,
+      "address": "0x180db1dfb",
+      "decodedBytes": 733,
+      "bytesSha256": "5eb689252dfbdb133135e905d69ffd3905ef358677899ca50048a18de1401371",
+      "fullyDecoded": true,
+      "end": "0x180db20d8",
+      "instructions": [
+        "0x180db1eb1 cmp qword ptr [rbp + 0x20], 0",
+        "0x180db1eb6 je 0x180db1edf",
+        "0x180db1edf cmp qword ptr [rbp + 0x28], 0",
+        "0x180db1ee4 je 0x180db1f0d",
+        "0x180db1f0d xor edx, edx",
+        "0x180db1f0f mov rcx, rdi",
+        "0x180db1f12 call 0x180acab80 #78157",
+        "0x180db1f17 xor r8d, r8d",
+        "0x180db1f1a mov rdx, rax",
+        "0x180db1f1d mov rcx, rsi",
+        "0x180db1f20 call 0x180db1380 #87941",
+        "0x180db1f25 test al, al",
+        "0x180db1f27 je 0x180db20ba",
+        "0x180db1fe4 mov rbx, qword ptr [rax + 0x18]",
+        "0x180db1fe8 test rbx, rbx",
+        "0x180db1feb je 0x180db2204",
+        "0x180db1ff1 cmp qword ptr [rbx + 0x78], 0",
+        "0x180db1ff6 je 0x180db20ed",
+        "0x180db20ba xor al, al",
+        "0x180db20bc mov rbp, qword ptr [rsp + 0x98]",
+        "0x180db20c4 mov rbx, qword ptr [rsp + 0x90]",
+        "0x180db20cc mov r14, qword ptr [rsp + 0x70]",
+        "0x180db20d1 add rsp, 0x78",
+        "0x180db20d5 pop rdi",
+        "0x180db20d6 pop rsi",
+        "0x180db20d7 ret"
+      ]
+    },
+    {
+      "method": null,
+      "address": "0x180db20ed",
+      "decodedBytes": 256,
+      "bytesSha256": "cd9b2b44ef8d742bbd58f067b668ee9d6bc61c48145bb1b376b5c48365f53da9",
+      "fullyDecoded": true,
+      "end": "0x180db21ed",
+      "instructions": [
+        "0x180db20ed xor r8d, r8d",
+        "0x180db20f0 mov rdx, rdi",
+        "0x180db20f3 mov rcx, rsi",
+        "0x180db20f6 call 0x180db1070 #87943",
+        "0x180db20fb test al, al",
+        "0x180db20fd je 0x180db20ba",
+        "0x180db20ff xor r8d, r8d",
+        "0x180db2102 mov rdx, rdi",
+        "0x180db2105 mov rcx, rsi",
+        "0x180db2108 call 0x180db1c90 #87944",
+        "0x180db210d test al, al",
+        "0x180db210f je 0x180db20ba",
+        "0x180db2111 movzx edx, byte ptr [rbp + 0x18]",
+        "0x180db2115 xor r8d, r8d",
+        "0x180db2118 mov ecx, dword ptr [rdi + 0x20]",
+        "0x180db211b call 0x186a46f30 #228324",
+        "0x180db2120 test al, al",
+        "0x180db2122 je 0x180db20ba",
+        "0x180db2165 mov rcx, qword ptr [rcx + 0xe8]",
+        "0x180db216c test rcx, rcx",
+        "0x180db216f jne 0x180db21c4",
+        "0x180db2171 xor edx, edx",
+        "0x180db2173 mov rcx, rsi",
+        "0x180db2176 call 0x180db2a70 #87912",
+        "0x180db217b test rax, rax",
+        "0x180db217e je 0x180db220a",
+        "0x180db2184 mov rdx, qword ptr [rip + 0x7f3d7c5]",
+        "0x180db218b lea r8, [rsp + 0xa8]",
+        "0x180db2193 xor r9d, r9d",
+        "0x180db2196 mov rcx, rax",
+        "0x180db2199 call 0x18237aaa0 #31766",
+        "0x180db219e test al, al",
+        "0x180db21a0 je 0x180db21da",
+        "0x180db21a2 xor edx, edx",
+        "0x180db21a4 mov rcx, rdi",
+        "0x180db21a7 call 0x180acab80 #78157",
+        "0x180db21ac test rax, rax",
+        "0x180db21af je 0x180db220a",
+        "0x180db21b1 mov ecx, dword ptr [rax + 0x6c]",
+        "0x180db21b4 movsxd rax, dword ptr [rsp + 0xa8]",
+        "0x180db21bc cmp rcx, rax",
+        "0x180db21bf sete al",
+        "0x180db21c2 jmp 0x180db21d2",
+        "0x180db21d2 test al, al",
+        "0x180db21d4 je 0x180db20ba",
+        "0x180db21da xor r8d, r8d",
+        "0x180db21dd mov rdx, rdi",
+        "0x180db21e0 mov rcx, rsi",
+        "0x180db21e3 call 0x180db14d0 #87942",
+        "0x180db21e8 jmp 0x180db20bc"
+      ]
+    },
+    {
+      "method": {
+        "index": 33522,
+        "fullname": "Torappu.RuneData/Selector..ctor",
+        "slot": 65535,
+        "address": "0x18257a730",
+        "parameters": []
+      },
+      "address": "0x18257a730",
+      "decodedBytes": 48,
+      "bytesSha256": "254fdbcb3bfe79e0329ba674580d0890927a5909be9d82c68ae2420b151393d3",
+      "fullyDecoded": true,
+      "end": "0x18257a760",
+      "instructions": [
+        "0x18257a730 xor edx, edx",
+        "0x18257a732 mov dword ptr [rcx + 0x10], 0x3ff",
+        "0x18257a739 mov dword ptr [rcx + 0x14], 3",
+        "0x18257a740 mov dword ptr [rcx + 0x1c], 7",
+        "0x18257a747 mov dword ptr [rcx + 0x88], 3",
+        "0x18257a751 jmp 0x180527f60"
+      ]
+    },
+    {
+      "method": {
+        "index": 87944,
+        "fullname": "Torappu.Battle.Runes.Rune.VerifyUnitSide",
+        "slot": 65535,
+        "address": "0x180db1c90",
+        "parameters": [
+          "unit"
+        ]
+      },
+      "address": "0x180db1c90",
+      "decodedBytes": 209,
+      "bytesSha256": "97ee54d4773ead9fe064f06748dae556a97fe7856253f0ac3ef7f33564d44e5e",
+      "fullyDecoded": true,
+      "end": "0x180db1d61",
+      "instructions": [
+        "0x180db1d19 test rax, rax",
+        "0x180db1d1c je 0x180db1d5b",
+        "0x180db1d1e mov rax, qword ptr [rax + 0x18]",
+        "0x180db1d22 test rax, rax",
+        "0x180db1d25 je 0x180db1d5b",
+        "0x180db1d27 test rbx, rbx",
+        "0x180db1d2a je 0x180db1d5b",
+        "0x180db1d2c mov eax, dword ptr [rax + 0x1c]",
+        "0x180db1d2f and eax, dword ptr [rbx + 0x1c]",
+        "0x180db1d32 cmp eax, dword ptr [rbx + 0x1c]",
+        "0x180db1d35 sete al",
+        "0x180db1d38 mov rbx, qword ptr [rsp + 0x30]",
+        "0x180db1d3d add rsp, 0x20",
+        "0x180db1d41 pop rdi",
+        "0x180db1d42 ret"
+      ]
+    },
+    {
+      "method": {
+        "index": 228324,
+        "fullname": "Torappu.PlayerSideCategories.CheckBelongToMask",
+        "slot": 65535,
+        "address": "0x186a46f30",
+        "parameters": [
+          "playerSide",
+          "mask"
+        ]
+      },
+      "address": "0x186a46f30",
+      "decodedBytes": 48,
+      "bytesSha256": "837195e55de1354cb87885638f802888c6a8d0230c20b9123b530b87bdd05170",
+      "fullyDecoded": true,
+      "end": "0x186a46f60",
+      "instructions": [
+        "0x186a46f30 movzx eax, dl",
+        "0x186a46f33 test ecx, ecx",
+        "0x186a46f35 je 0x186a46f5b",
+        "0x186a46f37 test dl, dl",
+        "0x186a46f39 je 0x186a46f5b",
+        "0x186a46f3b cmp ecx, -1",
+        "0x186a46f3e je 0x186a46f58",
+        "0x186a46f40 cmp ecx, 5",
+        "0x186a46f43 je 0x186a46f58",
+        "0x186a46f45 cmp al, 0xff",
+        "0x186a46f47 je 0x186a46f58",
+        "0x186a46f49 mov edx, 1",
+        "0x186a46f4e shl edx, cl",
+        "0x186a46f50 and eax, edx",
+        "0x186a46f52 cmp eax, edx",
+        "0x186a46f54 sete al",
+        "0x186a46f57 ret",
+        "0x186a46f58 xor al, al",
+        "0x186a46f5a ret",
+        "0x186a46f5b mov al, 1",
+        "0x186a46f5d ret"
+      ]
+    },
+    {
+      "method": {
+        "index": 87942,
+        "fullname": "Torappu.Battle.Runes.Rune.VerifyHeightTypeMask",
+        "slot": 65535,
+        "address": "0x180db14d0",
+        "parameters": [
+          "character"
+        ]
+      },
+      "address": "0x180db14d0",
+      "decodedBytes": 245,
+      "bytesSha256": "3442a4153d4a9837454bb6efb793b124ab3a9d722cdc7d0690871d8fb8245296",
+      "fullyDecoded": true,
+      "end": "0x180db15c5",
+      "instructions": [
+        "0x180db1581 test rax, rax",
+        "0x180db1584 je 0x180db1699",
+        "0x180db158a mov rdi, qword ptr [rax + 0x18]",
+        "0x180db158e test rdi, rdi",
+        "0x180db1591 je 0x180db1699",
+        "0x180db1597 cmp dword ptr [rdi + 0x88], 0",
+        "0x180db159e je 0x180db1674",
+        "0x180db15a4 test rbx, rbx",
+        "0x180db15a7 je 0x180db1699",
+        "0x180db15ad xor edx, edx",
+        "0x180db15af mov rcx, rbx",
+        "0x180db15b2 call 0x180b4ed30 #79881",
+        "0x180db15b7 test al, al",
+        "0x180db15b9 jne 0x180db1674"
+      ]
+    }
+  ]
+}

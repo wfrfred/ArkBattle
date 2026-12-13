@@ -1,0 +1,1855 @@
+{
+  "provenance": {
+    "scope": "Default Windows x64 static paths only. Selected instructions with contiguous region SHA-256 from address to end (exclusive), crossing adjacent .pdata segments for #100586. Untested in game or XLua.",
+    "client": {
+      "dll": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/GameAssembly.dll",
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/native.py",
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    },
+    "location": {
+      "metadataRegistration": "0x188008920",
+      "modules": {
+        "Assembly-CSharp.dll": {
+          "address": 6564982640,
+          "methodPointers": 6587164448,
+          "count": 227964,
+          "fileBacked": true
+        }
+      }
+    },
+    "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+    "decoder": {
+      "path": "/home/wfrfred/workspace/ArkBattle/docs/research/evidence/targeting-pipeline-20261109/content/extract_content.py",
+      "bytes": 12906,
+      "sha256": "37504c156e11e55c9c06174980fb1617281690ab3b01db9caa9dfd28937f5faa"
+    }
+  },
+  "result": [
+    {
+      "method": {
+        "nameIndex": 2551796,
+        "declaringType": 10352,
+        "returnType": 46495,
+        "parameterStart": 68171,
+        "genericContainerIndex": -1,
+        "token": 100730583,
+        "flags": 134,
+        "iflags": 0,
+        "slot": 65535,
+        "parameterCount": 2,
+        "index": 67286,
+        "image": "Assembly-CSharp.dll",
+        "address": 6449832400,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Deck.ActivateHiddenCard",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 1101988,
+            "token": 134285905,
+            "typeIndex": 97731,
+            "index": 68171,
+            "name": "card",
+            "typeName": "Torappu.Battle.Deck/Card"
+          },
+          {
+            "nameIndex": 2497956,
+            "token": 134285906,
+            "typeIndex": 79313,
+            "index": 68172,
+            "name": "hiddenKey",
+            "typeName": "string"
+          }
+        ]
+      },
+      "address": "0x18070a1d0",
+      "end": "0x18070a3c0",
+      "bytesSha256": "ecb58ab13606b919a43cb1a240abec9f82923f8e1e7421f5db4914f67e43c7e6",
+      "instructions": [
+        "0x18070a257 4885ff test rdi, rdi",
+        "0x18070a25a 0f845a010000 je 0x18070a3ba",
+        "0x18070a260 33d2 xor edx, edx",
+        "0x18070a262 488bcf mov rcx, rdi",
+        "0x18070a265 e8b6a4ffff call 0x180704720 Torappu.Battle.Deck/Card.get_isHidden",
+        "0x18070a26a 84c0 test al, al",
+        "0x18070a26c 7505 jne 0x18070a273",
+        "0x18070a26e e932010000 jmp 0x18070a3a5",
+        "0x18070a273 4533c9 xor r9d, r9d",
+        "0x18070a276 4c8bc6 mov r8, rsi",
+        "0x18070a279 33d2 xor edx, edx",
+        "0x18070a27b 488bcf mov rcx, rdi",
+        "0x18070a27e e8fd63ffff call 0x180700680 Torappu.Battle.Deck/Card.SetHidden",
+        "0x18070a370 33d2 xor edx, edx",
+        "0x18070a372 488bcf mov rcx, rdi",
+        "0x18070a375 e8a6a3ffff call 0x180704720 Torappu.Battle.Deck/Card.get_isHidden",
+        "0x18070a37a 84c0 test al, al",
+        "0x18070a37c 750e jne 0x18070a38c",
+        "0x18070a37e 4533c0 xor r8d, r8d",
+        "0x18070a381 488bd7 mov rdx, rdi",
+        "0x18070a384 488bcd mov rcx, rbp",
+        "0x18070a387 e894200000 call 0x18070c420 Torappu.Battle.Deck.OnCardListChanged",
+        "0x18070a38c b001 mov al, 1",
+        "0x18070a38e eb15 jmp 0x18070a3a5"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 2551823,
+        "declaringType": 10352,
+        "returnType": 46495,
+        "parameterStart": 68173,
+        "genericContainerIndex": -1,
+        "token": 100730584,
+        "flags": 134,
+        "iflags": 0,
+        "slot": 65535,
+        "parameterCount": 3,
+        "index": 67287,
+        "image": "Assembly-CSharp.dll",
+        "address": 6449839984,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Deck.HideCard",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 1101988,
+            "token": 134285907,
+            "typeIndex": 97731,
+            "index": 68173,
+            "name": "card",
+            "typeName": "Torappu.Battle.Deck/Card"
+          },
+          {
+            "nameIndex": 2551815,
+            "token": 134285908,
+            "typeIndex": 79313,
+            "index": 68174,
+            "name": "hideKey",
+            "typeName": "string"
+          },
+          {
+            "nameIndex": 536793,
+            "token": 134285909,
+            "typeIndex": 46520,
+            "index": 68175,
+            "name": "force",
+            "typeName": "bool"
+          }
+        ]
+      },
+      "address": "0x18070bf70",
+      "end": "0x18070c046",
+      "bytesSha256": "995dbcd0abada83da94546a98aa8774fa379ce4a6d40fd2c6ad49ad7f32fc2ef",
+      "instructions": [
+        "0x18070bf84 803d3e209e0800 cmp byte ptr [rip + 0x89e203e], 0",
+        "0x18070bf8b 410fb6f1 movzx esi, r9b",
+        "0x18070bf8f 498be8 mov rbp, r8",
+        "0x18070bf92 488bda mov rbx, rdx",
+        "0x18070bf95 488bf9 mov rdi, rcx",
+        "0x18070bfc7 4885db test rbx, rbx",
+        "0x18070bfca 7474 je 0x18070c040",
+        "0x18070bfcc 33d2 xor edx, edx",
+        "0x18070bfce 488bcb mov rcx, rbx",
+        "0x18070bfd1 e84a87ffff call 0x180704720 Torappu.Battle.Deck/Card.get_isHidden",
+        "0x18070bfd6 3401 xor al, 1",
+        "0x18070bfd8 400ac6 or al, sil",
+        "0x18070bfdb 7502 jne 0x18070bfdf",
+        "0x18070bfdd eb4c jmp 0x18070c02b",
+        "0x18070bfdf 4533c9 xor r9d, r9d",
+        "0x18070bfe2 4c8bc5 mov r8, rbp",
+        "0x18070bfe5 b201 mov dl, 1",
+        "0x18070bfe7 488bcb mov rcx, rbx",
+        "0x18070bfea e89146ffff call 0x180700680 Torappu.Battle.Deck/Card.SetHidden",
+        "0x18070bfef 33d2 xor edx, edx",
+        "0x18070bff1 488bcb mov rcx, rbx",
+        "0x18070bff4 e82787ffff call 0x180704720 Torappu.Battle.Deck/Card.get_isHidden",
+        "0x18070bff9 84c0 test al, al",
+        "0x18070bffb 740e je 0x18070c00b",
+        "0x18070bffd 4533c0 xor r8d, r8d",
+        "0x18070c000 488bd3 mov rdx, rbx",
+        "0x18070c003 488bcf mov rcx, rdi",
+        "0x18070c006 e815040000 call 0x18070c420 Torappu.Battle.Deck.OnCardListChanged",
+        "0x18070c00b b001 mov al, 1",
+        "0x18070c00d eb1c jmp 0x18070c02b"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 403668,
+        "declaringType": 14393,
+        "returnType": 46495,
+        "parameterStart": 95273,
+        "genericContainerIndex": -1,
+        "token": 100763237,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 6,
+        "parameterCount": 3,
+        "index": 99940,
+        "image": "Assembly-CSharp.dll",
+        "address": 6460365872,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Action.Nodes/HideCardByTokenOrHostUid.Execute",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 3124,
+            "token": 134313018,
+            "typeIndex": 46380,
+            "index": 95273,
+            "name": "blackboard",
+            "typeName": "Torappu.Blackboard"
+          },
+          {
+            "nameIndex": 446817,
+            "token": 134313019,
+            "typeIndex": 91562,
+            "index": 95274,
+            "name": "sourceType",
+            "typeName": "Torappu.Battle.Action.ActionNode/SourceType"
+          },
+          {
+            "nameIndex": 446828,
+            "token": 134313020,
+            "typeIndex": 32922,
+            "index": 95275,
+            "name": "snapshot",
+            "typeName": "Torappu.Battle.Context/Snapshot&"
+          }
+        ]
+      },
+      "address": "0x181115c30",
+      "end": "0x181115e0a",
+      "bytesSha256": "f00dec70ac2436385557b53078de32c0bd65606a93ca35ec0753b7d2d02fc87c",
+      "instructions": [
+        "0x181115d4b 33d2 xor edx, edx",
+        "0x181115d4d 488bcb mov rcx, rbx",
+        "0x181115d50 e80b7a9bff call 0x180acd760 Torappu.Battle.Character.get_tokenOrHostUid",
+        "0x181115d55 85c0 test eax, eax",
+        "0x181115d57 7476 je 0x181115dcf",
+        "0x181115d59 488b0d2885c707 mov rcx, qword ptr [rip + 0x7c78528]",
+        "0x181115d60 e84bd85504 call 0x1856735b0",
+        "0x181115d65 4885c0 test rax, rax",
+        "0x181115d68 0f8496000000 je 0x181115e04",
+        "0x181115d6e 8b5320 mov edx, dword ptr [rbx + 0x20]",
+        "0x181115d71 4533c0 xor r8d, r8d",
+        "0x181115d74 488bc8 mov rcx, rax",
+        "0x181115d77 e8745754ff call 0x18065b4f0 Torappu.Battle.BattleController.GetDeck",
+        "0x181115d7c 488bf8 mov rdi, rax",
+        "0x181115d7f 4885c0 test rax, rax",
+        "0x181115d82 744b je 0x181115dcf",
+        "0x181115d84 33d2 xor edx, edx",
+        "0x181115d86 488bcb mov rcx, rbx",
+        "0x181115d89 e8d2799bff call 0x180acd760 Torappu.Battle.Character.get_tokenOrHostUid",
+        "0x181115d8e 4533c0 xor r8d, r8d",
+        "0x181115d91 8bd0 mov edx, eax",
+        "0x181115d93 488bcf mov rcx, rdi",
+        "0x181115d96 e8f55b5fff call 0x18070b990 Torappu.Battle.Deck.FindCard",
+        "0x181115d9b 4885c0 test rax, rax",
+        "0x181115d9e 742f je 0x181115dcf",
+        "0x181115da0 807e2100 cmp byte ptr [rsi + 0x21], 0",
+        "0x181115da4 488bd0 mov rdx, rax",
+        "0x181115da7 4c8b4618 mov r8, qword ptr [rsi + 0x18]",
+        "0x181115dab 488bcf mov rcx, rdi",
+        "0x181115dae 740a je 0x181115dba",
+        "0x181115db0 4533c9 xor r9d, r9d",
+        "0x181115db3 e818445fff call 0x18070a1d0 Torappu.Battle.Deck.ActivateHiddenCard",
+        "0x181115db8 eb35 jmp 0x181115def",
+        "0x181115dba 440fb64e20 movzx r9d, byte ptr [rsi + 0x20]",
+        "0x181115dbf 48c744242000000000 mov qword ptr [rsp + 0x20], 0",
+        "0x181115dc8 e8a3615fff call 0x18070bf70 Torappu.Battle.Deck.HideCard",
+        "0x181115dcd eb20 jmp 0x181115def",
+        "0x181115dcf 32c0 xor al, al",
+        "0x181115dd1 eb1c jmp 0x181115def"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 403668,
+        "declaringType": 15654,
+        "returnType": 46495,
+        "parameterStart": 99447,
+        "genericContainerIndex": -1,
+        "token": 100767376,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 6,
+        "parameterCount": 3,
+        "index": 104079,
+        "image": "Assembly-CSharp.dll",
+        "address": 6461881024,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard.Execute",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 3124,
+            "token": 134317192,
+            "typeIndex": 46380,
+            "index": 99447,
+            "name": "blackboard",
+            "typeName": "Torappu.Blackboard"
+          },
+          {
+            "nameIndex": 446817,
+            "token": 134317193,
+            "typeIndex": 91562,
+            "index": 99448,
+            "name": "sourceType",
+            "typeName": "Torappu.Battle.Action.ActionNode/SourceType"
+          },
+          {
+            "nameIndex": 446828,
+            "token": 134317194,
+            "typeIndex": 32922,
+            "index": 99449,
+            "name": "snapshot",
+            "typeName": "Torappu.Battle.Context/Snapshot&"
+          }
+        ]
+      },
+      "address": "0x181287ac0",
+      "end": "0x18128812b",
+      "bytesSha256": "4b1230e1b4be545590640d7ecea56bc3cfc80f35218ee21c0874abd1e2564bc6",
+      "instructions": [
+        "0x181287c76 33d2 xor edx, edx",
+        "0x181287c78 498b4d18 mov rcx, qword ptr [r13 + 0x18]",
+        "0x181287c7c e85fd9e804 call 0x1861155e0 System.String.IsNullOrEmpty",
+        "0x181287c81 84c0 test al, al",
+        "0x181287c83 0f85a1030000 jne 0x18128802a",
+        "0x181287c89 4885ff test rdi, rdi",
+        "0x181287c8c 0f848d040000 je 0x18128811f",
+        "0x181287c92 4c89742420 mov qword ptr [rsp + 0x20], r14",
+        "0x181287c97 4533c9 xor r9d, r9d",
+        "0x181287c9a 4c8d442438 lea r8, [rsp + 0x38]",
+        "0x181287c9f 498b5518 mov rdx, qword ptr [r13 + 0x18]",
+        "0x181287ca3 488bcf mov rcx, rdi",
+        "0x181287ca6 e8c5a34bff call 0x180742070 Torappu.Battle.Entity.TryFindFirstAttachedAbility",
+        "0x181287cab 84c0 test al, al",
+        "0x181287cad 0f845c030000 je 0x18128800f",
+        "0x181287cb3 488b7c2438 mov rdi, qword ptr [rsp + 0x38]",
+        "0x181287cb8 488b0df98fa007 mov rcx, qword ptr [rip + 0x7a08ff9]",
+        "0x181287cbf 83b9e000000000 cmp dword ptr [rcx + 0xe0], 0",
+        "0x181287cc6 7505 jne 0x181287ccd",
+        "0x181287cc8 e833ea21ff call 0x1804a6700",
+        "0x181287ccd 4533c0 xor r8d, r8d",
+        "0x181287cd0 33d2 xor edx, edx",
+        "0x181287cd2 488bcf mov rcx, rdi",
+        "0x181287cd5 e8b6fac405 call 0x186ed7790 UnityEngine.Object.op_Equality",
+        "0x181287cda 84c0 test al, al",
+        "0x181287cdc 0f852d030000 jne 0x18128800f",
+        "0x181287ce2 488b4c2438 mov rcx, qword ptr [rsp + 0x38]",
+        "0x181287ce7 4885c9 test rcx, rcx",
+        "0x181287cea 0f842a040000 je 0x18128811a",
+        "0x181287cf0 33d2 xor edx, edx",
+        "0x181287cf2 e8595838ff call 0x18060d550 Torappu.Battle.Ability.get_blackboard",
+        "0x181287cf7 4885c0 test rax, rax",
+        "0x181287cfa 0f840f030000 je 0x18128800f",
+        "0x181287d00 488b0d8165b007 mov rcx, qword ptr [rip + 0x7b06581]",
+        "0x181287d07 e8a4b83e04 call 0x1856735b0",
+        "0x181287d0c 4885c0 test rax, rax",
+        "0x181287d0f 0f8400040000 je 0x181288115",
+        "0x181287d15 4533c0 xor r8d, r8d",
+        "0x181287d18 33d2 xor edx, edx",
+        "0x181287d1a 488bc8 mov rcx, rax",
+        "0x181287d1d e8ce373dff call 0x18065b4f0 Torappu.Battle.BattleController.GetDeck",
+        "0x181287d22 4c8be0 mov r12, rax",
+        "0x181287d25 458bfe mov r15d, r14d",
+        "0x181287d28 4885c0 test rax, rax",
+        "0x181287d2b 0f84df030000 je 0x181288110",
+        "0x181287d31 33d2 xor edx, edx",
+        "0x181287d33 488bc8 mov rcx, rax",
+        "0x181287d36 e8859348ff call 0x1807110c0 Torappu.Battle.Deck.get_cards",
+        "0x181287d3b 488b158e04a707 mov rdx, qword ptr [rip + 0x7a7048e]",
+        "0x181287d42 488bc8 mov rcx, rax",
+        "0x181287d45 e846754d03 call 0x18475f290",
+        "0x181287d4a 89442434 mov dword ptr [rsp + 0x34], eax",
+        "0x181287d4e 6690 nop",
+        "0x181287d50 33d2 xor edx, edx",
+        "0x181287d52 498bcc mov rcx, r12",
+        "0x181287d55 443bf8 cmp r15d, eax",
+        "0x181287d58 0f8d89010000 jge 0x181287ee7",
+        "0x181287d8f e8bcc347ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287d94 4885c0 test rax, rax",
+        "0x181287d97 0f843c030000 je 0x1812880d9",
+        "0x181287d9d 81787080000000 cmp dword ptr [rax + 0x70], 0x80",
+        "0x181287da4 0f8431010000 je 0x181287edb",
+        "0x181287daa 33d2 xor edx, edx",
+        "0x181287dac 488bcf mov rcx, rdi",
+        "0x181287daf e89cc347ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287db4 4885c0 test rax, rax",
+        "0x181287db7 0f8417030000 je 0x1812880d4",
+        "0x181287dbd 81787000010000 cmp dword ptr [rax + 0x70], 0x100",
+        "0x181287dc4 0f8411010000 je 0x181287edb",
+        "0x181287dca 41837d2000 cmp dword ptr [r13 + 0x20], 0",
+        "0x181287dcf 7475 je 0x181287e46",
+        "0x181287dd1 41837d2001 cmp dword ptr [r13 + 0x20], 1",
+        "0x181287dd6 0f85b1000000 jne 0x181287e8d",
+        "0x181287ddc 488b4c2438 mov rcx, qword ptr [rsp + 0x38]",
+        "0x181287de1 4885c9 test rcx, rcx",
+        "0x181287de4 0f84cc020000 je 0x1812880b6",
+        "0x181287dea 33d2 xor edx, edx",
+        "0x181287dec e85f5738ff call 0x18060d550 Torappu.Battle.Ability.get_blackboard",
+        "0x181287df1 488bf0 mov rsi, rax",
+        "0x181287df4 33d2 xor edx, edx",
+        "0x181287df6 488bcf mov rcx, rdi",
+        "0x181287df9 e852c347ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287dfe 4885c0 test rax, rax",
+        "0x181287e01 0f84aa020000 je 0x1812880b1",
+        "0x181287e07 448b706c mov r14d, dword ptr [rax + 0x6c]",
+        "0x181287e0b 488b0d2eb5b207 mov rcx, qword ptr [rip + 0x7b2b52e]",
+        "0x181287e12 83b9e000000000 cmp dword ptr [rcx + 0xe0], 0",
+        "0x181287e19 7505 jne 0x181287e20",
+        "0x181287e1b e8e0e821ff call 0x1804a6700",
+        "0x181287e20 33d2 xor edx, edx",
+        "0x181287e22 418bce mov ecx, r14d",
+        "0x181287e25 e886ad7f05 call 0x186a82bb0 Torappu.HGString.UInt2Str",
+        "0x181287e2a 4885f6 test rsi, rsi",
+        "0x181287e2d 0f8479020000 je 0x1812880ac",
+        "0x181287e33 4533c0 xor r8d, r8d",
+        "0x181287e36 488bd0 mov rdx, rax",
+        "0x181287e39 488bce mov rcx, rsi",
+        "0x181287e3c e86f130f01 call 0x1823791b0 Torappu.Blackboard.ContainsKey",
+        "0x181287e41 4533f6 xor r14d, r14d",
+        "0x181287e44 eb43 jmp 0x181287e89",
+        "0x181287e89 84c0 test al, al",
+        "0x181287e8b 754e jne 0x181287edb",
+        "0x181287e8d 4c89742420 mov qword ptr [rsp + 0x20], r14",
+        "0x181287e92 4533c9 xor r9d, r9d",
+        "0x181287e95 4c8b0584ccae07 mov r8, qword ptr [rip + 0x7aecc84]",
+        "0x181287e9c 488bd7 mov rdx, rdi",
+        "0x181287e9f 498bcc mov rcx, r12",
+        "0x181287ea2 e8c94048ff call 0x18070bf70 Torappu.Battle.Deck.HideCard",
+        "0x181287ea7 488b742440 mov rsi, qword ptr [rsp + 0x40]",
+        "0x181287eac 33d2 xor edx, edx",
+        "0x181287eae 488bcf mov rcx, rdi",
+        "0x181287eb1 e89ac247ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287eb6 4885c0 test rax, rax",
+        "0x181287eb9 0f8401020000 je 0x1812880c0",
+        "0x181287ebf 4885f6 test rsi, rsi",
+        "0x181287ec2 0f84f3010000 je 0x1812880bb",
+        "0x181287ec8 4c8b05b165ac07 mov r8, qword ptr [rip + 0x7ac65b1]",
+        "0x181287ecf 488b5010 mov rdx, qword ptr [rax + 0x10]",
+        "0x181287ed3 488bce mov rcx, rsi",
+        "0x181287ed6 e8f5a329ff call 0x1805222d0",
+        "0x181287edb 41ffc7 inc r15d",
+        "0x181287ede 8b442434 mov eax, dword ptr [rsp + 0x34]",
+        "0x181287ee2 e969feffff jmp 0x181287d50",
+        "0x181287f42 e809c247ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287f47 4885c0 test rax, rax",
+        "0x181287f4a 0f84b1010000 je 0x181288101",
+        "0x181287f50 81787080000000 cmp dword ptr [rax + 0x70], 0x80",
+        "0x181287f57 741c je 0x181287f75",
+        "0x181287f59 33d2 xor edx, edx",
+        "0x181287f5b 488bcf mov rcx, rdi",
+        "0x181287f5e e8edc147ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287f63 4885c0 test rax, rax",
+        "0x181287f66 0f8481010000 je 0x1812880ed",
+        "0x181287f6c 81787000010000 cmp dword ptr [rax + 0x70], 0x100",
+        "0x181287f73 757a jne 0x181287fef",
+        "0x181287f75 33d2 xor edx, edx",
+        "0x181287f77 488bcf mov rcx, rdi",
+        "0x181287f7a e8d1c147ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287f7f 4885c0 test rax, rax",
+        "0x181287f82 0f8474010000 je 0x1812880fc",
+        "0x181287f88 33d2 xor edx, edx",
+        "0x181287f8a 488b8898000000 mov rcx, qword ptr [rax + 0x98]",
+        "0x181287f91 e84ad6e804 call 0x1861155e0 System.String.IsNullOrEmpty",
+        "0x181287f96 84c0 test al, al",
+        "0x181287f98 7555 jne 0x181287fef",
+        "0x181287f9a 4c8b742440 mov r14, qword ptr [rsp + 0x40]",
+        "0x181287f9f 33d2 xor edx, edx",
+        "0x181287fa1 488bcf mov rcx, rdi",
+        "0x181287fa4 e8a7c147ff call 0x180704150 Torappu.Battle.Deck/Card.get_data",
+        "0x181287fa9 4885c0 test rax, rax",
+        "0x181287fac 0f8445010000 je 0x1812880f7",
+        "0x181287fb2 4d85f6 test r14, r14",
+        "0x181287fb5 0f8437010000 je 0x1812880f2",
+        "0x181287fbb 4c8b05ae6bac07 mov r8, qword ptr [rip + 0x7ac6bae]",
+        "0x181287fc2 488b9098000000 mov rdx, qword ptr [rax + 0x98]",
+        "0x181287fc9 498bce mov rcx, r14",
+        "0x181287fcc e85f7fd803 call 0x18500ff30",
+        "0x181287fd1 84c0 test al, al",
+        "0x181287fd3 741a je 0x181287fef",
+        "0x181287fd5 4c896c2420 mov qword ptr [rsp + 0x20], r13",
+        "0x181287fda 4533c9 xor r9d, r9d",
+        "0x181287fdd 4c8b053ccbae07 mov r8, qword ptr [rip + 0x7aecb3c]",
+        "0x181287fe4 488bd7 mov rdx, rdi",
+        "0x181287fe7 498bcc mov rcx, r12",
+        "0x181287fea e8813f48ff call 0x18070bf70 Torappu.Battle.Deck.HideCard",
+        "0x181287fef ffc6 inc esi",
+        "0x181287ff1 e90effffff jmp 0x181287f04"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 403668,
+        "declaringType": 14392,
+        "returnType": 46495,
+        "parameterStart": 95270,
+        "genericContainerIndex": -1,
+        "token": 100763234,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 6,
+        "parameterCount": 3,
+        "index": 99937,
+        "image": "Assembly-CSharp.dll",
+        "address": 6460365328,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Action.Nodes/HideCardById.Execute",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 3124,
+            "token": 134313015,
+            "typeIndex": 46380,
+            "index": 95270,
+            "name": "blackboard",
+            "typeName": "Torappu.Blackboard"
+          },
+          {
+            "nameIndex": 446817,
+            "token": 134313016,
+            "typeIndex": 91562,
+            "index": 95271,
+            "name": "sourceType",
+            "typeName": "Torappu.Battle.Action.ActionNode/SourceType"
+          },
+          {
+            "nameIndex": 446828,
+            "token": 134313017,
+            "typeIndex": 32922,
+            "index": 95272,
+            "name": "snapshot",
+            "typeName": "Torappu.Battle.Context/Snapshot&"
+          }
+        ]
+      },
+      "address": "0x181115a10",
+      "end": "0x181115b62",
+      "bytesSha256": "35a044e222de3da05f937a3118d8ab34aa24ae9b34f76dc5c528f4da27fe143e",
+      "instructions": [
+        "0x181115a9f 488b15aa0ebf07 mov rdx, qword ptr [rip + 0x7bf0eaa]",
+        "0x181115aa6 48894c2420 mov qword ptr [rsp + 0x20], rcx",
+        "0x181115aab 488bcb mov rcx, rbx",
+        "0x181115aae 4c8b80b8000000 mov r8, qword ptr [rax + 0xb8]",
+        "0x181115ab5 4d8b00 mov r8, qword ptr [r8]",
+        "0x181115ab8 e873462601 call 0x18237a130 Torappu.Blackboard.GetStringOrDefault",
+        "0x181115abd 33d2 xor edx, edx",
+        "0x181115abf 488bc8 mov rcx, rax",
+        "0x181115ac2 488be8 mov rbp, rax",
+        "0x181115ac5 e816fbff04 call 0x1861155e0 System.String.IsNullOrEmpty",
+        "0x181115aca 84c0 test al, al",
+        "0x181115acc 7558 jne 0x181115b26",
+        "0x181115ace 488b0db387c707 mov rcx, qword ptr [rip + 0x7c787b3]",
+        "0x181115ad5 e8d6da5504 call 0x1856735b0",
+        "0x181115ada 4885c0 test rax, rax",
+        "0x181115add 747d je 0x181115b5c",
+        "0x181115adf 4533c0 xor r8d, r8d",
+        "0x181115ae2 33d2 xor edx, edx",
+        "0x181115ae4 488bc8 mov rcx, rax",
+        "0x181115ae7 e8045a54ff call 0x18065b4f0 Torappu.Battle.BattleController.GetDeck",
+        "0x181115aec 488bd8 mov rbx, rax",
+        "0x181115aef 4885c0 test rax, rax",
+        "0x181115af2 7432 je 0x181115b26",
+        "0x181115af4 4533c0 xor r8d, r8d",
+        "0x181115af7 488bd5 mov rdx, rbp",
+        "0x181115afa 488bc8 mov rcx, rax",
+        "0x181115afd e86e5c5fff call 0x18070b770 Torappu.Battle.Deck.FindCardById",
+        "0x181115b02 4885c0 test rax, rax",
+        "0x181115b05 741f je 0x181115b26",
+        "0x181115b07 440fb64f18 movzx r9d, byte ptr [rdi + 0x18]",
+        "0x181115b0c 488bd0 mov rdx, rax",
+        "0x181115b0f 4c8b4710 mov r8, qword ptr [rdi + 0x10]",
+        "0x181115b13 488bcb mov rcx, rbx",
+        "0x181115b16 48c744242000000000 mov qword ptr [rsp + 0x20], 0",
+        "0x181115b1f e84c645fff call 0x18070bf70 Torappu.Battle.Deck.HideCard",
+        "0x181115b24 eb20 jmp 0x181115b46"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 403668,
+        "declaringType": 14564,
+        "returnType": 46495,
+        "parameterStart": 95962,
+        "genericContainerIndex": -1,
+        "token": 100763883,
+        "flags": 198,
+        "iflags": 0,
+        "slot": 6,
+        "parameterCount": 3,
+        "index": 100586,
+        "image": "Assembly-CSharp.dll",
+        "address": 6460768656,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Action.Nodes/HideCard.Execute",
+        "returnTypeName": "bool",
+        "parameters": [
+          {
+            "nameIndex": 3124,
+            "token": 134313707,
+            "typeIndex": 46380,
+            "index": 95962,
+            "name": "blackboard",
+            "typeName": "Torappu.Blackboard"
+          },
+          {
+            "nameIndex": 446817,
+            "token": 134313708,
+            "typeIndex": 91562,
+            "index": 95963,
+            "name": "sourceType",
+            "typeName": "Torappu.Battle.Action.ActionNode/SourceType"
+          },
+          {
+            "nameIndex": 446828,
+            "token": 134313709,
+            "typeIndex": 32922,
+            "index": 95964,
+            "name": "snapshot",
+            "typeName": "Torappu.Battle.Context/Snapshot&"
+          }
+        ]
+      },
+      "address": "0x181178190",
+      "end": "0x18117840f",
+      "bytesSha256": "13c89da745ceeb162043214448f46d0dca49811b806650bf5aed0ab8ca9f3c92",
+      "instructions": [
+        "0x1811782e2 4c8b4710 mov r8, qword ptr [rdi + 0x10]",
+        "0x1811782e6 41b101 mov r9b, 1",
+        "0x1811782e9 488b1560e6b807 mov rdx, qword ptr [rip + 0x7b8e660]",
+        "0x1811782f0 498bce mov rcx, r14",
+        "0x1811782f3 48c744242000000000 mov qword ptr [rsp + 0x20], 0",
+        "0x1811782fc e82f1e2001 call 0x18237a130 Torappu.Blackboard.GetStringOrDefault",
+        "0x181178301 488d4b18 lea rcx, [rbx + 0x18]",
+        "0x181178305 48894318 mov qword ptr [rbx + 0x18], rax",
+        "0x181178309 488bd0 mov rdx, rax",
+        "0x18117830c e88fdc32ff call 0x1804a5fa0",
+        "0x181178311 488b4b18 mov rcx, qword ptr [rbx + 0x18]",
+        "0x181178315 33d2 xor edx, edx",
+        "0x181178317 e8c4d2f904 call 0x1861155e0 System.String.IsNullOrEmpty",
+        "0x18117831c 84c0 test al, al",
+        "0x18117834b 4c8b05a6b3bf07 mov r8, qword ptr [rip + 0x7bfb3a6]",
+        "0x181178352 4533c9 xor r9d, r9d",
+        "0x181178355 488bd3 mov rdx, rbx",
+        "0x181178358 488bc8 mov rcx, rax",
+        "0x18117835b e8d07d8500 call 0x1819d0130 BitBenderGames.AbstractTouchInputController/PinchUpdateExtendedDelegate..ctor,System.IOAsyncCallback..ctor",
+        "0x181178360 4d85f6 test r14, r14",
+        "0x181178363 0f84d4000000 je 0x18117843d",
+        "0x181178369 4533c9 xor r9d, r9d",
+        "0x18117836c 4c8bc6 mov r8, rsi",
+        "0x18117836f 418bd7 mov edx, r15d",
+        "0x181178372 498bce mov rcx, r14",
+        "0x181178375 e826294eff call 0x18065aca0 Torappu.Battle.BattleController.ForeachCard",
+        "0x18117837a 488b154ffeb707 mov rdx, qword ptr [rip + 0x7b7fe4f]",
+        "0x181178381 33db xor ebx, ebx",
+        "0x181178383 488b4f20 mov rcx, qword ptr [rdi + 0x20]",
+        "0x181178387 e8046f5e03 call 0x18475f290",
+        "0x18117838c 8bf0 mov esi, eax",
+        "0x18117838e 85c0 test eax, eax",
+        "0x181178390 7e3e jle 0x1811783d0",
+        "0x181178392 488b4f20 mov rcx, qword ptr [rdi + 0x20]",
+        "0x181178396 4885c9 test rcx, rcx",
+        "0x181178399 0f849e000000 je 0x18117843d",
+        "0x18117839f 4c8b05f2f8bb07 mov r8, qword ptr [rip + 0x7bbf8f2]",
+        "0x1811783a6 8bd3 mov edx, ebx",
+        "0x1811783a8 e8d389c703 call 0x184df0d80",
+        "0x1811783ad 4885c0 test rax, rax",
+        "0x1811783b0 0f8487000000 je 0x18117843d",
+        "0x1811783b6 4c8b0563c7bf07 mov r8, qword ptr [rip + 0x7bfc763]",
+        "0x1811783bd 4533c9 xor r9d, r9d",
+        "0x1811783c0 b201 mov dl, 1",
+        "0x1811783c2 488bc8 mov rcx, rax",
+        "0x1811783c5 e8b68258ff call 0x180700680 Torappu.Battle.Deck/Card.SetHidden",
+        "0x1811783ca ffc3 inc ebx",
+        "0x1811783cc 3bde cmp ebx, esi",
+        "0x1811783ce 7cc2 jl 0x181178392"
+      ]
+    },
+    {
+      "method": {
+        "nameIndex": 3457389,
+        "declaringType": 14563,
+        "returnType": 85307,
+        "parameterStart": 95967,
+        "genericContainerIndex": -1,
+        "token": 100763887,
+        "flags": 131,
+        "iflags": 0,
+        "slot": 65535,
+        "parameterCount": 1,
+        "index": 100590,
+        "image": "Assembly-CSharp.dll",
+        "address": 6460792816,
+        "addressStatus": "file-backed",
+        "fullname": "Torappu.Battle.Action.Nodes/HideCard/<>c__DisplayClass5_0.<Execute>b__0",
+        "returnTypeName": "void",
+        "parameters": [
+          {
+            "nameIndex": 1105185,
+            "token": 134313712,
+            "typeIndex": 35318,
+            "index": 95967,
+            "name": "cards",
+            "typeName": "Torappu.Battle.Deck/Card[]"
+          }
+        ]
+      },
+      "address": "0x18117dff0",
+      "end": "0x18117e15b",
+      "bytesSha256": "8587eee2d936cd3c548ca22ea8cd0b747e83dbd2556400d6326e9f226beb4b61",
+      "instructions": [
+        "0x18117e0a0 3b7e18 cmp edi, dword ptr [rsi + 0x18]",
+        "0x18117e0a3 0f83ac000000 jae 0x18117e155",
+        "0x18117e0a9 807d1800 cmp byte ptr [rbp + 0x18], 0",
+        "0x18117e0ad 498b1e mov rbx, qword ptr [r14]",
+        "0x18117e0b0 7417 je 0x18117e0c9",
+        "0x18117e0b2 4885db test rbx, rbx",
+        "0x18117e0b5 0f8494000000 je 0x18117e14f",
+        "0x18117e0bb 33d2 xor edx, edx",
+        "0x18117e0bd 488bcb mov rcx, rbx",
+        "0x18117e0c0 e87b6758ff call 0x180704840 Torappu.Battle.Deck/Card.get_isInHand",
+        "0x18117e0c5 84c0 test al, al",
+        "0x18117e0c7 743d je 0x18117e106",
+        "0x18117e0c9 4885db test rbx, rbx",
+        "0x18117e0cc 0f847d000000 je 0x18117e14f",
+        "0x18117e0d2 33d2 xor edx, edx",
+        "0x18117e0d4 488bcb mov rcx, rbx",
+        "0x18117e0d7 e8746c58ff call 0x180704d50 Torappu.Battle.Deck/Card.get_key",
+        "0x18117e0dc 4533c0 xor r8d, r8d",
+        "0x18117e0df 498bd7 mov rdx, r15",
+        "0x18117e0e2 488bc8 mov rcx, rax",
+        "0x18117e0e5 e8a647f904 call 0x186112890 System.String.Equals,System.String.op_Equality",
+        "0x18117e0ea 84c0 test al, al",
+        "0x18117e0ec 7418 je 0x18117e106",
+        "0x18117e0ee 488b4d20 mov rcx, qword ptr [rbp + 0x20]",
+        "0x18117e0f2 4885c9 test rcx, rcx",
+        "0x18117e0f5 7458 je 0x18117e14f",
+        "0x18117e0f7 4c8b05a276bb07 mov r8, qword ptr [rip + 0x7bb76a2]",
+        "0x18117e0fe 488bd3 mov rdx, rbx",
+        "0x18117e101 e8ca413aff call 0x1805222d0"
+      ]
+    }
+  ],
+  "metadata": [
+    {
+      "type": "Torappu.Battle.BattleEntityData",
+      "index": 11775,
+      "fields": [
+        {
+          "nameIndex": 4551,
+          "typeIndex": 79318,
+          "token": 67199615,
+          "index": 90750,
+          "name": "id",
+          "typeName": "string",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.BattleCharacterData",
+      "index": 11779,
+      "fields": [
+        {
+          "nameIndex": 2413557,
+          "typeIndex": 83865,
+          "token": 67199629,
+          "index": 90764,
+          "name": "uniqueId",
+          "typeName": "uint",
+          "static": false,
+          "offset": 108,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 1045004,
+          "typeIndex": 67161,
+          "token": 67199630,
+          "index": 90765,
+          "name": "profession",
+          "typeName": "Torappu.ProfessionCategory",
+          "static": false,
+          "offset": 112,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2977966,
+          "typeIndex": 79318,
+          "token": 67199639,
+          "index": 90774,
+          "name": "tokenOrHostKey",
+          "typeName": "string",
+          "static": false,
+          "offset": 152,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard/InfoType",
+      "index": 15653,
+      "fields": [
+        {
+          "nameIndex": 61534,
+          "typeIndex": 116600,
+          "token": 67234048,
+          "index": 125183,
+          "name": "ID",
+          "typeName": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard/InfoType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null,
+          "encodedBytes": "00",
+          "value": 0,
+          "default": {
+            "fieldIndex": 125183,
+            "typeIndex": 60859,
+            "dataIndex": 207690,
+            "index": 15271
+          }
+        },
+        {
+          "nameIndex": 3473597,
+          "typeIndex": 116600,
+          "token": 67234049,
+          "index": 125184,
+          "name": "UNIQUE_ID",
+          "typeName": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard/InfoType",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null,
+          "encodedBytes": "02",
+          "value": 1,
+          "default": {
+            "fieldIndex": 125184,
+            "typeIndex": 60859,
+            "dataIndex": 207691,
+            "index": 15272
+          }
+        }
+      ]
+    },
+    {
+      "type": "Torappu.ProfessionCategory",
+      "index": 39355,
+      "fields": [
+        {
+          "nameIndex": 1161910,
+          "typeIndex": 67164,
+          "token": 67109579,
+          "index": 328962,
+          "name": "TOKEN",
+          "typeName": "Torappu.ProfessionCategory",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null,
+          "encodedBytes": "8100",
+          "value": 128,
+          "default": {
+            "fieldIndex": 328962,
+            "typeIndex": 60859,
+            "dataIndex": 283533,
+            "index": 26299
+          }
+        },
+        {
+          "nameIndex": 1057857,
+          "typeIndex": 67164,
+          "token": 67109580,
+          "index": 328963,
+          "name": "TRAP",
+          "typeName": "Torappu.ProfessionCategory",
+          "static": true,
+          "offset": 0,
+          "unboxedOffset": null,
+          "encodedBytes": "8200",
+          "value": 256,
+          "default": {
+            "fieldIndex": 328963,
+            "typeIndex": 60859,
+            "dataIndex": 283535,
+            "index": 26300
+          }
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard",
+      "index": 15654,
+      "fields": [
+        {
+          "nameIndex": 2616934,
+          "typeIndex": 103376,
+          "token": 67234041,
+          "index": 125176,
+          "name": "_sourceType",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2457203,
+          "typeIndex": 79314,
+          "token": 67234042,
+          "index": 125177,
+          "name": "_abilityName",
+          "typeName": "string",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3461135,
+          "typeIndex": 116599,
+          "token": 67234043,
+          "index": 125178,
+          "name": "_infoType",
+          "typeName": "Torappu.Battle.Action.Nodes/HideCharacterOrTokenNotInAbilityBlackboard/InfoType",
+          "static": false,
+          "offset": 32,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.Action.Nodes/HideCardByTokenOrHostUid",
+      "index": 14393,
+      "fields": [
+        {
+          "nameIndex": 3403258,
+          "typeIndex": 103376,
+          "token": 67225511,
+          "index": 116646,
+          "name": "_targetType",
+          "typeName": "Torappu.Battle.Action.Nodes/ActionTargetType",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3474983,
+          "typeIndex": 79314,
+          "token": 67225512,
+          "index": 116647,
+          "name": "_hiddenReason",
+          "typeName": "string",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3449846,
+          "typeIndex": 46496,
+          "token": 67225513,
+          "index": 116648,
+          "name": "_force",
+          "typeName": "bool",
+          "static": false,
+          "offset": 32,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3475022,
+          "typeIndex": 46496,
+          "token": 67225514,
+          "index": 116649,
+          "name": "_isShow",
+          "typeName": "bool",
+          "static": false,
+          "offset": 33,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.Action.Nodes/HideCard",
+      "index": 14564,
+      "fields": [
+        {
+          "nameIndex": 2901307,
+          "typeIndex": 79314,
+          "token": 67226901,
+          "index": 118036,
+          "name": "_cardKey",
+          "typeName": "string",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2901401,
+          "typeIndex": 46496,
+          "token": 67226902,
+          "index": 118037,
+          "name": "_filterIsInHand",
+          "typeName": "bool",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 2552599,
+          "typeIndex": 25666,
+          "token": 67226903,
+          "index": 118038,
+          "name": "m_cards",
+          "typeName": "type(kind=0x15, data=0x188e664d0)",
+          "static": false,
+          "offset": 32,
+          "unboxedOffset": null
+        }
+      ]
+    },
+    {
+      "type": "Torappu.Battle.Action.Nodes/HideCardById",
+      "index": 14392,
+      "fields": [
+        {
+          "nameIndex": 3474983,
+          "typeIndex": 79314,
+          "token": 67225506,
+          "index": 116641,
+          "name": "_hiddenReason",
+          "typeName": "string",
+          "static": false,
+          "offset": 16,
+          "unboxedOffset": null
+        },
+        {
+          "nameIndex": 3449846,
+          "typeIndex": 46496,
+          "token": 67225507,
+          "index": 116642,
+          "name": "_force",
+          "typeName": "bool",
+          "static": false,
+          "offset": 24,
+          "unboxedOffset": null
+        }
+      ]
+    }
+  ],
+  "literals": [
+    {
+      "instruction": "0x181287e95",
+      "slot": "0x188d74b20",
+      "encoded": "0xa000df11",
+      "index": 28552,
+      "value": "deck_default_hidden"
+    },
+    {
+      "instruction": "0x181287fdd",
+      "slot": "0x188d74b20",
+      "encoded": "0xa000df11",
+      "index": 28552,
+      "value": "deck_default_hidden"
+    },
+    {
+      "instruction": "0x1811782e9",
+      "slot": "0x188d06950",
+      "encoded": "0xa000d91d",
+      "index": 27790,
+      "value": "char_id"
+    },
+    {
+      "instruction": "0x1811783b6",
+      "slot": "0x188d74b20",
+      "encoded": "0xa000df11",
+      "index": 28552,
+      "value": "deck_default_hidden"
+    },
+    {
+      "instruction": "0x181115a9f",
+      "slot": "0x188d06950",
+      "encoded": "0xa000d91d",
+      "index": 27790,
+      "value": "char_id"
+    }
+  ],
+  "delegate": {
+    "instruction": "0x18117834b",
+    "slot": "0x188d736f8",
+    "encoded": "0x600311dd",
+    "target": 100590
+  },
+  "tables": [
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json",
+        "bytes": 31640923,
+        "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+      },
+      "pointers": {
+        "/skzjkl_m2_t[withdraw_and_hide]": {
+          "templateKey": "skzjkl_m2_t[withdraw_and_hide]",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector, Assembly-CSharp",
+                "_sourceType": "BUFF_SOURCE",
+                "_targetType": "TARGET",
+                "_useAbilityFromTarget": false,
+                "_abilityFromTargetType": "SOURCE",
+                "_abilityName": "SelectCharacter",
+                "_excludeTarget": false,
+                "_excludeTargetType": "SOURCE",
+                "_buff": {
+                  "attributes": {
+                    "abnormalFlags": [],
+                    "abnormalImmunes": [],
+                    "abnormalAntis": [],
+                    "abnormalCombos": [],
+                    "abnormalComboImmunes": [],
+                    "attributeModifiers": []
+                  },
+                  "buffKey": "skzjkl_m2_t[to_character]",
+                  "loadFromDB": false,
+                  "isDurableBuff": false,
+                  "isDamageMissable": false,
+                  "isSilenceable": false,
+                  "isStunnable": false,
+                  "isFreezable": false,
+                  "isLevitatable": false,
+                  "isGroundBoundable": false,
+                  "statusResistable": "AUTOMATIC",
+                  "templateKey": "skzjkl_m2_t[to_character]",
+                  "disableOverride": false,
+                  "overrideKey": null,
+                  "overrideType": "DEFAULT",
+                  "maxStackCnt": 1,
+                  "refreshRemainingTimeWhenStackMax": false,
+                  "clearAllStackCntWhenTimeUp": false,
+                  "maxValidStackCnt": -1,
+                  "independentCharacterSource": false,
+                  "overrideEffectKey": null,
+                  "overrideOnEventPriority": false,
+                  "onEventPriority": "DEFAULT",
+                  "audioSignal": null,
+                  "lifeTimeType": "IMMEDIATELY",
+                  "takeSnapshotWhenExtend": false,
+                  "durationKey": null,
+                  "remainingTimeKey": null,
+                  "lifeTime": 0.0,
+                  "triggerLifeType": "IMMEDIATELY",
+                  "triggerCnt": 0,
+                  "triggerInterval": -1.0,
+                  "waitFirstTriggerInterval": true,
+                  "firstTriggerInterval": -1.0,
+                  "priority": -1,
+                  "priorityBBKeys": [],
+                  "stripBlackboardParamsWithBuffKey": false,
+                  "blackboard": [],
+                  "enableInitDirectionFromSource": false
+                },
+                "_isDerivedBuff": false,
+                "_finishDerivedBuffIfParentFinish": false,
+                "_actionFailedIfNoTarget": false,
+                "_overrideBuffSourceType": false,
+                "_buffSourceType": "SOURCE",
+                "_assignTargetCntToBB": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+HideCharacterOrTokenNotInAbilityBlackboard, Assembly-CSharp",
+                "_sourceType": "BUFF_OWNER",
+                "_abilityName": "PassengerStorage",
+                "_infoType": "UNIQUE_ID"
+              }
+            ]
+          }
+        },
+        "/skzjkl_m2_t[to_character]": {
+          "templateKey": "skzjkl_m2_t[to_character]",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_killSource": false,
+                "_noSource": false,
+                "_withdrawIfRallyPoint": false,
+                "_resultIfInRallyPointMode": false,
+                "_skipReborn": false,
+                "_noReason": false,
+                "_markReachExit": false,
+                "_switchState": false
+              }
+            ]
+          }
+        },
+        "/skzjbc_a[sync_passengers]": {
+          "templateKey": "skzjbc_a[sync_passengers]",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignAbilityBlackboardFromOthers, Assembly-CSharp",
+                "_sourceType": "SOURCE",
+                "_sourceAbilityName": "PassengerStorage",
+                "_useSourceHost": false,
+                "_sourceBBKeys": [],
+                "_targetType": "BUFF_OWNER",
+                "_targetAbilityName": "PassengerStorage",
+                "_useSnapshotAbilityAsTarget": false,
+                "_targetBBKeys": []
+              }
+            ]
+          }
+        },
+        "/enemy_dysuih_replace_card": {
+          "templateKey": "enemy_dysuih_replace_card",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_BUFF_START": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignCardRemainingCntToBlackboard, Assembly-CSharp",
+                "_cardKey": "trap_790_dytswd",
+                "_blackboardKey": "cnt"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+HideCard, Assembly-CSharp",
+                "_cardKey": "trap_790_dytswd",
+                "_filterIsInHand": true
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+GainToken, Assembly-CSharp",
+                "_rechargeTiming": "NORMAL",
+                "_getPlayerSideFromActionTargetType": false,
+                "_targetType": "BUFF_OWNER",
+                "_spiltTokenKey": false,
+                "_effectKeys": [],
+                "_extraLogKey": null,
+                "_extraAudioKey": null
+              }
+            ]
+          }
+        },
+        "/sandbox_v3_evacuate": {
+          "templateKey": "sandbox_v3_evacuate",
+          "effectKey": "",
+          "onEventPriority": "DEFAULT",
+          "eventToActions": {
+            "ON_OWNER_LOCATE": [
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AssignIDToBlackboard, Assembly-CSharp",
+                "_targetType": "BUFF_OWNER",
+                "_bbKey": "char_id"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+HideCardById, Assembly-CSharp",
+                "_hiddenReason": "sandbox_v3_evaluate",
+                "_force": true
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+Withdraw, Assembly-CSharp",
+                "_withdrawSource": false,
+                "_switchToDeadState": true,
+                "_force": true,
+                "_needLog": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+InstantKill, Assembly-CSharp",
+                "_targetType": "BUFF_SOURCE",
+                "_killSource": false,
+                "_noSource": false,
+                "_withdrawIfRallyPoint": false,
+                "_resultIfInRallyPointMode": false,
+                "_skipReborn": false,
+                "_noReason": false,
+                "_markReachExit": false,
+                "_switchState": false
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+AlwaysNext, Assembly-CSharp"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+SandboxV3ManuallyAddItems, Assembly-CSharp",
+                "_target": "TARGET",
+                "_singleItem": true,
+                "_itemIdsBbKey": "item_id",
+                "_itemCntBbKey": "item_count",
+                "_allowEmpty": false,
+                "_reason": "SPECIAL_TRIGGER"
+              },
+              {
+                "$type": "Torappu.Battle.Action.Nodes+SandboxV3CharacterEscape, Assembly-CSharp",
+                "_target": "BUFF_OWNER"
+              }
+            ]
+          }
+        },
+        "/skzjbc_t[cardbuff_ctrl]/eventToActions/ON_OWNER_REACH_EXIT/0": {
+          "$type": "Torappu.Battle.Action.Nodes+CreateBuffUseAbilitySelector, Assembly-CSharp",
+          "_sourceType": "BUFF_OWNER",
+          "_targetType": "BUFF_OWNER",
+          "_useAbilityFromTarget": false,
+          "_abilityFromTargetType": "SOURCE",
+          "_abilityName": "SelectSkzjkl",
+          "_excludeTarget": false,
+          "_excludeTargetType": "SOURCE",
+          "_buff": {
+            "attributes": {
+              "abnormalFlags": [],
+              "abnormalImmunes": [],
+              "abnormalAntis": [],
+              "abnormalCombos": [],
+              "abnormalComboImmunes": [],
+              "attributeModifiers": []
+            },
+            "buffKey": "skzjbc_a[sync_passengers]",
+            "loadFromDB": false,
+            "isDurableBuff": false,
+            "isDamageMissable": false,
+            "isSilenceable": false,
+            "isStunnable": false,
+            "isFreezable": false,
+            "isLevitatable": false,
+            "isGroundBoundable": false,
+            "statusResistable": "AUTOMATIC",
+            "templateKey": "skzjbc_a[sync_passengers]",
+            "disableOverride": false,
+            "overrideKey": null,
+            "overrideType": "DEFAULT",
+            "maxStackCnt": 1,
+            "refreshRemainingTimeWhenStackMax": false,
+            "clearAllStackCntWhenTimeUp": false,
+            "maxValidStackCnt": -1,
+            "independentCharacterSource": false,
+            "overrideEffectKey": null,
+            "overrideOnEventPriority": false,
+            "onEventPriority": "DEFAULT",
+            "audioSignal": null,
+            "lifeTimeType": "IMMEDIATELY",
+            "takeSnapshotWhenExtend": false,
+            "durationKey": null,
+            "remainingTimeKey": null,
+            "lifeTime": 0.0,
+            "triggerLifeType": "IMMEDIATELY",
+            "triggerCnt": 0,
+            "triggerInterval": -1.0,
+            "waitFirstTriggerInterval": true,
+            "firstTriggerInterval": -1.0,
+            "priority": -1,
+            "priorityBBKeys": [],
+            "stripBlackboardParamsWithBuffKey": false,
+            "blackboard": [],
+            "enableInitDirectionFromSource": false
+          },
+          "_isDerivedBuff": false,
+          "_finishDerivedBuffIfParentFinish": false,
+          "_actionFailedIfNoTarget": false,
+          "_overrideBuffSourceType": false,
+          "_buffSourceType": "SOURCE",
+          "_assignTargetCntToBB": false
+        },
+        "/skzjbc_t[swallow_core]/eventToActions/ON_OWNER_FINISH/2/_succeedNodes/5": {
+          "$type": "Torappu.Battle.Action.Nodes+SetCharacterInfoToAbilityBlackboardAsKey, Assembly-CSharp",
+          "_sourceType": "BUFF_SOURCE",
+          "_targetType": "BUFF_OWNER",
+          "_abilityName": "PassengerStorage",
+          "_infoType": "UNIQUE_ID",
+          "_value": 1.0,
+          "_clearBeforeInsert": false
+        }
+      }
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/roguelike_topic_table.json",
+        "bytes": 18175169,
+        "sha256": "6104cfe647d6eb671d2b311b48ce03808e1d451a3115a24437122ac7303c41d8"
+      },
+      "pointers": {
+        "/details/rogue_4/stages/ro4_b_7": {
+          "id": "ro4_b_7",
+          "linkedStageId": "",
+          "levelId": "Obt/Roguelike/RO4/level_rogue4_b-7",
+          "levelReplaceIds": [],
+          "code": "ISW-DF",
+          "name": "授法",
+          "loadingPicId": "loading_SKZ_RL",
+          "description": "奎隆已经做好了与讲述者们辩论的准备，无论人数，无论问题，他都将奉陪到底。\\n<@rolv.rem>敌人的攻击力、防御力和生命值提升，出现阵雷</>",
+          "eliteDesc": null,
+          "isBoss": 1,
+          "isElite": 0,
+          "difficulty": "NORMAL",
+          "capsulePool": null,
+          "capsuleProb": 0.0,
+          "vutresProb": [],
+          "boxProb": [],
+          "specialNodeId": "boss_skzjkl",
+          "redCapsulePool": null,
+          "redCapsuleProb": 0.0
+        },
+        "/details/rogue_5/stages/ro5_b_9_b": {
+          "id": "ro5_b_9_b",
+          "linkedStageId": "",
+          "levelId": "Obt/Roguelike/RO5/level_rogue5_b-9-b",
+          "levelReplaceIds": [],
+          "code": "ISW-DF",
+          "name": "止变",
+          "loadingPicId": "loading_SUI_RL",
+          "description": "让无休止的演化，留驻于此。\\n<@rolv.rem>“身形”反弹部分受到的伤害；“敛傲”“愠怒”最大生命值提升</>",
+          "eliteDesc": null,
+          "isBoss": 1,
+          "isElite": 0,
+          "difficulty": "NORMAL",
+          "capsulePool": null,
+          "capsuleProb": 0.0,
+          "vutresProb": [],
+          "boxProb": [
+            0.2,
+            0.2
+          ],
+          "specialNodeId": "boss_dycyue",
+          "redCapsulePool": null,
+          "redCapsuleProb": 0.0
+        },
+        "/details/rogue_4/init/0/predefinedId": null,
+        "/details/rogue_4/recruitTickets/rogue_4_recruit_ticket_pioneer": {
+          "id": "rogue_4_recruit_ticket_pioneer",
+          "profession": "PIONEER",
+          "rarity": "ALL",
+          "professionList": [
+            "PIONEER"
+          ],
+          "rarityList": [
+            "TIER_1",
+            "TIER_2",
+            "TIER_3",
+            "TIER_4",
+            "TIER_5",
+            "TIER_6"
+          ],
+          "extraEliteNum": 0,
+          "extraFreeRarity": [],
+          "extraCharIds": [
+            "char_504_rguard"
+          ]
+        },
+        "/details/rogue_4/recruitTickets/rogue_4_recruit_ticket_tank": {
+          "id": "rogue_4_recruit_ticket_tank",
+          "profession": "TANK",
+          "rarity": "ALL",
+          "professionList": [
+            "TANK"
+          ],
+          "rarityList": [
+            "TIER_1",
+            "TIER_2",
+            "TIER_3",
+            "TIER_4",
+            "TIER_5",
+            "TIER_6"
+          ],
+          "extraEliteNum": 0,
+          "extraFreeRarity": [],
+          "extraCharIds": [
+            "char_514_rdfend"
+          ]
+        },
+        "/details/rogue_4/recruitTickets/rogue_4_recruit_ticket_medic": {
+          "id": "rogue_4_recruit_ticket_medic",
+          "profession": "MEDIC",
+          "rarity": "ALL",
+          "professionList": [
+            "MEDIC"
+          ],
+          "rarityList": [
+            "TIER_1",
+            "TIER_2",
+            "TIER_3",
+            "TIER_4",
+            "TIER_5",
+            "TIER_6"
+          ],
+          "extraEliteNum": 0,
+          "extraFreeRarity": [],
+          "extraCharIds": [
+            "char_506_rmedic"
+          ]
+        }
+      }
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro4/level_rogue4_b-7.json",
+        "bytes": 437359,
+        "sha256": "8d9ae08020b32f246e950f883e5ba23e587c78ff2811b1df98db54afa7a824c8"
+      },
+      "pointers": {
+        "/waves/1/fragments/0/actions/0": {
+          "actionType": "SPAWN",
+          "managedByScheduler": true,
+          "key": "enemy_2089_skzjkl",
+          "count": 1,
+          "preDelay": 0.0,
+          "interval": 1.0,
+          "routeIndex": 3,
+          "blockFragment": false,
+          "autoPreviewRoute": false,
+          "autoDisplayEnemyInfo": false,
+          "isUnharmfulAndAlwaysCountAsKilled": false,
+          "hiddenGroup": null,
+          "randomSpawnGroupKey": null,
+          "randomSpawnGroupPackKey": null,
+          "randomType": "ALWAYS",
+          "refreshType": "ALWAYS",
+          "weight": 0,
+          "dontBlockWave": false,
+          "forceBlockWaveInBranch": false
+        },
+        "/branches/skzjkl_stage_2/phases/0/actions/0": {
+          "actionType": "SPAWN",
+          "managedByScheduler": true,
+          "key": "enemy_2089_skzjkl",
+          "count": 1,
+          "preDelay": 3.0,
+          "interval": 1.0,
+          "routeIndex": 19,
+          "blockFragment": false,
+          "autoPreviewRoute": false,
+          "autoDisplayEnemyInfo": false,
+          "isUnharmfulAndAlwaysCountAsKilled": false,
+          "hiddenGroup": null,
+          "randomSpawnGroupKey": null,
+          "randomSpawnGroupPackKey": null,
+          "randomType": "ALWAYS",
+          "refreshType": "ALWAYS",
+          "weight": 0,
+          "dontBlockWave": false,
+          "forceBlockWaveInBranch": false
+        },
+        "/branches/skzjkl_m1_summon_skzjbc/phases/0/actions/0": {
+          "actionType": "SPAWN",
+          "managedByScheduler": true,
+          "key": "enemy_2090_skzjbc",
+          "count": 1,
+          "preDelay": 0.0,
+          "interval": 1.0,
+          "routeIndex": 98,
+          "blockFragment": false,
+          "autoPreviewRoute": true,
+          "autoDisplayEnemyInfo": true,
+          "isUnharmfulAndAlwaysCountAsKilled": false,
+          "hiddenGroup": null,
+          "randomSpawnGroupKey": null,
+          "randomSpawnGroupPackKey": null,
+          "randomType": "ALWAYS",
+          "refreshType": "ALWAYS",
+          "weight": 0,
+          "dontBlockWave": false,
+          "forceBlockWaveInBranch": true
+        },
+        "/predefines/characterCards": []
+      }
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro5/level_rogue5_b-9-b.json",
+        "bytes": 524739,
+        "sha256": "a9d3ba0841460edac2db5abbe4508d055a4b22488d379b7945b280db850a6483"
+      },
+      "pointers": {
+        "/waves/1/fragments/0/actions/0": {
+          "actionType": "SPAWN",
+          "managedByScheduler": true,
+          "key": "enemy_2127_dysuih",
+          "count": 1,
+          "preDelay": 3.0,
+          "interval": 1.0,
+          "routeIndex": 43,
+          "blockFragment": false,
+          "autoPreviewRoute": false,
+          "autoDisplayEnemyInfo": true,
+          "isUnharmfulAndAlwaysCountAsKilled": false,
+          "hiddenGroup": null,
+          "randomSpawnGroupKey": null,
+          "randomSpawnGroupPackKey": null,
+          "randomType": "ALWAYS",
+          "refreshType": "ALWAYS",
+          "weight": 0,
+          "dontBlockWave": false,
+          "forceBlockWaveInBranch": false
+        },
+        "/predefines/tokenCards/0": {
+          "initialCnt": 0,
+          "hidden": false,
+          "alias": null,
+          "uniEquipIds": null,
+          "showSpIllust": false,
+          "masterInfos": null,
+          "inst": {
+            "characterKey": "trap_790_dytswd",
+            "level": 1,
+            "phase": "PHASE_0",
+            "favorPoint": 0,
+            "potentialRank": 0
+          },
+          "skillIndex": -1,
+          "mainSkillLvl": 1,
+          "skinId": "",
+          "tmplId": null,
+          "overrideSkillBlackboard": null,
+          "overrideTalents": null
+        }
+      }
+    },
+    {
+      "source": {
+        "path": "/home/wfrfred/workspace/ArkBattle/assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json",
+        "bytes": 15698022,
+        "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+      },
+      "pointers": {
+        "/char_1045_svash2/name": "凛御银灰",
+        "/char_1045_svash2/profession": "PIONEER",
+        "/char_1045_svash2/rarity": "TIER_6",
+        "/char_479_sleach/name": "琴柳",
+        "/char_479_sleach/profession": "PIONEER",
+        "/char_479_sleach/rarity": "TIER_6",
+        "/char_4230_mcnist/name": "机械师",
+        "/char_4230_mcnist/profession": "TANK",
+        "/char_4230_mcnist/rarity": "TIER_6",
+        "/char_179_cgbird/name": "夜莺",
+        "/char_179_cgbird/profession": "MEDIC",
+        "/char_179_cgbird/rarity": "TIER_6",
+        "/trap_790_dytswd/name": "宿傲",
+        "/trap_790_dytswd/profession": "TRAP",
+        "/trap_790_dytswd/rarity": "TIER_1",
+        "/trap_791_dytfre/name": "宿怒",
+        "/trap_791_dytfre/profession": "TRAP",
+        "/trap_791_dytfre/rarity": "TIER_1"
+      }
+    }
+  ],
+  "prefabs": [
+    {
+      "bundle": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_20.dfcf0d.ab",
+        "bytes": 472457,
+        "sha256": "4c7c3dfed352a242f823d57bdb330a65a5ba32f5be8472c50159bdcf3b68bcc6"
+      },
+      "file": "CAB-d6fd4ca05b8201d765eb078efa151e40",
+      "components": [
+        {
+          "pathID": "5178529906155905739",
+          "sha256": "ebe97ab788c4fb129ca5a529ae7a7947751cb0bce36899de5a91dc892edd5727",
+          "ancestry": [
+            {
+              "pathID": "-9162085456597687605",
+              "name": "KillAll"
+            },
+            {
+              "pathID": "3524053033462391499",
+              "name": "M2ReviveEnd"
+            },
+            {
+              "pathID": "-275966204413091125",
+              "name": "Talents"
+            },
+            {
+              "pathID": "-8888823813136653621",
+              "name": "Body"
+            },
+            {
+              "pathID": "-2300086746048044341",
+              "name": "M2"
+            },
+            {
+              "pathID": "8982528155899192011",
+              "name": "Modes"
+            },
+            {
+              "pathID": "-4282091316059381045",
+              "name": "enemy_2089_skzjkl"
+            }
+          ],
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": -8109327635834973011
+          },
+          "buffs": [
+            {
+              "pointer": "/_buffs/Array/0",
+              "buffKey": "skzjkl_m2_t[finish_effect]",
+              "templateKey": "skzjkl_m2_t[finish_effect]",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            },
+            {
+              "pointer": "/_buffs/Array/1",
+              "buffKey": "skzjkl_m2_t[effect_1]",
+              "templateKey": "empty",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            },
+            {
+              "pointer": "/_buffs/Array/2",
+              "buffKey": "skzjkl_m2_t[effect_2]",
+              "templateKey": "empty",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            },
+            {
+              "pointer": "/_buffs/Array/3",
+              "buffKey": "skzjkl_m2_t[withdraw_and_hide]",
+              "templateKey": "skzjkl_m2_t[withdraw_and_hide]",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            }
+          ]
+        },
+        {
+          "pathID": "-1948208413436353845",
+          "sha256": "79795c5d6118dbef65ab2e281d2266860765c880b37ea14545ab736e774d00d1",
+          "ancestry": [
+            {
+              "pathID": "8636625584806552267",
+              "name": "PassengerStorage"
+            },
+            {
+              "pathID": "-8086865065349553461",
+              "name": "CommonAbilities"
+            },
+            {
+              "pathID": "-4282091316059381045",
+              "name": "enemy_2089_skzjkl"
+            }
+          ],
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4865767822664548221
+          },
+          "buffs": []
+        },
+        {
+          "pathID": "4261477755094052952",
+          "sha256": "ed9eea59630fbfa1851277ba5a5a16fd8fcfea1a63976763cf87ce6e850df162",
+          "ancestry": [
+            {
+              "pathID": "2160706914546364504",
+              "name": "PassengerStorage"
+            },
+            {
+              "pathID": "2109282176697380952",
+              "name": "CommonAbilities"
+            },
+            {
+              "pathID": "264930215718367320",
+              "name": "enemy_2090_skzjbc"
+            }
+          ],
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 4865767822664548221
+          },
+          "buffs": []
+        }
+      ]
+    },
+    {
+      "bundle": {
+        "path": "/home/wfrfred/.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/battle/enm_pfb_29.f93dc8.ab",
+        "bytes": 413920,
+        "sha256": "e587919c76b216aa8257bb4aaf40519fb58522d3c49a89d278f7cac31fe7f439"
+      },
+      "file": "CAB-ce545482313ddad0252173b3b1f77860",
+      "components": [
+        {
+          "pathID": "6639114260404754973",
+          "sha256": "4228efd4ea27b7faa537df57ffffbf5aaf900f96429510ee0fa6a107f54cb5b4",
+          "ancestry": [
+            {
+              "pathID": "-6009056082564425187",
+              "name": "BornSummon"
+            },
+            {
+              "pathID": "6148374001538619933",
+              "name": "Talents"
+            },
+            {
+              "pathID": "-6618971377452590563",
+              "name": "enemy_2127_dysuih"
+            }
+          ],
+          "script": {
+            "m_FileID": 1,
+            "m_PathID": 3800760148018415462
+          },
+          "buffs": [
+            {
+              "pointer": "/_buffs/Array/0",
+              "buffKey": "enemy_dysuih_summon_body",
+              "templateKey": "enemy_dysuih_summon_body",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            },
+            {
+              "pointer": "/_buffs/Array/1",
+              "buffKey": "enemy_dysuih_replace_card",
+              "templateKey": "enemy_dysuih_replace_card",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": [
+                  {
+                    "key": "token_key",
+                    "value": 0.0,
+                    "valueStr": "trap_791_dytfre"
+                  }
+                ]
+              }
+            },
+            {
+              "pointer": "/_buffs/Array/2",
+              "buffKey": "enemy_dysuih_passive_stun_immune",
+              "templateKey": "empty",
+              "loadFromDB": 0,
+              "blackboard": {
+                "Array": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

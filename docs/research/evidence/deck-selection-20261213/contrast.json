@@ -1,0 +1,188 @@
+{
+  "revision": "9a71210244df6a1db918b9637a43418c4727a5fd",
+  "files": {
+    "excel/stage_table.json": {
+      "bytes": 20222414,
+      "sha256": "e991e4b09a2c5d9e0d538da5bc058dc971e9c0a49da6cd431a16373a209b0d0b"
+    },
+    "excel/character_table.json": {
+      "bytes": 15698022,
+      "sha256": "f33a2c26f49ae2267088d32074dc018a9ec93cb2159dc90617a3ae601ba2e8e5"
+    },
+    "levels/obt/main/level_main_06-14.json": {
+      "bytes": 68185,
+      "sha256": "4e0a1f4360bbb94afa20e258b856305495baae1d6007debf4dc0ebfad6588b64"
+    },
+    "levels/obt/main/level_main_07-15.json": {
+      "bytes": 81487,
+      "sha256": "bd3aadd6524a395dc995ecc688120966d9a4ef089b9e0b66aac0d07c517f7f75"
+    },
+    "levels/activities/act12d0/level_act12d0_ex07.json": {
+      "bytes": 100102,
+      "sha256": "80ef83898252bf4ab9a9c905cf318f4194f41f72a2e3879400686a00241593c5"
+    },
+    "battle/buff_template_data.json": {
+      "bytes": 31640923,
+      "sha256": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2"
+    }
+  },
+  "stages": {
+    "main_06-14#f#": {
+      "code": "6-16",
+      "levelId": "Obt/Main/level_main_06-14",
+      "difficulty": "FOUR_STAR",
+      "description": "<@lv.fs>附加条件：</>\\n禁止使用医疗干员",
+      "rune2": {
+        "difficultyMask": "FOUR_STAR",
+        "key": "char_exclude",
+        "professionMask": "MEDIC",
+        "buildableMask": "ALL",
+        "blackboard": []
+      },
+      "characterCards": []
+    },
+    "main_07-15#f#": {
+      "code": "7-17",
+      "levelId": "Obt/Main/level_main_07-15",
+      "difficulty": "FOUR_STAR",
+      "description": "<@lv.fs>附加条件：</>\\n禁止使用近卫与术师干员",
+      "rune2": {
+        "difficultyMask": "FOUR_STAR",
+        "key": "char_exclude",
+        "professionMask": 33,
+        "buildableMask": "ALL",
+        "blackboard": []
+      },
+      "characterCards": []
+    },
+    "act12d0_ex07#f#": {
+      "code": "RI-EX-7",
+      "levelId": "Activities/ACT12D0/level_act12d0_ex07",
+      "difficulty": "FOUR_STAR",
+      "description": "<@lv.fs>附加条件：</>\\n禁止使用重装干员",
+      "rune2": {
+        "difficultyMask": "FOUR_STAR",
+        "key": "char_exclude",
+        "professionMask": "TANK",
+        "buildableMask": "ALL",
+        "blackboard": []
+      },
+      "characterCards": []
+    }
+  },
+  "characters": {
+    "char_285_medic2": {
+      "name": "Lancet-2",
+      "profession": "MEDIC",
+      "lastPhaseLastFrameCost": 3
+    },
+    "char_009_12fce": {
+      "name": "12F",
+      "profession": "CASTER",
+      "lastPhaseLastFrameCost": 24
+    },
+    "char_500_noirc": {
+      "name": "黑角",
+      "profession": "TANK",
+      "lastPhaseLastFrameCost": 14
+    },
+    "char_123_fang": {
+      "name": "芬",
+      "profession": "PIONEER",
+      "lastPhaseLastFrameCost": 11
+    },
+    "char_208_melan": {
+      "name": "玫兰莎",
+      "profession": "WARRIOR",
+      "lastPhaseLastFrameCost": 15
+    },
+    "token_10008_cqbw_box": {
+      "name": "此面向敌",
+      "profession": "TOKEN",
+      "lastPhaseLastFrameCost": 0
+    },
+    "trap_286_tjgsd": {
+      "name": "书刀",
+      "profession": "TRAP",
+      "lastPhaseLastFrameCost": 20
+    }
+  },
+  "excludeActions": [
+    {
+      "pointer": "/trap_ziyin[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_ziyou[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_zishan[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_zibin[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_zishi[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_zicai[write]/eventToActions/ON_BUFF_FINISH/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": false
+      }
+    },
+    {
+      "pointer": "/trap_tjgsd_skill[core]/eventToActions/ON_BUFF_FINISH/2/_failNodes/0/_succeedNodes/0",
+      "node": {
+        "$type": "Torappu.Battle.Action.Nodes+ExcludeDeckCardFromBattle, Assembly-CSharp",
+        "_cardId": "trap_286_tjgsd",
+        "_playerSide": "DEFAULT",
+        "_excludeFromBattle": true
+      }
+    }
+  ],
+  "tokenSample": {
+    "path": "docs/research/evidence/b4-artilleryman-20261211/prefabs.json",
+    "pointer": "/result/85",
+    "hierarchy": [
+      "token_10008_cqbw_box"
+    ],
+    "objectSha256": "638fb797f12222dc208a1f9264dac79e32a9b09af988fc5135637b668efae08c",
+    "fields": {
+      "_isInfinity": 1,
+      "_ignoreExcludeFromBattle": 1,
+      "_notShowInDeck": 1
+    }
+  }
+}
