@@ -7,6 +7,7 @@ import { create } from "../../../../../dist/content/operators/guard/arts-fighter
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { isTrembling, trembleImmunity } from "../../../../../dist/core/effects/abnormal/index.js";
+import { barrier } from "../../../../../dist/core/effects/protection/index.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -88,6 +89,41 @@ test("Tremble immunity preserves first-hit eligibility, and the mark ends with t
     assert.equal(isTrembling(strike(host.state), enemy.ref), true);
 });
 
+test("Y3 preserves the first hit through full absorption and amplifies only the remainder", () => {
+    const config = resolve({ ...profile, skillIndex: 0, module: { ...y, level: 3 } }, tables);
+    const host = placeOperator(battle(), create(config), [1, 1]);
+    const enemy = target(host.state, [5, 1]);
+    const shield = effects.install(enemy.state, enemy.ref, barrier(140), effectInitial);
+    const strike = state => damage(state, {
+        source: host.ref, target: enemy.ref, attackHit: null, parameters: parameters(100, "TRUE"),
+    });
+    const blocked = strike(shield.state);
+    assert.equal(blocked.value.type, "CANCELLED");
+    assert.equal(isTrembling(blocked.state, enemy.ref), false);
+    const first = strike(blocked.state);
+    assert.equal(isTrembling(first.state, enemy.ref), true);
+    near(first.value.application.hpLoss, 69);
+});
+
+test("Y3 potential 3 extends only normal tremble and the bonus ends with tremble", () => {
+    const config = resolve({ ...profile, skillIndex: 0, potential: 3, module: { ...y, level: 3 } }, tables);
+    const host = placeOperator(battle(), create(config), [1, 1]);
+    const normal = target(host.state, [5, 1]);
+    const boss = target(normal.state, [6, 1], { rank: { value: "BOSS" } });
+    const strike = (state, enemy) => damage(state, {
+        source: host.ref, target: enemy, attackHit: null, parameters: parameters(100, "TRUE"),
+    });
+    const first = strike(boss.state, normal.ref);
+    const second = strike(first.state, boss.ref);
+    let state = advanceTo(second.state, 209);
+    assert.equal(isTrembling(state, normal.ref), true);
+    const expired = strike(advanceTo(state, 211), normal.ref);
+    near(expired.value.application.hpLoss, 100);
+    state = advanceTo(expired.state, 359);
+    assert.equal(isTrembling(state, boss.ref), true);
+    assert.equal(isTrembling(advanceTo(state, 361), boss.ref), false);
+});
+
 test("S3 merges ground and live ally blocks at release under one limit, including air", () => {
     const config = resolve({ ...profile, skillIndex: 2, skillLevel: 1 }, tables);
     const host = placeOperator(battle(), create(config), [1, 1]);
@@ -123,7 +159,7 @@ test("S3 retains its living primary target when reselection finds nobody", () =>
 });
 
 test("Golden Vows spawn once on empty tiles, inherit direction and leave with skill or owner", () => {
-    const config = resolve({ ...profile, skillIndex: 2, module: y }, tables);
+    const config = resolve({ ...profile, skillIndex: 2, module: { ...y, level: 2 } }, tables);
     const host = spawn(battle([], { rows: 1 }), create(config), [1, 0], {
         occupancy: { tile: [1, 0], direction: "LEFT" }, facing: { direction: "LEFT" },
     });
@@ -136,7 +172,13 @@ test("Golden Vows spawn once on empty tiles, inherit direction and leave with sk
     const first = advanceUntil(enemy.state, current => hits(current).length > 0, 25);
     assert.equal(isTrembling(first, enemy.ref), false);
     near(hits(first)[0].amount, 500);
-    state = damage(first, { source: enemy.ref, target: left, attackHit: null, parameters: parameters(5000, "TRUE") }).state;
+    const strike = (state, source) => damage(state, {
+        source, target: enemy.ref, attackHit: null, parameters: parameters(100, "TRUE"),
+    });
+    const ownerHit = strike(first, host.ref);
+    const vowHit = strike(ownerHit.state, right);
+    near(vowHit.value.application.hpLoss, 110);
+    state = damage(vowHit.state, { source: enemy.ref, target: left, attackHit: null, parameters: parameters(5000, "TRUE") }).state;
     state = advanceTo(state, state.tick + 1);
     assert.deepEqual(vows(state), [right]);
     assert.deepEqual(vows(remove(state, host.ref, { reason: "RETREAT" })), []);

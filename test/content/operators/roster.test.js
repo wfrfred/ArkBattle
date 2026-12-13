@@ -336,18 +336,11 @@ test("each supported operator deploys its real card and binds each selected skil
     }
 });
 
-const partialModules = new Map([["uniequip_003_siege2", 1]]);
-
 test("each supported module stage constructs real operator and card definitions", () => {
     for (const entry of operators) {
         for (const id of entry.modules) {
             for (const level of [1, 2, 3]) {
-                const selection = configuration(entry, 0, { id, level });
-                if (level > (partialModules.get(id) ?? 3)) {
-                    assert.throws(() => entry.resolve(selection, tables), /unsupported module/, id);
-                } else {
-                    card(entry, selection);
-                }
+                card(entry, configuration(entry, 0, { id, level }));
             }
         }
     }

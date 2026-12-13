@@ -5,9 +5,12 @@ import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
 import { resolveAttributes } from "../../../common/parameters/attributes.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
+import { selectParts, type ModuleStage } from "../../../common/parameters/module.js";
 import { selectRange } from "../../../common/parameters/range.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
+import { resolveTalents, type Talent } from "../../../common/parameters/talent.js";
+import { resolveTrait } from "../../../common/parameters/trait.js";
 import { selectTrust } from "../../../common/parameters/trust.js";
 
 export const operatorId = "char_1019_siege2";
@@ -17,7 +20,33 @@ export const tokenId = "token_10040_siege2_vlion";
 const moduleX = "uniequip_002_siege2";
 const moduleY = "uniequip_003_siege2";
 
-function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration, tables: Tables) {
+function trembleTicks(talent: Talent | undefined, upgraded: boolean) {
+    if (talent === undefined) {
+        return null;
+    }
+
+    const normal = secondsToTicks(
+        value(talent.blackboard, upgraded ? "not_combat_normal" : "not_combat"),
+    );
+
+    return {
+        normal,
+        elite: upgraded ? secondsToTicks(value(talent.blackboard, "not_combat_elite")) : normal,
+    };
+}
+
+function trembleScale(talents: readonly Talent[]) {
+    const bonus = talents.find(({ key }) => key === "10_root");
+
+    return bonus === undefined ? 1 : value(bonus.blackboard, "damage_scale");
+}
+
+function resolveSkill(
+    { id, level }: SelectedSkill,
+    configuration: Configuration,
+    tables: Tables,
+    module: ModuleStage | null,
+) {
     const { cost, blackboard, range } = level;
     const base = { id, cost, sp: resolveSp(level, "TIME") };
 
@@ -46,6 +75,9 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
 
         case "skchr_siege2_3": {
             const token = record(tables.characters[tokenId], "Golden Vow");
+            const [part] = selectParts(module, "TRAIT", "TOKEN");
+            const trait = resolveTrait(part?.overrideTraitDataBundle ?? null, configuration, null);
+            const talents = resolveTalents(token, configuration, module, "TOKEN");
 
             return {
                 ...base,
@@ -62,6 +94,8 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
                         null,
                     ),
                     range: selectRange(token, tables.ranges, configuration.elite),
+                    fragile: part === undefined ? 0 : value(trait, "damage_scale") - 1,
+                    trembleScale: trembleScale(talents),
                 },
             };
         }
@@ -73,12 +107,6 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const { module } = configuration;
-    if (module?.id === moduleY && module.level > 1) {
-        throw new RangeError(
-            `unsupported module ${moduleY} stage ${module.level} for ${operatorId}`,
-        );
-    }
-
     const standard = resolveStandard(operatorId, configuration, tables, [moduleX, moduleY]);
     const { attributes, groupTags, position, range, talents, trait } = standard;
     const protection = talents.find(({ key }) => key === "1");
@@ -89,7 +117,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groupTags,
         position,
         range,
-        skill: resolveSkill(standard.skill, configuration, tables),
+        skill: resolveSkill(standard.skill, configuration, tables, standard.module),
         area: parseRange(tables.ranges, "x-4"),
         aura:
             protection === undefined
@@ -98,10 +126,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       attack: value(protection.blackboard, "atk"),
                       reduction: value(protection.blackboard, "damage_resistance"),
                   },
-        trembleTicks:
-            firstHit === undefined
-                ? null
-                : secondsToTicks(value(firstHit.blackboard, "not_combat")),
+        trembleTicks: trembleTicks(firstHit, module?.id === moduleY && module.level > 1),
+        trembleScale: trembleScale(talents),
         freeSpeed: module?.id === moduleX ? value(trait, "attack_speed") : 0,
         fragile: module?.id === moduleY ? value(trait, "damage_scale") - 1 : 0,
     };

@@ -17,10 +17,11 @@ import { createMeleeAttack } from "../../../../../common/attack.js";
 import { blockedFragile } from "../../../module.js";
 import { timing } from "../../attack.js";
 import { tokenId, type Parameters } from "../../parameters.js";
+import { trembleBonus } from "../../talent.js";
 
 type Vow = Extract<Parameters["skill"], { type: "S3" }>["vow"];
 
-export function create({ attributes, range }: Vow, fragile: number) {
+export function create({ attributes, range, fragile, trembleScale }: Vow) {
     const hooks = Hooks.empty()
         .set(entered, {
             id: "golden-vow/heal-free",
@@ -41,7 +42,8 @@ export function create({ attributes, range }: Vow, fragile: number) {
                 };
             },
         })
-        .merge(blockedFragile("GENERAL", fragile));
+        .merge(blockedFragile("GENERAL", fragile))
+        .merge(trembleBonus(trembleScale));
 
     return {
         id: tokenId,

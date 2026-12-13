@@ -15,7 +15,7 @@
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
 | 待讨论 / 待落地 | **0 项** | 具体消费者的接入进度由各内容备忘维护 |
 
-本轮接入另有一项待讨论，未计入原始 24 项。[维娜·维多利亚 Y2/3](../content/operators/guard/arts-fighter/vina-victoria.md) 需要在来源事件 61 内先施加战栗，再由低优先级监听者放大同一笔伤害。现有 `beforeCommit` 只允许通知。工作量修改与取消语义暂缓，见 [Case 58 补核](../research/cases/58-vina-victoria.md)。
+Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 24 项。HP／EP 伤疗通过 [`settling`](resource.md#接收工作值数值固定与取消) 接续目标处理后的工作值。[维娜·维多利亚 Y2/3](../content/operators/guard/arts-fighter/vina-victoria.md) 可先施加战栗，再放大同一笔剩余伤害。来源轮取消时项目跳过提交与 Applied，保留已执行的副作用。[Case 58 补核](../research/cases/58-vina-victoria.md)
 
 ## 2. 按架构改动程度排序（5 档总览）
 

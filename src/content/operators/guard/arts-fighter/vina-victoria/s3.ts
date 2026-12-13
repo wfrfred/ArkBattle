@@ -98,10 +98,10 @@ function createAttack(area: Parameters["area"], limit: number) {
     });
 }
 
-export function createS3(skill: Skill, normal: string, area: Parameters["area"], fragile: number) {
+export function createS3(skill: Skill, normal: string, area: Parameters["area"]) {
     const opening = startup.create("vina-victoria/s3-startup", 12);
     const attack = createAttack(area, skill.targets);
-    const vow = goldenVow.create(skill.vow, fragile);
+    const vow = goldenVow.create(skill.vow);
     const { id, cost, sp } = skill;
     const bonus = compose(
         offense.setAttackContribution({

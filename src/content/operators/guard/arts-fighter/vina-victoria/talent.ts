@@ -1,8 +1,12 @@
 import { decrease } from "../../../../../core/battle/resource/hp/index.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { hasImmunity, trembleImmunity } from "../../../../../core/effects/abnormal/index.js";
+import {
+    hasImmunity,
+    isTrembling,
+    trembleImmunity,
+} from "../../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { side } from "../../../../../core/unit/capability/classification/index.js";
+import { rank, side } from "../../../../../core/unit/capability/classification/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { applyTremble } from "../../../../common/effects/tremble.js";
 import type { Parameters } from "./parameters.js";
@@ -13,6 +17,7 @@ const mark: effects.Definition<object, Unit> = {
     initialize: () => ({}),
 };
 const enemy = side("ENEMY");
+const elite = rank(["ELITE", "BOSS"]);
 
 export function firstHit(ticks: Parameters["trembleTicks"]) {
     if (ticks === null) {
@@ -52,10 +57,29 @@ export function firstHit(ticks: Parameters["trembleTicks"]) {
                 durable: false,
             }).state;
 
+            const duration = elite(current) ? ticks.elite : ticks.normal;
+
             return {
-                state: applyTremble(battle, source, target, ticks),
+                state: applyTremble(battle, source, target, duration),
                 value: pending,
             };
         },
+    });
+}
+
+export function trembleBonus(scale: number) {
+    if (scale === 1) {
+        return Hooks.empty();
+    }
+
+    return Hooks.empty().set(decrease.settling, {
+        id: "vina-victoria/tremble-bonus",
+        priority: -1000,
+        accepts: (battle, { request }, pending) =>
+            pending.type === "NORMAL" && isTrembling(battle, request.target),
+        invoke: (state, _context, pending) => ({
+            state,
+            value: { ...pending, amount: pending.amount * scale },
+        }),
     });
 }

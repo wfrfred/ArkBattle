@@ -18,4 +18,6 @@ S1 的普通法术主笔与十字五格 `x-5` 地面真实横扫有独立 Abilit
 
 [同一 Holder 的事件 61 优先级](../evidence/arts-fighter-20261211/event-61.json)给出 `siege2_e_003_t_2` 为 0，`siege2_e_003_t` 为 −1000。结合[事件 61 的实际位置](27-attack-additions-and-damage-events.md)，按优先级降序推导，首笔成功接收的伤害可先施加战栗，再检查当时的有效状态进行放大。举例而言，100 点普通伤害已经过 10% 脆弱，若 Y3 在本笔新施加了有效战栗，应按 110 × 1.15 计 126.5。在来源输出时提前检查会漏掉这一笔；预先计入倍率则可能改变目标屏障的消耗。该结论是静态推导，未做实机验证。
 
-当前 HP 来源提交前 Hook 只能执行同步业务，修改最终工作量和取消的契约待讨论。维娜 Y2、Y3 及对应黄金盟誓增伤暂缓接入。
+[模板的敌人等级分支](../evidence/arts-fighter-20261211/holder.json#L974)在创建战栗前将普通敌人的 `not_combat_normal` 或精英、领袖的 `not_combat_elite` 写入 `not_combat`。按 [Y2](../evidence/unit-classification-20261114/config/static-inputs.json#L2761)、[Y3](../evidence/unit-classification-20261114/config/static-inputs.json#L2923) 和原表 `uniequip_003_siege2` 的潜能条件，普通敌人为 4／6 秒，潜三起为 5／7 秒，精英及领袖始终为 8／12 秒。增伤倍率取各自的 `10_root`，与阻挡脆弱分开读取。
+
+项目在 [来源结算](../../architecture/resource.md#接收工作值数值固定与取消) 接入上述两项处理。首击先登记本次部署的标记再施加战栗，防止中断接战攻击时同步重入。以不含其他倍率的 100 点伤害为例，屏障吸收 40 后，Y3 首击成功施加战栗，提交 60 × 1.15 = 69。目标轮已取消时不进入来源轮。
