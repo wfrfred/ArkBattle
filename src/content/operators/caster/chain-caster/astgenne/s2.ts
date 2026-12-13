@@ -6,7 +6,7 @@ import type { Definition as SkillDefinition } from "../../../../../core/unit/cap
 import { compose, update } from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import { behavior, type Round } from "../attack.js";
-import { slot, timing } from "./attack.js";
+import { projectile, slot, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Astgenne } from "./unit.js";
 
@@ -20,7 +20,7 @@ export function createS2(
         id: "astgenne/s2",
         ...behavior<Astgenne, Round>({
             projectileId: "projectile_chr_halo_s2",
-            chain: parameters.chain,
+            ...projectile(parameters.chain),
             attackScale: 1,
             maxRoots: skill.maxRoots,
             waitForShots: true,

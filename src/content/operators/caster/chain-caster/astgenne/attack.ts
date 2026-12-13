@@ -3,9 +3,14 @@ import {
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
+import { slow, type Chain } from "../projectile.js";
 import { behavior, type Round } from "../attack.js";
 import type { Astgenne } from "./unit.js";
 import type { Parameters } from "./parameters.js";
+
+export function projectile(chain: Chain) {
+    return { chain, speedPerSecond: 8, hitOnStop: true, attachments: [slow(chain.sluggishTicks)] };
+}
 
 export const timing: ScaledAttackTiming = {
     type: "SCALED",
@@ -30,7 +35,7 @@ export const slot = {
 export function normal<R extends Round>(parameters: Parameters) {
     return behavior<Astgenne, R>({
         projectileId: "projectile_chr_halo",
-        chain: parameters.chain,
+        ...projectile(parameters.chain),
         attackScale: 1,
         maxRoots: 1,
         waitForShots: true,

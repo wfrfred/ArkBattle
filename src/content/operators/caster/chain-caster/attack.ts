@@ -17,13 +17,10 @@ import {
 } from "../../../common/actions/attack.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
-import { candidates, launcher, type Chain, type ShotRef } from "./projectile.js";
+import { candidates, launcher, type ChainProjectile, type ShotRef } from "./projectile.js";
 
-export interface ChainAttack {
-    readonly projectileId: string;
-    readonly chain: Chain;
+export interface ChainAttack extends ChainProjectile {
     readonly maxRoots: number;
-    readonly attackScale: number;
     readonly waitForShots: boolean;
     readonly timing: ScaledAttackTiming;
 }
@@ -45,7 +42,7 @@ export function behavior<H extends Operator, R extends Round>(
 ): Pick<PreparedAttackDefinition<object, R, H>, "onStart" | "output" | "canFinish" | "onEnd"> & {
     readonly prepare: (battle: BattleState, host: Ref<H>) => Result<Prepared<Round>>;
 } {
-    const launch = launcher(config.projectileId, config.chain, config.attackScale);
+    const launch = launcher(config);
 
     function fire(
         battle: BattleState,

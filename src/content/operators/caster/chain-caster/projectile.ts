@@ -24,7 +24,34 @@ export interface Chain {
     readonly sluggishTicks: number;
 }
 
-type Target = Unit & Vitality;
+export type Target = Unit & Vitality;
+
+export interface ChainProjectile {
+    readonly projectileId: string;
+    readonly chain: Chain;
+    readonly attackScale: number;
+    readonly attachments: readonly Attachment[];
+    readonly speedPerSecond: number;
+    readonly hitOnStop: boolean;
+}
+
+export type Attachment = (
+    battle: BattleState,
+    source: Ref<Operator> | null,
+    target: Ref<Target>,
+) => BattleState;
+
+export function slow(ticks: number): Attachment {
+    return (battle, source, target) =>
+        install(battle, target, sluggish, {
+            source,
+            enabled: true,
+            scopes: [],
+            resistable: false,
+            durable: false,
+            expiration: duration(ticks),
+        }).state;
+}
 
 interface Snapshot {
     readonly selectionSource: Unit & Sided;
@@ -47,18 +74,14 @@ function jumpRange(position: WorldPosition) {
     return targeting.inRange(position, [{ type: "CIRCLE", offset: [0, 0], radius: jumpRadius }]);
 }
 
-function select(
+export function path(
     battle: BattleState,
     source: Unit & Sided,
-    position: WorldPosition,
+    primary: Target,
     maxTargets: number,
 ) {
     const eligible = candidates(battle, source);
     const order = (origin: WorldPosition) => compare(targeting.distance(origin), hatred(battle));
-    const [primary] = topK(eligible.filter(jumpRange(position)), 1, order(position));
-    if (primary === undefined) {
-        return [];
-    }
 
     return chain.path(
         primary,
@@ -72,43 +95,43 @@ function select(
     );
 }
 
-function hit(chainConfig: Chain, attackScale: number) {
+function hit({ chain: chainConfig, attackScale, attachments, hitOnStop }: ChainProjectile) {
     return (
         battle: BattleState,
         self: tracking.Shot<Operator, Target, Snapshot>,
         reason: EndReason,
     ) => {
         const { source, target, snapshot } = self.state;
-        if (reason !== "ARRIVED" && reason !== "EXPIRED" && reason !== "EXPLICIT") {
+        let targets: readonly Ref<Target>[];
+        if (reason === "ARRIVED") {
+            const selector = source.get(battle) ?? snapshot.selectionSource;
+            const [primary] = topK(
+                candidates(battle, selector).filter(jumpRange(self.position)),
+                1,
+                compare(targeting.distance(self.position), hatred(battle)),
+            );
+            if (primary === undefined) {
+                return battle;
+            }
+
+            targets = path(battle, selector, primary, chainConfig.maxTargets);
+        } else if (hitOnStop && (reason === "EXPIRED" || reason === "EXPLICIT")) {
+            targets = [target];
+        } else {
             return battle;
         }
-
-        const targets =
-            reason === "ARRIVED"
-                ? select(
-                      battle,
-                      source.get(battle) ?? snapshot.selectionSource,
-                      self.position,
-                      chainConfig.maxTargets,
-                  )
-                : [target];
 
         for (const { target: receiver, multiplier } of chain.attenuate(
             targets,
             chainConfig.jumpMultiplier,
         )) {
-            if (!canReceiveHp(battle, receiver)) {
-                continue;
-            }
+            for (const attach of attachments) {
+                if (!canReceiveHp(battle, receiver)) {
+                    break;
+                }
 
-            battle = install(battle, receiver, sluggish, {
-                source: source.get(battle) === undefined ? null : source,
-                enabled: true,
-                scopes: [],
-                resistable: false,
-                durable: false,
-                expiration: duration(chainConfig.sluggishTicks),
-            }).state;
+                battle = attach(battle, source.get(battle) === undefined ? null : source, receiver);
+            }
 
             if (!canReceiveHp(battle, receiver)) {
                 continue;
@@ -139,10 +162,14 @@ function hit(chainConfig: Chain, attackScale: number) {
     };
 }
 
-export function launcher(id: string, chainConfig: Chain, attackScale: number) {
+export function launcher(config: ChainProjectile) {
     const launch = tracking.standard<Operator, Target, Snapshot>(
-        { id, speedPerSecond: 8, lifetimeTicks: secondsToTicks(10) },
-        hit(chainConfig, attackScale),
+        {
+            id: config.projectileId,
+            speedPerSecond: config.speedPerSecond,
+            lifetimeTicks: secondsToTicks(10),
+        },
+        hit(config),
     );
 
     return (
