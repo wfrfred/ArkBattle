@@ -15,6 +15,8 @@
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
 | 待讨论 / 待落地 | **0 项** | 具体消费者的接入进度由各内容备忘维护 |
 
+本轮接入另有一项待讨论，未计入原始 24 项。[维娜·维多利亚 Y2/3](../content/operators/guard/arts-fighter/vina-victoria.md) 需要在来源事件 61 内先施加战栗，再由低优先级监听者放大同一笔伤害。现有 `beforeCommit` 只允许通知。工作量修改与取消语义暂缓，见 [Case 58 补核](../research/cases/58-vina-victoria.md)。
+
 ## 2. 按架构改动程度排序（5 档总览）
 
 | 档位 | 编号 | 契约概要 | 归属领域 | 状态 | 依赖 / 联动 |
@@ -103,7 +105,7 @@
 
 #### #7 新 Unit 静默恢复已生效技能活动期（已落地）
 - `Skill.resume` 用保存的已过与剩余 Tick、私有状态重建 TIME 激活。新实例依赖当前宿主，发布后运行 `onResume`。记录的保存与消费、跨移动对象和正常返程由具体 Content 管理。[Skill 契约](skill.md#接续-time-激活) · [Core 实现](../../src/core/unit/capability/skill/operations.ts) · [L1 代表场景](../../test/core/skill-resume.test.js)
-- **消费者**：干员 3（贝洛内、乌尔比安、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
+- **消费者**：干员 3（[贝洛内](../content/operators/guard/fighter/bellone.md)、乌尔比安、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
 - **依据**：[Case 64](../research/cases/64-fighter-threshold-and-bellone.md)、[Case 65](../research/cases/65-crusher-hit-healing-and-net.md)、[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
 
 #### #20 对敌直接冻结与派生冻结（简化方案已落地）
@@ -167,7 +169,7 @@
 - [Effect 时间推进](effect.md#6-时间推进)以 `HostRules.rate` 为唯一贡献入口。`resolveRate` 与期限形式和剩余量解耦，DURATION 与普通 Timer 使用相同倍率及到期容差。onTick 仍按世界 Tick 调度，独立时钟沿用自身规则。
 - [标准迟钝](effect.md#迟钝)按应用名和来源续层，跨来源按实际强度择强。独立修正移速、攻速、选择性行动时钟及可抵抗 Effect 的时间。迟钝自身仍可抵抗，排除迟钝对自身的减速。
 - [Action](action.md#5-capability-与冷却) 的 TIME_RATE 显式区分 PERIOD 和 DELTA。普通攻击只吃攻速，不重复缩放。
-- [可露希尔 S3](../research/evidence/tactician-support-and-copy-20261211/bindings.json) 提供续层型应用依据，本项不含干员接入。[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md) 与[普通计时隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)支持抵抗和迟钝共同作用于普通周期，未验证运行时热更。
+- [可露希尔 S3](../research/evidence/tactician-support-and-copy-20261211/bindings.json) 提供续层型应用依据，[可露希尔](../content/operators/vanguard/tactician/closure.md) 已接入。[Case 39](../research/cases/39-death-attribution-and-attribute-ranges.md) 与[普通计时隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)支持抵抗和迟钝共同作用于普通周期，未验证运行时热更。
 
 #### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争（已落地）
 - `effect.setGroupPriority` 原位更新 ACTIVE 或 INACTIVE 实例的有限优先级，立即在同宿主、同组、同 partition 内重新选胜。平手保留原 ID 顺序，清洗按当前优先级先弱后强。
@@ -189,20 +191,20 @@
 #### #3 可回放的技能窗口选卡与朝向（已落地）
 
 - **契约**　[手动投放](deployment.md#卡牌投放行为)沿用 `DEPLOY_UNIT` 命令。执行时按当前牌、地格和方向选取一个完整的 `Deployment`。窗口 Effect 可临时登记复制行为或拒绝行为，撤销时只清自身来源。特殊移动保留独立的单位创建路径。
-- **范围**　缪尔赛思的主流形可接受冷却中的在手供体，在执行时用 [场下查询](deployment.md#场下有效属性)读取属性，供体不付款、不 Draw、不产生部署历史。开窗时枚举已有牌，后加入的牌是否补登仍待核实。已验证投放组合，完整技能另行接入。
+- **范围**　缪尔赛思的主流形可接受冷却中的在手供体，在执行时用 [场下查询](deployment.md#场下有效属性)读取属性，供体不付款、不 Draw、不产生部署历史。开窗时枚举已有牌，后加入的牌是否补登仍待核实。[流形复制窗口与技能](../content/operators/vanguard/tactician/muelsyse.md) 已接入。
 - **依据**　[Case 55](../research/cases/55-tactician-support-and-copy.md#32-复制窗口与手动落点) · [手动输入](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-手动投放与当前格)
 
 #### #6 重叠目标式卡牌投放（已落地）
 
 - **契约**　Card 可直接声明[无实体投放行为](deployment.md#无实体投放的组合边界)。目标按当前占格确定，资格、验资、消费和单位创建可分别组合。预览与执行共享判定，业务失败不自动回退到普通部署。
-- **范围**　风雪之眼按牌价验资、净耗零，标记安装接纳后从最新状态 Draw 并启动冷却。按项目选择省略原生内部临时 Token。已验证投放组合，凛御银灰完整内容另行接入。
+- **范围**　风雪之眼按牌价验资、净耗零，标记安装接纳后从最新状态 Draw 并启动冷却。按项目选择省略原生内部临时 Token。[凛御银灰与风雪之眼](../content/operators/vanguard/strategist/silverash-the-reignfrost.md) 已接入。
 - **依据**　[Case 24](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-手动投放与当前格) · [重叠后继](../research/evidence/counsellor-audit-20261211/README.md)
 
 #### #1 完整牌序与选卡、部署资格分离（已落地）
 
 - **契约**　[Deck 全序](deployment.md#待部署区顺序)保留所有登记牌，稳定排序与写回职责不变。[选卡资格](deployment.md#选卡资格)按默认供给、UNIQUE 使用中状态和独立的 `SelectionRestriction` 即时判断，不另存手牌集合。公共门禁只复用 IN_HAND 的外部限制，报价和其他部署限制仍独立。
 - **已接入**　工匠和战术家的召唤牌依赖当前主人，主人离场保留未用库存。野鬃只给在手近卫减费。
-- **适用场景**　松桐、凛御银灰、策士 X 等后续可按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。暴走食人花的部署与冷却锁可保留手牌资格。本次未接入这些具体业务。
+- **适用场景**　[凛御银灰及策士 X](../content/operators/vanguard/strategist/README.md) 已按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。暴走食人花的部署与冷却锁可保留手牌资格。松桐、暴走食人花等具体内容另行接入。
 - **依据**　[Case 24 三种选卡条件](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-三个选卡条件与外部隐藏)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
 #### #2 `Card` 场下有效属性（已落地）
@@ -210,7 +212,7 @@
 - **契约**　[`card.queryUnit<R>`](deployment.md#场下有效属性) 在独立战斗中构造并登记 Unit，与正式部署共享 `card.unitInitHooks` 快照。消费者按能力读取所需数据。编队效果通过 [`deck.cardAdded`](deployment.md#新牌登记) 覆盖后加入的牌。
 - **已接入**　玫兰莎、幽灵鲨、蛇屠箱、角峰和真理的对应常驻天赋，艾雅法拉 CCR-X2/3 编队炎息。霜叶基础间隔沿用既有装配，拜松天赋只在实战入场生效。
 - **精度取舍**　项目按查询时点取值，自身与外部倍率在同一 Unit 上合算。原生建牌或升级快照后另施加 DeckBuff 可能产生的时点差异、乘区交叉项和中间取整暂不模拟。无卡创建跳过卡定义程序。
-- **后续消费者**　缪尔赛思、归溟幽灵鲨、松桐与夕 ISW-α 的具体玩法仍由各自 Content 接入。
+- **消费者**　[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md) 复制六项属性。[山](../content/operators/guard/fighter/mountain.md) 的固有防御、[斯卡蒂](../content/operators/guard/dreadnought/skadi.md) 与[可露希尔](../content/operators/vanguard/tactician/closure.md) 的编队属性已纳入初始化。归溟幽灵鲨、松桐与夕 ISW-α 另行接入。
 - **依据**：[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)、[Case 91](../research/cases/91-dusk-freeling-and-santalla-ice.md)、[Case 103](../research/cases/103-dollkeeper-specter-exchange-and-transform.md)。
 
 ---
@@ -219,7 +221,7 @@
 
 #### #4 标准属性偷取目标端竞争（已落地 `7b256416`）
 - **位置**：[attribute.ts](../../src/core/effects/attribute.ts)（`stealAttackTarget`、`stealDefenseTarget`、`stealMaxHpTarget`、`stealAttackSpeedTarget`）。
-- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。消费者：伺夜、缪尔赛思、薇薇安娜、隐德来希。
+- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。[伺夜](../content/operators/vanguard/tactician/vigil.md)、[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md) 和[薇薇安娜](../content/operators/guard/arts-fighter/viviana.md) 共用[固定量偷取](../../src/content/common/effects/steal.ts)，隐德来希另行接入。
 
 ---
 
