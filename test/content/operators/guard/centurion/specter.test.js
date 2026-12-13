@@ -4,13 +4,13 @@ import { test } from "node:test";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/specter/parameters.js";
-import { create } from "../../../../../dist/content/operators/guard/centurion/specter/unit.js";
+import * as specter from "../../../../../dist/content/operators/guard/centurion/specter/unit.js";
+import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { spawn } from "../../../../helpers/unit.js";
-import { battle } from "../../../../helpers/battle.js";
-import { placeOperator, target, chargeAndActivate, advanceTo, near } from "../../../../helpers/scenario.js";
+import { deployOperator, target, chargeAndActivate, advanceTo, near } from "../../../../helpers/scenario.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { attribute, vitality as health } from "../../../../helpers/attribute.js";
@@ -20,13 +20,15 @@ const moduleX = { id: "uniequip_002_ghost", level: 3 };
 const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);
 function setup(overrides = {}) {
     const p = build(overrides);
-    const host = placeOperator(battle([], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite }), create(p), [3, 0]);
+    const host = deployOperator(specter, p, [3, 0], { rows: 1, columns: 32, rngState: 0, siteCondition: normalSite });
     return { ...host, p };
 }
 
 test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then stuns and permits death", () => {
     const { state: initial, ref: host, p } = setup();
     const hp = p.attributes.maxHp * 1.1;
+    near(host.get(initial).vitality.health.hp, hp);
+    near(resolveRecoverySpeed(initial, host.get(initial)), hp * 0.02);
     let state = chargeAndActivate(initial, host, 100).state;
     const hit = nature => damage(state, { attackHit: null, source: null, target: host, nature, parameters: parameters(hp * 3, "TRUE") }).state;
     state = hit("DAMAGE");

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { Hooks } from "../../dist/core/hook.js";
 import { step } from "../../dist/core/battle/index.js";
+import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { attribute, vitality } from "./attribute.js";
+import { battle, emptyDeployment } from "./battle.js";
 import { spawn } from "./unit.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
 
@@ -10,6 +12,20 @@ export function placeOperator(state, definition, tile) {
         occupancy: { tile, direction: "RIGHT" },
         facing: { direction: "RIGHT" },
     });
+}
+
+export function deployOperator({ create, createCard }, parameters, tilePosition, options = {}) {
+    const initial = battle([], {
+        ...options,
+        initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }],
+        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
+    });
+    const [card] = cards.all(initial);
+    const deployed = cards.deploy(initial, {
+        card: card.ref, tilePosition, direction: "RIGHT", quote: null, restrictions: [],
+    });
+    assert.ok(deployed.value);
+    return { initial, card: card.ref, state: deployed.state, ref: deployed.value };
 }
 
 export function target(state, position, overrides = {}, initial = {}) {

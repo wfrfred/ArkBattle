@@ -1,13 +1,13 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { create as createOperatorCard } from "../../../common/card.js";
+import { createWithTalent } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
-import { hooks } from "./talent.js";
+import { scholar, skillHooks } from "./talent.js";
 
 export type Istina = Operator & ActionCapability<Istina> & SkillCapability<Istina>;
 
@@ -55,10 +55,10 @@ export function create(parameters: Parameters): Istina["definition"] {
     return {
         ...baseUnit(operatorId, { base: "SUPPORTER", sub: "DECEL_BINDER" }, parameters),
         ...combat(parameters),
-        hooks: hooks(parameters.talent),
+        hooks: skillHooks(parameters.talent),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard(parameters: Parameters) {
+    return createWithTalent(parameters, scholar(parameters.talent));
 }

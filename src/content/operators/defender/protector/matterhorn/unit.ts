@@ -1,8 +1,9 @@
+import { Hooks } from "../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { createMeleeAttack } from "../../../common/attack.js";
-import { create as createOperatorCard } from "../../../common/card.js";
+import { createWithTalent } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1, createS2 } from "./skill.js";
@@ -11,7 +12,7 @@ import { talent } from "./talent.js";
 export type Matterhorn = Operator & ActionCapability<Matterhorn> & SkillCapability<Matterhorn>;
 
 export function create(parameters: Parameters) {
-    const { attributes, resistanceBonus } = parameters;
+    const { attributes } = parameters;
     const normal = createMeleeAttack({
         id: "normal-attack",
         damageType: "PHYSICAL",
@@ -38,10 +39,10 @@ export function create(parameters: Parameters) {
                     ? createS1(parameters.skill)
                     : createS2(parameters.skill),
         },
-        hooks: talent(resistanceBonus),
+        hooks: Hooks.empty(),
     } satisfies Matterhorn["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard(parameters: Parameters) {
+    return createWithTalent(parameters, talent(parameters.resistanceBonus));
 }

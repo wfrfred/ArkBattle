@@ -7,6 +7,7 @@
 
 ## 关键机制与依据
 
+- **防御专精**：解锁后由 [Card 初始化](../../../../architecture/deployment.md)提供常驻 DEF 倍率，场下采样和正式部署均生效，无卡创建不附带。PRO-X 仍在入场后按实际阻挡关系取值。
 - **S2·壳状防御**：停止攻击（标准缴械，而非眩晕），仍可阻挡且增加一个阻挡数，同时 DEF 增益与按 MaxHP 比例的自然回复；该回复不是普通治疗。结束撤销三项属性及缴械，通过 Blocker 容量操作释放多余阻挡。依据 `skchr_snakek_2` 的 `def`、`block_cnt`、`hp_recovery_per_sec_by_max_hp_ratio`、本机 `battle/prefabs/[uc]skills.ab` 的 ActiveBuffAbility abnormalFlags=[11]、`snakek_skill_2`，及 [PRTS 蛇屠箱](https://prts.wiki/w/蛇屠箱)。
 
 ## 取舍与未核实项

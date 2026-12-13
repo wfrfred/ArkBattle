@@ -1,25 +1,19 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { Hooks } from "../../../../../core/hook.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { entered, ref, update } from "../../../../../core/unit/index.js";
+import { optional } from "../../../../../core/unit/index.js";
+import { initialChange } from "../../../common/card.js";
 
-export function talent(amount: number): Hooks {
+export function talent(amount: number) {
     if (amount === 0) {
-        return Hooks.empty();
+        return null;
     }
 
+    const id = "matterhorn/snowfield-guardian";
     const resistance = vitality.setContribution("resistance", {
-        id: "matterhorn/snowfield-guardian",
+        id,
         group: null,
         value: [modifier({ addition: amount })],
     });
 
-    return Hooks.empty().set(entered, {
-        id: "matterhorn/snowfield-guardian",
-        priority: 0,
-        invoke: (battle, self) => ({
-            state: vitality.hasVitality(self) ? update(battle, ref(self), resistance) : battle,
-            value: undefined,
-        }),
-    });
+    return initialChange(id, optional(vitality.hasVitality, resistance));
 }

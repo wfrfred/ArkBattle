@@ -1,18 +1,18 @@
 import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
-import { Hooks } from "../../../../../core/hook.js";
+import type { UnitInitHook } from "../../../../../core/battle/deployment/deck/card/index.js";
 import { install } from "../../../../../core/effect/index.js";
-import { entered, ref } from "../../../../../core/unit/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 
 import { createAttackBonus } from "./attack-bonus.js";
 
-export function talent(amount: number | null) {
+export function talent(amount: number | null): UnitInitHook | null {
     if (amount === null) {
-        return Hooks.empty();
+        return null;
     }
 
     const effect = createAttackBonus("melantha/attack-talent", amount);
 
-    return Hooks.empty().set(entered, {
+    return {
         id: "melantha/install-talent",
         priority: 0,
         invoke: (battle, self) => ({
@@ -28,5 +28,5 @@ export function talent(amount: number | null) {
                 : battle,
             value: undefined,
         }),
-    });
+    };
 }

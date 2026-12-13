@@ -7,7 +7,7 @@
 
 ## 关键机制与依据
 
-- **天赋·交叉掩护**：自身及部署朝向后格的合格友军获得固定 DEF。普通天赋仅先锋/近卫，X3 扩展为八种基础职业；只匹配基础职业，不以额外职业取代。依据 `char_325_bison`、`uniequip_002_bison`、[PRTS 拜松](https://prts.wiki/w/拜松)及[原生 Validator 取证](../../../../research/evidence/operator-memo-bindings-20261208/bison.md)。
+- **天赋·交叉掩护**在正式入场时生效。自身及部署朝向后格的合格友军获得固定 DEF，场下采样不计这项自身加防。普通天赋仅先锋/近卫，X3 扩展为八种基础职业；只匹配基础职业，不以额外职业取代。依据 `char_325_bison`、`uniequip_002_bison`、[PRTS 拜松](https://prts.wiki/w/拜松)及[原生 Validator 取证](../../../../research/evidence/operator-memo-bindings-20261208/bison.md)。
 - **S2·深化阵线**：自身切换 mode 1 停止普通攻击、清空 Range、增加 DEF 与嘲讽，不借用缴械异常；周围四格的合格友方受众 DEF 乘算，不限职业，并随当前资格、新入场与技能生命周期更新。依据 `skchr_bison_2`、[组件](../../../../research/evidence/targeting-pipeline-20261109/content/selected-prefabs.json)。
 
 ## 取舍与未核实项

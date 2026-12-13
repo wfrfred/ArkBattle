@@ -139,6 +139,6 @@ type Device = Unit & Sided & ProfessionCapability<"TRAP"> & Tags;
 
 具体单位解析其本次配置与所需参数，声明实际宿主类型与完整 Definition。干员共享的静态配置、解析与构造入口见 [Data](data.md#干员静态资料) 和[接口约定](api-conventions.md#内容命名与构造入口)。
 
-编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。普通 Card 直接在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂；部署格资格是具体干员声明的固有配置，费用和再部署时间使用已解析数值。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
+编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。需要参与场下采样的固有天赋装入 [Card 初始化快照](deployment.md#初始化快照)，实战光环和技能监听留在 Unit。直接构造 Unit 会跳过卡定义中的程序。普通 Card 直接在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂；部署格资格是具体干员声明的固有配置，费用和再部署时间使用已解析数值。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
 
 同宿主变更与私有写回、状态接续遵循[接口约定](api-conventions.md)与[领域能力](capability.md)。

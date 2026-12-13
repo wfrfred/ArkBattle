@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/defender/protector/bison/parameters.js";
-import { create } from "../../../../../dist/content/operators/defender/protector/bison/unit.js";
+import { create, createCard } from "../../../../../dist/content/operators/defender/protector/bison/unit.js";
+import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
@@ -28,11 +29,18 @@ function activate(state, host) {
     return chargeAndActivate(state, host, 100).state;
 }
 
-test("Bison cross-cover applies to rear allies of eligible base professions", () => {
+test("Bison cross-cover starts on entry and covers rear allies of eligible base professions", () => {
     const p = build();
-    const rear = ally(battle(), [2, 1], "GUARD");
+    const initial = battle([], { initialCards: [{ definition: createCard(p), unitDefinition: create(p) }] });
+    const [card] = cards.all(initial).map(cards.ref);
+    near(cards.queryUnit(initial, card, resolveDefense), p.attributes.defense);
+    const rear = ally(initial, [2, 1], "GUARD");
     const front = ally(rear.state, [4, 1], "GUARD");
-    const host = placeOperator(front.state, create(p), [3, 1]);
+    const host = cards.deploy(front.state, {
+        card, tilePosition: [3, 1], direction: "RIGHT", restrictions: [],
+        quote: { dp: null, stock: 1, slots: 1 },
+    });
+    near(resolveDefense(host.state, host.value.get(host.state)), p.attributes.defense + 50);
     near(resolveDefense(host.state, rear.ref.get(host.state)), 150);
     near(resolveDefense(host.state, front.ref.get(host.state)), 100);
 

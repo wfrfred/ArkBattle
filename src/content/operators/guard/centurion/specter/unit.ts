@@ -1,13 +1,13 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { create as createOperatorCard } from "../../../common/card.js";
+import { createWithTalent } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../action.js";
 import { blockedAttack } from "../module.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1, createS2 } from "./skill.js";
-import { createHooks } from "./talent.js";
+import { createHooks, regeneration } from "./talent.js";
 
 export type Specter = Operator & ActionCapability<Specter> & SkillCapability<Specter>;
 
@@ -31,10 +31,12 @@ export function create(parameters: Parameters): Specter["definition"] {
             ],
         },
         skill: { definition: skill.type === "S1" ? createS1(skill) : createS2(skill) },
-        hooks: createHooks(parameters).merge(blockedAttack(parameters.blockedAttackScale)),
+        hooks: createHooks(parameters.abyssalDamageScale).merge(
+            blockedAttack(parameters.blockedAttackScale),
+        ),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard(parameters: Parameters) {
+    return createWithTalent(parameters, regeneration(parameters));
 }

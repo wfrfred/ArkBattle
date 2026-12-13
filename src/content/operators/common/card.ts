@@ -2,7 +2,9 @@ import {
     dp,
     beforeDeploy,
     removeHook,
+    unitInitHooks,
     type Definition as CardDefinition,
+    type UnitInitHook,
 } from "../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../core/battle/deployment/deck/index.js";
 import { get as getTile } from "../../../core/battlefield/map/map.js";
@@ -12,7 +14,7 @@ import { normal as normalSite } from "../../terrain/condition.js";
 
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
-import { ref, type Unit } from "../../../core/unit/index.js";
+import { ref, update, type Change, type Unit } from "../../../core/unit/index.js";
 
 import type { Placement } from "../../../core/placement.js";
 
@@ -65,6 +67,30 @@ export function create({
         ],
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
+    };
+}
+
+export function createWithTalent(
+    parameters: {
+        readonly attributes: Pick<Parameters, "cost" | "redeployTime">;
+        readonly position: Parameters["placement"];
+    },
+    talent: UnitInitHook | null,
+): CardDefinition<object, "UNIQUE"> {
+    const { cost, redeployTime } = parameters.attributes;
+    const base = create({ cost, redeployTime, placement: parameters.position });
+
+    return talent === null ? base : { ...base, hooks: base.hooks.set(unitInitHooks, talent) };
+}
+
+export function initialChange(id: string, change: Change<Unit>): UnitInitHook {
+    return {
+        id,
+        priority: 0,
+        invoke: (battle, self) => ({
+            state: update(battle, ref(self), change),
+            value: undefined,
+        }),
     };
 }
 

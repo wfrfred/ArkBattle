@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { create } from "../../../../../dist/content/operators/guard/lord/frostleaf/unit.js";
+import { create, createCard } from "../../../../../dist/content/operators/guard/lord/frostleaf/unit.js";
+import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { resolve } from "../../../../../dist/content/operators/guard/lord/frostleaf/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { advance as block } from "../../../../../dist/core/battle/blocking/index.js";
@@ -10,7 +11,7 @@ import { forHost } from "../../../../../dist/core/effect/index.js";
 import * as control from "../../../../../dist/core/effects/abnormal/index.js";
 import * as projectile from "../../../../../dist/core/projectile/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { resolveBaseInterval, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as attribute from "../../../../../dist/core/unit/attribute.js";
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceUntil } from "../../../../helpers/scenario.js";
@@ -37,6 +38,13 @@ function speed(state, reference) {
     const target = reference.get(state);
     return attribute.resolve(target.definition.locomotion.speed, target.locomotion.speed, state, target);
 }
+
+test("Frostleaf's off-field base interval includes her elite-two talent exactly once", () => {
+    const p = resolve(base, tables);
+    const state = battle([], { initialCards: [{ definition: createCard(p), unitDefinition: create(p) }] });
+    const [card] = cards.all(state).map(cards.ref);
+    assert.equal(cards.queryUnit(state, card, (_, unit) => resolveBaseInterval(unit)), 43.5);
+});
 
 test("Frostleaf S1 fires a full-power slowing projectile even at a blocked target", () => {
     const host = setup();

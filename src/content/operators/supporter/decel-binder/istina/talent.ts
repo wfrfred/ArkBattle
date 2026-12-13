@@ -9,15 +9,17 @@ import {
     hasVitality,
     setContribution,
 } from "../../../../../core/unit/capability/vitality/index.js";
-import { compose, entered, ref, update } from "../../../../../core/unit/index.js";
+import { compose, optional, ref, update } from "../../../../../core/unit/index.js";
+import { initialChange } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
-export function hooks(talent: Parameters["talent"]): Hooks {
+const id = "istina/scholar";
+
+export function scholar(talent: Parameters["talent"]) {
     if (talent === null) {
-        return Hooks.empty();
+        return null;
     }
 
-    const id = "istina/scholar";
     const bonus = compose(
         setContribution("defense", {
             id,
@@ -30,19 +32,16 @@ export function hooks(talent: Parameters["talent"]): Hooks {
             value: [modifier({ addition: talent.speed })],
         }),
     );
-    const result = Hooks.empty().set(entered, {
+
+    return initialChange(
         id,
-        priority: 0,
-        invoke: (battle, self) => ({
-            state:
-                hasVitality(self) && actions.hasAction(self)
-                    ? update(battle, ref(self), bonus)
-                    : battle,
-            value: undefined,
-        }),
-    });
-    if (talent.skillSpeed === 0) {
-        return result;
+        optional((self) => hasVitality(self) && actions.hasAction(self), bonus),
+    );
+}
+
+export function skillHooks(talent: Parameters["talent"]): Hooks {
+    if (talent === null || talent.skillSpeed === 0) {
+        return Hooks.empty();
     }
 
     const skillId = `${id}/skill`;
@@ -53,7 +52,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
     });
     const remove = actions.removeSpeedContribution(skillId);
 
-    return result
+    return Hooks.empty()
         .set(activationStarted, {
             id: skillId,
             priority: 0,

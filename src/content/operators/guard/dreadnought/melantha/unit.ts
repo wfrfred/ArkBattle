@@ -1,7 +1,8 @@
+import { Hooks } from "../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { create as createOperatorCard } from "../../../common/card.js";
+import { createWithTalent } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
 import { createS1 } from "./skill.js";
@@ -30,10 +31,10 @@ export function create(parameters: Parameters): Definition {
             ...createNormal(),
         },
         skill: { definition: createS1(parameters.s1) },
-        hooks: talent(parameters.talentBonus),
+        hooks: Hooks.empty(),
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard(parameters: Parameters) {
+    return createWithTalent(parameters, talent(parameters.talentBonus));
 }
