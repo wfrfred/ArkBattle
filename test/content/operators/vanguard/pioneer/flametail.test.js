@@ -17,10 +17,9 @@ import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { dodge, damageBlockOnce } from "../../../../../dist/core/effects/protection/index.js";
 import { isStunned } from "../../../../../dist/core/effects/abnormal/index.js";
-import { appear, disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { next } from "../../../../../dist/core/common/rng.js";
-import { update, setHook } from "../../../../../dist/core/unit/index.js";
+import { update, setHook, setPosition } from "../../../../../dist/core/unit/index.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { attribute } from "../../../../helpers/attribute.js";
@@ -37,7 +36,6 @@ const hit = (state, target, type = "PHYSICAL", attackHit = null, options = null)
     return damage.apply(damage.output(damage.formula(state, request, request.source)), options);
 };
 const missed = result => result.value.type === "CANCELLED" && result.value.received.reason === "MISS";
-const relocate = (state, ref, position) => update(update(state, ref, disappear()), ref, appear(position));
 const trace = (state, ref, list) => update(state, ref, setHook(damage.completed, {
     id: "test/trace", priority: 0,
     invoke: (state, context, value) => {
@@ -77,7 +75,7 @@ test("T1 only records actual dodges; the next released attack uses capacity and 
     state = advanceUntil(state, current => release(current, source.ref), 80);
     const firstTick = state.tick;
     near(hp(state, c.ref), 10000);
-    state = relocate(state, b.ref, [7, 1]);
+    state = update(state, b.ref, setPosition([7, 1]));
     state = advanceTo(state, firstTick + 5);
     near(10000 - hp(state, b.ref), p.attributes.attack * 1.2);
     state = advanceTo(state, firstTick + 6);
@@ -162,7 +160,8 @@ test("S2 reselects on its second release in the same hit-sampled round and grant
     state = advanceTo(state, started + 7);
     assert.ok(dodgeEffect(state));
     state = advanceUntil(state, current => release(current, source.ref), 40);
-    state = relocate(relocate(state, a.ref, [6, 1]), b.ref, [4, 1]);
+    state = update(state, a.ref, setPosition([6, 1]));
+    state = update(state, b.ref, setPosition([4, 1]));
     state = advanceTo(state, state.tick + 6);
     assert.deepEqual(log.map(x => x.target), [a.ref, b.ref]);
     assert.equal(log[1].hit, log[0].hit);
@@ -170,12 +169,12 @@ test("S2 reselects on its second release in the same hit-sampled round and grant
     assert.equal(state.deployment.dp.balance, 13);
     assert.ok(isStunned(state, a.ref));
     assert.ok(isStunned(state, b.ref));
-    state = relocate(state, ally.ref, [7, 2]);
+    state = update(state, ally.ref, setPosition([7, 2]));
     state = advanceTo(state, state.tick + 6);
     assert.ok(dodgeEffect(state));
     state = effects.clear(state, ally.ref);
     assert.equal(dodgeEffect(state), undefined);
-    state = relocate(state, ally.ref, [1, 1]);
+    state = update(state, ally.ref, setPosition([1, 1]));
     state = advanceTo(state, state.tick + 6);
     assert.ok(dodgeEffect(state));
     state = advanceTo(state, started + 300);
