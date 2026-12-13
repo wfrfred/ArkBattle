@@ -6,7 +6,7 @@ import type { Deployable } from "../../../../unit/capability/deployable/capabili
 import { ref as unitRef } from "../../../../unit/query.js";
 import { removed } from "../../../../unit/hook.js";
 import { setDeployment } from "../../../../unit/capability/deployable/operations.js";
-import { add } from "../../../../unit/operations.js";
+import { enter } from "../../../../unit/operations.js";
 import { initialize as initializeUnit } from "../../../../unit/initialize.js";
 import { Tile } from "../../../../geometry/coordinate.js";
 import { Hooks } from "../../../../hook.js";
@@ -17,7 +17,8 @@ import { consume, enqueue, recharge, setCooldown } from "./supply/operations.js"
 import { resolveCooldown } from "./supply/query.js";
 import type { DeployRequest } from "./request.js";
 import { canDeploy } from "./query.js";
-import { dispatch as prepareDeployment } from "./hook.js";
+import { dispatch as prepareDeployment, unitInitHooks } from "./hook.js";
+import { registerUnit } from "./unit.js";
 import * as dp from "../../dp/operations.js";
 import * as slot from "../../slot/operations.js";
 
@@ -40,6 +41,8 @@ export function deploy(
     }
 
     const self = request.card.get(battle)!;
+    // beforeDeploy may consume the last use and revoke its registration.
+    const snapshot = self.hooks.get(unitInitHooks);
     const cost = resolveCost(battle, self);
     const baseCost = resolveBaseCost(self);
     const quote = request.quote ?? {
@@ -108,7 +111,8 @@ export function deploy(
         ["deployment", "history"],
         [...battle.deployment.history, { card: request.card, unit: reference }],
     );
-    battle = add(battle, unit);
+    battle = registerUnit(battle, unit, snapshot);
+    battle = enter(battle, reference);
 
     return { state: battle, value: reference };
 }

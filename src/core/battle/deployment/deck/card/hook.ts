@@ -3,6 +3,7 @@ import type { Ref } from "../../../../common/ref.js";
 import { replaceIn } from "../../../../common/object.js";
 import * as hooks from "../../../../hook.js";
 import type { Input as UnitInput } from "../../../../unit/initialize.js";
+import type { Unit } from "../../../../unit/unit.js";
 import type { Result, State as BattleState } from "../../../state.js";
 import type { DeployRequest } from "./request.js";
 import { replace } from "../operations.js";
@@ -11,6 +12,10 @@ import type { Card, UnitDefinition } from "./card.js";
 export type BeforeDeployHook = hooks.Hook<DeployRequest, UnitInput<UnitDefinition>>;
 
 export const beforeDeploy = hooks.key<BeforeDeployHook, Card>("card.beforeDeploy");
+
+export type UnitInitHook = hooks.Hook<Unit, void>;
+
+export const unitInitHooks = hooks.key<UnitInitHook, Card>("card.unitInitHooks");
 
 export function setHook<H extends Entry>(
     battle: BattleState,

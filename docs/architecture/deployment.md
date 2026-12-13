@@ -1,6 +1,6 @@
 # Deployment、Card 与 Unit 生命周期
 
-Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 提供三个选卡查询，完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。当前支持普通按格部署、特殊移动、主动撤退及被动死亡。
+Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 提供选卡和场下属性查询，完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。当前支持普通按格部署、特殊移动、主动撤退及被动死亡。
 
 ## 关键语义
 
@@ -19,10 +19,10 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | 身份、身体位置、生命周期 | Unit |
 | 登记格、方向与 Support 配对 | Occupancy |
 | 部署历史 | Deployment |
-| Card 集合、排序、费用截断上限 | Deck |
+| Card 集合、新增通知、排序、费用截断上限 | Deck |
 | DP 余额、上下限和自然回复 | DP |
 | 全局部署位上限、占用和待归还份额 | Slot |
-| 单卡库存、费用阶段、时钟、部署与选卡限制、当前关联 Unit、构造前 Hook 和私有 state | Card |
+| 单卡库存、费用阶段、时钟、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
 | 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
@@ -33,7 +33,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 
 ## 静态内容与 Card
 
-开场登记的每张 Card绑定一份 `definition` 和一份 `unitDefinition`。Card Definition 描述卡牌政策和程序。Unit Definition 描述场上单位，并提供卡牌部署所需的 `occupancy` 和 `deployable`。部署时默认复用该 Unit Definition，可由本次构造前 Hook 调整。多张 Card 可以共用一份 Unit Definition，各有独立身份和资源。
+开场登记的每张 Card 绑定一份 `definition` 和一份 `unitDefinition`。Card Definition 描述卡牌政策和程序。Unit Definition 描述场上单位，并提供卡牌部署所需的 `occupancy` 和 `deployable`。部署时默认复用该 Unit Definition，可由本次构造前 Hook 调整。多张 Card 可以共用一份 Unit Definition，各有独立身份和资源。
 
 Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)及[有效部署类型与自主移动复核](../research/evidence/placement-20261209/README.md)。
 
@@ -47,7 +47,30 @@ Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tic
 
 Supply 的库存、计时和 Contribution 操作保留 `Card<S, P>` 的私有状态和策略类型。调用者可以组合多项修改，再通过 `deck.replace(battle, card)` 按 Ref 写回。如果中途有其他操作更新了同一张卡，从最新 BattleState 重新取卡后再修改。[Supply 操作](../../src/core/battle/deployment/deck/card/supply/operations.ts) · [Deck 写回](../../src/core/battle/deployment/deck/operations.ts)
 
-Card 保存自身的 Hooks，初始化时由 Definition 装配。Card 是 Lifetime 实例，可以直接作为 Effect 的宿主；需要跟踪或消费后续部署机会的 Effect，通过 Card 的 Hook 执行本卡业务，不提前保存一组 Unit 程序。私有状态的构造、类型配对与写回遵守公共约定，不在此复制异构容器接口。
+Card 从 Definition 装配自身的 Hooks，也可作为 Effect 的宿主。`card.beforeDeploy` 处理正式部署的构造输入和机会消费，`card.unitInitHooks` 为场下查询与正式部署共享的 Unit 初始化程序。两者均由 Card 登记和派发，Unit 不保存 Card 的登记。
+
+### 新牌登记
+
+`card.add` 完成 Store、牌序和 Lifetime 登记后同步派发一次 [`deck.cardAdded`](../../src/core/battle/deployment/deck/hook.ts)，返回所有监听执行后的 BattleState。`deck.setHook` 和 `deck.removeHook` 操作 Deck 自己的 Hooks。`CardAddedHook = Hook<Card, void>` 固定新牌载荷，每项从最新 Deck 复查登记。读取前项写入的新牌状态时，通过 Ref 重读。嵌套加牌独立派发。重复 Ref 仍拒绝，单独构造、写回、库存或资格变化都不触发通知。
+
+开场编队 Effect 启用时先订阅新牌，再遍历 `card.all` 处理存量。来源停用时自行撤销监听、各牌登记和需要随来源消失的在场贡献。后来登记的牌即时接收仍有效的编队规则，属于项目时序约定。
+
+## 场下有效属性
+
+[`card.queryUnit<R>(battle, cardRef, query)`](../../src/core/battle/deployment/deck/card/unit.ts) 从真实战斗取最新已登记的 Card，按需在独立空战斗构造其 `unitDefinition`。登记 Unit、占格和 Lifetime 后执行本次初始化快照，再将临时 Battle 与最新 ACTIVE Unit 交给只读回调一次，原样返回 `R`。找不到牌或 Unit 在初始化中结束，返回 `undefined` 并跳过回调。非法配置按正常构造规则报错。
+
+- 查询独立于库存、冷却、在场和手牌资格。消费者检查能力并组合所需结果，区分缺失与有效零值。例如[主流形](../research/cases/55-tactician-support-and-copy.md)可一次读取生命上限、攻击、防御、法抗、有效阻挡容量与未计攻速的基础间隔，保留小数 Tick。[夕](../research/cases/91-dusk-freeling-and-santalla-ice.md)的在场优先与回退由内容选择。
+- 采样战斗使用自己的地图、Tick、ID、随机数和事件。没有来源 Card、部署历史或编队监听，`deployable.card` 和 `cardForUnit` 均为空。采样入口不登记牌、不支付或消费、不执行 `beforeDeploy`、两级 `entered`、Support 配对或战斗推进。读完即丢弃，无撤退结算。
+- 回调及初始化程序不得通过返回值、闭包或外部写入保留临时 Battle、实体、Ref 或写回句柄。泛型不会强制这条隔离约定。需要真实地形、方向、在场来源或战斗随机结果的业务留在实战路径。
+- **精度取舍**。按查询时的配置和登记求值，无持久快照或缓存。固有与外部贡献共用 Unit 的竞争、限幅和属性公式，正式部署独立构造。原生部分 DeckBuff 可能作用于已经结算的底值，项目将同一普通乘区的两个增益合算为 `B × (1 + a + b)`，省略可能的交叉项和中间取整。此差异可能影响生命或破防阈值，未做实机复制验证。
+
+### 初始化快照
+
+`card.unitInitHooks` 保存 `UnitInitHook = Hook<Unit, void>`。内容用同一份参数构造配对的 Card 与 Unit 定义。参与采样的固有天赋在卡定义预装，外部来源在真实战斗中判定资格、固定参数，通过 `card.setHook` 和 `card.removeHook` 维护登记。层数变化按同 ID 替换。用独立来源 ID 区分贡献，并与采样战斗本地 ID 隔离。初始化程序只捕获已确定的值、静态定义和不可变操作，不捕获来源实例或真实战斗 Ref。
+
+正式部署在资格通过、支付前固定完整条目，采样在读取 Card 时固定。候选、优先级和按 ID 查找都使用该快照。每项检查目标仍为 ACTIVE，按 [Hook 顺序](hook.md)执行。上下文固定为派发起点的 Unit，需要前项修改时用 Ref 从当前 Battle 重读。程序可以安装普通 Effect。若实例同步结束，停止余下程序和入场，已提交的支付与历史保留，关联沿用离场结算。
+
+一次性增益在 `beforeDeploy` 先于可能重入的业务消费并更新登记。重入查询看到已消费的状态，本次部署仍执行此前固定的增益。移交给 Unit 后需要独立存续的效果只依赖自己的宿主和期限。拒绝部署与场下查询均不消费。
 
 ## 卡牌费用
 
@@ -101,15 +124,15 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 ## 普通部署流程
 
-合并并判定资格 → 采样基础费用与本次 COST → 提交 DP、部署位、库存及部署间隔 → 同步派发本次 Card 的 `card.beforeDeploy` → `Unit.initialize` 分配身份并装配 → Deployable.setDeployment 写入本次事实 → 追加 Card.units 关联及部署记录 → 登记 Unit／占格 → 派发 Battle 级和 Unit 本地 `entered`。
+合并并判定资格 → 固定初始化快照 → 采样基础费用与本次 COST → 提交 DP、部署位、库存及部署间隔 → 同步派发本次 Card 的 `card.beforeDeploy` → `Unit.initialize` 分配身份并装配 → Deployable.setDeployment 写入本次事实 → 追加 Card.units 关联及部署记录 → 登记 Unit、占格和 Lifetime → 派发 Card 初始化快照 → 派发 Battle 级和 Unit 本地 `entered`。
 
 付款使用当前 DP 余额。落点与方向通过 Occupancy Initial 提供；Card 不直接重建 Deployable State。
 
-Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本次 Unit.Input.hooks。Unit 构造从调整后的 Unit.Input 装配输入 Hook、Capability 和 Unit Definition 的程序；公共 priority 可调整同一集合，默认同级保持装配顺序。Unit.add 完成登记、全场及本地 entered，Occupancy 配对由其本地程序处理。
+Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本次 Unit.Input.hooks。Unit 构造从调整后的 Unit.Input 装配输入 Hook、Capability 和 Unit Definition 的程序；公共 priority 可调整同一集合，默认同级保持装配顺序。两级 `entered` 各自在派发前重读最新 ACTIVE Unit。Occupancy 配对由本地入场程序处理。
 
 ## 开场 Unit
 
-`Battle.Input.initialUnits` 接收由 `Battle.initialUnit` 从具体 `Unit.Input` 建立的开场输入。开场依次调用 `Unit.initialize()` 和 `Unit.add()`，用各自的 Definition、位置及 Initial 创建、登记并派发 `entered`。通过这个入口创建的 Deployable 初始来源 Card 为空，COST 与额度为零。
+`Battle.Input.initialUnits` 接收由 `Battle.initialUnit` 从具体 `Unit.Input` 建立的开场输入。开场依次调用 `Unit.initialize()` 和 `Unit.add()`，用各自的 Definition、位置及 Initial 创建、登记并派发 `entered`。通过这个入口创建的 Deployable 初始来源 Card 为空，COST 与额度为零。直接创建的 Unit 不运行卡定义中的固有程序。
 
 关卡运行中的出现或离场由具体关卡程序调用 Unit 或 Effect 的创建及结束入口。开场装配的业务通知沿用所创建实体的登场流程。
 
@@ -153,7 +176,7 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 ## 构造前 Hook
 
-`type BeforeDeployHook = Hook<DeployRequest, UnitInput<UnitDefinition>>`。资格通过并提交 DP、部署位、库存和部署间隔之后，`Unit.initialize` 之前，直接从本次 Card 的 Hooks 同步派发 `card.beforeDeploy`；拒绝部署不派发。Context 固定为原始 DeployRequest（quote 可为 null），工作值为本次 Unit.Input，初始 hooks 为 `Hooks.empty()`。内容可以调整本次 Unit 的 definition、initial 和 hooks，已确认的落点及支付事实不属于修改职责。Card 的 Hooks 不复制给 Unit，不提前保存一组 Unit 程序。
+`type BeforeDeployHook = Hook<DeployRequest, UnitInput<UnitDefinition>>`。资格通过并提交 DP、部署位、库存和部署间隔之后，`Unit.initialize` 之前，直接从本次 Card 的 Hooks 同步派发 `card.beforeDeploy`；拒绝部署不派发。Context 固定为原始 DeployRequest（quote 可为 null），工作值为本次 Unit.Input，初始 hooks 为 `Hooks.empty()`。内容可以调整本次 Unit 的 definition、initial 和 hooks，已确认的落点及支付事实不属于修改职责。初始化快照独立于这份输入，构造前撤销登记只影响下一次取快照。
 
 公共候选、priority、替换和嵌套派发见 [Hook](hook.md)。多卡共享的效果通过同一个 Effect Ref 读取最新状态，并在可能重入的操作前先发布机会消耗。构造前时点本身不保证重入安全；同组优惠或报价等更早使用的机会仍须在可能重入的操作前消费，不用 Event 执行业务。全场观察者通过 `battle.unit.entered` 及 Deployable 的 Card 关联区分部署入场；不提供额外的 Card 后置通知或全局 deployed Hook。
 

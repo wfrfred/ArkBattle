@@ -30,7 +30,16 @@ export { isEligible, isListed, isInHand, canDeploy, positions } from "./query.js
 
 export { deploy, setState } from "./operations.js";
 
-export { beforeDeploy, setHook, removeHook, type BeforeDeployHook } from "./hook.js";
+export {
+    beforeDeploy,
+    unitInitHooks,
+    setHook,
+    removeHook,
+    type BeforeDeployHook,
+    type UnitInitHook,
+} from "./hook.js";
+
+export { queryUnit } from "./unit.js";
 
 export * as supply from "./supply/index.js";
 

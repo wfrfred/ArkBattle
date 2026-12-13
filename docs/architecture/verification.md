@@ -78,6 +78,7 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
+| [Card 初始化与场下查询](deployment.md#场下有效属性) | 新牌登记后通知、完整初始化快照与一次性消费、登记和入场顺序、同步离场、采样隔离及零值与缺失能力 | [Deployment](../../test/core/deployment.test.js) |
 | [Deployment](deployment.md) | Card／Unit 身份、完整牌序与三种选卡资格、多来源隐藏和单次部署覆盖、库存与特殊移动、费用及落点、退出清理和通过撤退资格后的专属业务接管。部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../test/core/deployment.test.js) |
 | [Occupancy](occupancy.md) | 配对发布与通知一致，旧配对结束不能清除新配对 | [Occupancy](../../test/core/occupancy.test.js) |
 | [Projectile](projectile.md) | 弹道登记、固定阶段候选、消除及结束身份，回调重入不会重复推进或结束 | [Projectile](../../test/core/projectile.test.js) |

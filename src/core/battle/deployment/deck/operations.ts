@@ -3,6 +3,7 @@ import type { State as BattleState } from "../../state.js";
 import { ref, type Card } from "./card/card.js";
 import { advance as advanceCard } from "./card/operations.js";
 import { all } from "./deck.js";
+import { dispatchCardAdded } from "./hook.js";
 import { register } from "../../../lifetime/operations.js";
 import { sort as sortCards } from "../../../common/collection/order.js";
 import { ordered } from "./order.js";
@@ -17,7 +18,9 @@ export function add(battle: BattleState, self: Card): BattleState {
         order: [...deck.order, reference],
     });
 
-    return register(battle, reference, []);
+    battle = register(battle, reference, []);
+
+    return dispatchCardAdded(battle, self);
 }
 
 export function replace(battle: BattleState, self: Card): BattleState {

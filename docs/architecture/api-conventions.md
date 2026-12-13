@@ -27,7 +27,9 @@
 
 | 执行时点 | 名称 |
 | --- | --- |
-| 登记实例之后 | Definition 程序 `onEnter` 或 Unit 通知 `entered`，Battle 级键名为 `battle.unit.entered` |
+| Card 登记到 Deck 后 | `deck.cardAdded`，载荷为 Card |
+| Unit 登记后、入场或场下查询前 | `card.unitInitHooks`，载荷为 Unit，登记宿主为 Card |
+| 正式入场 | Definition 程序 `onEnter` 或 Unit 通知 `entered`，Battle 级键名为 `battle.unit.entered` |
 | 已发布 `ENDING`，自动请求依赖者结束之前 | Unit Hook `removing` |
 | 依赖者完成收尾之后，实例注销之前 | Definition 程序 `onEnd` |
 | 实例注销之后 | Unit 通知 `removed`，Battle 级键名为 `battle.unit.removed` |
@@ -79,7 +81,7 @@ Unit／Projectile 的模型、查询与完整登记、更新、结束归自身�
 
 Context 只保存本次业务所需的输入和明确样本，不把 `request.target` 再复制成 target，或用动态 getter 假装实时。可以直接从既有参数取得的事实不另建协议。创建时对象尚不存在，接收 Definition、宿主身份与 Initial，不要求不存在的 self。
 
-初始化只负责构造实例、读取战场事实及分配身份、消费 RNG 等构造所需的状态接续；`card.beforeDeploy` 负责本次构造输入与相关卡牌效果的消费，召唤、伤害等独立入场业务应在实例登记后的入场程序中执行。
+初始化只负责构造实例、读取战场事实及分配身份、消费 RNG 等构造所需的状态接续；`card.beforeDeploy` 负责本次构造输入与相关卡牌效果的消费。参与场下采样的固有天赋和外部增益通过 [Card 初始化快照](deployment.md#初始化快照) 装配。召唤、伤害等独立入场业务在 entered 执行。`card.queryUnit<R>` 的回调只读临时战斗，结果类型由消费者决定，不得保留临时战斗对象。
 
 业务配置字段及表达有无值的业务状态字段必须显式提供：允许没有值时使用 `T | null`，开关使用必填 `boolean`，不以可选字段或隐式默认值表达业务选择。没有对应业务程序的回调可以省略，使用 `?`。局部覆写（包括数学中性值构造器的局部覆写）、外部原始数据及类型标记等有独立缺省语义的结构不适用配置字段的规则。
 

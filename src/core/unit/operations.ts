@@ -6,7 +6,7 @@ import type { WorldPosition } from "../geometry/coordinate.js";
 import type { End, Unit } from "./unit.js";
 import * as units from "./query.js";
 import { appendEvents, type State as BattleState } from "../battle/state.js";
-import { end as endLifetime, register } from "../lifetime/operations.js";
+import { end as endLifetime, register as registerLifetime } from "../lifetime/operations.js";
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
 import { createChange, type Change } from "./change.js";
@@ -15,10 +15,21 @@ import { dispatch } from "../hook.js";
 
 /* eslint-disable @typescript-eslint/no-unnecessary-type-parameters -- Accept capability-bearing object literals while returning only BattleState. */
 export function add<U extends Unit>(battle: BattleState, unit: U): BattleState {
+    return enter(register(battle, unit), units.ref(unit));
+}
+
+export function register(battle: BattleState, unit: Unit): BattleState {
     const next = battlefield.add(battle.battlefield, unit);
     battle = replaceIn(battle, ["battlefield"], next);
-    const reference = units.ref(unit);
-    battle = register(battle, reference, []);
+
+    return registerLifetime(battle, units.ref(unit), []);
+}
+
+export function enter(battle: BattleState, reference: Ref<Unit>): BattleState {
+    const unit = reference.get(battle);
+    if (unit?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
 
     battle = observers.dispatch(
         battle,

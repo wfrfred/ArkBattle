@@ -14,6 +14,8 @@ import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { available } from "../../dist/core/lifetime/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as deployable from "../../dist/core/unit/capability/deployable/index.js";
+import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
+import { hasOffense, resolveAttack } from "../../dist/core/unit/capability/offense/index.js";
 import * as damage from "../../dist/core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../dist/core/common/modifier.js";
 import { at } from "../../dist/core/battlefield/occupancy.js";
@@ -67,9 +69,34 @@ function assertRefOrder(actual, expected) {
     }
 }
 
-test("Card initialization reserves identity before Deck registration", () => {
+test("Deck notifies once per registration, including nested additions, after identity and Lifetime are available", () => {
     let state = battle([], { deployment: account, initialCards: [] });
     const input = { definition: operatorCard, unitDefinition: operator };
+    const notified = [];
+    state = deck.setHook(state, deck.cardAdded, {
+        id: "register", priority: 1,
+        invoke(current, self) {
+            const ref = cards.ref(self);
+            assert.equal(ref.get(current), self);
+            assert.equal([...deck.ordered(current)].at(-1), self);
+            assert.equal(available(current, ref), true);
+            current = deck.removeHook(current, deck.cardAdded, "cancelled");
+            current = cards.setState(current, ref, { registered: true });
+            if (self === first.value) current = cards.add(current, second.value);
+            return { state: current, value: undefined };
+        },
+    });
+    state = deck.setHook(state, deck.cardAdded, {
+        id: "cancelled", priority: 0, invoke: () => assert.fail("removed listener"),
+    });
+    state = deck.setHook(state, deck.cardAdded, {
+        id: "observe", priority: 0,
+        invoke(current, self) {
+            assert.equal(cards.ref(self).get(current).state.registered, true);
+            notified.push(self);
+            return { state: current, value: undefined };
+        },
+    });
     const first = cards.initialize(state, input);
     const second = cards.initialize(first.state, input);
     const firstRef = cards.ref(first.value);
@@ -80,10 +107,19 @@ test("Card initialization reserves identity before Deck registration", () => {
     assert.equal(secondRef.get(second.state), undefined);
     assert.deepEqual([...deck.ordered(second.state)], []);
 
+    assert.equal(cards.queryUnit(second.state, firstRef, () => assert.fail("unregistered Card")), undefined);
+    assert.deepEqual(notified, []);
+
     state = cards.add(second.state, first.value);
-    state = cards.add(state, second.value);
-    assert.strictEqual(firstRef.get(state), first.value);
-    assert.equal(available(state, firstRef), true);
+    assert.equal(firstRef.get(state).state.registered, true);
+    assert.equal(secondRef.get(state).state.registered, true);
+    assert.throws(() => cards.add(state, first.value), RangeError);
+    state = cards.setSelectionRestriction(state, firstRef, { id: "hide", group: null, value: hidden });
+    assert.equal(cards.isInHand(state, firstRef.get(state)), false);
+    state = deck.replace(state, cards.supply.setCooldown(cards.supply.consume(firstRef.get(state)), 5));
+    assert.equal(notified.length, 2);
+    assert.equal(notified[0], second.value);
+    assert.equal(notified[1], first.value);
     assertRefOrder([...cards.all(state)].map(cards.ref), [firstRef, secondRef]);
     assertRefOrder([...deck.ordered(state)].map(cards.ref), [firstRef, secondRef]);
 });
@@ -188,6 +224,149 @@ test("different Card definitions can deploy the same Unit Definition used by an 
     for (const history of [observedHistory, state.deployment.history]) {
         assertRefOrder(history.map(({ card }) => card), expectedHistory.map(({ card }) => card));
         assertRefOrder(history.map(({ unit }) => unit), expectedHistory.map(({ unit }) => unit));
+    }
+});
+
+function increaseHp(id, multiplier) {
+    return vitality.setMaxHpContribution({ id, group: null, value: [modifier.create({ multiplier })] });
+}
+
+function hpBonus(id, multiplier, expectedHp) {
+    return {
+        id, priority: 0,
+        accepts: (current, self) => self.ref.get(current).vitality.health.hp === expectedHp,
+        invoke(current, self) {
+            assert.equal(self.vitality.health.hp, 100);
+            assert.equal(available(current, self.ref), true);
+            assert.equal(at(current.battlefield, self.occupancy.tile).occupant, self.ref);
+            const card = self.deployable.card;
+            if (card !== null) {
+                assert.equal(deployment.cardForUnit(current, self.ref), card);
+                assertRefOrder(card.get(current).units, [self.ref]);
+            }
+            return { state: units.update(current, self.ref, increaseHp(id, multiplier)), value: undefined };
+        },
+    };
+}
+
+test("beforeDeploy consumes a one-shot bonus for nested queries but the deployment keeps its snapshot", () => {
+    const health = (_state, self) => self.vitality.health.hp;
+    const hooks = operatorCard.hooks.set(cards.beforeDeploy, {
+        id: "consume", priority: 0,
+        invoke(current, { card }, input) {
+            assert.deepEqual(input.hooks.get(cards.unitInitHooks), []);
+            assert.equal(card.get(current).supply.stock, 0);
+            current = cards.removeHook(current, card, cards.unitInitHooks, "bonus");
+            assert.equal(cards.queryUnit(current, card, health), 125);
+            return { state: current, value: input };
+        },
+    }).set(cards.unitInitHooks, hpBonus("innate", 0.25, 100));
+    const definition = { ...operatorCard, hooks };
+    let state = battle([], { deployment: account, initialCards: [{ definition, unitDefinition: operator }] });
+    const [card] = [...cards.all(state)].map(cards.ref);
+    const request = { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] };
+    state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("bonus", 0.1, 125));
+    state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("follow-up", 0.25, 150));
+    state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("bonus", 0.25, 125));
+    assert.equal(cards.queryUnit(state, card, health), 175);
+    const rejected = cards.deploy(state, { ...request, quote: { dp: 51, slots: 1, stock: 1 } });
+    assert.equal(rejected.value, null);
+    assert.equal(cards.queryUnit(rejected.state, card, health), 175);
+
+    const placed = cards.deploy(rejected.state, request);
+    const unit = placed.value.get(placed.state);
+    assert.equal(unit.vitality.health.hp, 175);
+    assert.equal(vitality.hpRatio(unit), 1);
+    assert.deepEqual(unit.hooks.get(cards.unitInitHooks), []);
+    assert.equal(cards.queryUnit(placed.state, card, health), 125);
+});
+
+test("queryUnit samples a busy Card on a full map without entering or changing the next battle step", () => {
+    const entered = [];
+    const unitDefinition = { ...operator, hooks: operator.hooks.set(units.entered, {
+        id: "local", priority: 0,
+        invoke(current, self) {
+            entered.push(self.vitality.health.hp);
+            return { state: current, value: undefined };
+        },
+    }) };
+    const definition = { ...operatorCard, hooks: operatorCard.hooks.set(cards.unitInitHooks, {
+        id: "innate", priority: 0,
+        invoke(current, self) {
+            const change = increaseHp(`unit/${self.ref.id}`, 0.25);
+            return { state: units.update(current, self.ref, change), value: undefined };
+        },
+    }) };
+    let state = battle([], { rows: 1, columns: 1, deployment: account, initialCards: [{ definition, unitDefinition }] });
+    const [card] = [...cards.all(state)].map(cards.ref);
+    state = unitObservers.setHook(state, unitObservers.entered, {
+        id: "global", priority: 0,
+        invoke(current, self) {
+            entered.push(self.vitality.health.hp);
+            return { state: units.update(current, self.ref, increaseHp("global", 0.25)), value: undefined };
+        },
+    });
+    const input = {
+        definition: unitDefinition, hooks: Hooks.empty(), position: [0, 0],
+        initial: { occupancy: { tile: [0, 0], direction: null } },
+    };
+    const created = units.initialize(state, input);
+    assert.deepEqual(entered, []);
+    units.add(created.state, created.value);
+    assert.deepEqual(entered, [100, 125]);
+
+    const placed = cards.deploy(state, { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
+    state = deck.setHook(placed.state, deck.cardAdded, {
+        id: "unexpected", priority: 0, invoke: () => assert.fail("sampling added a Card"),
+    });
+    state = cards.setHook(state, card, cards.beforeDeploy, {
+        id: "unexpected", priority: 0, invoke: () => assert.fail("sampling prepared a deployment"),
+    });
+    state = cards.setHook(state, card, cards.unitInitHooks, hpBonus(`card/${placed.value.id}`, 0.5, 125));
+    const control = step(state, []);
+    let calls = 0;
+    for (let i = 0; i < 2; i++) {
+        const sample = cards.queryUnit(state, card, (dummy, self) => {
+            calls++;
+            assert.equal(self.ref.get(dummy), self);
+            assert.deepEqual([...cards.all(dummy)], []);
+            assert.equal(self.deployable.card, null);
+            assert.equal(deployment.cardForUnit(dummy, self.ref), null);
+            assert.deepEqual(dummy.deployment.history, []);
+            return [self.vitality.health.hp, vitality.resolveDefense(dummy, self)];
+        });
+        assert.deepEqual(sample, [175, 0]);
+    }
+    assert.equal(calls, 2);
+    assert.equal(cards.queryUnit(state, card, (dummy, self) => hasOffense(self) ? resolveAttack(dummy, self) : null), null);
+    assert.deepEqual(entered, [100, 125, 125, 150]);
+    const next = step(state, []);
+    assert.deepEqual(next.execution, control.execution);
+    assert.deepEqual(next.events, control.events);
+    assert.deepEqual(next.deployment, control.deployment);
+    assert.deepEqual(card.get(next).supply, card.get(control).supply);
+    assert.equal(placed.value.get(next).vitality.health.hp, 150);
+});
+
+test("removal during Card initialization skips remaining work and entry while keeping committed deployment", () => {
+    const unexpected = { id: "unexpected", priority: 0, invoke: () => assert.fail("Unit already ended") };
+    const unitDefinition = { ...operator, hooks: operator.hooks.set(units.entered, unexpected) };
+    for (const last of [false, true]) {
+        let hooks = operatorCard.hooks.set(cards.unitInitHooks, {
+            id: "end", priority: 1,
+            invoke: (current, self) => ({ state: units.remove(current, self.ref, { reason: "SCRIPT" }), value: undefined }),
+        });
+        if (!last) hooks = hooks.set(cards.unitInitHooks, unexpected);
+        const definition = { ...operatorCard, hooks };
+        let state = battle([], { deployment: account, initialCards: [{ definition, unitDefinition }] });
+        state = unitObservers.setHook(state, unitObservers.entered, unexpected);
+        const [card] = [...cards.all(state)].map(cards.ref);
+        assert.equal(cards.queryUnit(state, card, unexpected.invoke), undefined);
+        const placed = cards.deploy(state, { card, tilePosition: [0, 0], direction: null, quote: null, restrictions: [] });
+        assert.equal(placed.value.get(placed.state), undefined);
+        assert.equal(deployment.cardForUnit(placed.state, placed.value), card);
+        assert.equal(placed.state.deployment.dp.balance, 40);
+        assert.deepEqual(card.get(placed.state).units, []);
     }
 });
 

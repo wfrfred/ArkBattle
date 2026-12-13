@@ -4,7 +4,7 @@
 
 ## 存储与领域职责
 
-所有登记使用类型化 Key。Unit 的生命周期、资源、Action、Skill、Blocking、Elemental 等本地登记统一存于 `Unit.hooks`；全局 Unit 观察存于 Battle 的 Hooks 集合，Card 与 Life Points 的 Hook 各自存于所属领域的 Hooks 集合。Effect 的 `started` 登记存于 Effect 宿主索引。存储一致不合并业务阶段或宿主所有权。
+所有登记使用类型化 Key。Unit 的生命周期、资源、Action、Skill、Blocking、Elemental 等本地登记统一存于 `Unit.hooks`；全局 Unit 观察存于 Battle 的 Hooks 集合，Deck、Card 与 Life Points 的 Hook 各自存于所属领域的 Hooks 集合。Effect 的 `started` 登记存于 Effect 宿主索引。存储一致不合并业务阶段或宿主所有权。
 
 各领域自行派发，不建立万能业务广播器。公共集合负责存取，公共 dispatch 负责共同调用协议；它们不判断 ACTIVE、资源资格或业务是否应继续。
 
@@ -22,11 +22,11 @@ ID 的范围是集合 × Key × ID。无登记返回空集合；同键同 ID 的
 
 Definition、创建输入与 Unit 使用同一种 Hooks 集合，无登记使用 Hooks.empty()。初始化从输入集合开始，按 Capability initializer 顺序装配，最后合并 Definition.hooks；全部固有登记在 add 与 entered 之前就绪。固有 Hook 使用通常的 set 登记，业务先后由 priority 明确表达，不通过改变集合装配顺序实现。
 
-固有 Hook 可以直接声明，不必包装 Effect。Card 持有自身的 Hooks，从 Definition.hooks 装配，通过 `card.beforeDeploy` 调整本次 Unit.Input；工作值可调整 definition、initial 和 hooks，不复制 Card 的 Hooks，也不提前保存一组 Unit 程序。
+固有 Hook 可以直接声明，不必包装 Effect。Card 持有自身的 Hooks，从 Definition.hooks 装配，通过 `card.beforeDeploy` 调整本次 Unit.Input；工作值可调整 definition、initial 和 hooks，Card 另以 `card.unitInitHooks` 登记作用于 Unit 的程序，与 `beforeDeploy` 的工作值分开。两组登记均留在 Card。
 
 ## 动态登记
 
-通用 setHook／removeHook 返回 Change，由 Unit.update 发布；Key 保留最低宿主类型。Card 通过 `card.setHook`／`card.removeHook` 按 Ref 写回自身集合。登记本身不执行内容、重放旧阶段或维护关系。
+Unit 的 setHook／removeHook 返回 Change，由 Unit.update 发布，Key 保留最低宿主类型。Card 通过 `card.setHook`／`card.removeHook` 按 Ref 写回自身集合。`deck.setHook`／`deck.removeHook` 更新 Deck 级集合。登记本身不执行内容、重放旧阶段或维护关系。
 
 机制向其他 Unit 登记时，由机制负责撤销；宿主注销自然移除本地集合。Effect 按自身启停或结束程序管理登记与资格，不维护外置 Unit 订阅表。Battle 归属的观察使用所属领域操作修改，不能强塞入某个 Unit。
 
@@ -35,8 +35,8 @@ Definition、创建输入与 Unit 使用同一种 Hooks 集合，无登记使用
 一次 dispatch 固定 Context，逐项接续 BattleState 与 current：
 
 1. 在入口一次采样候选 ID 和 priority，稳定降序排序，固定本轮顺序。
-2. 每项前检查 stop，再从最新 State 查找登记和领域资格，检查 accepts，执行 invoke。
-3. 新 ID 不进入本轮；删除跳过，同 ID 替换使用最新程序，但新 priority 不重排本轮。嵌套派发独立取候选。
+2. 每项前检查 stop，按领域指定的来源查找登记，检查当前资格与 accepts，执行 invoke。
+3. 新 ID 不进入本轮。通常从最新 State 查找，删除跳过，同 ID 替换使用最新程序但新 priority 不重排本轮。Unit removed 与 Card 初始化从完整条目快照查找，后续撤销或替换不改变本轮。嵌套派发独立取候选。
 
 accepts 只读。通知使用 void；取消、固定数值等工作值转换由领域定义，不能以公共派发器代替业务协议。
 
@@ -47,6 +47,8 @@ accepts 只读。通知使用 void；取消、固定数值等工作值转换由�
 | Battle unit entered | Unit 与占格登记后、Unit 本地 `entered` 前同步派发 `battle.unit.entered`。Unit 进入 ENDING 或注销后停止剩余入场通知。 |
 | [Effect started](effect.md#同宿主开始通知) | 独立新实例在 onInstall 后、组件和生效前通知同宿主其他有效 Effect。逐项重读监听资格，输入结束或不可用时停止。 |
 | Unit entered／tick | 固定候选，每项前要求当前宿主 ACTIVE |
+| [Deck cardAdded](deployment.md#新牌登记) | 新牌、完整顺序和 Lifetime 登记后派发。新牌载荷固定，逐项复查最新 Deck 监听。 |
+| [Card unitInitHooks](deployment.md#初始化快照) | 部署支付前或场下查询开始时固定全部条目。Unit 登记后、入场或查询前派发，逐项检查 ACTIVE，按 Ref 读取最新 Unit。 |
 | Card beforeDeploy | 资格通过并提交本次消费后、Unit.initialize 前，同步从本次 Card 派发 `card.beforeDeploy`；固定 Card.DeployRequest，接续 Unit.Input 工作值，拒绝不派发 |
 | Unit removing | 使用首次结束快照与输入构造 Departure，在发布 ENDING 后执行，早于 Lifetime 自动请求依赖者结束 |
 | Unit removed | 注销前捕获最新 Hook 对象及 priority 快照，注销后执行，Departure 沿用首次结束的快照与输入 |
