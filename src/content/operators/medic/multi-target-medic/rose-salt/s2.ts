@@ -13,8 +13,9 @@ import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability
 import { setHook, removeHook, update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { behavior } from "../action.js";
-import { timing, slot } from "./attack.js";
+import { slot, behavior } from "../../direct-healing.js";
+import { baseLimit } from "../module.js";
+import { timing } from "./attack.js";
 import { aura } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 import type { RoseSalt } from "./unit.js";
@@ -134,7 +135,7 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
     const attack = createPrepared<object, object, RoseSalt>({
         ...slot,
         id: "rose-salt/long-acting",
-        ...behavior<RoseSalt>({ ...timing, durationTicks: 45 }, 1),
+        ...behavior<RoseSalt>({ ...timing, durationTicks: 45 }, 1, baseLimit),
     });
     const field = aura("rose-salt/damage-delay-field", defer(skill));
     const bonus = actions.setIntervalContribution({

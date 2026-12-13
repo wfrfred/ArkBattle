@@ -1,10 +1,10 @@
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import { value } from "../../../../../data/blackboard.js";
-import { parseRange } from "../../../../../data/range.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
+import { rinXRange } from "../module.js";
 
 export const operatorId = "char_4163_rosesa";
 
@@ -55,18 +55,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new RangeError("missing healing talent");
     }
 
-    const rangeId = talents.find((candidate) => candidate.key === "10")?.rangeId;
-    if (module !== null && (rangeId === null || rangeId === undefined)) {
-        throw new RangeError("RIN-X requires a range binding");
-    }
-
     return {
         attributes,
         groupTags,
         position,
         range,
-        rangeOverride:
-            rangeId === null || rangeId === undefined ? null : parseRange(tables.ranges, rangeId),
+        rangeOverride: module === null ? null : rinXRange(talents, tables),
         talent: {
             attack: value(talent.blackboard, "atk"),
             healingScale: value(talent.blackboard, "heal_scale"),

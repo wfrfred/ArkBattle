@@ -1,9 +1,9 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
 import {
     createPrepared,
     type SingleScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-import { behavior } from "../action.js";
+import { behavior, slot } from "../../direct-healing.js";
+import { baseLimit } from "../module.js";
 import type { RoseSalt } from "./unit.js";
 
 export const timing: SingleScaledAttackTiming = {
@@ -15,14 +15,9 @@ export const timing: SingleScaledAttackTiming = {
     maxScale: 1,
 };
 
-export const slot = {
-    id: "normal-heal",
-    normalAttack: true,
-    applyWay: "NONE",
-    period: { type: "ATTACK_SPEED" },
-    initialize: (battle: BattleState) => ({ state: battle, value: {} }),
-} as const;
-
 export function createNormal() {
-    return createPrepared<object, object, RoseSalt>({ ...slot, ...behavior<RoseSalt>(timing, 1) });
+    return createPrepared<object, object, RoseSalt>({
+        ...slot,
+        ...behavior<RoseSalt>(timing, 1, baseLimit),
+    });
 }

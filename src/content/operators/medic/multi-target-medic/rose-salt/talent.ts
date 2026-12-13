@@ -1,52 +1,18 @@
-import * as increase from "../../../../../core/battle/resource/hp/increase.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { install, ref, type Definition } from "../../../../../core/effect/index.js";
+import { install, ref } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { hasSide } from "../../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { hasRange } from "../../../../../core/unit/capability/range/index.js";
-import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { entered, setHook, removeHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { entered, update } from "../../../../../core/unit/index.js";
+import { receivedHealing } from "../healing.js";
 import { aura } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 
 export function createHooks(talent: Parameters["talent"]) {
     const id = "rose-salt/healing-aura";
-    const child: Definition<object, Unit & Vitality> = {
-        id,
-        group: null,
-        initialize: () => ({}),
-        onInstall(battle, self) {
-            const reference = ref(self);
-
-            return update(
-                battle,
-                self.ref.host,
-                setHook(increase.receiving, {
-                    id: `@effect/${self.id}/${id}`,
-                    priority: 0,
-                    invoke(state, context, pending) {
-                        return {
-                            state,
-                            value:
-                                reference.get(state)?.lifecycle === "ACTIVE" &&
-                                context.type === "HEALING" &&
-                                pending.type === "NORMAL"
-                                    ? { ...pending, amount: pending.amount * talent.healingScale }
-                                    : pending,
-                        };
-                    },
-                }),
-            );
-        },
-        onEnd: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                removeHook(increase.receiving, `@effect/${self.id}/${id}`),
-            ),
-    };
+    const child = receivedHealing(id, talent.healingScale);
     const field = aura(`${id}/field`, child);
     const penalty = offense.setAttackContribution({
         id,
