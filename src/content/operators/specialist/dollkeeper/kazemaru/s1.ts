@@ -1,21 +1,19 @@
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import {
     create as replacement,
     type ReplacementBehavior,
 } from "../../../../common/actions/replacement.js";
-import { faceTarget, roundHit } from "../../../../common/actions/attack.js";
+import { faceTarget } from "../../../../common/actions/attack.js";
 import { resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { phase } from "../trait.js";
-import { strike, targets, timing } from "./attack.js";
+import { meleeTargets, normalOutput, prepareStrike, timing } from "./attack.js";
 import { loseHp } from "./loss.js";
 import type { Parameters } from "./parameters.js";
 import type { Kazemaru } from "./unit.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    const behavior = (
-        scale: number,
-        loss: boolean,
-    ): ReplacementBehavior<object, object, Kazemaru> => ({
+    const normal: ReplacementBehavior<object, object, Kazemaru> = {
         prepare(battle, host) {
             const unit = host.get(battle)!;
 
@@ -25,37 +23,13 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     data: {},
                     hitType: "PHYSICAL",
                     timing,
-                    targets: targets(battle, unit, false),
+                    targets: meleeTargets(battle, unit),
                 },
             };
         },
         onStart: faceTarget,
-        output(battle, host, self) {
-            const target = self.state.round.targets[0];
-
-            return strike(
-                battle,
-                host,
-                target,
-                roundHit(self.state.round),
-                scale,
-                loss
-                    ? (current) => {
-                          const unit = host.get(current);
-
-                          return unit?.lifecycle === "ACTIVE" && phase(current, host) === "BODY"
-                              ? loseHp(
-                                    current,
-                                    host,
-                                    resolveMaxHp(unit.definition.vitality, unit.vitality) *
-                                        skill.hpRatio,
-                                )
-                              : current;
-                      }
-                    : undefined,
-            );
-        },
-    });
+        output: normalOutput,
+    };
 
     return replacement<object, object, Kazemaru>({
         id: "normal-attack",
@@ -63,11 +37,30 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
         initialize: (battle) => ({ state: battle, value: {} }),
-        normal: behavior(1, false),
+        normal,
         enhanced: {
-            ...behavior(skill.scale, true),
+            ...normal,
             hasTarget: (battle, self) =>
-                phase(battle, ref(self)) === "BODY" && targets(battle, self, false).length > 0,
+                phase(battle, ref(self)) === "BODY" && meleeTargets(battle, self).length > 0,
+            output(battle, host, self) {
+                const prepared = prepareStrike(battle, host, self.state.round, skill.scale);
+                if (prepared === null) {
+                    return battle;
+                }
+
+                let current = prepared.state;
+                const unit = host.get(current);
+                if (
+                    prepared.value !== undefined &&
+                    unit?.lifecycle === "ACTIVE" &&
+                    phase(current, host) === "BODY"
+                ) {
+                    const maxHp = resolveMaxHp(unit.definition.vitality, unit.vitality);
+                    current = loseHp(current, host, maxHp * skill.hpRatio);
+                }
+
+                return damage.apply({ ...prepared, state: current }).state;
+            },
         },
         skill,
     });

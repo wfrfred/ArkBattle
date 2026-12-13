@@ -5,11 +5,13 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
-import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import {
     create,
     faceTarget,
     roundHit,
+    type AttackDefinition,
+    type AttackRound,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { hatred, melee } from "../../../../common/targeting.js";
@@ -19,7 +21,6 @@ import type { Blocker } from "../../../../../core/unit/capability/blocking/index
 import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
 
 import { phase } from "../trait.js";
-import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 
 type AttackHost = Unit & Sided & Occupancy & Blocker & Range & Offense;
 
@@ -32,11 +33,11 @@ export const timing: ScaledAttackTiming = {
     maxScale: null,
 };
 
-export function targets(battle: BattleState, unit: AttackHost, air: boolean) {
-    if (!air) {
-        return melee(battle, unit, resolveRange(unit), 1);
-    }
+export function meleeTargets(battle: BattleState, unit: AttackHost) {
+    return melee(battle, unit, resolveRange(unit), 1);
+}
 
+function dollTargets(battle: BattleState, unit: AttackHost) {
     const candidates = all(battle)
         .filter(targeting.damage(unit)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
@@ -46,37 +47,37 @@ export function targets(battle: BattleState, unit: AttackHost, air: boolean) {
     return topK(candidates, 1, hatred(battle)).map(ref);
 }
 
-export function strike(
+export function prepareStrike(
     battle: BattleState,
     host: Ref<Unit & Offense>,
-    target: Ref<Unit & Vitality>,
-    attackHit: AttackHit,
+    round: AttackRound<object>,
     scale: number,
-    beforeApply?: (battle: BattleState) => BattleState,
 ) {
+    const target = round.targets[0];
     if (!canReceiveHp(battle, target)) {
-        return battle;
+        return null;
     }
 
     const source = host.get(battle)!;
     const request = damage.createRequest({
         source: host,
         target,
-        attackHit,
+        attackHit: roundHit(round),
         applyWay: "MELEE",
         parameters: {
             type: "PHYSICAL",
             attack: { power: resolveAttack(battle, source), multiplier: scale },
         },
     });
-    const prepared = damage.output(damage.formula(battle, request, request.source));
-    const current =
-        prepared.value === undefined
-            ? prepared.state
-            : (beforeApply?.(prepared.state) ?? prepared.state);
 
-    return damage.apply({ ...prepared, state: current }).state;
+    return damage.output(damage.formula(battle, request, request.source));
 }
+
+export const normalOutput: AttackDefinition<AttackHost>["output"] = (battle, host, self) => {
+    const prepared = prepareStrike(battle, host, self.state.round, 1);
+
+    return prepared === null ? battle : damage.apply(prepared).state;
+};
 
 export function createNormal() {
     return create<AttackHost>({
@@ -88,11 +89,10 @@ export function createNormal() {
         hitType: "PHYSICAL",
         select: (battle, host) => ({
             state: battle,
-            value: targets(battle, host.get(battle)!, false),
+            value: meleeTargets(battle, host.get(battle)!),
         }),
         onStart: faceTarget,
-        output: (battle, host, self) =>
-            strike(battle, host, self.state.round.targets[0], roundHit(self.state.round), 1),
+        output: normalOutput,
     });
 }
 
@@ -106,10 +106,9 @@ export function createDoll() {
         hitType: "PHYSICAL",
         select: (battle, host) => ({
             state: battle,
-            value: phase(battle, host) === "DOLL" ? targets(battle, host.get(battle)!, true) : [],
+            value: phase(battle, host) === "DOLL" ? dollTargets(battle, host.get(battle)!) : [],
         }),
         onStart: faceTarget,
-        output: (battle, host, self) =>
-            strike(battle, host, self.state.round.targets[0], roundHit(self.state.round), 1),
+        output: normalOutput,
     });
 }

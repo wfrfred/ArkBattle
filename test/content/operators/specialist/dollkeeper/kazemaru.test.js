@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import { beforeReceive, sourceOutput } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { setHook, update } from "../../../../../dist/core/unit/index.js";
 import { phase } from "../../../../../dist/content/operators/specialist/dollkeeper/trait.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, target } from "../../../../helpers/scenario.js";
 import { attribute } from "../../../../helpers/attribute.js";
@@ -33,8 +35,19 @@ test("S1 replaces one attack and its max-HP LOSS can itself start the lethal tra
     let { state, host, p } = setup({ skillIndex: 0 });
     state = hit(state, host, hp(state, host) - 10).state;
     const enemy = target(state, [3, 1]);
-    state = skills.modify(enemy.state, host, p.skill.cost, false).state;
+    const phases = [];
+    const observe = stage => ({
+        id: "test/observe-phase", priority: 0,
+        invoke(current, _context, value) {
+            phases.push([stage, phase(current, host)]);
+            return { state: current, value };
+        },
+    });
+    state = update(enemy.state, host, setHook(sourceOutput, observe("output")));
+    state = update(state, enemy.ref, setHook(beforeReceive, observe("receive")));
+    state = skills.modify(state, host, p.skill.cost, false).state;
     state = advanceUntil(state, current => phase(current, host) === "ENTERING", 39);
+    assert.deepEqual(phases, [["output", "BODY"], ["receive", "ENTERING"]]);
     near(hp(state, enemy.ref), 10000 - p.attributes.attack * p.skill.scale);
     assert.equal(host.get(state).skill.activation, null);
 });
