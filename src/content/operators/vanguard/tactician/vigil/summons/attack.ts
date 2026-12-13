@@ -80,14 +80,14 @@ export function createNormal(pack: Pack, skill: WolfAttack) {
             const cast = skill.onCast?.(battle, host, execution, target);
             battle = cast?.state ?? battle;
 
-            function strike(state: BattleState) {
-                const source = host.get(state);
+            function strike(battle: BattleState) {
+                const source = host.get(battle);
                 if (
                     source?.lifecycle !== "ACTIVE" ||
-                    execution.get(state)?.lifecycle !== "ACTIVE" ||
-                    !canReceiveHp(state, target)
+                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
+                    !canReceiveHp(battle, target)
                 ) {
-                    return state;
+                    return battle;
                 }
 
                 const request = damage.createRequest({
@@ -98,13 +98,13 @@ export function createNormal(pack: Pack, skill: WolfAttack) {
                     parameters: {
                         type: "PHYSICAL",
                         attack: {
-                            power: resolveAttack(state, source),
+                            power: resolveAttack(battle, source),
                             multiplier: cast?.value ?? 1,
                         },
                     },
                 });
 
-                return damage.deal(state, request).state;
+                return damage.deal(battle, request).state;
             }
 
             battle = strike(battle);

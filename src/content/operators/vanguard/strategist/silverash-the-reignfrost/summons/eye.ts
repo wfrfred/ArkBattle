@@ -50,7 +50,10 @@ export function provide(battle: BattleState, host: Ref<Unit>, eye: Parameters["e
         deployment: locked,
         acceptsUnitPlacement: () => false,
         hooks: Hooks.empty(),
-        initialize: (state: BattleState) => ({ state, value: { affected: [], exchanges: 0 } }),
+        initialize: (battle: BattleState) => ({
+            state: battle,
+            value: { affected: [], exchanges: 0 },
+        }),
     } satisfies cards.Definition<State, "DEFAULT"> & { [ownerKey]: typeof owner.reference };
     const unitDefinition = {
         id: eye.id,

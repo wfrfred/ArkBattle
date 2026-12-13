@@ -35,8 +35,8 @@ export function applyTremble(
 
     // This interruption belongs to the actual disarmed_combat buff program,
     // not the basic tremble restriction.
-    return actions.cancelForUnit(battle, ref(current), "INTERRUPTED", (state, context) => {
-        const effect = installed.value?.get(state);
+    return actions.cancelForUnit(battle, ref(current), "INTERRUPTED", (battle, context) => {
+        const effect = installed.value?.get(battle);
 
         return (
             context.self.lifecycle === "ACTIVE" &&
@@ -44,8 +44,8 @@ export function applyTremble(
             blockable.hasBlockable(context.self) &&
             context.self.blockable.relation !== null &&
             effect?.lifecycle === "ACTIVE" &&
-            available(state, ref(effect)) &&
-            allowsEnable(state, { self: effect })
+            available(battle, ref(effect)) &&
+            allowsEnable(battle, { self: effect })
         );
     });
 }

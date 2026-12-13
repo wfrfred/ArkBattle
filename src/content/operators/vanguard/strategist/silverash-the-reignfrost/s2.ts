@@ -158,8 +158,8 @@ function pendingSlashes(skill: Skill): effects.StackDefinition<object, cards.Car
         return cards.setHook(battle, card, cards.beforeDeploy, {
             id: key,
             priority: 0,
-            invoke: (state, _request, input) => ({
-                state: effects.remove(state, ref(self), "DEPLOYED"),
+            invoke: (battle, _request, input) => ({
+                state: effects.remove(battle, ref(self), "DEPLOYED"),
                 value: input,
             }),
         });

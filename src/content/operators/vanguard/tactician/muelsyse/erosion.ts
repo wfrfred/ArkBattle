@@ -89,38 +89,38 @@ function burstHooks(burst: NonNullable<Erosion["burst"]>) {
                     setHook(elemental.burstStarting, {
                         id,
                         priority: 0,
-                        invoke(state, { host, event }) {
-                            const target = host.get(state);
+                        invoke(battle, { host, event }) {
+                            const target = host.get(battle);
                             if (
                                 event.type === "EROSION" &&
                                 target &&
-                                covers(state, source, target)
+                                covers(battle, source, target)
                             ) {
-                                const main = reinforcements(state, source).find(isMain);
-                                if (main && isLive(state, ref(main))) {
-                                    state = modify(state, ref(main), burst.sp, false).state;
+                                const main = reinforcements(battle, source).find(isMain);
+                                if (main && isLive(battle, ref(main))) {
+                                    battle = modify(battle, ref(main), burst.sp, false).state;
                                 }
                             }
 
-                            return { state, value: undefined };
+                            return { state: battle, value: undefined };
                         },
                     }),
                     setHook(elemental.burstStarted, {
                         id,
                         priority: 0,
-                        invoke(state, { host, event }) {
-                            const target = host.get(state);
-                            const owner = source.get(state);
+                        invoke(battle, { host, event }) {
+                            const target = host.get(battle);
+                            const owner = source.get(battle);
                             if (
                                 event.state.type === "EROSION" &&
                                 target &&
                                 hasVitality(target) &&
                                 owner &&
                                 hasOffense(owner) &&
-                                covers(state, source, target)
+                                covers(battle, source, target)
                             ) {
-                                state = damage.deal(
-                                    state,
+                                battle = damage.deal(
+                                    battle,
                                     damage.createRequest({
                                         source,
                                         target: ref(target),
@@ -129,14 +129,14 @@ function burstHooks(burst: NonNullable<Erosion["burst"]>) {
                                         parameters: {
                                             type: "ELEMENTAL",
                                             attack: {
-                                                power: resolveAttack(state, owner) * burst.scale,
+                                                power: resolveAttack(battle, owner) * burst.scale,
                                             },
                                         },
                                     }),
                                 ).state;
                             }
 
-                            return { state, value: undefined };
+                            return { state: battle, value: undefined };
                         },
                     }),
                 ),

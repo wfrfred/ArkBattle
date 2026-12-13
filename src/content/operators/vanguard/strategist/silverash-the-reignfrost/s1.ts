@@ -78,11 +78,11 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             battle = cards.setHook(battle, card, cards.beforeDeploy, {
                 id,
                 priority: 0,
-                invoke(state, { card }, input) {
-                    state = cards.removeHook(state, card, cards.unitInitHooks, id);
+                invoke(battle, { card }, input) {
+                    battle = cards.removeHook(battle, card, cards.unitInitHooks, id);
 
                     return {
-                        state: cards.removeHook(state, card, cards.beforeDeploy, id),
+                        state: cards.removeHook(battle, card, cards.beforeDeploy, id),
                         value: input,
                     };
                 },

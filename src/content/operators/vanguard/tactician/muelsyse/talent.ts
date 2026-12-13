@@ -24,14 +24,14 @@ function discountEffect(
             const id = `@effect/${self.id}/discount`;
             const source = ref(self);
 
-            function register(state: BattleState, card: cards.Card) {
+            function register(battle: BattleState, card: cards.Card) {
                 if (!rhine(card)) {
-                    return state;
+                    return battle;
                 }
 
-                const spent = source.get(state)!.state.spent;
-                state = deck.replace(
-                    state,
+                const spent = source.get(battle)!.state.spent;
+                battle = deck.replace(
+                    battle,
                     cards.dp.setCostContribution(card, {
                         id,
                         group: null,
@@ -43,10 +43,10 @@ function discountEffect(
                 );
 
                 if (spent) {
-                    return cards.removeHook(state, cards.ref(card), cards.beforeDeploy, id);
+                    return cards.removeHook(battle, cards.ref(card), cards.beforeDeploy, id);
                 }
 
-                return cards.setHook(state, cards.ref(card), cards.beforeDeploy, {
+                return cards.setHook(battle, cards.ref(card), cards.beforeDeploy, {
                     id,
                     priority: 0,
                     invoke(current, _request, input) {
@@ -57,19 +57,19 @@ function discountEffect(
                 });
             }
 
-            function refresh(state: BattleState) {
-                for (const card of cards.all(state)) {
-                    state = register(state, card);
+            function refresh(battle: BattleState) {
+                for (const card of cards.all(battle)) {
+                    battle = register(battle, card);
                 }
 
-                return state;
+                return battle;
             }
 
             battle = deck.setHook(battle, deck.cardAdded, {
                 id,
                 priority: 0,
-                invoke: (state, card) => ({
-                    state: register(state, cards.ref(card).get(state)!),
+                invoke: (battle, card) => ({
+                    state: register(battle, cards.ref(card).get(battle)!),
                     value: undefined,
                 }),
             });

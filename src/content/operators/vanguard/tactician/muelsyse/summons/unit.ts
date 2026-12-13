@@ -42,17 +42,17 @@ function donorHooks(sp: number) {
                     state: observers.setHook(battle, observers.entered, {
                         id: `${id}/${host.id}`,
                         priority: 0,
-                        invoke(state, target) {
-                            const donor = host.get(state)?.skill.state.donor;
+                        invoke(battle, target) {
+                            const donor = host.get(battle)?.skill.state.donor;
                             if (
                                 donor &&
-                                cardForUnit(state, ref(target)) === donor &&
+                                cardForUnit(battle, ref(target)) === donor &&
                                 skills.hasSkill(target)
                             ) {
-                                state = skills.modify(state, ref(target), sp, false).state;
+                                battle = skills.modify(battle, ref(target), sp, false).state;
                             }
 
-                            return { state, value: undefined };
+                            return { state: battle, value: undefined };
                         },
                     }),
                     value: undefined,

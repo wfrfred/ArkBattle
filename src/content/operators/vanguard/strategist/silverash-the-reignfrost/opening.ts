@@ -39,15 +39,15 @@ function grantRedeploymentBonus(
     return cards.setHook(battle, card, cards.beforeDeploy, {
         id: redeployId,
         priority: 0,
-        invoke(state, { card }, input) {
+        invoke(battle, { card }, input) {
             const cleared = cards.supply.removeRedeployTimeContribution(
-                card.get(state)!,
+                card.get(battle)!,
                 redeployId,
             );
-            state = deck.replace(state, cards.dp.removeCostContribution(cleared, redeployId));
+            battle = deck.replace(battle, cards.dp.removeCostContribution(cleared, redeployId));
 
             return {
-                state: cards.removeHook(state, card, cards.beforeDeploy, redeployId),
+                state: cards.removeHook(battle, card, cards.beforeDeploy, redeployId),
                 value: input,
             };
         },
@@ -64,8 +64,8 @@ function grantOpeningBonus(battle: BattleState, self: units.Unit, talent: Parame
             units.setHook(units.removed, {
                 id: redeployId,
                 priority: 1,
-                invoke: (state) => ({
-                    state: grantRedeploymentBonus(state, card, talent),
+                invoke: (battle) => ({
+                    state: grantRedeploymentBonus(battle, card, talent),
                     value: undefined,
                 }),
             }),
@@ -101,35 +101,35 @@ function watchDeployment(
     return cards.setHook(battle, cards.ref(card), cards.beforeDeploy, {
         id,
         priority: 100,
-        invoke(state, request, input) {
-            const current = request.card.get(state)!;
+        invoke(battle, request, input) {
+            const current = request.card.get(battle)!;
             // Draw precedes beforeDeploy. Check the pre-draw supply on a query-only value before discounts expire.
             const listed = cards.isListed(
-                state,
+                battle,
                 cards.supply.recharge(
                     current,
                     request.quote?.stock ?? current.definition.supply.consumption,
                 ),
             );
-            const order = state.deployment.deck.order;
+            const order = battle.deployment.deck.order;
             if (
                 !listed ||
-                !cards.isListed(state, eye.get(state)!) ||
+                !cards.isListed(battle, eye.get(battle)!) ||
                 order.indexOf(request.card) >= order.indexOf(eye)
             ) {
-                return { state, value: input };
+                return { state: battle, value: input };
             }
 
             const hooks = input.hooks.set(units.entered, {
                 id,
                 priority: 2,
-                invoke: (state, self) => ({
-                    state: grantOpeningBonus(state, self, talent),
+                invoke: (battle, self) => ({
+                    state: grantOpeningBonus(battle, self, talent),
                     value: undefined,
                 }),
             });
 
-            return { state, value: { ...input, hooks } };
+            return { state: battle, value: { ...input, hooks } };
         },
     });
 }
@@ -157,8 +157,8 @@ export function hooks({ eye, opening }: Parameters) {
                 battle = deck.setHook(battle, deck.cardAdded, {
                     id,
                     priority: 0,
-                    invoke: (state, card) => ({
-                        state: deck.sort(watchDeployment(state, card, anchor, opening)),
+                    invoke: (battle, card) => ({
+                        state: deck.sort(watchDeployment(battle, card, anchor, opening)),
                         value: undefined,
                     }),
                 });

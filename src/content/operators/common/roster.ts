@@ -55,22 +55,22 @@ export function setRosterBonus(
     const bonus = createBonus(`@card/${id}`);
     const hook = initialChange(id, bonus);
 
-    function register(state: BattleState, candidate: cards.Card) {
+    function register(battle: BattleState, candidate: cards.Card) {
         const reference = cards.ref(candidate);
-        const card = reference.get(state);
+        const card = reference.get(battle);
         if (card === undefined || !accepts(card)) {
-            return state;
+            return battle;
         }
 
-        state = cards.setHook(state, reference, cards.unitInitHooks, hook);
+        battle = cards.setHook(battle, reference, cards.unitInitHooks, hook);
 
-        return applyToDeployed(state, card, bonus);
+        return applyToDeployed(battle, card, bonus);
     }
 
     battle = deck.setHook(battle, deck.cardAdded, {
         id,
         priority: 0,
-        invoke: (state, card) => ({ state: register(state, card), value: undefined }),
+        invoke: (battle, card) => ({ state: register(battle, card), value: undefined }),
     });
 
     for (const card of cards.all(battle)) {

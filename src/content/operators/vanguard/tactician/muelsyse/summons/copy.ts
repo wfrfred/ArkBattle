@@ -57,61 +57,61 @@ export function createCopy(
 
     function selection(host: Ref<Main>, active: skills.ActivationRef): cards.Deployment {
         return {
-            canDeploy(state, { card, tilePosition, direction }) {
-                const donor = card.get(state);
+            canDeploy(battle, { card, tilePosition, direction }) {
+                const donor = card.get(battle);
 
                 return (
                     direction !== null &&
-                    active.get(state)?.lifecycle === "ACTIVE" &&
-                    isLive(state, host) &&
-                    resolveOwner(state) !== undefined &&
-                    at(state.battlefield, tilePosition)?.occupant === host &&
+                    active.get(battle)?.lifecycle === "ACTIVE" &&
+                    isLive(battle, host) &&
+                    resolveOwner(battle) !== undefined &&
+                    at(battle.battlefield, tilePosition)?.occupant === host &&
                     donor !== undefined &&
                     isOperator(donor) &&
-                    cards.isInHand(state, donor)
+                    cards.isInHand(battle, donor)
                 );
             },
-            deploy(state, { card, direction }) {
+            deploy(battle, { card, direction }) {
                 if (direction === null) {
-                    return state;
+                    return battle;
                 }
 
-                const snapshot = cards.queryUnit(state, card, (dummy, unit) =>
+                const snapshot = cards.queryUnit(battle, card, (dummy, unit) =>
                     sample(dummy, unit, direction, flow.scale),
                 );
                 if (!snapshot) {
-                    return state;
+                    return battle;
                 }
 
-                const matching = rhine(card.get(state)!);
-                state = resetAttack(state, host, "normal-attack");
-                state = clear(state, host);
+                const matching = rhine(card.get(battle)!);
+                battle = resetAttack(battle, host, "normal-attack");
+                battle = clear(battle, host);
 
-                if (active.get(state)?.lifecycle !== "ACTIVE") {
-                    return state;
+                if (active.get(battle)?.lifecycle !== "ACTIVE") {
+                    return battle;
                 }
 
-                state = applyImprint(state, host, snapshot, matching ? card : null);
+                battle = applyImprint(battle, host, snapshot, matching ? card : null);
 
-                if (active.get(state)?.lifecycle !== "ACTIVE" || !isLive(state, host)) {
-                    return state;
+                if (active.get(battle)?.lifecycle !== "ACTIVE" || !isLive(battle, host)) {
+                    return battle;
                 }
 
-                state = effects.install(state, host, change, {
+                battle = effects.install(battle, host, change, {
                     source: host,
                     scopes: [],
                     enabled: true,
                     durable: false,
                     resistable: false,
-                    expiration: { type: "DEADLINE", tick: state.tick + 20 },
+                    expiration: { type: "DEADLINE", tick: battle.tick + 20 },
                 }).state;
-                state = skills.finish(state, active);
-                const source = resolveOwner(state)?.get(state);
+                battle = skills.finish(battle, active);
+                const source = resolveOwner(battle)?.get(battle);
                 if (matching && flow.copySp && source && skills.hasSkill(source)) {
-                    state = skills.modify(state, ref(source), flow.copySp, false).state;
+                    battle = skills.modify(battle, ref(source), flow.copySp, false).state;
                 }
 
-                return state;
+                return battle;
             },
         };
     }

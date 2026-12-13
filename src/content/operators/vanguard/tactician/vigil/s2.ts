@@ -31,15 +31,15 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>) {
                 setHook(decrease.targetKilled, {
                     id: `@effect/${self.id}/gift`,
                     priority: 0,
-                    invoke(state, { unit }) {
-                        const cast = reference.get(state)?.state.cast;
+                    invoke(battle, { unit }) {
+                        const cast = reference.get(battle)?.state.cast;
 
                         return {
                             state:
                                 cast?.target === unit.ref &&
-                                cast.execution.get(state)?.lifecycle === "ACTIVE"
-                                    ? dp.modify(state, skill.killDp)
-                                    : state,
+                                cast.execution.get(battle)?.lifecycle === "ACTIVE"
+                                    ? dp.modify(battle, skill.killDp)
+                                    : battle,
                             value: undefined,
                         };
                     },

@@ -37,8 +37,8 @@ function shields(
                 setHook(decrease.receiving, {
                     id: `@effect/${self.id}/shield`,
                     priority: 0,
-                    invoke(state, context, pending) {
-                        const current = shield.get(state);
+                    invoke(battle, context, pending) {
+                        const current = shield.get(battle);
                         if (
                             current?.lifecycle !== "ACTIVE" ||
                             context.type !== "DAMAGE" ||
@@ -46,19 +46,19 @@ function shields(
                             pending.type === "CANCELLED" ||
                             pending.amount <= 0
                         ) {
-                            return { state, value: pending };
+                            return { state: battle, value: pending };
                         }
 
                         const blocked = decrease.cancel(pending, "BLOCKED", context.forbidden);
                         if (blocked.type === "CANCELLED") {
                             const remaining = current.state.remaining - 1;
-                            state =
+                            battle =
                                 remaining === 0
-                                    ? effects.remove(state, shield, "DEPLETED")
-                                    : effects.setState(state, shield, { remaining });
+                                    ? effects.remove(battle, shield, "DEPLETED")
+                                    : effects.setState(battle, shield, { remaining });
                         }
 
-                        return { state, value: blocked };
+                        return { state: battle, value: blocked };
                     },
                 }),
             );
@@ -80,10 +80,10 @@ function withdraw(card: Ref<Card>, scale: number) {
         setHook(removing, {
             id,
             priority: 0,
-            invoke: (state) => ({
+            invoke: (battle) => ({
                 state: replace(
-                    state,
-                    supply.setRedeployTimeContribution(card.get(state)!, cooldown),
+                    battle,
+                    supply.setRedeployTimeContribution(card.get(battle)!, cooldown),
                 ),
                 value: undefined,
             }),
@@ -92,8 +92,11 @@ function withdraw(card: Ref<Card>, scale: number) {
         setHook(removed, {
             id,
             priority: -1,
-            invoke: (state) => ({
-                state: replace(state, supply.removeRedeployTimeContribution(card.get(state)!, id)),
+            invoke: (battle) => ({
+                state: replace(
+                    battle,
+                    supply.removeRedeployTimeContribution(card.get(battle)!, id),
+                ),
                 value: undefined,
             }),
         }),

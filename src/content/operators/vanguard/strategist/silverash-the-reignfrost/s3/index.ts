@@ -83,8 +83,8 @@ function enableEye(
 ) {
     const mark = eyeMark(skill, host);
 
-    function assign(state: BattleState, target: Origin, manual: boolean) {
-        const installed = effects.install(state, ref(target), mark, {
+    function assign(battle: BattleState, target: Origin, manual: boolean) {
+        const installed = effects.install(battle, ref(target), mark, {
             source: host,
             scopes: [active],
             expiration: { type: "INFINITE" },
@@ -92,67 +92,71 @@ function enableEye(
             durable: false,
             enabled: true,
         });
-        state = installed.state;
+        battle = installed.state;
 
         if (installed.value === null) {
-            return state;
+            return battle;
         }
         if (manual) {
-            state = cards.draw(state, eye, 0);
+            battle = cards.draw(battle, eye, 0);
         }
 
-        const current = active.get(state);
+        const current = active.get(battle);
         if (current?.lifecycle !== "ACTIVE") {
-            return state;
+            return battle;
         }
 
         const previous = current.state.mark;
-        state = skills.setActivationState(state, active, {
+        battle = skills.setActivationState(battle, active, {
             ...current.state,
             granted: current.state.granted || !manual,
             mark: installed.value,
         });
 
-        return previous?.get(state)?.lifecycle === "ACTIVE"
-            ? effects.remove(state, previous, "MOVED")
-            : state;
+        return previous?.get(battle)?.lifecycle === "ACTIVE"
+            ? effects.remove(battle, previous, "MOVED")
+            : battle;
     }
 
     battle = cards.setDeploymentContribution(battle, eye, markId, 0, {
-        canDeploy(state, request) {
-            const card = eye.get(state)!;
-            const target = at(state.battlefield, request.tilePosition)?.occupant?.get(state);
+        canDeploy(battle, request) {
+            const card = eye.get(battle)!;
+            const target = at(battle.battlefield, request.tilePosition)?.occupant?.get(battle);
 
             return (
                 request.direction === null &&
-                active.get(state)?.lifecycle === "ACTIVE" &&
+                active.get(battle)?.lifecycle === "ACTIVE" &&
                 cards.supply.hasSupply(card) &&
                 cards.supply.isReady(card) &&
-                dp.canPay(state.deployment.dp, cards.dp.resolveCost(state, card)) &&
+                dp.canPay(battle.deployment.dp, cards.dp.resolveCost(battle, card)) &&
                 target !== undefined &&
-                eligible(state, host, target)
+                eligible(battle, host, target)
             );
         },
-        deploy: (state, request) =>
-            assign(state, at(state.battlefield, request.tilePosition)!.occupant!.get(state)!, true),
+        deploy: (battle, request) =>
+            assign(
+                battle,
+                at(battle.battlefield, request.tilePosition)!.occupant!.get(battle)!,
+                true,
+            ),
     });
     battle = observers.setHook(battle, observers.entered, {
         id: markId,
         priority: 0,
-        invoke(state, unit) {
-            const current = active.get(state);
+        invoke(battle, unit) {
+            const current = active.get(battle);
             if (
                 current?.lifecycle === "ACTIVE" &&
-                cardForUnit(state, ref(unit)) !== null &&
-                eligible(state, host, unit)
+                cardForUnit(battle, ref(unit)) !== null &&
+                eligible(battle, host, unit)
             ) {
                 const { canExchange, granted, mark } = current.state;
-                if (canExchange ? !granted : mark?.get(state)?.lifecycle !== "ACTIVE") {
-                    state = assign(state, unit, false);
+                if (canExchange ? !granted : mark?.get(battle)?.lifecycle !== "ACTIVE") {
+                    battle = assign(battle, unit, false);
                 }
             }
 
-            return { state, value: undefined };
+            return { state: battle, value: undefined };
         },
     });
 

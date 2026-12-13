@@ -32,10 +32,10 @@ function discountLeftmost(battle: BattleState, adjustment: number, id: string) {
     return cards.setHook(battle, cards.ref(target), cards.beforeDeploy, {
         id,
         priority: 0,
-        invoke(state, { card }, input) {
-            state = deck.replace(state, cards.dp.removeCostContribution(card.get(state)!, id));
+        invoke(battle, { card }, input) {
+            battle = deck.replace(battle, cards.dp.removeCostContribution(card.get(battle)!, id));
 
-            return { state: cards.removeHook(state, card, cards.beforeDeploy, id), value: input };
+            return { state: cards.removeHook(battle, card, cards.beforeDeploy, id), value: input };
         },
     });
 }

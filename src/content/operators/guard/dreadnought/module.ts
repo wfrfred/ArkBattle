@@ -36,8 +36,8 @@ export function blockedAttack(scale: number): Hooks {
                     (blocker.hasBlocker(target) && blocked(battle, ref(target)).length > 0))
             );
         },
-        invoke: (state, _context, current) => ({
-            state,
+        invoke: (battle, _context, current) => ({
+            state: battle,
             value: {
                 ...current,
                 attack: { ...current.attack, multiplier: current.attack.multiplier * scale },
@@ -104,7 +104,7 @@ export function rebirth(
                 // A nested loss can commit before the loss that consumed the save.
                 accepts: (_state, context) =>
                     context.received === received && context.request === request,
-                invoke: (state) => ({ state: recover(state, host), value: undefined }),
+                invoke: (battle) => ({ state: recover(battle, host), value: undefined }),
             });
             battle = update(
                 battle,
