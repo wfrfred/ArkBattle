@@ -283,6 +283,28 @@ import * as carnelian from "../../../dist/content/operators/caster/phalanx-caste
 import * as carnelianUnit from "../../../dist/content/operators/caster/phalanx-caster/carnelian/unit.js";
 import * as pramanixThePrerita from "../../../dist/content/operators/caster/phalanx-caster/pramanix-the-prerita/parameters.js";
 import * as pramanixThePreritaUnit from "../../../dist/content/operators/caster/phalanx-caster/pramanix-the-prerita/unit.js";
+import * as angelina from "../../../dist/content/operators/supporter/decel-binder/angelina/parameters.js";
+import * as angelinaUnit from "../../../dist/content/operators/supporter/decel-binder/angelina/unit.js";
+import * as astgenneTheLightchaser from "../../../dist/content/operators/supporter/decel-binder/astgenne-the-lightchaser/parameters.js";
+import * as astgenneTheLightchaserUnit from "../../../dist/content/operators/supporter/decel-binder/astgenne-the-lightchaser/unit.js";
+import * as suzuran from "../../../dist/content/operators/supporter/decel-binder/suzuran/parameters.js";
+import * as suzuranUnit from "../../../dist/content/operators/supporter/decel-binder/suzuran/unit.js";
+import * as silenceTheParadigmatic from "../../../dist/content/operators/supporter/abjurer/silence-the-paradigmatic/parameters.js";
+import * as silenceTheParadigmaticUnit from "../../../dist/content/operators/supporter/abjurer/silence-the-paradigmatic/unit.js";
+import * as haruka from "../../../dist/content/operators/supporter/abjurer/haruka/parameters.js";
+import * as harukaUnit from "../../../dist/content/operators/supporter/abjurer/haruka/unit.js";
+import * as stainless from "../../../dist/content/operators/supporter/artificer/stainless/parameters.js";
+import * as stainlessUnit from "../../../dist/content/operators/supporter/artificer/stainless/unit.js";
+import * as gnosis from "../../../dist/content/operators/supporter/hexer/gnosis/parameters.js";
+import * as gnosisUnit from "../../../dist/content/operators/supporter/hexer/gnosis/unit.js";
+import * as skadiTheCorruptingHeart from "../../../dist/content/operators/supporter/bard/skadi-the-corrupting-heart/parameters.js";
+import * as skadiTheCorruptingHeartUnit from "../../../dist/content/operators/supporter/bard/skadi-the-corrupting-heart/unit.js";
+import * as civilightEterna from "../../../dist/content/operators/supporter/bard/civilight-eterna/parameters.js";
+import * as civilightEternaUnit from "../../../dist/content/operators/supporter/bard/civilight-eterna/unit.js";
+import * as tragodia from "../../../dist/content/operators/supporter/ritualist/tragodia/parameters.js";
+import * as tragodiaUnit from "../../../dist/content/operators/supporter/ritualist/tragodia/unit.js";
+import * as toska from "../../../dist/content/operators/supporter/supportive-ranger/toska/parameters.js";
+import * as toskaUnit from "../../../dist/content/operators/supporter/supportive-ranger/toska/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -419,6 +441,17 @@ const sixStarRoster = [
     entry(lapplandTheDecadenza, lapplandTheDecadenzaUnit, 1, ["uniequip_002_whitw2"], 3, 90),
     entry(carnelian, carnelianUnit, 1, ["uniequip_002_billro", "uniequip_003_billro"], 3, 90),
     entry(pramanixThePrerita, pramanixThePreritaUnit, 1, ["uniequip_002_sbell2"], 3, 90),
+    entry(angelina, angelinaUnit, 1, ["uniequip_002_aglina", "uniequip_003_aglina", "uniequip_004_aglina"], 3, 90),
+    entry(astgenneTheLightchaser, astgenneTheLightchaserUnit, 1, ["uniequip_002_halo2", "uniequip_003_halo2"], 3, 90),
+    entry(suzuran, suzuranUnit, 1, ["uniequip_002_lisa", "uniequip_003_lisa"], 3, 90),
+    entry(silenceTheParadigmatic, silenceTheParadigmaticUnit, 1, ["uniequip_002_slent2", "uniequip_003_slent2"], 3, 90),
+    entry(haruka, harukaUnit, 1, ["uniequip_002_haruka"], 3, 90),
+    entry(stainless, stainlessUnit, 0, ["uniequip_002_ironmn", "uniequip_003_ironmn"], 3, 90),
+    entry(gnosis, gnosisUnit, 1, ["uniequip_002_gnosis", "uniequip_003_gnosis", "uniequip_004_gnosis"], 3, 90),
+    entry(skadiTheCorruptingHeart, skadiTheCorruptingHeartUnit, 1, ["uniequip_002_skadi2", "uniequip_003_skadi2"], 3, 90),
+    entry(civilightEterna, civilightEternaUnit, 1, ["uniequip_002_cetsyr"], 3, 90),
+    entry(tragodia, tragodiaUnit, 1, ["uniequip_002_phatm2"], 3, 90),
+    entry(toska, toskaUnit, 1, [], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
