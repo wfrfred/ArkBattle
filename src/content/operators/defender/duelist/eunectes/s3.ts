@@ -111,19 +111,24 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
                 },
             }),
             onStart(battle, host, self) {
+                const active = ref(self);
                 battle = resetAttack(battle, host, attack);
 
-                if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
+                if (active.get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
                 }
 
-                return paidCast.start(
-                    update(battle, host, start),
-                    host,
-                    ref(self),
-                    transform,
-                    "TRANSFORMATION_FAILED",
-                );
+                battle = update(battle, host, start);
+                const source = host.get(battle);
+                if (source?.lifecycle !== "ACTIVE" || active.get(battle)?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
+
+                const started = actions.start(battle, ref(source.action.actions.get(transform)!));
+
+                return started.value === null
+                    ? skills.extendTime(started.state, active, -transformationTicks)
+                    : started.state;
             },
             onEnd(battle, host, self, _skill, end) {
                 battle = paidCast.cancel(

@@ -4,7 +4,9 @@ import { test } from "node:test";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { duration, install } from "../../../../../dist/core/effect/index.js";
 import {
+    doze,
     hasImmunity,
     isStunned,
     stunImmunity,
@@ -15,6 +17,7 @@ import { resolveDefense } from "../../../../../dist/core/unit/capability/vitalit
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolve } from "../../../../../dist/content/operators/defender/duelist/eunectes/parameters.js";
 import * as eunectes from "../../../../../dist/content/operators/defender/duelist/eunectes/unit.js";
+import { effectInitial } from "../../../../helpers/effect.js";
 import { advanceTo, chargeAndRequest, deployOperator, near } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 import { enemy } from "./scenario.js";
@@ -95,6 +98,14 @@ test("Eunectes S3 grants stats and regeneration during transformation, then only
     assert.equal(capacity(current), 1);
     assert.ok(isStunned(current, host));
     assert.equal(isStunned(advanceTo(current, finishedAt + 5 * 30 + 1), host), false);
+
+    const dozing = install(state, host, doze, { ...effectInitial, expiration: duration(10) }).state;
+    const skipped = chargeAndRequest(dozing, host, parameters.skill.cost);
+    assert.equal(capacity(skipped), 3);
+    assert.equal(hasImmunity(skipped, host, stunImmunity), false);
+    const last = advanceTo(skipped, skipped.tick + 35 * 30);
+    assert.equal(capacity(last), 3);
+    assert.ok(isStunned(advanceTo(last, last.tick + 1), host));
 });
 
 test("RA-α permits external SP in ordinary battles without granting mode-only recovery", () => {
