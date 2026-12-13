@@ -172,6 +172,7 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [instructor-20261211](instructor-20261211/README.md) | 教官多段、帕拉斯回复与前格祝福 |
 | [soloblade-20261211](soloblade-20261211/README.md) | 武者输出回血、免死恢复与血线条件 |
 | [reaper-20261211](reaper-20261211/README.md) | 收割者心烛绑定、固定转伤和生命偷取 |
+| [effect-trigger-20261211](effect-trigger-20261211/README.md) | 普通 Buff 的首次等待、触发次数与到期顺序 |
 | [b3-primal-guard-20261211](b3-primal-guard-20261211/README.md) | 放逐及传送资格、无源敌弹发射者、原位庇护 |
 | [b3-swordmaster-20261211](b3-swordmaster-20261211/README.md) | 双击与浮空、穿透、零倍率牵引输出 |
 | [b3-sentry-protector-20261211](b3-sentry-protector-20261211/README.md) | 空间延伸、超额屏障与同步反击、手牌冲锋 |
