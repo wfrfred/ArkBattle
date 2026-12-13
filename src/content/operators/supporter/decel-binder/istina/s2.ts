@@ -6,8 +6,8 @@ import type { Definition as SkillDefinition } from "../../../../../core/unit/cap
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
-import { roundHit, create as attack, resetAttack } from "../../../../common/actions/attack.js";
-import { createProjectile, selectTargets } from "../action.js";
+import { create as attack, resetAttack } from "../../../../common/actions/attack.js";
+import { volley } from "../action.js";
 import type { Parameters } from "./parameters.js";
 import type { Istina } from "./unit.js";
 
@@ -16,8 +16,7 @@ export function createS2(
     slowTicks: number,
     normal: Pick<actions.Definition, "id">,
 ) {
-    const launch = createProjectile("projectile_glassb_s2", slowTicks);
-    const volley = attack<Istina>({
+    const storm = attack<Istina>({
         id: "istina/literary-storm",
         normalAttack: true,
         hitType: "ARTS",
@@ -35,28 +34,7 @@ export function createS2(
                 triggers: [{ type: "RELEASE", offsetTicks: Math.min(15, durationTicks) }],
             };
         },
-        select: (battle, host) => ({
-            state: battle,
-            value: selectTargets(battle, host.get(battle)!, skill.maxTargets),
-        }),
-        output(battle, host, shot) {
-            for (const target of shot.state.round.targets) {
-                const owner = host.get(battle);
-                if (
-                    owner?.lifecycle !== "ACTIVE" ||
-                    ref(shot).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
-                    break;
-                }
-
-                battle = launch(battle, host, target, {
-                    attack: offense.resolveAttack(battle, owner),
-                    attackHit: roundHit(shot.state.round),
-                });
-            }
-
-            return battle;
-        },
+        ...volley("projectile_glassb_s2", slowTicks, skill.maxTargets),
     });
     const bonus = compose(
         offense.setAttackContribution({
@@ -84,7 +62,7 @@ export function createS2(
                 battle = update(battle, host, bonus);
 
                 return ref(self).get(battle)?.lifecycle === "ACTIVE"
-                    ? resetAttack(battle, host, volley)
+                    ? resetAttack(battle, host, storm)
                     : battle;
             },
             onEnd(battle, host) {
@@ -106,5 +84,5 @@ export function createS2(
         },
     };
 
-    return { attack: volley, skill: definition };
+    return { attack: storm, skill: definition };
 }

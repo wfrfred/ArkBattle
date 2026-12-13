@@ -14,6 +14,7 @@ import {
     roundHit,
     create as attack,
     faceTarget,
+    type AttackDefinition,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 
@@ -37,9 +38,14 @@ export function slow(
     }).state;
 }
 
-export function createProjectile(id: string, durationTicks: number) {
+export function createProjectile(
+    projectile: string | singleTarget.TimedParameters,
+    durationTicks: number,
+) {
     return singleTarget.create<Operator, { attack: number; readonly attackHit: AttackHit }>(
-        { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+        typeof projectile === "string"
+            ? { id: projectile, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) }
+            : projectile,
         (battle, host, target, snapshot) => {
             battle = slow(
                 battle,
@@ -84,9 +90,42 @@ export function selectTargets(battle: BattleState, self: Operator, maxTargets: n
     ).map(ref);
 }
 
-export function createNormal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
-    const launch = createProjectile(id, durationTicks);
+export function volley(
+    projectile: string | singleTarget.TimedParameters,
+    slowTicks: number,
+    maxTargets: number,
+): Pick<AttackDefinition<Operator>, "select" | "output"> {
+    const launch = createProjectile(projectile, slowTicks);
 
+    return {
+        select: (battle, host) => ({
+            state: battle,
+            value: selectTargets(battle, host.get(battle)!, maxTargets),
+        }),
+        output(battle, host, shot) {
+            const attackHit = roundHit(shot.state.round);
+
+            for (const target of shot.state.round.targets) {
+                const owner = host.get(battle);
+                if (
+                    owner?.lifecycle !== "ACTIVE" ||
+                    ref(shot).get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    break;
+                }
+
+                battle = launch(battle, host, target, {
+                    attack: resolveAttack(battle, owner),
+                    attackHit,
+                });
+            }
+
+            return battle;
+        },
+    };
+}
+
+export function createNormal(id: string, timing: ScaledAttackTiming, durationTicks: number) {
     return attack<Operator>({
         id: "normal-attack",
         normalAttack: true,
@@ -94,15 +133,7 @@ export function createNormal(id: string, timing: ScaledAttackTiming, durationTic
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         timing,
-        select: (battle, host) => ({
-            state: battle,
-            value: selectTargets(battle, host.get(battle)!, 1),
-        }),
         onStart: faceTarget,
-        output: (battle, host, shot) =>
-            launch(battle, host, shot.state.round.targets[0], {
-                attack: resolveAttack(battle, host.get(battle)!),
-                attackHit: roundHit(shot.state.round),
-            }),
+        ...volley(id, durationTicks, 1),
     });
 }

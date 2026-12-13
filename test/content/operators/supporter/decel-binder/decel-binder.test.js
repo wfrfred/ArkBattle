@@ -1,6 +1,8 @@
 // Contract: [Earthspirit](../../../../../docs/content/operators/supporter/decel-binder/earthspirit.md), [Podenco](../../../../../docs/content/operators/supporter/decel-binder/podenco.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { create as angelina } from "../../../../../dist/content/operators/supporter/decel-binder/angelina/unit.js";
+import { resolve as resolveAngelina } from "../../../../../dist/content/operators/supporter/decel-binder/angelina/parameters.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, chargeAndActivate, advanceTo, advanceUntil, near } from "../../../../helpers/scenario.js";
@@ -67,4 +69,17 @@ test("DEC-X increases SP recovery for a present ranked enemy inside its fixed gr
     state = update(state, fringe.ref, disappear());
     state = step(state, []);
     assert.equal(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
+});
+
+test("DEC-X contact grants one bonus across enemies and follows the current mode's tiles", () => {
+    const p = resolveAngelina({ ...base, skillIndex: 2, module: { id: "uniequip_003_aglina", level: 1 } }, tables);
+    const host = placeOperator(battle(), angelina(p), [1, 1]);
+    const ground = target(host.state, [3, 1]);
+    const air = target(ground.state, [3, 1], { layer: { type: "AIR" } });
+    let state = step(air.state, []);
+    near(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+    state = remove(state, ground.ref, { reason: "SCRIPT" });
+    near(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1.2);
+    state = step(update(state, host.ref, setTiles([])), []);
+    near(skill.resolveRecoverySpeed(state, host.ref.get(state)), 1);
 });
