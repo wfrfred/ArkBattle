@@ -1,7 +1,8 @@
+import type { Round } from "../attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { primaryCandidates } from "../targeting.js";
-import { directAttack, normalDefinition, type Round } from "./attack.js";
+import { directAttack, normalDefinition } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Ripresa } from "./unit.js";
 
