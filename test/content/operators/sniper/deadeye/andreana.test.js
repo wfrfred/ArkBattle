@@ -1,7 +1,10 @@
 // Contract: [Andreana](../../../../../docs/content/operators/sniper/deadeye/andreana.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { createCardDefinition } from "../../../../helpers/deployable.js";
+import { Hooks } from "../../../../../dist/core/hook.js";
+import { forHost, remove } from "../../../../../dist/core/effect/index.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -19,17 +22,42 @@ import * as attributes from "../../../../../dist/core/unit/attribute.js";
 
 const configuration = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 
-test("Abyssal Intuition applies to the deployed teammate without deploying Andreana", () => {
-    const p = resolve({...configuration, module: {id: "uniequip_002_cuttle", level: 3}}, tables);
-    const teammate = resolveSpecter({...configuration, skillIndex: 0}, tables);
-    const initial = battle([], { initialEffects: createRosterEffects(p), initialCards: [
-        {definition: specter.createCard(teammate), unitDefinition: specter.create(teammate)},
-        {definition: createCard(p), unitDefinition: create(p)},
-    ], deployment: {costCeiling: 99, dp: {initial: 99, min: 0, max: 99, recoveryInterval: null}, slot: {limit: null}} });
-    const card = cards.all(initial).find(card => card.unitDefinition.id === "char_143_ghost");
-    const deployed = deployUnit(initial, {card: card.ref, tilePosition: [2, 1], direction: "RIGHT", quote: null});
+test("Abyssal Intuition reaches later hunter cards before deployment and leaves with its roster effect", () => {
+    const p = resolve({ ...configuration, module: { id: "uniequip_002_cuttle", level: 3 } }, tables);
+    const teammate = resolveSpecter({ ...configuration, skillIndex: 0 }, tables);
+    const token = {
+        id: "abyssal-token", hooks: Hooks.empty(), side: { value: "ALLY" },
+        profession: { base: "TOKEN", sub: null, extra: [] }, tags: { groups: ["abyssal"], filters: [] },
+        occupancy: { slot: "OCCUPANT" }, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        action: { speed: attribute(100, 20), interval: attribute(30), engagementAttack: null, definitions: [] },
+    };
+    const initial = battle([], {
+        initialEffects: createRosterEffects(p),
+        initialCards: [
+            { definition: createCard(p), unitDefinition: create(p) },
+            { definition: createCardDefinition(), unitDefinition: token },
+        ],
+        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
+    });
+    const [source, summon] = cards.all(initial);
+    const [intuition] = forHost(initial, null);
+    const sample = (state, card) => cards.queryUnit(state, card.ref, (_, unit) => resolveSpeed(unit));
+    near(sample(initial, source), p.attributes.attackSpeed + p.speed);
+    assert.equal(sample(initial, summon), 100);
+
+    const added = cards.initialize(initial, {
+        definition: specter.createCard(teammate), unitDefinition: specter.create(teammate),
+    });
+    const state = cards.add(added.state, added.value);
+    const base = teammate.attributes.attackSpeed;
+    near(sample(state, added.value), base + p.speed);
+    const deployed = deployUnit(state, { card: added.value.ref, tilePosition: [2, 1], direction: "RIGHT", quote: null });
     assert.ok(deployed.value);
-    near(resolveSpeed(deployed.value.get(deployed.state)), teammate.attributes.attackSpeed + p.speed);
+    near(resolveSpeed(deployed.value.get(deployed.state)), base + p.speed);
+
+    const withoutBonus = remove(deployed.state, intuition.ref);
+    near(sample(withoutBonus, added.value), base);
+    near(resolveSpeed(deployed.value.get(withoutBonus)), base);
 });
 
 test("Restricting Shots excludes injured targets, slows the eligible target, and restores ordinary selection", () => {
