@@ -112,7 +112,12 @@ export {
 
 export { type SelfBindDefinition, selfBind, isSelfBound } from "./self-bind.js";
 
-export { type SlowDownParameters, type SlowDownDefinition, slowDown } from "./slow-down.js";
+export {
+    type SlowDownParameters,
+    type SlowDownDefinition,
+    isSlowedDown,
+    slowDown,
+} from "./slow-down.js";
 
 export {
     type SluggishDefinition,

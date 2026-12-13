@@ -235,7 +235,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 普通 Immune（含标准沉默免疫、沉睡组合免疫、隐匿免疫）登记宿主 enable 限制，保留匹配实例的 enabled、状态、时间与自身竞争规则；寒冷有模板专属属性输出，麻痹的普通免疫由神经爆发、战斗启动及释放门禁检查，停顿免疫通过同一 DEFAULT Effect 覆盖组竞争，使停顿候补停用并保留期限，而不是普通异常 enable 限制。不能把这些特例一律解释成停用整份 Definition。有效查询反映当前宿主 enable 限制及生命周期资格，避免协调过程中仍标记 ACTIVE 的候选参与有效状态或替代路线选择；标准状态查询按保留的 Definition.id 判定，不要求 Definition 对象引用相等；标准机制 ID 不得被无关效果复用。`hasImmunity` 查询有效提供者的机制 ID（含父作用域与当前资格）。
 
-标准异常状态查询统一从 abnormal/index 公开，签名为 `(battle, host: Ref<Unit>) => boolean`：`isStunned`、`isBound`、`isSleeping`、`isSilenced`、`isSluggish`、`isCold`、`isFrozen`、`isLevitated`、`isGroundBound`、`isDisarmed`、`isTrembling`、`isFeared`、`isAttracted`、`isParalyzed`、`isPalsying`。普通查询使用标准机制 ID 及当前有效资格；`isCold` 合并对敌、对我方两套有效寒冷根，`isFrozen` 同时识别对敌直冻、冻结 Holder 和对我方冻结；`isParalyzed` 检查有效麻痹，`isPalsying` 检查有效震颤。浮空／地缚查询当前实际胜出的 Layer 贡献身份，不从裸 AIR／GROUND 或仍有效但落败的异常根推断。缴械保留无敌抑制条件；恐惧、诱导和战栗是有效状态查询，不等同当前路线／阻挡触发的所有后续限制。
+标准异常状态查询统一从 abnormal/index 公开，签名为 `(battle, host: Ref<Unit>) => boolean`：`isStunned`、`isBound`、`isSleeping`、`isSilenced`、`isSluggish`、`isSlowedDown`、`isCold`、`isFrozen`、`isLevitated`、`isGroundBound`、`isDisarmed`、`isTrembling`、`isFeared`、`isAttracted`、`isParalyzed`、`isPalsying`。普通查询使用标准机制 ID 及当前有效资格；`isCold` 合并对敌、对我方两套有效寒冷根，`isFrozen` 同时识别对敌直冻、冻结 Holder 和对我方冻结；`isParalyzed` 检查有效麻痹，`isPalsying` 检查有效震颤。浮空／地缚查询当前实际胜出的 Layer 贡献身份，不从裸 AIR／GROUND 或仍有效但落败的异常根推断。缴械保留无敌抑制条件；恐惧、诱导和战栗是有效状态查询，不等同当前路线／阻挡触发的所有后续限制。
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
@@ -267,7 +267,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 #### 迟钝
 
-[slowDown](../../src/core/effects/abnormal/slow-down.ts) 接受 `{ key, ratioPerStack, maxStacks }`。所有标准迟钝共享机制身份 `control/slow-down`。应用名 key 与来源共同区分 STACK 组，有卡牌按 Card 分区，否则按 Unit 分区，无来源归 null。同名同源每次加一层，满层仍刷新期限，保留较长余量，到期整组结束。合并沿用原 Definition 的参数。具体施加者决定命中、目标、期限、依赖和可抵抗性。
+[slowDown](../../src/core/effects/abnormal/slow-down.ts) 接受 `{ key, ratioPerStack, maxStacks }`。所有标准迟钝共享机制身份 `control/slow-down`。`isSlowedDown(battle, host)` 在宿主有任一有效迟钝实例时返回 true。应用名 `key` 必须非空，与来源共同区分 STACK 组，有卡牌按 Card 分区，否则按 Unit 分区，无来源归 null。同名同源每次加一层，满层仍刷新期限，保留较长余量，到期整组结束。合并沿用原 Definition 的参数。具体施加者决定命中、目标、期限、依赖和可抵抗性。
 
 不同应用名或来源独立保留层数和期限。每项 ACTIVE 实例按单层比例乘当前层数计算强度，向四处登记同优先级的组贡献，各处都只采用最强值。变层更新原贡献，停用或结束撤销，仍生效的弱来源立即接替。此处直接按数值竞争，不额外建立可独立清除的原生内部子项。
 

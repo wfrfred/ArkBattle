@@ -17,7 +17,7 @@ import * as facing from "../../../dist/core/unit/capability/facing/index.js";
 import { resolveResistance } from "../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveAttribute } from "../../../dist/core/unit/attribute.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
-import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, blockSkillActivation, blockSpRecovery, bind, slowDown, resistance, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenHolder, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
+import { stun, stunRestriction, silence, silenceRestriction, silenceImmunity, silenceAnti, silenceable, suppressWhile, isSilenced, blockSkillActivation, blockSpRecovery, bind, slowDown, isSlowedDown, resistance, sluggish, sluggishImmunity, coldForEnemy, coldForAlly, frozenHolder, frozenForEnemy, frozenForAlly, applyColdForEnemy, applyColdForAlly, disarm, tremble, trembleImmunity, trembleAnti, silenceableAction, coldImmunity, frozenImmunity, isStunned, isCold, isFrozen, isDisarmed, isTrembling, doze, dozeImmunity, isDozing } from "../../../dist/core/effects/abnormal/index.js";
 import { invincible, isInvincible } from "../../../dist/core/effects/protection/index.js";
 import { effectInitial } from "../../helpers/effect.js";
 
@@ -765,8 +765,11 @@ test("slowdown stacks refresh per source and the strongest remaining source driv
     work = advance(refreshed.state, 3);
     assert.deepEqual(rates(work), [0.5, 50, 0.5, 0.5]);
     work = advance(work, 4);
+    assert.equal(isSlowedDown(work, host), true);
     assert.deepEqual(rates(work), [0.625, 62.5, 0.625, 0.625]);
-    assert.deepEqual(rates(advance(work, 8)), [1, 100, 1, 1]);
+    work = advance(work, 8);
+    assert.equal(isSlowedDown(work, host), false);
+    assert.deepEqual(rates(work), [1, 100, 1, 1]);
 });
 
 test("slowdown excludes its own mechanism from slowing but still accepts resistance", () => {

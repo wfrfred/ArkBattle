@@ -2,6 +2,7 @@ import { cardForUnit } from "../../battle/deployment/query.js";
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../common/assert.js";
 import { create as modifier } from "../../common/modifier.js";
+import type { Ref } from "../../common/ref.js";
 import type { StackDefinition } from "../../effect/definition.js";
 import type { StackEffect } from "../../effect/effect.js";
 import { removeRateContribution, setRateContribution } from "../../effect/operations.js";
@@ -12,6 +13,7 @@ import * as locomotion from "../../unit/capability/locomotion/capability.js";
 import { compose, optional } from "../../unit/change.js";
 import { update } from "../../unit/operations.js";
 import type { Unit } from "../../unit/unit.js";
+import { hasEffectiveEffect } from "./rules.js";
 
 const SLOW_DOWN = "control/slow-down";
 
@@ -23,11 +25,19 @@ export interface SlowDownParameters {
 
 export type SlowDownDefinition = StackDefinition<object, Unit>;
 
+export function isSlowedDown(battle: BattleState, host: Ref<Unit>): boolean {
+    return hasEffectiveEffect(battle, host, { id: SLOW_DOWN });
+}
+
 export function slowDown({
     key,
     ratioPerStack,
     maxStacks,
 }: SlowDownParameters): SlowDownDefinition {
+    if (key.length === 0) {
+        throw new TypeError("slowdown key must be nonempty");
+    }
+
     assertNonnegativeNumber(ratioPerStack, "slowdown per stack");
     assertPositiveSafeInteger(maxStacks, "slowdown stack limit");
 
