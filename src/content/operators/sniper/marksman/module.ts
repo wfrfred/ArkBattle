@@ -1,3 +1,4 @@
+import { sourceFormula } from "../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
@@ -56,5 +57,31 @@ export function groundSpeed(speed: number): Hooks {
                 value: undefined,
             };
         },
+    });
+}
+
+export function airAttack(scale: number): Hooks {
+    if (scale === 1) {
+        return Hooks.empty();
+    }
+
+    return Hooks.empty().set(sourceFormula, {
+        id: "marksman/air-attack",
+        priority: 0,
+        accepts(battle, { request }) {
+            const target = request.target.get(battle);
+
+            return target !== undefined && targeting.inLayers(["AIR"])(target);
+        },
+        invoke: (battle, _context, parameters) => ({
+            state: battle,
+            value: {
+                ...parameters,
+                attack: {
+                    ...parameters.attack,
+                    multiplier: parameters.attack.multiplier * scale,
+                },
+            },
+        }),
     });
 }

@@ -139,6 +139,15 @@ export function roundHit(round: ReleaseRound<object>): AttackHit {
     return round.attackHit;
 }
 
+export function currentRoundHit(
+    battle: BattleState,
+    action: Ref<actions.Action<object, ReleaseState>>,
+): AttackHit | null {
+    const execution = action.get(battle)?.execution;
+
+    return execution?.lifecycle === "ACTIVE" ? (execution.state.round.attackHit ?? null) : null;
+}
+
 export interface AttackRound<
     E extends object,
     T extends Unit = Unit & Vitality,
