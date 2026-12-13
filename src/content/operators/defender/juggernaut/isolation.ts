@@ -64,7 +64,11 @@ export function hooks(bonus: ReturnType<typeof resolve> | null): Hooks {
                 const sameSide = side(self.side.value);
 
                 function refresh(battle: BattleState) {
-                    const owner = host.get(battle)!;
+                    const owner = host.get(battle);
+                    if (owner?.lifecycle !== "ACTIVE") {
+                        return { state: battle, value: undefined };
+                    }
+
                     const [x, y] = World.toTile(owner.position);
                     const adjacent = all(battle).some((unit) => {
                         if (

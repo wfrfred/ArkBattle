@@ -3,7 +3,7 @@ import { create as createPenance } from "../../../../../dist/content/operators/d
 import { resolve as resolvePenance } from "../../../../../dist/content/operators/defender/juggernaut/penance/parameters.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { remove, update, setPosition } from "../../../../../dist/core/unit/index.js";
+import { remove, removing, setHook, update, setPosition } from "../../../../../dist/core/unit/index.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { revive, selfDestruct } from "../../../../../dist/content/operators/vanguard/tactician/rally-point.js";
@@ -74,4 +74,14 @@ test("UNY-Y samples allied operators on entry, departure and rally revival, igno
         check(adjacent.state, 1);
         check(remove(adjacent.state, adjacent.ref, { reason: "RETREAT" }), 1.08);
     }
+
+    const departing = update(revived, host, setHook(removing, {
+        id: "test/arrival-during-retreat", priority: 1,
+        invoke(state) {
+            const adjacent = target(state, [2, 2], operator);
+            check(adjacent.state, 1.08);
+            return { state: adjacent.state, value: undefined };
+        },
+    }));
+    remove(departing, host, { reason: "RETREAT" });
 });

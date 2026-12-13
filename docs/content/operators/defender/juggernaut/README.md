@@ -4,7 +4,7 @@
 
 - **基础（已实现）**：绝食阻止普通友方治疗，不禁止自然回复、明确绕过禁疗的自疗或生命调整。普攻通常是单目标物理近战，容量随精英阶段配置，不必有统一自疗途径。原表 `char_4207_branch`、`char_311_mudrok`、`char_4065_judge`、`char_618_acrbot`；见 [Case 29](../../../../research/cases/29-hp-and-ep-healing-settlement.md) 的治疗／自然回复边界。
 - **UNY-X（已实现）**：伤害结算至接收时，若实际来源正在被自己阻挡，承受伤害乘 0.85；无特定物法类型或攻击途径要求，不是自己阻挡任意敌人即获得减伤。原表 `uniequip_002_mudrok`、`uniequip_002_branch` 的 `damage_scale`；一般伤害与生命流失等分类见 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md)。
-- **UNY-Y（已实现）**：斥罪与泥岩的 `uniequip_003_judge`、`uniequip_003_mudrok` 在同格及八邻格无其他同侧八职业干员时增加 8% 攻击和防御。按当前格坐标判断，预置干员也计入，TOKEN 与 TRAP 不计。入场即采样，同侧单位入场、退出和援军原地再生时重算，单纯移动不刷新。见 [Case 76](../../../../research/cases/76-juggernaut-barrier-and-death-blast.md) 与[职业掩码](../../../../research/cases/36-unit-classification-and-combat-tags.md)。
+- **UNY-Y（已实现）**　斥罪与泥岩的 `uniequip_003_judge`、`uniequip_003_mudrok` 在同格及八邻格无其他同侧八职业干员时增加 8% 攻击和防御。按当前格坐标判断，预置干员也计入，TOKEN 与 TRAP 不计。入场即采样，同侧单位入场、退出和援军原地再生时重算，单纯移动不刷新。宿主开始离场后停止重算。见 [Case 76](../../../../research/cases/76-juggernaut-barrier-and-death-blast.md) 与[职业掩码](../../../../research/cases/36-unit-classification-and-combat-tags.md)。
 
 ## 共享程序与边界
 
