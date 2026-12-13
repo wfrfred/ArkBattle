@@ -195,9 +195,26 @@ test("Shu S3 keeps the first tile across crops, returns on diagonal distance and
     state = move(state, enemy.ref, [4, 1]);
     state = move(state, enemy.ref, [4, 2]);
     assert.deepEqual(enemy.ref.get(state).position, [3, 1]);
-    state = step(update(state, enemy.ref, disappear()), []);
-    state = step(update(state, enemy.ref, appear([6, 1])), []);
-    assert.deepEqual(enemy.ref.get(state).position, [6, 1]);
+    const relocated = step(update(state, enemy.ref, appear([6, 1])), []);
+    assert.deepEqual(enemy.ref.get(relocated).position, [3, 1]);
+
+    const absent = update(state, enemy.ref, disappear());
+    const throughPortal = step(update(absent, enemy.ref, appear([6, 1])), []);
+    assert.deepEqual(enemy.ref.get(throughPortal).position, [6, 1]);
+});
+
+test("Shu S3 samples a fresh contact after reappearance on the same tile even if the first contact was immune", () => {
+    const host = deploy(2, x3);
+    const enemy = target(host.state, [2, 1]);
+    const immune = attach(enemy.state, enemy.ref, shuBlinkImmunity);
+    const active = start(immune.state, host.ref);
+    const exposed = effects.remove(active, immune.value);
+    assert.deepEqual(enemy.ref.get(move(step(exposed, []), enemy.ref, [5, 1])).position, [5, 1]);
+
+    const absent = update(exposed, enemy.ref, disappear());
+    const back = step(update(absent, enemy.ref, appear([2, 1])), []);
+    const returned = move(back, enemy.ref, [5, 1]);
+    assert.deepEqual(enemy.ref.get(returned).position, [2, 1]);
 });
 
 test("Shu tests teleport immunity and exile only when a marked enemy changes root tile", () => {

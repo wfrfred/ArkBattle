@@ -17,7 +17,7 @@
 
 Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 24 项。HP／EP 伤疗通过 [`settling`](resource.md#接收工作值数值固定与取消) 接续目标处理后的工作值。[维娜·维多利亚 Y2/3](../content/operators/guard/arts-fighter/vina-victoria.md) 可先施加战栗，再放大同一笔剩余伤害。来源轮取消时项目跳过提交与 Applied，保留已执行的副作用。[Case 58 补核](../research/cases/58-vina-victoria.md)
 
-Batch 3 补发现的空间消失通知待裁决，单列于原始 24 项之外。[黍 S3](../content/operators/defender/guardian/shu.md#取舍与未核实项)在进入消失状态时应清除回传标记。现有 [Presence](../../src/core/unit/capability/presence/operations.ts) 只公开当前状态，[路线](navigation.md)可在同一 Tick 连续执行消失和出现，格子采样会遗漏这次消失。单独调用 `appear` 也可用于在场传送，不能据此认定单位先前消失过。见 [Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md#黍的两个格子集合)。
+Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，单列于原始 24 项之外。[黍 S3](../content/operators/defender/guardian/shu.md)在 `presence.disappeared` 同步清除回传标记和田格接触，即使[路线](navigation.md)在同一 Tick 连续执行消失和出现也可区分。单独调用 `appear` 的在场传送保留标记。见 [Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md#黍的两个格子集合)。
 
 ## 2. 按架构改动程度排序（5 档总览）
 

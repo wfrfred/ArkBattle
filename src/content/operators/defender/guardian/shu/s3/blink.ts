@@ -4,9 +4,16 @@ import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import * as abnormal from "../../../../../../core/effects/abnormal/index.js";
 import { Tile, World, type TilePosition } from "../../../../../../core/geometry/coordinate.js";
-import { isPresent } from "../../../../../../core/unit/capability/presence/index.js";
+import { disappeared, hasPresence } from "../../../../../../core/unit/capability/presence/index.js";
 import { pull, shiftable } from "../../../../../../core/unit/capability/shifting/index.js";
-import { setPosition, update, type Unit } from "../../../../../../core/unit/index.js";
+import {
+    optional,
+    removeHook,
+    setHook,
+    setPosition,
+    update,
+    type Unit,
+} from "../../../../../../core/unit/index.js";
 import { shuBlinkImmunity } from "../../../../../common/effects/blink.js";
 
 function blink(battle: BattleState, target: Ref<Unit>, origin: TilePosition) {
@@ -44,14 +51,27 @@ export function markEnemy(
         id: "shu/blink-mark",
         group: { type: "UNIQUE", id: "shu/blink-mark", partition: (_battle, source) => source },
         initialize: () => ({ origin, previous: origin }),
-        onTick(battle, self) {
-            const target = self.ref.host;
-            const unit = target.get(battle)!;
-            if (!isPresent(unit)) {
-                return effects.remove(battle, ref(self));
-            }
+        onInstall(battle, self) {
+            const reference = ref(self);
+            const forget = setHook(disappeared, {
+                id: `@effect/${self.id}/blink`,
+                priority: 0,
+                invoke: (current) => ({
+                    state: effects.remove(current, reference),
+                    value: undefined,
+                }),
+            });
 
-            const position = World.toTile(unit.position);
+            return update(battle, target, optional(hasPresence, forget));
+        },
+        onEnd: (battle, self) =>
+            update(
+                battle,
+                target,
+                optional(hasPresence, removeHook(disappeared, `@effect/${self.id}/blink`)),
+            ),
+        onTick(battle, self) {
+            const position = World.toTile(target.get(battle)!.position);
             const { origin, previous } = self.state;
             if (Vec2.equal(previous, position)) {
                 return battle;

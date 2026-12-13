@@ -12,7 +12,11 @@ import { side } from "../../../../../../core/unit/capability/classification/inde
 import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";
 import type { ActivationRef } from "../../../../../../core/unit/capability/skill/index.js";
-import { isPresent } from "../../../../../../core/unit/capability/presence/index.js";
+import {
+    disappeared,
+    hasPresence,
+    isPresent,
+} from "../../../../../../core/unit/capability/presence/index.js";
 import { living } from "../../../../../../core/unit/capability/vitality/index.js";
 import {
     all,
@@ -106,6 +110,37 @@ function harvest(skill: Skill, listener: Ref<effects.Effect<Listener, Host>>) {
     );
 }
 
+function contactId(self: effects.Effect) {
+    return `@effect/${self.id}/contact`;
+}
+
+function observeContact(listener: Ref<effects.Effect<Listener, Host>>, id: string) {
+    const forget = setHook(disappeared, {
+        id,
+        priority: 0,
+        invoke(battle, target) {
+            const current = listener.get(battle);
+            if (current?.lifecycle === "ACTIVE") {
+                const contacts = new Map(current.state.contacts);
+                contacts.delete(target);
+                battle = effects.setState(battle, listener, { ...current.state, contacts });
+            }
+
+            return { state: update(battle, target, removeHook(disappeared, id)), value: undefined };
+        },
+    });
+
+    return optional(hasPresence, forget);
+}
+
+function releaseContact(battle: BattleState, target: Ref<Unit>, id: string) {
+    const unit = target.get(battle);
+
+    return unit !== undefined && hasPresence(unit)
+        ? update(battle, ref(unit), removeHook(disappeared, id))
+        : battle;
+}
+
 function refresh(battle: BattleState, self: effects.Effect<Listener, Host>, distance: number) {
     const { tiles, contacts } = self.state;
     const next = new Map<Ref<Unit>, TilePosition>();
@@ -134,6 +169,22 @@ function refresh(battle: BattleState, self: effects.Effect<Listener, Host>, dist
     }
 
     const listener = ref(self);
+    const id = contactId(self);
+
+    for (const target of contacts.keys()) {
+        if (!next.has(target)) {
+            battle = releaseContact(battle, target, id);
+        }
+    }
+
+    const observe = observeContact(listener, id);
+
+    for (const target of arrivals.keys()) {
+        if (!contacts.has(target)) {
+            battle = update(battle, target, observe);
+        }
+    }
+
     battle = effects.setState(battle, listener, { tiles, contacts: next });
 
     for (const [target, origin] of arrivals) {
@@ -201,8 +252,22 @@ function enemyListener(
             return refresh(battle, self, skill.distance);
         },
         onTick: (battle, self) => refresh(battle, self, skill.distance),
-        onDisable: (battle, self) =>
-            update(battle, self.ref.host, removeHook(sourceOutput, `@effect/${self.id}/listen`)),
+        onDisable(battle, self) {
+            for (const target of self.state.contacts.keys()) {
+                battle = releaseContact(battle, target, contactId(self));
+            }
+
+            battle = effects.setState(battle, ref(self), {
+                tiles: self.state.tiles,
+                contacts: new Map(),
+            });
+
+            return update(
+                battle,
+                self.ref.host,
+                removeHook(sourceOutput, `@effect/${self.id}/listen`),
+            );
+        },
     };
 }
 
