@@ -1,13 +1,14 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { blocked } from "../../../../core/battle/blocking/index.js";
-import { blocker } from "../../../../core/unit/capability/blocking/index.js";
-import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { Hooks } from "../../../../core/hook.js";
-import { entered, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { blocker } from "../../../../core/unit/capability/blocking/index.js";
+import * as offense from "../../../../core/unit/capability/offense/index.js";
+import * as skills from "../../../../core/unit/capability/skill/index.js";
+import * as vitality from "../../../../core/unit/capability/vitality/index.js";
+import { entered, compose, ref, update, type Unit } from "../../../../core/unit/index.js";
 
-function isBlocking(battle: BattleState, self: Unit): boolean {
-    return blocker.hasBlocker(self) && blocked(battle, ref(self)).length > 0;
+function isBlocking(self: Unit): boolean {
+    return blocker.hasBlocker(self) && self.blocker.relations.length > 0;
 }
 
 export function hooks(nonblockingRecovery: number | null): Hooks {
@@ -17,15 +18,13 @@ export function hooks(nonblockingRecovery: number | null): Hooks {
             ? skills.setRestriction("recoveryRestrictions", {
                   id,
                   group: null,
-                  value: { allows: (battle, { self }) => isBlocking(battle, self) },
+                  value: { allows: (_battle, { self }) => isBlocking(self) },
               })
             : skills.setSpContribution("recoveryMultiplier", {
                   id,
                   group: null,
-                  value: (battle, self) =>
-                      isBlocking(battle, self)
-                          ? []
-                          : [modifier({ multiplier: nonblockingRecovery })],
+                  value: (_battle, self) =>
+                      isBlocking(self) ? [] : [modifier({ addition: nonblockingRecovery })],
               });
 
     return Hooks.empty().set(entered, {
@@ -37,5 +36,40 @@ export function hooks(nonblockingRecovery: number | null): Hooks {
                 value: undefined,
             };
         },
+    });
+}
+
+export function blockingBonus(bonus: { readonly attack: number; readonly defense: number } | null) {
+    if (bonus === null) {
+        return Hooks.empty();
+    }
+
+    const id = "duelist/blocking-bonus";
+
+    const contribution = (amount: number) => {
+        const increase = [modifier({ multiplier: amount })];
+
+        return {
+            id,
+            group: null,
+            value: (_battle: BattleState, self: Unit) => (isBlocking(self) ? increase : []),
+        };
+    };
+
+    const change = compose(
+        offense.setAttackContribution(contribution(bonus.attack)),
+        vitality.setContribution("defense", contribution(bonus.defense)),
+    );
+
+    return Hooks.empty().set(entered, {
+        id,
+        priority: 0,
+        invoke: (battle, self) => ({
+            state:
+                offense.hasOffense(self) && vitality.hasVitality(self)
+                    ? update(battle, ref(self), change)
+                    : battle,
+            value: undefined,
+        }),
     });
 }
