@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **20 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`、`#5`、`#1`、`#2`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发、标准迟钝与选择性时钟、三种选卡资格与部署限制分离、Card 场下有效属性 |
+| 已落地 | **22 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`、`#5`、`#1`、`#2`、`#3`、`#6`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发、标准迟钝与选择性时钟、三种选卡资格与部署限制分离、Card 场下有效属性、手动投放覆盖与重叠目标投放 |
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
-| 待讨论 / 待落地 | **2 项** | `#3`、`#6` 留待单独讨论 |
+| 待讨论 / 待落地 | **0 项** | 具体消费者的接入进度由各内容备忘维护 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -39,8 +39,8 @@
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟 | Effect / Action | 已落地 | 普通周期与期限共用倍率，Action 区分 PERIOD 和 DELTA |
 | | **#11** | 标准庇护原位调强与 `DEFAULT` 组重新竞争 | Effect (`protection`) | 已落地 | `setGroupPriority`、`setShelterRatio` |
 | | **#15** | 同宿主其他 Effect 首次开始同步通知与 `INSTALLING` 终止 | Effect (`install`) | 已落地 | `started`、`remove` |
-| **第 5 档** Deck / Card | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 技能输入 |
-| | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 目标式投放 |
+| **第 5 档** Deck / Card | **#3** | 可回放的技能窗口选卡与朝向 | Card / Deployment | 已落地 | 手动行为覆盖 |
+| | **#6** | 重叠目标式卡牌投放 | Card / Deployment | 已落地 | 目标判定与独立 Draw |
 | | **#1** | 完整牌序与选卡、部署资格分离 | Card / Supply | 已落地 | `isEligible`、`isListed`、`isInHand` |
 | | **#2** | `Card` 场下有效属性与 `Unit` 属性单一数据源 | Card / Attribute | 已落地 | 场下属性 |
 
@@ -182,23 +182,25 @@
 
 ---
 
-### 第 5 档：`Deck / Card / Commands`（已落地 2 项，待讨论 2 项）
+### 第 5 档：`Deck / Card / Commands`（已落地 4 项）
 
 全部落于 [deployment.md](deployment.md)、[deck.ts](../../src/core/battle/deployment/deck/deck.ts)、[card.ts](../../src/core/battle/deployment/deck/card/card.ts) 与 [step.ts](../../src/core/battle/step.ts)：
 
-#### #3 可回放的 `Card + 朝向` 技能操作命令
-- **目标与现态**：当前 `step.Command` 仅有 `DeploymentCommand` / `SkillCommand`。需为有效技能窗口提供类型化可区分联合操作（携带 `SELECT_CARD` 与朝向 payload），非部署、不消耗供体 Card。
-- **消费者**：干员 1（缪尔赛思）。
-- **依据**：[Case 55](../research/cases/55-tactician-support-and-copy.md)。
+#### #3 可回放的技能窗口选卡与朝向（已落地）
 
-#### #6 重叠目标式卡牌投放
-- **目标与现态**：当前 `Card.deploy` 总是生成占格 Unit。需支持区分普通实体投放与目标式重叠投放（`UNIT | TARGETED` 判别联合，不用可选字段表达互斥；不给 `Quote` 加 `dpThreshold`，余额门槛走 Card `Restriction` + `quote.dp = null`），复用正常 `Draw` / 库存 / CD / 预览与执行一致性，不生成伪占格 Unit。
-- **消费者**：干员 1（凛御银灰「风雪之眼」）。
-- **依据**：[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
+- **契约**　[手动投放](deployment.md#卡牌投放行为)沿用 `DEPLOY_UNIT` 命令。执行时按当前牌、地格和方向选取一个完整的 `Deployment`。窗口 Effect 可临时登记复制行为或拒绝行为，撤销时只清自身来源。特殊移动保留独立的单位创建路径。
+- **范围**　缪尔赛思的主流形可接受冷却中的在手供体，在执行时用 [场下查询](deployment.md#场下有效属性)读取属性，供体不付款、不 Draw、不产生部署历史。开窗时枚举已有牌，后加入的牌是否补登仍待核实。已验证投放组合，完整技能另行接入。
+- **依据**　[Case 55](../research/cases/55-tactician-support-and-copy.md#32-复制窗口与手动落点) · [手动输入](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-手动投放与当前格)
+
+#### #6 重叠目标式卡牌投放（已落地）
+
+- **契约**　Card 可直接声明[无实体投放行为](deployment.md#无实体投放的组合边界)。目标按当前占格确定，资格、验资、消费和单位创建可分别组合。预览与执行共享判定，业务失败不自动回退到普通部署。
+- **范围**　风雪之眼按牌价验资、净耗零，标记安装接纳后从最新状态 Draw 并启动冷却。按项目选择省略原生内部临时 Token。已验证投放组合，凛御银灰完整内容另行接入。
+- **依据**　[Case 24](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-手动投放与当前格) · [重叠后继](../research/evidence/counsellor-audit-20261211/README.md)
 
 #### #1 完整牌序与选卡、部署资格分离（已落地）
 
-- **契约**　[Deck 全序](deployment.md#待部署区顺序)保留所有登记牌，稳定排序与写回职责不变。[选卡资格](deployment.md#选卡资格)按默认供给、UNIQUE 使用中状态和独立的 `SelectionRestriction` 即时判断，不另存手牌集合。普通部署的 `@deployment/participation` 只复用 IN_HAND 限制，报价和其他部署限制仍独立。
+- **契约**　[Deck 全序](deployment.md#待部署区顺序)保留所有登记牌，稳定排序与写回职责不变。[选卡资格](deployment.md#选卡资格)按默认供给、UNIQUE 使用中状态和独立的 `SelectionRestriction` 即时判断，不另存手牌集合。公共门禁只复用 IN_HAND 的外部限制，报价和其他部署限制仍独立。
 - **已接入**　工匠和战术家的召唤牌依赖当前主人，主人离场保留未用库存。野鬃只给在手近卫减费。
 - **适用场景**　松桐、凛御银灰、策士 X 等后续可按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。暴走食人花的部署与冷却锁可保留手牌资格。本次未接入这些具体业务。
 - **依据**　[Case 24 三种选卡条件](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-三个选卡条件与外部隐藏)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
