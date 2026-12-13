@@ -17,6 +17,8 @@
 
 Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 24 项。HP／EP 伤疗通过 [`settling`](resource.md#接收工作值数值固定与取消) 接续目标处理后的工作值。[维娜·维多利亚 Y2/3](../content/operators/guard/arts-fighter/vina-victoria.md) 可先施加战栗，再放大同一笔剩余伤害。来源轮取消时项目跳过提交与 Applied，保留已执行的副作用。[Case 58 补核](../research/cases/58-vina-victoria.md)
 
+Batch 3 补发现的空间消失通知待裁决，单列于原始 24 项之外。[黍 S3](../content/operators/defender/guardian/shu.md#取舍与未核实项)在进入消失状态时应清除回传标记。现有 [Presence](../../src/core/unit/capability/presence/operations.ts) 只公开当前状态，[路线](navigation.md)可在同一 Tick 连续执行消失和出现，格子采样会遗漏这次消失。单独调用 `appear` 也可用于在场传送，不能据此认定单位先前消失过。见 [Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md#黍的两个格子集合)。
+
 ## 2. 按架构改动程度排序（5 档总览）
 
 | 档位 | 编号 | 契约概要 | 归属领域 | 状态 | 依赖 / 联动 |
@@ -79,7 +81,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 
 #### #9 标准异常 / 限制 / 免疫子身份（已落地，9 项明细见 §4）
 - 标准效果库按各项已证行为提供相应限制、身份查询、免疫或 Anti。限制通过现有 Action、Facing、Locomotion、Blocking、Layer 和 Targetable 操作登记。[Effect 契约](effect.md#禁挡放逐与其他标准身份)
-- **消费者**：干员 10（克莱门莎、黍、余、暴躁铁皮、烛煌、白铁、酒神、遥、隐德来希、安洁莉娜）+ 名单外 1（缇缇）+ 模式生产者 2（霍尔海雅 / 安洁莉娜 ISW）；敌人 27 家族 / 34 ID（另含名单外派生血珀 `1367`）。
+- **消费者**：干员 10（[克莱门莎](../content/operators/guard/primal-guard/clementia.md)、[黍](../content/operators/defender/guardian/shu.md)、[余](../content/operators/defender/primal-protector/yu.md)、[暴躁铁皮](../content/operators/defender/juggernaut/rage-ironhide.md)、烛煌、白铁、酒神、遥、隐德来希、安洁莉娜）+ 名单外 1（缇缇）+ 模式生产者 2（霍尔海雅 / 安洁莉娜 ISW）；敌人 27 家族 / 34 ID（另含名单外派生血珀 `1367`）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 76](../research/cases/76-juggernaut-barrier-and-death-blast.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)、[Case 99](../research/cases/99-stainless-devices-and-host-attack.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)–[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
 #### #23 移动创伤的跨干员续期
@@ -95,8 +97,8 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 - `Unit.position` 保存世界坐标，`unit.update` 发布位置变更。[Unit 定义](../../src/core/unit/unit.ts) · [Unit 操作](../../src/core/unit/operations.ts)
 - `unit.setPosition(position): Change<Unit>` 通过 `unit.update` 给 ACTIVE 单位发布有限的世界坐标。调用方负责在场资格和落点判断，移动阶段继续推进原挡位偏移。`presence.appear` 自行恢复空间参与资格并处理其阻挡后继。[战场契约](battlefield.md#unit-存储与-occupancy) · [L1 代表场景](../../test/core/blocking.test.js)
 - 黍的回传先写坐标，再禁止当时的牵引来源续拉。这一步归技能后继，现有 `pull.remove` 作为近似会提前终结实例。
-- **消费者**：干员 1（黍）；敌人 1（冲击之械 `9027` 实损退行）。
-- **依据**：[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
+- **消费者**：干员 3（[黍](../content/operators/defender/guardian/shu.md)、[余](../content/operators/defender/primal-protector/yu.md)、[克莱门莎](../content/operators/guard/primal-guard/clementia.md)）；敌人 1（冲击之械 `9027` 实损退行）。
+- **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
 
 #### #17 `Skill.ammo.consume` 部分免耗与合法 `0/0` 计数（已落地）
 - `consume` 按正整数直接扣弹，或通过对象重载提交名义量与实扣量。对象形式覆盖 `3/2` 和真实计数节点的 `0/0`，每次先提交余额再通知一次。抽样、累计和消费时点归 Content。[Skill 契约](skill.md#3-duration-与弹药) · [公共入口](../../src/core/unit/capability/skill/ammo.ts) · [L1 代表场景](../../test/core/skill.test.js)
@@ -145,7 +147,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 #### #10 真实弹道发射者
 - **裁决（2026-12-12）**　接受差异，不实现。保留 `source`、`killer` 和显式必填的三态 `attackHit`。HP Damage 不增加 `projectileSource`，不复刻原生动态上下文栈。具体机制需要的发射信息由 Content 显式传递。见 [Resource](resource.md#弹道发射者与击杀归属)。
 - **已知反例**　[Case 72 的异质源石虫盾反伤](../research/cases/72-primguard-transport-and-retaliation.md#2026-12-12-补核--回退目标与击杀归属)中，反伤的 `source` 为空，`killer` 为虫。近战触发时没有弹道，远程普攻弹命中时同步触发则仍可读到外层发射者。仅凭这两个字段无法区分两条路径。
-- **玩法影响**　塔露拉 S2 在普通来源为空时会检查弹道发射者。若她的足迹触发虫盾反伤，原生没有弹道输入，可优先反击正在阻挡的另一名敌人。若以 `killer` 回退且虫通过目标验证，反击中心可能改为虫。此为静态路径推导，项目接受这类选敌差异。
+- **玩法影响**　[塔露拉 S2](../content/operators/guard/primal-guard/talulah.md) 在普通来源为空时会检查弹道发射者。若她的足迹触发虫盾反伤，原生没有弹道输入，可优先反击正在阻挡的另一名敌人。若以 `killer` 回退且虫通过目标验证，反击中心可能改为虫。此为静态路径推导，项目接受这类选敌差异。
 - **对照与重评**　[W 的 D12 直接致死](../research/cases/84-artilleryman-w-mines-and-attached-bombs.md#d12-直接致死时的来源)时，仍有效的 W 同时是发射者和击杀者，现有字段可表达该笔归属。若后续有实际机制依赖独立发射者，且差异明显影响常规玩法，再评估公共契约。
 
 #### #19 `Basis` 保留防抗前实际最终威力（已落地）
@@ -174,7 +176,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 #### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争（已落地）
 - `effect.setGroupPriority` 原位更新 ACTIVE 或 INACTIVE 实例的有限优先级，立即在同宿主、同组、同 partition 内重新选胜。平手保留原 ID 顺序，清洗按当前优先级先弱后强。
 - `protection.setShelterRatio` 将 `[0, 1]` 内的减伤比例写入同一实例字段。Receiving 保留原登记位置，Content 决定衰减曲线与更新时机。详见 [Effect 生效状态与覆写](effect.md#4-生效状态与覆写) 和 [庇护回归](../../test/core/effects/protection.test.js)。
-- **消费者**：干员 1（塔露拉）。
+- **消费者**：干员 1（[塔露拉](../content/operators/guard/primal-guard/talulah.md)）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。
 
 #### #15 同宿主其他 Effect 真实首次开始同步观察与 `INSTALLING` 终止（已落地，详见 §5）
