@@ -12,6 +12,8 @@ export interface Context {
 
 export type FormulaContext = resource.FormulaContext<Request>;
 
+export type OutputContext = Context;
+
 export interface ReceivingContext extends Context {
     readonly forbidden: ReadonlySet<Reason>;
 }
@@ -32,7 +34,7 @@ export type SourceFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
 export type TargetFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
-export type OutputHook = hooks.Hook<Context, number>;
+export type OutputHook = hooks.Hook<OutputContext, number>;
 
 export type AppliedHook = hooks.Hook<AppliedContext, void>;
 

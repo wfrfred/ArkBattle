@@ -10,6 +10,8 @@ HP／EP 伤害和治疗各自提供 `formula → output → apply` 三个原语�
 
 `Stage<Value>` 在 `Result<Value | undefined>` 外保留同一笔 `request`。每个阶段接续上一步的 State，不持有之前的 State。输入只描述下一步所需的事实，不记录执行路径：可以直接给 Output 提供 Formulated（如[酒神 S2](../research/cases/101-ritualist-neural-pulse-and-cage.md) 的已定 EP 损伤，仍需来源输出），或给 Apply 提供 Prepared（如宴 S2 的生命流失）。没有可继续结算的结果时才使用 `value: undefined`。
 
+Apply 收到非 `undefined` 的 Prepared 时，在派发任何 Hook、判断零输出或检查基础目标资格前，先校验 `initial.amount` 和伤害的 `basis.power` 均为有限非负数，违规抛出 `RangeError`。此约束不限制接收途中的负工作值。
+
 公式和输出都不提交本笔资源，不产生本笔受击或受治疗响应。两者分别在入口、Hook 派发中及派发后检查基础目标资格；独立的嵌套操作正常完成。目标失效时保留最新 State 和原 Request，Output 接到失败结果不再派发，Apply 拒绝该笔并照常执行适用的完成通知。计算成功也不保证应用时仍可接收。
 
 ```text
@@ -53,7 +55,7 @@ Formula 以原始 Parameters 为初值逐项接续。伤害按双方 Hook 后的
 
 使用原语时可以在 Output 后修改接收初值或接续其他业务的 State，不自动重算公式。直接应用已定真实伤害的调用者可提供相同的威力与初始数额，无须构造历史公式结果。接收和提交阶段使用 `basis.power` 读取防抗前威力，不从初始攻击或扣血量倒推。[防抗前威力证据](../research/cases/96-decel-binder-chain-and-link.md#链接传导的计算边界)
 
-Context 只保存所需的固定事实：基础为 request，伤害的输出和接收增加 basis，允许取消的接收增加 forbidden，提交增加 received，Applied 增加固定 application。HP Completed 仅含 request 和 outcome。目标从 request.target 取得，弹道和跨阶段业务所需的额外样本由具体内容明确保存。
+Context 只保存所需的固定事实：基础为 request，伤害的输出和接收增加 basis，允许取消的接收增加 forbidden，提交增加 received，Applied 增加固定 application。HP／EP 治疗的 `OutputContext` 均为本域 `Context` 的别名。HP Completed 仅含 request 和 outcome。目标从 request.target 取得，弹道和跨阶段业务所需的额外样本由具体内容明确保存。
 
 ### 请求分类
 

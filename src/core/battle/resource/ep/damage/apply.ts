@@ -1,3 +1,4 @@
+import { assertNonnegativeNumber } from "../../../../common/assert.js";
 import type { Options } from "../../../../hook.js";
 import type { DamageRestriction } from "../../../../unit/capability/elemental/restriction.js";
 import type { Result } from "../../../state.js";
@@ -26,6 +27,11 @@ export function apply(
 ): Result<Outcome> {
     let battle = prepared.state;
     const { request, value } = prepared;
+    if (value !== undefined) {
+        assertNonnegativeNumber(value.initial.amount, "EP damage initial amount");
+        assertNonnegativeNumber(value.basis.power, "EP damage basis power");
+    }
+
     const target = request.target.get(battle);
     if (
         value === undefined ||

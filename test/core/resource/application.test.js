@@ -691,6 +691,10 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
         ),
     );
     const zeroDamage = damageRequest(source, target, 0);
+    assert.throws(() => hpDamage.apply({
+        state, request: zeroDamage,
+        value: { basis: { type: "TRUE", power: 0 }, initial: { type: "NORMAL", amount: -1 } },
+    }), RangeError);
     assert.equal(hpDamage.deal(state, zeroDamage).value.type, "REJECTED");
     assert.deepEqual(calls, ["output"]);
     calls.length = 0;

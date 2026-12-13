@@ -15,6 +15,7 @@ export type {
 export type {
     Context,
     FormulaContext,
+    OutputContext,
     ReceivingContext,
     CommitContext,
     AppliedContext,

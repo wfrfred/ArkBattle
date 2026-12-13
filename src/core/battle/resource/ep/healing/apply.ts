@@ -1,3 +1,4 @@
+import { assertNonnegativeNumber } from "../../../../common/assert.js";
 import type { Options } from "../../../../hook.js";
 import type { Result } from "../../../state.js";
 import { available, canReceiveHealing } from "../../../../unit/capability/elemental/query.js";
@@ -16,6 +17,10 @@ import {
 export function apply(prepared: Stage<Prepared>, options: Options | null = null): Result<Outcome> {
     let battle = prepared.state;
     const { request, value } = prepared;
+    if (value !== undefined) {
+        assertNonnegativeNumber(value.initial.amount, "EP healing initial amount");
+    }
+
     const target = request.target.get(battle);
     if (
         value === undefined ||

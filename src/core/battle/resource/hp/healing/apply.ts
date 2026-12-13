@@ -1,3 +1,4 @@
+import { assertNonnegativeNumber } from "../../../../common/assert.js";
 import type { Options } from "../../../../hook.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit } from "../../../../unit/unit.js";
@@ -27,6 +28,10 @@ export function apply(
 ): Result<Outcome> {
     let battle = prepared.state;
     const { request, value } = prepared;
+    if (value !== undefined) {
+        assertNonnegativeNumber(value.initial.amount, "HP healing initial amount");
+    }
+
     if (
         value === undefined ||
         value.initial.amount === 0 ||

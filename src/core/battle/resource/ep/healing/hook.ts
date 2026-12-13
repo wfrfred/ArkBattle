@@ -10,6 +10,8 @@ export interface Context {
 
 export type FormulaContext = resource.FormulaContext<Request>;
 
+export type OutputContext = Context;
+
 export type ReceivingContext = Context;
 
 export interface CommitContext extends ReceivingContext {
@@ -24,7 +26,7 @@ export type SourceFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
 export type TargetFormulaHook = hooks.Hook<FormulaContext, Parameters>;
 
-export type OutputHook = hooks.Hook<Context, number>;
+export type OutputHook = hooks.Hook<OutputContext, number>;
 
 export type ReceivingHook = hooks.Hook<ReceivingContext, Pending>;
 
