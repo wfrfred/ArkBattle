@@ -233,6 +233,28 @@ import * as saria from "../../../dist/content/operators/defender/guardian/saria/
 import * as sariaUnit from "../../../dist/content/operators/defender/guardian/saria/unit.js";
 import * as yu from "../../../dist/content/operators/defender/primal-protector/yu/parameters.js";
 import * as yuUnit from "../../../dist/content/operators/defender/primal-protector/yu/unit.js";
+import * as fartooth from "../../../dist/content/operators/sniper/deadeye/fartooth/parameters.js";
+import * as fartoothUnit from "../../../dist/content/operators/sniper/deadeye/fartooth/unit.js";
+import * as lemuen from "../../../dist/content/operators/sniper/deadeye/lemuen/parameters.js";
+import * as lemuenUnit from "../../../dist/content/operators/sniper/deadeye/lemuen/unit.js";
+import * as w from "../../../dist/content/operators/sniper/artilleryman/w/parameters.js";
+import * as wUnit from "../../../dist/content/operators/sniper/artilleryman/w/unit.js";
+import * as rosmontis from "../../../dist/content/operators/sniper/flinger/rosmontis/parameters.js";
+import * as rosmontisUnit from "../../../dist/content/operators/sniper/flinger/rosmontis/unit.js";
+import * as archetto from "../../../dist/content/operators/sniper/marksman/archetto/parameters.js";
+import * as archettoUnit from "../../../dist/content/operators/sniper/marksman/archetto/unit.js";
+import * as pozemka from "../../../dist/content/operators/sniper/heavyshooter/pozemka/parameters.js";
+import * as pozemkaUnit from "../../../dist/content/operators/sniper/heavyshooter/pozemka/unit.js";
+import * as mon3tr from "../../../dist/content/operators/medic/chain-medic/mon3tr/parameters.js";
+import * as mon3trUnit from "../../../dist/content/operators/medic/chain-medic/mon3tr/unit.js";
+import * as nightingale from "../../../dist/content/operators/medic/multi-target-medic/nightingale/parameters.js";
+import * as nightingaleUnit from "../../../dist/content/operators/medic/multi-target-medic/nightingale/unit.js";
+import * as eyjafjallaTheHvitAska from "../../../dist/content/operators/medic/wandering-medic/eyjafjalla-the-hvit-aska/parameters.js";
+import * as eyjafjallaTheHvitAskaUnit from "../../../dist/content/operators/medic/wandering-medic/eyjafjalla-the-hvit-aska/unit.js";
+import * as warfarin from "../../../dist/content/operators/medic/physician/warfarin/parameters.js";
+import * as warfarinUnit from "../../../dist/content/operators/medic/physician/warfarin/unit.js";
+import * as lumen from "../../../dist/content/operators/medic/therapist/lumen/parameters.js";
+import * as lumenUnit from "../../../dist/content/operators/medic/therapist/lumen/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -344,6 +366,17 @@ const sixStarRoster = [
     entry(shu, shuUnit, 0, ["uniequip_002_shu", "uniequip_003_shu"], 3, 90),
     entry(saria, sariaUnit, 0, ["uniequip_002_demkni", "uniequip_003_demkni"], 3, 90),
     entry(yu, yuUnit, 0, ["uniequip_002_yu"], 3, 90),
+    entry(fartooth, fartoothUnit, 1, ["uniequip_002_fartth", "uniequip_003_fartth"], 3, 90),
+    entry(lemuen, lemuenUnit, 1, ["uniequip_002_lemuen", "uniequip_003_lemuen"], 3, 90),
+    entry(w, wUnit, 1, ["uniequip_002_cqbw", "uniequip_003_cqbw"], 3, 90),
+    entry(rosmontis, rosmontisUnit, 1, ["uniequip_002_rosmon", "uniequip_003_rosmon"], 3, 90),
+    entry(archetto, archettoUnit, 1, ["uniequip_002_archet", "uniequip_003_archet", "uniequip_004_archet"], 3, 90),
+    entry(pozemka, pozemkaUnit, 1, ["uniequip_002_bgsnow", "uniequip_003_bgsnow"], 3, 90),
+    entry(mon3tr, mon3trUnit, 1, ["uniequip_002_monstr"], 3, 90),
+    entry(nightingale, nightingaleUnit, 1, ["uniequip_002_cgbird", "uniequip_003_cgbird"], 3, 90),
+    entry(eyjafjallaTheHvitAska, eyjafjallaTheHvitAskaUnit, 1, ["uniequip_002_agoat2", "uniequip_003_agoat2"], 3, 90),
+    entry(warfarin, warfarinUnit, 1, ["uniequip_002_bldsk"], 2, 80),
+    entry(lumen, lumenUnit, 1, ["uniequip_002_lumen", "uniequip_003_lumen"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
