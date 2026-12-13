@@ -1,16 +1,15 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import { createPrepared, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
-
-import type { Parameters } from "./parameters.js";
-import type { Greythroat } from "./unit.js";
-
-import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
-import { configure, normalBehavior, prepare, slot, type Session, type Volley } from "./attack.js";
+import { createPrepared, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
+import * as session from "../../../../common/actions/session.js";
+import { configure, normalBehavior, prepare, slot, type Volley } from "./attack.js";
+import type { Parameters } from "./parameters.js";
+import type { Greythroat } from "./unit.js";
 
 const s2Timing: ScaledAttackTiming = {
     type: "SCALED",
@@ -28,7 +27,7 @@ const s2Timing: ScaledAttackTiming = {
 function createAttack() {
     const normal = normalBehavior<Volley>();
 
-    return createPrepared<Session, Volley, Greythroat>({
+    return createPrepared<session.State, Volley, Greythroat>({
         ...slot,
         ...normal,
         prepare(battle, host, self) {
@@ -48,7 +47,7 @@ function reset(
 ) {
     const current = host.get(battle)!;
     const normal = ref(current.action.actions.get(attack)!);
-    battle = actions.setState(battle, normal, { inSession: false });
+    battle = session.reset(battle, normal);
 
     return actions.clearCooldown(battle, normal);
 }
@@ -60,7 +59,7 @@ function createSkill(
     return {
         id: s.id,
         sp: s.sp,
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
             startup: null,

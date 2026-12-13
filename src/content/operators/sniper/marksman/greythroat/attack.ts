@@ -1,30 +1,20 @@
-import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
-import * as actions from "../../../../../core/unit/capability/action/index.js";
+import type { Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
+import type { Action } from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import {
     roundHit,
-    faceTarget,
     type Attack,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-
-import { allows } from "../../../../../core/restriction.js";
+import * as session from "../../../../common/actions/session.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
-
-import { targets } from "../targeting.js";
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { all } from "../../../../../core/unit/index.js";
+import { hasTarget, targets } from "../targeting.js";
 import type { Greythroat } from "./unit.js";
-
-export interface Session {
-    readonly inSession: boolean;
-}
 
 export interface Volley {
     readonly scale: number;
@@ -44,7 +34,7 @@ export const slot = {
     normalAttack: true,
     applyWay: "RANGED",
     period: { type: "ATTACK_SPEED" },
-    initialize: (battle: BattleState) => ({ state: battle, value: { inSession: false } }),
+    initialize: session.initialize,
 } as const;
 
 const launch = singleTarget.create<
@@ -77,15 +67,6 @@ const launch = singleTarget.create<
     },
 );
 
-export function hasTarget(battle: BattleState, unit: Greythroat): boolean {
-    return all(battle)
-        .filter(targeting.damage(unit)(battle))
-        .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter(targeting.inRange(unit.position, resolveRange(unit)))
-        .some(() => true);
-}
-
 export function prepare(
     battle: BattleState,
     unit: Greythroat,
@@ -104,15 +85,11 @@ export function prepare(
 }
 
 export function callbacks<E extends Volley>(): Pick<
-    PreparedAttackDefinition<Session, E, Greythroat>,
+    PreparedAttackDefinition<session.State, E, Greythroat>,
     "onStart" | "output" | "onEnd"
 > {
     return {
-        onStart(battle, host, self, action) {
-            battle = actions.setState(battle, action, { inSession: true });
-
-            return faceTarget(battle, host, self);
-        },
+        onStart: session.faceTargetOnStart,
         output(battle, host, self) {
             return launch(battle, host, self.state.round.targets[0], {
                 power: offense.resolveAttack(battle, host.get(battle)!),
@@ -120,44 +97,23 @@ export function callbacks<E extends Volley>(): Pick<
                 attackHit: roundHit(self.state.round),
             });
         },
-        onEnd(battle, _host, _self, action, end) {
-            return end.type === "CANCELLED"
-                ? actions.setState(battle, action, { inSession: false })
-                : battle;
-        },
+        onEnd: session.onEnd,
     };
 }
 
 export function normalBehavior<E extends Volley>() {
     return {
         ...callbacks<E>(),
-        prepare: (battle: BattleState, host: Ref<Greythroat>, self: actions.Action<Session>) =>
-            prepare(
-                battle,
-                host.get(battle)!,
-                self.state.inSession ? { ...normalTiming, beginTicks: 0 } : normalTiming,
-                1,
-            ),
+        prepare: (battle: BattleState, host: Ref<Greythroat>, self: Action<session.State>) =>
+            prepare(battle, host.get(battle)!, session.timing(self.state, normalTiming), 1),
     };
 }
 
-export function configure<E extends Volley>(attack: Attack<Session, E, Greythroat>) {
+export function configure<E extends Volley>(attack: Attack<session.State, E, Greythroat>) {
     return {
         definitions: [attack],
         select(battle: BattleState, self: Greythroat) {
-            const current = self.action.actions.get(attack)!;
-            if (
-                !hasTarget(battle, self) ||
-                !allows(battle, { self, definition: attack }, self.action.restrictions)
-            ) {
-                if (current.execution === null && current.state.inSession) {
-                    battle = actions.setState(battle, ref(current), { inSession: false });
-                }
-
-                return { state: battle, value: [] };
-            }
-
-            return { state: battle, value: [attack.id] };
+            return session.select(battle, self, attack, hasTarget(battle, self));
         },
     };
 }

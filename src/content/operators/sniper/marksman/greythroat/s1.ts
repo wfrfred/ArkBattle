@@ -1,19 +1,10 @@
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-
+import type * as session from "../../../../common/actions/session.js";
+import { hasTarget } from "../targeting.js";
+import { callbacks, configure, normalBehavior, prepare, slot, type Volley } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Greythroat } from "./unit.js";
-
-import {
-    callbacks,
-    configure,
-    normalBehavior,
-    hasTarget,
-    prepare,
-    slot,
-    type Session,
-    type Volley,
-} from "./attack.js";
 
 const s1Timing: ScaledAttackTiming = {
     type: "SCALED",
@@ -29,7 +20,7 @@ const s1Timing: ScaledAttackTiming = {
 
 export function createS1(s: Extract<Parameters["skill"], { type: "S1" }>) {
     const shared = callbacks<replacement.Round<Volley>>();
-    const result = replacement.create<Session, Volley, Greythroat>({
+    const result = replacement.create<session.State, Volley, Greythroat>({
         ...slot,
         skill: s,
         normal: normalBehavior<replacement.Round<Volley>>(),

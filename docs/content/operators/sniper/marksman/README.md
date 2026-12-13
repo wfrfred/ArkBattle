@@ -8,7 +8,8 @@
 
 ## 共享程序与边界
 
-- [targeting.ts](../../../../../src/content/operators/sniper/marksman/targeting.ts) 的 `targets` 按给定名额完成空中优先和范围筛选；当前普通与使用此语义的多目标模式共享该查询，技能可另定候选、名额及攻击段数。
+- [targeting.ts](../../../../../src/content/operators/sniper/marksman/targeting.ts) 的 `hasTarget` 与 `targets` 共用范围内地空候选。前者检查攻击机会，后者按空中优先和给定名额选取目标。技能可另定候选和排序，例如[空弦 S2 后续弹射](../../../../research/cases/85-archetto-scatter-and-bounce.md)从落点附近选最近目标。
+- [灰喉](greythroat.md)的普攻与 S1 共享[攻击会话](../../../../../src/content/common/actions/session.ts)，S2 切换时重置会话并清冷却。[蓝毒](blue-poison.md)的普攻每轮直接进入主段。
 - [module.ts](../../../../../src/content/operators/sniper/marksman/module.ts) 的 `groundSpeed` 逐 Tick 按当前方向范围、地面普通在场敌方身份检查，安装或移除唯一攻速贡献；不复用普通受选约束。普通攻击时序、多段与弹道由个体按真实能力组合公共程序，无额外分支攻击包装；其他 Y 的实际范围与刷新条件须核对，X 待真实绑定。
 
 ## 已接入干员

@@ -1,5 +1,5 @@
 import * as replacement from "../../../../common/actions/replacement.js";
-import { targets } from "../targeting.js";
+import { hasTarget } from "../targeting.js";
 import { createLaunch, normal, normalTiming, slot, volley } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { BluePoison } from "./unit.js";
@@ -15,7 +15,7 @@ export function createS1(
         skill,
         normal: normal(createLaunch(talent, 1)),
         enhanced: {
-            hasTarget: (battle, self) => targets(battle, self, 1).length > 0,
+            hasTarget,
             ...volley(enhanced, 2, { ...normalTiming, maxScale: null }, (locked) => locked),
         },
     });
