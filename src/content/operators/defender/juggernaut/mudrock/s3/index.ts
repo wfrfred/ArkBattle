@@ -2,7 +2,7 @@ import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import type { State as BattleState } from "../../../../../../core/battle/state.js";
 import { resetAttack } from "../../../../../common/actions/attack.js";
-import { createGroupAttack } from "../../attack.js";
+import { createGroupAttack } from "../../../../common/group-attack.js";
 import { all, compose, ref, update } from "../../../../../../core/unit/index.js";
 
 import {

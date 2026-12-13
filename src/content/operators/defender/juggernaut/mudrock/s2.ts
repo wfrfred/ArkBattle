@@ -13,7 +13,9 @@ import {
     type ActionCapability,
 } from "../../../../../core/unit/capability/action/index.js";
 import { all, ref as unitRef } from "../../../../../core/unit/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
+import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
+import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
 
 import {
     finish,
@@ -34,8 +36,9 @@ import { duration, install } from "../../../../../core/effect/index.js";
 import { healSelf } from "./healing.js";
 import type { Parameters } from "./parameters.js";
 
-import type { AttackHost } from "../attack.js";
 import type { createNormal } from "./attack.js";
+
+type AttackHost = Sided & Occupancy & Offense;
 
 interface SkillAttackState {
     readonly activation: ActivationRef;

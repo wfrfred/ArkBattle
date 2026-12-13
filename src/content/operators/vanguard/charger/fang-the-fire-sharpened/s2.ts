@@ -11,7 +11,8 @@ import {
     resetAttack,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
-import { normalTiming, slot, strikeTargets } from "./attack.js";
+import { normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
+import { normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { FangTheFireSharpened } from "./unit.js";
 
@@ -21,7 +22,7 @@ export function createS2(
 ) {
     const { id } = skill;
     const attack = createAttack<FangTheFireSharpened>({
-        ...slot,
+        ...normalMeleeSlot,
         hitType: "PHYSICAL",
         id: "fang-the-fire-sharpened/hold-the-line",
         timing: { ...normalTiming, triggers: [{ type: "RELEASE", offsetTicks: 15 }] },

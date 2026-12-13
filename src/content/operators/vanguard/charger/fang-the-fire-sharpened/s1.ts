@@ -7,7 +7,8 @@ import { resolveRange } from "../../../../../core/unit/capability/range/index.js
 import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
-import { normal, normalTiming, slot, strikeTargets } from "./attack.js";
+import { normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
+import { normal, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { FangTheFireSharpened } from "./unit.js";
 
@@ -23,7 +24,7 @@ const enemySide = side("ENEMY");
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const selected = replacement.create<object, object, FangTheFireSharpened>({
-        ...slot,
+        ...normalMeleeSlot,
         skill,
         normal,
         enhanced: {

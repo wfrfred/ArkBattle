@@ -7,7 +7,7 @@ import { all, compose, ref, update, type Unit } from "../../../../../core/unit/i
 import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
 import { applyTremble } from "../../../../common/effects/tremble.js";
 import { hatred } from "../../../../common/targeting.js";
-import { createGroupAttack } from "../attack.js";
+import { createGroupAttack } from "../../../common/group-attack.js";
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
 

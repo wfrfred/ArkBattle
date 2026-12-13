@@ -10,7 +10,8 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { selectTargets, strikeTargets } from "../action.js";
+import { strikeTargets } from "../../../common/attack.js";
+import { selectTargets } from "../action.js";
 import type { Varkis } from "./unit.js";
 
 export const normalTiming: ScaledAttackTiming = {
