@@ -2,12 +2,12 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { createQuickAttack } from "../../../common/skills.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
 import { createNormalVolley, normalTiming } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { hooks } from "./talent.js";
 
@@ -23,7 +23,11 @@ export function create(parameters: Parameters): Minimalist["definition"] {
                       createNormalVolley(parameters),
                       normalTiming,
                   ),
-                  skill: createS1(skill),
+                  skill: createQuickAttack({
+                      ...skill,
+                      attack: skill.attackBonus,
+                      speed: skill.attackSpeed,
+                  }),
               }
             : createS2(parameters, skill);
 

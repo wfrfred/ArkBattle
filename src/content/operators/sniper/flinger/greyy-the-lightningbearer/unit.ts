@@ -3,10 +3,10 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { createQuickAttack } from "../../../common/skills.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1 } from "./s1.js";
 import { createS2 } from "./s2/index.js";
 import { sluggishAttachment, sluggishDamage } from "./talent.js";
 
@@ -39,7 +39,7 @@ export function create(parameters: Parameters): Greyy2["definition"] {
         return {
             ...base,
             action: { engagementAttack: null, ...period, definitions: [normal] },
-            skill: { definition: createS1(skill) },
+            skill: { definition: createQuickAttack(skill) },
         };
     }
 

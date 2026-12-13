@@ -1,6 +1,7 @@
 // Contract: [Specter](../../../../../docs/content/operators/guard/centurion/specter.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/specter/parameters.js";
@@ -29,13 +30,16 @@ test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then st
     const hp = p.attributes.maxHp * 1.1;
     near(host.get(initial).vitality.health.hp, hp);
     near(resolveRecoverySpeed(initial, host.get(initial)), hp * 0.02);
+    const attack = resolveAttack(initial, host.get(initial));
     let state = chargeAndActivate(initial, host, 100).state;
+    near(resolveAttack(state, host.get(state)), attack * 2.6);
     const hit = nature => damage(state, { attackHit: null, source: null, target: host, nature, parameters: parameters(hp * 3, "TRUE") }).state;
     state = hit("DAMAGE");
     assert.equal(host.get(state).vitality.health.hp, 1);
     state = hit("LOSS");
     assert.equal(host.get(state).vitality.health.hp, 1);
     state = advanceTo(state, p.skill.durationTicks + 1);
+    near(resolveAttack(state, host.get(state)), attack);
     const stunned = effects.forHost(state, host).find(effect => effect.definition === stun);
     assert.ok(stunned && stunned.lifecycle === "ACTIVE");
     state = hit("DAMAGE");

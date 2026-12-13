@@ -22,6 +22,16 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | [summon-owner.ts](../../../src/content/operators/common/summon-owner.ts) | 主人优先取关联 Card 的稳定身份，否则取预置 Unit 的实例身份；`activeOwner` 查询当前 ACTIVE 主人，`requireActiveOwner` 要求三种选卡目的均有 ACTIVE 主人。供牌和召唤物去留归分支或个体。 | 工匠/战术家实际分支验收，无独立 L2。 |
 | [conditional-camouflage.ts](../../../src/content/operators/common/conditional-camouflage.ts) | 固定步长复查出向阻挡，仅维护父效果自己的迷彩。父项停用或同步重启时回收旧轮子项。组规则、周期与首次检查时点由施加者决定。 | [乌啾](../../../test/content/operators/medic/chain-medic/ukusik.test.js)、[忍冬](../../../test/content/operators/vanguard/pioneer/vulpisfoglia.test.js) |
 
+## 干员公共技能
+
+[skills.ts](../../../src/content/operators/common/skills.ts) 只处理下表列出的手动限时技能。各干员按原表 ID 选择技能，传入所选等级的 SP、消耗、持续时间与增益。激活时按原技能 ID 登记贡献，到期或中断时撤销，保留原来的普通攻击。三类技能分别由[公共技能回归](../../../test/content/operators/common-skills.test.js)验收。
+
+| 入口 | 已接入技能 | 生效规则与个体边界 |
+| --- | --- | --- |
+| `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
+| `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。幽灵鲨与艾丝黛尔的专属 S2 各自管理激活与结束。 |
+| `createDefenseUp` | 防御力强化·β型、γ型 `skcom_def_up[2]`、`skcom_def_up[3]` | 增加自身防御倍率，与已有同乘区加成相加。各自的 S2 另行装配。 |
+
 ## 行动与输出
 
 通用时钟、攻击释放及取消契约见 [Action](../../architecture/action.md)。完整普通 Action、未封装替代行为与独立技能行动应区分，不能把专属状态藏进普通攻击模板。普通选敌与实际输出分别声明；已锁定目标不默认再次执行完整普通索敌。

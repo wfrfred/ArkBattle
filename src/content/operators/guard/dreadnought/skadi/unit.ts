@@ -3,11 +3,11 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { createQuickAttack } from "../../../common/skills.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { blockedAttack, rebirth } from "../module.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 
@@ -37,7 +37,7 @@ export function create(parameters: Parameters): Skadi["definition"] {
                 definitions: [normal.attack],
                 select: normal.select,
             },
-            skill: { definition: createS1(skill) },
+            skill: { definition: createQuickAttack(skill) },
         };
     }
 

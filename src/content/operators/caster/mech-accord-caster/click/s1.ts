@@ -1,15 +1,9 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { createAttackUp } from "../../../common/skills.js";
+import { artsHit, createNormal, paired } from "../attack.js";
 import { initialDrones, type DroneSlots } from "../drone.js";
+import { createNormalVolley, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Click } from "./unit.js";
-
-import * as modifier from "../../../../../core/common/modifier.js";
-import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
-import { update } from "../../../../../core/unit/index.js";
-
-import { artsHit, createNormal, paired } from "../attack.js";
-import { createNormalVolley, normalTiming } from "./attack.js";
 
 export function createS1(
     parameters: Parameters,
@@ -34,37 +28,9 @@ export function createS1(
             ),
         normalTiming,
     );
-    const base = {
-        id: skill.id,
-        sp: skill.sp,
-        initialize: (battle: BattleState) => ({ state: battle, value: {} }),
-    };
-    const activation = {
-        trigger: "MANUAL" as const,
-        startup: null,
-        cost: skill.cost,
-        requirement: skill.cost,
-        ignoreRestrictions: [],
-        initialize: () => ({
-            state: {},
-            duration: { type: "TIME" as const, durationTicks: skill.durationTicks },
-        }),
-    };
-    const attack = offense.setAttackContribution({
-        id: skill.id,
-        group: null,
-        value: [modifier.create({ multiplier: skill.attackBonus })],
-    });
-    const remove = offense.removeAttackContribution(skill.id);
 
-    const definition: Definition<object, object, Click> = {
-        ...base,
-        activation: {
-            ...activation,
-            onStart: (battle, host) => update(battle, host, attack),
-            onEnd: (battle, host) => update(battle, host, remove),
-        },
+    return {
+        action,
+        skill: createAttackUp({ ...skill, attack: skill.attackBonus }),
     };
-
-    return { action, skill: definition };
 }

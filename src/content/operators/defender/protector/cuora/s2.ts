@@ -8,38 +8,6 @@ import { compose, ref, update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { Cuora } from "./unit.js";
 
-export function createS1(
-    skill: Extract<Parameters["skill"], { type: "S1" }>,
-): skills.Definition<object, object, Cuora> {
-    const { id, sp, cost, durationTicks, defense } = skill;
-    const bonus = vitality.setContribution("defense", {
-        id,
-        group: null,
-        value: [modifier({ multiplier: defense })],
-    });
-    const clear = vitality.removeContribution("defense", id);
-
-    const activation = {
-        trigger: "MANUAL" as const,
-        startup: null,
-        requirement: cost,
-        cost,
-        ignoreRestrictions: [],
-        initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
-    };
-
-    return {
-        id,
-        sp,
-        initialize: (state) => ({ state, value: {} }),
-        activation: {
-            ...activation,
-            onStart: (state, host) => update(state, host, bonus),
-            onEnd: (state, host) => update(state, host, clear),
-        },
-    } satisfies skills.Definition<object, object, Cuora>;
-}
-
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ): skills.Definition<object, object, Cuora> {
