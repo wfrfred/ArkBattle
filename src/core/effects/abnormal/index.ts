@@ -149,6 +149,7 @@ export {
 
 export {
     type DisarmDefinition,
+    type ForceDisarmDefinition,
     isDisarmed,
     disarmRestriction,
     disarm,

@@ -15,6 +15,8 @@ import {
     type ImmunityDefinition,
 } from "./abnormal/rules.js";
 
+export type { AntiDefinition, ImmunityDefinition };
+
 export type InvisibleDefinition = Definition<object, Unit & targetable.Targetable>;
 
 export type CamouflageDefinition = Definition<object, Unit & targetable.Targetable>;

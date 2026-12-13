@@ -18,6 +18,8 @@ import {
 
 export type DisarmDefinition = Definition<object, Unit>;
 
+export type ForceDisarmDefinition = Definition<object, Unit>;
+
 export function isDisarmed(battle: BattleState, host: Ref<Unit>): boolean {
     return hasEffectiveEffect(battle, host, disarm) && !isInvincible(battle, host);
 }
@@ -77,7 +79,7 @@ export const disarm: DisarmDefinition = {
     canEnable: (battle, self) => !isInvincible(battle, self.ref.host),
 };
 
-export const forceDisarm: DisarmDefinition = createDisarm(
+export const forceDisarm: ForceDisarmDefinition = createDisarm(
     "control/force-disarm",
     forceDisarmRestriction,
 );
