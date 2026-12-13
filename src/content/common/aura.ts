@@ -12,7 +12,6 @@ import {
     setState,
     type Definition,
     type Effect,
-    type Group,
 } from "../../core/effect/index.js";
 import { isPresent } from "../../core/unit/capability/presence/index.js";
 import { all, type Unit } from "../../core/unit/index.js";
@@ -28,11 +27,13 @@ export type EntryAuraEffect = Effect<EntryAuraState, Unit>;
 
 export function entryAura<S extends object, H extends object>(
     id: string,
-    child: Definition<S, Unit & H> & {
-        readonly group: Extract<Group, { type: "DEFAULT" }> | null;
-    },
+    child: Definition<S, Unit & H>,
     eligible: (battle: BattleState, source: Unit, target: Unit) => target is Unit & H,
 ): EntryAuraDefinition {
+    if (child.group !== null && child.group.type !== "DEFAULT") {
+        throw new TypeError("entry aura children must have independent identities");
+    }
+
     function attach(battle: BattleState, parent: Ref<EntryAuraEffect>, reference: Ref<Unit>) {
         const self = parent.get(battle);
         const source = self?.ref.host.get(battle);
