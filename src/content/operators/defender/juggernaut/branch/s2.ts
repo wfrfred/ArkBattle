@@ -1,15 +1,11 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { type State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
-import { allowsEnable, install } from "../../../../../core/effect/index.js";
-import { available } from "../../../../../core/lifetime/index.js";
-import { tremble } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { blockable } from "../../../../../core/unit/capability/blocking/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import { applyTremble } from "../../../../common/effects/tremble.js";
 import { hatred } from "../../../../common/targeting.js";
 import { createGroupAttack } from "../attack.js";
 import type { Operator } from "../../../common/unit.js";
@@ -34,44 +30,6 @@ interface OpeningState {
 
 interface OpeningRound {
     readonly activation: skills.ActivationRef;
-}
-
-function applyTremble(battle: BattleState, host: Ref<Unit>, target: Ref<Unit>, ticks: number) {
-    const installed = install(battle, target, tremble, {
-        source: host,
-        scopes: [],
-        resistable: false,
-        durable: false,
-        expiration: { type: "DEADLINE", tick: battle.tick + ticks },
-        enabled: true,
-    });
-    battle = installed.state;
-    const current = target.get(battle);
-    if (
-        current?.lifecycle !== "ACTIVE" ||
-        !actions.hasAction(current) ||
-        !blockable.hasBlockable(current) ||
-        current.blockable.relation === null ||
-        installed.value?.get(battle)?.lifecycle !== "ACTIVE"
-    ) {
-        return battle;
-    }
-
-    // This interruption belongs to the actual disarmed_combat buff program,
-    // not the basic tremble restriction.
-    return actions.cancelForUnit(battle, ref(current), "INTERRUPTED", (state, context) => {
-        const effect = installed.value?.get(state);
-
-        return (
-            context.self.lifecycle === "ACTIVE" &&
-            context.definition.id === context.self.definition.action.engagementAttack &&
-            blockable.hasBlockable(context.self) &&
-            context.self.blockable.relation !== null &&
-            effect?.lifecycle === "ACTIVE" &&
-            available(state, ref(effect)) &&
-            allowsEnable(state, { self: effect })
-        );
-    });
 }
 
 function createS2Actions(normal: ReturnType<typeof createNormal>, { range, trembleTicks }: S2) {
