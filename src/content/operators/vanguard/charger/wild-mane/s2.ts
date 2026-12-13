@@ -1,55 +1,22 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
-import { Vec2 } from "../../../../../core/common/vector.js";
-import { Direction } from "../../../../../core/geometry/direction.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
+import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
-import { push, shiftable } from "../../../../../core/unit/capability/shifting/index.js";
-import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import * as range from "../../../../../core/unit/capability/range/index.js";
+import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { compose, update } from "../../../../../core/unit/index.js";
 import {
     roundHit,
     create as createAttack,
     faceTarget,
     resetAttack,
 } from "../../../../common/actions/attack.js";
-import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import { directionalPush } from "../../../../common/effects/directional-push.js";
+import { select, type createNormal } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { WildMane } from "./unit.js";
-
-import { create as modifier } from "../../../../../core/common/modifier.js";
-import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import * as range from "../../../../../core/unit/capability/range/index.js";
-import * as skills from "../../../../../core/unit/capability/skill/index.js";
-
-import { select, type createNormal } from "./attack.js";
-
-function directionalPush(
-    battle: BattleState,
-    host: Ref<WildMane>,
-    target: Ref<Unit>,
-    force: number,
-): BattleState {
-    const current = target.get(battle);
-    const attacker = host.get(battle)!;
-    if (
-        current?.lifecycle !== "ACTIVE" ||
-        !shiftable.hasShiftable(current) ||
-        attacker.occupancy.direction === null
-    ) {
-        return battle;
-    }
-
-    const radial = Vec2.sub(current.position, attacker.position);
-    const direction = Direction.vector(attacker.occupancy.direction);
-    const distance = Vec2.length(radial);
-    const projection = Vec2.dot(radial, direction);
-    const aligned = distance > 0.25 && projection >= Math.SQRT1_2 * distance;
-
-    return push(battle, host, ref(current), {
-        forceLevel: force - (aligned ? 0 : 2),
-        direction: aligned ? direction : radial,
-    }).state;
-}
 
 function chargeAttack(force: number) {
     return createAttack<WildMane>({
