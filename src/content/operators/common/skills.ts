@@ -17,7 +17,10 @@ export interface QuickAttack extends TimedSkill {
     readonly speed: number;
 }
 
-export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }: QuickAttack) {
+export function createQuickAttack(
+    { id, sp, cost, durationTicks, attack, speed }: QuickAttack,
+    trigger: "AUTO" | "MANUAL" = "MANUAL",
+) {
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -33,7 +36,7 @@ export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL",
+            trigger,
             startup: null,
             requirement: cost,
             cost,
@@ -84,13 +87,10 @@ export interface AttackUp extends TimedSkill {
     readonly attack: number;
 }
 
-export function createAttackUp({
-    id,
-    sp,
-    cost,
-    durationTicks,
-    attack,
-}: AttackUp): Definition<object, object, offense.Offense> {
+export function createAttackUp(
+    { id, sp, cost, durationTicks, attack }: AttackUp,
+    trigger: "AUTO" | "MANUAL" = "MANUAL",
+): Definition<object, object, offense.Offense> {
     const start = offense.setAttackContribution({
         id,
         group: null,
@@ -103,7 +103,7 @@ export function createAttackUp({
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger: "MANUAL",
+            trigger,
             startup: null,
             requirement: cost,
             cost,
