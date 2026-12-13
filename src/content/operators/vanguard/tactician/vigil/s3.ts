@@ -3,6 +3,7 @@ import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { AttackHit, ApplyWay } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
+import { secondsToTicks } from "../../../../../core/tick.js";
 import {
     hasOffense,
     resolveAttack,
@@ -17,8 +18,9 @@ import {
     resetAttack,
 } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
+import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { activeOwner, type Owner } from "../../../common/summon-owner.js";
-import { createShot, shotSnapshot, targets, timing } from "../attack.js";
+import { attackTargets, physicalImpact, shotSnapshot } from "../attack.js";
 import type { Skill } from "./parameters.js";
 import type { WolfAttack } from "./summons/attack.js";
 import { blockedByPack } from "./talent.js";
@@ -59,13 +61,29 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
         "projectile_chr_vigil_s3_2",
         "projectile_chr_vigil_s3_3",
     ].map((id) =>
-        createShot({ id, speedPerSecond: 10 }, (battle, host, target, attackHit) => {
-            const owner = host.get(battle);
+        singleTarget.create<Vigil, ReturnType<typeof shotSnapshot>>(
+            { id, speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
+            (battle, host, target, shot) => {
+                const owner = host.get(battle);
+                if (owner?.lifecycle === "ACTIVE" && blockedByPack(battle, host, target)) {
+                    battle = extraDamage(
+                        battle,
+                        host,
+                        target,
+                        shot.attackHit,
+                        owner,
+                        "RANGED",
+                        skill.artsScale,
+                    );
 
-            return owner?.lifecycle === "ACTIVE" && blockedByPack(battle, host, target)
-                ? extraDamage(battle, host, target, attackHit, owner, "RANGED", skill.artsScale)
-                : battle;
-        }),
+                    if (!canReceiveHp(battle, target)) {
+                        return battle;
+                    }
+                }
+
+                return physicalImpact(battle, host, target, shot);
+            },
+        ),
     );
     const volley = createAttack<Vigil>({
         id: "vigil/s3-attack",
@@ -73,8 +91,18 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
-        timing: timing({ beginTicks: 0, releaseTicks: 1, minScale: 0, maxScale: null }),
-        select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!, 1) }),
+        timing: {
+            type: "SCALED",
+            beginTicks: 0,
+            durationTicks: 30,
+            minScale: 0,
+            maxScale: null,
+            triggers: [{ type: "RELEASE", offsetTicks: 1 }],
+        },
+        select: (battle, host) => ({
+            state: battle,
+            value: attackTargets(battle, host.get(battle)!),
+        }),
         onStart: faceTarget,
         output(battle, host, self) {
             const { round } = self.state;

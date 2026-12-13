@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
@@ -8,7 +7,7 @@ import { secondsToTicks } from "../../../../core/tick.js";
 import type { ActionCapability, Execution } from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
-import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import {
     create,
@@ -24,23 +23,21 @@ import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-function candidates(battle: BattleState, source: Operator, extraRange?: (target: Unit) => boolean) {
-    const local = targeting.inRange(source.position, resolveRange(source));
-
+export function eligibleTargets(battle: BattleState, source: Operator) {
     return all(battle)
         .filter(targeting.damage(source)(battle))
         .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inLayers(["GROUND", "AIR"]))
-        .filter((target) => local(target) || extraRange?.(target) === true);
+        .filter(targeting.inLayers(["GROUND", "AIR"]));
 }
 
-export function targets(
-    battle: BattleState,
-    source: Operator,
-    count: number,
-    extraRange?: (target: Unit) => boolean,
-) {
-    return topK(candidates(battle, source, extraRange), count, hatred(battle)).map(ref);
+function inRange(battle: BattleState, source: Operator) {
+    return eligibleTargets(battle, source).filter(
+        targeting.inRange(source.position, resolveRange(source)),
+    );
+}
+
+export function attackTargets(battle: BattleState, source: Operator) {
+    return topK(inRange(battle, source), 1, hatred(battle)).map(ref);
 }
 
 type Projectile = Pick<singleTarget.Parameters, "id" | "speedPerSecond">;
@@ -49,47 +46,34 @@ export function shotSnapshot(battle: BattleState, source: Operator, round: Attac
     return { power: resolveAttack(battle, source), attackHit: roundHit(round) };
 }
 
-export function createShot(
-    projectile: Projectile,
-    beforeHit?: (
-        battle: BattleState,
-        host: Ref<Operator>,
-        target: Ref<Unit & Vitality>,
-        attackHit: AttackHit,
-    ) => BattleState,
+export function physicalImpact(
+    battle: BattleState,
+    host: Ref<Operator>,
+    target: Ref<Unit & Vitality>,
+    shot: ReturnType<typeof shotSnapshot>,
 ) {
-    return singleTarget.create<Operator, ReturnType<typeof shotSnapshot>>(
-        { ...projectile, lifetimeTicks: secondsToTicks(10) },
-        (battle, host, target, shot) => {
-            if (beforeHit) {
-                battle = beforeHit(battle, host, target, shot.attackHit);
-
-                if (!canReceiveHp(battle, target)) {
-                    return battle;
-                }
-            }
-
-            const source = host.get(battle);
-            const request = damage.createRequest({
-                source: source === undefined ? null : host,
-                target,
-                attackHit: shot.attackHit,
-                applyWay: "RANGED",
-                parameters: {
-                    type: "PHYSICAL",
-                    attack: {
-                        power: source === undefined ? shot.power : resolveAttack(battle, source),
-                    },
-                },
-            });
-
-            return damage.deal(battle, request).state;
+    const source = host.get(battle);
+    const request = damage.createRequest({
+        source: source === undefined ? null : host,
+        target,
+        attackHit: shot.attackHit,
+        applyWay: "RANGED",
+        parameters: {
+            type: "PHYSICAL",
+            attack: {
+                power: source === undefined ? shot.power : resolveAttack(battle, source),
+            },
         },
-    );
+    });
+
+    return damage.deal(battle, request).state;
 }
 
 export function trackingOutput(projectile: Projectile) {
-    const launch = createShot(projectile);
+    const launch = singleTarget.create<Operator, ReturnType<typeof shotSnapshot>>(
+        { ...projectile, lifetimeTicks: secondsToTicks(10) },
+        physicalImpact,
+    );
 
     return (battle: BattleState, host: Ref<Operator>, self: Execution<State>) => {
         const { round } = self.state;
@@ -103,36 +87,22 @@ export function trackingOutput(projectile: Projectile) {
     };
 }
 
-export function timing({
-    beginTicks,
-    releaseTicks,
-    minScale,
-    maxScale,
-}: {
-    beginTicks: number;
-    releaseTicks: number;
-    minScale: number;
-    maxScale: number | null;
-}): SingleScaledAttackTiming {
-    return {
-        type: "SCALED",
-        beginTicks,
-        durationTicks: 30,
-        triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
-        minScale,
-        maxScale,
-    };
-}
-
-export function createRangedAttack(id: string, releaseTicks: number, projectile: Projectile) {
+export function createRangedAttack(
+    id: string,
+    timing: SingleScaledAttackTiming,
+    projectile: Projectile,
+) {
     return create<Operator>({
         id,
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         hitType: "PHYSICAL",
-        timing: timing({ beginTicks: 0, releaseTicks, minScale: 0.1, maxScale: 1 }),
-        select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!, 1) }),
+        timing,
+        select: (battle, host) => ({
+            state: battle,
+            value: attackTargets(battle, host.get(battle)!),
+        }),
         onStart: faceTarget,
         output: trackingOutput(projectile),
     });
@@ -153,7 +123,7 @@ export function createSessionNormal<H extends Operator & ActionCapability>(
             value: {
                 hitType: "PHYSICAL",
                 data: {},
-                targets: targets(battle, host.get(battle)!, 1),
+                targets: attackTargets(battle, host.get(battle)!),
                 timing: session.timing(self.state, first),
             },
         }),
@@ -167,7 +137,7 @@ export function createSessionNormal<H extends Operator & ActionCapability>(
             battle,
             self,
             attack,
-            alternate === null && candidates(battle, self).some(() => true),
+            alternate === null && inRange(battle, self).some(() => true),
             alternate ?? [],
         );
     }
