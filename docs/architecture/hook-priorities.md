@@ -34,6 +34,8 @@
 | 0 | [斥罪反伤](../../src/content/operators/defender/juggernaut/penance/talent.ts) | 原生。[反伤](../research/evidence/reception-stages-20261115/content/programs.json#L27331)击杀可在本笔 −1000 的屏障吸收前补充额度。 |
 | −10 | [车尔尼 S2 叠攻](../../src/content/operators/defender/arts-protector/czerny/s2.ts) | 项目。[模板](../research/evidence/reception-stages-20261115/content/programs.json#L2963)为 0。要守住天赋先于叠攻。将模组夹在两者之间、与其他 0 级机制拉开顺序的必要性待核。 |
 | −1000 | [瑰盐 S2 延期](../../src/content/operators/medic/multi-target-medic/rose-salt/s2.ts)、[斥罪屏障](../../src/content/operators/defender/juggernaut/penance/talent.ts)、[摆渡人 S2 屏障](../../src/content/operators/guard/centurion/varkis/s2/shield.ts) | 原生。[瑰盐](../research/evidence/reception-stages-20261115/content/programs.json#L29483)、[斥罪](../research/cases/76-juggernaut-barrier-and-death-blast.md)和[摆渡人](../research/evidence/operator-memo-bindings-20261208/varkis.md)均在普通减伤后。摆渡人的 `shield_core` 创建时覆盖为 LOW_PRIORITY。先装屏障时，延期只处理余量。 |
+| −1000 | [淬羽赫默 Y 屏障](../../src/content/operators/supporter/abjurer/silence-the-paradigmatic/talent.ts) | 原生。[阈值检查](../research/cases/97-abjurer-sanctuary-and-bubbles.md)在伤害接收前完成，新增屏障可吸收本笔伤害。 |
+| −2000 | [浊心斯卡蒂 S1 分担](../../src/content/operators/supporter/bard/skadi-the-corrupting-heart/s1.ts) | 原生。[保护模板](../research/cases/98-bard-inspiration-seaborn-and-dust.md)按普通减免及屏障后的正数余额分担，早于狼影致死判定。 |
 | −10000 | [伺夜狼影消层](../../src/content/operators/vanguard/tactician/vigil/summons/pack.ts) | 项目，数值待核。减伤、屏障和闪避之后才判断是否致命。[原生监听](../research/evidence/reception-stages-20261115/content/inventory.json#L42669)在事件 10、41、27 均为 −3000。当前两档间没有其他已登记的接收机制。末影归点另见 `vitality.lossCommitting`。 |
 
 ### resource.hp.decrease.settling
@@ -67,6 +69,7 @@
 | 2000 | [史尔特尔余烬](../../src/content/operators/guard/arts-fighter/surtr/talent.ts) | 原生。[surtr_t_2](../research/evidence/reception-stages-20261115/content/inventory.json#L3379)先于普通归零干预。 |
 | 2000 | [Mon3tr S3](../../src/content/operators/medic/chain-medic/mon3tr/s3/assault.ts) | 项目，提前的必要性待核。[原生模板](../research/evidence/reception-stages-20261115/content/inventory.json#L53735)为 0，[创建时未覆盖](../research/evidence/b4-chain-medic-20261211/holder.json#L909)。项目保存致命伤前的生命比例，等提交后返程。 |
 | 0 | [耀骑士临光模组](../../src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts)等 | 原生。[临光重生](../research/evidence/reception-stages-20261115/content/inventory.json#L63632)按普通顺序干预。无畏者的 [rebirth](../../src/content/operators/guard/dreadnought/module.ts) 由调用方指定本轮优先级。 |
+| −1000 | [淬羽赫默 S3 救援](../../src/content/operators/supporter/abjurer/silence-the-paradigmatic/s3.ts) | 原生。[事件 27](../research/cases/97-abjurer-sanctuary-and-bubbles.md)检查既有不死及先前救援结果，仍致命时才消费当次救援。 |
 | −3000 | [斯卡蒂模组](../../src/content/operators/guard/dreadnought/skadi/unit.ts) | 原生。[skadi_e_muso](../research/evidence/reception-stages-20261115/content/inventory.json#L7358)晚于普通免死。 |
 | −9999 | [傀儡师替换](../../src/content/operators/specialist/dollkeeper/trait.ts) | 项目。让其他免死先处理，最后才尝试替换。风丸 [kazema_tr](../research/evidence/reception-stages-20261115/content/inventory.json#L8148) 为 0。已有不死判断，是否还需紧邻保底档待核。 |
 | −10000 | [标准不死](../../src/core/effects/protection/status.ts) | 项目保底。普通干预后钳制生命与债务。当前轮新装不死不回放本笔。 |

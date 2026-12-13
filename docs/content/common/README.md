@@ -25,13 +25,13 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 
 ## 干员公共技能
 
-[skills.ts](../../../src/content/operators/common/skills.ts) 只处理下表列出的手动限时技能。各干员按原表 ID 选择技能，传入所选等级的 SP、消耗、持续时间与增益。激活时按原技能 ID 登记贡献，到期或中断时撤销，保留原来的普通攻击。三类技能分别由[公共技能回归](../../../test/content/operators/common-skills.test.js)验收。
+[skills.ts](../../../src/content/operators/common/skills.ts) 处理下表列出的限时属性技能。默认手动触发，`createAttackUp` 和 `createQuickAttack` 也接受显式 `AUTO`。各干员按原表 ID 选择技能，传入所选等级的 SP、消耗、持续时间与增益。激活时按原技能 ID 登记贡献，到期或中断时撤销，保留原来的普通攻击。通用行为由[公共技能回归](../../../test/content/operators/common-skills.test.js)验收。
 
 | 入口 | 已接入技能 | 生效规则与个体边界 |
 | --- | --- | --- |
-| `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
+| `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[铃兰 S1](../operators/supporter/decel-binder/suzuran.md)自动触发。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
 | `createAttackSpeedUp` | 战术咏唱·γ型 `skcom_magic_rage[3]` | [阿米娅](../operators/caster/core-caster/amiya.md)的 `skcom_attack_speed_up` 在激活期间增加自身攻速，沿用原攻击。 |
-| `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。治疗强化·γ型 `skcom_heal_up[3]` 也按同一限时攻击加成装配。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。幽灵鲨与艾丝黛尔的专属 S2 各自管理激活与结束。 |
+| `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。[安洁莉娜 S1](../operators/supporter/decel-binder/angelina.md)攻回自动触发。治疗强化·γ型 `skcom_heal_up[3]` 也按同一限时攻击加成装配。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。幽灵鲨与艾丝黛尔的专属 S2 各自管理激活与结束。 |
 | `createDefenseUp` | 防御力强化·β型、γ型 `skcom_def_up[2]`、`skcom_def_up[3]` | 增加自身防御倍率，与已有同乘区加成相加。各自的 S2 另行装配。 |
 
 ## 行动与输出
@@ -62,8 +62,8 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | 入口 | 适用与边界 | 主要 L2 |
 | --- | --- | --- |
 | [motion.ts](../../../src/content/common/projectiles/motion.ts) | 几何步进与可达半径，逐步移动；不自行创建实例/输出。 | [motion](../../../test/content/projectiles/motion.test.js) |
-| [tracking.ts](../../../src/content/common/projectiles/tracking.ts) | move/advance 用目标当前位置或最后记忆位置推进，自定义起点可自行组合；仍可读取的目标抵达时对齐中心，期满优先。standard 封装可减速、可消除的单体运输及来源/目标 Ref 和调用者快照，完整 onEnd 由消费者决定后继。非普适命中策略。 | [arrow](../../../test/content/projectiles/arrow.test.js)、[single-target](../../../test/content/projectiles/single-target.test.js) |
-| [single-target.ts](../../../src/content/common/projectiles/single-target.ts) | 锁定原目标的普通命中配方；抵达、到期及普通停止等可补命中仍可接收 HP 的目标，ELIMINATED 不输出。不因源离场重选目标；具体输出采样由调用者决定。 | [single-target](../../../test/content/projectiles/single-target.test.js) |
+| [tracking.ts](../../../src/content/common/projectiles/tracking.ts) | move/advance 用目标当前位置或最后记忆位置推进，自定义起点可自行组合；仍可读取的目标抵达时对齐中心，期满优先。standard 封装可减速、可消除的单体运输及来源/目标 Ref 和调用者快照，完整 onEnd 由消费者决定后继。速度和计时参数互斥。速度型按距离推进，计时型按启动等待与飞行时长追踪，移动倍率同时影响两段计时。 | [arrow](../../../test/content/projectiles/arrow.test.js)、[single-target](../../../test/content/projectiles/single-target.test.js) |
+| [single-target.ts](../../../src/content/common/projectiles/single-target.ts) | 锁定原目标的普通命中配方；抵达、到期及普通停止等可补命中仍可接收 HP 的目标，ELIMINATED 不输出。不因源离场重选目标；具体输出采样由调用者决定。[阿米娅 S2](../operators/caster/core-caster/amiya.md)与[安洁莉娜 S2](../operators/supporter/decel-binder/angelina.md)使用计时型。 | [single-target](../../../test/content/projectiles/single-target.test.js) |
 | [arrival-pulse.ts](../../../src/content/common/projectiles/arrival-pulse.ts) | 抵达立即首击资格，独立驻留期限与后续周期；期满先于命中，相位保留不补发错过脉冲。移动、命中、输出与占用由具体技能负责；不是逐目标接触冷却或接触光环。 | [arrival-pulse](../../../test/content/projectiles/arrival-pulse.test.js) |
 
 ## 效果
@@ -72,7 +72,7 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 
 | 入口 | 适用与边界 | 主要 L2 |
 | --- | --- | --- |
-| [aura.ts](../../../src/content/common/aura.ts) · entryAura | 生效/单位入场采样资格，记录并清理每个精确子 Ref。只有子项因 CLEARED 结束才安排下 Tick 重新校验；普通净化、期限经过与其他结束不自动补装。 | [aura](../../../test/content/common/aura.test.js) |
+| [aura.ts](../../../src/content/common/aura.ts) · entryAura | 生效/单位入场采样资格，记录并清理每个精确子 Ref。构造时与接触光环同样只接受无组或 DEFAULT 组的独立子项。只有子项因 CLEARED 结束才安排下 Tick 重新校验；普通净化、期限经过与其他结束不自动补装。 | [aura](../../../test/content/common/aura.test.js) |
 | 同上 · contactAura | 每次启用立即采样接触，默认逐 Tick 复查。可通过 `ContactSampling` 指定世界时钟上的首次复查延迟及后续间隔。资格未成立可重试，成立后不因普通拒装/结束或资格变化重建，离开接触/父停用时精确清理；CLEARED 清除记录、下一次接触采样自然重连。子项自身处理动态贡献、后继和独立残留，不强行复用为任意弹道场。 | [aura](../../../test/content/common/aura.test.js) |
 | [effects/poison.ts](../../../src/content/common/effects/poison.ts) | 内容给出实际 ID、威力和期限。同 ID 按目标 EXTEND，保留首次威力、计时进度及来源。命中当帧不计时，此后每累计 30 个 ACTIVE Tick 结算一次法术孤立 BUFF 伤害（applyWay:NONE、attackHit:null、普通来源为空、保留击杀归属）。停用暂停周期，绝对期限继续。重施刷新快照、动态标签或来源公式不同的 DOT 不直接套用。 | [poison](../../../test/content/common/poison.test.js) |
 | [effects/tremble.ts](../../../src/content/common/effects/tremble.ts) | 施加战栗，成功生效时打断当前被阻挡目标的接战攻击。后续禁攻由标准战栗负责。首击记录、闪避后继和持续时间由具体来源提供。 | [折桠](../../../test/content/operators/defender/juggernaut/branch.test.js) |
