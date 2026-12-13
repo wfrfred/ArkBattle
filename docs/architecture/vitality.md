@@ -56,6 +56,8 @@ increaseHp 是公开直接恢复：目标必须仍为 ACTIVE，缺失或 ENDING 
 | lossCommitting | 方向事实、入口 previous:Health | 待写 Health；尚未截到最终资源范围 |
 | lossCommitted | 方向事实、固定 application | void。资源及普通伤害的 DAMAGE Event 已发布；随后普通伤害执行 Applied，负向调整直接确认死亡。 |
 
+在 `lossCommitting` 中登记只等待本笔 `lossCommitted` 的后继时，要区分同步嵌套的提交。两阶段沿用同一份 `request` 和 `received` 引用。嵌套结算可以复用请求，[余烬](../../src/content/operators/guard/arts-fighter/surtr/talent.ts)同时比较两者，排除接收结果不同的另一笔提交。若调用者连同接收结果对象一起复用，这两个引用也无法区分两次提交。
+
 例如没有债务时，100 HP 接收 150 的候选 hp 为 −50；保护程序可以同时调整普通 HP 与债务。它不改变 received 或取消原因，FIXED 接收量也进入此干预。内部两个键不继承 Apply 的 exclude、ignore 或 forbidden；排序与同步候选遵守 [Hook](hook.md)。
 
 **lossCommitting 优先级约定**：普通归零前干预使用默认 `0`，标准 `undead` 使用保留的低优先级 `-10000`，在普通干预后令有效不死的宿主 hp 至少为 1；负生命容量大于零时将债务钳制到 `max(0, maxMinusHp - 1)` 以下，容量关闭时保留休眠债务。多个有效来源独立登记，最后一个失效才撤销保护。本规则只调整普通减少提交候选（含 LOSS、负调整、FIXED 接收量），不取消伤害或改写 received，不拦显式 Unit.remove；容量与最终 Health 仍走普通规范化。Hook 候选按本次 dispatch 快照确定，中途新装不死不能回放本笔候选；需要处理同笔归零的具体程序须自行调整待提交 Health。

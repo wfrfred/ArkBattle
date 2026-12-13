@@ -47,6 +47,7 @@
 
 3. 普通伤害用 `deal`，普通治疗用 `heal`。需要指定公式来源、排除 Hook 或插入业务时，按 [Formula → Output → Apply](../../../../docs/architecture/resource.md#公式输出与应用) 组合所需阶段。
 4. 来源修改公式算出的输出量用 `sourceOutput`，修改目标处理后的待提交量用 `settling`。Apply 中目标 `receiving` 和来源 `settling` 依次分轮派发，优先级只在各自轮内有效。EP 治疗跳过 `receiving`。取消与固定数值见[接收契约](../../../../docs/architecture/resource.md#接收工作值数值固定与取消)。
+5. 跨[生命减少提交前后](../../../../docs/architecture/vitality.md#hp-减少提交前后)等待本笔结果时，核对同步嵌套提交能否误触后继。请求对象允许复用。
 
 **范例**：[守望者 healing.ts](../../../../src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）、[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害与公式豁免、[近战普攻 createMeleeAttack](../../../../src/content/operators/common/attack.ts) 的轮级命中样本传递。
 

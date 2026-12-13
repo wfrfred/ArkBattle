@@ -17,16 +17,10 @@
 ## 2. 划分文件与构造期分派
 
 1. 从分支 README 查普通攻击、基础特性和一级模组的已证契约。标准能力可直接装配，分支共有程序从首名接入时就按[分支分工](../SKILL.md#按子职业组织批次)复用。只调整时序或倍率时传入对应参数，独有的攻击形态和命中后继由个体程序组合。
-2. 选择文件组织：完整普通攻击工厂为 `createNormal`，供组合器使用的未封装行为按实际职责命名；复用分支入口时省去个体空壳。技能均简单时在 `skill.ts` 分别导出 `createS1/createS2/...`；任一槽需要独立攻击、状态机、光环或弹道时，所有已实现槽按 `sN.ts` 拆分，较大槽使用 `sN/index.ts` 加职责文件，与 `skill.ts` 互斥。
-3. 在 `unit.ts` 按静态槽、模组和天赋解锁选择工厂；相同机制仅数值不同时复用参数化程序。运行中按实际 Activation 生命周期选择普通或技能 Action。
+2. 普攻工厂命名为 `createNormal`，供组合器使用的行为按实际职责命名。技能先按原表 ID 查[公共技能](../../../../docs/content/common/README.md#干员公共技能)。完整复用时由 `unit.ts` 直接装配，省去纯转发文件。有个体业务的槽位按[文件约定](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)独立组织，保留 `createS1`、`createS2` 等入口。
+3. 在 `unit.ts` 按静态槽、模组和天赋解锁选择工厂。运行中按实际 Activation 生命周期选择普通或技能 Action。
 
-```ts
-const skill = parameters.skill.type === "S1"
-    ? createS1(parameters.skill)
-    : createS2(parameters.skill);
-```
-
-**范例**：[极光 unit.ts](../../../../src/content/operators/defender/duelist/aurora/unit.ts)，看各槽构造选择和当前激活模式的独立分派；实际共享设施查分支 README。
+**范例**：[斯卡蒂](../../../../src/content/operators/guard/dreadnought/skadi/unit.ts)直接装配迅捷打击。[烈夏 S1](../../../../src/content/operators/guard/lord/leto/s1.ts)复用同一技能，同时自行绑定学生光环。
 
 高频误区：普通攻击每次输出都反推静态技能槽；仅为目录对称而拆开真正共同的协议。
 
@@ -36,14 +30,14 @@ const skill = parameters.skill.type === "S1"
 2. 为局部程序声明实际读取或修改的最小能力；从宽 Unit 取得能力时使用现有守卫，已经精确配对的 Ref 保留类型。高台、零阻挡按真实配置装配，部署格统一使用 Placement。
 3. 将局部状态放在所属程序；领域操作返回新战斗后，按精确身份获取接续所需的当前事实，区分当前 ACTIVE、ENDING 与历史来源。
 
-**范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的 `Definition<Poison, Unit & Vitality>`，只要求独立周期伤害实际使用的宿主能力；完整 Unit 能力装配见上节极光。
+**范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的 `Definition<Poison, Unit & Vitality>`，只要求独立周期伤害实际使用的宿主能力；完整 Unit 能力装配见[极光](../../../../src/content/operators/defender/duelist/aurora/unit.ts)。
 
 高频误区：用断言恢复擦除的私有状态；把一个机制的数据或状态塞进职责不相符的类型或能力。
 
 ## 4. Card、编队和召唤物
 
 1. 由同一份 Parameters 分别生成 `create(parameters)` 与 `createCard(parameters)`，供合法 Battle 初始配对入口使用。普通 Card 表达实际部署资格、费用、冷却；专属规则归所属 Card 模块或内容配方。
-2. 场下采样与正式部署共享的属性贡献走 [Card 初始化快照](../../../../docs/architecture/deployment.md#初始化快照)。参与采样的固有天赋可用 [createWithTalent](../../../../src/content/operators/common/card.ts) 在卡定义中预装。编队等外部增益在真实战斗中判定资格，向目标 Card 的 `unitInitHooks` 登记。初始化程序可捕获已确定的值、静态定义和不可变操作，不能捕获真实战斗中的实例或 Ref。
+2. 场下采样与正式部署共享的属性贡献走 [Card 初始化快照](../../../../docs/architecture/deployment.md#初始化快照)。参与采样的固有天赋可用 [createWithTalent](../../../../src/content/operators/common/card.ts) 在卡定义中预装。编队增益在真实战斗中判定资格。资格由卡定义稳定决定时，优先用 [roster.ts](../../../../src/content/operators/common/roster.ts) 覆盖存量和后加的牌、已部署单位及撤销。初始化程序可捕获已确定的值、静态定义和不可变操作，不能捕获真实战斗中的实例或 Ref。
 3. 一次性部署增益在 `card.beforeDeploy` 消费，本次部署仍使用此前固定的快照。部署伤害、召唤等实际入场业务放在 `entered`。场下查询跳过这两个时点。
 4. 专属召唤物放在 `summons/`，明确 TOKEN/TRAP 等实际身份，核实属性实时/历史继承、合法格子、费用/部署位、库存/冷却、主人、终结及返费规则。区分稳定 Card 主人身份和当次部署 Unit Ref，将依赖绑定到实际需结束的单位或 Activation。供给与主人查询先查共享目录和分支。
 
@@ -55,7 +49,7 @@ const skill = parameters.skill.type === "S1"
 
 1. 按[四层验收](../../../../test/README.md#content-四层验收)选择代表场景，共性归 L2/L3，具体特殊语义归 L4。新干员显式登记 [Roster](../../../../test/content/operators/roster.test.js) 的 parameters/unit 导入及 entry 代表配置。
 2. 写三段式备忘，更新分支 README 的实现与待支持范围，保留已证但尚未实现的分支契约。
-3. 按 Skill 主流程定向验收、复审、原子提交。
+3. 按主流程核对本次装配的资格和生效时点。编队属性要对照场下查询与正式入场，区分缺少初始化贡献和有意仅在场生效的机制。
 
 **范例**：[决战者 L3](../../../../test/content/operators/defender/duelist/duelist.test.js) 与[极光 L4](../../../../test/content/operators/defender/duelist/aurora.test.js)，看分支共享与个体行为的测试归属。
 
