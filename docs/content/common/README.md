@@ -30,6 +30,7 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | 入口 | 已接入技能 | 生效规则与个体边界 |
 | --- | --- | --- |
 | `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
+| `createAttackSpeedUp` | 战术咏唱·γ型 `skcom_magic_rage[3]` | [阿米娅](../operators/caster/core-caster/amiya.md)的 `skcom_attack_speed_up` 在激活期间增加自身攻速，沿用原攻击。 |
 | `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。治疗强化·γ型 `skcom_heal_up[3]` 也按同一限时攻击加成装配。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。幽灵鲨与艾丝黛尔的专属 S2 各自管理激活与结束。 |
 | `createDefenseUp` | 防御力强化·β型、γ型 `skcom_def_up[2]`、`skcom_def_up[3]` | 增加自身防御倍率，与已有同乘区加成相加。各自的 S2 另行装配。 |
 

@@ -45,6 +45,41 @@ export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }
     } satisfies Definition<object, object, offense.Offense & actions.ActionCapability>;
 }
 
+export interface AttackSpeedUp extends TimedSkill {
+    readonly speed: number;
+}
+
+export function createAttackSpeedUp({
+    id,
+    sp,
+    cost,
+    durationTicks,
+    speed,
+}: AttackSpeedUp): Definition<object, object, actions.ActionCapability> {
+    const start = actions.setSpeedContribution({
+        id,
+        group: null,
+        value: [modifier({ addition: speed })],
+    });
+    const end = actions.removeSpeedContribution(id);
+
+    return {
+        id,
+        sp,
+        initialize: (state) => ({ state, value: {} }),
+        activation: {
+            trigger: "MANUAL",
+            startup: null,
+            requirement: cost,
+            cost,
+            ignoreRestrictions: [],
+            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
+            onStart: (battle, host) => update(battle, host, start),
+            onEnd: (battle, host) => update(battle, host, end),
+        },
+    };
+}
+
 export interface AttackUp extends TimedSkill {
     readonly attack: number;
 }

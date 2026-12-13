@@ -1,8 +1,3 @@
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { topK } from "../../../../../core/common/collection/order.js";
-import { all, ref } from "../../../../../core/unit/index.js";
 import {
     roundHit,
     createPrepared,
@@ -11,7 +6,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 
-import { hatred } from "../../../../common/targeting.js";
+import { selectTarget } from "../attack.js";
 import { release } from "./projectile.js";
 
 import type { Eyjafjalla } from "./unit.js";
@@ -24,18 +19,6 @@ export const normalTiming: ScaledAttackTiming = {
     minScale: 0.1,
     maxScale: 1,
 };
-
-export function selectNormalTargets(battle: BattleState, self: Eyjafjalla) {
-    return topK(
-        all(battle)
-            .filter(targeting.damage(self)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(targeting.inRange(self.position, resolveRange(self))),
-        1,
-        hatred(battle),
-    ).map(ref);
-}
 
 export function definition(): PreparedAttackDefinition<object, object, Eyjafjalla> {
     const releaseNormal = release("projectile_amgoat", 10);
@@ -54,7 +37,7 @@ export function definition(): PreparedAttackDefinition<object, object, Eyjafjall
                 state: battle,
                 value: {
                     hitType: "ARTS",
-                    targets: selectNormalTargets(battle, source),
+                    targets: selectTarget(battle, source),
                     timing: normalTiming,
                     data: {},
                 },
