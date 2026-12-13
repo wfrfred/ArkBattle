@@ -11,9 +11,9 @@
 | --- | --- | --- |
 | 原始登记总数 | **24 项（`#1–#24`）** | 按登记时归属统计，22 项 Core、1 项 Geometry（`#24`）、1 项共享 Content（`#13`） |
 | 敌人侧独立新增 | **0 项（`#E = 0`）** | 32 家族 / 39 ID 敌人直接命中既有 5 组（`#9/#12/#14/#20/#24`）；在 `#9` 补出 `BLOCK_FREE`；`#14` 只保留标准额度盾（12-12 按既有私有计次政策撤回次数盾扩展） |
-| 已落地 | **18 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`、`#5`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发、标准迟钝与选择性时钟 |
+| 已落地 | **19 项（`#4`、`#13`、`#24`、`#14`、`#18`、`#9`、`#12`、`#17`、`#7`、`#8`、`#19`、`#22`、`#11`、`#15`、`#20`、`#21`、`#16`、`#5`、`#1`）** | 属性偷取竞争、链式选择、静态凸区域、额度盾准入、鼓舞倍率竞争、标准异常身份、Unit 坐标更新、弹药消费计数、技能接续、伤害计算结果与公式来源分离、DEFAULT 实例优先级与庇护比例原位更新、同宿主 Effect 开始通知、直冻与 Holder 身份拆分、两阶段释放接纳、标准麻痹层与震颤触发、标准迟钝与选择性时钟、三种选卡资格与部署限制分离 |
 | 接受差异，不实现 | **2 项（`#10`、`#23`）** | [真实弹道发射者](#10-真实弹道发射者)与[移动创伤的跨干员续期](#23-移动创伤的跨干员续期)仅保留决策记录 |
-| 待讨论 / 待落地 | **4 项** | `#1`、`#2`、`#3`、`#6` 属于 Deck / Card，需共同审视 |
+| 待讨论 / 待落地 | **3 项** | `#2`、`#3`、`#6` 留待单独讨论 |
 
 ## 2. 按架构改动程度排序（5 档总览）
 
@@ -39,10 +39,10 @@
 | **第 4 档** Effect 引擎内核（打包） | **#5** | 标准 `slow_down` 与选择性时钟 | Effect / Action | 已落地 | 普通周期与期限共用倍率，Action 区分 PERIOD 和 DELTA |
 | | **#11** | 标准庇护原位调强与 `DEFAULT` 组重新竞争 | Effect (`protection`) | 已落地 | `setGroupPriority`、`setShelterRatio` |
 | | **#15** | 同宿主其他 Effect 首次开始同步通知与 `INSTALLING` 终止 | Effect (`install`) | 已落地 | `started`、`remove` |
-| **第 5 档** Deck / Card（打包） | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 与 #1/#2/#6 同域审视 |
-| | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 同上 |
-| | **#1** | `Deck` 持久登记 / 手牌成员 / 库存 / 可部署解耦 | Deck | 回退重议 | 同上 |
-| | **#2** | `Card` 场下有效属性与 `Unit` 属性单一数据源 | Card / Attribute | 待讨论 | 同上 |
+| **第 5 档** Deck / Card | **#3** | 可回放的 `Card + 朝向` 技能操作命令 | Command / Skill | 待讨论 | 技能输入 |
+| | **#6** | 重叠目标式卡牌投放（`UNIT \| TARGETED`，余额走 Restriction） | Card / Deployment | 待讨论 | 目标式投放 |
+| | **#1** | 完整牌序与选卡、部署资格分离 | Card / Supply | 已落地 | `isEligible`、`isListed`、`isInHand` |
+| | **#2** | `Card` 场下有效属性与 `Unit` 属性单一数据源 | Card / Attribute | 待讨论 | 场下属性 |
 
 ---
 
@@ -182,7 +182,7 @@
 
 ---
 
-### 第 5 档：`Deck / Card / Commands` 整体重设计（4 项整块审视）
+### 第 5 档：`Deck / Card / Commands`（已落地 1 项，待讨论 3 项）
 
 全部落于 [deployment.md](deployment.md)、[deck.ts](../../src/core/battle/deployment/deck/deck.ts)、[card.ts](../../src/core/battle/deployment/deck/card/card.ts) 与 [step.ts](../../src/core/battle/step.ts)：
 
@@ -196,10 +196,12 @@
 - **消费者**：干员 1（凛御银灰「风雪之眼」）。
 - **依据**：[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
 
-#### #1 `Deck` 独立手牌成员与稳定排序（回退重议）
-- **目标与现态**：此前试实现因在低层 `deck.replace` 夹带隐式成员变更而回退。需将「持久登记」、「手牌成员资格」、「库存」与「可部署性」四者彻底解耦，不用 `canDeploy` 或 `units.length` 代替，也不引入 `visible`/`hidden` 等 UI 字段。
-- **消费者**：干员 5（凛御银灰、缪尔赛思、机械师、夜莺、浊心斯卡蒂）+ 名单外 1（松桐）；敌人侧暴走食人花 `DEVOURED` 为保留手牌成员的反例对照。
-- **依据**：[Case 24](../research/cases/24-deployment-cost-and-supply.md)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
+#### #1 完整牌序与选卡、部署资格分离（已落地）
+
+- **契约**　[Deck 全序](deployment.md#待部署区顺序)保留所有登记牌，稳定排序与写回职责不变。[选卡资格](deployment.md#选卡资格)按默认供给、UNIQUE 使用中状态和独立的 `SelectionRestriction` 即时判断，不另存手牌集合。普通部署的 `@deployment/participation` 只复用 IN_HAND 限制，报价和其他部署限制仍独立。
+- **已接入**　工匠和战术家的召唤牌依赖当前主人，主人离场保留未用库存。野鬃只给在手近卫减费。
+- **适用场景**　松桐、凛御银灰、策士 X 等后续可按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。暴走食人花的部署与冷却锁可保留手牌资格。本次未接入这些具体业务。
+- **依据**　[Case 24 三种选卡条件](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-三个选卡条件与外部隐藏)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
 #### #2 `Card` 场下有效属性（单一数据源）
 - **目标与现态**：当前 `Card` 仅有静态 `unitDefinition` 与 DP / supply 状态；此前试实现因另起双写 `panelContributions` 与伪 `blockCapacity` 定义而被否定。需设计与部署后 `Unit` 属性统一单源的场下有效属性模型（HP / ATK / DEF / RES / 阻挡 / 基础间隔），不造伪 Unit、不复制技能蓝图。
