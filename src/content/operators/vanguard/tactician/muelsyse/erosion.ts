@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { inRange } from "../../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
@@ -21,6 +20,7 @@ import {
     type Unit,
 } from "../../../../../core/unit/index.js";
 import { entryAura } from "../../../../common/aura.js";
+import { fromDamage } from "../../../../common/effects/injury.js";
 import { reinforcements } from "../owner.js";
 import { isLive } from "../rally-point.js";
 import type { Parameters } from "./parameters.js";
@@ -33,30 +33,10 @@ export function injuryHooks(erosion: Parameters["erosion"]) {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(damage.sourceApplied, {
-        id: "muelsyse/erosion",
-        priority: 0,
-        invoke(battle, { request, received }) {
-            const target = request.target.get(battle);
-            if (
-                request.nature !== "LOSS" &&
-                received.amount > 0 &&
-                target &&
-                elemental.hasElemental(target)
-            ) {
-                battle = ep.deal(battle, {
-                    source: request.source,
-                    target: ref(target),
-                    attackType: "NORMAL",
-                    applyWay: "NONE",
-                    nature: "DAMAGE",
-                    parameters: { type: "EROSION", power: received.amount * erosion.ratio },
-                }).state;
-            }
-
-            return { state: battle, value: undefined };
-        },
-    });
+    return Hooks.empty().set(
+        damage.sourceApplied,
+        fromDamage("muelsyse/erosion", "EROSION", erosion.ratio, "NORMAL"),
+    );
 }
 
 function covers(battle: BattleState, source: Ref<Unit>, target: Unit) {
