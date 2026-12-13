@@ -187,6 +187,26 @@ import * as closure from "../../../dist/content/operators/vanguard/tactician/clo
 import * as closureUnit from "../../../dist/content/operators/vanguard/tactician/closure/unit.js";
 import * as muelsyse from "../../../dist/content/operators/vanguard/tactician/muelsyse/parameters.js";
 import * as muelsyseUnit from "../../../dist/content/operators/vanguard/tactician/muelsyse/unit.js";
+import * as qiubai from "../../../dist/content/operators/guard/lord/qiubai/parameters.js";
+import * as qiubaiUnit from "../../../dist/content/operators/guard/lord/qiubai/unit.js";
+import * as thorns from "../../../dist/content/operators/guard/lord/thorns/parameters.js";
+import * as thornsUnit from "../../../dist/content/operators/guard/lord/thorns/unit.js";
+import * as pallas from "../../../dist/content/operators/guard/instructor/pallas/parameters.js";
+import * as pallasUnit from "../../../dist/content/operators/guard/instructor/pallas/unit.js";
+import * as hellagur from "../../../dist/content/operators/guard/soloblade/hellagur/parameters.js";
+import * as hellagurUnit from "../../../dist/content/operators/guard/soloblade/hellagur/unit.js";
+import * as entelechia from "../../../dist/content/operators/guard/reaper/entelechia/parameters.js";
+import * as entelechiaUnit from "../../../dist/content/operators/guard/reaper/entelechia/unit.js";
+import * as hoederer from "../../../dist/content/operators/guard/crusher/hoederer/parameters.js";
+import * as hoedererUnit from "../../../dist/content/operators/guard/crusher/hoederer/unit.js";
+import * as ulpianus from "../../../dist/content/operators/guard/crusher/ulpianus/parameters.js";
+import * as ulpianusUnit from "../../../dist/content/operators/guard/crusher/ulpianus/unit.js";
+import * as pepe from "../../../dist/content/operators/guard/earthshaker/pepe/parameters.js";
+import * as pepeUnit from "../../../dist/content/operators/guard/earthshaker/pepe/unit.js";
+import * as zimaTheRagingTide from "../../../dist/content/operators/guard/earthshaker/zima-the-raging-tide/parameters.js";
+import * as zimaTheRagingTideUnit from "../../../dist/content/operators/guard/earthshaker/zima-the-raging-tide/unit.js";
+import * as mlynar from "../../../dist/content/operators/guard/liberator/mlynar/parameters.js";
+import * as mlynarUnit from "../../../dist/content/operators/guard/liberator/mlynar/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -275,6 +295,16 @@ const sixStarRoster = [
     entry(vigil, vigilUnit, 1, ["uniequip_002_vigil", "uniequip_003_vigil"], 3, 90),
     entry(closure, closureUnit, 1, ["uniequip_002_closur"], 3, 90),
     entry(muelsyse, muelsyseUnit, 1, ["uniequip_002_mlyss", "uniequip_003_mlyss", "uniequip_004_mlyss"], 3, 90),
+    entry(qiubai, qiubaiUnit, 0, ["uniequip_002_qiubai", "uniequip_003_qiubai"], 3, 90),
+    entry(thorns, thornsUnit, 0, ["uniequip_002_thorns", "uniequip_003_thorns"], 3, 90),
+    entry(pallas, pallasUnit, 0, ["uniequip_002_pallas", "uniequip_003_pallas"], 3, 90),
+    entry(hellagur, hellagurUnit, 0, ["uniequip_002_helage", "uniequip_003_helage"], 3, 90),
+    entry(entelechia, entelechiaUnit, 0, ["uniequip_002_etlchi", "uniequip_003_etlchi"], 3, 90),
+    entry(hoederer, hoedererUnit, 0, ["uniequip_002_hodrer", "uniequip_003_hodrer"], 3, 90),
+    entry(ulpianus, ulpianusUnit, 0, ["uniequip_002_ulpia", "uniequip_003_ulpia"], 3, 90),
+    entry(pepe, pepeUnit, 0, ["uniequip_002_pepe", "uniequip_003_pepe"], 3, 90),
+    entry(zimaTheRagingTide, zimaTheRagingTideUnit, 0, ["uniequip_002_headb2"], 3, 90),
+    entry(mlynar, mlynarUnit, 0, ["uniequip_002_mlynar"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 

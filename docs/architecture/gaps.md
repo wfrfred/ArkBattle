@@ -105,7 +105,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 
 #### #7 新 Unit 静默恢复已生效技能活动期（已落地）
 - `Skill.resume` 用保存的已过与剩余 Tick、私有状态重建 TIME 激活。新实例依赖当前宿主，发布后运行 `onResume`。记录的保存与消费、跨移动对象和正常返程由具体 Content 管理。[Skill 契约](skill.md#接续-time-激活) · [Core 实现](../../src/core/unit/capability/skill/operations.ts) · [L1 代表场景](../../test/core/skill-resume.test.js)
-- **消费者**：干员 3（[贝洛内](../content/operators/guard/fighter/bellone.md)、乌尔比安、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
+- **消费者**：干员 3（[贝洛内](../content/operators/guard/fighter/bellone.md)、[乌尔比安](../content/operators/guard/crusher/ulpianus.md)、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
 - **依据**：[Case 64](../research/cases/64-fighter-threshold-and-bellone.md)、[Case 65](../research/cases/65-crusher-hit-healing-and-net.md)、[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
 
 #### #20 对敌直接冻结与派生冻结（简化方案已落地）
@@ -139,7 +139,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 
 #### #8 初始 `FIXED` 接收权限（已落地）
 - `Prepared.initial` 保存 `NORMAL` 或 `FIXED` 的初始接收工作值，首个 `beforeReceive` 直接读取它。具体取消权限由 Apply 的 `forbidden` 决定。[接收契约](resource.md#接收工作值数值固定与取消)
-- **消费者**：干员 1（隐德来希 S3）。
+- **消费者**：干员 1（[隐德来希 S3](../content/operators/guard/reaper/entelechia.md)）。
 - **依据**：[Case 71](../research/cases/71-reaper-heartcandle.md)。
 
 #### #10 真实弹道发射者
@@ -221,7 +221,7 @@ Batch 1 补发现的来源事件 61 已落地，单独记录，不计入原始 2
 
 #### #4 标准属性偷取目标端竞争（已落地 `7b256416`）
 - **位置**：[attribute.ts](../../src/core/effects/attribute.ts)（`stealAttackTarget`、`stealDefenseTarget`、`stealMaxHpTarget`、`stealAttackSpeedTarget`）。
-- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。[伺夜](../content/operators/vanguard/tactician/vigil.md)、[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md) 和[薇薇安娜](../content/operators/guard/arts-fighter/viviana.md) 共用[固定量偷取](../../src/content/common/effects/steal.ts)，隐德来希另行接入。
+- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。[伺夜](../content/operators/vanguard/tactician/vigil.md)、[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md)、[薇薇安娜](../content/operators/guard/arts-fighter/viviana.md)和[隐德来希](../content/operators/guard/reaper/entelechia.md)共用[固定量偷取](../../src/content/common/effects/steal.ts)。
 
 ---
 
