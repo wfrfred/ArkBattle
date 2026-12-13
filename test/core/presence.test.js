@@ -53,7 +53,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
         supply: {
             consumption: 1, stock: 1, stockLimit: 1, activeLimit: 1, cooldown: 10,
         },
-        restrictions: [], hooks: Hooks.empty(),
+        deploymentRestrictions: [], selectionRestrictions: [], hooks: Hooks.empty(),
         initialize: (state) => ({ state, value: {} }),
     };
     const enemy = {

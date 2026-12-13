@@ -7,16 +7,41 @@ import { get as getTile } from "../../../../battlefield/map/map.js";
 import type { State as BattleState } from "../../../state.js";
 import type { Card } from "./card.js";
 import { resolveCost } from "./dp/query.js";
-import type { Restriction } from "./restriction.js";
+import {
+    allowsSelection,
+    type DeploymentRestriction,
+    type SelectionContext,
+} from "./restriction.js";
+import { hasSupply } from "./supply/query.js";
 import { validateRequest, type DeployRequest, type Quote } from "./request.js";
 import { canPay } from "../../dp/query.js";
+
+function isInUse(self: Card): boolean {
+    return self.policy === "UNIQUE" && self.units.length > 0;
+}
+
+function canSelect(battle: BattleState, self: Card, purpose: SelectionContext["purpose"]): boolean {
+    return hasSupply(self) && !isInUse(self) && allowsSelection(battle, self, purpose);
+}
+
+export function isEligible(battle: BattleState, self: Card): boolean {
+    return canSelect(battle, self, "ELIGIBLE");
+}
+
+export function isListed(battle: BattleState, self: Card): boolean {
+    return canSelect(battle, self, "LISTED");
+}
+
+export function isInHand(battle: BattleState, self: Card): boolean {
+    return canSelect(battle, self, "IN_HAND");
+}
 
 function allowsDeployment(
     battle: BattleState,
     self: Card,
     request: DeployRequest,
     quote: Quote,
-    restrictions: readonly Contribution<Restriction>[],
+    restrictions: readonly Contribution<DeploymentRestriction>[],
 ): boolean {
     if (self.supply.stock < quote.stock) {
         return false;
@@ -54,7 +79,9 @@ export function canDeploy(battle: BattleState, request: DeployRequest): boolean 
         slots: self.definition.slot,
     };
 
-    const restrictions = resolveEntries(request.restrictions.reduce(set, self.restrictions));
+    const restrictions = resolveEntries(
+        request.restrictions.reduce(set, self.deploymentRestrictions),
+    );
 
     return allowsDeployment(battle, self, request, quote, restrictions);
 }
@@ -66,7 +93,7 @@ export function positions(battle: BattleState, reference: Ref<Card>): readonly T
         return result;
     }
 
-    const restrictions = resolveEntries(self.restrictions);
+    const restrictions = resolveEntries(self.deploymentRestrictions);
     const quote: Quote = {
         dp: resolveCost(battle, self),
         stock: self.definition.supply.consumption,

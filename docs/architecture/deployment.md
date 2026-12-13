@@ -1,9 +1,10 @@
 # Deployment、Card 与 Unit 生命周期
 
-Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。当前支持普通按格部署、特殊移动、主动撤退及被动死亡。
+Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊重部署的业务协调；Card 提供三个选卡查询，完成部署资格、消费、构造前装配与实例创建，并保存跨部署资源和当前关联 Unit；Deployable 保存本次场上部署事实、查询撤退资格和返费并在离场时归还部署位，Occupancy 保存登记格与摆放朝向，Unit／Lifetime 处理通用生命周期。当前支持普通按格部署、特殊移动、主动撤退及被动死亡。
 
 ## 关键语义
 
+- Deck 全序覆盖全部登记牌，选卡按目的实时过滤。普通部署只复用在手目的的外部限制，供给、冷却及报价另行检查。
 - 预览与执行使用同一请求、报价契约和资格流程；拒绝不消费，成功先支付再构造与入场。
 - 本次来源 Card、COST、退款依据与额度在登记前由 Deployable 构造，账户仍归 Deployment。
 - 主动撤退在请求离场前返还 DP。Card 常规离场回收由自身装配的 `removed` 结算；自身特殊移动失败另行回收。
@@ -21,18 +22,18 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | Card 集合、排序、费用截断上限 | Deck |
 | DP 余额、上下限和自然回复 | DP |
 | 全局部署位上限、占用和待归还份额 | Slot |
-| 单卡库存、费用阶段、时钟、部署限制、当前关联 Unit、构造前 Hook 和私有 state | Card |
+| 单卡库存、费用阶段、时钟、部署与选卡限制、当前关联 Unit、构造前 Hook 和私有 state | Card |
 | 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
 
 `Deployment.State` 聚合 `deck`、`dp`、`slot` 与部署历史。初始化配置由三个子域的 Definition 组合，`Deployment.Definition.dp` 和 `Deployment.Definition.slot` 分别提供账户和部署位的基础配置。`Deployment.Definition.costCeiling` 必填，是 Card 费用计算的截断上限，DP 的有效上限约束账户余额。Battle Input 的 deployment 必须显式提供完整的 Deployment.Definition，即使本场手牌为空也不例外。底层 `createBattleState` 也要求提供已构造的 Deployment.State，不隐式补部署配置。
 
-`deployment.initialize(definition)` 只构造三个子领域的 State 与空部署历史。初始 Card 列表由 Battle.Input.initialCards 提供，与 initialEffects、initialUnits 并列；每项由 `Battle.initialCard` 校验具体 `Card.Input` 的类型配对后擦除泛型。Battle 按输入顺序使用 Card 自身的构造和登记操作，在开场 Effect 和 Unit 装配前完成手牌登记。
+`deployment.initialize(definition)` 只构造三个子领域的 State 与空部署历史。初始 Card 列表由 Battle.Input.initialCards 提供，与 initialEffects、initialUnits 并列；每项由 `Battle.initialCard` 校验具体 `Card.Input` 的类型配对后擦除泛型。Battle 按输入顺序使用 Card 自身的构造和登记操作，在开场 Effect 和 Unit 装配前完成卡牌登记。
 
 ## 静态内容与 Card
 
-开场手牌的每一项绑定一份 `definition` 和一份 `unitDefinition`。Card Definition 描述卡牌政策和程序。Unit Definition 描述场上单位，并提供卡牌部署所需的 `occupancy` 和 `deployable`。部署时默认复用该 Unit Definition，可由本次构造前 Hook 调整。多张 Card 可以共用一份 Unit Definition，各有独立身份和资源。
+开场登记的每张 Card绑定一份 `definition` 和一份 `unitDefinition`。Card Definition 描述卡牌政策和程序。Unit Definition 描述场上单位，并提供卡牌部署所需的 `occupancy` 和 `deployable`。部署时默认复用该 Unit Definition，可由本次构造前 Hook 调整。多张 Card 可以共用一份 Unit Definition，各有独立身份和资源。
 
 Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)及[有效部署类型与自主移动复核](../research/evidence/placement-20261209/README.md)。
 
@@ -40,7 +41,7 @@ Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格�
 
 `Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例持有以公共 `EraseCallbacks` 擦除输入的 Definition；精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
-`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。`Card.Definition.restrictions` 声明初始部署限制，与 Core 默认限制合并构成运行时 `card.restrictions`；此后该列表是 Card 持久限制的唯一来源。
+`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 和运行时 Card 共用 [Restrictions](../../src/core/battle/deployment/deck/card/restriction.ts)，分别保存部署限制 `deploymentRestrictions` 和选卡限制 `selectionRestrictions`。初始化后只读取运行时列表。
 
 Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 `card.advance` 提交计时变化，再执行 `Definition.onTick`。[Card 操作](../../src/core/battle/deployment/deck/card/operations.ts)
 
@@ -60,9 +61,23 @@ Card 的 `dp.parameters` 必须提供数值费用。`card.dp.create` 补齐参�
 
 ## 待部署区顺序
 
-`deck.ordered(battle)` 读取已保存的牌序。开场按传入顺序登记卡牌，卡牌写回和部署结算各自提交业务变化。`deck.setOrdering(battle, rule)` 接受比较器 `(battle, left: Card, right: Card) => number`，只设置后续使用的排序规则，传入 `null` 停止重排并保留当前顺序。
+`deck.ordered(battle)` 返回全部登记牌的完整顺序。部署、撤退、库存耗尽、主人离场与外部隐藏均不直接改变牌序。`deck.replace` 只写回对应 Card，隐藏或不可选的牌仍照常推进供给和业务。开场按传入顺序登记卡牌，卡牌写回和部署结算各自提交业务变化。`deck.setOrdering(battle, rule)` 接受比较器 `(battle, left: Card, right: Card) => number`，只设置后续使用的排序规则，传入 `null` 停止重排并保留当前顺序。
 
 Deck 每 Tick 推进所有 Card 后调用一次 `deck.sort(battle)`。有排序规则时，按最新 BattleState 稳定排序现有全部牌，同分保留原顺序，并保存结果。需要在同一次操作内按新牌序选目标时，例如凛御银灰 S2 减费后，内容可以显式调用 `deck.sort(battle)` 再读取顺序。[原生排序样本](../research/cases/24-deployment-cost-and-supply.md#四手牌顺序与目标选择)
+
+## 选卡资格
+
+调用[选卡查询](../../src/core/battle/deployment/deck/card/query.ts)时传入当前 BattleState 和该版本的 Card。三种目的独立求值，都要求 `supply.hasSupply(self)`、未使用中以及相应的选卡限制允许。供给资格取 `stock > 0 || definition.supply.consumption === 0`，只看可用库存和默认消费，忽略待恢复份数、冷却、库存上限及单次报价。使用中仅指 UNIQUE 仍有关联 Unit，免费创建和 SELF／EXTERNAL 特殊移动成功后同样适用。DEFAULT 和 QUEUED 有在场关联时仍可参与选卡。
+
+| 查询 | SelectionContext.purpose | 内容示例 |
+| --- | --- | --- |
+| `isEligible(battle, self)` | `ELIGIBLE` | 松桐 S2 的基础资格 |
+| `isListed(battle, self)` | `LISTED` | 凛御银灰的列表选择 |
+| `isInHand(battle, self)` | `IN_HAND` | 野鬃的后置检查、策士 X 的在手条件 |
+
+Content 通过 `SelectionRestriction` 读取 `{ self, purpose }`。召唤牌主人不在场时三者都禁止。外部隐藏只放行 ELIGIBLE，排除出战只禁止 IN_HAND，永久不列出只禁止 LISTED。独立来源使用独立贡献 ID，同 ID 重设覆盖，移除单一来源不影响其余来源。条件隐藏的写入、强制隐藏及解除时点由各业务决定。
+
+需要排序的消费者在 `deck.ordered` 上组合所需查询。职业、阵营、优先级、左右邻牌、锚点及数量归 Content。策士 X 的候选仍要符合职业和三项资格，普通召唤物通过在手检查也不会自动入选。[Case 24 的区分场景](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-三个选卡条件与外部隐藏)
 
 ## 部署历史
 
@@ -78,9 +93,11 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 固定前提由代码检查：Card 存在、资源足够、支付后不低于 DP 下限、落点合法、同 Slot 不冲突。不能用限制豁免保留无法履行的消费承诺。冷却、同卡在场上限、部署位上限及普通地块许可属于可配置限制，其默认限制 ID 分别为 `@deployment/cooldown`、`@deployment/active-limit`、`@deployment/slots`、`@deployment/placement`。
 
-Card 初始化与 DeployRequest 入口各自校验列表内的限制 ID 唯一。初始化时将 Core 默认限制与 Card Definition 限制按 ID 合并为唯一运行列表，Definition 同 ID 覆盖默认项。运行期 setRestriction 同 ID 永久替换，removeRestriction 真正删除，不恢复默认或 Definition 旧项；可撤销的多来源竞争使用独立 ID 与 Group。Request 限制只在本次查询／部署时按 ID 覆盖当前 Card 列表，不修改 Card。有效项按贡献政策选择，所有限制均允许才通过资格；不对具体拒绝分支建立公共原因分类。查询与执行都使用同一规则和资源事实。
+默认部署限制 `@deployment/participation` 仅以 IN_HAND 目的检查选卡限制。供给数量由本次报价结算，同卡在场上限与冷却各有独立限制。特殊请求可以按 ID 覆盖指定部署限制，免费报价本身不会绕过主人或外部隐藏条件。若内容确需替换 participation，该次限制须保留仍适用的主人检查。
 
-部署资格读取传入的 BattleState。`card.canDeploy(battle, request)` 返回本次请求是否满足全部资格；`card.positions(battle, cardRef)` 查询普通 Card 当前可部署的全部地块，使用未指定方向、默认报价及空的本次限制列表。特殊请求需要逐格调用 `card.canDeploy`。`Card.Restriction` 的 Context 为 `Card.RestrictionContext`，仅包含原始 `request: DeployRequest`（quote 可为 null）。调度器先推进部署领域，再处理本 Tick 的部署命令。
+两组限制各自校验列表内 ID 唯一，各自按 Contribution 分组选胜，所有胜出限制都允许时通过。部署列表先合并默认项，Definition 同 ID 覆盖默认项。`setDeploymentRestriction`、`setSelectionRestriction` 按 ID 替换，`removeDeploymentRestriction`、`removeSelectionRestriction` 删除后不恢复默认或 Definition 旧项。`DeployRequest.restrictions` 仅接受 `DeploymentRestriction`，单独检查 ID 唯一并仅对本次请求覆盖部署列表，不改动 Card。
+
+部署资格读取传入的 BattleState。`card.canDeploy(battle, request)` 返回本次请求是否满足全部资格；`card.positions(battle, cardRef)` 查询普通 Card 当前可部署的全部地块，使用未指定方向、默认报价及空的本次限制列表。特殊请求需要逐格调用 `card.canDeploy`。部署限制使用 `DeploymentContext`，仅包含原始 `request: DeployRequest`（quote 可为 null）。调度器先推进部署领域，再处理本 Tick 的部署命令。
 
 ## 普通部署流程
 
@@ -172,6 +189,6 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 特殊移动的 Core 操作已接入。已发动的 TIME 技能可在新宿主入场时调用 [Skill.resume](skill.md#接续-time-激活)。HP、接续记录、待投放许可及实际消费者的程序由 Content 管理。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
 
-待部署区成员模型尚待调整；手牌重排竞争、隐藏／锁定和特殊回收仍未完整实现。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
+三种选卡资格和普通部署的衔接已支持。具体重排竞争、隐藏／锁定事件与特殊回收按内容接入。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
 
 机制依据见[部署与供给研究](../research/cases/24-deployment-cost-and-supply.md)，必要验收和未闭合范围分别集中于 [Verification](verification.md)与 [Tactical 语义](semantics.md)。

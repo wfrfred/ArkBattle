@@ -41,7 +41,8 @@ export function create({
             activeLimit: 1,
             cooldown: secondsToTicks(redeployTime),
         },
-        restrictions: [
+        selectionRestrictions: [],
+        deploymentRestrictions: [
             {
                 id: "deployment/site",
                 group: null,

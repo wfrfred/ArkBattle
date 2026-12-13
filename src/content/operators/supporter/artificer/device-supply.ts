@@ -116,7 +116,8 @@ function createCard(
             consumption: 1,
             cooldown: secondsToTicks(parameters.attributes.redeployTime),
         },
-        restrictions: [
+        selectionRestrictions: [],
+        deploymentRestrictions: [
             {
                 id: "artificer/device-deployment",
                 group: null,

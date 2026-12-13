@@ -15,7 +15,7 @@ import type { Hooks } from "../../../../hook.js";
 import type { EraseCallbacks } from "../../../../common/callback.js";
 import type { Definition } from "./definition.js";
 import type * as dp from "./dp/index.js";
-import type { Restriction } from "./restriction.js";
+import type { DeploymentRestriction, Restrictions, SelectionRestriction } from "./restriction.js";
 import type * as supply from "./supply/supply.js";
 
 export type UnitDefinition = BaseDefinition & {
@@ -40,30 +40,60 @@ export type Card<S extends object = object, P extends Policy = Policy> = {
         readonly supply: supply.State<K>;
         readonly unitDefinition: UnitDefinition;
         readonly hooks: Hooks;
-        readonly restrictions: readonly Contribution<Restriction>[];
     };
-}[P];
+}[P] &
+    Restrictions;
 
 export { ref } from "../../../../common/ref.js";
 
-export function setRestriction(
+export function setDeploymentRestriction(
     battle: BattleState,
     reference: Ref<Card>,
-    entry: Contribution<Restriction>,
+    entry: Contribution<DeploymentRestriction>,
 ): BattleState {
     const self = reference.get(battle)!;
-    const next = replaceIn(self, ["restrictions"], set(self.restrictions, entry));
+    const next = replaceIn(
+        self,
+        ["deploymentRestrictions"],
+        set(self.deploymentRestrictions, entry),
+    );
 
     return next === self ? battle : replace(battle, next);
 }
 
-export function removeRestriction(
+export function removeDeploymentRestriction(
     battle: BattleState,
     reference: Ref<Card>,
     id: string,
 ): BattleState {
     const self = reference.get(battle)!;
-    const next = replaceIn(self, ["restrictions"], remove(self.restrictions, id));
+    const next = replaceIn(
+        self,
+        ["deploymentRestrictions"],
+        remove(self.deploymentRestrictions, id),
+    );
+
+    return next === self ? battle : replace(battle, next);
+}
+
+export function setSelectionRestriction(
+    battle: BattleState,
+    reference: Ref<Card>,
+    entry: Contribution<SelectionRestriction>,
+): BattleState {
+    const self = reference.get(battle)!;
+    const next = replaceIn(self, ["selectionRestrictions"], set(self.selectionRestrictions, entry));
+
+    return next === self ? battle : replace(battle, next);
+}
+
+export function removeSelectionRestriction(
+    battle: BattleState,
+    reference: Ref<Card>,
+    id: string,
+): BattleState {
+    const self = reference.get(battle)!;
+    const next = replaceIn(self, ["selectionRestrictions"], remove(self.selectionRestrictions, id));
 
     return next === self ? battle : replace(battle, next);
 }

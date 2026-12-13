@@ -8,7 +8,7 @@ import type { Direction } from "../../../../geometry/direction.js";
 import type { TilePosition } from "../../../../geometry/coordinate.js";
 import { validateRestrictions } from "../../../../restriction.js";
 import type { Card } from "./card.js";
-import type { Restriction } from "./restriction.js";
+import type { DeploymentRestriction } from "./restriction.js";
 
 export interface Quote {
     readonly dp: number | null;
@@ -21,7 +21,7 @@ export interface DeployRequest {
     readonly tilePosition: TilePosition;
     readonly direction: Direction | null;
     readonly quote: Quote | null;
-    readonly restrictions: readonly Contribution<Restriction>[];
+    readonly restrictions: readonly Contribution<DeploymentRestriction>[];
 }
 
 export function validateRequest({ quote, restrictions }: DeployRequest): void {

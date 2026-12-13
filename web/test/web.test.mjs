@@ -1164,7 +1164,7 @@ test("SandboxController scans legal positions only for the dragged card at each 
             for (const id of [draggedId, otherId]) {
                 const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
                 assert.ok(card);
-                state = cards.setRestriction(state, cards.ref(card), {
+                state = cards.setDeploymentRestriction(state, cards.ref(card), {
                     id: "test/drag-legal-tiles",
                     group: null,
                     value: {

@@ -32,7 +32,8 @@ function createCard(owner: Owner, cooldown: number): card.Definition<object, "DE
         dp: { parameters: card.dp.create({ cost: 0 }) },
         slot: 0,
         supply: { stock: 1, stockLimit: 1, activeLimit: 1, consumption: 1, cooldown },
-        restrictions: [
+        selectionRestrictions: [],
+        deploymentRestrictions: [
             {
                 id: "tactician/rally-site",
                 group: null,

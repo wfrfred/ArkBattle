@@ -2,11 +2,23 @@ export type { UnitDefinition, Card, Policy } from "./card.js";
 
 export type { Definition } from "./definition.js";
 
-export type { RestrictionContext, Restriction } from "./restriction.js";
+export type {
+    DeploymentContext,
+    SelectionContext,
+    DeploymentRestriction,
+    SelectionRestriction,
+    Restrictions,
+} from "./restriction.js";
 
 export type { Quote, DeployRequest } from "./request.js";
 
-export { ref, setRestriction, removeRestriction } from "./card.js";
+export {
+    ref,
+    setDeploymentRestriction,
+    removeDeploymentRestriction,
+    setSelectionRestriction,
+    removeSelectionRestriction,
+} from "./card.js";
 
 export { initialize, type Input } from "./initialize.js";
 
@@ -14,7 +26,7 @@ export { all } from "../deck.js";
 
 export { add } from "../operations.js";
 
-export { canDeploy, positions } from "./query.js";
+export { isEligible, isListed, isInHand, canDeploy, positions } from "./query.js";
 
 export { deploy, setState } from "./operations.js";
 

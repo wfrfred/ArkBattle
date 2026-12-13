@@ -3,7 +3,7 @@ import {
     assertNonnegativeSafeInteger,
 } from "../../../../common/assert.js";
 import { set } from "../../../../common/collection/entries.js";
-import { defaultRestrictions } from "./restriction.js";
+import { defaultDeploymentRestrictions } from "./restriction.js";
 import { createRef, type Ref } from "../../../../common/ref.js";
 import { validateRestrictions } from "../../../../restriction.js";
 import type { State as BattleState, Result } from "../../../state.js";
@@ -57,7 +57,8 @@ export function initialize<
         throw new RangeError("card stock exceeds the limit");
     }
 
-    validateRestrictions(definition.restrictions);
+    validateRestrictions(definition.deploymentRestrictions);
+    validateRestrictions(definition.selectionRestrictions);
 
     const initialized = definition.initialize(battle);
 
@@ -83,7 +84,11 @@ export function initialize<
         unitDefinition,
         units: [],
         hooks: definition.hooks,
-        restrictions: definition.restrictions.reduce(set, defaultRestrictions),
+        deploymentRestrictions: definition.deploymentRestrictions.reduce(
+            set,
+            defaultDeploymentRestrictions,
+        ),
+        selectionRestrictions: definition.selectionRestrictions,
         state: initialized.value,
     };
 

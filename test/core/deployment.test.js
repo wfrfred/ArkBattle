@@ -39,7 +39,8 @@ const commonCard = {
         activeLimit: 1,
         cooldown: 10,
     },
-    restrictions: [],
+    deploymentRestrictions: [],
+    selectionRestrictions: [],
     hooks: Hooks.empty(),
     initialize: (state) => ({ state, value: {} }),
 };
@@ -49,6 +50,15 @@ const account = {
     dp: { initial: 50, min: 0, max: 99, recoveryInterval: null },
     slot: { limit: 3 },
 };
+
+const hidden = { allows: (_state, { purpose }) => purpose === "ELIGIBLE" };
+
+function assertSelection(state, card, expected) {
+    const self = card.get(state);
+    assert.equal(cards.isEligible(state, self), expected);
+    assert.equal(cards.isListed(state, self), expected);
+    assert.equal(cards.isInHand(state, self), expected);
+}
 
 function assertRefOrder(actual, expected) {
     assert.equal(actual.length, expected.length);
@@ -97,13 +107,18 @@ test("Deck uses the updated fees to sort and keeps the last order after the rule
     const ordering = (state, left, right) =>
         cards.dp.resolveCost(state, left) - cards.dp.resolveCost(state, right);
 
+    state = cards.setSelectionRestriction(state, second, { id: "hide", group: null, value: hidden });
+    const listed = (state) => [...deck.ordered(state)].filter(self => cards.isListed(state, self)).map(cards.ref);
     state = deck.setOrdering(state, ordering);
     state = step(state, []);
     assertRefOrder(ordered(state), [second, first]);
     assertRefOrder([...cards.all(state)].map(cards.ref), [first, second]);
 
+    assertRefOrder(listed(state), [first]);
     state = deck.sort(deck.setOrdering(state, () => 0));
     assertRefOrder(ordered(state), [second, first]);
+    state = cards.removeSelectionRestriction(state, second, "hide");
+    assertRefOrder(listed(state), [second, first]);
     state = deck.setOrdering(state, ordering);
 
     const surcharged = cards.dp.setCostContribution(second.get(state), {
@@ -352,10 +367,12 @@ test("Card Definition rejects duplicate restriction IDs", () => {
         initialCards: [{ definition: operatorCard, unitDefinition: operator }],
     });
 
-    assert.throws(() => cards.initialize(state, {
-        definition: { ...operatorCard, restrictions },
-        unitDefinition: operator,
-    }), /duplicate restriction identity/);
+    for (const key of ["deploymentRestrictions", "selectionRestrictions"]) {
+        assert.throws(() => cards.initialize(state, {
+            definition: { ...operatorCard, [key]: restrictions },
+            unitDefinition: operator,
+        }), /duplicate restriction identity/);
+    }
 });
 
 test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Request overrides are local", () => {
@@ -365,7 +382,7 @@ test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Reque
         deployment: { ...account, slot: { limit: 0 } },
         initialCards: [{ unitDefinition: operator, definition: {
             ...operatorCard, supply: { ...operatorCard.supply, activeLimit: 0 },
-            restrictions: [
+            deploymentRestrictions: [
                 { group: null, id: "@deployment/cooldown", value: deny },
                 { id: "@deployment/active-limit", value: deny, group: { id: "permission", priority: 1 } },
             ],
@@ -373,15 +390,15 @@ test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Reque
     });
     const card = cards.ref([...cards.all(state)][0]);
     state = deck.replace(state, cards.supply.setCooldown(card.get(state), 10));
-    state = cards.setRestriction(state, card, { group: null, id: "@deployment/cooldown", value: permit });
-    state = cards.setRestriction(state, card, {
+    state = cards.setDeploymentRestriction(state, card, { group: null, id: "@deployment/cooldown", value: permit });
+    state = cards.setDeploymentRestriction(state, card, {
         id: "@deployment/slots", value: deny, group: { id: "permission", priority: 2 },
     });
     const request = { card, tilePosition: [2, 0], direction: null, quote: null, restrictions: [] };
     const allowed = { ...request, restrictions: [
         { id: "@deployment/slots", value: permit, group: { id: "permission", priority: 2 } },
     ] };
-    state = cards.removeRestriction(state, card, "@deployment/cooldown");
+    state = cards.removeDeploymentRestriction(state, card, "@deployment/cooldown");
     assert.equal(cards.canDeploy(state, allowed), true);
     assert.equal(cards.canDeploy(state, request), false);
     const rejected = { ...allowed, restrictions: [
@@ -390,6 +407,71 @@ test("DEPLOY-RESTRICTION-02: Card restriction replacement is permanent and Reque
     ] };
     assert.equal(cards.canDeploy(state, rejected), false);
     assert.notEqual(cards.deploy(state, allowed).value, null);
+});
+
+test("listing and hand restrictions are independent and only hand restrictions gate normal deployment", () => {
+    const input = (excludedPurpose) => ({
+        unitDefinition: operator,
+        definition: {
+            ...operatorCard,
+            selectionRestrictions: [{
+                id: "exclude", group: null,
+                value: { allows: (_state, { purpose }) => purpose !== excludedPurpose },
+            }],
+        },
+    });
+    const state = battle([], { deployment: account, initialCards: [input("IN_HAND"), input("LISTED")] });
+    const ordered = [...deck.ordered(state)];
+    const [excluded, unlisted] = ordered.map(cards.ref);
+    assertRefOrder(ordered.filter(self => cards.isEligible(state, self)).map(cards.ref), [excluded, unlisted]);
+    assertRefOrder(ordered.filter(self => cards.isListed(state, self)).map(cards.ref), [excluded]);
+    assertRefOrder(ordered.filter(self => cards.isInHand(state, self)).map(cards.ref), [unlisted]);
+
+    const request = { card: excluded, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
+    assert.equal(cards.canDeploy(state, request), false);
+    assert.notEqual(cards.deploy(state, { ...request, card: unlisted }).value, null);
+});
+
+test("independent hiding sources survive a single deployment participation override", () => {
+    let state = battle([], {
+        deployment: account,
+        initialCards: [{ unitDefinition: operator, definition: {
+            ...commonCard,
+            policy: "DEFAULT",
+            supply: { ...commonCard.supply, consumption: 0, stock: 0, cooldown: 0, activeLimit: null },
+        } }],
+    });
+    const card = cards.ref([...cards.all(state)][0]);
+    state = cards.setSelectionRestriction(state, card, {
+        id: "a", group: null, value: { allows: () => false },
+    });
+    state = cards.setSelectionRestriction(state, card, { id: "a", group: null, value: hidden });
+    state = cards.setSelectionRestriction(state, card, { id: "b", group: null, value: hidden });
+    const onlyB = cards.removeSelectionRestriction(state, card, "a");
+    assert.equal(cards.isInHand(onlyB, card.get(onlyB)), false);
+    state = cards.removeSelectionRestriction(state, card, "b");
+    assert.equal(cards.isEligible(state, card.get(state)), true);
+    assert.equal(cards.isListed(state, card.get(state)), false);
+    assert.equal(cards.isInHand(state, card.get(state)), false);
+    const request = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
+    assert.deepEqual(cards.positions(state, card), []);
+    assert.equal(cards.canDeploy(state, request), false);
+    const rejected = cards.deploy(state, request);
+    assert.equal(rejected.state, state);
+    assert.equal(rejected.value, null);
+
+    const allowed = { ...request, restrictions: [
+        { id: "@deployment/participation", group: null, value: { allows: () => true } },
+    ] };
+    assert.equal(cards.canDeploy(state, allowed), true);
+    const deployed = cards.deploy(state, allowed);
+    assert.notEqual(deployed.value, null);
+    state = deployed.state;
+    const next = { ...request, tilePosition: [3, 1] };
+    assert.equal(cards.canDeploy(state, next), false);
+    state = cards.removeSelectionRestriction(state, card, "a");
+    assertSelection(state, card, true);
+    assert.equal(cards.canDeploy(state, next), true);
 });
 
 test("placement selects preplaced Deployable units independently of retreat and distinguishes NONE from absence", () => {
@@ -495,7 +577,9 @@ test("retreat refunds before removal, and death delays global slot release indep
     const [card, nextCard] = [...cards.all(state)].map(cards.ref);
     const first = cards.deploy(state, { card, tilePosition, direction: null, quote: null, restrictions: [] });
     const firstUnit = first.value;
+    assertRefOrder([...deck.ordered(first.state)].map(cards.ref), [card, nextCard]);
     state = deployment.retreat(first.state, firstUnit);
+    assertRefOrder([...deck.ordered(state)].map(cards.ref), [card, nextCard]);
     assert.equal(first.value.get(state), undefined);
     assert.deepEqual(card.get(state).units, []);
     assert.deepEqual(retreats, [{ dp: 45, stage: 0, stock: 0, cooldown: 0 }]);
@@ -504,10 +588,13 @@ test("retreat refunds before removal, and death delays global slot release indep
     ]);
 
     const returning = { card, tilePosition, direction: null, quote: null, restrictions: [] };
+    assertSelection(state, card, true);
     assert.equal(cards.canDeploy(state, returning), false);
+    state = cards.setSelectionRestriction(state, card, { id: "hide", group: null, value: hidden });
     for (let elapsed = 0; elapsed < 10; elapsed++) {
         state = step(state, []);
     }
+    state = cards.removeSelectionRestriction(state, card, "hide");
     const second = cards.deploy(state, returning);
     assert.notEqual(second.value, null);
     state = second.state;
@@ -676,6 +763,7 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.equal(state.deployment.slot.used, 1);
     assert.deepEqual(state.deployment.slot.pending, []);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
+    assertSelection(state, card, false);
     assert.deepEqual(departures.map(({ reason }) => reason), ["REDEPLOY_SELF", "REDEPLOY_EXTERNAL"]);
     assertRefOrder(departures.map(({ unit }) => unit), [original, moved.value]);
     assertRefOrder(entered, [original, moved.value, movedAgain.value]);
@@ -753,8 +841,11 @@ test("default cards start cooldown even without stock consumption and only expli
         let state = deployment.retreat(step(deployed.state, []), reference);
         assert.equal(card.get(state).supply.stock, 0);
 
+        assert.equal(cards.supply.hasSupply(card.get(state)), consumption === 0);
+        assertSelection(state, card, consumption === 0);
         if (consumption > 0) {
             state = deck.replace(state, cards.supply.recharge(card.get(state), 1));
+            assertSelection(state, card, true);
         }
         assert.equal(cards.canDeploy(state, request), false);
         state = step(state, []);
@@ -800,6 +891,7 @@ test("queued recovery preserves the current interval and transfers at most one a
     assert.notEqual(first.value, null);
     state = deployment.retreat(first.state, first.value);
     assertSupply({ stock: 0, pending: 1, cooldown: 2 });
+    assertSelection(state, card, false);
     state = step(state, []);
     state = deck.replace(state, cards.supply.enqueue(card.get(state), 2));
     assertSupply({ stock: 0, pending: 3, cooldown: 1 });
@@ -816,6 +908,7 @@ test("queued recovery preserves the current interval and transfers at most one a
     state = deck.replace(state, cards.supply.setPaused(card.get(state), false));
     state = step(state, []);
     assertSupply({ stock: 1, pending: 2, cooldown: 4 });
+    assertSelection(state, card, true);
     assert.deepEqual(observedStock, { self: 1, registered: 1 });
 
     const next = { card, tilePosition: [2, 1], direction: null, quote: null, restrictions: [] };
@@ -884,6 +977,7 @@ test("stock limit includes pending recovery and active limit only gates new depl
     );
 
     const request = { card, tilePosition: [3, 1], direction: null, quote: null, restrictions: [] };
+    assertSelection(state, card, true);
     assert.equal(cards.canDeploy(state, request), false);
     const activeBonus = { group: null, id: "extra-active", value: modifier.create({ addition: 1 }) };
     const withActiveBonus = cards.supply.setActiveLimitContribution(card.get(state), activeBonus);

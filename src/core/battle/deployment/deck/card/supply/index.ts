@@ -1,6 +1,7 @@
 export type { Definition, State } from "./supply.js";
 
 export {
+    hasSupply,
     total,
     remaining,
     isReady,

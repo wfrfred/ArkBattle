@@ -2,6 +2,10 @@ import * as contribution from "../../../../../common/contribution.js";
 import * as modifier from "../../../../../common/modifier.js";
 import type { Card, Policy } from "../card.js";
 
+export function hasSupply(card: Card): boolean {
+    return card.supply.stock > 0 || card.definition.supply.consumption === 0;
+}
+
 export function total<S extends object, P extends Policy>(card: Card<S, P>): number;
 export function total<S extends object>(card: Card<S>): number {
     return card.policy === "QUEUED" ? card.supply.stock + card.supply.pending : card.supply.stock;
