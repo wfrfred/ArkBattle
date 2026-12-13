@@ -1,114 +1,14 @@
-import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { hasMelee, melee } from "../../../../common/targeting.js";
-import {
-    roundHit,
-    createPrepared,
-    faceTarget,
-    type Attack,
-    type ScaledAttackTiming,
-} from "../../../../common/actions/attack.js";
+import { createSession } from "../session.js";
 
-import {
-    ref as actionRef,
-    setState,
-    type CapabilityDefinition,
-} from "../../../../../core/unit/capability/action/index.js";
-import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
-import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
-import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";
-import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
-import { allows } from "../../../../../core/restriction.js";
-import type { Melantha } from "./unit.js";
-
-export interface State {
-    readonly inSession: boolean;
-}
-
-type Host = Sided & Occupancy & Blocker & Offense & Range;
-
-const timing: ScaledAttackTiming = {
-    type: "SCALED",
-    beginTicks: 15,
-    durationTicks: 30,
-    triggers: [{ type: "RELEASE", offsetTicks: 14 }],
-    minScale: 0,
-    maxScale: null,
-};
-
-function createAttack(): Attack<State, object, Host> {
-    return createPrepared<State, object, Host>({
-        id: "normal-attack",
-        normalAttack: true,
-        initialize: (battle) => ({ state: battle, value: { inSession: false } }),
-        onStart(battle, host, self, action) {
-            battle = setState(battle, action, { inSession: true });
-
-            return faceTarget(battle, host, self);
-        },
-        onEnd: (battle, _host, _self, action, end) =>
-            end.type === "CANCELLED" ? setState(battle, action, { inSession: false }) : battle,
-        period: { type: "ATTACK_SPEED" },
-        applyWay: "MELEE",
-        prepare(battle, source, action) {
-            const self = source.get(battle)!;
-            const targets = melee(battle, self, resolveRange(self), 1);
-
-            return {
-                state: battle,
-                value:
-                    targets.length === 0
-                        ? null
-                        : {
-                              hitType: "PHYSICAL",
-                              targets,
-                              timing: action.state.inSession
-                                  ? { ...timing, beginTicks: 0 }
-                                  : timing,
-                              data: {},
-                          },
-            };
-        },
-        output: (battle, host, self) => {
-            const target = self.state.round.targets[0];
-            if (!canReceiveHp(battle, target)) {
-                return battle;
-            }
-
-            const source = host.get(battle)!;
-            const request = createRequest({
-                attackHit: roundHit(self.state.round),
-                source: host,
-                target,
-                applyWay: "MELEE",
-                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
-            });
-
-            return deal(battle, request).state;
-        },
+export function createNormal() {
+    const { attack, select } = createSession("normal-attack", {
+        type: "SCALED",
+        beginTicks: 15,
+        durationTicks: 30,
+        triggers: [{ type: "RELEASE", offsetTicks: 14 }],
+        minScale: 0,
+        maxScale: null,
     });
-}
 
-export function createNormal(): Pick<CapabilityDefinition<Melantha>, "definitions" | "select"> {
-    const attack = createAttack();
-
-    return {
-        definitions: [attack],
-        select(battle, self) {
-            const current = self.action.actions.get(attack)!;
-            if (
-                !hasMelee(battle, self, resolveRange(self)) ||
-                !allows(battle, { self, definition: attack }, self.action.restrictions)
-            ) {
-                if (current.execution === null && current.state.inSession) {
-                    battle = setState(battle, actionRef(current), { inSession: false });
-                }
-
-                return { state: battle, value: [] };
-            }
-
-            return { state: battle, value: [attack.id] };
-        },
-    };
+    return { definitions: [attack], select };
 }

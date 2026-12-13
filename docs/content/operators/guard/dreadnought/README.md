@@ -2,19 +2,23 @@
 
 ## 分支特性与一级模组
 
-- 基础：常规阻挡容量为 1，普通单目标近战物理输出，自身合格阻挡对象优先；已实现。原表 `character_table.char_208_melan`。支援机械 Castle-3（`char_286_cast3`）另有部署数量豁免和超长再部署时间，不是普通分支共性，尚未接入。
-- DRE-X：攻击被阻挡对象时赋予 1.15 的攻击力倍率。原表 `uniequip_002_franka`、`uniequip_002_nearl2` 的 `atk_scale`；耀骑士临光的装备另有 TOKEN 特性参数。未实现，阻挡关系的精确资格、公式入口及召唤物绑定待核。
-- DRE-Y：每次部署一次致死干预，避免直接退场并回复全部生命，同时最大生命降至原先的 40%、攻速 +30。原表 `uniequip_002_skadi` 的 `max_hp/hp_ratio/attack_speed`。未实现；生命归零干预优先级、最大生命变化与满血恢复顺序及可干预的事件类型待核（通用生命证据见 [Case 11](../../../../research/cases/11-damage-apply-and-hp-application.md)）。
+- 基础阻挡 1，普通单目标地面近战物理攻击，优先自身正在阻挡的合格对象。支援机械 Castle-3（`char_286_cast3`）另有部署数量豁免和超长再部署时间，尚未接入。
+- **DRE-X** 在每笔来源公式中检查目标。目标被任意单位阻挡，或自己正在阻挡其他单位，攻击倍率就乘一次 `atk_scale`（1.15）。临光和耀阳分别读取本体与 TOKEN 部件。该条件独立于临光 S3 的伤害类型。[Case 61](../../../../research/cases/61-dreadnought-block-and-sword.md)
+- **DRE-Y** 每次部署可赢得一次普通致命干预。有效不死或更早的干预已救下宿主时保留次数。胜者先以 1 HP 固定本笔实损，再应用最大生命最终倍率 0.4、攻速 +30，按新上限直接回复，保留部署、阻挡和技能。显式移除不触发。[Case 61](../../../../research/cases/61-dreadnought-block-and-sword.md) · [生命提交](../../../../architecture/vitality.md)
 
 ## 共享程序与边界
 
-- 基础阻挡容量使用标准 Blocker 配置，普通近战选敌直接取 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee`、`hasMelee`；尚无独立分支共享程序。
-- [玫兰莎](melantha.md) 的首轮／续轮攻击会话按实际动画能力表达（[Case 07](../../../../research/cases/07-action-timing-and-animation.md)），不是全分支特性；未来 X 的目标条件及 TOKEN 适用性、Y 单次部署的生命干预与后续属性是已知共享扩展轴，待实际接入核对。
+- 基础阻挡使用标准 Blocker；普通近战沿用 [melee / hasMelee](../../../../../src/content/common/targeting.ts)。
+- [session.ts](../../../../../src/content/operators/guard/dreadnought/session.ts) 供玫兰莎和斯卡蒂按各自时序装配 ThreePart 攻击。连续轮省略起手，离开会话、取消或切换形态后重新起手。[Case 07](../../../../research/cases/07-action-timing-and-animation.md)
+- [module.ts](../../../../../src/content/operators/guard/dreadnought/module.ts) 提供 X 的 `blockedAttack` 与 Y 的 `resolveRebirth`、`rebirth`。Y 的优先级和恢复后的专属行为由干员装配，二、三级天赋升级留在各自内容中。
 
 ## 已接入干员
 
 - [玫兰莎](melantha.md)（无模组）。
+- [斯卡蒂](skadi.md)（S1–3、深海猎人编队、DRE-X/Y 全阶段）。
+- [耀骑士临光](nearl-the-radiant-knight.md)（S1–3、耀阳、DRE-X/Y 全阶段）。
 
 ## 分支验收
 
-- 无独立 L3；基础行为沿用标准近战规则和[攻击会话公共代表](../../../../../test/content/actions/session.test.js)，[Roster](../../../../../test/content/operators/roster.test.js) 仅负责接入冒烟。
+- [无畏者 L3](../../../../../test/content/operators/guard/dreadnought/dreadnought.test.js) 验证双向阻挡资格随关系变化、免死竞争、实损与恢复、再次致命和重新部署。
+- [攻击会话代表](../../../../../test/content/actions/session.test.js) 验证首轮、续轮、失去目标和取消重入。[Roster](../../../../../test/content/operators/roster.test.js) 负责接入冒烟。
