@@ -4,14 +4,17 @@ import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { retreat, slot } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
-import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
+import { acquire, blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { createRequest, formula, output } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { at } from "../../../../../dist/core/battlefield/occupancy.js";
 import { canRetreat } from "../../../../../dist/core/unit/capability/deployable/index.js";
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { create } from "../../../../../dist/content/operators/vanguard/tactician/mitm/unit.js";
-import { advanceTo, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import * as vigil from "../../../../../dist/content/operators/vanguard/tactician/vigil/unit.js";
+import { resolve as resolveVigil, tokenId } from "../../../../../dist/content/operators/vanguard/tactician/vigil/parameters.js";
+import { tables } from "../../../../helpers/tables.js";
+import { advanceTo, deployOperator, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { deploy, mod, request, setup, wrecks } from "./scenario.js";
 
@@ -84,4 +87,21 @@ test("TAC-Y increases the target's taunt while blocked and only its own owner re
     assert.equal(blockerOf(state, enemy.ref), undefined);
     assert.equal(resolveTaunt(state, enemy.ref.get(state)), 0);
     near(calculate(owner), 100);
+});
+
+test("TAC-X reduces only incoming damage from the reinforcement's own blockee", () => {
+    const config = resolveVigil({
+        elite: 2, level: 90, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10,
+        module: { id: "uniequip_002_vigil", level: 1 },
+    }, tables);
+    const owner = deployOperator(vigil, config, [2, 1]);
+    const card = cards.all(owner.state).find(card => card.unitDefinition.id === tokenId);
+    const wolf = deploy(owner.state, card.ref, [3, 1]);
+    const enemy = target(wolf.state, [3.5, 1], { blockable: { volume: 1, restrictions: [] } });
+    const loss = state => damage(state, {
+        source: enemy.ref, target: wolf.value, attackHit: null, parameters: parameters(100, "TRUE"),
+    }).value.application.hpLoss;
+
+    near(loss(enemy.state), 100);
+    near(loss(acquire(enemy.state, wolf.value, enemy.ref)), 85);
 });
