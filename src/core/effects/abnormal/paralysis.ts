@@ -2,6 +2,7 @@ import { update } from "../../unit/operations.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../tick.js";
 import * as effects from "../../effect/index.js";
 import { ref } from "../../effect/effect.js";
+import { wins } from "../../effect/query.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Ref } from "../../common/ref.js";
 import type { Definition as EffectDefinition } from "../../effect/definition.js";
@@ -59,7 +60,9 @@ export function isParalysisExemptAction<D extends ActionInstance["definition"]>(
 
 const palsyingRestriction: Restriction<unknown> = { allows: () => false };
 
-export const palsyingStarted = key<Hook<Ref<Unit>, void>, Unit>("palsying.started");
+export type ParalysisHook = Hook<Ref<Unit>, void>;
+
+export const palsyingStarted = key<ParalysisHook, Unit>("palsying.started");
 
 export type PalsyingDefinition = EffectDefinition<object, Unit>;
 
@@ -118,11 +121,9 @@ export const palsyingImmunity: ImmunityDefinition = immunity("immunity/palsying"
 
 export const palsyingAnti: AntiDefinition = anti("anti/palsying", [palsying.id]);
 
-type Notification = Hook<Ref<Unit>, void>;
+export const paralysisOverflow = key<ParalysisHook, Unit>("paralysis.overflow");
 
-export const paralysisOverflow = key<Notification, Unit>("paralysis.overflow");
-
-export const paralysisTriggered = key<Notification, Unit>("paralysis.triggered");
+export const paralysisTriggered = key<ParalysisHook, Unit>("paralysis.triggered");
 
 function alive(battle: BattleState, host: Ref<Unit>): boolean {
     const unit = host.get(battle);
@@ -130,7 +131,11 @@ function alive(battle: BattleState, host: Ref<Unit>): boolean {
     return unit?.lifecycle === "ACTIVE" && (!hasVitality(unit) || isAlive(unit));
 }
 
-function notify(battle: BattleState, host: Ref<Unit>, event: Key<Notification, Unit>): BattleState {
+function notify(
+    battle: BattleState,
+    host: Ref<Unit>,
+    event: Key<ParalysisHook, Unit>,
+): BattleState {
     return dispatch(battle, host, undefined, {
         candidates: (state) => host.get(state)?.hooks.get(event) ?? [],
         find: (state, id) => host.get(state)?.hooks.find(event, id),
@@ -185,7 +190,11 @@ export interface ParalysisLimitState {
     readonly limit: number;
 }
 
-export function paralysisLimit(limit: number): EffectDefinition<ParalysisLimitState, Unit> {
+export type ParalysisLimitEffect = effects.Effect<ParalysisLimitState, Unit>;
+
+export type ParalysisLimitDefinition = EffectDefinition<ParalysisLimitState, Unit>;
+
+export function paralysisLimit(limit: number): ParalysisLimitDefinition {
     assertPositiveSafeInteger(limit, "paralysis stack limit");
 
     if (limit > MAX_STACKS) {
@@ -210,10 +219,7 @@ function enforceLimit(battle: BattleState, self: ParalysisEffect): BattleState {
 
     for (const provider of effects
         .forHost(battle, host)
-        .filter(
-            (effect): effect is effects.Effect<ParalysisLimitState, Unit> =>
-                effect.definition.id === LIMIT,
-        )) {
+        .filter((effect): effect is ParalysisLimitEffect => effect.definition.id === LIMIT)) {
         if (isEffectiveEffect(battle, provider)) {
             limit = Math.min(limit, provider.state.limit);
         }
@@ -234,7 +240,9 @@ function enforceLimit(battle: BattleState, self: ParalysisEffect): BattleState {
     return battle;
 }
 
-export function paralysisRetention(probability: number): EffectDefinition<object, Unit> {
+export type ParalysisRetentionDefinition = EffectDefinition<object, Unit>;
+
+export function paralysisRetention(probability: number): ParalysisRetentionDefinition {
     assertNonnegativeNumber(probability, "paralysis retention probability");
 
     if (probability > 1) {
@@ -251,7 +259,12 @@ export function paralysisRetention(probability: number): EffectDefinition<object
 function consume(battle: BattleState, self: ParalysisEffect): BattleState {
     const provider = effects
         .forHost(battle, self.ref.host)
-        .find((effect) => effect.definition.id === RETENTION && isEffectiveEffect(battle, effect));
+        .find(
+            (effect) =>
+                effect.definition.id === RETENTION &&
+                isEffectiveEffect(battle, effect) &&
+                wins(battle, effect),
+        );
     const group = provider?.definition.group;
     if (group?.type === "DEFAULT") {
         const retained = chance(battle, group.priority);

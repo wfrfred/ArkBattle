@@ -267,6 +267,19 @@ test("only the winning retention rolls once, before tremor interrupts and trigge
     ]);
 });
 
+test("paralysis consumes a layer without rolling before the winning retention component activates", () => {
+    const { state, host } = setup();
+    const previous = effects.install(applyParalysis(state, host, 1), host, paralysisRetention(1), effectInitial);
+    const work = effects.setGroupPriority(previous.state, previous.value, -1);
+    const parent = effects.composeEffect({
+        id: "test/retention", group: null, initialize: () => ({}),
+        onEnable: current => triggerParalysis(current, host),
+    }, [paralysisRetention(0)]);
+    const result = effects.install(work, host, parent, effectInitial);
+    assert.equal(layers(result.state, host), 0);
+    assert.equal(result.state.execution.rngState, work.execution.rngState);
+});
+
 test("decay ignores retention and emits neither a trigger nor a tremor", () => {
     const { state, host } = setup();
     let work = effects.install(state, host, resistance(1), effectInitial).state;

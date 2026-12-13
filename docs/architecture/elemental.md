@@ -34,7 +34,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 - `applyParalysis(battle, host, count)` 逐层施加，所有来源在同一宿主上共享一份无限期 STACK。每层都经过 Effect 准入。标准神经爆发先检查 `paralysisImmunity`，未免疫时施加三次一层，免疫时仍结算元素 HP 伤害。直接施加者自行决定是否检查这项普通免疫。`paralysisAnti` 清除已有层并拒绝新层。
 - `paralysisStacks` 读取实际持有层数。`isParalyzed` 只承认有效且未被普通麻痹免疫屏蔽的层。免疫期间保留层与掉层时钟。无 Action 能力的宿主也可持有麻痹层。
 - 默认上限三层。`paralysisLimit(limit)` 是可绑定接触作用域的 Effect，接受一至三的整数，多个生效限额取最小值。加层或降限时先截到当前上限，每超出一层向宿主派发一次 `paralysisOverflow`。撤限不返还溢出层。每次通知都能同步改变后续加层的条件。
-- `paralysisRetention(probability)` 使用 DEFAULT 组按保层概率竞争，概率范围为 [0, 1]。原位调权只改变组内胜者，抽样读取胜者配置的概率。触发时有有效提供者才按赢家的概率抽一次，成功保留，失败或无提供者扣一层。保层不影响释放拒绝、震颤和触发通知。
+- `paralysisRetention(probability)` 使用 DEFAULT 组按保层概率竞争，概率范围为 [0, 1]。原位调权只改变组内胜者。触发时仅当当前胜者有效，才按其定义中配置的概率抽一次，成功保留，失败扣一层。没有有效胜者时不抽样，直接扣一层。组合效果同步重入时，即使旧提供者仍为 ACTIVE，只要新胜者尚未生效，也遵守此规则。保层不影响释放拒绝、震颤和触发通知。
 
 #### 两个触发时点
 
@@ -51,7 +51,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 `triggerParalysis(battle, host)` 对当前麻痹层执行强制触发。先尝试安装尚未启用的独立 `palsying`，结算保层或扣层，再请求启用震颤。这样两秒触发引起的行动结束回调无法追溯改变本次保层抽样。震颤免疫抑制生效，Anti 拒绝安装，两者都不阻止层数结算。震颤固定持续半秒，用不可抵抗的 DEADLINE 表达。生效时施加控制限制并取消行动，提前解除后沿用原冷却，不另设恢复期。
 
-三个宿主通知都使用 `Hook<Ref<Unit>, void>`。除逐层溢出的 `paralysisOverflow` 外，两个震颤通知的触发条件各自独立。
+三个宿主通知都使用 `ParalysisHook`（`Hook<Ref<Unit>, void>`）。除逐层溢出的 `paralysisOverflow` 外，两个震颤通知的触发条件各自独立。
 
 - `palsyingStarted` 在震颤从无效变为有效时派发，位于施加控制限制后、震颤取消行动前。直接赋予和解除免疫可产生上升沿，重叠生效不重复派发。Miss.Christine 订阅该通知。
 - `paralysisTriggered` 在麻痹触发、保层或扣层结算后，确认宿主仍存活且有有效震颤时派发。真言 T1 可订阅该通知。仅直接赋予震颤、解除免疫或自然掉层都不产生它。

@@ -189,7 +189,11 @@ export {
 
 export {
     type ParalysisExemptAction,
+    type ParalysisHook,
     type ParalysisLimitState,
+    type ParalysisLimitEffect,
+    type ParalysisLimitDefinition,
+    type ParalysisRetentionDefinition,
     type PalsyingDefinition,
     type ParalysisImmunityDefinition,
     paralysisExemptAction,
