@@ -29,7 +29,7 @@ function reduceGuardCosts(
         return battle;
     }
     for (const card of cards.all(battle)) {
-        if (card.units.length !== 0 || !isGuard(card)) {
+        if (!isGuard(card) || !cards.isInHand(battle, card)) {
             continue;
         }
 

@@ -67,10 +67,17 @@ function deckSetup(overrides) {
 function deploy(state, card, tilePosition) {
     return cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
 }
-test("Wild Mane talent discounts waiting guard cards up to five stacks, consumed only on next successful guard deployment", () => {
+test("Wild Mane talent discounts only in-hand guard cards up to five stacks, consumed only on next successful guard deployment", () => {
     const { state: initial, wild, guard } = deckSetup({ module: moduleX });
-    let state = initial;
-    for (let count = 1; count <= 6; count++) {
+    let state = cards.setSelectionRestriction(initial, guard, {
+        id: "test/excluded",
+        group: null,
+        value: { allows: (_, { purpose }) => purpose !== "IN_HAND" },
+    });
+    for (let count = 0; count <= 6; count++) {
+        if (count === 1) {
+            state = cards.removeSelectionRestriction(state, guard, "test/excluded");
+        }
         const entered = deploy(state, wild, [0, 0]);
         assert.ok(entered.value);
         state = entered.state;
