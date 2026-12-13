@@ -10,6 +10,8 @@
 
 ## 共享程序与边界
 
+- [attack.ts](../../../../../src/content/operators/vanguard/tactician/attack.ts) 的主人普攻按仇恨从范围内可伤害的 DEFAULT 地面、空中目标中选一名。四人的主段均按攻击周期缩放，渡桥和缪尔赛思无额外起手，伺夜和可露希尔在[连续攻击](../../../../../src/content/common/actions/session.ts)中省去后续起手。追踪弹沿用本轮命中样本，命中时重读来源攻击力，来源已移除则使用发射快照。
+- 可露希尔 S2、S3 扩大选敌范围并允许多目标，S2 对每个目标各发一弹，S3 直接结算。伺夜 S3 对同一目标连发三弹，原轮中断即停止后续发射。每弹先处理阻挡附伤，再复查目标能否接收主伤害。
 - [card.ts](../../../../../src/content/operators/vanguard/tactician/card.ts) 的 `supplyHooks` 按主人身份和召唤物 ID 复用选点牌，主人每次入场将库存设为 1 并清除冷却。[owner.ts](../../../../../src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
 - [主人选卡限制](../../../../../src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。所有投放都要求主人在场。援军的 `acceptsUnitPlacement` 要求无方向、支援槽为空，按当前主人的位置、朝向和攻击范围校验落点，渡桥和伺夜使用 `lowlandSite`，流形与指挥中心使用 `allSite`，支持合法高低地。
 - [token.ts](../../../../../src/content/operators/vanguard/tactician/token.ts) 按主人养成与技能槽位解析援军，单级技能固定一级，多级跟随主人。基础定义携带主人身份，点态、额外援军及特殊形态由各自内容装配。

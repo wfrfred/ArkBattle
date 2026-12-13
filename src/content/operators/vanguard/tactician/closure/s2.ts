@@ -17,9 +17,10 @@ import * as vitality from "../../../../../core/unit/capability/vitality/index.js
 import { all, compose, optional, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { create, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
+import { trackingOutput } from "../attack.js";
 import { reinforcements } from "../owner.js";
 import { isRallyPoint } from "../rally-point.js";
-import { skillTargets, trackingOutput } from "./attack.js";
+import { mainTiming, skillTargets } from "./attack.js";
 import { periodicIncome } from "./income.js";
 import type { Skill } from "./parameters.js";
 import { coverage, markFor, type OnMark } from "./summons/unit.js";
@@ -102,29 +103,29 @@ function observeDeployments(battle: BattleState, active: Ref<skills.Activation<S
     battle = observers.setHook(battle, observers.removed, {
         id,
         priority: 0,
-        invoke(state, { unit, reason }) {
-            const current = active.get(state);
+        invoke(battle, { unit, reason }) {
+            const current = active.get(battle);
             if (
                 current?.lifecycle === "ACTIVE" &&
                 (reason === "REDEPLOY_SELF" || reason === "REDEPLOY_EXTERNAL") &&
                 hasDeployable(unit) &&
                 unit.deployable.card !== null
             ) {
-                state = skills.setActivationState(state, active, {
+                battle = skills.setActivationState(battle, active, {
                     ...current.state,
                     moving: new Set(current.state.moving).add(unit.deployable.card),
                 });
             }
 
-            return { state, value: undefined };
+            return { state: battle, value: undefined };
         },
     });
 
     return observers.setHook(battle, observers.entered, {
         id,
         priority: 0,
-        invoke(state, unit) {
-            const current = active.get(state);
+        invoke(battle, unit) {
+            const current = active.get(battle);
             if (
                 current?.lifecycle !== "ACTIVE" ||
                 !hasDeployable(unit) ||
@@ -133,27 +134,27 @@ function observeDeployments(battle: BattleState, active: Ref<skills.Activation<S
                 unit.definition.profession.base === "TOKEN" ||
                 unit.definition.profession.base === "TRAP"
             ) {
-                return { state, value: undefined };
+                return { state: battle, value: undefined };
             }
 
             const { card } = unit.deployable;
             if (current.state.moving.has(card)) {
                 const moving = new Set(current.state.moving);
                 moving.delete(card);
-                state = skills.setActivationState(state, active, { ...current.state, moving });
+                battle = skills.setActivationState(battle, active, { ...current.state, moving });
             } else if (
-                reinforcements(state, active.host)
+                reinforcements(battle, active.host)
                     .filter(isRallyPoint)
                     .some((center) => coverage(center)(unit))
             ) {
                 const refunds = [
                     ...current.state.refunds,
-                    { target: ref(unit), tick: state.tick + 1 },
+                    { target: ref(unit), tick: battle.tick + 1 },
                 ];
-                state = skills.setActivationState(state, active, { ...current.state, refunds });
+                battle = skills.setActivationState(battle, active, { ...current.state, refunds });
             }
 
-            return { state, value: undefined };
+            return { state: battle, value: undefined };
         },
     });
 }
@@ -200,20 +201,13 @@ export function createS2(skill: S2, normal: string) {
         applyWay: "RANGED",
         hitType: "PHYSICAL",
         period: { type: "ATTACK_SPEED" },
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 30,
-            triggers: [{ type: "RELEASE", offsetTicks: 12 }],
-            minScale: 0,
-            maxScale: 1,
-        },
+        timing: mainTiming,
         select: (battle, host) => ({
             state: battle,
             value: skillTargets(battle, host.get(battle)!, skill.targets, []),
         }),
         onStart: faceTarget,
-        output: trackingOutput("projectile_chr_closur_s2"),
+        output: trackingOutput({ id: "projectile_chr_closur_s2", speedPerSecond: 10 }),
     });
     const onMark = defense(skill);
     const bonus = offense.setAttackContribution({

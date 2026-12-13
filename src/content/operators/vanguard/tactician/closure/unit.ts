@@ -36,7 +36,11 @@ export function create(parameters: Parameters): Closure["definition"] {
     if (skill.type === "S1") {
         return {
             ...unit,
-            action: { ...action, definitions: [normal.attack], select: normal.select },
+            action: {
+                ...action,
+                definitions: [normal.attack],
+                select: (battle, self) => normal.select(battle, self, null),
+            },
             skill: { definition: createS1(skill) },
             hooks: hooks(),
         };
@@ -54,7 +58,7 @@ export function create(parameters: Parameters): Closure["definition"] {
                 normal.select(
                     battle,
                     self,
-                    self.skill.activation?.lifecycle === "ACTIVE" ? program.attack.id : undefined,
+                    self.skill.activation?.lifecycle === "ACTIVE" ? [program.attack.id] : null,
                 ),
         },
         skill: { definition: program.skill },

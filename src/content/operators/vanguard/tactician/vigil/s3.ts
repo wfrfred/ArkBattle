@@ -18,7 +18,7 @@ import {
 } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { activeOwner, type Owner } from "../../../common/summon-owner.js";
-import { createShots, targets } from "./attack.js";
+import { createShot, shotSnapshot, targets, timing } from "../attack.js";
 import type { Skill } from "./parameters.js";
 import type { WolfAttack } from "./summons/attack.js";
 import { blockedByPack } from "./talent.js";
@@ -54,32 +54,43 @@ function extraDamage(
 
 export function createS3(skill: Extract<Skill, { type: "S3" }>) {
     const opening = startup.create("vigil/s3-opening", 1);
+    const launches = [
+        "projectile_chr_vigil_s3_1",
+        "projectile_chr_vigil_s3_2",
+        "projectile_chr_vigil_s3_3",
+    ].map((id) =>
+        createShot({ id, speedPerSecond: 10 }, (battle, host, target, attackHit) => {
+            const owner = host.get(battle);
+
+            return owner?.lifecycle === "ACTIVE" && blockedByPack(battle, host, target)
+                ? extraDamage(battle, host, target, attackHit, owner, "RANGED", skill.artsScale)
+                : battle;
+        }),
+    );
     const volley = createAttack<Vigil>({
         id: "vigil/s3-attack",
         hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 30,
-            minScale: 0,
-            maxScale: null,
-            triggers: [{ type: "RELEASE", offsetTicks: 1 }],
-        },
-        select: (battle, host) => ({ state: battle, value: targets(battle, host) }),
+        timing: timing({ beginTicks: 0, releaseTicks: 1, minScale: 0, maxScale: null }),
+        select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!, 1) }),
         onStart: faceTarget,
-        output: createShots(
-            ["projectile_chr_vigil_s3_1", "projectile_chr_vigil_s3_2", "projectile_chr_vigil_s3_3"],
-            (battle, host, target, attackHit) => {
-                const owner = host.get(battle);
+        output(battle, host, self) {
+            const { round } = self.state;
+            const shot = shotSnapshot(battle, host.get(battle)!, round);
+            const execution = ref(self);
 
-                return owner?.lifecycle === "ACTIVE" && blockedByPack(battle, host, target)
-                    ? extraDamage(battle, host, target, attackHit, owner, "RANGED", skill.artsScale)
-                    : battle;
-            },
-        ),
+            for (const launch of launches) {
+                if (execution.get(battle)?.lifecycle !== "ACTIVE") {
+                    break;
+                }
+
+                battle = launch(battle, host, round.targets[0], shot);
+            }
+
+            return battle;
+        },
     });
 
     function wolfAttack(owner: Owner): WolfAttack {
