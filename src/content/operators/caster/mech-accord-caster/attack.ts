@@ -85,8 +85,7 @@ export function paired<U extends Operator, P extends DroneSlots>(
     hit: Hit<U>,
     multiplier = 1,
 ) {
-    const fireBody = createProjectile(bodyId, hit);
-    const fireDrone = createProjectile(droneId, hit);
+    const fire = createVolley<U, P>(bodyId, [droneId], hit, hit);
 
     return (
         battle: BattleState,
@@ -94,21 +93,45 @@ export function paired<U extends Operator, P extends DroneSlots>(
         target: Ref<Unit & Vitality>,
         action: Ref<actions.Action<P>>,
         attackHit: AttackHit,
+    ) => fire(battle, unit, target, action, attackHit, parameters, 1, multiplier);
+}
+
+export function createVolley<U extends Operator, P extends DroneSlots>(
+    bodyId: string,
+    droneIds: readonly string[],
+    bodyHit: Hit<U>,
+    droneHit: Hit<U>,
+) {
+    const fireBody = createProjectile(bodyId, bodyHit);
+    const drones = droneIds.map((id) => createProjectile(id, droneHit));
+
+    return (
+        battle: BattleState,
+        unit: U,
+        target: Ref<Unit & Vitality>,
+        action: Ref<actions.Action<P>>,
+        attackHit: AttackHit,
+        parameters: StackParameters,
+        count: number,
+        multiplier = 1,
     ) => {
+        const host = ref(unit);
         battle = fireBody(
             battle,
-            ref(unit),
+            host,
             target,
             snapshotAttack(battle, unit, multiplier, attackHit),
         );
+        // Ordinary funnels share the first ability's advance, including newly unlocked slots.
         const advanced = advanceDrone(battle, action, target, parameters, 0);
+        battle = advanced.state;
+        const snapshot = snapshotAttack(battle, unit, multiplier * advanced.value, attackHit);
 
-        return fireDrone(
-            advanced.state,
-            ref(unit),
-            target,
-            snapshotAttack(advanced.state, unit, multiplier * advanced.value, attackHit),
-        );
+        for (let slot = 0; slot < count; slot++) {
+            battle = drones[slot]!(battle, host, target, snapshot);
+        }
+
+        return battle;
     };
 }
 

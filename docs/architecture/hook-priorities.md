@@ -104,6 +104,7 @@
 | 优先级 | 机制 | 依据与顺序 |
 | ---: | --- | --- |
 | 2 | [凛御银灰给受益者的开局加成](../../src/content/operators/vanguard/strategist/silverash-the-reignfrost/opening.ts) | 通过投放输入注入，先交付攻击、技力，再执行受益者的技能入场程序。本人走下方 0 级程序。 |
+| 2 | [荒芜拉普兰德的叙拉古编队加成](../../src/content/operators/caster/mech-accord-caster/lappland-the-decadenza/talent.ts) | [每次部署的初始技力](../content/operators/caster/mech-accord-caster/lappland-the-decadenza.md)在技能入场前交付，沿用编队初始技力的 2 级。同级按登记顺序。 |
 | 1 | [策士首次部署优惠](../../src/content/operators/vanguard/strategist/module.ts) | [凛御银灰](../content/operators/vanguard/strategist/silverash-the-reignfrost.md)首次重排前按原牌序取最左卡牌。 |
 | 1 | [乌尔比安天赋](../../src/content/operators/guard/crusher/ulpianus/talent.ts) | 先建计数器，[S3 入场](../../src/content/operators/guard/crusher/ulpianus/s3/movement.ts)才能恢复层数。 |
 | 1 | [耀骑士临光穿透](../../src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts) | 先提供物理穿透。落地真伤本身不依赖穿透，单凭该伤害无法说明提前的必要性。 |

@@ -1,4 +1,4 @@
-// Contract: [Mech-accord caster drone (Click)](../../../../../docs/content/operators/caster/mech-accord-caster/click.md). [Kjera](../../../../../docs/content/operators/caster/mech-accord-caster/kjera.md).
+// Contract: [Mech-accord caster](../../../../../docs/content/operators/caster/mech-accord-caster/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
@@ -17,6 +17,8 @@ import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { resolve as resolveKjera } from "../../../../../dist/content/operators/caster/mech-accord-caster/kjera/parameters.js";
 import { create as createKjera } from "../../../../../dist/content/operators/caster/mech-accord-caster/kjera/unit.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { resolve as resolveDecadenza } from "../../../../../dist/content/operators/caster/mech-accord-caster/lappland-the-decadenza/parameters.js";
+import { create as createDecadenza } from "../../../../../dist/content/operators/caster/mech-accord-caster/lappland-the-decadenza/unit.js";
 
 const profile = { elite: 2, level: 70, skillIndex: 0, skillLevel: 10, potential: 1, trust: 100, module: null };
 
@@ -110,4 +112,30 @@ test("Multiple remote slots retain their own consecutive-target stacks", () => {
         locks(s).every(p => p.state.target === second.ref), 110);
     const switched = state.events.filter(e => e.type === "DAMAGE").map(e => e.amount / resolveAttack(state, source.ref.get(state)));
     assert.ok(switched.length >= 2 && switched.slice(0, 2).every(scale => Math.abs(scale - 0.20) < 1e-7));
+});
+
+test("FUN-X ordinary drones share one advance per volley and only slot zero carries it into independent attacks", () => {
+    const p = resolveDecadenza(
+        { ...profile, module: { id: "uniequip_002_whitw2", level: 1 } },
+        tables,
+    );
+    const source = placeOperator(battle(), createDecadenza(p), [1, 1]);
+    const victim = enemy(source.state, [3, 1]);
+    const scales = (state) =>
+        state.events
+            .filter((e) => e.type === "DAMAGE")
+            .map((e) => e.amount / resolveAttack(state, source.ref.get(state)));
+    let state = victim.state;
+    for (const expected of [0.35, 0.5]) {
+        state = advanceUntil(state, (s) => scales(s).length === 3, 60);
+        const [body, first, second] = scales(state);
+        near(body, 1);
+        near(first, expected);
+        near(second, expected);
+    }
+    state = step(state, []);
+    state = chargeAndRequest(state, source.ref, 100);
+    const [first, second] = scales(state);
+    near(first, 0.65);
+    near(second, 0.35);
 });

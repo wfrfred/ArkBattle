@@ -1,6 +1,7 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import { sampleHit } from "../../../../core/unit/capability/offense/index.js";
-import type { State as BattleState } from "../../../../core/battle/index.js";
+import type { Effect } from "../../../../core/effect/index.js";
+import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
@@ -17,10 +18,12 @@ import { advanceDrone, initialDrones, type DroneSlots, type StackParameters } fr
 
 type Caster = Operator & actions.ActionCapability & SkillCapability;
 
+export type LockScope = ActivationRef | Ref<Effect>;
+
 interface Lock<U extends Caster> {
     readonly host: Ref<U>;
     readonly target: Ref<Unit>;
-    readonly activation: ActivationRef;
+    readonly activation: LockScope;
     readonly action: Ref<actions.Action<RemoteDrones<U>>>;
     readonly slot: number;
     readonly nextAttackTick: number;
@@ -63,15 +66,12 @@ function setLock<U extends Caster>(
     });
 }
 
-export function createRemote<U extends Caster>(
-    parameters: StackParameters,
-    bodyId: string,
+export function createLocks<U extends Caster>(
+    stacks: (battle: BattleState, host: Ref<U>) => StackParameters,
     droneIds: readonly string[],
     hit: Hit<U>,
     eligible: LockTarget<U>,
 ) {
-    const fireBody = createProjectile(bodyId, hit);
-
     function attack(battle: BattleState, self: projectiles.Projectile<Lock<U>>) {
         const { host, target, activation, action, nextAttackTick, slot } = self.state;
         const unit = host.get(battle);
@@ -97,7 +97,13 @@ export function createRemote<U extends Caster>(
             },
         });
         const sampled = sampleHit(battle, unit, "ARTS");
-        const advanced = advanceDrone(sampled.state, action, target, parameters, slot);
+        const advanced = advanceDrone(
+            sampled.state,
+            action,
+            target,
+            stacks(sampled.state, host),
+            slot,
+        );
 
         return hit(
             advanced.state,
@@ -129,6 +135,73 @@ export function createRemote<U extends Caster>(
         return { ...initialDrones(drones.length), locks: drones.map(() => null) };
     }
 
+    function acquire(
+        battle: BattleState,
+        host: Ref<U>,
+        action: Ref<actions.Action<RemoteDrones<U>>>,
+        activation: LockScope,
+        slot: number,
+        select: (battle: BattleState, unit: U) => Result<Ref<Unit> | null>,
+    ) {
+        const unit = host.get(battle);
+        if (unit?.lifecycle !== "ACTIVE" || activation.get(battle)?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+
+        const previous = action.get(battle)?.state.locks[slot]?.get(battle);
+        if (previous !== undefined) {
+            if (
+                previous.lifecycle === "ACTIVE" &&
+                previous.state.activation === activation &&
+                eligible(battle, unit, previous.state.target) !== undefined
+            ) {
+                return battle;
+            }
+
+            battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
+        }
+
+        const source = host.get(battle);
+        if (
+            source?.lifecycle !== "ACTIVE" ||
+            activation.get(battle)?.lifecycle !== "ACTIVE" ||
+            action.get(battle) === undefined
+        ) {
+            return battle;
+        }
+
+        const { state, value: target } = select(battle, source);
+        const receiver = target === null ? undefined : eligible(state, source, target);
+        if (target === null || receiver === undefined) {
+            return state;
+        }
+
+        const definition = drones[slot]!;
+        const initialized = projectiles.initialize<Lock<U>, object, typeof definition>(state, {
+            definition,
+            side: source.side.value,
+            position: receiver.position,
+            state: { host, target, activation, action, slot, nextAttackTick: state.tick },
+        });
+        battle = setLock(initialized.state, action, slot, ref(initialized.value));
+
+        return projectiles.add(battle, initialized.value);
+    }
+
+    return { initialize, acquire };
+}
+
+export function createRemote<U extends Caster>(
+    parameters: StackParameters,
+    bodyId: string,
+    droneIds: readonly string[],
+    hit: Hit<U>,
+    eligible: LockTarget<U>,
+) {
+    const fireBody = createProjectile(bodyId, hit);
+
+    const { initialize, acquire } = createLocks<U>(() => parameters, droneIds, hit, eligible);
+
     function fire(
         battle: BattleState,
         unit: U,
@@ -145,55 +218,11 @@ export function createRemote<U extends Caster>(
         const activation = ref(active);
         battle = fireBody(battle, host, target, snapshotAttack(battle, unit, 1, attackHit));
 
-        for (const [slot, definition] of drones.entries()) {
-            const currentHost = host.get(battle);
-            if (
-                currentHost?.lifecycle !== "ACTIVE" ||
-                activation.get(battle)?.lifecycle !== "ACTIVE"
-            ) {
-                break;
-            }
-
-            const previous = action.get(battle)?.state.locks[slot]?.get(battle);
-            if (previous !== undefined) {
-                if (
-                    previous.lifecycle === "ACTIVE" &&
-                    previous.state.activation === activation &&
-                    eligible(battle, currentHost, previous.state.target) !== undefined
-                ) {
-                    continue;
-                }
-
-                battle = projectiles.remove(battle, ref(previous), "EXPLICIT");
-            }
-
-            const current = action.get(battle);
-            const source = host.get(battle);
-            const targetUnit = source === undefined ? undefined : eligible(battle, source, target);
-            if (
-                current === undefined ||
-                source?.lifecycle !== "ACTIVE" ||
-                activation.get(battle)?.lifecycle !== "ACTIVE" ||
-                targetUnit === undefined
-            ) {
-                break;
-            }
-
-            const initialized = projectiles.initialize<Lock<U>, object, typeof definition>(battle, {
-                definition,
-                side: source.side.value,
-                position: targetUnit.position,
-                state: {
-                    host,
-                    target,
-                    activation,
-                    action,
-                    slot,
-                    nextAttackTick: battle.tick,
-                },
-            });
-            battle = setLock(initialized.state, action, slot, ref(initialized.value));
-            battle = projectiles.add(battle, initialized.value);
+        for (let slot = 0; slot < droneIds.length; slot++) {
+            battle = acquire(battle, host, action, activation, slot, (state) => ({
+                state,
+                value: target,
+            }));
         }
 
         return battle;
@@ -205,7 +234,7 @@ export function createRemote<U extends Caster>(
 export function removeRemotes<U extends Caster>(
     battle: BattleState,
     action: actions.Action<RemoteDrones<U>>,
-    activation: ActivationRef,
+    activation: LockScope,
 ) {
     for (const lock of action.state.locks) {
         if (lock?.get(battle)?.state.activation === activation) {
