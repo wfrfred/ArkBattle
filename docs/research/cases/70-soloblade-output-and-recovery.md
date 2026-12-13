@@ -14,3 +14,9 @@
 - SBL-Y 二／三级的第二天赋有两个 ToggleablePassiveBuffAbility。角色本体 BlockedToggleChecker 要求实际阻挡数为零，装备的 HpRatioToggleChecker 读装备黑板 0.3，`_useLTForMax=0`。两者安装同一 `helage_t_2[a]` DEFAULT、单有效组的自然 HP 回复速度。二者均成立时仍只获一份，阻挡敌人时恰好 30% 也获得回复。原生该比较使用带小容差的 Between，项目用现行浮点政策表达为 ≤30%。X 的门槛和 Y 的门槛必须分别取其实际比较。[实际组件](../evidence/soloblade-20261211/prefabs.json) · [Case 64 的同型比较](64-fighter-threshold-and-bellone.md)
 - Y 一至三级的 `helage_trait_e` 一次性归零保护按事件 27 默认优先级 0 竞争。`_dontConsumeWhenUndeadable=true`，`_blockThisHpSet=false`。已有不死或其他先成功的普通免死保护保留本机会。只有实际胜者在事件 82 装配 0.01 秒的 `helage_trait_e[heal]`。子效果结束时先按当前最大生命的 30% 发起普通自身治疗，忽略 HealFree、保留 Modifier 事件，再结束该部署的免死效果。治疗倍率及容量钳制适用；没有重选目标、撤退、净化或重置技能。与按百分比直接恢复的无畏者 Y 有不同的治疗后继。[当前指令](../evidence/soloblade-20261211/native.json) · [Case 11](11-damage-apply-and-hp-application.md) · [Case 61](61-dreadnought-block-and-sword.md)
 - 项目用同实例 1 HP 政策保留正常致命提交的实损报告，在本次提交成功后一次性消费并完成普通自疗。正常产生归零候选的伤害（含流失）及负向调整可介入；已被保护为非致命、已被取消、直接撤回和显式离场不消费。1 HP 与治疗额相加，仍受上限约束。0.01 秒回调按既定 Tick 政策折叠，此处不引入独立复活或短时无敌状态。[Vitality](../../architecture/vitality.md)
+
+## 新月与弦月的第二击
+
+2026-12-13 补核。[两个 MultiMeleeAttack](../evidence/soloblade-20261211/prefabs.json) 均为 FROM_OWNER、逐段更新施放名单。两份 `_selector` 都是空指针，`_alwaysIncludeTarget=1`，`_allowNoTarget=0`，`_refreshInputTargetOnCheckSpell=0`。在 [CheckAnotherSpell](../evidence/b5-splash-caster-20261211/native.json) 的普通路径中，刷新开关为零跳过输入重绑。[UpdateTargets](../evidence/instructor-20261211/native.json) 在选择器为空时跳过范围搜索，仍可补回存活的原输入。两者与[帕拉斯 S1](69-instructor-pallas.md)相同。[逐段更新](27-attack-additions-and-damage-events.md)与[重新取得输入](33-targeting-and-targetable-pipeline.md)是两步。
+
+首段击倒原目标时，即使旁边仍有可选敌人，第二段也没有输出，精二武者特性只尝试一次 70 自疗。原目标仍存活时两段各自输出和回复。满月另有多目标选择器，释放时正常搜索。结论来自同版静态分支，未覆盖热更与实机。

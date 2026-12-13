@@ -2,19 +2,21 @@
 
 ## 分支特性与一级模组
 
-- 基础：排除在通常友方治疗目标外，普通攻击近战单体物理输出；每笔敌方 HP 伤害输出（排除 LOSS）触发自身固定回复，在目标伤判前执行，因此闪避／抵挡不否决回复。恢复值随精英阶段变化（30／50／70）。已实现；原表 `character_table.char_337_utage` 的 `value`，见 [Case 28](../../../../research/cases/28-damage-hooks-and-event-granularity.md)。
-- SBL-X：当前生命严格低于 50% 时施加 25% 标准庇护，回到门槛即取消，按同名效果竞争。已实现；`uniequip_002_helage`、`uniequip_002_noirc2` 的隐藏键 10 `hp_ratio/damage_resistance`，具体来源见[宴](utage.md)。
-- SBL-Y：每次部署一次致死干预，保留在场身份并回复 30% 生命；原表 `uniequip_003_helage` 的 `hp_ratio`、`uniequip_003_zuole` 的隐藏键 10_root。未实现，致死拦截优先级、适用事件、生命恢复时点及一次机会的消费资格待核（通用生命机制见 [Case 11](../../../../research/cases/11-damage-apply-and-hp-application.md)）。
+- 普攻为单目标近战物理。先取本人实际阻挡的合法对象，再按有效范围内地面普通目标的仇恨补选。起手目标失效时普攻不换人。复用[近战选敌](../../../../../src/content/common/targeting.ts)和[近战输出](../../../../../src/content/operators/common/attack.ts)，具体动画时序和技能释放规则由个人提供。见 [Case 33](../../../../research/cases/33-targeting-and-targetable-pipeline.md)。
+- 通常 HP 治疗选择排除本人。每笔合格 HP 伤害输出先发起固定自疗，按精英阶段取原表 `value`（30／50／70），后续闪避、抵挡均不撤回。宴要求目标为敌方，赫拉格无此附加条件。生命流失、元素损伤及直接调整不触发。见 [Case 28](../../../../research/cases/28-damage-hooks-and-event-granularity.md) 与 [Case 70](../../../../research/cases/70-soloblade-output-and-recovery.md)。
+- SBL-X 已实现。HP 严格低于 50% 获得 25% 标准庇护，回到门槛撤销，同名取强。取装备隐藏天赋的 `hp_ratio/damage_resistance`。
+- SBL-Y 已实现赫拉格的部署级一次免死。默认优先级 0 参与[生命提交](../../../../architecture/vitality.md)，已有不死或前序保护已使候选存活时保留机会。伤害、流失、负向调整实际触发后，先提交 1 HP，再按当前 MaxHP 的 30% 普通自疗，受治疗倍率及容量影响；撤退和显式离场不触发。见 [Case 70](../../../../research/cases/70-soloblade-output-and-recovery.md) 与[装备配置](../../../../research/evidence/soloblade-20261211/tables.json)。
 
 ## 共享程序与边界
 
-- [trait.ts](../../../../../src/content/operators/guard/soloblade/trait.ts) 的 `attackHealing` 安装标准 `healFree` 和来源伤害输出回复；禁疗按项目政策仅限制普通选择，不模拟为一般治疗接收免疫。
-- [effect.ts](../../../../../src/content/operators/guard/soloblade/effect.ts) 的 `belowHp` 管理低血子效果，[module.ts](../../../../../src/content/operators/guard/soloblade/module.ts) 的 `lowHpShelter` 组合标准庇护；项目每 Effect Tick 采样，不复刻原生 0.1s 定期判定。Y 的部署级生命干预为未来扩展轴，与低血庇护独立；个人坚忍及低血攻防增益不作为分支基础特性。
+- [trait.ts](../../../../../src/content/operators/guard/soloblade/trait.ts) 的 `attackHealing` 组合标准 `healFree`、来源输出 Hook 与可空目标谓词。禁疗只限制普通选择，绑定自身的治疗及自然回复照常。
+- [effect.ts](../../../../../src/content/operators/guard/soloblade/effect.ts) 的 `vitalityPassive` 在入场时安装非耐久被动，`belowHp` 每 Effect Tick 维护低血子效果。[module.ts](../../../../../src/content/operators/guard/soloblade/module.ts) 的 `lowHpShelter` 与 `lastStand` 分别负责 X、Y；Y 只为胜出的那笔提交登记治疗，沿用原部署和技能状态。
+- [talent.ts](../../../../../src/content/operators/guard/soloblade/talent.ts) 复用标准攻速坚忍，参数按个人天赋和模组阶段解析。个人回复条件与低血攻防独立装配。
 
 ## 已接入干员
 
-- [宴](utage.md)（X）。
+- [宴](utage.md)（X）、[赫拉格](hellagur.md)（X、Y）。其余武者未接入，输出回复的目标条件及技能选敌需逐人核实。
 
 ## 分支验收
 
-- [L3 · soloblade.test.js](../../../../../test/content/operators/guard/soloblade/soloblade.test.js)：伤害输出回血含被抵挡的输出、排除友方；低血庇护严格门槛及恢复后撤销。
+[L3 · soloblade.test.js](../../../../../test/content/operators/guard/soloblade/soloblade.test.js) 覆盖抵挡前自疗、两人的友方输出差异、流失排除、X 严格门槛与恢复撤销，以及 Y 遇不死保留、胜出后的治疗倍率、一次消费和再部署重置。

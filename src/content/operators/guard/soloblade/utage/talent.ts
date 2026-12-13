@@ -1,15 +1,10 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { compose, update } from "../../../../../core/unit/index.js";
+import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../../core/unit/unit.js";
-import { attackSpeed, berserk } from "../../../../../core/effects/berserk.js";
 import { install, type Initial, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as units from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
-import { hasAction } from "../../../../../core/unit/capability/action/index.js";
-import { hasVitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { belowHp } from "../effect.js";
 import type { Parameters } from "./parameters.js";
 
@@ -21,21 +16,6 @@ const initial = (host: units.Unit): Initial => ({
     expiration: { type: "INFINITE" },
     enabled: true,
 });
-
-export function berserkHooks(parameters: Parameters["berserk"]): Hooks {
-    const speed = berserk(attackSpeed, { ...parameters, sample: "HOST" });
-
-    return Hooks.empty().set(units.entered, {
-        id: "utage/berserk",
-        priority: 0,
-        invoke: (battle, self) => ({
-            state: hasAction(self)
-                ? install(battle, units.ref(self), speed, initial(self)).state
-                : battle,
-            value: undefined,
-        }),
-    });
-}
 
 function coldBlood(
     parameters: NonNullable<Parameters["coldBlood"]>,
@@ -93,7 +73,7 @@ export function coldBloodHooks(parameters: Parameters["coldBlood"]): Hooks {
         priority: 0,
         invoke: (battle, self) => ({
             state:
-                hasVitality(self) && hasOffense(self)
+                vitality.hasVitality(self) && offense.hasOffense(self)
                     ? install(battle, units.ref(self), bonus, initial(self)).state
                     : battle,
             value: undefined,

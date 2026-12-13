@@ -4,6 +4,8 @@ import type { Configuration, SkillSelection } from "../../../common/parameters/c
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { value } from "../../../../../data/blackboard.js";
 import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
+import { resolveShelter } from "../module.js";
+import { resolveBerserk } from "../talent.js";
 
 export const operatorId = "char_337_utage";
 
@@ -72,17 +74,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         range,
         skill: resolveSkill(skill),
         heal: value(trait, "value"),
-        berserk: {
-            maxBonus: value(talent.blackboard, "min_attack_speed"),
-            minHpRatio: value(talent.blackboard, "min_hp_ratio"),
-        },
-        shelter:
-            protection === undefined
-                ? null
-                : {
-                      threshold: value(protection.blackboard, "hp_ratio"),
-                      ratio: value(protection.blackboard, "damage_resistance"),
-                  },
+        berserk: resolveBerserk(talent.blackboard),
+        shelter: protection === undefined ? null : resolveShelter(protection.blackboard),
         coldBlood:
             coldBlood === undefined
                 ? null

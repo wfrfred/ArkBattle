@@ -1,59 +1,50 @@
 import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
 import { heal } from "../../../../core/battle/resource/hp/healing/index.js";
+import { composeEffect, type Definition } from "../../../../core/effect/index.js";
 import { healFree } from "../../../../core/effects/protection/index.js";
-import { install } from "../../../../core/effect/index.js";
-import { Hooks } from "../../../../core/hook.js";
-import * as units from "../../../../core/unit/index.js";
-import { side } from "../../../../core/unit/capability/classification/index.js";
-import { hasVitality, isAlive } from "../../../../core/unit/capability/vitality/index.js";
+import type { Hooks } from "../../../../core/hook.js";
+import { removeHook, setHook, update, type Unit } from "../../../../core/unit/index.js";
+import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { vitalityPassive } from "./effect.js";
 
-const enemySide = side("ENEMY");
+export function attackHealing(
+    amount: number,
+    acceptsTarget: ((target: Unit) => boolean) | null,
+): Hooks {
+    const recovery: Definition<object, Unit & Vitality> = {
+        id: "soloblade/attack-healing",
+        group: null,
+        initialize: () => ({}),
+        onEnable(battle, self) {
+            const host = self.ref.host;
 
-export function attackHealing(amount: number): Hooks {
-    return Hooks.empty()
-        .set(units.entered, {
-            id: "soloblade/heal-free",
-            priority: 0,
-            invoke(battle, self) {
-                const host = units.ref(self);
+            return update(
+                battle,
+                host,
+                setHook(sourceOutput, {
+                    id: `@effect/${self.id}/trait-heal`,
+                    priority: 0,
+                    accepts: (battle, { request }) =>
+                        request.nature !== "LOSS" &&
+                        (acceptsTarget === null || acceptsTarget(request.target.get(battle)!)),
+                    invoke: (battle, _context, value) => ({
+                        state: heal(battle, {
+                            source: host,
+                            target: host,
+                            parameters: { power: amount, multiplier: 1 },
+                        }).state,
+                        value,
+                    }),
+                }),
+            );
+        },
+        onDisable: (battle, self) =>
+            update(
+                battle,
+                self.ref.host,
+                removeHook(sourceOutput, `@effect/${self.id}/trait-heal`),
+            ),
+    };
 
-                return {
-                    state: install(battle, host, healFree, {
-                        source: host,
-                        scopes: [],
-                        resistable: false,
-                        durable: false,
-                        expiration: { type: "INFINITE" },
-                        enabled: true,
-                    }).state,
-                    value: undefined,
-                };
-            },
-        })
-        .set(sourceOutput, {
-            id: "soloblade/trait-heal",
-            priority: 0,
-            accepts(battle, { request }) {
-                const target = request.target.get(battle);
-
-                return request.nature !== "LOSS" && target !== undefined && enemySide(target);
-            },
-            invoke(battle, { request }, value) {
-                const host = request.source?.get(battle);
-                if (host?.lifecycle !== "ACTIVE" || !hasVitality(host) || !isAlive(host)) {
-                    return { state: battle, value };
-                }
-
-                const healRequest = {
-                    source: units.ref(host),
-                    target: units.ref(host),
-                    parameters: { power: amount, multiplier: 1 },
-                };
-
-                return {
-                    state: heal(battle, healRequest).state,
-                    value,
-                };
-            },
-        });
+    return vitalityPassive(recovery.id, composeEffect(recovery, [healFree]));
 }

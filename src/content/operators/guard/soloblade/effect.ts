@@ -7,7 +7,33 @@ import {
     type Effect,
 } from "../../../../core/effect/index.js";
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../core/unit/unit.js";
+import { entered, type Unit } from "../../../../core/unit/index.js";
+import { Hooks } from "../../../../core/hook.js";
+
+export function vitalityPassive<S extends object>(
+    id: string,
+    definition: Definition<S, Unit & vitality.Vitality>,
+): Hooks {
+    return Hooks.empty().set(entered, {
+        id,
+        priority: 0,
+        invoke(battle, self) {
+            if (vitality.hasVitality(self)) {
+                const host = ref(self);
+                battle = install(battle, host, definition, {
+                    source: host,
+                    scopes: [],
+                    resistable: false,
+                    durable: false,
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                }).state;
+            }
+
+            return { state: battle, value: undefined };
+        },
+    });
+}
 
 export interface BelowHpState<H extends Unit & vitality.Vitality> {
     readonly child: Ref<Effect<object, H>> | null;
