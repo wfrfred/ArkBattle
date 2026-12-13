@@ -44,6 +44,6 @@ description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人�
 
 遵守 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md)和[状态接续规则](../../../docs/architecture/functional-core.md#状态接续后的读取与续执行)。配置入口校验，内部保留精确类型和身份配对。业务开关显式给值，可选回调和数学中性值沿用既有约定。
 
-- **玩法复审由接入者负责。** 从本次改动的证据和契约出发，只核相关路径。装配查资格、生效时点及[机制与实例 ID](../../../docs/architecture/api-conventions.md#内容命名与构造入口)。行动与输出查实际时序、命中样本、伤疗资格和后继绑定。效果查启停、重入与清理。按第 1 节对应指引复核，工程质量另按 [arkbattle-review](../arkbattle-review/SKILL.md) 检查。
+- **玩法复审由接入者负责。** 从本次改动的证据和契约出发，只核相关路径。装配查资格、生效时点及[机制与实例 ID](../../../docs/architecture/api-conventions.md#内容命名与构造入口)。行动与输出查实际时序、命中样本、伤疗资格和后继绑定。效果查启停、重入与清理。按第 1 节对应指引复核，分工内只做玩法核验与定向测试。
 - **按语义验收。** 先列独立的重要语义，对照[四层验收](../../../test/README.md#content-四层验收)与已有覆盖，每项保留一个最小代表场景。公共契约在所属层验收。[内容备忘](../../../docs/README.md#内容备忘)、分支范围、公共设施目录和领域文档随实际变更同步，核对链接。
-- **合并验证。** 并行时各片检查自己的变更，主 Agent 统一运行 `npm run check`，按[测试运行约定](../../../test/README.md#运行)选择定向或全量回归。定向测试和 Roster 共用一次 `npm run build` 的产物。`npm test` 自带构建，同一版无需为全量验收另跑一次构建。修正后重验受影响范围。
+- **合并验证。** 并行时各片检查自己的变更，主 Agent 在提交前对整批合并结果按 [arkbattle-review](../arkbattle-review/SKILL.md) 做一次工程审查，统一运行 `npm run check`，按[测试运行约定](../../../test/README.md#运行)选择定向或全量回归。定向测试和 Roster 共用一次 `npm run build` 的产物。`npm test` 自带构建，同一版无需为全量验收另跑一次构建。修正后重验受影响范围。
