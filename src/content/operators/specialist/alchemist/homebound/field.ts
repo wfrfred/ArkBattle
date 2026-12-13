@@ -2,7 +2,7 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import type * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";
 import { optional, update } from "../../../../../core/unit/index.js";
-import { attachEffects, launch, type ContactEffect } from "../alchemy-unit.js";
+import { circle, attachEffects, launch, type ContactEffect } from "../alchemy-unit.js";
 import { createDot } from "../dot.js";
 import { createManualThrow } from "../manual-throw.js";
 import type { Parameters } from "./parameters.js";
@@ -63,9 +63,11 @@ export function createThrow(
             {
                 id: projectileId,
                 speed: 10,
-                radius: skill.radius,
+                area: circle(skill.radius),
+                cacheScale: 1,
+                layers: ["GROUND"],
                 durationTicks: skill.durationTicks,
-                affectsAllies: false,
+                recipients: "ENEMIES",
             },
             attachEffects(...programs),
         ),

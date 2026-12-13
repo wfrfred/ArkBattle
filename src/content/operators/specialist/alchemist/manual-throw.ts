@@ -1,4 +1,4 @@
-import type { State as BattleState } from "../../../../core/battle/index.js";
+import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import { contains } from "../../../../core/battlefield/map/map.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
@@ -7,17 +7,19 @@ import * as actions from "../../../../core/unit/capability/action/index.js";
 import { fromVector, turn } from "../../../../core/unit/capability/facing/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
-import { resolveRangeTiles } from "../../../../core/unit/capability/range/index.js";
+import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
+import { resolveRangeTiles, type Range } from "../../../../core/unit/capability/range/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import {
     createRelease,
     resetAttack,
     type ScaledAttackTiming,
+    type ReleaseAttackDefinition,
 } from "../../../common/actions/attack.js";
 import * as paidCast from "../../../common/actions/paid-cast.js";
 import { targets } from "./attack.js";
 import type { Operator } from "../../common/unit.js";
-import type { launch as launchAlchemyUnit } from "./alchemy-unit.js";
+import type { AlchemyUnit } from "./alchemy-unit.js";
 
 export interface Cast {
     readonly activation: skills.ActivationRef;
@@ -25,7 +27,7 @@ export interface Cast {
     readonly destination: WorldPosition;
 }
 
-function fallback(battle: BattleState, host: Operator): WorldPosition {
+export function forwardTile(battle: BattleState, host: Unit & Range & Occupancy): WorldPosition {
     const direction = host.occupancy.direction;
     const offsets = resolveRangeTiles(host)
         .filter(([x, y]) => x >= 0 && y === 0)
@@ -52,14 +54,15 @@ export function createManualThrow<
         readonly timing: ScaledAttackTiming;
         readonly faceDestination: boolean;
     },
-    launch: ReturnType<typeof launchAlchemyUnit>,
+    launch: (
+        battle: BattleState,
+        host: Ref<H>,
+        destination: WorldPosition,
+        attack: number,
+    ) => Result<Ref<AlchemyUnit> | null>,
 ) {
-    const cast = createRelease<object, Cast, H>({
+    return createManualCast<H, Cast>(skill, normal, {
         id: parameters.id,
-        normalAttack: false,
-        applyWay: "RANGED",
-        period: { type: "FIXED", ticks: 0 },
-        initialize: (state) => ({ state, value: {} }),
         prepare(battle, host) {
             const unit = host.get(battle)!;
             const active = unit.skill.activation;
@@ -77,7 +80,7 @@ export function createManualThrow<
                     data: {
                         activation: ref(active),
                         target,
-                        destination: target?.get(battle)?.position ?? fallback(battle, unit),
+                        destination: target?.get(battle)?.position ?? forwardTile(battle, unit),
                     },
                 },
             };
@@ -103,6 +106,23 @@ export function createManualThrow<
                 resolveAttack(battle, host.get(battle)!),
             ).state;
         },
+    });
+}
+
+export function createManualCast<
+    H extends Operator & actions.ActionCapability & skills.SkillCapability,
+    C extends { readonly activation: skills.ActivationRef },
+>(
+    skill: { readonly id: string; readonly sp: skills.SpDefinition; readonly cost: number },
+    normal: Pick<actions.Definition, "id">,
+    program: Pick<ReleaseAttackDefinition<object, C, H>, "id" | "prepare" | "onStart" | "output">,
+) {
+    const cast = createRelease<object, C, H>({
+        ...program,
+        normalAttack: false,
+        applyWay: "RANGED",
+        period: { type: "FIXED", ticks: 0 },
+        initialize: (state) => ({ state, value: {} }),
         onEnd(battle, _host, self, _action, end) {
             const { activation } = self.state.round.data;
 

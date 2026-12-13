@@ -9,6 +9,8 @@ import {
     type HostRef,
 } from "../../../../core/effect/index.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
+import type { Range } from "../../../../core/geometry/range.js";
+import type { Type as Layer } from "../../../../core/unit/capability/layer/index.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";
 import { hasSide, type Sided } from "../../../../core/unit/capability/classification/index.js";
@@ -20,11 +22,19 @@ import { towards } from "../../../common/projectiles/motion.js";
 
 type Recipient = Unit & Vitality & Sided;
 
-interface CommonState {
+export interface Sample {
+    readonly attack: number;
+    readonly durationTicks: number;
+}
+
+export function sample(attack: number, durationTicks: number, cacheScale: number): Sample {
+    return { attack: attack * cacheScale, durationTicks };
+}
+
+interface CommonState extends Sample {
     readonly source: Ref<Unit & Sided>;
     readonly selectionSource: Unit & Sided;
     readonly destination: WorldPosition;
-    readonly attack: number;
 }
 
 type State = CommonState &
@@ -32,7 +42,7 @@ type State = CommonState &
 
 interface FieldState {
     readonly phase: "FIELD";
-    readonly expires: number;
+    readonly arrivedAt: number;
     readonly contacts: ReadonlyMap<Ref<Unit>, readonly Ref<Effect>[]>;
 }
 
@@ -43,9 +53,28 @@ export type AlchemyUnit = projectiles.Projectile<State> & Capabilities;
 export interface Parameters {
     readonly id: string;
     readonly speed: number;
-    readonly radius: number;
+    readonly area: Area;
+    readonly layers: readonly Layer[];
+    readonly cacheScale: number;
     readonly durationTicks: number;
-    readonly affectsAllies: boolean;
+    readonly recipients: "ALLIES" | "ENEMIES" | "BOTH";
+}
+
+export type Area = (
+    source: WorldPosition,
+    destination: WorldPosition,
+    age: number,
+) => {
+    readonly position: WorldPosition;
+    readonly range: Range;
+};
+
+export function fixed(range: Range): Area {
+    return (_source, position) => ({ position, range });
+}
+
+export function circle(radius: number): Area {
+    return fixed([{ type: "CIRCLE", offset: [0, 0], radius }]);
 }
 
 type Attach = (
@@ -81,7 +110,12 @@ export function attachEffects(...programs: readonly ContactEffect[]): Attach {
         const effects: Ref<Effect>[] = [];
 
         for (const program of programs) {
-            const installed = program(battle, field, target);
+            const current = ref(field).get(battle);
+            if (current?.lifecycle !== "ACTIVE" || target.get(battle)?.lifecycle !== "ACTIVE") {
+                break;
+            }
+
+            const installed = program(battle, current, target);
             battle = installed.state;
 
             if (installed.value !== null) {
@@ -94,11 +128,22 @@ export function attachEffects(...programs: readonly ContactEffect[]): Attach {
 }
 
 export function launch(parameters: Parameters, attach: Attach) {
-    const { radius, durationTicks, affectsAllies } = parameters;
+    const { area, layers, recipients } = parameters;
     const speed = perSecondToPerTick(parameters.speed);
 
     function contact(battle: BattleState, self: AlchemyUnit, field: FieldState): BattleState {
         const identity = ref(self);
+        const age = battle.tick - field.arrivedAt;
+        if (age >= self.state.durationTicks) {
+            return projectiles.remove(battle, identity, "EXPIRED");
+        }
+
+        const { position, range } = area(
+            self.state.selectionSource.position,
+            self.state.destination,
+            age,
+        );
+        battle = projectiles.update(battle, identity, { position });
         const source = self.state.source.get(battle) ?? self.state.selectionSource;
         const candidates = all(battle)
             .filter(living)
@@ -107,13 +152,15 @@ export function launch(parameters: Parameters, attach: Attach) {
             .filter(
                 (unit) =>
                     unit.side.value !== "NEUTRAL" &&
-                    (affectsAllies || unit.side.value !== self.side),
+                    (recipients === "BOTH" ||
+                        (unit.side.value === self.side) === (recipients === "ALLIES")),
             )
             .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND"]))
-            .filter(targeting.inRange(self.position, [{ type: "CIRCLE", offset: [0, 0], radius }]))
+            .filter(targeting.inLayers(layers))
+            .filter(targeting.inRange(position, range))
             .filter(allowsRestrictions(battle, source))
-            .map(ref);
+            .map(ref)
+            .toArray();
         const wanted = new Set<Ref<Unit>>(candidates);
 
         const contacts = new Map(field.contacts);
@@ -174,9 +221,7 @@ export function launch(parameters: Parameters, attach: Attach) {
         onTick(battle, self) {
             const identity = ref(self);
             if (self.state.phase === "FIELD") {
-                return battle.tick >= self.state.expires
-                    ? projectiles.remove(battle, identity, "EXPIRED")
-                    : contact(battle, self, self.state);
+                return contact(battle, self, self.state);
             }
 
             const delta = projectiles.resolveMoveScale(self);
@@ -201,13 +246,13 @@ export function launch(parameters: Parameters, attach: Attach) {
 
             const field: FieldState = {
                 phase: "FIELD",
-                expires: battle.tick + durationTicks,
+                arrivedAt: battle.tick,
                 contacts: new Map(),
             };
-            const { source, selectionSource, destination, attack } = self.state;
+            const { source, selectionSource, destination, attack, durationTicks } = self.state;
             battle = projectiles.update(battle, identity, {
                 position: destination,
-                state: { source, selectionSource, destination, attack, ...field },
+                state: { source, selectionSource, destination, attack, durationTicks, ...field },
             });
 
             return contact(battle, identity.get(battle)!, field);
@@ -219,6 +264,7 @@ export function launch(parameters: Parameters, attach: Attach) {
         source: Ref<Unit & Sided>,
         destination: WorldPosition,
         attack: number,
+        extensionTicks = 0,
     ): Result<Ref<AlchemyUnit> | null> => {
         const host = source.get(battle);
         if (host?.lifecycle !== "ACTIVE") {
@@ -234,7 +280,7 @@ export function launch(parameters: Parameters, attach: Attach) {
                 source,
                 selectionSource: host,
                 destination,
-                attack,
+                ...sample(attack, parameters.durationTicks + extensionTicks, parameters.cacheScale),
                 phase: "FLIGHT",
                 elapsedTicks: 0,
             },

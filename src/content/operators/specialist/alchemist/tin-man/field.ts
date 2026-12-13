@@ -1,41 +1,12 @@
-import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
-import type { Definition } from "../../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
-import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { update, type Unit } from "../../../../../core/unit/index.js";
 import { weaken } from "../../../../../core/effects/attribute.js";
-import { attachEffects, installContact, launch } from "../alchemy-unit.js";
+import { circle, attachEffects, installContact, launch } from "../alchemy-unit.js";
 import { dotContact } from "../dot.js";
+import { regeneration } from "../regeneration.js";
 import type { Parameters } from "./parameters.js";
 import { talentContacts } from "./talent.js";
-
-type Recipient = Unit & vitality.Vitality;
-
-function regeneration(amount: number): Definition<object, Recipient> {
-    return {
-        id: "tin-man/regeneration",
-        group: null,
-        initialize: () => ({}),
-        onEnable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                vitality.setContribution("recoverySpeed", {
-                    id: `@effect/${self.id}/recovery`,
-                    group: null,
-                    value: [modifier({ addition: amount })],
-                }),
-            ),
-        onDisable: (battle, self) =>
-            update(
-                battle,
-                self.ref.host,
-                vitality.removeContribution("recoverySpeed", `@effect/${self.id}/recovery`),
-            ),
-    };
-}
 
 export function createS1Field(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
@@ -47,9 +18,11 @@ export function createS1Field(
         {
             id: "projectile_chr_tinman_s1",
             speed: 3,
-            radius: skill.radius,
+            area: circle(skill.radius),
+            cacheScale: 1,
+            layers: ["GROUND"],
             durationTicks: skill.durationTicks,
-            affectsAllies: false,
+            recipients: "ENEMIES",
         },
         attachEffects(
             dotContact("tin-man/dot", skill.damageScale, secondsToTicks(1)),
@@ -78,7 +51,7 @@ export function createS2Field(
             battle,
             field,
             target,
-            regeneration(field.state.attack * skill.recoveryRatio),
+            regeneration("tin-man/regeneration", field.state.attack * skill.recoveryRatio),
         ),
     );
 
@@ -86,9 +59,11 @@ export function createS2Field(
         {
             id: "projectile_chr_tinman_s2",
             speed: 3,
-            radius: skill.radius,
+            area: circle(skill.radius),
+            cacheScale: 1,
+            layers: ["GROUND"],
             durationTicks: skill.durationTicks,
-            affectsAllies: true,
+            recipients: "BOTH",
         },
         (battle, field, target) =>
             target.get(battle)!.side.value === field.side
