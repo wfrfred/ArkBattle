@@ -288,6 +288,9 @@ test("Four Sui cards grant ATK and periodic SP off field, while Shu Y3 counts li
     near(maxHp(state), ally.attributes.maxHp * 1.16);
     near(attack(state, unit), ally.attributes.attack * 1.21);
     assert.equal(resolveSpeed(unit.get(state)), 100);
+    const suiBonus = effects.forHost(state, host.value).find(effect => effect.definition.id === "shu/sui-recovery");
+    const disabled = step(effects.setEnabled(state, effects.ref(suiBonus), false), []);
+    near(attack(disabled, unit), ally.attributes.attack * 1.16);
     state = step(place(state, defender, 5).state, []);
     assert.equal(resolveSpeed(unit.get(state)), 116);
     near(attack(state, unit), ally.attributes.attack * 1.21);

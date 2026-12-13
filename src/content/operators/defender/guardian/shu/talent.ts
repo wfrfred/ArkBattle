@@ -46,9 +46,16 @@ import type { Parameters } from "./parameters.js";
 type Seasons = NonNullable<Parameters["seasons"]>;
 
 const sui = alliedGroup("sui");
+const suiRecoveryId = "shu/sui-recovery";
 
 function fourSui(battle: BattleState) {
     return cards.all(battle).filter(sui).take(4).toArray().length === 4;
+}
+
+function receivesSuiBonus(battle: BattleState, source: Unit) {
+    return effects
+        .forHost(battle, ref(source))
+        .some((effect) => effect.definition.id === suiRecoveryId && effect.lifecycle === "ACTIVE");
 }
 
 function recipient(card: cards.Card) {
@@ -61,7 +68,7 @@ function recipient(card: cards.Card) {
 
 function roster(seasons: Seasons): effects.Definition<object, null> {
     const recovery: effects.Definition<PeriodicTimer, Unit & skills.SkillCapability> = {
-        id: "shu/sui-recovery",
+        id: suiRecoveryId,
         group: null,
         initialize: () => periodic(seasons.intervalTicks),
         onTick(battle, self) {
@@ -211,7 +218,7 @@ function professions(battle: BattleState) {
 
 function fieldBonus(
     id: string,
-    active: (battle: BattleState) => boolean,
+    active: (battle: BattleState, source: Unit) => boolean,
     apply: (key: string) => Change<Unit & vitality.Vitality>,
     clear: (key: string) => Change<Unit & vitality.Vitality>,
 ) {
@@ -229,7 +236,7 @@ function fieldBonus(
         `${id}-aura`,
         child,
         (battle, source: Unit) =>
-            active(battle)
+            active(battle, source)
                 ? operators(battle)
                       .filter(targeting.inCategories(["DEFAULT"]))
                       .filter(targeting.inLayers(["GROUND", "AIR"]))
@@ -277,10 +284,13 @@ export function fourSeasons(seasons: Parameters["seasons"]) {
         auras.push(
             fieldBonus(
                 "shu/harvest",
-                (battle) => {
+                (battle, source) => {
                     const { same, different } = professions(battle);
 
-                    return (same && different) || ((same || different) && fourSui(battle));
+                    return (
+                        (same && different) ||
+                        ((same || different) && receivesSuiBonus(battle, source))
+                    );
                 },
                 (id) =>
                     optional(

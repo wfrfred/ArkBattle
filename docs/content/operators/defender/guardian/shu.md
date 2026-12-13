@@ -8,7 +8,7 @@
 ## 关键机制与依据
 
 - **百谷长青**在普通治疗输出时播种，包含完全溢出的治疗。目标格和四邻中可部署或可步行的格子持续到本次部署结束。每格仅记一次，给予格上合格友方自然回复和标准物法庇护，含普通召唤物，排除 TRAP。X2／3 提升数值，X3 部署时只种脚下。见 [Holder 5360–5362](../../../../research/evidence/b3-guardian-20261211/holder.json)。
-- **天有四时**在场统计八职业友方的基础职业，含本人。三种职业加生命上限，同职业三人加攻速。编队四张带 `sui` 的八职业卡另给所有八职业友方卡攻击力，部署后每 4 秒尝试外部回复 1 SP。黍撤退后该贡献仍在。Y2／3 提升三项数值，黍在场且至少两项达标时再加一档攻击力。见 [Case 75](../../../../research/cases/75-guardian-healing-and-sown-tiles.md) 与 [DeckBuffTalent 和职业计数器](../../../../research/evidence/b3-guardian-20261211/prefabs.json)。
+- **天有四时**在场统计八职业友方的基础职业，含本人。三种职业加生命上限，同职业三人加攻速。编队四张带 `sui` 的八职业卡另给所有八职业友方卡攻击力，部署后每 4 秒尝试外部回复 1 SP。黍撤退后该贡献仍在。Y2／3 提升三项数值，黍在场且至少两项达标时再加一档攻击力。其中四岁一项以黍本人身上生效的[编队回技效果](../../../../research/evidence/b3-guardian-20261211/prefabs.json#L9056)为准。见 [Case 75](../../../../research/cases/75-guardian-healing-and-sown-tiles.md) 与[模组条件](../../../../research/evidence/b3-guardian-20261211/prefabs.json#L585)。
 - **S1 化被草木**复用[急救](../../../../../src/content/operators/defender/guardian/first-aid.ts)，自身 X 模组含半血等号。近战 Attack_1 为 36 帧、治疗 Attack_2 为 39 帧，均第 16 帧释放。前者无动画缩放上限，后者上限为 1。见[组件](../../../../research/evidence/b3-guardian-20261211/prefabs.json)与[默认骨架](../../../../research/evidence/b3-guardian-20261211/animation.json)。
 - **S2 嘉禾盈仓**开场 8 帧后提升攻击与阻挡，改为 x-1 内最低血线双疗，基础间隔增加 1.3 秒，随攻速变化，可被缴械。新旧田的回复与庇护同步放大，结束恢复底档。依据 `shu_s_2` 模板 5359 和 Skill_2_Attack 映射。
 - **S3 离离枯荣**开场 5 帧。模式范围显示治疗区。近战只攻击自身阻挡者或本格敌人，不接受射程延伸，在[施放事件 4](../../../../research/cases/09-skill-mechanisms-and-requirements.md)用独立 Heal 选择器治疗 x-2 内最低血线伤员。无近战目标可单独锁定伤员治疗。两种形态共用攻击机会。见 [Holder 5351](../../../../research/evidence/b3-guardian-20261211/holder.json)。
