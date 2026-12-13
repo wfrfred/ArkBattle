@@ -1,6 +1,11 @@
 import type { Result, State as BattleState } from "../../../core/battle/index.js";
-import { assertNonnegativeSafeInteger } from "../../../core/common/assert.js";
+import {
+    assertNonnegativeNumber,
+    assertNonnegativeSafeInteger,
+    assertPositiveNumber,
+} from "../../../core/common/assert.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
+import { Vec2 } from "../../../core/common/vector.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../core/tick.js";
@@ -97,25 +102,69 @@ export interface Parameters {
     readonly id: string;
     readonly speedPerSecond: number;
     readonly lifetimeTicks: number;
+    readonly warmupTicks?: never;
+    readonly flightTicks?: never;
+}
+
+export interface TimedParameters {
+    readonly id: string;
+    readonly warmupTicks: number;
+    readonly flightTicks: number;
+    readonly speedPerSecond?: never;
+    readonly lifetimeTicks?: never;
+}
+
+function movement(
+    parameters: Parameters | TimedParameters,
+): (
+    battle: BattleState,
+    self: projectiles.Projectile<FlightState>,
+    deltaTicks: number,
+) => Progress {
+    if (parameters.speedPerSecond !== undefined) {
+        const { speedPerSecond, lifetimeTicks } = parameters;
+        const speed = perSecondToPerTick(speedPerSecond);
+        assertNonnegativeSafeInteger(lifetimeTicks, "projectile lifetimeTicks");
+
+        return (battle, self, delta) => advance(battle, self, speed, delta, lifetimeTicks);
+    }
+
+    const { warmupTicks, flightTicks } = parameters;
+    assertNonnegativeNumber(warmupTicks, "projectile warmupTicks");
+    assertPositiveNumber(flightTicks, "projectile flightTicks");
+    const arrival = warmupTicks + flightTicks;
+
+    return (battle, self, delta) => {
+        const elapsedTicks = self.state.elapsedTicks + delta;
+        const destination = self.state.target.get(battle)?.position ?? self.state.destination;
+        const start = Math.max(warmupTicks, self.state.elapsedTicks);
+        const progress = Math.max(0, Math.min(1, (elapsedTicks - start) / (arrival - start)));
+
+        return {
+            position: Vec2.lerp(self.position, destination, progress),
+            destination,
+            elapsedTicks,
+            reason: elapsedTicks >= arrival ? "ARRIVED" : null,
+        };
+    };
 }
 
 export function standard<H extends Unit & Sided, T extends Unit, S extends object>(
-    { id, speedPerSecond, lifetimeTicks }: Parameters,
+    parameters: Parameters | TimedParameters,
     onEnd: NonNullable<projectiles.Definition<ShotState<H, T, S>, Capabilities>["onEnd"]>,
 ) {
     type Definition = projectiles.Definition<ShotState<H, T, S>, Capabilities> &
         projectiles.Eliminatable["definition"];
 
-    const speedPerTick = perSecondToPerTick(speedPerSecond);
-    assertNonnegativeSafeInteger(lifetimeTicks, "projectile lifetimeTicks");
+    const progressAt = movement(parameters);
 
     const definition: Definition = {
-        id,
+        id: parameters.id,
         eliminatable: true,
         onTick(battle, self) {
             const identity = ref(self);
             const deltaTicks = projectiles.resolveMoveScale(self);
-            const progress = advance(battle, self, speedPerTick, deltaTicks, lifetimeTicks);
+            const progress = progressAt(battle, self, deltaTicks);
             battle = projectiles.update(battle, identity, {
                 position: progress.position,
                 state: {

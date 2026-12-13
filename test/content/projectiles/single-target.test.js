@@ -70,3 +70,21 @@ test("configured lifetime uses scaled time, expires before movement, and skips i
     assert.equal(identity.get(after), undefined);
     assert.deepEqual(impacts, [{ position: [0.5, 0], recipient: target.ref }]);
 });
+
+test("timed tracking spends scaled movement time across the warmup boundary", () => {
+    const { source, target } = setup();
+    let arrival;
+    const launch = singleTarget.create({ id: "timed", warmupTicks: 1.25, flightTicks: 0.75 }, state => {
+        arrival = state.tick;
+        return state;
+    });
+    let state = launch(target.state, source.ref, target.ref, {});
+    const shot = projectiles.ref(projectiles.all(state).find(() => true));
+    state = projectiles.setMoveContribution(state, shot, { id: "slow", group: null, value: 0.5 });
+    for (const [tick, x] of [[1, 0], [2, 0], [3, 1]]) {
+        state = advance({ ...state, tick }, [shot]);
+        assert.deepEqual(shot.get(state).position, [x, 0]);
+    }
+    advance({ ...state, tick: 4 }, [shot]);
+    assert.equal(arrival, 4);
+});

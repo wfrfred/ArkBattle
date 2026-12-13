@@ -9,10 +9,10 @@ import {
 import type { Unit } from "../../../core/unit/index.js";
 import * as tracking from "./tracking.js";
 
-export type { Parameters } from "./tracking.js";
+export type { Parameters, TimedParameters } from "./tracking.js";
 
 export function create<H extends Unit & Sided, S extends object>(
-    parameters: tracking.Parameters,
+    parameters: tracking.Parameters | tracking.TimedParameters,
     onHit: (
         battle: BattleState,
         source: Ref<H>,
