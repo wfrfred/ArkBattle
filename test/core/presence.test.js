@@ -92,10 +92,21 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     state = installed.state;
     for (const target of targets) state = blocking.acquire(state, owner, target);
     let notifications = 0;
+    const vanished = [];
+    state = update(state, owner, units.setHook(presence.disappeared, {
+        id: "observe-disappearance", priority: 0,
+        invoke(current, host) {
+            vanished.push(host);
+            assert.equal(presence.isPresent(host.get(current)), false);
+            assert.equal(actions.start(current, idleAction).value, null);
+            return { state: current, value: undefined };
+        },
+    }));
     state = update(state, owner, units.compose(units.setHook(blocker.released, {
         id: "observe-published-restrictions", priority: 0,
         invoke(current) {
             notifications++;
+            assert.deepEqual(vanished, [owner]);
             assert.equal(owner.get(current).presence.present, false);
             assert.deepEqual(blocking.blocked(current, owner), []);
             assert.ok(targets.every((target) => blocking.blockerOf(current, target) === undefined));
@@ -106,6 +117,8 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
             return { state: current, value: undefined };
         },
     }), presence.disappear()));
+    assert.deepEqual(vanished, [owner]);
+    state = update(state, owner, presence.disappear());
     assert.equal(notifications, 2);
     assert.equal(owner.get(state).lifecycle, "ACTIVE");
     assert.deepEqual(owner.get(state).position, [2, 1]);
@@ -126,4 +139,26 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     const restarted = actions.start(state, actionRef);
     assert.notEqual(restarted.value, null);
     assert.equal(restarted.value.get(restarted.state).lifecycle, "ACTIVE");
+    state = update(restarted.state, owner, presence.appear([1, 1]));
+    units.remove(state, owner, { reason: "RETREAT" });
+    assert.deepEqual(vanished, [owner]);
+});
+
+test("disappeared observes only the published transition of a composed update", () => {
+    const vanished = [];
+    const hooks = Hooks.empty().set(presence.disappeared, {
+        id: "record", priority: 0,
+        invoke(state, host) {
+            vanished.push(host.get(state).position);
+            return { state, value: undefined };
+        },
+    });
+    let state = battle([{
+        definition: { id: "host", hooks, presence: {} }, hooks: Hooks.empty(), initial: {}, position: [1, 1],
+    }]);
+    const host = get(state, 0).ref;
+    state = update(state, host, units.compose(presence.disappear(), presence.appear([2, 1])));
+    state = update(state, host, units.compose(presence.disappear(), presence.appear([3, 1]), presence.disappear()));
+    update(state, host, units.compose(presence.appear([4, 1]), presence.disappear()));
+    assert.deepEqual(vanished, [[3, 1]]);
 });

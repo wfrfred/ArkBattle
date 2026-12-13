@@ -207,7 +207,7 @@ C 是最低宿主要求；compose 接收一个或多个 Change，按顺序合并
 `update(battle, ref, change)` 只处理一个 Unit：
 
 1. 从输入 State 读取宿主，依序应用纯变换。每项读取前项结果，并捕获自己的 previous；此时不调用 Hook 或完整操作。
-2. 一次发布最终 next，维护 Unit 存储和 Occupancy 索引。
+2. 一次发布最终 next，维护 Unit 存储和 Occupancy 索引。若本次发布使宿主[消失](presence.md#消失通知)，在后续结算可能重入前同步通知宿主。
 3. 按 settlements 顺序接续最新 BattleState；previous 只表示明确采样的旧事实，实时对象重新查询。
 
 即使最终 next 回到入口引用，已登记的结算仍要执行。只有 next 未变且无结算时，整个 update 才返回原 battle。较早结算可以观察全部最终字段，以及较晚结算尚未清理的关系。

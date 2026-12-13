@@ -30,6 +30,16 @@ Presence 组合各能力自己提供的限制 Change，恢复只移除自身登�
 
 技能启动回调返回后按最新同一 Activation 决定 onStart，消失本身不跳过仍有效的开始程序。已发生输出、耗弹和后继由具体内容的时序决定，不从 Action 取消推导返还或额外消费。
 
+## 消失通知
+
+`presence.disappeared` 是宿主本地 Hook。通过 `unit.setHook` 和 `unit.removeHook` 维护，`DisappearedHook` 只接收 `Ref<Unit & Presence>`，无返回指令。
+
+一次 `unit.update` 将空间存在从 true 发布为 false 时同步派发一次。此时位置、存在状态和各项限制已经写回，解除阻挡与取消行动等 Settlement 尚未执行。组合变换中途的消失若未对外发布，不触发通知。重复消失、单独调用 `appear` 和正常离场也不触发。
+
+按[通用 Hook 规则](functional-core.md#同步候选范围)固定候选，逐项重读登记。宿主离场时停止。监听者收到的是已经发生的消失事实，后继操作仍须按 Ref 读取最新宿主。监听器需要随每次消失撤销的业务由自身清理。
+
+[路线](navigation.md)可以在同一 Tick 依次执行 `DISAPPEAR` 和 `APPEAR`。前一条指令的通知在执行后一条指令前完成。例如[黍 S3](../content/operators/defender/guardian/shu.md)在此时清除旧接触及回传标记。
+
 ## 验证边界
 
 限制与批量释放顺序、保留身份、Skill 持续、损伤／恢复区别和锁定位置在[统一验收](verification.md)集中分工，不复制公共 Hook、Change 或 Lifetime 测试。

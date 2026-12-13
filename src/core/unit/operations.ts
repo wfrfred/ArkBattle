@@ -10,6 +10,7 @@ import { end as endLifetime, register as registerLifetime } from "../lifetime/op
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
 import { createChange, type Change } from "./change.js";
+import { dispatchDisappeared } from "./capability/presence/hook.js";
 import * as lifecycle from "./hook.js";
 import { dispatch } from "../hook.js";
 
@@ -67,6 +68,7 @@ export function update<U extends Unit>(
 
     const { next, settlements } = change(self);
     battle = replace(battle, [next]);
+    battle = dispatchDisappeared(battle, self, next);
 
     for (const settle of settlements) {
         battle = settle(battle);
