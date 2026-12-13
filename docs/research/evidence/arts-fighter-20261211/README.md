@@ -22,3 +22,9 @@ done
 ```
 
 案例入口为[维娜](../../cases/58-vina-victoria.md)、[薇薇安娜](../../cases/59-viviana.md)及[史尔特尔](../../cases/60-surtr.md)。
+
+## 2026-12-13 来源事件 61 补核
+
+[event-61.json](event-61.json) 记录同一 Holder 全部 9,325 个模板中含事件 61 的 25 项。沿用 [holder.json](holder.json) 中的 Bundle、SerializedFile、PathID 和对象指纹。按上面的解码流程遍历 `_templates.Array`，保留 `eventToActions._items.Array` 含 `key == 61` 的模板，读取索引、`templateKey` 和 `onEventPriority`；从对应 `value.SerializedState` 提取 `Nodes+` 后的节点名，按首次出现去重。节点清单只用于定位消费者，实际执行条件需回查节点树。
+
+维娜的战栗施加与战栗增伤同处事件 61，优先级分别是 0 和 −1000。另有偷取、治疗标记、独立伤害与 `duelwal_t[to_all]` 的 CancelModifier。该扫描不能单独证明后者的实际触发条件、结算类型及最终取消结果。

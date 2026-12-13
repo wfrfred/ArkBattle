@@ -1,0 +1,291 @@
+{
+  "sha256": "68898e5ca657dffd4e9585c51688fd07aa5526d3dfed426a4f64cb1c1cb1251d",
+  "count": 9325,
+  "rows": [
+    {
+      "index": 1437,
+      "key": "enemy_shpkg_dye",
+      "priority": 0,
+      "nodes": [
+        "FilterAbilityFamily",
+        "IsDamage",
+        "Act27sideModifyTileCachedSideType"
+      ]
+    },
+    {
+      "index": 1451,
+      "key": "enemy_fyshp_t",
+      "priority": 0,
+      "nodes": [
+        "FilterModifierTargetType",
+        "FilterAbilityFamily",
+        "Act27sideModifyTileCachedSideType"
+      ]
+    },
+    {
+      "index": 1468,
+      "key": "stmpq_s_buff",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "FilterAbilityFamily",
+        "Act27sideModifyTileCachedSideType",
+        "IfElse"
+      ]
+    },
+    {
+      "index": 3133,
+      "key": "enemy_muwiz_steal[atk]",
+      "priority": 0,
+      "nodes": [
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 4706,
+      "key": "mlyss_wtrman_t_2[melee]",
+      "priority": 0,
+      "nodes": [
+        "FilterAbilityName",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 4897,
+      "key": "siege2_t_2",
+      "priority": 0,
+      "nodes": [
+        "IfTarget",
+        "CheckContainsBuff",
+        "IfNot",
+        "CheckAbnormalImmune",
+        "CreateBuffById",
+        "CreateBuff",
+        "CheckBlocked",
+        "InterruptEnemyCombat"
+      ]
+    },
+    {
+      "index": 5414,
+      "key": "etlchi_t_1[steal]",
+      "priority": 0,
+      "nodes": [
+        "FilterDamageModifer",
+        "IfNot",
+        "IsDamage",
+        "IfTarget",
+        "CheckTargetProfession",
+        "IsPropLikeEnemy",
+        "CheckContainsBuff",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 5494,
+      "key": "surfer_s2_steal_def",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 5613,
+      "key": "ines_t_1",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "CheckContainsBuff",
+        "IfNot",
+        "CreateBuff",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 5617,
+      "key": "ines_s_2",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 5632,
+      "key": "vvana_s_2[steal]",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 5736,
+      "key": "rdoc_t2[heal]",
+      "priority": 0,
+      "nodes": [
+        "IsHeal",
+        "SetSharedFlag",
+        "CreateBuff"
+      ]
+    },
+    {
+      "index": 5786,
+      "key": "narant_t_1[steal]",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "TriggerAbility",
+        "AlwaysNext"
+      ]
+    },
+    {
+      "index": 5836,
+      "key": "nymph_t_1",
+      "priority": 0,
+      "nodes": [
+        "FilterDamageModifer",
+        "CheckContainsBuff",
+        "IfNot",
+        "CreateBuff"
+      ]
+    },
+    {
+      "index": 6004,
+      "key": "mortis_s2[self_damage]",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "CheckContainsBuff",
+        "IfNot",
+        "FixedValueDamage"
+      ]
+    },
+    {
+      "index": 6225,
+      "key": "skybx_t_1",
+      "priority": 0,
+      "nodes": [
+        "IfTarget",
+        "CheckContainsBuff",
+        "IfNot",
+        "CreateBuffById",
+        "AlwaysNext",
+        "CreateBuff"
+      ]
+    },
+    {
+      "index": 6884,
+      "key": "steal_hp",
+      "priority": 0,
+      "nodes": [
+        "FilterDamageModifer",
+        "IfNot",
+        "IsDamage",
+        "IfTarget",
+        "CheckTargetProfession",
+        "IsPropLikeEnemy",
+        "CheckContainsBuff",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 7172,
+      "key": "vigil_e_003[t][token]",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "CheckBlocked",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 7173,
+      "key": "vigil_e_003[t]",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "CheckBlocked",
+        "TriggerAbility"
+      ]
+    },
+    {
+      "index": 7245,
+      "key": "narant_e_t_1",
+      "priority": 0,
+      "nodes": [
+        "IsDamage",
+        "IfTarget",
+        "TriggerAbility",
+        "AlwaysNext",
+        "CheckTargetInRange"
+      ]
+    },
+    {
+      "index": 7249,
+      "key": "siege2_e_003_t_2",
+      "priority": 0,
+      "nodes": [
+        "IfTarget",
+        "CheckContainsBuff",
+        "IfNot",
+        "CheckAbnormalImmune",
+        "CheckEnemyLevelType",
+        "ModifyBlackboard",
+        "CreateBuffById",
+        "CreateBuff",
+        "CheckBlocked",
+        "InterruptEnemyCombat",
+        "IfElse"
+      ]
+    },
+    {
+      "index": 7250,
+      "key": "siege2_e_003_t",
+      "priority": -1000,
+      "nodes": [
+        "CheckAbnormalFlags",
+        "DamageScale",
+        "IfElse"
+      ]
+    },
+    {
+      "index": 7260,
+      "key": "heyak_e_004_t_aoe[cache_damage]",
+      "priority": 0,
+      "nodes": [
+        "FilterDamageModifer",
+        "CheckModifierContainsKey",
+        "FilterByBlackboardValue",
+        "CreateBuffInCircleRange",
+        "ModifyBlackboard",
+        "IfElse"
+      ]
+    },
+    {
+      "index": 7299,
+      "key": "nymph_e_003_t_1",
+      "priority": 0,
+      "nodes": [
+        "FilterDamageModifer",
+        "CheckContainsBuff",
+        "IfNot",
+        "CreateBuff"
+      ]
+    },
+    {
+      "index": 8287,
+      "key": "duelwal_t[to_all]",
+      "priority": 0,
+      "nodes": [
+        "CancelModifier"
+      ]
+    }
+  ]
+}

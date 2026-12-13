@@ -5,7 +5,7 @@
       "2026-12-11"
     ],
     "collectionDateSource": "batch directory",
-    "organizedOn": "2026-12-11",
+    "organizedOn": "2026-12-13",
     "client": {
       "dll": {
         "kind": "dll",
@@ -32,6 +32,7 @@
     },
     "sourceRecords": [
       "equip-bindings.json",
+      "event-61.json",
       "holder.json",
       "prefabs.json",
       "steal-fields.json",
@@ -54,6 +55,12 @@
         "kind": "record",
         "bytes": 5910,
         "sha256": "e0c07529fed1748f9513c2499575f3c7318195d01a83ba44364354fb42e7c7c1"
+      },
+      {
+        "path": "event-61.json",
+        "kind": "record",
+        "bytes": 5660,
+        "sha256": "c1ddb1d35d28bd2cd39d3dfeb5b78a7f269d84ed4bb63ca0915ad69b726e1515"
       },
       {
         "path": "holder.json",
