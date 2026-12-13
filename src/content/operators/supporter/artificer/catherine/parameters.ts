@@ -1,15 +1,10 @@
 import type { Placement } from "../../../../../core/placement.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
-import { assertPositiveSafeInteger } from "../../../../../core/common/assert.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
-import { denseArray, record } from "../../../../../data/json.js";
+import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
-import {
-    selectPhase,
-    type Configuration,
-    type SkillSelection,
-} from "../../../common/parameters/configuration.js";
+import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveAttributes, type Attributes } from "../../../common/parameters/attributes.js";
 import { selectRange } from "../../../common/parameters/range.js";
 import { selectTrust } from "../../../common/parameters/trust.js";
@@ -19,6 +14,7 @@ import { resolveSp } from "../../../common/parameters/skill.js";
 import { value } from "../../../../../data/blackboard.js";
 import type { SupplyParameters } from "../device-supply.js";
 import { deviceSupply } from "../module.js";
+import { resolveDeviceLimits } from "../parameters.js";
 
 export const operatorId = "char_4162_cathy";
 
@@ -111,15 +107,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError("unsupported Catherine skill");
     }
 
-    const phase = selectPhase(token, configuration.elite);
-    const frame = record(denseArray(phase.attributesKeyFrames, "device frames")[0], "device frame");
-    const caps = record(frame.data, "device attributes");
-
-    assertPositiveSafeInteger(caps.maxDeployCount, "device active limit");
-    assertPositiveSafeInteger(caps.maxDeckStackCnt, "device stock limit");
+    const limits = resolveDeviceLimits(token, configuration.elite);
     const { cost, stockLimit } = deviceSupply(standard.module, tokenId, {
         cost: attributes.cost,
-        stockLimit: caps.maxDeckStackCnt,
+        stockLimit: limits.stockLimit,
     });
 
     return {
@@ -141,7 +132,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             },
             initialStock: value(ownerTalent.blackboard, "cnt"),
             stockLimit,
-            activeLimit: caps.maxDeployCount,
+            activeLimit: limits.activeLimit,
             capRatio: value(talent.blackboard, "max_shield_ratio"),
             recoveryRatio: value(talent.blackboard, "shield_ratio_each_trigger"),
             delayTicks: secondsToTicks(value(talent.blackboard, "interval")),
