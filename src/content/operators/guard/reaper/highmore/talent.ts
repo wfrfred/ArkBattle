@@ -6,14 +6,18 @@ export function createHooks(amount: number | null) {
     return amount === null
         ? Hooks.empty()
         : recoveryHooks(
-              outputRecovery("highmore/elemental-healing", (battle, host) => {
-                  const request: ep.Request = {
-                      source: host,
-                      target: host,
-                      parameters: { power: amount },
-                  };
+              outputRecovery(
+                  "highmore/elemental-healing",
+                  (battle, host) => {
+                      const request: ep.Request = {
+                          source: host,
+                          target: host,
+                          parameters: { power: amount },
+                      };
 
-                  return ep.heal(battle, request).state;
-              }),
+                      return ep.heal(battle, request).state;
+                  },
+                  () => true,
+              ),
           );
 }

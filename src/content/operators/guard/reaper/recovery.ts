@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
+import { sourceOutput, type Request } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition, type Effect } from "../../../../core/effect/index.js";
@@ -38,7 +38,13 @@ function flush(state: OutputRecoveryState, tick: number): OutputRecoveryState {
         : state;
 }
 
-export function outputRecovery(id: string, recover: Recovery): OutputRecoveryDefinition {
+type Eligible = (request: Request) => boolean;
+
+export function outputRecovery(
+    id: string,
+    recover: Recovery,
+    eligible: Eligible,
+): OutputRecoveryDefinition {
     return {
         id,
         group: null,
@@ -52,7 +58,11 @@ export function outputRecovery(id: string, recover: Recovery): OutputRecoveryDef
                 setHook(sourceOutput, {
                     id: `@effect/${self.id}/output`,
                     priority: 0,
-                    invoke(battle, _context, value) {
+                    invoke(battle, { request }, value) {
+                        if (!eligible(request)) {
+                            return { state: battle, value };
+                        }
+
                         const effect = identity.get(battle);
                         const host = self.ref.host.get(battle);
                         if (effect?.lifecycle !== "ACTIVE" || host?.lifecycle !== "ACTIVE") {
@@ -125,17 +135,21 @@ export function recoveryHooks<S extends object>(effect: Definition<S, RecoveryHo
     });
 }
 
-export function traitHooks(amount: number): Hooks {
+export function traitHooks(amount: number, eligible: Eligible): Hooks {
     return recoveryHooks(
-        outputRecovery("reaper/attack-healing", (battle, host) => {
-            const request: hp.Request = {
-                source: host,
-                target: host,
-                parameters: { power: amount, multiplier: 1 },
-            };
+        outputRecovery(
+            "reaper/attack-healing",
+            (battle, host) => {
+                const request: hp.Request = {
+                    source: host,
+                    target: host,
+                    parameters: { power: amount, multiplier: 1 },
+                };
 
-            return hp.heal(battle, request).state;
-        }),
+                return hp.heal(battle, request).state;
+            },
+            eligible,
+        ),
     ).set(entered, {
         id: "reaper/heal-free",
         priority: 0,

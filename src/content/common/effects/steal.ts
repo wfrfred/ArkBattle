@@ -173,3 +173,15 @@ export function createAttackSpeed(id: string, amount: number, limit: number): St
         actions.removeSpeedContribution,
     );
 }
+
+export function createMaxHp(id: string, amount: number, limit: number): Steal {
+    return create<Unit & vitality.Vitality>(
+        id,
+        amount,
+        limit,
+        (unit) => (vitality.hasVitality(unit) ? ref(unit) : null),
+        attribute.stealMaxHpTarget,
+        vitality.setMaxHpContribution,
+        vitality.removeMaxHpContribution,
+    );
+}

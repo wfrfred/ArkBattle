@@ -47,7 +47,9 @@ export function create(parameters: Parameters): Highmore["definition"] {
     return {
         ...baseUnit(operatorId, { base: "GUARD", sub: "REAPER" }, parameters),
         ...combat(parameters),
-        hooks: traitHooks(parameters.healing).merge(createHooks(parameters.elementalHealing)),
+        hooks: traitHooks(parameters.healing, () => true).merge(
+            createHooks(parameters.elementalHealing),
+        ),
     } satisfies Highmore["definition"];
 }
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
