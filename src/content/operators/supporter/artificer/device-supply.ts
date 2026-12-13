@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
-import { replace } from "../../../../core/battle/deployment/deck/operations.js";
+import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, ref, type Unit } from "../../../../core/unit/index.js";
@@ -60,7 +60,7 @@ function initializeSupply(
 
     const initialized = card.initialize(battle, {
         unitDefinition: device(owner),
-        definition: createCard(owner, tokenId, parameters),
+        definition: createCard(owner, parameters),
     });
 
     return card.add(initialized.state, initialized.value);
@@ -83,7 +83,6 @@ export function supplyHooks(
 
 function createCard(
     owner: Owner,
-    tokenId: string,
     parameters: SupplyParameters,
 ): card.Definition<object, "DEFAULT"> {
     return {

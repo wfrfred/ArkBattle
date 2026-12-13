@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
-import { replace } from "../../../../core/battle/deployment/deck/operations.js";
+import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { at } from "../../../../core/battlefield/occupancy.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
