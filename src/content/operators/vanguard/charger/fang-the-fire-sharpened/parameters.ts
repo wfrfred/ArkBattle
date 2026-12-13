@@ -4,7 +4,7 @@ import { value } from "../../../../../data/blackboard.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
 import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.js";
-import type { RefundLimit } from "../trait.js";
+import { resolveRefundLimit } from "../trait.js";
 
 export const operatorId = "char_1036_fang2";
 
@@ -41,13 +41,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const { attributes, groupTags, position, range, talents, trait, module, skill } =
         resolveStandard(operatorId, configuration, tables, ["uniequip_002_fang2"]);
-    const refundLimit: RefundLimit = module === null ? "BASE_COST" : "DEPLOYMENT_COST";
-    if (module !== null) {
-        const refund = talents.find((entry) => entry.key === "10");
-        if (refund === undefined || value(refund.blackboard, "withdraw_cost_recover_ratio") !== 1) {
-            throw new TypeError("unsupported Fang the Fire-sharpened module refund talent");
-        }
-    }
 
     const talent = talents.find((entry) => entry.key === "1");
 
@@ -57,7 +50,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         position,
         range,
         killDp: value(trait, "cost"),
-        refundLimit,
+        refundLimit: resolveRefundLimit(module === null ? "BASE" : "CHG-X", talents),
         talent:
             talent === undefined
                 ? null

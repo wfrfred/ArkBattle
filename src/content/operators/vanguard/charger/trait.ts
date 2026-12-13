@@ -4,6 +4,8 @@ import { Hooks } from "../../../../core/hook.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
 import type { Placement } from "../../../../core/placement.js";
 import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
+import { value } from "../../../../data/blackboard.js";
+import type { Talent } from "../../common/parameters/talent.js";
 
 const enemySide = side("ENEMY");
 
@@ -19,6 +21,22 @@ export function hooks(killDp: number): Hooks {
 }
 
 export type RefundLimit = NonNullable<Deployable["definition"]["deployable"]["refund"]>["limit"];
+
+export function resolveRefundLimit(
+    type: "BASE" | "CHG-X",
+    talents: readonly Talent[],
+): RefundLimit {
+    if (type === "BASE") {
+        return "BASE_COST";
+    }
+
+    const refund = talents.find((entry) => entry.key === "10");
+    if (refund === undefined || value(refund.blackboard, "withdraw_cost_recover_ratio") !== 1) {
+        throw new TypeError("unsupported CHG-X refund talent");
+    }
+
+    return "DEPLOYMENT_COST";
+}
 
 export function deployable(
     placement: Placement,
