@@ -1,6 +1,4 @@
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
-import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -13,7 +11,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
-import { all, type Unit } from "../../../../../core/unit/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
 import {
     roundHit,
     create as createAttack,
@@ -22,19 +20,12 @@ import {
 } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
-import { chargeAction } from "../charge.js";
+import { candidates } from "../attack.js";
+import { chargeAction, ordinaryStorage, selectPair } from "../charge.js";
 import type { Parameters } from "./parameters.js";
 import type { Indigo } from "./unit.js";
 
 function createTargets(talent: Parameters["talent"]) {
-    function candidates(battle: BattleState, unit: Indigo) {
-        return all(battle)
-            .filter(targeting.damage(unit)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(targeting.inRange(unit.position, resolveRange(unit)));
-    }
-
     return talent === null
         ? candidates
         : (battle: BattleState, unit: Indigo) =>
@@ -130,6 +121,7 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
         parameters.maxEnergy,
         (battle, unit) => targets(battle, unit).some(() => true),
         (unit) => mode(unit).timing(unit, true),
+        ordinaryStorage,
     );
     const attack = createAttack<Indigo>({
         id: "normal-attack",
@@ -177,12 +169,7 @@ export function createAttacks(parameters: Parameters, mode: (unit: Indigo) => Mo
     return {
         definitions: [attack, charge],
         select(battle: BattleState, unit: Indigo) {
-            // Both actions spend the same attack interval, including an interrupted windup.
-            const busy = unit.action.actions
-                .values()
-                .some((a) => a.execution !== null || a.cooldown.readyAtTick > battle.tick);
-
-            return { state: battle, value: busy ? [] : [attack.id, charge.id] };
+            return selectPair(battle, unit, attack.id, charge.id);
         },
     };
 }

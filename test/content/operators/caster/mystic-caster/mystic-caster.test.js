@@ -42,3 +42,18 @@ test("Mystic caster stored energy survives a charging interruption and augments 
     assert.equal(projectiles.all(state).toArray().length, p.maxEnergy + 1);
     assert.equal(charge(state).state.energy, 0);
 });
+
+test("An interrupted charge spends the same interval as a normal attack without storing energy", () => {
+    const source = setup(resolve(profile, tables));
+    const action = (state, id) => source.ref.get(state).action.actions.get(id);
+    const started = advanceTo(source.state, 1);
+    const charge = action(started, "indigo/charge");
+    const cancelled = actions.cancel(started, charge.execution.ref, "INTERRUPTED");
+    const victim = enemy(cancelled, [3, 1]);
+    const ready = advanceTo(victim.state, Math.ceil(charge.cooldown.readyAtTick));
+    assert.equal(action(ready, "normal-attack").execution, null);
+    const next = advanceTo(ready, ready.tick + 1);
+    assert.equal(action(next, "normal-attack").execution.startedAtTick, ready.tick);
+    const fired = advanceUntil(next, state => projectiles.all(state).some(() => true), 60);
+    assert.equal(projectiles.all(fired).toArray().length, 1);
+});

@@ -2,21 +2,21 @@
 
 ## 分支特性与一级模组
 
-- 基础（已实现普通三储能形态）：法术普攻在范围内没有合格目标时可以用一次攻击机会蓄能，之后一次有效攻击携带既存库存额外输出。原表 `char_469_indigo` 等特性 `times=3`；`char_4110_delphn` 另有 `times_2=0`，`char_4226_veen` 则为 `times=9,merge_cnt=3`。后两者未接入，不能仅按数值断定能量合并及发射机制，也不认为维伊有九次独立完整攻击的库存。
-- MSC-X（已实现）：`uniequip_002_indigo`、`uniequip_002_ebnhlz` 等一级将储能容量 `times` 提高为 4。
-- MSC-Y（待支持）：`uniequip_003_ebnhlz` 等一级有能量库存时提供 30 攻速（隐藏天赋 `attack_speed=30`）；具体库存判据、一次消耗前后的攻速采样时点待按实际能力核实。
-- MSC-D（待支持的个体派生）：黑键 `uniequip_004_ebnhlz` 一级将法术伤害按 `ep_damage_ratio=0.08` 附加凋亡 EP 损伤，不是直接元素 HP 伤害；其具体个体绑定未核实（通用 HP／EP 关系见 [Case 27](../../../../research/cases/27-attack-additions-and-damage-events.md)）。
+- 按当前范围、地空资格和个体排除条件选择一名仇恨优先的目标。没有可攻击目标且库存未满时，用一次攻击机会蓄能。普通攻击、蓄能各有前后摇，两者共用攻击间隔。实际释放才加一份能量，发射前中断保留原库存。有效发射时按当前攻击形态消费，整轮共用命中样本，各弹体独立接触与结算。
+- MSC-X 将普通上限从 3 提至 4，已用于深靛和黑键。额外专用槽归黑键。维伊的 9 份库存按三合一处理。尚未接入的 `char_4110_delphn` 另有 `times_2=0`，其实际消费策略未核实。
+- MSC-Y 有库存时加 30 攻速。黑键每 0.3 秒检查两类库存合计，维伊随库存变化即时切换。MSC-Δ 由黑键及旧日残影各自按法伤输出造成凋亡损伤。
+- 依据见[深靛时序](../../../../research/evidence/indigo-attack-timing-20261208/README.md)、[Case 92](../../../../research/cases/92-mystic-charge-and-ammunition.md)、[原表与实际能力](../../../../research/evidence/b5-mystic-caster-20261211/README.md)。
 
 ## 共享程序与边界
 
-- [charge.ts](../../../../../src/content/operators/caster/mystic-caster/charge.ts) 提供共享储能 Action：库存保留于持久 Action，未满且没有可攻目标才开始蓄能，实际释放才增加库存；取消当前蓄能不会删除既存能量。
-- 当前深靛攻击装配负责与蓄能共用攻击间隔、有效释放时清库存并逐弹结算普通段和储能段。蓄能资格使用实际攻击模式的目标查询；束缚排除、概率、弹道及技能切换不是分支默认。其它已知能量配置与攻速动态条件须按后续实际绑定转译，不预设能量合并实现。
-- 深靛具体时序见[动作补证](../../../../research/evidence/indigo-attack-timing-20261208/README.md)；原生蓄能与通用释放监听、未来变体库存消耗的细节仍待证。
+[attack.ts](../../../../../src/content/operators/caster/mystic-caster/attack.ts) 提供基础候选和缩放时序。[charge.ts](../../../../../src/content/operators/caster/mystic-caster/charge.ts) 以持久 Action 保存库存，按当前选敌资格决定能否蓄能。`selectPair` 让未完执行或剩余冷却同时阻止下一次攻击与蓄能。`modePair` 和 `resetPair` 用于独立攻击形态与共用蓄能动作的切换。深靛沿用原有的单攻击形态切换。专用槽转换、召唤预算、转置、逐弹叠层、免耗和弹跳均留在各自干员。
 
 ## 已接入干员
 
-- [深靛](indigo.md)：MSC-X、束缚天赋与两技能。
+- [深靛](indigo.md) · 束缚、两个技能与 MSC-X。
+- [黑键](ebenholz.md) · 普通与精英槽、旧日残影、三个技能与 MSC-X／Y／Δ。
+- [维伊](viy.md) · 转置、战争技艺、三个技能与 MSC-Y。
 
 ## 分支验收
 
-- [mystic-caster.test.js](../../../../../test/content/operators/caster/mystic-caster/mystic-caster.test.js)：中断蓄能不丢失已有库存，后续攻击使用库存。
+[储能测试](../../../../../test/content/operators/caster/mystic-caster/mystic-caster.test.js) 验收蓄能被打断时保留既存库存、未完成的一份不入库，以及取消后仍需等待共用攻击间隔。
