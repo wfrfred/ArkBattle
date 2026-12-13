@@ -2,20 +2,22 @@
 
 ## 分支特性与一级模组
 
-- 基础（`underminer`）：普通攻击为法术伤害（已实现；`char_174_slbell` 的 trait）。没有普遍附加减防、脆弱或寒冷等规则，这些由角色声明。
-- **UMD-X**：攻击目标获得2秒10%虚弱（降低攻击力，已实现初雪；`uniequip_002_slbell` 的 `atk=-0.1` / `duration=2`，灵知、巫恋、海霓同类）。实际攻击命中附件使用 Core 标准虚弱竞争，而非所有伤害的固定减攻。
-- **UMD-Y**：攻击范围存在精英或领袖敌人时，自然技力回复速度+0.25/秒（待支持；`uniequip_003_gnosis` trait 与 `uniequip_002_toledo` 的公示特性，均由隐藏天赋 `10` 给出 `sp_recovery_per_sec`）；范围、位阶资格及实际刷新待核。
+- 普攻以常规仇恨锁定攻击范围内 DEFAULT 地空敌人，发射追踪弹造成法术伤害。初雪与灵知的弹速、时序、目标上限及命中附件各自配置。寒冷、脆弱和减防由天赋或技能提供。
+- **UMD-X** 的 `atk`、`duration` 给出 10% 虚弱、2 秒。初雪在实际命中时附加，灵知按 `ON_OUTPUT_DAMAGE` 监听来源出伤，包括技能直击。两者使用同一标准虚弱，最高比例生效。
+- **UMD-Y** 由隐藏天赋 10 的 `sp_recovery_per_sec` 提供。灵知攻击范围内每个合法地空精英或领袖建立独立接触，向来源贡献自然技力回复速度 +0.25/s。贡献同组覆盖，最后一份接触解除时撤销。德·托莱多原表同类，未核对其专属组件。
+- 依据见[初雪](pramanix.md)、[Case 100](../../../../research/cases/100-gnosis-cold-freeze-and-fragility.md) 和[灵知实际组件](../../../../research/evidence/b6-hexer-20261211/prefabs.json)。UMD-Y 使用 AdvancedEnemyValidator 和范围接触，区别于凝滞师 DEC-X 的格子计数。
 
 ## 共享程序与边界
 
-- [trait.ts](../../../../../src/content/operators/supporter/hexer/trait.ts) 的 `moduleHit` 安装限时标准虚弱，参数由实际模组 trait 解析，目标须具有 Offense；最高比例竞争由 Core 处理。
-- 当前普通法术攻击在初雪的 [attack.ts](../../../../../src/content/operators/supporter/hexer/pramanix/attack.ts)，锁定 Range 内按仇恨优先的 DEFAULT 地空敌人，普通用追踪弹；普攻和技能的静态攻击方式在构造期选择，共享初雪的输出程序。多目标、技能直接攻击、寒冷及光环为个人机制，不是分支共享入口。
-- 后续应区分法术攻击形式、实际名单及 UMD-X 附件资格；UMD-Y 的存在检测属于分支职责，需核实与凝滞师 DEC-X 类机制的范围／位阶差异，再决定足够共享的抽象，不从现有代码推断其绑定。
+- [attack.ts](../../../../../src/content/operators/supporter/hexer/attack.ts) 提供普通选敌、未封装普攻、追踪弹和直击。每轮保留命中样本，按已锁名单逐项检查执行和接收资格，附件先于法伤。弹道使用 `tracking.standard`，可由替代攻击跟踪在途身份；注销来源用发射时攻击力。
+- [aura.ts](../../../../../src/content/operators/supporter/hexer/aura.ts) 的 `enemyAura` 复用普通范围接触，具体资格与附着由消费者指定。[trait.ts](../../../../../src/content/operators/supporter/hexer/trait.ts) 提供 UMD-X 的 `moduleHit`、`moduleOutput` 和 UMD-Y 的 `recoveryField`。
+- 初雪的技能模式、血线判断、概率寒冷，灵知的额外索敌优先级、冷冻交互及终结时序均由个人程序负责。
 
 ## 已接入干员
 
 - [初雪](pramanix.md)
+- [灵知](gnosis.md)
 
 ## 分支验收
 
-- L3 [削弱者](../../../../../test/content/operators/supporter/hexer/hexer.test.js)：UMD-X 实际命中产生限时虚弱；其他攻击形态及个人减益见初雪验收，UMD-Y 尚无验收。
+[L3 削弱者](../../../../../test/content/operators/supporter/hexer/hexer.test.js) 验证 UMD-X 实际命中的限时虚弱及 UMD-Y 多目标覆盖与退出。个人名单和技能接续分别见各自备忘。

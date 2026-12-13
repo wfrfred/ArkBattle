@@ -19,7 +19,7 @@ import {
 } from "../../../../../core/unit/capability/vitality/index.js";
 import { entered, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
-import { enemyAura } from "./aura.js";
+import { enemyAura } from "../aura.js";
 
 type Target = Unit & Vitality;
 

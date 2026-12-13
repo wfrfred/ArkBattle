@@ -3,7 +3,8 @@ import type { Definition } from "../../../../../core/effect/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import { createDirect } from "./attack.js";
-import { createAuraSkill, enemyAura, sourcePartition } from "./aura.js";
+import { enemyAura } from "../aura.js";
+import { createAuraSkill, sourcePartition } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 
 function defenseDebuff(
