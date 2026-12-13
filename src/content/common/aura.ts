@@ -1,5 +1,9 @@
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as observers from "../../core/battle/unit-hook.js";
+import {
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "../../core/common/assert.js";
 import { diff } from "../../core/common/collection/diff.js";
 import { ref, type Ref } from "../../core/common/ref.js";
 import {
@@ -164,7 +168,13 @@ export function entryAura<S extends object, H extends object>(
     };
 }
 
+export interface ContactSampling {
+    readonly intervalTicks: number;
+    readonly firstDelayTicks: number;
+}
+
 export interface ContactAuraState {
+    readonly firstSampleTick: number;
     readonly contacts: ReadonlyMap<Ref<Unit>, Ref<Effect> | null>;
     readonly generation: number;
 }
@@ -178,7 +188,12 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
     child: Definition<S, Unit & T>,
     overlapping: (battle: BattleState, source: H) => Iterable<Unit>,
     eligible: (battle: BattleState, source: H, target: Unit) => target is Unit & T,
+    sampling: ContactSampling = { intervalTicks: 1, firstDelayTicks: 0 },
 ): ContactAuraDefinition<H> {
+    const { intervalTicks, firstDelayTicks } = sampling;
+    assertPositiveSafeInteger(intervalTicks, "contact sampling interval");
+    assertNonnegativeSafeInteger(firstDelayTicks, "first contact sampling delay");
+
     if (child.group !== null && child.group.type !== "DEFAULT") {
         throw new TypeError("contact aura children must have independent identities");
     }
@@ -223,7 +238,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
 
             const remaining = new Map(latest.effect.state.contacts);
             remaining.delete(target);
-            battle = setState(battle, parent, { generation, contacts: remaining });
+            battle = setState(battle, parent, { ...latest.effect.state, contacts: remaining });
 
             if (attached !== null) {
                 battle = remove(battle, attached);
@@ -248,7 +263,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
             }
 
             battle = setState(battle, parent, {
-                generation,
+                ...latest.effect.state,
                 contacts: new Map(latest.effect.state.contacts).set(target, null),
             });
             const definition: Definition<S, Unit & T> = {
@@ -256,7 +271,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
                 onInstall(battle, self) {
                     const current = parent.get(battle)!;
                     battle = setState(battle, parent, {
-                        generation,
+                        ...current.state,
                         contacts: new Map(current.state.contacts).set(target, ref(self)),
                     });
 
@@ -276,7 +291,7 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
                     const contacts = new Map(current.effect.state.contacts);
                     contacts.delete(target);
 
-                    return setState(battle, parent, { generation, contacts });
+                    return setState(battle, parent, { ...current.effect.state, contacts });
                 },
             };
             battle = install(battle, ref(recipient), definition, {
@@ -295,11 +310,20 @@ export function contactAura<S extends object, H extends Unit, T extends object>(
     return {
         id,
         group: null,
-        initialize: () => ({ contacts: new Map(), generation: 0 }),
+        initialize: (battle) => ({
+            firstSampleTick: battle.tick + firstDelayTicks,
+            contacts: new Map(),
+            generation: 0,
+        }),
         onEnable: refresh,
-        onTick: refresh,
+        onTick(battle, self) {
+            const elapsed = battle.tick - self.state.firstSampleTick;
+
+            return elapsed >= 0 && elapsed % intervalTicks === 0 ? refresh(battle, self) : battle;
+        },
         onDisable(battle, self) {
             battle = setState(battle, ref(self), {
+                firstSampleTick: self.state.firstSampleTick,
                 contacts: new Map(),
                 generation: self.state.generation + 1,
             });

@@ -132,6 +132,23 @@ function spatialUnit(state, id, position) {
 
 const overlapping = state => units.all(state).filter(target => target.position[0] === 1);
 
+test("contact sampling applies on enable then tracks arrivals and departures on its world schedule", () => {
+    const host = spatialUnit(battle(), "source", [0, 0]);
+    const first = spatialUnit(host.state, "first", [1, 0]);
+    const aura = contactAura("area", child, overlapping, () => true, { intervalTicks: 2, firstDelayTicks: 1 });
+    const installed = apply(first.state, host.ref, aura);
+    const attached = (state, target) => effects.forHost(state, target.ref).some(() => true);
+    assert.ok(attached(installed.state, first));
+    const late = spatialUnit(installed.state, "late", [1, 1]);
+    let state = step(late.state, []);
+    assert.ok(!attached(state, late));
+    state = step(state, []);
+    assert.ok(attached(state, late));
+    state = step(units.update(state, first.ref, appear([2, 0])), []);
+    assert.ok(attached(state, first));
+    assert.ok(!attached(step(state, []), first));
+});
+
 test("a contact retries eligibility, repairs cleared children, but retains refused and ordinarily ended contacts", () => {
     const host = spatialUnit(battle(), "source", [0, 0]);
     const first = spatialUnit(host.state, "first", [1, 0]);
