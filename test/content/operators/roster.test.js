@@ -171,6 +171,8 @@ import * as viviana from "../../../dist/content/operators/guard/arts-fighter/viv
 import * as vivianaUnit from "../../../dist/content/operators/guard/arts-fighter/viviana/unit.js";
 import * as surtr from "../../../dist/content/operators/guard/arts-fighter/surtr/parameters.js";
 import * as surtrUnit from "../../../dist/content/operators/guard/arts-fighter/surtr/unit.js";
+import * as silverashTheReignfrost from "../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/parameters.js";
+import * as silverashTheReignfrostUnit from "../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -251,6 +253,7 @@ const sixStarRoster = [
     entry(vinaVictoria, vinaVictoriaUnit, 0, ["uniequip_002_siege2", "uniequip_003_siege2"], 3, 90),
     entry(viviana, vivianaUnit, 0, ["uniequip_002_vvana", "uniequip_003_vvana"], 3, 90),
     entry(surtr, surtrUnit, 0, ["uniequip_002_surtr", "uniequip_003_surtr"], 3, 90),
+    entry(silverashTheReignfrost, silverashTheReignfrostUnit, 0, ["uniequip_002_svash2"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
