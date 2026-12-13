@@ -1,4 +1,5 @@
 import type { Result, State as BattleState } from "../../../core/battle/index.js";
+import type { Ref } from "../../../core/common/ref.js";
 import { allows } from "../../../core/restriction.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type { Unit } from "../../../core/unit/index.js";
@@ -16,12 +17,28 @@ export function timing(self: State, first: ScaledAttackTiming): ScaledAttackTimi
     return self.inSession ? { ...first, beginTicks: 0 } : first;
 }
 
+function setInSession(
+    battle: BattleState,
+    action: Ref<actions.Action<State>>,
+    inSession: boolean,
+): BattleState {
+    const { state } = action.get(battle)!;
+
+    return state.inSession === inSession
+        ? battle
+        : actions.setState(battle, action, { ...state, inSession });
+}
+
+export function reset(battle: BattleState, action: Ref<actions.Action<State>>): BattleState {
+    return setInSession(battle, action, false);
+}
+
 export const onStart: actions.ExecutionCallback<State, object, object> = (
     battle,
     _host,
     _self,
     action,
-) => actions.setState(battle, action, { inSession: true });
+) => setInSession(battle, action, true);
 
 export const faceTargetOnStart: actions.ExecutionCallback<State, AttackState, object> = (
     battle,
@@ -36,12 +53,12 @@ export const onEnd: NonNullable<actions.Definition<State>["onEnd"]> = (
     _self,
     action,
     end,
-) => (end.type === "CANCELLED" ? actions.setState(battle, action, { inSession: false }) : battle);
+) => (end.type === "CANCELLED" ? reset(battle, action) : battle);
 
-export function select<E extends object>(
+export function select<P extends State, E extends object>(
     battle: BattleState,
     self: Unit & actions.ActionCapability,
-    attack: actions.Definition<State, E, never>,
+    attack: actions.Definition<P, E, never>,
     eligible: boolean,
     fallback: readonly string[] = [],
 ): Result<readonly string[]> {
@@ -51,7 +68,7 @@ export function select<E extends object>(
 
     const current = self.action.actions.get(attack)!;
     if (current.execution === null && current.state.inSession) {
-        battle = actions.setState(battle, actions.ref(current), { inSession: false });
+        battle = reset(battle, actions.ref(current));
     }
 
     return { state: battle, value: fallback };

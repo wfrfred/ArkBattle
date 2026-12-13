@@ -2,7 +2,6 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import {
     ref as actionRef,
-    setState,
     type ActionCapability,
     type CapabilityDefinition,
 } from "../../../../core/unit/capability/action/index.js";
@@ -58,7 +57,7 @@ export function createSession(id: string, timing: ScaledAttackTiming) {
 
     function restart(battle: BattleState, host: Ref<Unit & ActionCapability>) {
         const current = host.get(battle)!.action.actions.get(attack)!;
-        battle = setState(battle, actionRef(current), { inSession: false });
+        battle = session.reset(battle, actionRef(current));
 
         return resetAttack(battle, host, attack);
     }
