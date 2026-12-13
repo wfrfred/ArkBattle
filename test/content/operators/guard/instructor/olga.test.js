@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
-import { attribute } from "../../../../helpers/attribute.js";
+import { effectInitial } from "../../../../helpers/effect.js";
+import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { resolve } from "../../../../../dist/content/operators/guard/instructor/olga/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/instructor/olga/unit.js";
@@ -13,7 +14,8 @@ import { create as modifier } from "../../../../../dist/core/common/modifier.js"
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
-import { forHost } from "../../../../../dist/core/effect/index.js";
+import { damageBlockOnce } from "../../../../../dist/core/effects/protection/index.js";
+import { forHost, install } from "../../../../../dist/core/effect/index.js";
 import { sluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 
@@ -140,4 +142,21 @@ test("Olga S2 expands detection and transfers only its taunt while the earlier s
     near(atk(state, source.ref), p.attributes.attack * (1 + p.skill.attack + total));
     state = advanceTo(state, expiry + 1);
     near(atk(state, source.ref), p.attributes.attack * (1 + p.talent.attack));
+});
+
+test("Olga S2 keeps the previous taunt when the next strike is blocked or lethal", () => {
+    const p = resolve({ ...configuration, skillIndex: 1 }, tables);
+    const source = placeOperator(battle(), create(p), [1, 1]);
+    const first = elite(source.state, [4, 1], 200);
+    const active = chargeAndActivate(first.state, source.ref, p.skill.cost);
+    const second = elite(hit(active.state), [3, 1], 300, { vitality: vitality(1) });
+
+    const shield = install(second.state, second.ref, damageBlockOnce(), effectInitial);
+    const blocked = advanceUntil(shield.state, state => shield.value.get(state) === undefined, 60);
+    assert.equal(slow(blocked, second.ref), false);
+    assert.equal(taunt(blocked, first.ref), p.skill.taunt);
+
+    const lethal = hit(second.state);
+    assert.equal(lethal.events.find(damage).targetUnitId, second.ref.id);
+    assert.equal(taunt(lethal, first.ref), p.skill.taunt);
 });

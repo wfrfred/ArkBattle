@@ -5,7 +5,6 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { rank } from "../../../../../core/unit/capability/classification/index.js";
-import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { Targetable } from "../../../../../core/unit/capability/targetable/capability.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
@@ -15,6 +14,7 @@ import {
     roundHit,
     createPrepared,
     faceTarget,
+    type AttackRound,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
@@ -70,9 +70,7 @@ export const slot = {
     "id" | "normalAttack" | "applyWay" | "period" | "initialize"
 >;
 
-type Hit = (battle: BattleState, source: Ref<Olga>, target: Ref<Target>) => BattleState;
-
-export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
+export function prepareStrike(timing: ScaledAttackTiming) {
     return {
         prepare(battle, host) {
             const selected = targets(battle, host.get(battle)!);
@@ -83,33 +81,41 @@ export function strike(scale: number, timing: ScaledAttackTiming, onHit?: Hit) {
             };
         },
         onStart: faceTarget,
+    } satisfies Pick<PreparedAttackDefinition<object, object, Olga, Target>, "prepare" | "onStart">;
+}
+
+export function createStrikeRequest(
+    battle: BattleState,
+    host: Ref<Olga>,
+    round: AttackRound<object, Target>,
+    scale: number,
+) {
+    const target = round.targets[0];
+    if (!canReceiveHp(battle, target)) {
+        return null;
+    }
+
+    const source = host.get(battle)!;
+
+    return damage.createRequest({
+        attackHit: roundHit(round),
+        source: host,
+        target,
+        applyWay: "MELEE",
+        parameters: {
+            type: "PHYSICAL",
+            attack: { power: resolveAttack(battle, source), multiplier: scale },
+        },
+    });
+}
+
+export function strike(scale: number, timing: ScaledAttackTiming) {
+    return {
+        ...prepareStrike(timing),
         output(battle, host, self) {
-            const target = self.state.round.targets[0];
-            if (!canReceiveHp(battle, target)) {
-                return battle;
-            }
+            const request = createStrikeRequest(battle, host, self.state.round, scale);
 
-            const source = host.get(battle)!;
-            const request = damage.createRequest({
-                attackHit: roundHit(self.state.round),
-                source: host,
-                target,
-                applyWay: "MELEE",
-                parameters: {
-                    type: "PHYSICAL",
-                    attack: { power: resolveAttack(battle, source), multiplier: scale },
-                },
-            });
-            const prepared = damage.output(damage.formula(battle, request, request.source));
-            const result = damage.apply(prepared);
-
-            return onHit !== undefined &&
-                result.value.type === "APPLIED" &&
-                prepared.value?.basis.type === "PHYSICAL" &&
-                canReceiveHp(result.state, target) &&
-                isPresent(target.get(result.state)!)
-                ? onHit(result.state, host, target)
-                : result.state;
+            return request === null ? battle : damage.deal(battle, request).state;
         },
     } satisfies Pick<
         PreparedAttackDefinition<object, object, Olga, Target>,

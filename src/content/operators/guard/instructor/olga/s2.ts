@@ -1,6 +1,6 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/common/ref.js";
 import {
     all,
     composeEffect,
@@ -11,19 +11,21 @@ import {
 } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import * as targetable from "../../../../../core/unit/capability/targetable/capability.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
-import { normalTiming, slot, strike, type AttackTarget } from "./attack.js";
+import { createStrikeRequest, normalTiming, prepareStrike, slot } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Talent } from "./talent.js";
 import type { Olga } from "./unit.js";
 
 type Target = Unit & targetable.Targetable;
 
-function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
+function createLeadingSluggish(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const tauntId = "olga/leading-taunt";
     const taunt: Definition<object, Target> = {
         id: tauntId,
@@ -47,7 +49,8 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             ),
     };
     const id = "olga/leading-sluggish";
-    const parent = composeEffect<object, Target, [typeof sluggish]>(
+
+    return composeEffect<object, Target, [typeof sluggish]>(
         {
             id,
             group: { type: "EXTEND", id },
@@ -71,16 +74,6 @@ function onHit(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         },
         [sluggish],
     );
-
-    return (battle: BattleState, source: Ref<Olga>, target: Ref<AttackTarget>) =>
-        install(battle, target, parent, {
-            source,
-            scopes: [],
-            enabled: true,
-            resistable: false,
-            durable: false,
-            expiration: duration(skill.debuffTicks),
-        }).state;
 }
 
 export function createS2(
@@ -89,10 +82,39 @@ export function createS2(
     normal: { readonly id: string },
     baseRange: Parameters["range"],
 ) {
+    const debuff = createLeadingSluggish(skill);
     const attack = createPrepared({
         ...slot,
         id: "olga/leading-strike",
-        ...strike(1, normalTiming, onHit(skill)),
+        ...prepareStrike(normalTiming),
+        output(battle, host, self) {
+            const round = self.state.round;
+            const request = createStrikeRequest(battle, host, round, 1);
+            if (request === null) {
+                return battle;
+            }
+
+            const prepared = damage.output(damage.formula(battle, request, request.source));
+            const result = damage.apply(prepared);
+            const target = round.targets[0];
+            if (
+                result.value.type !== "APPLIED" ||
+                prepared.value?.basis.type !== "PHYSICAL" ||
+                !canReceiveHp(result.state, target) ||
+                !isPresent(target.get(result.state)!)
+            ) {
+                return result.state;
+            }
+
+            return install(result.state, target, debuff, {
+                source: host,
+                scopes: [],
+                enabled: true,
+                resistable: false,
+                durable: false,
+                expiration: duration(skill.debuffTicks),
+            }).state;
+        },
     });
     const apply = offense.setAttackContribution({
         id: skill.id,
