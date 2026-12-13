@@ -19,4 +19,4 @@
 
 - S2／S3 采用 5 帧未支付开场。出击与返程按绑定的 `Skill_3_ReStart_Begin` 原长 6 帧处理，未将另一段 End 动画的事件另算伤害。动作与受击的逐帧交错未实机验证。HP 比例同步走 [Adjustment](../../../../architecture/resource.md)，沿用其接收与提交规则。
 - 首跳无目标且自身格也无法部署时，项目按取消激活并进入返程处理，避免保留尚未接续的清算。
-- [平台离格判断](../../../../../src/content/operators/guard/fighter/bellone/s3/platform.ts)仅排除本次指定离场者，不覆盖地块状态。现有射击台没有离格消耗行为，验收以 SUPPORT 回调覆盖该判断和外部改图保留。
+- [平台离格判断](../../../../../src/content/common/effects/platform.ts)仅排除本次指定离场者，不覆盖地块状态。现有射击台没有离格消耗行为，验收以 SUPPORT 回调覆盖该判断和外部改图保留。

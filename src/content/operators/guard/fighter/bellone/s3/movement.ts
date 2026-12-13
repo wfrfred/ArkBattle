@@ -23,7 +23,7 @@ import { pending, record, type Journey, type Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import { spawn } from "../summons/bond/unit.js";
 import type { Bellone } from "../unit.js";
-import { keepPlatform } from "./platform.js";
+import { keepPlatform } from "../../../../../common/effects/platform.js";
 
 function permits(battle: State, unit: Bellone, tile: TilePosition, returning: boolean) {
     const card = unit.deployable.card!;

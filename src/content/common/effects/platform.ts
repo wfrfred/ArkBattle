@@ -1,16 +1,16 @@
-import type { State } from "../../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
-import * as effects from "../../../../../../core/effect/index.js";
-import type { Unit } from "../../../../../../core/unit/index.js";
-import type { Occupancy, Pair } from "../../../../../../core/unit/capability/occupancy/index.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
+import { ref, type Ref } from "../../../core/common/ref.js";
+import * as effects from "../../../core/effect/index.js";
+import type { Unit } from "../../../core/unit/index.js";
+import type { Occupancy, Pair } from "../../../core/unit/capability/occupancy/index.js";
 
 const keep: effects.Definition<object, Unit> = {
-    id: "bellone/keep-platform",
+    id: "occupancy/keep-platform",
     group: null,
     initialize: () => ({}),
 };
 
-export function excludesDeparture(battle: State, pair: Pair) {
+export function excludesDeparture(battle: BattleState, pair: Pair) {
     return effects
         .forHost(battle, ref(pair.support))
         .some(
@@ -22,9 +22,9 @@ export function excludesDeparture(battle: State, pair: Pair) {
 }
 
 export function keepPlatform(
-    battle: State,
+    battle: BattleState,
     leaving: Ref<Unit & Occupancy>,
-    operation: (battle: State) => State,
+    operation: (battle: BattleState) => BattleState,
 ) {
     const pair = leaving.get(battle)?.occupancy.pair;
     if (!pair) {

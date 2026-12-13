@@ -20,7 +20,7 @@ import {
     tokenId,
 } from "../../../../../dist/content/operators/guard/fighter/bellone/parameters.js";
 import * as bellone from "../../../../../dist/content/operators/guard/fighter/bellone/unit.js";
-import { excludesDeparture } from "../../../../../dist/content/operators/guard/fighter/bellone/s3/platform.js";
+import { excludesDeparture } from "../../../../../dist/content/common/effects/platform.js";
 import { deepsea } from "../../../../../dist/content/terrain/condition.js";
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
