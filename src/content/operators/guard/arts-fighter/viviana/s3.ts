@@ -33,7 +33,10 @@ const timing: SingleScaledAttackTiming = {
 const doubleStrike = consecutive(timing, 2);
 const tripleStrike = consecutive(timing, 3);
 
-export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
+export function createS3(
+    skill: Extract<Parameters["skill"], { type: "S3" }>,
+    normalAttackId: string,
+) {
     const { id } = skill;
     const startup = createStartup("viviana/flicker-start", 5);
     const attack = create<Viviana>({
@@ -100,7 +103,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
     const definition: skills.Definition<Mode, object, Viviana> = {
         id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: { enhanced: false } }),
+        initialize: (battle) => ({ state: battle, value: { enhanced: false } }),
         activation: {
             trigger: "MANUAL",
             startup: startup.id,
@@ -114,18 +117,18 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
                     durationTicks: self.state.enhanced ? skill.enhancedTicks : skill.durationTicks,
                 },
             }),
-            onStart(battle, host, _self, identity) {
-                const changes = identity.get(battle)!.state.enhanced ? enhancedBonus : bonus;
+            onStart(battle, host, _self, skillRef) {
+                const changes = skillRef.get(battle)!.state.enhanced ? enhancedBonus : bonus;
 
                 return resetAttack(update(battle, host, changes), host, attack);
             },
-            onEnd(battle, host, _self, identity) {
-                const changes = identity.get(battle)!.state.enhanced
+            onEnd(battle, host, _self, skillRef) {
+                const changes = skillRef.get(battle)!.state.enhanced
                     ? compose(clear, normalReach(host.get(battle)!))
                     : clear;
-                battle = skills.setState(battle, identity, { enhanced: true });
+                battle = skills.setState(battle, skillRef, { enhanced: true });
 
-                return resetAttack(update(battle, host, changes), host, normal);
+                return resetAttack(update(battle, host, changes), host, normalAttackId);
             },
         },
     };

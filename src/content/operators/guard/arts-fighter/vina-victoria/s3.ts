@@ -98,7 +98,7 @@ function createAttack(area: Parameters["area"], limit: number) {
     });
 }
 
-export function createS3(skill: Skill, normal: string, area: Parameters["area"]) {
+export function createS3(skill: Skill, normalAttackId: string, area: Parameters["area"]) {
     const opening = startup.create("vina-victoria/s3-startup", 12);
     const attack = createAttack(area, skill.targets);
     const vow = goldenVow.create(skill.vow);
@@ -173,7 +173,7 @@ export function createS3(skill: Skill, normal: string, area: Parameters["area"])
                 }
 
                 return host.get(battle)?.lifecycle === "ACTIVE"
-                    ? resetAttack(battle, host, normal)
+                    ? resetAttack(battle, host, normalAttackId)
                     : battle;
             },
         },

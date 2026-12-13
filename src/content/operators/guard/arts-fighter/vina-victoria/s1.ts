@@ -1,50 +1,27 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
-import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasMelee, melee } from "../../../../common/targeting.js";
-import { artsOutput } from "../attack.js";
-import { trueDamage, timing } from "./attack.js";
+import { hasMeleeTarget, normalMeleeSlot } from "../../../common/attack.js";
+import { artsOutput, normalBehavior, prepareStrike } from "../attack.js";
+import { normalTiming, timing, trueDamage } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { VinaVictoria } from "./unit.js";
 
-type Behavior = replacement.ReplacementBehavior<object, object, VinaVictoria>;
-
-function prepare(hit: number): Behavior["prepare"] {
-    const schedule = timing(hit);
-
-    return (battle, host) => {
-        const source = host.get(battle)!;
-
-        return {
-            state: battle,
-            value: {
-                data: {},
-                hitType: "ARTS",
-                timing: schedule,
-                targets: melee(battle, source, resolveRange(source), 1),
-            },
-        };
-    };
-}
+const enhancedTiming = timing(19);
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const area = fromTiles(skill.range, "RIGHT");
 
     return replacement.create<object, object, VinaVictoria>({
-        id: "normal-attack",
-        normalAttack: true,
-        applyWay: "MELEE",
-        period: { type: "ATTACK_SPEED" },
-        initialize: (battle) => ({ state: battle, value: {} }),
+        ...normalMeleeSlot,
         skill,
-        normal: { prepare: prepare(15), onStart: faceTarget, output: artsOutput },
+        normal: normalBehavior(normalTiming),
         enhanced: {
-            prepare: prepare(19),
+            hasTarget: hasMeleeTarget,
+            prepare: (battle, host) => prepareStrike(battle, host.get(battle)!, enhancedTiming),
             onStart: faceTarget,
-            hasTarget: (battle, source) => hasMelee(battle, source, resolveRange(source)),
             output(battle, host, self) {
                 const source = host.get(battle)!;
                 const targets = all(battle)

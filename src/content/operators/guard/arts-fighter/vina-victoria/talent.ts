@@ -77,8 +77,8 @@ export function trembleBonus(scale: number) {
         priority: -1000,
         accepts: (battle, { request }, pending) =>
             pending.type === "NORMAL" && isTrembling(battle, request.target),
-        invoke: (state, _context, pending) => ({
-            state,
+        invoke: (battle, _context, pending) => ({
+            state: battle,
             value: { ...pending, amount: pending.amount * scale },
         }),
     });

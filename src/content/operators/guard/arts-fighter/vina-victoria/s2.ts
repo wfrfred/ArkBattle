@@ -15,18 +15,18 @@ import type { VinaVictoria } from "./unit.js";
 
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
-export function recovery(skill: Skill) {
-    const increase = [modifier({ addition: skill.speed })];
+export function recovery({ speed, threshold }: Pick<Skill, "speed" | "threshold">) {
+    const increase = [modifier({ addition: speed })];
 
     return (count: (battle: BattleState) => number) =>
         skills.setSpContribution("recoverySpeed", {
             id: "vina-victoria/s2-recovery",
             group: null,
-            value: (battle) => (count(battle) >= skill.threshold ? increase : []),
+            value: (battle) => (count(battle) >= threshold ? increase : []),
         });
 }
 
-export function createS2(skill: Skill, normal: string, range: Parameters["range"]) {
+export function createS2(skill: Skill, normalAttackId: string, range: Parameters["range"]) {
     const opening = startup.create("vina-victoria/s2-startup", 15);
     const attack = create<VinaVictoria>({
         id: "vina-victoria/s2-attack",
@@ -69,7 +69,7 @@ export function createS2(skill: Skill, normal: string, range: Parameters["range"
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, attack),
-            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),
+            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normalAttackId),
         },
     } satisfies skills.Definition<object, object, VinaVictoria>;
 

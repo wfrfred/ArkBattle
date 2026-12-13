@@ -56,7 +56,9 @@ export function create(parameters: Parameters): Viviana["definition"] {
         hooks = hooks.merge(candlelight(parameters.candle));
     }
     if (parameters.shield !== null) {
-        hooks = hooks.merge(shieldHooks(parameters.shield, parameters.skill));
+        const { skill } = parameters;
+        const activeScale = skill.type === "S3" ? skill.talentScale : null;
+        hooks = hooks.merge(shieldHooks(parameters.shield, activeScale));
     }
     if (parameters.burningDamage !== 0) {
         hooks = hooks.merge(burningDamage(parameters.burningDamage));

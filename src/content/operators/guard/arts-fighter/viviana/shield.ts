@@ -23,9 +23,9 @@ function blockMelee(self: effects.Effect): ReceivingHook {
     return {
         id: `@effect/${self.id}/block`,
         priority: 0,
-        invoke(state, context, pending) {
-            const source = context.request.source?.get(state);
-            const active = identity.get(state);
+        invoke(battle, context, pending) {
+            const source = context.request.source?.get(battle);
+            const active = identity.get(battle);
             if (
                 active?.lifecycle !== "ACTIVE" ||
                 context.type !== "DAMAGE" ||
@@ -36,17 +36,17 @@ function blockMelee(self: effects.Effect): ReceivingHook {
                 source === undefined ||
                 !enemy(source)
             ) {
-                return { state, value: pending };
+                return { state: battle, value: pending };
             }
 
             const value = cancel(pending, "BLOCKED", context.forbidden);
             if (value.type === "CANCELLED") {
-                state = effects.hasStack(active)
-                    ? effects.decreaseStack(state, ref(active), 1)
-                    : effects.remove(state, identity);
+                battle = effects.hasStack(active)
+                    ? effects.decreaseStack(battle, ref(active), 1)
+                    : effects.remove(battle, identity);
             }
 
-            return { state, value };
+            return { state: battle, value };
         },
     };
 }
@@ -73,13 +73,13 @@ function shield(capacity: number | null): effects.Definition<object, Unit & Vita
     };
 }
 
-export function shieldHooks(talent: NonNullable<Parameters["shield"]>, skill: Parameters["skill"]) {
+export function shieldHooks(talent: NonNullable<Parameters["shield"]>, activeScale: number | null) {
     const definition = shield(talent.capacity);
     const probability =
-        skill.type === "S3"
+        activeScale !== null
             ? (source: Unit) =>
                   hasSkill(source) && source.skill.activation?.lifecycle === "ACTIVE"
-                      ? talent.probability * skill.talentScale
+                      ? talent.probability * activeScale
                       : talent.probability
             : () => talent.probability;
 

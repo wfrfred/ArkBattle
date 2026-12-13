@@ -11,7 +11,10 @@ import { extension, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Surtr } from "./unit.js";
 
-export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
+export function createS2(
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    normalAttackId: string,
+) {
     const { id, cost, sp } = skill;
     const { bonus, clear } = extension(skill);
     const critical = "surtr/critical";
@@ -49,9 +52,9 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     setHook(sourceFormula, {
                         id: critical,
                         priority: 0,
-                        accepts: (current) => execution.get(current)?.lifecycle === "ACTIVE",
-                        invoke: (state, _context, parameters) => ({
-                            state,
+                        accepts: (battle) => execution.get(battle)?.lifecycle === "ACTIVE",
+                        invoke: (battle, _context, parameters) => ({
+                            state: battle,
                             value: {
                                 ...parameters,
                                 attack: {
@@ -64,8 +67,8 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     setHook(targetKilled, {
                         id: critical,
                         priority: 0,
-                        invoke: (current) => ({
-                            state: update(current, host, endCritical),
+                        invoke: (battle) => ({
+                            state: update(battle, host, endCritical),
                             value: undefined,
                         }),
                     }),
@@ -91,7 +94,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, attack),
-            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),
+            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normalAttackId),
         },
     } satisfies Definition<object, object, Surtr>;
 

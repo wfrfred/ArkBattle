@@ -1,12 +1,10 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { ref } from "../../../../../core/common/ref.js";
-import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, setHook, update } from "../../../../../core/unit/index.js";
-import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
+import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasMelee, melee } from "../../../../common/targeting.js";
-import { artsOutput } from "../attack.js";
+import { hasMeleeTarget, normalMeleeSlot } from "../../../common/attack.js";
+import { normalBehavior, prepareStrike } from "../attack.js";
 import {
     consecutive,
     expandedReach,
@@ -27,32 +25,12 @@ const tripleStrike = consecutive(normalTiming, 3);
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const reach = expandedReach(skill.range);
 
-    function prepare(battle: BattleState, self: Viviana, timing: ScaledAttackTiming) {
-        return {
-            state: battle,
-            value: {
-                targets: melee(battle, self, resolveRange(self), 1),
-                timing,
-                hitType: "ARTS" as const,
-                data: {},
-            },
-        };
-    }
-
     const base = replacement.create<object, object, Viviana>({
-        id: "normal-attack",
-        normalAttack: true,
-        period: { type: "ATTACK_SPEED" },
-        applyWay: "MELEE",
-        initialize: (state) => ({ state, value: {} }),
+        ...normalMeleeSlot,
         skill,
-        normal: {
-            prepare: (battle, host) => prepare(battle, host.get(battle)!, normalTiming),
-            onStart: faceTarget,
-            output: artsOutput,
-        },
+        normal: normalBehavior(normalTiming),
         enhanced: {
-            hasTarget: (battle, self) => hasMelee(battle, self, resolveRange(self)),
+            hasTarget: hasMeleeTarget,
             prepare(battle, host) {
                 const self = host.get(battle)!;
                 const { state } = self.skill;
@@ -61,7 +39,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     "charged" in state &&
                     state.charged === true;
 
-                return prepare(battle, self, charged ? tripleStrike : doubleStrike);
+                return prepareStrike(battle, self, charged ? tripleStrike : doubleStrike);
             },
             onStart: faceTarget,
             output: (battle, host, self) => reselectAndStrike(battle, host, self, 1, skill.scale),
@@ -69,24 +47,24 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     });
     const definition: skills.Definition<Mode, object, Viviana> = {
         ...base.skill,
-        initialize: (state) => ({ state, value: { charged: false } }),
+        initialize: (battle) => ({ state: battle, value: { charged: false } }),
         onEnter(battle, host, self) {
-            const identity = ref(self);
+            const skillRef = ref(self);
             const charge: skills.Hook<skills.Recovered | skills.Modified> = {
                 id: "viviana/charge",
                 priority: 0,
-                invoke(state, { event }) {
-                    const current = identity.get(state);
+                invoke(battle, { event }) {
+                    const currentSkill = skillRef.get(battle);
                     if (
                         event.current === skill.sp.capacity &&
-                        current !== undefined &&
-                        !current.state.charged
+                        currentSkill !== undefined &&
+                        !currentSkill.state.charged
                     ) {
-                        state = skills.setState(state, identity, { charged: true });
-                        state = update(state, host, reach);
+                        battle = skills.setState(battle, skillRef, { charged: true });
+                        battle = update(battle, host, reach);
                     }
 
-                    return { state, value: undefined };
+                    return { state: battle, value: undefined };
                 },
             };
 
@@ -98,19 +76,19 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         },
         activation: {
             ...base.skill.activation!,
-            onStart(battle, host, _self, identity) {
-                const current = identity.get(battle)!;
+            onStart(battle, host, _self, skillRef) {
+                const current = skillRef.get(battle)!;
 
                 return current.state.charged
                     ? skills.modify(battle, host, -current.sp!.value, true).state
                     : battle;
             },
-            onEnd(battle, host, _self, identity) {
-                if (!identity.get(battle)!.state.charged) {
+            onEnd(battle, host, _self, skillRef) {
+                if (!skillRef.get(battle)!.state.charged) {
                     return battle;
                 }
 
-                battle = skills.setState(battle, identity, { charged: false });
+                battle = skills.setState(battle, skillRef, { charged: false });
 
                 return update(battle, host, normalReach(host.get(battle)!));
             },

@@ -11,16 +11,18 @@ import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { SingleScaledAttackTiming } from "../../../../common/actions/attack.js";
 
-export function timing(hit: number): SingleScaledAttackTiming {
+export function timing(releaseTick: number): SingleScaledAttackTiming {
     return {
         type: "SCALED",
         beginTicks: 0,
         durationTicks: 38,
-        triggers: [{ type: "RELEASE", offsetTicks: hit }],
+        triggers: [{ type: "RELEASE", offsetTicks: releaseTick }],
         minScale: 0.1,
         maxScale: 1,
     };
 }
+
+export const normalTiming = timing(15);
 
 export function trueDamage(
     battle: BattleState,

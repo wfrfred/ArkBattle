@@ -11,7 +11,10 @@ import { extension, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Surtr } from "./unit.js";
 
-export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
+export function createS3(
+    skill: Extract<Parameters["skill"], { type: "S3" }>,
+    normalAttackId: string,
+) {
     const { id, cost, sp, intervalTicks } = skill;
     const opening = startup("surtr/twilight-opening", 18);
     const attack = createAttack(
@@ -46,13 +49,10 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
             requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
-            onStart(battle, host, active) {
+            onStart(battle, host, self) {
                 battle = resetAttack(update(battle, host, start), host, attack);
                 const unit = host.get(battle);
-                if (
-                    unit?.lifecycle !== "ACTIVE" ||
-                    ref(active).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
+                if (unit?.lifecycle !== "ACTIVE" || ref(self).get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
                 }
 
@@ -64,8 +64,8 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
                     parameters: { power, multiplier: 1 },
                 }).state;
             },
-            onTick(battle, host, active) {
-                const elapsed = battle.tick - active.startedAtTick;
+            onTick(battle, host, self) {
+                const elapsed = battle.tick - self.startedAtTick;
                 if (elapsed === 0 || elapsed % intervalTicks !== 0) {
                     return battle;
                 }
@@ -97,7 +97,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
                     },
                 }).state;
             },
-            onEnd: (battle, host) => resetAttack(update(battle, host, end), host, normal),
+            onEnd: (battle, host) => resetAttack(update(battle, host, end), host, normalAttackId),
         },
     } satisfies Definition<object, object, Surtr>;
 

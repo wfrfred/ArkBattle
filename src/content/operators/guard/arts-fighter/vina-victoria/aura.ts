@@ -25,7 +25,7 @@ import {
 } from "../../../../../core/unit/index.js";
 import { contactAura, type ContactAuraEffect } from "../../../../common/aura.js";
 import type { Parameters } from "./parameters.js";
-import { recovery } from "./s2.js";
+import type { recovery } from "./s2.js";
 
 function protection(reduction: number): effects.Definition<object, Unit & Vitality> {
     return {
@@ -39,18 +39,18 @@ function protection(reduction: number): effects.Definition<object, Unit & Vitali
                 setHook(decrease.receiving, {
                     id: `@effect/${self.id}/physical`,
                     priority: 0,
-                    invoke(state, context, pending) {
+                    invoke(battle, context, pending) {
                         if (
                             pending.type !== "NORMAL" ||
                             context.type !== "DAMAGE" ||
                             context.basis.type !== "PHYSICAL" ||
                             context.request.nature === "LOSS"
                         ) {
-                            return { state, value: pending };
+                            return { state: battle, value: pending };
                         }
 
                         return {
-                            state,
+                            state: battle,
                             value: { ...pending, amount: pending.amount * (1 - reduction) },
                         };
                     },
@@ -81,7 +81,11 @@ function activeAllies(battle: BattleState, field: ContactAuraEffect<Unit> | unde
     return count;
 }
 
-export function createAura({ aura, area, skill }: Parameters) {
+export function createAura(
+    aura: Parameters["aura"],
+    area: Parameters["area"],
+    recoveryBonus: ReturnType<typeof recovery> | null,
+) {
     if (aura === null) {
         return Hooks.empty();
     }
@@ -105,7 +109,6 @@ export function createAura({ aura, area, skill }: Parameters) {
             targeting.inCategories(["DEFAULT", "DEVICE"])(target) &&
             allowsRestrictions(battle, source)(target),
     );
-    const passive = skill.type === "S2" ? recovery(skill) : null;
 
     return Hooks.empty().set(entered, {
         id,
@@ -132,14 +135,14 @@ export function createAura({ aura, area, skill }: Parameters) {
                 return { state: battle, value: undefined };
             }
 
-            const count = (state: BattleState) =>
-                activeAllies(state, effects.get(state, parent, field));
+            const count = (battle: BattleState) =>
+                activeAllies(battle, effects.get(battle, parent, field));
             const attack = setAttackContribution({
                 id,
                 group: null,
-                value: (state) => [modifier({ multiplier: aura.attack * count(state) })],
+                value: (battle) => [modifier({ multiplier: aura.attack * count(battle) })],
             });
-            const bonus = passive === null ? attack : compose(attack, passive(count));
+            const bonus = recoveryBonus === null ? attack : compose(attack, recoveryBonus(count));
 
             return { state: update(battle, host, bonus), value: undefined };
         },

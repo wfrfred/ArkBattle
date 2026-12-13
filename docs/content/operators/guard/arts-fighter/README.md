@@ -10,7 +10,9 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/guard/arts-fighter/attack.ts) 的 `createAttack`、`artsOutput` 负责近战法术攻击及本轮逐目标输出，攻击名额和实际时序由具体内容提供；慕斯的连击、星极的独立技能形态仍归各自内容。
+- [attack.ts](../../../../../src/content/operators/guard/arts-fighter/attack.ts) 的 `createAttack` 构造完整近战法术攻击，具体内容提供时序与目标名额。`artsOutput` 使用本轮锁定名单，`dealArts` 对传入的名单逐目标读取实时攻击力，沿用本轮法术命中样本。
+- 史尔特尔、维娜·维多利亚和薇薇安娜的 S1 通过[替代攻击](../../../../../src/content/common/actions/replacement.ts)共用普通攻击时钟。[normalMeleeSlot](../../../../../src/content/operators/common/attack.ts) 提供攻击槽，`normalBehavior` 提供普通轮的准备、转向和输出。强化轮以 `hasMeleeTarget` 检查目标，激活后与普通轮一样用 `prepareStrike` 按当前范围选定一个起手目标。击杀回技、先真伤后法伤、蓄力与逐段重选分别由各自的 S1 处理。
+- 慕斯的连击、星极的独立技能形态和维娜·维多利亚 S2 按部署方向转身的规则由各自内容维护。
 - [module.ts](../../../../../src/content/operators/guard/arts-fighter/module.ts) 的 `freeAttackSpeed` 监听阻挡变化。`blockedFragile` 由实际阻挡者持有，按模组配置管理法术或一般脆弱的生效与清理。
 
 ## 已接入干员

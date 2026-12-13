@@ -1,27 +1,23 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/common/ref.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { rank } from "../../../../../core/unit/capability/classification/index.js";
-import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import {
     removeForwardExtendContribution,
     resolveRange,
     setForwardExtendContribution,
     setTiles,
 } from "../../../../../core/unit/capability/range/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose } from "../../../../../core/unit/index.js";
-import {
-    roundHit,
-    type ScaledAttackTiming,
-    type SingleScaledAttackTiming,
-    type State as AttackState,
+import type {
+    ScaledAttackTiming,
+    SingleScaledAttackTiming,
+    State as AttackState,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
-import { createAttack } from "../attack.js";
+import { createAttack, dealArts } from "../attack.js";
 import type { Viviana } from "./unit.js";
 
 export const elite = rank(["ELITE", "BOSS"]);
@@ -81,31 +77,6 @@ export function reselectAndStrike(
 ) {
     const unit = host.get(battle)!;
     const targets = melee(battle, unit, resolveRange(unit), count);
-    const execution = ref(self);
 
-    for (const target of targets) {
-        const source = host.get(battle);
-        if (source?.lifecycle !== "ACTIVE" || execution.get(battle)?.lifecycle !== "ACTIVE") {
-            break;
-        }
-        if (!canReceiveHp(battle, target)) {
-            continue;
-        }
-
-        battle = damage.deal(
-            battle,
-            damage.createRequest({
-                source: host,
-                target,
-                applyWay: "MELEE",
-                attackHit: roundHit(self.state.round),
-                parameters: {
-                    type: "ARTS",
-                    attack: { power: resolveAttack(battle, source), multiplier: scale },
-                },
-            }),
-        ).state;
-    }
-
-    return battle;
+    return dealArts(battle, host, self, targets, scale);
 }

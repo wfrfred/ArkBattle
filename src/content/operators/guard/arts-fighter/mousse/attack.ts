@@ -7,8 +7,8 @@ import {
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
-
 import { melee } from "../../../../common/targeting.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
 import type { Mousse } from "./unit.js";
 import { artsOutput } from "../attack.js";
 
@@ -34,23 +34,19 @@ export function swing<S extends object>(
 ): PreparedAttackDefinition<object, S, Mousse> {
     const rollDouble =
         doubleChance === 0
-            ? (state: BattleState) => ({ state, value: false })
-            : (state: BattleState) => rng.chance(state, doubleChance);
+            ? (battle: BattleState) => ({ state: battle, value: false })
+            : (battle: BattleState) => rng.chance(battle, doubleChance);
 
     return {
-        id: "normal-attack",
-        normalAttack: true,
-        period: { type: "ATTACK_SPEED" },
-        applyWay: "MELEE",
-        initialize: (state) => ({ state, value: {} }),
-        prepare(state, host) {
-            const unit = host.get(state)!;
-            const targets = melee(state, unit, resolveRange(unit), 1);
+        ...normalMeleeSlot,
+        prepare(battle, host) {
+            const self = host.get(battle)!;
+            const targets = melee(battle, self, resolveRange(self), 1);
             if (targets.length === 0) {
-                return { state, value: null };
+                return { state: battle, value: null };
             }
 
-            const rolled = rollDouble(state);
+            const rolled = rollDouble(battle);
 
             return {
                 state: rolled.state,

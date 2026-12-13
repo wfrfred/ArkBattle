@@ -39,8 +39,8 @@ export function moltenFire(fixed: number) {
     return Hooks.empty().set(entered, {
         id: "surtr/molten-fire",
         priority: 0,
-        invoke: (battle, unit) => ({
-            state: offense.hasOffense(unit) ? update(battle, ref(unit), penetration) : battle,
+        invoke: (battle, self) => ({
+            state: offense.hasOffense(self) ? update(battle, ref(self), penetration) : battle,
             value: undefined,
         }),
     });
@@ -108,17 +108,17 @@ export function remnant(parameters: Parameters["remnant"]) {
                     setHook(vitality.lossCommitted, {
                         id,
                         priority: 2000,
-                        accepts: (_, context) => context.request === request,
-                        invoke(current) {
-                            current = update(current, host, removeHook(vitality.lossCommitted, id));
+                        accepts: (_battle, context) => context.request === request,
+                        invoke(battle) {
+                            battle = update(battle, host, removeHook(vitality.lossCommitted, id));
 
                             return {
-                                state: effects.install(current, host, window, {
+                                state: effects.install(battle, host, window, {
                                     source: host,
                                     scopes: [],
                                     expiration: {
                                         type: "DEADLINE",
-                                        tick: current.tick + parameters.ticks,
+                                        tick: battle.tick + parameters.ticks,
                                     },
                                     enabled: true,
                                     durable: true,

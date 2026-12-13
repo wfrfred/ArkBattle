@@ -16,8 +16,9 @@ import {
     type SingleScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { create as createStartup } from "../../../../common/actions/startup.js";
-import { hasMelee, melee } from "../../../../common/targeting.js";
+import { melee } from "../../../../common/targeting.js";
 import { createAttackSpeed } from "../../../../common/effects/steal.js";
+import { hasMeleeTarget } from "../../../common/attack.js";
 import { consecutive, normalTiming, reselectAndStrike } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Viviana } from "./unit.js";
@@ -37,7 +38,10 @@ function targetCount(self: Viviana) {
     return Math.max(1, blocker.resolveCapacity(self.definition.blocker, self.blocker));
 }
 
-export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
+export function createS2(
+    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    normalAttackId: string,
+) {
     const { id } = skill;
     const startup = createStartup("viviana/candle-start", 5);
     const steal = createAttackSpeed("viviana/steal-speed", skill.steal, skill.limit);
@@ -48,20 +52,20 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
             id: hookId,
             priority: 0,
             accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
-            invoke(state, context, pending) {
+            invoke(battle, context, pending) {
                 if (
                     context.type === "DAMAGE" &&
                     context.request.nature !== "LOSS" &&
-                    execution.get(state)?.lifecycle === "ACTIVE" &&
-                    activation.get(state)?.lifecycle === "ACTIVE" &&
-                    vitality.canReceiveHp(state, context.request.target)
+                    execution.get(battle)?.lifecycle === "ACTIVE" &&
+                    activation.get(battle)?.lifecycle === "ACTIVE" &&
+                    vitality.canReceiveHp(battle, context.request.target)
                 ) {
-                    state = steal.apply(state, activation.host, context.request.target, [
+                    battle = steal.apply(battle, activation.host, context.request.target, [
                         activation,
                     ]);
                 }
 
-                return { state, value: pending };
+                return { state: battle, value: pending };
             },
         };
     }
@@ -71,7 +75,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         normalAttack: true,
         applyWay: "MELEE",
         period: { type: "ATTACK_SPEED" },
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host) {
             const self = host.get(battle)!;
             const active = self.skill.activation;
@@ -111,7 +115,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         },
         onRelease(battle, host, self, action) {
             const source = host.get(battle)!;
-            if (self.state.round.data.enhanced || hasMelee(battle, source, resolveRange(source))) {
+            if (self.state.round.data.enhanced || hasMeleeTarget(battle, source)) {
                 return battle;
             }
 
@@ -155,7 +159,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
     const definition = {
         id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
             startup: startup.id,
@@ -173,7 +177,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     ? resetAttack(battle, host, attack)
                     : battle;
             },
-            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),
+            onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normalAttackId),
         },
     } satisfies Definition<object, object, Viviana>;
 
