@@ -17,35 +17,37 @@ function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Defini
         initialize: () => ({}),
         onEnable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
-            const bonus = compose(
-                optional(
-                    offense.hasOffense,
-                    offense.setAttackContribution({
-                        id: registration,
-                        group: { id, priority: attack },
-                        value: [modifier({ multiplier: attack })],
-                    }),
-                ),
-                optional(
-                    vitality.hasVitality,
-                    vitality.setMaxHpContribution({
-                        id: registration,
-                        group: { id, priority: maxHp },
-                        value: [modifier({ multiplier: maxHp })],
-                    }),
+
+            return setRosterBonus(battle, registration, abyssal, (key) =>
+                compose(
+                    optional(
+                        offense.hasOffense,
+                        offense.setAttackContribution({
+                            id: key,
+                            group: { id, priority: attack },
+                            value: [modifier({ multiplier: attack })],
+                        }),
+                    ),
+                    optional(
+                        vitality.hasVitality,
+                        vitality.setMaxHpContribution({
+                            id: key,
+                            group: { id, priority: maxHp },
+                            value: [modifier({ multiplier: maxHp })],
+                        }),
+                    ),
                 ),
             );
-
-            return setRosterBonus(battle, registration, abyssal, bonus);
         },
         onDisable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
-            const clear = compose(
-                optional(offense.hasOffense, offense.removeAttackContribution(registration)),
-                optional(vitality.hasVitality, vitality.removeMaxHpContribution(registration)),
-            );
 
-            return removeRosterBonus(battle, registration, clear);
+            return removeRosterBonus(battle, registration, (key) =>
+                compose(
+                    optional(offense.hasOffense, offense.removeAttackContribution(key)),
+                    optional(vitality.hasVitality, vitality.removeMaxHpContribution(key)),
+                ),
+            );
         },
     };
 }

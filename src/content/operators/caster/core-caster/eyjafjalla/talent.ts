@@ -137,15 +137,17 @@ function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> 
         initialize: () => ({}),
         onEnable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
-            const bonus = units.optional(hasOffense, breathBonus(`@card/${id}`, attackBonus));
 
-            return setRosterBonus(battle, id, alliedCaster, bonus);
+            return setRosterBonus(battle, id, alliedCaster, (key) =>
+                units.optional(hasOffense, breathBonus(key, attackBonus)),
+            );
         },
         onDisable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
-            const clear = units.optional(hasOffense, removeAttackContribution(`@card/${id}`));
 
-            return removeRosterBonus(battle, id, clear);
+            return removeRosterBonus(battle, id, (key) =>
+                units.optional(hasOffense, removeAttackContribution(key)),
+            );
         },
     };
 }

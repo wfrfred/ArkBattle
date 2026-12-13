@@ -19,26 +19,28 @@ function scheduling({
         initialize: () => ({}),
         onEnable(battle, self) {
             const key = `@effect/${self.id}/scheduling`;
-            const bonus = optional(
-                offense.hasOffense,
-                offense.setAttackContribution({
-                    id: key,
-                    group: { id, priority: attack },
-                    value: [modifier({ multiplier: attack })],
-                }),
-            );
             battle = dp.setMinContribution(battle, {
                 id: key,
                 group: { id, priority: -minimumChange },
                 value: modifier({ addition: minimumChange }),
             });
 
-            return setRosterBonus(battle, key, alliedGroup("rhodes"), bonus);
+            return setRosterBonus(battle, key, alliedGroup("rhodes"), (contributionId) =>
+                optional(
+                    offense.hasOffense,
+                    offense.setAttackContribution({
+                        id: contributionId,
+                        group: { id, priority: attack },
+                        value: [modifier({ multiplier: attack })],
+                    }),
+                ),
+            );
         },
         onDisable(battle, self) {
             const key = `@effect/${self.id}/scheduling`;
-            const clear = optional(offense.hasOffense, offense.removeAttackContribution(key));
-            battle = removeRosterBonus(battle, key, clear);
+            battle = removeRosterBonus(battle, key, (contributionId) =>
+                optional(offense.hasOffense, offense.removeAttackContribution(contributionId)),
+            );
 
             return dp.removeMinContribution(battle, key);
         },

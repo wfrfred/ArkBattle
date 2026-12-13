@@ -50,8 +50,9 @@ export function setRosterBonus(
     battle: BattleState,
     id: string,
     accepts: (card: cards.Card) => boolean,
-    bonus: Change<Unit>,
+    createBonus: (contributionId: string) => Change<Unit>,
 ): BattleState {
+    const bonus = createBonus(`@card/${id}`);
     const hook = initialChange(id, bonus);
 
     function register(state: BattleState, candidate: cards.Card) {
@@ -82,8 +83,9 @@ export function setRosterBonus(
 export function removeRosterBonus(
     battle: BattleState,
     id: string,
-    clear: Change<Unit>,
+    createRemoval: (contributionId: string) => Change<Unit>,
 ): BattleState {
+    const clear = createRemoval(`@card/${id}`);
     battle = deck.removeHook(battle, deck.cardAdded, id);
 
     for (const card of cards.all(battle)) {
