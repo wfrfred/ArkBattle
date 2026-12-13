@@ -26,7 +26,7 @@ import { isRecovering } from "../../../../../dist/core/unit/capability/elemental
 import { setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { finish, modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { ref, setPosition, update } from "../../../../../dist/core/unit/index.js";
+import { ref, setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
 
 const x = { id: "uniequip_002_agoat2", level: 3 };
 const y = { id: "uniequip_003_agoat2", level: 3 };
@@ -136,7 +136,7 @@ test("Silent Drizzle reselects two independent projectiles and starts each ally'
     near(pulse.amount, power * 0.08);
 });
 
-test("An empty Cloud Cover shares one pool after resistance, including EP refused during recovery", () => {
+test("Cloud Cover spends its shared pool only on positive damage, even during recovery", () => {
     const medic = setup(1, x);
     let state = advanceTo(chargeAndRequest(medic.state, medic.host, 100), 9);
     const first = ally(state, [2, 1]);
@@ -147,6 +147,19 @@ test("An empty Cloud Cover shares one pool after resistance, including EP refuse
     state = injure(state, recovering.ref, 1000);
     state = injure(state, first.ref, 3000);
     assert.equal(remaining(state, first.ref), 10000);
+    state = update(
+        state,
+        first.ref,
+        setHook(ep.beforeReceive, {
+            id: "flat-reduction",
+            priority: -1,
+            invoke: (state, _, pending) => ({
+                state,
+                value: { ...pending, amount: pending.amount - 100 },
+            }),
+        }),
+    );
+    state = injure(state, first.ref, 100);
     state = injure(state, second.ref, 2000);
     near(remaining(state, second.ref), 10000 - (6000 * 0.86 - medic.attack * 9));
 });

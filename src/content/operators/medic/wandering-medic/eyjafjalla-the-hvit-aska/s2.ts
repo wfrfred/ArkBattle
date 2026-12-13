@@ -50,6 +50,7 @@ function protection(pool: Ref<Pool>): effects.Definition<object, Unit & Elementa
                         if (
                             current?.lifecycle !== "ACTIVE" ||
                             pending.type !== "NORMAL" ||
+                            pending.amount <= 0 ||
                             current.state.remaining <= 0
                         ) {
                             return { state, value: pending };
