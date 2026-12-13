@@ -18,7 +18,10 @@ import type { Hitbox } from "../../../core/unit/capability/hitbox/capability.js"
 import type { Layer } from "../../../core/unit/capability/layer/index.js";
 import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../../core/unit/capability/offense/index.js";
-import type { Range } from "../../../core/unit/capability/range/index.js";
+import type {
+    Definition as RangeDefinition,
+    Range,
+} from "../../../core/unit/capability/range/index.js";
 import type { Targetable } from "../../../core/unit/capability/targetable/capability.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 
@@ -45,6 +48,16 @@ export type Operator = Unit &
     Range &
     Deployable;
 
+export interface OperatorRange extends RangeDefinition {
+    readonly phaseTiles?: readonly TilePosition[];
+}
+
+export function phaseRange(unit: Unit & Range): readonly TilePosition[] {
+    const range: OperatorRange = unit.definition.range;
+
+    return range.phaseTiles ?? range.tiles;
+}
+
 export function baseUnit(
     id: string,
     profession: ProfessionPair<Profession>,
@@ -52,10 +65,14 @@ export function baseUnit(
         readonly attributes: Attributes;
         readonly groupTags: readonly string[];
         readonly range: readonly TilePosition[];
+        readonly rangeOverride?: readonly TilePosition[] | null;
         readonly position: Placement;
     },
 ) {
-    const { attributes, groupTags, position } = parameters;
+    const { attributes, groupTags, position, range, rangeOverride } = parameters;
+    const attackRange: OperatorRange = rangeOverride
+        ? { tiles: rangeOverride, phaseTiles: range }
+        : { tiles: range };
 
     return {
         id,
@@ -67,7 +84,7 @@ export function baseUnit(
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         facing: { restrictions: [] },
         occupancy: { slot: "OCCUPANT" },
-        range: { tiles: parameters.range },
+        range: attackRange,
         blocker: {
             calculateOffset,
             capacity: attributes.blockCapacity,

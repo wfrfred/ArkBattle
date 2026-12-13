@@ -64,8 +64,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attributes,
         groupTags,
         position,
-        range:
-            rangeId === null || rangeId === undefined ? range : parseRange(tables.ranges, rangeId),
+        range,
+        rangeOverride:
+            rangeId === null || rangeId === undefined ? null : parseRange(tables.ranges, rangeId),
         talent: {
             attack: value(talent.blackboard, "atk"),
             healingScale: value(talent.blackboard, "heal_scale"),
