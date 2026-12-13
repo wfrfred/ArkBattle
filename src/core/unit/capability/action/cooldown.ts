@@ -41,19 +41,15 @@ export function changeRate(state: State, deltaRate: number, tick: number): State
 
 export function transfer(state: State, next: State, tick: number): State {
     const { periodTicks, deltaRate } = state;
-    if (deltaRate === undefined && next.deltaRate === undefined) {
-        return next;
-    }
-    if (deltaRate !== undefined && next.deltaRate !== undefined) {
-        return changeRate({ ...next, periodTicks }, deltaRate, tick);
+    if (next.readyAtTick <= tick) {
+        return initialize(periodTicks, next.readyAtTick, deltaRate);
     }
 
-    // Crossing clock types transfers only this wait, never the source's period.
-    const readyAtTick = next.pausedTicks === undefined ? next.readyAtTick : tick + next.pausedTicks;
+    const ticks = remaining(next, tick);
 
-    return deltaRate === 0 && readyAtTick > tick
-        ? delta(periodTicks, deltaRate, tick, readyAtTick - tick)
-        : initialize(periodTicks, readyAtTick, deltaRate);
+    return deltaRate === undefined
+        ? initialize(periodTicks, tick + ticks)
+        : delta(periodTicks, deltaRate, tick, ticks);
 }
 
 export function reset(state: State, tick: number): State {

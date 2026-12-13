@@ -4,6 +4,7 @@ import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { battle, get } from "../helpers/battle.js";
+import { spawn } from "../helpers/unit.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as actions from "../../dist/core/unit/capability/action/index.js";
 import { create as modifier } from "../../dist/core/common/modifier.js";
@@ -471,6 +472,37 @@ test("time rate resizes PERIOD cooldowns and advances DELTA cooldowns at the cur
     state = actions.resetCooldown(actions.resetCooldown(state, resized), scaled);
     assert.equal(resized.get(state).cooldown.readyAtTick, 626);
     assert.equal(scaled.get(state).cooldown.readyAtTick, 625);
+});
+
+test("setCooldown transfers local time across clocks and preserves the receiving action's period", () => {
+    const fixed = {
+        id: "fixed", normalAttack: false, applyWay: "NONE", period: { type: "FIXED", ticks: 10 },
+        initialize: state => ({ state, value: {} }),
+        prepare: state => ({ state, value: {} }),
+        onTick: state => state,
+    };
+    const delta = { ...fixed, id: "delta", period: { type: "TIME_RATE", ticks: 20, mode: "DELTA" } };
+    const other = { ...fixed, id: "other", period: { type: "FIXED", ticks: 30 } };
+    const { state: initial, ref: host } = spawn(battle(), {
+        id: "actor", hooks: Hooks.empty(), action: actionCapability(fixed, delta, other),
+    }, [1, 1]);
+    const [world, scaled, receiver] = [fixed, delta, other].map(definition =>
+        actions.ref(host.get(initial).action.actions.get(definition)));
+    const halfSpeed = actions.setTimeRateRange({ min: 0, max: 0.5 });
+    let state = update(actions.resetCooldown(initial, world), host, halfSpeed);
+    state = actions.setCooldown(state, scaled, world.get(state).cooldown);
+    assert.equal(scaled.get(state).cooldown.readyAtTick, 20);
+
+    state = update({ ...state, tick: 2 }, host, actions.setTimeRateRange({ min: 0, max: 0 }));
+    state = actions.setCooldown(state, scaled, world.get(state).cooldown);
+    assert.equal(scaled.get(state).cooldown.readyAtTick, Infinity);
+    state = update({ ...state, tick: 6 }, host, halfSpeed);
+    state = actions.setCooldown(state, world, scaled.get(state).cooldown);
+    assert.equal(world.get(state).cooldown.readyAtTick, 14);
+    state = actions.setCooldown(state, receiver, world.get(state).cooldown);
+    assert.equal(receiver.get(state).cooldown.readyAtTick, 14);
+    state = actions.resetCooldown(state, receiver);
+    assert.equal(receiver.get(state).cooldown.readyAtTick, 36);
 });
 
 test("interrupted attack, successful release, and damage output are separate business stages", () => {
