@@ -15,7 +15,7 @@ import * as decreaseProtocol from "./decrease.js";
 import * as increaseProtocol from "./increase.js";
 import type { ApplyOptions as DamageOptions } from "./damage/apply.js";
 import type { ApplyOptions as HealingOptions } from "./healing/apply.js";
-import { dispatch } from "../hook.js";
+import { dispatchSettling } from "../stage.js";
 
 type DirectionalOutcome<P, A> =
     | { readonly type: "CANCELLED"; readonly received: P }
@@ -30,9 +30,9 @@ export function decrease(
 ): Result<DirectionalOutcome<decreaseProtocol.Pending, vitality.DecreaseApplication>> {
     const receiving = vitality.receiveDecrease(battle, context, pending, options);
     battle = receiving.state;
-    const received = receiving.value;
-    if (received.type === "CANCELLED") {
-        return { state: battle, value: { type: "CANCELLED", received } };
+
+    if (receiving.value.type === "CANCELLED") {
+        return { state: battle, value: { type: "CANCELLED", received: receiving.value } };
     }
 
     const canReceive = (current: BattleState): boolean =>
@@ -40,24 +40,26 @@ export function decrease(
             ? canReceiveDamage(current, context, options?.ignore)
             : canReceiveHp(current, context.request.target);
     if (!canReceive(battle)) {
-        return { state: battle, value: { type: "UNAVAILABLE", received } };
+        return { state: battle, value: { type: "UNAVAILABLE", received: receiving.value } };
     }
 
-    const commitContext: decreaseProtocol.CommitContext = { ...context, received };
-    battle = dispatch(
+    const settled = dispatchSettling(
         battle,
-        context.request.source,
-        decreaseProtocol.beforeCommit,
-        commitContext,
-        undefined,
+        context,
+        decreaseProtocol.settling,
+        receiving.value,
         options,
-    ).state;
-
+    );
+    battle = settled.state;
+    const received = settled.value;
+    if (received.type === "CANCELLED") {
+        return { state: battle, value: { type: "CANCELLED", received } };
+    }
     if (!canReceive(battle)) {
         return { state: battle, value: { type: "UNAVAILABLE", received } };
     }
 
-    const committed = vitality.commitDecrease(battle, commitContext);
+    const committed = vitality.commitDecrease(battle, { ...context, received });
 
     return {
         state: committed.state,
@@ -76,7 +78,23 @@ export function increase(
 ): Result<DirectionalOutcome<increaseProtocol.Pending, vitality.IncreaseApplication>> {
     const receiving = vitality.receiveIncrease(battle, context, pending, options);
     battle = receiving.state;
-    const received = receiving.value;
+
+    if (receiving.value.type === "CANCELLED") {
+        return { state: battle, value: { type: "CANCELLED", received: receiving.value } };
+    }
+    if (!canReceiveHp(battle, context.request.target)) {
+        return { state: battle, value: { type: "UNAVAILABLE", received: receiving.value } };
+    }
+
+    const settled = dispatchSettling(
+        battle,
+        context,
+        increaseProtocol.settling,
+        receiving.value,
+        options,
+    );
+    battle = settled.state;
+    const received = settled.value;
     if (received.type === "CANCELLED") {
         return { state: battle, value: { type: "CANCELLED", received } };
     }
@@ -84,21 +102,7 @@ export function increase(
         return { state: battle, value: { type: "UNAVAILABLE", received } };
     }
 
-    const commitContext: increaseProtocol.CommitContext = { ...context, received };
-    battle = dispatch(
-        battle,
-        context.request.source,
-        increaseProtocol.beforeCommit,
-        commitContext,
-        undefined,
-        options,
-    ).state;
-
-    if (!canReceiveHp(battle, context.request.target)) {
-        return { state: battle, value: { type: "UNAVAILABLE", received } };
-    }
-
-    const committed = vitality.commitIncrease(battle, commitContext);
+    const committed = vitality.commitIncrease(battle, { ...context, received });
 
     return {
         state: committed.state,

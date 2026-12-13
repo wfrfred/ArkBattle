@@ -4,6 +4,7 @@ import type { DamageRestriction } from "../../../../unit/capability/elemental/re
 import type { Result } from "../../../state.js";
 import { available, canReceiveDamage } from "../../../../unit/capability/elemental/query.js";
 import { receiveDamage, commitDamage } from "../../../../unit/capability/elemental/operations.js";
+import { dispatchSettling } from "../../stage.js";
 import type { Outcome, Pending, Prepared, Reason, Stage } from "./contract.js";
 import {
     type CommitContext,
@@ -11,7 +12,7 @@ import {
     type ReceivingHook,
     dispatch,
     beforeReceive,
-    beforeCommit,
+    settling,
     targetApplied,
     sourceApplied,
 } from "./hook.js";
@@ -70,7 +71,17 @@ export function apply(
 
     const receiving = receiveDamage(battle, context, before.value, options);
     battle = receiving.state;
-    const received = receiving.value;
+
+    if (receiving.value.type === "CANCELLED") {
+        return { state: battle, value: { type: "CANCELLED", received: receiving.value } };
+    }
+    if (!canReceiveDamage(battle, request, basis.type, options?.ignore)) {
+        return { state: battle, value: { type: "UNAVAILABLE", received: receiving.value } };
+    }
+
+    const settled = dispatchSettling(battle, context, settling, receiving.value, options);
+    battle = settled.state;
+    const received = settled.value;
     if (received.type === "CANCELLED") {
         return { state: battle, value: { type: "CANCELLED", received } };
     }
@@ -79,12 +90,6 @@ export function apply(
     }
 
     const commit: CommitContext = { ...context, received };
-    battle = dispatch(battle, request.source, beforeCommit, commit, undefined, options).state;
-
-    if (!canReceiveDamage(battle, request, basis.type, options?.ignore)) {
-        return { state: battle, value: { type: "UNAVAILABLE", received } };
-    }
-
     const result = commitDamage(battle, commit);
     battle = result.state;
     const applied = { ...commit, application: result.value };

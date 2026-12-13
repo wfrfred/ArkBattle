@@ -36,8 +36,6 @@ export type OutputHook = hooks.Hook<OutputContext, number>;
 
 export type ReceivingHook = receivingProtocol.ReceivingHook<ReceivingContext, Reason>;
 
-export type BeforeCommitHook = hooks.Hook<CommitContext, void>;
-
 export type AppliedHook = hooks.Hook<AppliedContext, void>;
 
 export const sourceFormula = hooks.key<SourceFormulaHook, Unit>("resource.ep.damage.sourceFormula");
@@ -52,14 +50,14 @@ export const beforeReceive = hooks.key<ReceivingHook, Unit & Elemental>(
     "resource.ep.damage.beforeReceive",
 );
 
-export const beforeCommit = hooks.key<BeforeCommitHook, Unit>("resource.ep.damage.beforeCommit");
+export const receiving = hooks.key<ReceivingHook, Unit & Elemental>("resource.ep.damage.receiving");
+
+export const settling = hooks.key<ReceivingHook, Unit>("resource.ep.damage.settling");
 
 export const targetApplied = hooks.key<AppliedHook, Unit & Elemental>(
     "resource.ep.damage.targetApplied",
 );
 
 export const sourceApplied = hooks.key<AppliedHook, Unit>("resource.ep.damage.sourceApplied");
-
-export const receiving = hooks.key<ReceivingHook, Unit & Elemental>("resource.ep.damage.receiving");
 
 export { dispatch } from "../../hook.js";

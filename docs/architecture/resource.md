@@ -1,6 +1,6 @@
 # Damage 与 Healing 结算
 
-本页规定 HP／EP Damage、Healing 与有符号 HP Adjustment 的结算契约。HP 状态、债务和提交干预见 [Vitality](vitality.md)，EP 状态与爆发见 [Elemental](elemental.md)；登记、优先级与同步候选见 [Hook](hook.md)，结束偏序见 [Lifetime](lifetime.md)。具体公开类型由 [resource/index.ts](../../src/core/battle/resource/index.ts) 提供。普通 Damage／Healing 保留各自的 Request、计算与业务通知；HP 按减少、增加方向共享接收与提交前协议，不建立中央事件目录。
+本页规定 HP／EP Damage、Healing 与有符号 HP Adjustment 的结算契约。HP 状态、债务和提交干预见 [Vitality](vitality.md)，EP 状态与爆发见 [Elemental](elemental.md)；登记、优先级与同步候选见 [Hook](hook.md)，结束偏序见 [Lifetime](lifetime.md)。具体公开类型由 [resource/index.ts](../../src/core/battle/resource/index.ts) 提供。普通 Damage／Healing 保留各自的 Request、计算与业务通知；HP 按减少、增加方向共享目标接收和来源结算协议。
 
 原生依据集中在[公式与概率](../research/cases/10-weak-damage-and-critical.md)、[生命应用](../research/cases/11-damage-apply-and-hp-application.md)、[接收阶段](../research/cases/28-damage-hooks-and-event-granularity.md)、[治疗](../research/cases/29-hp-and-ep-healing-settlement.md)、[分类与权限](../research/cases/38-damage-classification-and-permissions.md)及[死亡归属](../research/cases/39-death-attribution-and-attribute-ranges.md)。公式、输出与应用的划分及下述明确标出的规则是项目选择，不要求逐步复刻原生 Modifier。
 
@@ -20,18 +20,18 @@ Apply 收到非 `undefined` 的 Prepared 时，在派发任何 Hook、判断零�
 
 非零计算输出与基础目标资格
 → BeforeReceive → 最新接收资格 → HP Damage 攻击失手判定
-→ Receiving（HP 按方向共享，EP Damage 专属，EP Healing 不执行）→ 取消与资格确认
-→ 来源 BeforeCommit → 最新接收资格
+→ 目标 Receiving（EP Healing 跳过）→ 取消检查、非负截断、资格复检
+→ 来源 Settling → 取消检查、非负截断、资格复检
 → 所属能力提交 → targetApplied → sourceApplied
 → HP Damage 确认死亡 → HP Damage／Healing Completed → Outcome
 ```
 
-基础目标必须仍登记且 ACTIVE，HP 业务还要求 HP>0；EP 的恢复资格等固有前提由 Elemental 定义。BeforeReceive 位于接收 Restriction 前，能改变数值与准入状态；它不绕过基础前提。三次接收复检分别位于 BeforeReceive、Receiving、BeforeCommit 之后，读取最新有效规则。没有同步业务的连续步骤不重复校验。
+基础目标必须仍登记且 ACTIVE，HP 业务还要求 HP>0；EP 的恢复资格等固有前提由 Elemental 定义。BeforeReceive 位于接收 Restriction 前，能改变数值与准入状态；它不绕过基础前提。BeforeReceive、Receiving、Settling 各轮结束后按当前战斗状态判断接收资格。EP Healing 只执行 BeforeReceive 和 Settling 两轮，均无取消分支。
 
 各业务区分计算输出、接收量和实际变化：
 
 - 全部 Output 完成后以 `max(0, output)` 形成最终计算输出量。零计算输出由 Apply 拒绝，已完成的计算状态仍保留。
-- 接收中不逐项截零，全部接收完成后才将未取消的 amount 截为非负。正数计算输出接收为零，或实际变化为零，仍可成功。
+- 每轮内的工作量可以为负。来源接手目标处理后的非负量，提交使用来源结算后的非负量。工作量归零或实际变化为零仍可成功。
 - 资源报告在写点固定，后续嵌套恢复、伤害、属性变化或离场不重算；Applied 只通知成功提交。UI 仅消费实际变化，普通伤疗成功零变化仍有对应零值 Event，参见 [Event](event.md)。
 
 Outcome 使用 type 判别：REJECTED 表示未获受理，CANCELLED 保留取消工作值，UNAVAILABLE 表示接收后失去继续提交资格，APPLIED 携带 received 与 Application。EP Healing 没有取消协议，因而没有 CANCELLED。
@@ -40,7 +40,7 @@ Outcome 使用 type 判别：REJECTED 表示未获受理，CANCELLED 保留取�
 
 ## 固定 Request 与当前工作值
 
-Request 保存来源、目标、初始 parameters 及发起时确定的事实。来源与目标使用 Typed Ref；source 可为 null，来源已注销或 ENDING 时不派发其普通输出 Hook，但不否定目标仍可接收已采样输出。
+Request 保存来源、目标、初始 parameters 及发起时确定的事实。来源与目标使用 Typed Ref；source 可为 null，来源已注销或 ENDING 时跳过其输出及结算 Hook，目标仍可接收已采样输出。
 
 `formula(battle, request, source)` 的第三个参数是公式来源。`FormulaContext.source` 决定来源公式 Hook 的宿主及 HP 物法穿透。来源公式 Hook 自查位置、阻挡关系或给自身回复技力时使用该宿主。`request.source` 仍决定来源输出、应用与通知。传 `null` 时不派来源公式、不取来源穿透，仍执行目标公式、保留逐笔穿透及真实归属。仅排除 `sourceFormula` 不会跳过穿透。[距离伤害](../research/cases/105-hookmaster-harpoon-and-vortex.md#x-距离伤实际采样公式来源与归属分离)
 
@@ -118,7 +118,16 @@ HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK
 
 ## 接收工作值、数值固定与取消
 
-HP Damage／Healing 保留各自的 beforeReceive；准入后的目标 receiving 和来源 beforeCommit 分别归 hp.decrease／hp.increase。同一方向共享 Reason、Pending、Next、fix、cancel；共享 Context 以 type 区分 DAMAGE／ADJUSTMENT 或 HEALING／ADJUSTMENT。普通 HP beforeReceive 接续同方向 Pending，但保留普通业务的 Context。内容按实际适用性判断 type 和普通请求分类，不将所有减少视为伤害或所有增加视为治疗。EP Damage 的 beforeReceive 与 receiving 仍使用同一业务 ReceivingHook、不同键；EP Healing 只有 beforeReceive，Pending 仅含 amount，没有准入后的 receiving 或取消协议。
+普通伤疗各有目标侧 `beforeReceive`。准入后，目标 `receiving` 与来源 `settling` 分轮派发。两轮使用相同的 `ReceivingHook` 类型，分别在各自轮开始时收集候选。来源轮的宿主是 `request.source`，来源为空或已离场时透传当前工作值。两轮按各自的 Key 和 ID 独立排除。
+
+| 业务 | 接收与结算所属模块 | 工作值及上下文 |
+| --- | --- | --- |
+| HP 伤害、负调整 | `hp.decrease` | 共享 Pending，按 `DAMAGE`／`ADJUSTMENT` 区分 |
+| HP 治疗、正调整 | `hp.increase` | 共享 Pending，按 `HEALING`／`ADJUSTMENT` 区分 |
+| EP 损伤 | `ep.damage` | 三轮共享 ReceivingHook 和 Pending |
+| EP 治疗 | `ep.healing` | 只有 `{ amount }`。目标的 `beforeReceive` 通过准入后将量截为非负，直接交给来源 `settling` |
+
+普通 HP 的 `beforeReceive` 保留业务专属 Context，工作值接续到对应方向。后两轮的 `invoke(battle, context, current)` 读取固定的 ReceivingContext 和轮到自身时的 Pending，返回更新后的战斗和工作值。仅执行副作用时原样返回 current。后序 Hook 能读取同笔先前的状态变化，优先级只在本轮有效。通过来源轮的出口检查后才构造 `CommitContext.received`，提交、Applied 和成功结果使用同一份最终量，实际变化另记在 application。
 
 HP 伤害、HP 治疗与 EP 损伤都用本域 `Pending<Reason, "NORMAL" | "FIXED">` 表达 `Prepared.initial`，首个 `beforeReceive` 直接读取该值。调用者可在 Apply 前使用本域 `fix`；数值固定与本次 Apply 的 `forbidden` 取消权限相互独立。[固定接收的实际用例](../research/cases/71-reaper-heartcandle.md#心烛与原敌人是两次结算)
 
@@ -128,7 +137,15 @@ HP 伤害、HP 治疗与 EP 损伤都用本域 `Pending<Reason, "NORMAL" | "FIXE
 | FIXED | FIXED、CANCELLED | 保留原 amount |
 | CANCELLED | CANCELLED | 保留取消时 amount 与原 reason |
 
-固定和取消均不结束整轮派发，后续 Hook 可执行独立业务。前置已取消且准入通过，仍进入 Receiving；准入失败则跳过 Receiving、保留 CANCELLED，未取消者返回 REJECTED。最终取消不执行 BeforeCommit、提交或 Applied，先前消耗、治疗和反伤不回滚。接收量归零与取消不同：已进入 Receiving 的未取消工作值归零后仍有标准闪避的抽样资格，禁止 MISS 仅阻止取消；零计算输出仍在 Apply 拒绝。参见[零工作值补核](../research/evidence/evade-zero-20261206/README.md)。
+固定和取消均不结束当轮派发，后续 Hook 可观察取消并按自身契约执行独立业务。BeforeReceive 已取消且准入通过时仍进入 Receiving。准入失败则跳过 Receiving，保留 CANCELLED，未取消者返回 REJECTED。进入 Receiving 的未取消零量仍有标准闪避的抽样资格，禁止 MISS 仅阻止取消。[零工作值补核](../research/evidence/evade-zero-20261206/README.md)
+
+Receiving 和 Settling 每轮结束后依次裁决。
+
+1. 已取消则保留取消时的量和原因，返回 CANCELLED，优先于目标失格。目标轮取消时跳过来源轮。
+2. 未取消的量截为非负，再复检最新接收资格。失格返回 UNAVAILABLE，零量通过则继续。
+3. 目标轮通过后进入来源轮。来源轮通过后交给所属能力提交，HP 减少仍可能在生命干预期间失去提交资格。
+
+任一轮取消均跳过提交与 Applied，已发生的副作用不回滚。普通 HP 伤疗仍记录零值事件并按原有规则派发 Completed。这是项目对[来源事件 61](../research/evidence/arts-fighter-20261211/event-61.json)晚取消的取舍，原生默认路径可能继续以零变化提交并派发后继。
 
 fix 固定 NORMAL，其他状态保留。`cancel(current, reason, forbidden)` 必须显式传本域权限集合；已有取消原样返回，原因被禁止时保留原对象与状态，其余情况产生 CANCELLED。调用者检查结果是否真的取消后，才执行盾消耗、自疗等成功后继。泛型 Next 保证状态和原因单向接续；固定数值由内容契约保证，不增加运行时纠正。 [标准伤判效果](effect.md#标准伤判效果)复用上述协议：禁止 BLOCKED 的屏障不消费额度；FIXED 工作值不足以完全抵挡时仍消费额度，但不改变 amount。
 
@@ -149,10 +166,10 @@ MISS 是目标成功闪避，HIT_FAILED 是来源未命中，BLOCKED 是抵挡�
 | 政策 | 本次作用范围 |
 | --- | --- |
 | Options.exclude | 按 Key 对象身份及 ID 排除本次响应；null ID 排除整键，不改登记、公式、提交或资格 |
-| ApplyOptions.forbidden | HP Damage、EP Damage、HP Healing 的取消权限；Apply 一次建立 ReceivingContext.forbidden，接收／提交／Applied 共用，Hook 显式传给 cancel |
+| ApplyOptions.forbidden | HP Damage、EP Damage、HP Healing 的取消权限；Apply 一次建立 ReceivingContext.forbidden，接收／来源结算／提交／Applied 共用，Hook 显式传给 cancel |
 | ApplyOptions.ignore | HP／EP Damage 的接收 Restriction 豁免；每次复检解析最新有效贡献，再豁免匹配定义，不恢复竞争落败项 |
 
-Formula、Output 分别接受 Options；Apply 接受 ApplyOptions（EP 治疗为 Options）。省略或传 `null` 表示本阶段没有额外策略。阶段之间不隐式转发，`deal` 和 `heal` 不附带策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／爆发／恢复通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
+Formula、Output 分别接受 Options；Apply 接受 ApplyOptions（EP 治疗为 Options）。省略或传 `null` 表示本阶段没有额外策略。阶段之间不隐式转发，`deal` 和 `heal` 不附带策略。非 null 选项必须显式提供 exclude（无排除为空数组）；适用的 ApplyOptions 也必须显式提供 forbidden（无禁止原因为空集合），ignore 回调仍可省略。同键在本次多个宿主上使用时一致匹配。普通 HP 的方向 Receiving 和 Settling 都接续 Apply 的选项。Vitality 内部 lossCommitting／lossCommitted、EP 资源／爆发／恢复通知与其它生命周期不自动继承它；HP targetKilled 是下节规定的显式转发。
 
 ignore 不绕过 ACTIVE、存活、元素恢复或中立默认前提。HP Restriction 接收实际 ReceivingContext，EP 接收 `{self, request, type}`，实际 type 来自 `basis.type`；不为索敌伪造计算结果。HP Healing 没有接收限制数组，EP Healing 保留自己的 healingRestrictions，均不增加本次 ignore；EP Healing 也没有 forbidden。
 
@@ -162,7 +179,7 @@ Hook 的固定 Context、priority、候选快照与重入资格只在 [Hook](hoo
 
 `hp.adjustment.applyAdjustment(battle, {source,target,killer,delta})` 处理独立的生命增减业务；调用者计算有符号 delta，例如生命比例同步产生的差额。delta 必须有限、非零；目标必须仍登记、ACTIVE 且 HP>0。方向由 delta 的符号固定，接收的初始 amount 为其绝对值；接收中的负工作量不反转方向。
 
-调整不执行伤疗公式、普通 beforeReceive 或普通伤疗接收资格（如伤害 Restriction），直接进入对应方向的目标 receiving。接续未取消的非负量，检查最新基础资格，执行来源 beforeCommit 并复检后，由 Vitality 的 commitDecrease／commitIncrease 完成同一资源分配。负向提交派发 lossCommitting／lossCommitted，之后确认死亡；正向提交保留恢复容量导致离场的 killer:null 规则。source 与 killer 的作用独立；没有 Options／ApplyOptions 豁免入口。
+调整不执行伤疗公式、普通 beforeReceive 或普通伤疗接收资格（如伤害 Restriction），直接进入对应方向的目标 receiving。目标轮通过后进入对应方向的来源 settling。两轮均按上述规则处理取消、非负截断及基础资格复检，随后由 Vitality 的 commitDecrease／commitIncrease 完成资源分配。负向提交派发 lossCommitting／lossCommitted，之后确认死亡；正向提交保留恢复容量导致离场的 killer:null 规则。source 与 killer 的作用独立；没有 Options／ApplyOptions 豁免入口。
 
 Adjustment.Outcome 以 type 区分 REJECTED、CANCELLED、UNAVAILABLE、APPLIED；成功携带 received、`application:{before,after}` 与 killed。成功零变化与取消不同。调整不输出普通 DAMAGE／HEAL Event，不执行普通 targetApplied、sourceApplied 或 Completed；但负向死亡仍使用共同击杀通知与正常 Unit 离场。LOSS 仍属普通 Damage，不是调整的替代入口；需要普通伤疗响应的机制继续使用普通业务。
 

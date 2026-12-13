@@ -9,7 +9,7 @@
 
 - **狼群领袖**。伺夜每次部署供应一张狼群卡，按[战术家规则](README.md)在攻击范围内选合法低地。狼群共用一格、一条生命和一次普攻选敌，不能被普通治疗选取。初始两影，每影贡献一挡和一次同目标近战物伤。按天赋 `interval` 周期补一影，上限三影。狼群优先攻击自身阻挡的目标，再从本格地面目标补选。见[狼群](https://prts.wiki/index.php?oldid=406212)及 `vigil_wolf_t_1_enhance[trigger]`、`[damage]`。
 - **致命伤与归点**。多影时，普通伤判与[流失的事件 41](../../../../research/cases/11-damage-apply-and-hp-application.md)均在成功取消致命伤害后消耗一影、回满生命。流失不触发常规闪避与 TAC-X 减伤。末影归零或手撤时整群转回原格战术点，保留实例和占格，经过一轮刷新等待以一影复苏。主人离场则一并清除。依据 [Case 55 §4](../../../../research/cases/55-tactician-support-and-copy.md) 和[伤判模板](../../../../research/evidence/tactician-support-and-copy-20261211/tables.json)。
-- **狼群天性与模组**。精二后伺夜和狼群攻击该狼群阻挡的敌人时，各自在物理公式中读取 `def_penetrate_fixed`。Y2/3 的 `11_root` 与 `11` 分别读取偷取量和上限，按实际伤害来源在 `hp.decrease.beforeCommit` 偷防，目标侧取最强减益。X2/3 初始三影，每次多影抵消致命伤害后独立获得一层限时物理闪避。见[伺夜](https://prts.wiki/index.php?oldid=446408)、[实际绑定](../../../../research/evidence/tactician-support-and-copy-20261211/bindings.json)。
+- **狼群天性与模组**。精二后伺夜和狼群攻击该狼群阻挡的敌人时，各自在物理公式中读取 `def_penetrate_fixed`。Y2/3 的 `11_root` 与 `11` 分别读取偷取量和上限，按实际伤害来源在 `hp.decrease.settling` 处理尚未取消的伤害并偷防，目标侧取最强减益。X2/3 初始三影，每次多影抵消致命伤害后独立获得一层限时物理闪避。见[伺夜](https://prts.wiki/index.php?oldid=446408)、[实际绑定](../../../../research/evidence/tactician-support-and-copy-20261211/bindings.json)。
 - **S1 领袖的呼唤**。有己方狼群或战术点时自动施放，立即获得 7 DP。点态复苏一影并重启周期，活态未满时补一影且保留周期，满影时回满生命。依据 `skchr_vigil_1`、`vigil_s_1[enhance]` 和 `vigil_wolf_s_1[enhance]`。
 - **S2 领袖的馈赠**。狼群存在且未持有强化时自动施放，立即获得 2 DP。狼群下一次对目标施法时按自身生命上限治疗一次，本轮每影物伤获得倍率，击倒该目标另得 1 DP。已使用的强化随本轮行动结束清除。依据 `skchr_vigil_2`、`vigil_wolf_s_2` 和 `vigil_wolf_s_2[mark_finish]`。
 - **S3 领袖的尊严**。手动启动，15 秒内按 `interval` 逐次产费。伺夜同次释放三发追踪弹。[每发命中](../../../../research/cases/27-attack-additions-and-damage-events.md)先由 `vigil_s_3[buff]` 检查己方狼群阻挡，符合时先结算远程法伤，再对仍存活的目标结算物伤。法伤也享受特性倍率。

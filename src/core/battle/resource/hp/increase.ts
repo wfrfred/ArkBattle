@@ -34,10 +34,8 @@ export type CommitContext = ReceivingContext & { readonly received: Pending };
 
 export type ReceivingHook = receivingProtocol.ReceivingHook<ReceivingContext, Reason>;
 
-export type BeforeCommitHook = hooks.Hook<CommitContext, void>;
-
 export const receiving = hooks.key<ReceivingHook, Unit & Vitality>(
     "resource.hp.increase.receiving",
 );
 
-export const beforeCommit = hooks.key<BeforeCommitHook, Unit>("resource.hp.increase.beforeCommit");
+export const settling = hooks.key<ReceivingHook, Unit>("resource.hp.increase.settling");

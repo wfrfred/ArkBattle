@@ -30,8 +30,6 @@ export type OutputHook = hooks.Hook<OutputContext, number>;
 
 export type ReceivingHook = hooks.Hook<ReceivingContext, Pending>;
 
-export type BeforeCommitHook = hooks.Hook<CommitContext, void>;
-
 export type AppliedHook = hooks.Hook<AppliedContext, void>;
 
 export const sourceFormula = hooks.key<SourceFormulaHook, Unit>(
@@ -48,7 +46,7 @@ export const beforeReceive = hooks.key<ReceivingHook, Unit & Elemental>(
     "resource.ep.healing.beforeReceive",
 );
 
-export const beforeCommit = hooks.key<BeforeCommitHook, Unit>("resource.ep.healing.beforeCommit");
+export const settling = hooks.key<ReceivingHook, Unit>("resource.ep.healing.settling");
 
 export const targetApplied = hooks.key<AppliedHook, Unit & Elemental>(
     "resource.ep.healing.targetApplied",

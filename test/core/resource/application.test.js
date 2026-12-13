@@ -74,12 +74,13 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
             id: "keep",
             invoke(state, _context, current) { formulaCalls.push("keep"); return { state, value: current + 1 }; },
         })
-        .set(hpDecrease.beforeCommit, {
+        .set(hpDecrease.settling, receiving("source"))
+        .set(hpDecrease.settling, {
             priority: 0,
             id: "nested",
-            invoke(state) {
+            invoke(state, _context, pending) {
                 const inner = damageRequest(null, units.ref(get(state, 2)), 5);
-                return { state: hpDamage.deal(state, inner).state, value: undefined };
+                return { state: hpDamage.deal(state, inner).state, value: pending };
             },
         })
         .set(hpDamage.completed, completion("source", "shared"))
@@ -141,8 +142,8 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     assert.equal(first.value.initial.amount, 11);
     assert.deepEqual(formulaCalls, ["source", "keep"]);
     const applied = hpDamage.apply(first);
-    assert.equal(applied.value.application.hpLoss, 16);
-    assert.deepEqual(receptions, ["before", "outer", "late-receiving", "nested"]);
+    assert.equal(applied.value.application.hpLoss, 19);
+    assert.deepEqual(receptions, ["before", "outer", "late-receiving", "source", "nested"]);
     assert.deepEqual(completions, ["nested:shared", "target:shared", "target:kept", "source:shared", "source:kept"]);
 
     formulaCalls.length = receptions.length = completions.length = 0;
@@ -152,7 +153,7 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     assert.deepEqual(formulaCalls, ["source", "target", "boost-accepts", "boost", "keep"]);
     const excluded = hpDamage.apply(second, {
         forbidden: new Set(),
-        exclude: [[hpDecrease.receiving, null], [hpDamage.completed, "shared"]],
+        exclude: [[hpDecrease.receiving, null], [hpDecrease.settling, "receive"], [hpDamage.completed, "shared"]],
     });
     assert.equal(excluded.value.application.hpLoss, 123);
     assert.deepEqual(receptions, ["before", "late-before", "nested"]);
@@ -161,12 +162,23 @@ test("HOOK-02: exclusions are local to each operation and match a key or one ID 
     receptions.length = completions.length = 0;
     const normal = hpDamage.apply({ ...second, state: excluded.state }, {
         forbidden: new Set(),
-        exclude: [[hpDamage.beforeReceive, null]],
+        exclude: [[hpDamage.beforeReceive, null], [hpDecrease.settling, null]],
     });
     assert.equal(normal.value.application.hpLoss, 124);
-    assert.deepEqual(receptions, ["outer", "late-receiving", "nested"]);
-    assert.deepEqual(completions, ["nested:shared", "target:shared", "target:kept", "source:shared", "source:kept"]);
-    assert.equal(get(normal.state, 2).vitality.health.hp, 976);
+    assert.deepEqual(receptions, ["outer", "late-receiving"]);
+    assert.deepEqual(completions, ["target:shared", "target:kept", "source:shared", "source:kept"]);
+    assert.equal(get(normal.state, 2).vitality.health.hp, 984);
+
+    receptions.length = 0;
+    const counter = units.setHook(hpDecrease.receiving, {
+        id: "retaliate", priority: 0,
+        invoke(current, { request }, pending) {
+            return { state: remove(current, request.source, { reason: "SCRIPT" }), value: pending };
+        },
+    });
+    const departed = hpDamage.apply({ ...second, state: update(normal.state, request.target, counter) });
+    assert.equal(departed.value.application.hpLoss, 126);
+    assert.deepEqual(receptions, ["before", "late-before", "outer", "late-receiving"]);
 });
 
 const hitRecovery = {
@@ -186,7 +198,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     const target = units.ref(get(state, 1));
     let protection;
     const receivedSp = [];
-    let commits = 0;
+    let settlements = 0;
     state = update(
         state,
         target,
@@ -216,12 +228,12 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     state = update(
         state,
         source,
-        units.setHook(hpDecrease.beforeCommit, {
+        units.setHook(hpDecrease.settling, {
             priority: 0,
-            id: "commit",
-            invoke(current) {
-                commits++;
-                return { state: current, value: undefined };
+            id: "settle",
+            invoke(current, _context, pending) {
+                settlements++;
+                return { state: current, value: pending };
             },
         }),
     );
@@ -233,7 +245,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.equal(get(result.state, 1).vitality.health.hp, 100);
     assert.equal(get(result.state, 1).skill.sp.value, 0);
     assert.deepEqual(receivedSp, []);
-    assert.equal(commits, 0);
+    assert.equal(settlements, 0);
 
     const rejected = hpDamage.apply(hpDamage.output(hpDamage.formula(state, missedAttack, missedAttack.source)), {
         exclude: [],
@@ -242,7 +254,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.equal(rejected.value.type, "REJECTED");
     assert.equal(get(rejected.state, 1).skill.sp.value, 0);
     assert.deepEqual(receivedSp, []);
-    assert.equal(commits, 0);
+    assert.equal(settlements, 0);
 
     state = update(rejected.state, target, units.removeHook(hpDamage.beforeReceive, "enable-immunity"));
     state = effects.remove(state, protection);
@@ -250,7 +262,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.equal(accepted.value.application.hpLoss, 30);
     assert.equal(get(accepted.state, 1).skill.sp.value, 1);
     assert.deepEqual(receivedSp, [1]);
-    assert.equal(commits, 1);
+    assert.equal(settlements, 1);
 
     state = update(accepted.state, target, units.setHook(hpDamage.beforeReceive, {
         priority: 0,
@@ -267,7 +279,7 @@ test("APPLY-01: cancellation before immunity preserves its outcome and suppresse
     assert.equal(zeroed.value.application.hpLoss, 0);
     assert.equal(get(zeroed.state, 1).skill.sp.value, 1);
     assert.deepEqual(receivedSp, [1, 1]);
-    assert.equal(commits, 2);
+    assert.equal(settlements, 2);
 });
 
 test("a failed attack snapshot cancels before HIT and dodge, even after its source leaves", () => {
@@ -366,15 +378,15 @@ test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant ch
         }),
     ));
     let nested;
-    state = update(state, source, units.setHook(hpDecrease.beforeCommit, {
+    state = update(state, source, units.setHook(hpDecrease.settling, {
         priority: 0,
         id: "protect-and-nest",
-        invoke(current) {
+        invoke(current, _context, pending) {
             current = effects.install(current, target, invincible, effectInitial).state;
             const next = damageRequest(source, target, 5);
             const applied = hpDamage.deal(current, next);
             nested = applied.value.type;
-            return { state: applied.state, value: undefined };
+            return { state: applied.state, value: pending };
         },
     }));
     const accepted = hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), options);
@@ -386,7 +398,7 @@ test("RESTRICTION-02: damage exemptions cover one mechanism through reentrant ch
     assert.equal(hpDamage.apply(hpDamage.output(hpDamage.formula(state, request, request.source)), { exclude: [], forbidden: new Set(), ignore: () => true }).value.type, "REJECTED");
 });
 
-test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline while Applied preserves the report", () => {
+test("APPLY-01: Settling uses updated health and passes the final amount to commit and Applied", () => {
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: Hooks.empty() }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: { id: "target", hooks: Hooks.empty(), vitality: defineVitality(100) }, position: [1, 0] },
@@ -434,8 +446,9 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
             units.setHook(hpDamage.targetApplied, {
                 priority: 0,
                 id: "recover-after-commit",
-                invoke(current, { application }) {
+                invoke(current, { received, application }) {
                     calls.push("targetApplied");
+                    assert.equal(received.amount, 45);
                     observed = application;
                     const request = healingRequest(null, target, 10);
                     return {
@@ -450,23 +463,33 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
         state,
         source,
         units.compose(
-            units.setHook(hpDecrease.beforeCommit, {
+            units.setHook(hpDecrease.settling, {
+                priority: -1000,
+                id: "bonus-above-130",
+                invoke(current, _context, pending) {
+                    calls.push("bonus");
+                    const bonus = Math.max(0, target.get(current).vitality.health.hp - 130);
+                    return { state: current, value: { ...pending, amount: pending.amount + bonus } };
+                },
+            }),
+            units.setHook(hpDecrease.settling, {
                 priority: 0,
                 id: "recover-before-commit",
-                invoke(current) {
-                    calls.push("beforeCommit");
+                invoke(current, _context, pending) {
+                    calls.push("recover");
                     const request = healingRequest(null, target, 25);
                     return {
                         state: hpHealing.heal(current, request).state,
-                        value: undefined,
+                        value: pending,
                     };
                 },
             }),
             units.setHook(hpDamage.sourceApplied, {
                 priority: 0,
                 id: "observe-source",
-                invoke(current, { application }) {
+                invoke(current, { received, application }) {
                     calls.push("sourceApplied");
+                    assert.equal(received.amount, 45);
                     assert.deepEqual(application, observed);
                     return { state: current, value: undefined };
                 },
@@ -475,9 +498,10 @@ test("APPLY-01: Receiving and BeforeCommit resource changes define the baseline 
     );
     const request = damageRequest(source, target, 30);
     const result = hpDamage.deal(state, request);
-    assert.deepEqual(calls, ["receiving", "beforeCommit", "targetApplied", "sourceApplied"]);
-    assert.deepEqual(result.value.application, { before: { hp: 145, minusHp: 0 }, after: { hp: 115, minusHp: 0 }, hpLoss: 30, minusHpGain: 0 });
-    assert.equal(get(result.state, 1).vitality.health.hp, 125);
+    assert.deepEqual(calls, ["receiving", "recover", "bonus", "targetApplied", "sourceApplied"]);
+    assert.equal(result.value.received.amount, 45);
+    assert.deepEqual(result.value.application, { before: { hp: 145, minusHp: 0 }, after: { hp: 100, minusHp: 0 }, hpLoss: 45, minusHpGain: 0 });
+    assert.equal(get(result.state, 1).vitality.health.hp, 110);
     assert.equal(healingNotifications, 2);
 });
 
@@ -490,7 +514,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     const target = units.ref(get(state, 1));
     const forbidden = new Set(["MISS", "BLOCKED"]);
     const receivingForbiddens = [];
-    let commits = 0;
+    let settlements = 0;
     let applied = 0;
     const preparation = damageRequest(null, source, 40);
     state = hpDamage.deal(state, preparation).state;
@@ -553,13 +577,14 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
         state,
         source,
         units.compose(
-            units.setHook(hpDecrease.beforeCommit, {
+            units.setHook(hpDecrease.settling, {
                 priority: 0,
-                id: "commit",
-                invoke(current, context) {
+                id: "block",
+                invoke(current, context, pending) {
                     assert.equal(context.forbidden, receivingForbiddens.at(-1));
-                    commits++;
-                    return { state: current, value: undefined };
+                    assert.equal(pending.type, "FIXED");
+                    settlements++;
+                    return { state: current, value: hpDecrease.cancel(pending, "BLOCKED", context.forbidden) };
                 },
             }),
             units.setHook(hpDecrease.receiving, {
@@ -578,7 +603,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     assert.deepEqual(result.value, { type: "CANCELLED", received: { type: "CANCELLED", amount: 20, reason: "MISS" } });
     assert.equal(get(result.state, 0).vitality.health.hp, 56);
     assert.equal(get(result.state, 1).vitality.health.hp, 100);
-    assert.equal(commits, 0);
+    assert.equal(settlements, 0);
     assert.equal(applied, 0);
     assert.equal(receivingForbiddens[0].size, 0);
 
@@ -588,7 +613,7 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     assert.equal(accepted.value.application.hpLoss, 20);
     assert.equal(get(accepted.state, 0).vitality.health.hp, 52);
     assert.equal(get(accepted.state, 1).vitality.health.hp, 80);
-    assert.equal(commits, 1);
+    assert.equal(settlements, 1);
     assert.equal(applied, 1);
     assert.equal(receivingForbiddens[1], forbidden);
 
@@ -610,8 +635,67 @@ test("APPLY-01: cancellation permissions retain recovery and reflection while on
     assert.equal(receivingForbiddens[2], earlyForbidden);
     assert.notEqual(receivingForbiddens[2], receivingForbiddens[0]);
     assert.notEqual(receivingForbiddens[2], forbidden);
-    assert.equal(commits, 1);
+    assert.equal(settlements, 1);
     assert.equal(applied, 1);
+});
+
+test("APPLY-01: each round rechecks eligibility after observing cancellation", () => {
+    const observed = [];
+    const protect = {
+        id: "protect", priority: 0,
+        invoke(state, { request }, pending) {
+            const restriction = { id: "immune", group: null, value: { allows: () => false } };
+            return { state: update(state, request.target, vitality.setRestriction(restriction)), value: pending };
+        },
+    };
+    const sourceHooks = Hooks.empty()
+        .set(hpDecrease.settling, protect)
+        .set(hpDecrease.settling, {
+            id: "interrupt", priority: -1,
+            invoke(state, context, pending) {
+                return { state, value: hpDecrease.cancel(pending, "INTERRUPT", context.forbidden) };
+            },
+        })
+        .set(hpDecrease.settling, {
+            id: "observe", priority: -2,
+            invoke(state, _context, pending) {
+                observed.push(`settling:${pending.type}`);
+                return { state, value: pending };
+            },
+        });
+    const targetHooks = Hooks.empty()
+        .set(hpDecrease.receiving, protect)
+        .set(hpDamage.completed, {
+            id: "completed", priority: 0,
+            invoke(state, { outcome }) {
+                observed.push(`completed:${outcome.type}`);
+                return { state, value: undefined };
+            },
+        })
+        .set(hpDamage.targetApplied, { id: "applied", priority: 0, invoke: () => assert.fail("unexpected Applied") });
+    const state = battle([
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks: sourceHooks }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "target", hooks: targetHooks, vitality: defineVitality(100) }, position: [1, 0] },
+    ]);
+    const request = damageRequest(units.ref(get(state, 0)), units.ref(get(state, 1)), 20);
+    const prepared = hpDamage.output(hpDamage.formula(state, request, request.source));
+    assert.equal(hpDamage.apply(prepared).value.type, "UNAVAILABLE");
+    assert.deepEqual(observed, ["completed:UNAVAILABLE"]);
+
+    const exclude = [[hpDecrease.receiving, null]];
+    const protectedHit = hpDamage.apply(prepared, { exclude, forbidden: new Set(["INTERRUPT"]) });
+    assert.equal(protectedHit.value.type, "UNAVAILABLE");
+    assert.equal(request.target.get(protectedHit.state).vitality.health.hp, 100);
+    const cancelled = hpDamage.apply(prepared, { exclude, forbidden: new Set() });
+    assert.deepEqual(observed, [
+        "completed:UNAVAILABLE",
+        "settling:NORMAL", "completed:UNAVAILABLE",
+        "settling:CANCELLED", "completed:CANCELLED",
+    ]);
+    assert.deepEqual(cancelled.value, { type: "CANCELLED", received: { type: "CANCELLED", amount: 20, reason: "INTERRUPT" } });
+    assert.equal(request.target.get(cancelled.state).vitality.health.hp, 100);
+    assert.deepEqual(cancelled.state.events.map(({ type, amount }) => [type, amount]), [["DAMAGE", 0]]);
+    assert.equal(hpDamage.deal(cancelled.state, request).value.type, "REJECTED");
 });
 
 test("APPLY-02: HP zero output rejects while excess receiving reduction still commits and notifies", () => {
@@ -669,13 +753,13 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
         state,
         source,
         units.compose(
-            units.setHook(hpDecrease.beforeCommit, {
+            units.setHook(hpDecrease.settling, {
                 priority: 0,
-                id: "commit",
-                invoke(current, { received }) {
-                    assert.equal(received.amount, 0);
-                    calls.push("beforeCommit");
-                    return { state: current, value: undefined };
+                id: "reduce",
+                invoke(current, _context, pending) {
+                    assert.equal(pending.amount, 0);
+                    calls.push("settling");
+                    return { state: current, value: { ...pending, amount: pending.amount - 1 } };
                 },
             }),
             units.setHook(hpDamage.sourceApplied, {
@@ -705,7 +789,7 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
     assert.equal(absorbed.value.application.hpLoss, 0);
     assert.equal(absorbed.value.killed, false);
     assert.equal(get(absorbed.state, 1).vitality.health.hp, 100);
-    assert.deepEqual(calls, ["output", "beforeCommit", "committed", "targetApplied", "sourceApplied"]);
+    assert.deepEqual(calls, ["output", "settling", "committed", "targetApplied", "sourceApplied"]);
 
     calls.length = 0;
     state = update(absorbed.state, target, units.setHook(vitality.lossCommitted, {
@@ -723,7 +807,7 @@ test("APPLY-02: HP zero output rejects while excess receiving reduction still co
     assert.deepEqual(departed.value.application, absorbed.value.application);
     assert.equal(departed.value.killed, false);
     assert.equal(get(departed.state, 1), undefined);
-    assert.deepEqual(calls, ["output", "beforeCommit", "committed", "sourceApplied"]);
+    assert.deepEqual(calls, ["output", "settling", "committed", "sourceApplied"]);
 });
 
 test("HP-05/06: LOSS applies against an invincible absent target without HIT recovery", () => {
@@ -755,6 +839,33 @@ test("HP-05/06: LOSS applies against an invincible absent target without HIT rec
     assert.equal(applied.value.application.hpLoss, 35);
     assert.equal(target.get(applied.state), undefined);
     assert.equal(appliedLoss, true);
+});
+
+test("EP damage and healing commit source adjustments without reversing negative healing", () => {
+    const reduce = {
+        id: "reduce", priority: 0,
+        invoke(state, _context, pending) {
+            return { state, value: { ...pending, amount: pending.amount - 20 } };
+        },
+    };
+    const hooks = Hooks.empty().set(epDamage.settling, reduce).set(epHealing.settling, reduce);
+    const state = battle([
+        { hooks: Hooks.empty(), initial: {}, definition: { id: "source", hooks }, position: [0, 0] },
+        { hooks: Hooks.empty(), initial: {}, definition: {
+            id: "target", hooks: Hooks.empty(), elemental: defineElemental(allyBursts),
+        }, position: [1, 0] },
+    ]);
+    const source = units.ref(get(state, 0));
+    const target = units.ref(get(state, 1));
+    const damage = epDamage.deal(state, {
+        source, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 100 },
+    });
+    assert.equal(damage.value.received.amount, 80);
+    assert.equal(damage.value.application.epLoss, 80);
+    const healing = epHealing.heal(damage.state, { source, target, parameters: { power: 10 } });
+    assert.equal(healing.value.received.amount, 0);
+    assert.equal(healing.value.application.epGain.NEURAL, 0);
+    assert.equal(target.get(healing.state).elemental.ep.NEURAL, 920);
 });
 
 test("EP-05: environmental EP can be cancelled by a nature-specific immunity hook", () => {
@@ -1061,7 +1172,14 @@ test("HP Healing accepts full resources and absent patients while damage require
             priority: 0,
             id: "receive", invoke(current, _context, pending) {
                 calls.push("receive");
-                return { state: current, value: { ...pending, amount: pending.amount - 10 } };
+                return { state: current, value: { ...pending, amount: pending.amount - 5 } };
+            },
+        }),
+        units.setHook(hpIncrease.settling, {
+            priority: 0,
+            id: "settle", invoke(current, _context, pending) {
+                calls.push("settle");
+                return { state: current, value: { ...pending, amount: pending.amount - 5 } };
             },
         }),
         units.compose(
@@ -1078,7 +1196,7 @@ test("HP Healing accepts full resources and absent patients while damage require
     assert.equal(full.value.type, "APPLIED");
     assert.equal(full.value.received.amount, 40);
     assert.deepEqual(full.value.application, { before: { hp: 100.5, minusHp: 0 }, after: { hp: 100.5, minusHp: 0 }, hpGain: 0, minusHpLoss: 0, overflow: 40 });
-    assert.deepEqual(calls, ["receive", "target", "source", "completed"]);
+    assert.deepEqual(calls, ["receive", "settle", "target", "source", "completed"]);
     assert.deepEqual(damageCommits, []);
 
     const hpLoss = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: {
@@ -1111,9 +1229,19 @@ test("HP Healing accepts full resources and absent patients while damage require
 test("HP adjustment shares directional reception, debt and loss protection without ordinary damage or healing", () => {
     const calls = [];
     const ordinary = () => assert.fail("adjustment must not enter ordinary damage or healing");
+    const settle = addition => ({
+        id: "settle", priority: 0,
+        invoke(state, context, pending) {
+            assert.equal(context.type, "ADJUSTMENT");
+            assert.equal(pending.type, "NORMAL");
+            return { state, value: { ...pending, amount: pending.amount + addition } };
+        },
+    });
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: {
-            id: "source", hooks: Hooks.empty(),
+            id: "source", hooks: Hooks.empty()
+                .set(hpDecrease.settling, settle(8))
+                .set(hpIncrease.settling, settle(-8)),
         }, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: {
             id: "target", presence: {}, vitality: defineVitality(100),
@@ -1128,7 +1256,7 @@ test("HP adjustment shares directional reception, debt and loss protection witho
                     id: "receive", priority: 0,
                     invoke(current, context, pending) {
                         assert.equal(context.type, "ADJUSTMENT");
-                        return { state: current, value: { ...pending, amount: pending.amount + 10 } };
+                        return { state: current, value: { ...pending, amount: pending.amount + 2 } };
                     },
                 })
                 .set(hpIncrease.receiving, {
@@ -1137,7 +1265,7 @@ test("HP adjustment shares directional reception, debt and loss protection witho
                         assert.equal(context.type, "ADJUSTMENT");
                         return { state: current, value: pending.amount === 5
                             ? hpIncrease.cancel(pending, "UNSPECIFIED", context.forbidden)
-                            : { ...pending, amount: pending.amount - 10 } };
+                            : { ...pending, amount: pending.amount - 2 } };
                     },
                 }),
         }, position: [1, 0] },

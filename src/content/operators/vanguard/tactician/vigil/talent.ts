@@ -62,10 +62,11 @@ export function instinctHooks(talent: Parameters["instincts"]) {
     const id = "vigil/steal-defense";
     const steal = createDefense(id, talent.steal.amount, talent.steal.limit);
 
-    return hooks.set(decrease.beforeCommit, {
+    return hooks.set(decrease.settling, {
         id,
         priority: 0,
-        invoke(battle, context) {
+        accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
+        invoke(battle, context, pending) {
             const { source, target } = context.request;
             if (
                 context.type === "DAMAGE" &&
@@ -76,7 +77,7 @@ export function instinctHooks(talent: Parameters["instincts"]) {
                 battle = steal.apply(battle, source, target, []);
             }
 
-            return { state: battle, value: undefined };
+            return { state: battle, value: pending };
         },
     });
 }

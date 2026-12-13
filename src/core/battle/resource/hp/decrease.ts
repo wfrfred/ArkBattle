@@ -34,13 +34,11 @@ export type CommitContext = ReceivingContext & { readonly received: Pending };
 
 export type ReceivingHook = receivingProtocol.ReceivingHook<ReceivingContext, Reason>;
 
-export type BeforeCommitHook = hooks.Hook<CommitContext, void>;
-
 export const receiving = hooks.key<ReceivingHook, Unit & Vitality>(
     "resource.hp.decrease.receiving",
 );
 
-export const beforeCommit = hooks.key<BeforeCommitHook, Unit>("resource.hp.decrease.beforeCommit");
+export const settling = hooks.key<ReceivingHook, Unit>("resource.hp.decrease.settling");
 
 export type TargetKilledContext = Extract<Departure, { readonly reason: "DEATH" }>;
 

@@ -19,10 +19,11 @@ export function firstHit(ticks: Parameters["trembleTicks"]) {
         return Hooks.empty();
     }
 
-    return Hooks.empty().set(decrease.beforeCommit, {
+    return Hooks.empty().set(decrease.settling, {
         id: "vina-victoria/tremble",
         priority: 0,
-        invoke(battle, { request: { source, target } }) {
+        accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
+        invoke(battle, { request: { source, target } }, pending) {
             const current = target.get(battle);
             if (
                 source?.get(battle)?.lifecycle !== "ACTIVE" ||
@@ -38,7 +39,7 @@ export function firstHit(ticks: Parameters["trembleTicks"]) {
                             effect.lifecycle !== "ENDING",
                     )
             ) {
-                return { state: battle, value: undefined };
+                return { state: battle, value: pending };
             }
 
             // Interrupting a combat action can synchronously cause another hit.
@@ -53,7 +54,7 @@ export function firstHit(ticks: Parameters["trembleTicks"]) {
 
             return {
                 state: applyTremble(battle, source, target, ticks),
-                value: undefined,
+                value: pending,
             };
         },
     });

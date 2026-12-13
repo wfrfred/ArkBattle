@@ -1,7 +1,4 @@
-import {
-    beforeCommit,
-    type BeforeCommitHook,
-} from "../../../../../core/battle/resource/hp/decrease.js";
+import { settling, type ReceivingHook } from "../../../../../core/battle/resource/hp/decrease.js";
 import { weighted } from "../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref } from "../../../../../core/common/ref.js";
@@ -46,14 +43,12 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
     const steal = createAttackSpeed("viviana/steal-speed", skill.steal, skill.limit);
     const hookId = "viviana/steal";
 
-    function stealOnHit(
-        execution: actions.ExecutionRef,
-        activation: ActivationRef,
-    ): BeforeCommitHook {
+    function stealOnHit(execution: actions.ExecutionRef, activation: ActivationRef): ReceivingHook {
         return {
             id: hookId,
             priority: 0,
-            invoke(state, context) {
+            accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
+            invoke(state, context, pending) {
                 if (
                     context.type === "DAMAGE" &&
                     context.request.nature !== "LOSS" &&
@@ -66,7 +61,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                     ]);
                 }
 
-                return { state, value: undefined };
+                return { state, value: pending };
             },
         };
     }
@@ -112,7 +107,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                 return battle;
             }
 
-            return update(battle, host, setHook(beforeCommit, stealOnHit(execution, activation)));
+            return update(battle, host, setHook(settling, stealOnHit(execution, activation)));
         },
         onRelease(battle, host, self, action) {
             const source = host.get(battle)!;
@@ -132,7 +127,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
             ),
         onEnd: (battle, host, self) =>
             self.state.round.data.enhanced
-                ? update(battle, host, removeHook(beforeCommit, hookId))
+                ? update(battle, host, removeHook(settling, hookId))
                 : battle,
     });
     const bonus = compose(

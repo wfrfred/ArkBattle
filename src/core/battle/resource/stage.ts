@@ -3,6 +3,7 @@ import type { Hook, Key, Options } from "../../hook.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Result, State as BattleState } from "../state.js";
 import { dispatch } from "./hook.js";
+import type { Pending, ReceivingHook } from "./receiving.js";
 
 export interface Stage<Request, Value> extends Result<Value | undefined> {
     readonly request: Request;
@@ -86,4 +87,29 @@ export function dispatchOutput<
         state: result.state,
         value: stop(result.state) ? undefined : Math.max(0, result.value),
     };
+}
+
+export function dispatchSettling<
+    Context extends { readonly request: { readonly source: Ref<Unit> | null } },
+    Reason extends string,
+>(
+    battle: BattleState,
+    context: Context,
+    key: Key<ReceivingHook<Context, Reason>, Unit>,
+    pending: Pending<Reason>,
+    options: Options | null,
+): Result<Pending<Reason>> {
+    const result = dispatch<Context, Pending<Reason>, ReceivingHook<Context, Reason>>(
+        battle,
+        context.request.source,
+        key,
+        context,
+        pending,
+        options,
+    );
+    const { value } = result;
+
+    return value.type !== "CANCELLED" && value.amount < 0
+        ? { state: result.state, value: { ...value, amount: 0 } }
+        : result;
 }

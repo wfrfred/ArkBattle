@@ -15,7 +15,7 @@ S3 在进入 mode 2 时选最多三名当前 HP 最高的合格地面敌人，�
 
 特性绑 event 11，逐笔 HP 输出先排除 BUFF，再计短窗与逐笔自疗；窗口上限为实时阻挡容量，不约束攻击敌人数。取消目标接收不会撤销已计算的回复。第一天赋施加 DOT 走来源 event 8，要求 HP 伤害、目标活着、非 BUFF；挂载先于目标失手或抵挡判定，失手的主击仍可能留下 DOT。EXTEND 只重置生命周期，保留周期相位及首次快照。每秒有来源 MAGICAL／BUFF，attackHit=null，保留普通受击回技力资格。不使用无来源 poison 模板。目标存有 DOT 时派生给来源的比例自然回复只取一个有效实例。
 
-生命偷取在来源 BeforeCommit（event 61）检查非 BUFF、活目标、非 TRAP、非当前 PropLikeEnemy 特殊生命状态、无心烛标记，才触发具名能力。被取消的主击无偷取；接受成功且实际零减血不能单凭零减血排除。每目标叠到本目标上限，自身再受同一总上限；目标侧跨来源同属性取强，保留候补。改变有效 MaxHP 根据既有政策等比例改变当前 HP。[事件顺序](27-attack-additions-and-damage-events.md) · [标准偷取组](59-viviana.md) · [按击次数提交的实际敌人](11-damage-apply-and-hp-application.md)
+生命偷取在来源事件 61（项目 `hp.decrease.settling`）检查非 BUFF、活目标、非 TRAP、非当前 PropLikeEnemy 特殊生命状态、无心烛标记，才触发具名能力。进入偷取节点前已取消的主击无偷取。接收成功且实际零减血不能单凭零减血排除。每目标叠到本目标上限，自身再受同一总上限；目标侧跨来源同属性取强，保留候补。改变有效 MaxHP 根据既有政策等比例改变当前 HP。[事件顺序](27-attack-additions-and-damage-events.md) · [标准偷取组](59-viviana.md) · [按击次数提交的实际敌人](11-damage-apply-and-hp-application.md)
 
 S2 的血镰各自寄宿在本体与选中的一名场上低地友方，排除自身、装置职业，按最后部署排序。对象启动锁定，移动随宿主，不因后续部署替换。每 0.5s 分别以宿主为中心对九格地面合格敌人造成来源为干员的 PHYSICAL／NORMAL／ALL，attackHit=null；宿主当时是飞行阻挡模式时另查空中集合。两镰交叠处同一敌人可承受两笔，符合特性、DOT、成功后偷取。其施伤取实时 ATK 而非宿主 ATK，两处血镰都没有战斗 Unit、卡牌或独立攻击轮。[实际攻击与光环组件](../evidence/reaper-20261211/prefabs.json) · [周期节点](../evidence/reaper-20261211/holder.json)
 

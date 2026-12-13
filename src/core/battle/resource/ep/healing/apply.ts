@@ -9,7 +9,7 @@ import {
     type ReceivingHook,
     dispatch,
     beforeReceive,
-    beforeCommit,
+    settling,
     targetApplied,
     sourceApplied,
 } from "./hook.js";
@@ -46,14 +46,15 @@ export function apply(prepared: Stage<Prepared>, options: Options | null = null)
         return { state: battle, value: { type: "REJECTED" } };
     }
 
-    const received: Pending = { amount: Math.max(0, before.value.amount) };
-    const commit = { ...context, received };
-    battle = dispatch(battle, request.source, beforeCommit, commit, undefined, options).state;
-
+    const pending = { amount: Math.max(0, before.value.amount) };
+    const settled = dispatch(battle, request.source, settling, context, pending, options);
+    battle = settled.state;
+    const received = { amount: Math.max(0, settled.value.amount) };
     if (!canReceiveHealing(battle, request)) {
         return { state: battle, value: { type: "UNAVAILABLE", received } };
     }
 
+    const commit = { ...context, received };
     const result = commitHealing(battle, commit);
     battle = result.state;
     const applied = { ...commit, application: result.value };

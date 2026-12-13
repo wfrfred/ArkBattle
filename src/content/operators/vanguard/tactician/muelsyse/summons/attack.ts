@@ -37,23 +37,24 @@ export function createTheft(flow: Parameters["flow"]) {
             battle = update(
                 battle,
                 host,
-                setHook(decrease.beforeCommit, {
+                setHook(decrease.settling, {
                     id,
                     priority: 0,
-                    invoke(state, context) {
+                    accepts: (_battle, _context, pending) => pending.type !== "CANCELLED",
+                    invoke(state, context, pending) {
                         if (context.request === request) {
                             state = attack.apply(state, host, request.target, []);
                             state = defense.apply(state, host, request.target, []);
                         }
 
-                        return { state, value: undefined };
+                        return { state, value: pending };
                     },
                 }),
             );
             battle = damage.deal(battle, request).state;
 
             return host.get(battle)
-                ? update(battle, host, removeHook(decrease.beforeCommit, id))
+                ? update(battle, host, removeHook(decrease.settling, id))
                 : battle;
         },
     };

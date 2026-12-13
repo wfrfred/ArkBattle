@@ -93,7 +93,7 @@ MaxEP 的贡献或范围变更本身不改写 EP。后续提交先按最新上�
 
 ## 4. Hook、提交事实与同步重入
 
-EP 的 Formula／Output／BeforeReceive／Receiving／BeforeCommit／Applied 遵守 [Resource](resource.md)；此处定义资源、爆发与恢复事实，均为宿主本地通知：
+EP 的 Formula／Output／BeforeReceive／Receiving／Settling／Applied 遵守 [Resource](resource.md)。EP 治疗跳过 Receiving，来源 Settling 可改量，无取消权限。以下资源、爆发与恢复通知均由宿主本地派发。
 
 | Hook | 固定事实与时点 |
 | --- | --- |

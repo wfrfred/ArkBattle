@@ -23,7 +23,6 @@ export type {
     TargetFormulaHook,
     OutputHook,
     ReceivingHook,
-    BeforeCommitHook,
     AppliedHook,
 } from "./hook.js";
 
@@ -32,7 +31,7 @@ export {
     targetFormula,
     sourceOutput,
     beforeReceive,
-    beforeCommit,
+    settling,
     targetApplied,
     sourceApplied,
 } from "./hook.js";
