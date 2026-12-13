@@ -2,13 +2,13 @@ import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import * as blocking from "../../../../core/battle/blocking/index.js";
-import * as targeting from "../../../../core/battle/targeting/index.js";
-import { topK } from "../../../../core/common/collection/order.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
-import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import type {
+    ActionCapability,
+    ExecutionRef,
+} from "../../../../core/unit/capability/action/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     faceTarget,
@@ -19,48 +19,16 @@ import {
 } from "../../../common/actions/attack.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
-import { all, ref, type Unit } from "../../../../core/unit/index.js";
-import { hatred } from "../../../common/targeting.js";
+import { ref, type Unit } from "../../../../core/unit/index.js";
+import { hasMelee, hatred, melee } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
 export function hasTarget(battle: BattleState, unit: Operator): boolean {
-    const eligible = targeting.damage(unit)(battle);
-
-    return (
-        blocking
-            .blockedUnits(battle, ref(unit))
-            .filter(eligible)
-            .some(() => true) ||
-        all(battle)
-            .filter(eligible)
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(targeting.inRange(unit.position, resolveRange(unit)))
-            .some(() => true)
-    );
+    return hasMelee(battle, unit, resolveRange(unit), ["GROUND", "AIR"]);
 }
 
 export function selectTargets(battle: BattleState, unit: Operator, count: number) {
-    const eligible = targeting.damage(unit)(battle);
-
-    return blocking
-        .blockedUnits(battle, ref(unit))
-        .filter(eligible)
-        .concat(() =>
-            topK(
-                all(battle)
-                    .filter(eligible)
-                    .filter(targeting.inCategories(["DEFAULT"]))
-                    .filter(targeting.inLayers(["GROUND", "AIR"]))
-                    .filter(targeting.inRange(unit.position, resolveRange(unit))),
-                count,
-                hatred(battle),
-            ),
-        )
-        .distinct(ref)
-        .take(count)
-        .map(ref)
-        .toArray();
+    return melee(battle, unit, resolveRange(unit), count, hatred(battle), ["GROUND", "AIR"]);
 }
 
 export interface Hit {
@@ -101,6 +69,31 @@ export function impact(
     return damage.deal(battle, request).state;
 }
 
+export function artsAddition(
+    battle: BattleState,
+    source: Unit & Offense,
+    target: Ref<Unit & Vitality>,
+    scale: number,
+    attackHit: AttackHit | null,
+) {
+    const request = damage.createRequest({
+        attackHit,
+        source: ref(source),
+        target,
+        attackType: "ADDITION",
+        applyWay: "NONE",
+        parameters: {
+            type: "ARTS",
+            attack: { power: resolveAttack(battle, source), multiplier: scale },
+        },
+    });
+    const formulated = damage.formula(battle, request, request.source, {
+        exclude: [[damage.sourceFormula, null]],
+    });
+
+    return damage.apply(damage.output(formulated)).state;
+}
+
 export interface Swing {
     readonly way: Hit["way"];
     readonly scale: number;
@@ -131,6 +124,7 @@ type HitTarget<H extends Operator, S extends Hit> = (
     host: Ref<Unit & ActionCapability & H>,
     target: Ref<Unit & Vitality>,
     hit: S,
+    execution: ExecutionRef | null,
 ) => BattleState;
 
 export function definition<H extends Operator, E extends Swing, S extends Hit>(input: {
@@ -142,7 +136,12 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
     ) => Result<Prepared<E> | null>;
     readonly sample: (battle: BattleState, swing: E, hit: Hit) => Result<S>;
     readonly impact: HitTarget<H, S>;
-    readonly launch: HitTarget<H, S>;
+    readonly launch: (
+        battle: BattleState,
+        host: Ref<Unit & ActionCapability & H>,
+        target: Ref<Unit & Vitality>,
+        hit: S,
+    ) => BattleState;
 }): PreparedAttackDefinition<object, E, H> {
     return {
         id: input.id,
@@ -176,7 +175,7 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
                 });
                 battle =
                     swing.way === "MELEE"
-                        ? input.impact(sampled.state, host, target, sampled.value)
+                        ? input.impact(sampled.state, host, target, sampled.value, ref(execution))
                         : input.launch(sampled.state, host, target, sampled.value);
             }
 
@@ -204,13 +203,13 @@ export function normalDefinition<H extends Operator>(
         }),
         sample: (battle, _swing, hit) => ({ state: battle, value: hit }),
         impact: hitTarget,
-        launch: singleTarget.create(
+        launch: singleTarget.create<H & ActionCapability, Hit>(
             {
                 id: profile.projectileId,
                 speedPerSecond: profile.projectileSpeed,
                 lifetimeTicks: secondsToTicks(10),
             },
-            hitTarget,
+            (battle, host, target, hit) => hitTarget(battle, host, target, hit, null),
         ),
     });
 }

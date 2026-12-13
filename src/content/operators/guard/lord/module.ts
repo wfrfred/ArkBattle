@@ -1,16 +1,18 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { Hooks } from "../../../../core/hook.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
+import { by } from "../../../../core/common/predicate.js";
 import { ref } from "../../../../core/common/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
 import { World, type TilePosition } from "../../../../core/geometry/coordinate.js";
+import { containsTile } from "../../../../core/geometry/range.js";
+import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { hasOccupancy, type Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
+import { hasOffense } from "../../../../core/unit/capability/offense/index.js";
 import * as units from "../../../../core/unit/index.js";
-import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offense/index.js";
+import { fromDamage } from "../../../common/effects/injury.js";
 import { presentEnemy } from "../../../common/targeting.js";
-import { by } from "../../../../core/common/predicate.js";
-import { containsTile } from "../../../../core/geometry/range.js";
+import { artsAddition } from "./action.js";
 
 export function artsDamage(scale: number) {
     if (scale === 0) {
@@ -26,30 +28,21 @@ export function artsDamage(scale: number) {
                 return { state: battle, value: parameters };
             }
 
-            const addition = damage.createRequest({
-                attackHit: request.attackHit,
-                source: host,
-                target: request.target,
-                attackType: "ADDITION",
-                applyWay: "NONE",
-                parameters: {
-                    type: "ARTS",
-                    attack: {
-                        power: resolveAttack(battle, source),
-                        multiplier: scale,
-                    },
-                },
-            });
-            const formulated = damage.formula(battle, addition, addition.source, {
-                exclude: [[damage.sourceFormula, null]],
-            });
-
             return {
-                state: damage.apply(damage.output(formulated)).state,
+                state: artsAddition(battle, source, request.target, scale, request.attackHit),
                 value: parameters,
             };
         },
     });
+}
+
+export function neuralDamage(ratio: number | null) {
+    return ratio === null
+        ? Hooks.empty()
+        : Hooks.empty().set(
+              damage.sourceApplied,
+              fromDamage("lord/module-neural", "NEURAL", ratio, "NONE"),
+          );
 }
 
 export interface RangeSpeed {

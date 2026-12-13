@@ -1,6 +1,10 @@
-// Contract: [Frostleaf](../../../../../docs/content/operators/guard/lord/frostleaf.md), [Lappland](../../../../../docs/content/operators/guard/lord/lappland.md), [Leto](../../../../../docs/content/operators/guard/lord/leto.md).
+// Contract: [Lord](../../../../../docs/content/operators/guard/lord/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { create as createThorns } from "../../../../../dist/content/operators/guard/lord/thorns/unit.js";
+import { resolve as resolveThorns } from "../../../../../dist/content/operators/guard/lord/thorns/parameters.js";
+import { enemyBursts } from "../../../../../dist/core/effects/elemental/index.js";
+import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
 import { tables } from "../../../../helpers/tables.js";
 import { create as createLappland } from "../../../../../dist/content/operators/guard/lord/lappland/unit.js";
 import { resolve as resolveLappland } from "../../../../../dist/content/operators/guard/lord/lappland/parameters.js";
@@ -20,7 +24,7 @@ import { disappear } from "../../../../../dist/core/unit/capability/presence/ind
 import { battle } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceUntil, near } from "../../../../helpers/scenario.js";
 import { spawn } from "../../../../helpers/unit.js";
-import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { attribute, elemental, vitality } from "../../../../helpers/attribute.js";
 
 const base = { elite: 2, level: 70, potential: 5, skillIndex: 0, skillLevel: 10, trust: 100, module: null };
 const moduleY = { id: "uniequip_002_leto", level: 3 };
@@ -123,4 +127,23 @@ test("LOR-X adds a separate Arts request sharing the attack hit result, without 
     }));
     state = advanceUntil(state, () => received.length === 2, 100);
     assert.deepEqual(received, [["ADDITION", "HIT_FAILED"], ["NORMAL", "HIT_FAILED"]]);
+});
+
+test("LOR-Delta derives a separate neural request from the received HP amount", () => {
+    const data = resolveThorns({ ...base, module: { id: "uniequip_003_thorns", level: 1 } }, tables);
+    const host = placeOperator(battle(), createThorns(data), [2, 1]);
+    const observed = [];
+    const victim = target(host.state, [3, 1], {
+        elemental: elemental(enemyBursts), vitality: vitality(10000, { defense: attribute(100) }),
+        hooks: Hooks.empty().set(ep.receiving, {
+            id: "scenario/ep", priority: 0,
+            invoke(state, { request }, value) {
+                observed.push([request.attackType, request.applyWay, request.parameters.type]);
+                return { state, value };
+            },
+        }),
+    });
+    const state = advanceUntil(victim.state, current => current.events.some(e => e.type === "ELEMENTAL_INJURY"), 40);
+    near(1000 - victim.ref.get(state).elemental.ep.NEURAL, (data.attributes.attack * 0.8 - 100) * 0.1);
+    assert.deepEqual(observed, [["NONE", "NONE", "NEURAL"]]);
 });

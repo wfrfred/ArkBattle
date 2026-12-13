@@ -2,20 +2,20 @@
 
 ## 分支特性与一级模组
 
-- 基础：既能近战也能对地空目标远攻；普通攻击优先合格的自身阻挡对象，若第一目标是自身阻挡者则整轮走近战，否则整轮走远程并以 0.8 攻击力倍率输出。技能可另定目标数、途径与倍率。已实现；原表 `character_table.char_193_frostl.atk_scale`、[拉普兰德](lappland.md)能力证据。
-- LOR-X：增加独立的法术附伤（10% ATK），继承本轮命中判定，主伤害接收前输出；不递归触发来源公式，仍经目标公式与接收。已实现；`uniequip_002_svrash.atk_scale_m`、[附伤研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
-- LOR-Y：范围内至少有 2 名敌人时攻速 +12；已实现烈夏实例（`uniequip_002_leto` 隐藏键 10），使用固定 `3-12` 根格范围及在场 Enemy 资格，不依赖普通攻击的受选资格。[范围敌人补核](../../../../research/evidence/enemy-in-range-20261206/README.md)；丰川祥子（`uniequip_002_oblvns`）一级原表直接列该特性，未接入，具体范围、刷新节流及身份筛选待核。
-- LOR-D 是棘刺专属派生：伤害输出附带 10% 伤害量的神经损伤（`uniequip_003_thorns.ep_damage_ratio`）。未接入；不同输出的资格、采样量及 EP 应用时点待核，不按照 X 附加 HP 法术伤害实现。
+- **普通攻击**先取自身合法阻挡者，再按有效范围与仇恨补选地空普通目标。第一目标受自身阻挡时整轮近战全额，否则整轮以表中 `atk_scale`（0.8）发追踪弹。各能力独立指定伤害类型、远攻倍率、时序和弹道。见[拉普兰德](lappland.md)、[领主实际能力](../../../../research/evidence/lord-20261211/README.md)。
+- **LOR-X** 在主笔来源公式阶段按实时 ATK 独立追加 10% 法伤，继承本轮命中，保留目标公式和普通接收，排除来源公式。见[附伤研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
+- **LOR-Y** 至少两名敌人给攻速 +12。烈夏固定按 `3-12` 范围内在场 Enemy 的根格计数；仇白按当前模式的原始形状统计敌对、DEFAULT、地空接触，不受隐匿或距离延伸影响。丰川祥子（`uniequip_002_oblvns`）尚未接入，范围、刷新节流和筛选待核。见[烈夏范围补核](../../../../research/evidence/enemy-in-range-20261206/README.md)、[Case 68](../../../../research/cases/68-lord-attachments-and-counter.md)。
+- **LOR-Δ** 棘刺专属。来源 HP 应用后，按未取消且为正的非 LOSS 工作值乘 `ep_damage_ratio` 另算神经损伤。普通伤害、反击和有源毒均可触发，升级毒的附件资格独立判定。[同节点的 EP 构造与接收](../../../../research/evidence/caledo-ep-admission-20261204/README.md)。
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/guard/lord/action.ts) 的 `hasTarget`、`selectTargets`、`prepare`、`definition`、`normalDefinition`、`impact` 组织普通远近攻击；整轮途径、绑定、伤害类别、倍率及弹道参数由实际模式指定，不强制技能走普通远攻。
-- [module.ts](../../../../../src/content/operators/guard/lord/module.ts) 的 `artsDamage` 实现 X 独立附伤，`rangeSpeed` 实现按给定格范围统计在场敌人的 Y 攻速（项目每 Effect Tick 检查）；其他角色的实际格范围及查询资格仍需证据，不从描述机械套用烈夏绑定。
+- [action.ts](../../../../../src/content/operators/guard/lord/action.ts) 的 `hasTarget`、`selectTargets` 调用[公共近战选择](../../../../../src/content/common/targeting.ts)，地空选项仅用于范围补选。`prepare`、`definition`、`normalDefinition`、`impact` 组织锁定、整轮途径、命中与追踪弹。近战附件可检查原执行，独立弹道抵达时传空执行。仇白两剑、问雪和棘刺反击各自选敌。
+- [module.ts](../../../../../src/content/operators/guard/lord/module.ts) 的 `artsDamage` 和仇白延迟天赋共用 `artsAddition`，各自指定命中上下文。烈夏的 `rangeSpeed` 逐 Tick 统计根格，只保存是否达标。[仇白的个人模组](../../../../../src/content/operators/guard/lord/qiubai/module.ts)用 [contactAura](../../../../../src/content/common/aura.ts) 跟踪接触，S2、S3 切换形态时重新采样。`neuralDamage` 使用 [fromDamage](../../../../../src/content/common/effects/injury.ts)。
 
 ## 已接入干员
 
-- [霜叶](frostleaf.md)（X）、[拉普兰德](lappland.md)（X）、[烈夏](leto.md)（Y）。
+[霜叶](frostleaf.md)（X）、[拉普兰德](lappland.md)（X）、[烈夏](leto.md)（Y）、[仇白](qiubai.md)（X、Y）、[棘刺](thorns.md)（X、Δ）。
 
 ## 分支验收
 
-- [L3 · lord.test.js](../../../../../test/content/operators/guard/lord/lord.test.js)：阻挡者触发 Combat，X 同轮附伤且不递归，Y 统计在场而非可攻击敌人。
+[L3 · lord.test.js](../../../../../test/content/operators/guard/lord/lord.test.js) 覆盖阻挡优先、远程衰减、X 同轮独立附伤、烈夏 Y 的固定格统计、Δ 的伤害基数和请求分类。仇白 Y 的地空接触和模式切换见[个人测试](../../../../../test/content/operators/guard/lord/qiubai.test.js)。
