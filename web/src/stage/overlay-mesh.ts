@@ -251,9 +251,9 @@ export class OverlayRenderer {
         tileTopHeight: (tile: TileCoord) => number,
     ): void {
         const items = [...overlay.highlights];
-        if (overlay.directionPicker?.direction != null) {
-            const preview =
-                overlay.directionPicker.previewRanges[overlay.directionPicker.direction];
+        const picker = overlay.directionPicker;
+        if (picker?.direction != null && picker.allowedDirections.includes(picker.direction)) {
+            const preview = picker.previewRanges[picker.direction];
             for (const tile of preview) {
                 items.push({ position: tile, kind: "RANGE" });
             }
@@ -414,6 +414,7 @@ export class OverlayRenderer {
         this.pickerGroup.position.set(picker.tile[0], y, -picker.tile[1]);
 
         for (const [direction, arm] of this.pickerArms) {
+            arm.visible = picker.allowedDirections.includes(direction);
             const active = picker.direction === direction;
             const mat = arm.material as THREE.MeshBasicMaterial;
             mat.color.setHex(active ? 0xf97316 : 0xcbd5e1);

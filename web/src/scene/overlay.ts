@@ -23,6 +23,7 @@ export interface DragGhostOverlay {
 
 export interface DirectionPickerOverlay {
     readonly tile: TileCoord;
+    readonly allowedDirections: readonly FacingDirection[];
     readonly direction: FacingDirection | null;
     readonly previewRanges: Readonly<Record<FacingDirection, readonly TileCoord[]>>;
     readonly label: string;

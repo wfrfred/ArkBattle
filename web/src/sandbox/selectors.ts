@@ -1,6 +1,5 @@
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
 import * as deck from "arkbattle/core/battle/deployment/deck/index.js";
-import { canPay } from "arkbattle/core/battle/deployment/dp/query.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
@@ -126,7 +125,7 @@ export function selectUiSnapshot(
             stockSufficient: card.supply.stock >= card.definition.supply.consumption,
             cooldownSeconds: card.supply.cooldown / TICKS_PER_SECOND,
             ready: cards.supply.isReady(card),
-            affordable: canPay(battle.deployment.dp, cost),
+            affordable: deployment.dp.canPay(battle.deployment.dp, cost),
         });
     }
 

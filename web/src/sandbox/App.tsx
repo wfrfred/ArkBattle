@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createSandboxScenario } from "./scenario.js";
 import { SandboxController } from "./controller.js";
-import { formatTime, type UiSnapshot } from "./selectors.js";
+import { formatTime, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
 export function App() {
     const scenario = useMemo(() => createSandboxScenario(), []);
@@ -132,7 +132,7 @@ export function App() {
 
             {view.pendingPickerLabel !== null && (
                 <div class="ark-banner">
-                    正在为 <strong>{view.pendingPickerLabel}</strong> 选择部署朝向：按住向目标方向滑动松手部署（或直接点击箭头），划回中心／点击空白／Esc 取消
+                    为 <strong>{view.pendingPickerLabel}</strong> 选择朝向，点击箭头或向箭头方向滑动松手，划回中心／点击空白／Esc 取消
                 </div>
             )}
 
@@ -269,53 +269,55 @@ export function App() {
 
             <footer class="ark-bottombar">
                 <div class="ark-hint">
-                    <div>操作：按住下方干员卡拖到高亮绿格 → 滑拉四向朝向松手部署</div>
+                    <div>将手牌拖到绿色高亮格松手，出现箭头时再选择朝向</div>
                     <div>地形：橙=活性源石 · 褐=沼泽 · 灰=烟雾 · 黑凹=地穴 · 盒=整理箱 · 台=射击台</div>
                 </div>
 
                 <div class="ark-deck">
-                    {view.deck.map((card) => {
-                        const disabled = !card.stockSufficient || !card.ready || !card.affordable;
-                        const active = view.draggingCardRef === card.ref;
-
-                        return (
-                            <div
-                                key={card.ref}
-                                class={`ark-card ${disabled ? "ark-card-disabled" : ""} ${active ? "ark-card-dragging" : ""}`}
-                                onPointerDown={(event) => {
-                                    if (event.button !== 0 || disabled) {
-                                        return;
-                                    }
-                                    event.preventDefault();
-                                    controller.beginCardDrag(
-                                        card,
-                                        event.clientX,
-                                        event.clientY,
-                                        event.pointerId,
-                                    );
-                                }}
-                            >
-                                <div class="ark-card-cost">{card.cost}</div>
-                                <div class="ark-card-name">
-                                    {card.label}
-                                    {card.stock > 1 ? (
-                                        <span class="ark-card-stock">×{card.stock}</span>
-                                    ) : null}
-                                </div>
-                                <div class="ark-card-sub">
-                                    {card.cooldownSeconds > 0
-                                        ? `${card.ready ? "补充" : "再部署"} ${card.cooldownSeconds.toFixed(1)}s`
-                                        : !card.stockSufficient
-                                          ? "库存不足"
-                                          : card.affordable
-                                            ? ""
-                                            : "费用不足"}
-                                </div>
-                            </div>
-                        );
-                    })}
+                    {view.deck.map((card) => (
+                        <HandCard
+                            key={card.ref}
+                            card={card}
+                            active={view.draggingCardRef === card.ref}
+                            controller={controller}
+                        />
+                    ))}
                 </div>
             </footer>
+        </div>
+    );
+}
+
+export function HandCard({ card, active, controller }: {
+    readonly card: DeckCardSummary;
+    readonly active: boolean;
+    readonly controller: SandboxController;
+}) {
+    return (
+        <div
+            class={`ark-card ${active ? "ark-card-dragging" : ""}`}
+            onPointerDown={(event) => {
+                if (event.button !== 0) {
+                    return;
+                }
+                event.preventDefault();
+                controller.beginCardDrag(card, event.clientX, event.clientY, event.pointerId);
+            }}
+        >
+            <div class="ark-card-cost">{card.cost}</div>
+            <div class="ark-card-name">
+                {card.label}
+                {card.stock !== 1 && <span class="ark-card-stock">×{card.stock}</span>}
+            </div>
+            <div class="ark-card-sub">
+                {card.cooldownSeconds > 0
+                    ? `${card.ready ? "补充" : "再部署"} ${card.cooldownSeconds.toFixed(1)}s`
+                    : !card.stockSufficient
+                      ? "库存不足"
+                      : card.affordable
+                        ? ""
+                        : "费用不足"}
+            </div>
         </div>
     );
 }

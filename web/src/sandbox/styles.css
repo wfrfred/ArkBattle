@@ -329,7 +329,7 @@ body,
         border-color 0.14s ease;
 }
 
-.ark-card:hover:not(.ark-card-disabled) {
+.ark-card:hover {
     transform: translateY(-4px);
     border-color: #7dd3fc;
 }
@@ -337,12 +337,6 @@ body,
 .ark-card-dragging {
     opacity: 0.45;
     cursor: grabbing;
-}
-
-.ark-card-disabled {
-    opacity: 0.42;
-    border-color: rgba(148, 163, 184, 0.25);
-    cursor: not-allowed;
 }
 
 .ark-card-cost {

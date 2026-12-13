@@ -45,10 +45,14 @@ interface DraggingCardState {
 
 interface PendingDirectionState {
     readonly cardRef: Ref<Card>;
-    readonly label: string;
-    readonly tile: TileCoord;
-    readonly direction: FacingDirection | null;
-    readonly previewRanges: Readonly<Record<FacingDirection, readonly TileCoord[]>>;
+    readonly picker: DirectionPickerOverlay;
+}
+
+function previewDirection(
+    direction: FacingDirection | null,
+    allowedDirections: readonly FacingDirection[],
+): FacingDirection | null {
+    return direction !== null && allowedDirections.includes(direction) ? direction : null;
 }
 
 function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
@@ -108,7 +112,7 @@ export class SandboxController {
             this.scenario,
             this.selectedUnitKey,
             this.draggingCard?.cardRef ?? null,
-            this.pendingDirection?.label ?? null,
+            this.pendingDirection?.picker.label ?? null,
         );
     }
 
@@ -130,6 +134,7 @@ export class SandboxController {
             lastTime = now;
 
             const anchor = this.runner.currentState();
+            const wasPicking = this.pendingDirection !== null;
             const { stepped, alpha } = this.runner.advanceRealTime(dt);
             this.ingestStepped(anchor, stepped);
             if (!this.runner.isPaused()) {
@@ -148,7 +153,8 @@ export class SandboxController {
             spineRenderer.setFrame(this.spineProjection.frame(prevState, alpha));
             stage.render(scene, dt);
 
-            if (stepped.length > 0 && now - lastUiSync >= 90) {
+            const pickerClosed = wasPicking && this.pendingDirection === null;
+            if (pickerClosed || (stepped.length > 0 && now - lastUiSync >= 90)) {
                 lastUiSync = now;
                 this.emitUi();
             }
@@ -188,6 +194,10 @@ export class SandboxController {
     }
 
     selectUnit(unitKey: string | null): void {
+        // Escape can arrive between a drop and the first rendered picker frame.
+        if (this.pendingDirection !== null) {
+            this.clearPlacement();
+        }
         this.selectedUnitKey = unitKey;
         this.emitUi();
     }
@@ -215,10 +225,7 @@ export class SandboxController {
 
     seek(index: number): void {
         this.selectedUnitKey = null;
-        this.draggingCard = null;
-        this.pendingDirection = null;
-        this.stage?.cancelInteraction();
-        this.runner.setTimeScale(1);
+        this.clearPlacement();
         this.runner.seek(index);
         this.presentation.reset();
         this.spineProjection.reset(this.runner.currentState());
@@ -228,10 +235,7 @@ export class SandboxController {
 
     reset(): void {
         this.selectedUnitKey = null;
-        this.draggingCard = null;
-        this.pendingDirection = null;
-        this.stage?.cancelInteraction();
-        this.runner.setTimeScale(1);
+        this.clearPlacement();
         this.runner.reset(this.scenario.createInitialState());
         this.runner.setPaused(false);
         this.presentation.reset();
@@ -284,6 +288,26 @@ export class SandboxController {
         this.onUiChange(this.readUiSnapshot());
     }
 
+    private clearPlacement(): void {
+        this.draggingCard = null;
+        this.pendingDirection = null;
+        this.stage?.cancelInteraction();
+        this.runner.setTimeScale(1);
+    }
+
+    private submitPlacement(
+        cardRef: Ref<Card>,
+        tile: TileCoord,
+        direction: FacingDirection | null,
+    ): void {
+        this.clearPlacement();
+        this.runner.enqueue({ type: "DEPLOY_UNIT", ref: cardRef, tilePosition: tile, direction });
+        if (this.runner.isPaused()) {
+            this.stepRunnerOnce();
+        }
+        this.emitUi();
+    }
+
     private stepRunnerOnce(): void {
         const anchor = this.runner.currentState();
         this.ingestStepped(anchor, [this.runner.stepOnce()]);
@@ -309,6 +333,21 @@ export class SandboxController {
                 this.draggingCard = {
                     ...this.draggingCard,
                     validTiles: cards.positions(state, this.draggingCard.cardRef),
+                };
+            } else if (this.pendingDirection !== null) {
+                const { cardRef, picker } = this.pendingDirection;
+                const allowedDirections = cards
+                    .directions(state, cardRef, picker.tile)
+                    .filter((direction) => direction !== null);
+                if (allowedDirections.length === 0) {
+                    this.clearPlacement();
+                    continue;
+                }
+
+                const direction = previewDirection(picker.direction, allowedDirections);
+                this.pendingDirection = {
+                    cardRef,
+                    picker: { ...picker, allowedDirections, direction },
                 };
             }
         }
@@ -345,7 +384,6 @@ export class SandboxController {
     private buildOverlay(battle: BattleState): BoardOverlay {
         const highlights: TileHighlight[] = [];
         let dragGhost: DragGhostOverlay | null = null;
-        let directionPicker: DirectionPickerOverlay | null = null;
 
         const dragging = this.draggingCard;
         if (dragging !== null) {
@@ -366,14 +404,6 @@ export class SandboxController {
         }
 
         const pending = this.pendingDirection;
-        if (pending !== null) {
-            directionPicker = {
-                tile: pending.tile,
-                direction: pending.direction,
-                previewRanges: pending.previewRanges,
-                label: pending.label,
-            };
-        }
 
         const selectedKey = this.selectedUnitKey;
         if (selectedKey !== null && dragging === null && pending === null) {
@@ -428,11 +458,16 @@ export class SandboxController {
             hoveredTile: dragging === null && pending === null ? this.hoveredTile : null,
             hoveredUnitKey: this.hoveredUnitKey,
             dragGhost,
-            directionPicker,
+            directionPicker: pending?.picker ?? null,
         };
     }
 
     private buildInteractionHandlers(): BoardInteractionHandlers {
+        const cancelPlacement = () => {
+            this.clearPlacement();
+            this.emitUi();
+        };
+
         return {
             onHoverTile: (tile) => {
                 this.hoveredTile = tile;
@@ -456,29 +491,22 @@ export class SandboxController {
             },
             onDrop: (tile) => {
                 const current = this.draggingCard;
-                this.draggingCard = null;
-
-                if (current === null || tile === null) {
-                    this.runner.setTimeScale(1);
-                    this.emitUi();
-
+                if (current === null) {
                     return;
                 }
 
                 const battle = this.runner.currentState();
                 const card = current.cardRef.get(battle);
-                if (
-                    card === undefined ||
-                    !cards.canDeploy(battle, {
-                        card: current.cardRef,
-                        tilePosition: tile,
-                        direction: null,
-                        quote: null,
-                        restrictions: [],
-                    })
-                ) {
-                    this.runner.setTimeScale(1);
-                    this.emitUi();
+                const directions = tile === null ? [] : cards.directions(battle, current.cardRef, tile);
+                if (tile === null || card === undefined || directions.length === 0) {
+                    cancelPlacement();
+
+                    return;
+                }
+
+                const allowedDirections = directions.filter((direction) => direction !== null);
+                if (allowedDirections.length === 0) {
+                    this.submitPlacement(current.cardRef, tile, null);
 
                     return;
                 }
@@ -487,55 +515,49 @@ export class SandboxController {
                 const relativeRange = hasRangeDefinition(definition)
                     ? definition.range.tiles
                     : (this.scenario.effectPreviewsByUnitDefId.get(definition.id) ?? []);
+                this.draggingCard = null;
                 this.pendingDirection = {
                     cardRef: current.cardRef,
-                    label: current.label,
-                    tile,
-                    direction: null,
-                    previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
+                    picker: {
+                        label: current.label,
+                        tile,
+                        allowedDirections,
+                        direction: null,
+                        previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
+                    },
                 };
                 this.emitUi();
             },
-            onDragCancel: () => {
-                this.draggingCard = null;
-                this.runner.setTimeScale(1);
-                this.emitUi();
-            },
+            onDragCancel: cancelPlacement,
             onDirectionHover: (direction) => {
-                if (this.pendingDirection === null) {
+                const pending = this.pendingDirection;
+                if (pending === null) {
                     return;
                 }
 
-                this.pendingDirection = { ...this.pendingDirection, direction };
+                const { picker } = pending;
+                this.pendingDirection = {
+                    ...pending,
+                    picker: {
+                        ...picker,
+                        direction: previewDirection(direction, picker.allowedDirections),
+                    },
+                };
             },
             onDirectionConfirm: (direction) => {
                 const pending = this.pendingDirection;
-                this.pendingDirection = null;
-                this.runner.setTimeScale(1);
                 if (pending === null) {
-                    this.emitUi();
+                    return;
+                }
+                if (!pending.picker.allowedDirections.includes(direction)) {
+                    cancelPlacement();
 
                     return;
                 }
 
-                this.runner.enqueue({
-                    type: "DEPLOY_UNIT",
-                    ref: pending.cardRef,
-                    tilePosition: [pending.tile[0], pending.tile[1]],
-                    direction,
-                });
-                if (this.runner.isPaused()) {
-                    this.stepRunnerOnce();
-                }
-
-                this.emitUi();
+                this.submitPlacement(pending.cardRef, pending.picker.tile, direction);
             },
-            onDirectionCancel: () => {
-                this.draggingCard = null;
-                this.pendingDirection = null;
-                this.runner.setTimeScale(1);
-                this.emitUi();
-            },
+            onDirectionCancel: cancelPlacement,
         };
     }
 }

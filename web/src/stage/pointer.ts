@@ -1,6 +1,7 @@
 import type {
     BoardInteractionHandlers,
     BoardScene,
+    DirectionPickerOverlay,
     FacingDirection,
     TileCoord,
     WorldCoord,
@@ -162,6 +163,11 @@ export class PointerController {
 
     setScene(scene: BoardScene): void {
         this.latestScene = scene;
+        const picker = scene.overlay.directionPicker;
+        if (picker === null && this.mode === "PICKING_DIRECTION") {
+            this.cancel();
+        }
+        this.lastDirection = picker?.direction ?? null;
     }
 
     beginExternalDrag(clientX: number, clientY: number, pointerId?: number): void {
@@ -234,8 +240,18 @@ export class PointerController {
         };
     }
 
-    private resolveDirection(clientX: number, clientY: number, tile: TileCoord): DirectionHitResult {
-        return resolveDirectionFromProjection(clientX, clientY, this.projectDirectionWheel(tile));
+    private resolveDirection(
+        clientX: number,
+        clientY: number,
+        picker: DirectionPickerOverlay,
+    ): DirectionHitResult {
+        // Keep unavailable sectors empty instead of snapping to the nearest legal arrow.
+        const hit = resolveDirectionFromProjection(clientX, clientY, this.projectDirectionWheel(picker.tile));
+        if (hit.direction !== null && !picker.allowedDirections.includes(hit.direction)) {
+            return { direction: null, insideWheel: hit.insideWheel };
+        }
+
+        return hit;
     }
 
     private emitDragMove(clientX: number, clientY: number): void {
@@ -259,7 +275,7 @@ export class PointerController {
             this.downClientX = event.clientX;
             this.downClientY = event.clientY;
 
-            const hit = this.resolveDirection(event.clientX, event.clientY, picker.tile);
+            const hit = this.resolveDirection(event.clientX, event.clientY, picker);
             this.pickerPressedOutside = !hit.insideWheel;
 
             const previewDir = this.pickerPressedOutside ? null : hit.direction;
@@ -305,7 +321,7 @@ export class PointerController {
                 }
 
                 this.pickerPressedOutside = false;
-                const hit = this.resolveDirection(event.clientX, event.clientY, picker.tile);
+                const hit = this.resolveDirection(event.clientX, event.clientY, picker);
                 if (hit.direction !== this.lastDirection) {
                     this.lastDirection = hit.direction;
                     this.handlers.onDirectionHover?.(hit.direction);
@@ -316,7 +332,7 @@ export class PointerController {
 
             // Desktop hover preview while wheel is open (no confirmation until release).
             if (event.pointerType === "mouse") {
-                const hit = this.resolveDirection(event.clientX, event.clientY, picker.tile);
+                const hit = this.resolveDirection(event.clientX, event.clientY, picker);
                 const hoverDir = hit.insideWheel ? hit.direction : null;
                 if (hoverDir !== this.lastDirection) {
                     this.lastDirection = hoverDir;
@@ -367,7 +383,7 @@ export class PointerController {
     };
 
     private readonly handlePointerUp = (event: PointerEvent): void => {
-        if (event.button !== 0) {
+        if (event.button !== 0 || (this.mode === "IDLE" && this.activePointerId === null)) {
             return;
         }
         if (this.activePointerId !== null && event.pointerId !== this.activePointerId) {
@@ -396,7 +412,7 @@ export class PointerController {
                 return;
             }
 
-            const hit = this.resolveDirection(event.clientX, event.clientY, picker.tile);
+            const hit = this.resolveDirection(event.clientX, event.clientY, picker);
             this.lastDirection = null;
             if (hit.direction !== null) {
                 this.handlers.onDirectionHover?.(hit.direction);

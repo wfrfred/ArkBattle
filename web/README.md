@@ -11,6 +11,8 @@ Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer
 
 [Web UI 实现清单](UI.md) 记录单位 HUD、战斗反馈、交互和全局界面的已确定语义、参考依据、自定义与回退方案以及待实现／待验收项。
 
+传入朝向选择器时，调用者须在 `DirectionPickerOverlay.allowedDirections` 中提供当前允许的实际朝向。棋盘只绘制并响应这些箭头。列表变化时同步清除失效的悬停朝向，列表为空时将 `directionPicker` 设为 `null`。Sandbox 的无方向投放直接使用现有 `DEPLOY_UNIT` 命令。
+
 ## 本地开发与验收
 
 从仓库根目录执行：

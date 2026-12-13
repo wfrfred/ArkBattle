@@ -320,15 +320,13 @@ test("projection reports elemental recovery independently of the root effect, an
         tilePosition: [6, 4],
         direction: "LEFT",
         quote: null,
-        restrictions: [],
-    }).state;
+    });
     state = cards.deploy(state, {
         card: cards.ref(mudrockCard),
         tilePosition: [4, 2],
         direction: "RIGHT",
         quote: null,
-        restrictions: [],
-    }).state;
+    });
 
     const melanthaUnit = [...units.all(state)].find((u) => u.definition.id === "char_208_melan");
     const mudrockUnit = [...units.all(state)].find((u) => u.definition.id === "char_311_mudrok");
@@ -545,6 +543,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
 
 test("projection classifies effects by definition ID, merges shield presence, and reads live barrier amounts", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const { deployUnit } = await import("arkbattle/core/battle/deployment/deck/card/operations.js");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const effects = await import("arkbattle/core/effect/index.js");
     const { bind, stun, applyColdForEnemy, applyColdForAlly } = await import("arkbattle/core/effects/abnormal/index.js");
@@ -561,8 +560,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const deploy = (id, tilePosition) => {
         const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
         assert.ok(card);
-        const result = cards.deploy(state, {
-            card: cards.ref(card), tilePosition, direction: "RIGHT", quote: null, restrictions: [],
+        const result = deployUnit(state, {
+            card: cards.ref(card), tilePosition, direction: "RIGHT", quote: null,
         });
         assert.ok(result.value);
         state = result.state;
@@ -993,6 +992,55 @@ test("resolveDirectionFromProjection hits all four visible arrows even on narrow
     assert.equal(resolveDirectionFromProjection(320, 100, narrowWheel).direction, "RIGHT");
 });
 
+test("pointer hover and release use the visible arrows, including changes during a press", async (t) => {
+    const { PointerController } = await server.ssrLoadModule("/src/stage/pointer.ts");
+    const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
+    const { PICKER_ARM_OFFSET, PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");
+    const camera = new BoardCamera();
+    camera.fitMap(6, 10, 800, 600);
+    const canvas = new EventTarget();
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 600 });
+    const originalWindow = globalThis.window;
+    globalThis.window = new EventTarget();
+    const hovered = [];
+    const confirmed = [];
+    const pointer = new PointerController(canvas, camera, { tileTopHeight: () => 0 }, {}, {
+        onDirectionHover: (direction) => hovered.push(direction),
+        onDirectionConfirm: (direction) => confirmed.push(direction),
+    });
+    t.after(() => {
+        pointer.dispose();
+        globalThis.window = originalWindow;
+    });
+    const show = (allowedDirections) => pointer.setScene({
+        overlay: { directionPicker: { tile: [4, 2], allowedDirections, direction: null } },
+    });
+    const right = (type) => {
+        const { x, y } = camera.worldToScreen([4 + PICKER_ARM_OFFSET, 2], PICKER_Y_OFFSET, 800, 600);
+        const target = type === "pointerdown" ? canvas : window;
+        target.dispatchEvent(Object.assign(new Event(type), {
+            button: 0, pointerId: 1, pointerType: "mouse", clientX: x, clientY: y,
+        }));
+    };
+    show(["RIGHT"]);
+    right("pointerdown");
+    assert.equal(hovered.at(-1), "RIGHT");
+    // The direction disappeared and returned between two rendered frames.
+    show(["RIGHT"]);
+    right("pointermove");
+    assert.deepEqual(hovered, ["RIGHT", "RIGHT"]);
+    show(["LEFT"]);
+    right("pointerup");
+    right("pointerdown");
+    assert.equal(hovered.at(-1), null);
+    right("pointerup");
+    assert.deepEqual(confirmed, []);
+    show(["RIGHT"]);
+    right("pointerdown");
+    right("pointerup");
+    assert.deepEqual(confirmed, ["RIGHT"]);
+});
+
 test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");
@@ -1010,6 +1058,7 @@ test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, 
         dragGhost: { label: "Melantha", side: "ALLY", tile: null, valid: false, worldPosition: null },
         directionPicker: {
             tile: [4, 2],
+            allowedDirections: ["RIGHT"],
             direction: "RIGHT",
             previewRanges: { UP: [], RIGHT: [], DOWN: [], LEFT: [] },
             label: "Melantha",
@@ -1024,6 +1073,9 @@ test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, 
 
     assert.equal(ghostGroup.visible, false, "off-canvas drag ghost must be hidden");
     assert.equal(pickerGroup.position.y, PICKER_Y_OFFSET);
+    const arrows = pickerGroup.children.filter((child) => child.visible && child.position.length() > 0);
+    assert.equal(arrows.length, 1);
+    assert.ok(arrows[0].position.x > 0);
     for (const child of pickerGroup.children) {
         assert.equal(child.material.depthTest, false);
         assert.ok(child.renderOrder > 0);
@@ -1229,13 +1281,83 @@ test("SandboxController scans legal positions only for the dragged card at each 
     controller.beginCardDrag(card, 0, 0, 2);
     verifyScans(secondTile);
     handlers.onDrop(secondTile);
-    assert.deepEqual(checks.splice(0), [{ id: draggedId, tick: controller.currentState().tick, position: secondTile }],
-        "drop revalidates only the requested tile, without another map-wide scan");
-    assert.deepEqual(controller.buildOverlay(controller.currentState()).directionPicker.tile, secondTile);
+    const dropChecks = checks.splice(0);
+    const choices = cards.directions(controller.currentState(), card.ref, secondTile);
+    assert.deepEqual(dropChecks, checks.splice(0), "drop queries all directions on just the requested tile");
+    const picker = controller.buildOverlay(controller.currentState()).directionPicker;
+    assert.deepEqual(picker.tile, secondTile);
+    assert.ok(choices.includes(null));
+    assert.deepEqual(picker.allowedDirections, choices.filter((direction) => direction !== null));
     handlers.onDirectionCancel();
     controller.stepOnce();
     assert.equal(controller.buildOverlay(controller.currentState()).directionPicker, null);
     assert.deepEqual(checks, []);
+});
+
+test("hand drag follows the live deployment even while cooling down and unaffordable", async () => {
+    const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
+    const deck = await import("arkbattle/core/battle/deployment/deck/index.js");
+    const dp = await import("arkbattle/core/battle/deployment/dp/index.js");
+    const { HandCard } = await server.ssrLoadModule("/src/sandbox/App.tsx");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const id = "char_208_melan";
+    const scenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: [id] });
+    const tile = [6, 4];
+    const played = [];
+    const controller = new SandboxController({
+        ...scenario,
+        createInitialState() {
+            let state = dp.modify(scenario.createInitialState(), -99);
+            const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+            state = deck.replace(state, cards.supply.setCooldown(card, 60));
+            return cards.setDeploymentContribution(state, cards.ref(card), "test/picker", 1, {
+                canDeploy(battle, { tilePosition: [x, y], direction }) {
+                    return x === tile[0] && y === tile[1] && direction === ["RIGHT", "LEFT", null][battle.tick];
+                },
+                deploy(battle, request) {
+                    played.push(request.direction);
+                    return battle;
+                },
+            });
+        },
+    }, () => {});
+    controller.togglePause();
+    const handlers = controller.buildInteractionHandlers();
+    const picker = () => controller.buildOverlay(controller.currentState()).directionPicker;
+    const drop = (target = tile) => {
+        const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === id);
+        assert.ok(!card.affordable && card.cost > 0 && !card.ready && card.cooldownSeconds > 0);
+        const view = HandCard({ card, active: false, controller });
+        view.props.onPointerDown({ button: 0, clientX: 0, clientY: 0, pointerId: 1, preventDefault() {} });
+        assert.equal(controller.readUiSnapshot().draggingCardRef, card.ref);
+        handlers.onDrop(target);
+    };
+
+    drop([4, 2]);
+    assert.equal(picker(), null);
+    assert.equal(controller.currentState().tick, 0, "a rejected drop cannot submit a command");
+    drop();
+    assert.deepEqual(picker().allowedDirections, ["RIGHT"]);
+    handlers.onSelectUnit(null); // Escape before the stage has rendered the new picker.
+    assert.equal(picker(), null);
+    drop();
+    handlers.onDirectionHover("RIGHT");
+    assert.equal(picker().direction, "RIGHT");
+    controller.stepOnce();
+    assert.deepEqual(picker().allowedDirections, ["LEFT"]);
+    assert.equal(picker().direction, null);
+    handlers.onDirectionConfirm("RIGHT");
+    assert.equal(controller.currentState().tick, 1, "a stale release cannot submit a command");
+
+    drop();
+    controller.stepOnce();
+    assert.equal(picker(), null, "losing all arrows cancels even if null is now legal");
+    assert.deepEqual(played, []);
+    drop();
+    assert.equal(picker(), null);
+    assert.deepEqual(played, [null]);
+    assert.equal(controller.currentState().tick, 3, "a paused drop settles exactly one command tick");
 });
 
 test("SandboxController previews the card's base range and projects the selected unit's current range through changes and skill activation", async () => {
