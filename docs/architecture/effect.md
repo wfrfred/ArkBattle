@@ -53,7 +53,7 @@ Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，
 
 ### 同宿主开始通知
 
-[started](../../src/core/effect/hook.ts) 是宿主级通知键，监听接口为 `StartedHook = Hook<Ref<Effect>, void>`。新建独立实例经过登记、Lifetime 注册和自身 `onInstall` 后，仍处于 INSTALLING 且可用时，同步派发一次。监听者直接从传入的 Ref 读取最新实例，用 `accepts` 筛选来源、`resistable` 和机制身份。
+[started](../../src/core/effect/hook.ts) 是 Effect 内部的宿主级通知键，公开监听接口为 `StartedHook = Hook<Ref<Effect>, void>`。新建独立实例经过登记、Lifetime 注册和自身 `onInstall` 后，仍处于 INSTALLING 且可用时，同步派发一次。监听者直接从传入的 Ref 读取最新实例，用 `accepts` 筛选来源、`resistable` 和机制身份。
 
 - 普通实例、零期限输入、DEFAULT 候补和通过 `install + scopes` 独立派生的实例均可通知。拒装、STACK 合并、EXTEND／EXTEND_TIME 续期、旧实例重新启用或调强均不派发。自身 `onInstall` 已结束的实例跳过通知。
 - 复合根的通知早于组件安装。用 `containsDefinition` 匹配根及静态组件声明。组件自身不另发通知。只关心主机制的监听者直接检查根的 `definition.id`。
