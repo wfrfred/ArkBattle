@@ -19,8 +19,8 @@ export function dice(talent: Parameters["dice"]) {
     return Hooks.empty().set(damage.sourceFormula, {
         id: "clementia/dice",
         priority: 0,
-        accepts: (_battle, { request }) =>
-            request.nature !== "LOSS" && request.parameters.type === "PHYSICAL",
+        accepts: (_battle, { request }, value) =>
+            request.nature !== "LOSS" && value.type === "PHYSICAL",
         invoke(battle, { request }, value) {
             const target = request.target.get(battle)!;
             const reduced =

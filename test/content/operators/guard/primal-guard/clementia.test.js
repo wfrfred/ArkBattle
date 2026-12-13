@@ -64,6 +64,19 @@ function burst(state, victim, type = "EROSION") {
     }).state;
 }
 
+test("Clementia skips her attack roll when an earlier source formula converts physical damage to arts", () => {
+    const host = setup(0);
+    const victim = target(host.state, [2, 1]);
+    const state = update(victim.state, host.ref, setHook(hpDamage.sourceFormula, {
+        id: "convert", priority: 1,
+        invoke: (state, _context, value) => ({ state, value: { ...value, type: "ARTS" } }),
+    }));
+    const hit = damage(state, {
+        source: host.ref, target: victim.ref, attackHit: null, parameters: parameters(100),
+    });
+    assert.equal(hit.state.execution.rngState, state.execution.rngState);
+});
+
 test("Resistance counts the flank tile and an actual rear block, with stronger mitigation against sea monsters", () => {
     const host = setup(0);
     const flank = target(host.state, [0.7, 2]);

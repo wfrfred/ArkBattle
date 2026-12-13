@@ -8,7 +8,7 @@
 
 ## 关键机制与依据
 
-- **生死定夺**逐笔进入物理来源公式。有效防御严格小于装配基值时取 `prob_special`，否则取 `prob_normal`。成功乘防前攻击倍率。溅射、漩涡和舰船物理段都各自判定。[Holder #6406](../../../../research/evidence/b3-primal-guard-20261211/holder.json)
+- **生死定夺**在来源公式轮到天赋时读取[当前伤害类型](../../../../architecture/resource.md#固定-request-与当前工作值)，仅物理伤害掷骰。有效防御严格小于装配基值时取 `prob_special`，否则取 `prob_normal`。成功乘防前攻击倍率。溅射、漩涡和舰船物理段都各自判定。[Holder #6406](../../../../research/evidence/b3-primal-guard-20261211/holder.json)
 - **习得性防御**在接收物理、法术伤害时检查攻击者。实际阻挡该来源，或来源身体所在格相对部署朝向点积非负（含侧线与同格），按普通或 `seamonster` 比例减伤。[Holder #6405](../../../../research/evidence/b3-primal-guard-20261211/holder.json)
 - **冲蚀**（`skchr_clemnt_1`）攻回复用普攻机会，36 帧、第 11 帧释放。释放前失去唯一目标按[替代攻击](../../../../../src/content/common/actions/replacement.ts)退费。S2、S3 形态攻击保持部署朝向。仅替代击和 S3 形态攻击按[本笔结算](../../../../../src/content/common/actions/damage.ts)的最终物理正接收量折算侵蚀，保留超出实际扣血的部分，随后独立过元素抗性和恢复限制。[Case 72](../../../../research/cases/72-primguard-transport-and-retaliation.md#从实际伤害派生元素损伤)
 - **风暴潮**（`skchr_clemnt_2`）手动自回，18 帧起手后切到 4-1 并加攻速。开场第 7 帧的动画事件不出伤。形态攻击按 36 帧、第 12 帧释放缩放，锁定主目标至释放前，主目标死亡清冷却。释放时按其当前位置补选半径 1.1 内最多四个其他地面目标。主伤 NORMAL、副伤 SPLASH 共用物理命中样本，分别结算防御。[组件](../../../../research/evidence/b3-primal-guard-20261211/prefabs.json) · [Case 72](../../../../research/cases/72-primguard-transport-and-retaliation.md#克莱门莎的放逐舱)
