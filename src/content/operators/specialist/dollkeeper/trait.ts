@@ -16,6 +16,7 @@ import {
     isUndead,
     undead,
 } from "../../../../core/effects/protection/index.js";
+import { allyUntargetable } from "../../../../core/effects/visibility.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../core/unit/capability/blocking/index.js";
@@ -80,6 +81,12 @@ interface Parameters {
     readonly durationTicks: number;
     readonly range: readonly TilePosition[];
     readonly attackBonus: number;
+    readonly maxHpBonus: number;
+    readonly onForm?: (
+        battle: BattleState,
+        host: Ref<Dollkeeper>,
+        form: "DOLL" | "BODY",
+    ) => BattleState;
     readonly enterTicks: number;
     readonly returnTicks: number;
     readonly appearance: {
@@ -140,7 +147,7 @@ function stop(battle: BattleState, reference: ManagerRef): BattleState {
     battle = installProtection(
         battle,
         self,
-        [invincible, healFree, stunImmunity, frozenImmunity, sleepImmunity],
+        [invincible, allyUntargetable, healFree, stunImmunity, frozenImmunity, sleepImmunity],
         "transition",
     );
 
@@ -176,7 +183,7 @@ function stop(battle: BattleState, reference: ManagerRef): BattleState {
         return battle;
     }
 
-    if (current.skill.activation !== null) {
+    if (current.skill.activation?.lifecycle === "ACTIVE") {
         battle = skills.cancel(battle, skills.ref(current.skill.activation), "MODE_CHANGED");
     }
 
@@ -221,6 +228,22 @@ function begin(battle: BattleState, self: Manager, phase: "ENTERING" | "RETURNIN
               ...latest.state,
               guard: result.value,
           });
+}
+
+export function enterDoll(battle: BattleState, host: Ref<Unit>): BattleState {
+    const self = effects.forHost(battle, host).find(isManager);
+    if (
+        self?.lifecycle !== "ACTIVE" ||
+        self.state.phase !== "BODY" ||
+        host.get(battle)?.lifecycle !== "ACTIVE"
+    ) {
+        return battle;
+    }
+
+    const reference = effects.ref(self);
+    battle = begin(battle, self, "ENTERING");
+
+    return reference.get(battle)?.state.committed === false ? stop(battle, reference) : battle;
 }
 
 function recover(battle: BattleState, self: Manager): BattleState {
@@ -276,6 +299,13 @@ function complete(battle: BattleState, self: Manager, parameters: Parameters): B
                       value: [modifier({ multiplier: parameters.attackBonus })],
                   })
                 : offense.removeAttackContribution(id),
+            doll && parameters.maxHpBonus !== 0
+                ? vitality.setMaxHpContribution({
+                      id,
+                      group: null,
+                      value: [modifier({ multiplier: parameters.maxHpBonus })],
+                  })
+                : vitality.removeMaxHpContribution(id),
             doll
                 ? blocker.setCapacityContribution({ id, group: null, value: [{ type: "ZERO" }] })
                 : blocker.removeCapacityContribution(id),
@@ -304,7 +334,18 @@ function complete(battle: BattleState, self: Manager, parameters: Parameters): B
         persistent: doll ? latest.state.persistent : [],
     });
 
-    return latest.state.guard === null ? battle : effects.remove(battle, latest.state.guard);
+    if (latest.state.guard !== null) {
+        battle = effects.remove(battle, latest.state.guard);
+    }
+
+    const form = doll ? "DOLL" : "BODY";
+    const ready = reference.get(battle);
+
+    return ready?.lifecycle === "ACTIVE" &&
+        ready.state.phase === form &&
+        host.get(battle)?.lifecycle === "ACTIVE"
+        ? (parameters.onForm?.(battle, host, form) ?? battle)
+        : battle;
 }
 
 export function formHooks(parameters: Parameters): Hooks {
@@ -418,7 +459,14 @@ export function formHooks(parameters: Parameters): Hooks {
                     return battle;
                 }
 
-                return update(battle, host, offense.removeAttackContribution(id));
+                return update(
+                    battle,
+                    host,
+                    compose(
+                        offense.removeAttackContribution(id),
+                        vitality.removeMaxHpContribution(id),
+                    ),
+                );
             }
 
             if (!self.state.committed) {

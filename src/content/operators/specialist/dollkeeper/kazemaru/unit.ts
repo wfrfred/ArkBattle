@@ -32,6 +32,7 @@ export function create(parameters: Parameters): Kazemaru["definition"] {
             durationTicks: parameters.durationTicks,
             range: parameters.area,
             attackBonus: parameters.dollAttackBonus,
+            maxHpBonus: 0,
             enterTicks: 60,
             returnTicks: 60,
             appearance: {

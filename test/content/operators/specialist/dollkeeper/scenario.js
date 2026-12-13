@@ -8,6 +8,11 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { all } from "../../../../../dist/core/unit/index.js";
 
+import { deployOperator } from "../../../../helpers/scenario.js";
+import { resolve as resolveSpecter } from "../../../../../dist/content/operators/specialist/dollkeeper/specter-the-unchained/parameters.js";
+import * as specter from "../../../../../dist/content/operators/specialist/dollkeeper/specter-the-unchained/unit.js";
+import { createRosterEffects } from "../../../../../dist/content/operators/specialist/dollkeeper/specter-the-unchained/talent.js";
+
 const base = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, skillLevel: 10, module: null };
 export const moduleX = { id: "uniequip_002_kazema", level: 3 };
 
@@ -27,3 +32,12 @@ export function setup(configuration = {}, options = {}, tile = [2, 1]) {
 export const hp = (battle, host) => host.get(battle).vitality.health.hp;
 export const hit = (state, host, power) => damage(state, { source: null, target: host, attackHit: null, parameters: parameters(power, "TRUE") });
 export const papers = state => all(state).filter(unit => unit.definition.id === tokenId).toArray().map(unit => unit.ref);
+
+export const specterParameters = (skillIndex, module = null) =>
+    resolveSpecter({ ...base, level: 90, potential: 5, skillIndex, module }, tables);
+
+export function deploySpecter(skillIndex, module) {
+    const p = specterParameters(skillIndex, module);
+    const { state, ref } = deployOperator(specter, p, [2, 1], { initialEffects: createRosterEffects(p) });
+    return { state, host: ref, p };
+}

@@ -1,8 +1,9 @@
-// Contract: [Dollkeeper trait](../../../../../docs/content/operators/specialist/dollkeeper/kazemaru.md#关键机制与依据).
+// Contract: [Dollkeeper](../../../../../docs/content/operators/specialist/dollkeeper/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
+import { isAllyUntargetable } from "../../../../../dist/core/effects/visibility.js";
 import { undead, isUndead, isInvincible } from "../../../../../dist/core/effects/protection/index.js";
 import { encourageMaxHp, encourageAttack, weaken } from "../../../../../dist/core/effects/attribute.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -13,7 +14,7 @@ import { phase } from "../../../../../dist/content/operators/specialist/dollkeep
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import { vitality } from "../../../../helpers/attribute.js";
 import { advanceTo, near, target } from "../../../../helpers/scenario.js";
-import { setup, hit, hp } from "./scenario.js";
+import { setup, hit, hp, deploySpecter } from "./scenario.js";
 
 const initial = (durable) => ({ source: null, scopes: [], expiration: { type: "INFINITE" }, enabled: true, resistable: false, durable });
 const capacity = self => resolveCapacity(self.definition.blocker, self.blocker);
@@ -41,7 +42,7 @@ test("lethal interception retains same deployed unit, preserves durable effects,
     state = switched.state;
     near(switched.value.application.hpLoss, before - 1);
     assert.equal(phase(state, host), "ENTERING");
-    assert.ok(isUndead(state, host) && isInvincible(state, host));
+    assert.ok(isUndead(state, host) && isInvincible(state, host) && isAllyUntargetable(state, host));
     assert.equal(capacity(host.get(state)), 0);
     assert.equal(blocking.blockerOf(state, enemy.ref), undefined);
     assert.equal(ordinary.value.get(state), undefined);
@@ -53,7 +54,7 @@ test("lethal interception retains same deployed unit, preserves durable effects,
     assert.equal(phase(state, host), "DOLL");
     assert.equal(late.value.get(state), undefined);
     assert.ok(durable.value.get(state));
-    assert.ok(!isUndead(state, host) && !isInvincible(state, host));
+    assert.ok(!isUndead(state, host) && !isInvincible(state, host) && !isAllyUntargetable(state, host));
     assert.equal(cardForUnit(state, host), card);
     assert.equal(skills.recover(state, host, "EXTERNAL", 1).value.type, "REJECTED");
     assert.equal(host.get(state).skill.sp.value, 0);
@@ -82,4 +83,25 @@ test("a slain doll does not return to body form", () => {
     assert.equal(host.get(killed.state), undefined);
     state = advanceTo(killed.state, 730);
     assert.equal(host.get(state), undefined);
+});
+
+test("a full-HP active switch grants Y max HP only in doll form and preserves roster recovery through both cleanups", () => {
+    let { state, host, p } = deploySpecter(1, { id: "uniequip_003_ghost2", level: 3 });
+    const base = p.attributes.maxHp;
+    near(hp(state, host), base * 1.33);
+    state = skills.modify(state, host, 35, false).state;
+    state = skills.request(state, host.get(state).skill.ref).state;
+    state = advanceTo(state, 601);
+    assert.equal(phase(state, host), "ENTERING");
+    near(hp(state, host), base * 1.33);
+    state = advanceTo(state, 661);
+    assert.equal(phase(state, host), "DOLL");
+    near(hp(state, host), base * 1.53);
+    state = hit(state, host, base * 1.53 / 2).state;
+    state = advanceTo(state, 1261);
+    assert.equal(phase(state, host), "RETURNING");
+    near(hp(state, host), base * 1.33 / 2);
+    state = advanceTo(state, 1321);
+    near(hp(state, host), base * 1.33);
+    near(skills.resolveRecoverySpeed(state, host.get(state)), 1.5);
 });
