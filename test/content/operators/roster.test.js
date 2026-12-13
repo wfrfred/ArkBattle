@@ -165,6 +165,12 @@ import * as brigidUnit from "../../../dist/content/operators/sniper/loopshooter/
 
 import * as kazemaru from "../../../dist/content/operators/specialist/dollkeeper/kazemaru/parameters.js";
 import * as kazemaruUnit from "../../../dist/content/operators/specialist/dollkeeper/kazemaru/unit.js";
+import * as vinaVictoria from "../../../dist/content/operators/guard/arts-fighter/vina-victoria/parameters.js";
+import * as vinaVictoriaUnit from "../../../dist/content/operators/guard/arts-fighter/vina-victoria/unit.js";
+import * as viviana from "../../../dist/content/operators/guard/arts-fighter/viviana/parameters.js";
+import * as vivianaUnit from "../../../dist/content/operators/guard/arts-fighter/viviana/unit.js";
+import * as surtr from "../../../dist/content/operators/guard/arts-fighter/surtr/parameters.js";
+import * as surtrUnit from "../../../dist/content/operators/guard/arts-fighter/surtr/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -237,10 +243,15 @@ const fiveStarRoster = [
     entry(brigid, brigidUnit, 1, ["uniequip_002_brigid"]),
     entry(kazemaru, kazemaruUnit, 0, ["uniequip_002_kazema"]),
 ].map(entry => ({ ...entry, level: 80 }));
-const eyja = entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90);
-const mud = entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90);
-const vulpis = entry(vulpisfoglia, vulpisfogliaUnit, 0, ["uniequip_002_vulpis", "uniequip_003_vulpis"], 3, 90);
-const flame = entry(flametail, flametailUnit, 0, ["uniequip_003_flamtl", "uniequip_002_flamtl"], 3, 90);
+const sixStarRoster = [
+    entry(eyjafjalla, eyjafjallaUnit, 1, ["uniequip_002_amgoat", "uniequip_003_amgoat"], 3, 90),
+    entry(mudrock, mudrockUnit, 0, ["uniequip_002_mudrok"], 3, 90),
+    entry(vulpisfoglia, vulpisfogliaUnit, 0, ["uniequip_002_vulpis", "uniequip_003_vulpis"], 3, 90),
+    entry(flametail, flametailUnit, 0, ["uniequip_003_flamtl", "uniequip_002_flamtl"], 3, 90),
+    entry(vinaVictoria, vinaVictoriaUnit, 0, ["uniequip_002_siege2", "uniequip_003_siege2"], 3, 90),
+    entry(viviana, vivianaUnit, 0, ["uniequip_002_vvana", "uniequip_003_vvana"], 3, 90),
+    entry(surtr, surtrUnit, 0, ["uniequip_002_surtr", "uniequip_003_surtr"], 3, 90),
+];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
 const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
@@ -279,7 +290,7 @@ function battle(initialCards) {
     });
 }
 
-const operators = [...roster, ...fiveStarRoster, eyja, mud, vulpis, flame, mel];
+const operators = [...roster, ...fiveStarRoster, ...sixStarRoster, mel];
 
 test("each supported operator deploys its real card and binds each selected skill", () => {
     for (const entry of operators) {
@@ -301,11 +312,18 @@ test("each supported operator deploys its real card and binds each selected skil
     }
 });
 
+const partialModules = new Map([["uniequip_003_siege2", 1]]);
+
 test("each supported module stage constructs real operator and card definitions", () => {
     for (const entry of operators) {
         for (const id of entry.modules) {
             for (const level of [1, 2, 3]) {
-                card(entry, configuration(entry, 0, { id, level }));
+                const selection = configuration(entry, 0, { id, level });
+                if (level > (partialModules.get(id) ?? 3)) {
+                    assert.throws(() => entry.resolve(selection, tables), /unsupported module/, id);
+                } else {
+                    card(entry, selection);
+                }
             }
         }
     }

@@ -3,7 +3,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { blockedArtsFragile } from "../module.js";
+import { blockedFragile } from "../module.js";
 import { createNormal } from "./attack.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
@@ -51,7 +51,7 @@ export function create(parameters: Parameters): Sideroca["definition"] {
     return {
         ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
         ...combat(parameters),
-        hooks: createHooks(parameters.talent).merge(blockedArtsFragile(parameters.fragile)),
+        hooks: createHooks(parameters.talent).merge(blockedFragile("ARTS", parameters.fragile)),
     } satisfies Sideroca["definition"];
 }
 

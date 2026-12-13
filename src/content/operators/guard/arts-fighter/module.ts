@@ -77,13 +77,13 @@ interface FragileState {
     readonly recipients: readonly Ref<Effect>[];
 }
 
-export function blockedArtsFragile(ratio: number) {
+export function blockedFragile(type: "GENERAL" | "ARTS", ratio: number) {
     if (ratio === 0) {
         return Hooks.empty();
     }
 
     const id = "arts-fighter/module-blocked-fragile";
-    const fragileDefinition = fragile("ARTS", ratio);
+    const fragileDefinition = fragile(type, ratio);
 
     function clear(state: State, self: Effect<FragileState, FragileHost>): State {
         state = setState(state, ref(self), { recipients: [] });
