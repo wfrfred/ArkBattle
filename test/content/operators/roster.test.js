@@ -207,6 +207,32 @@ import * as zimaTheRagingTide from "../../../dist/content/operators/guard/earths
 import * as zimaTheRagingTideUnit from "../../../dist/content/operators/guard/earthshaker/zima-the-raging-tide/unit.js";
 import * as mlynar from "../../../dist/content/operators/guard/liberator/mlynar/parameters.js";
 import * as mlynarUnit from "../../../dist/content/operators/guard/liberator/mlynar/unit.js";
+import * as clementia from "../../../dist/content/operators/guard/primal-guard/clementia/parameters.js";
+import * as clementiaUnit from "../../../dist/content/operators/guard/primal-guard/clementia/unit.js";
+import * as talulah from "../../../dist/content/operators/guard/primal-guard/talulah/parameters.js";
+import * as talulahUnit from "../../../dist/content/operators/guard/primal-guard/talulah/unit.js";
+import * as irene from "../../../dist/content/operators/guard/swordmaster/irene/parameters.js";
+import * as ireneUnit from "../../../dist/content/operators/guard/swordmaster/irene/unit.js";
+import * as degenbrecher from "../../../dist/content/operators/guard/swordmaster/degenbrecher/parameters.js";
+import * as degenbrecherUnit from "../../../dist/content/operators/guard/swordmaster/degenbrecher/unit.js";
+import * as jessicaTheLiberated from "../../../dist/content/operators/defender/sentry-protector/jessica-the-liberated/parameters.js";
+import * as jessicaTheLiberatedUnit from "../../../dist/content/operators/defender/sentry-protector/jessica-the-liberated/unit.js";
+import * as mechanist from "../../../dist/content/operators/defender/sentry-protector/mechanist/parameters.js";
+import * as mechanistUnit from "../../../dist/content/operators/defender/sentry-protector/mechanist/unit.js";
+import * as penance from "../../../dist/content/operators/defender/juggernaut/penance/parameters.js";
+import * as penanceUnit from "../../../dist/content/operators/defender/juggernaut/penance/unit.js";
+import * as rageIronhide from "../../../dist/content/operators/defender/juggernaut/rage-ironhide/parameters.js";
+import * as rageIronhideUnit from "../../../dist/content/operators/defender/juggernaut/rage-ironhide/unit.js";
+import * as eunectes from "../../../dist/content/operators/defender/duelist/eunectes/parameters.js";
+import * as eunectesUnit from "../../../dist/content/operators/defender/duelist/eunectes/unit.js";
+import * as blemishine from "../../../dist/content/operators/defender/guardian/blemishine/parameters.js";
+import * as blemishineUnit from "../../../dist/content/operators/defender/guardian/blemishine/unit.js";
+import * as shu from "../../../dist/content/operators/defender/guardian/shu/parameters.js";
+import * as shuUnit from "../../../dist/content/operators/defender/guardian/shu/unit.js";
+import * as saria from "../../../dist/content/operators/defender/guardian/saria/parameters.js";
+import * as sariaUnit from "../../../dist/content/operators/defender/guardian/saria/unit.js";
+import * as yu from "../../../dist/content/operators/defender/primal-protector/yu/parameters.js";
+import * as yuUnit from "../../../dist/content/operators/defender/primal-protector/yu/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -305,13 +331,26 @@ const sixStarRoster = [
     entry(pepe, pepeUnit, 0, ["uniequip_002_pepe", "uniequip_003_pepe"], 3, 90),
     entry(zimaTheRagingTide, zimaTheRagingTideUnit, 0, ["uniequip_002_headb2"], 3, 90),
     entry(mlynar, mlynarUnit, 0, ["uniequip_002_mlynar"], 3, 90),
+    entry(clementia, clementiaUnit, 0, [], 3, 90),
+    entry(talulah, talulahUnit, 0, [], 3, 90),
+    entry(irene, ireneUnit, 0, ["uniequip_002_irene", "uniequip_003_irene", "uniequip_004_irene"], 3, 90),
+    entry(degenbrecher, degenbrecherUnit, 0, ["uniequip_002_blkkgt", "uniequip_003_blkkgt"], 3, 90),
+    entry(jessicaTheLiberated, jessicaTheLiberatedUnit, 0, ["uniequip_002_jesca2", "uniequip_003_jesca2"], 3, 90),
+    entry(mechanist, mechanistUnit, 0, ["uniequip_002_mcnist"], 3, 90),
+    entry(penance, penanceUnit, 0, ["uniequip_002_judge", "uniequip_003_judge"], 3, 90),
+    entry(rageIronhide, rageIronhideUnit, 0, ["uniequip_002_acrbot"], 1, 90),
+    entry(eunectes, eunectesUnit, 0, ["uniequip_002_zumama", "uniequip_003_zumama", "uniequip_004_zumama"], 3, 90),
+    entry(blemishine, blemishineUnit, 0, ["uniequip_002_blemsh", "uniequip_003_blemsh"], 3, 90),
+    entry(shu, shuUnit, 0, ["uniequip_002_shu", "uniequip_003_shu"], 3, 90),
+    entry(saria, sariaUnit, 0, ["uniequip_002_demkni", "uniequip_003_demkni"], 3, 90),
+    entry(yu, yuUnit, 0, ["uniequip_002_yu"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
-const base = { elite: 2, level: 70, potential: 6, trust: 100, skillLevel: 10 };
+const base = { elite: 2, trust: 100, skillLevel: 10 };
 function configuration(entry, skillIndex = 0, module = null) {
     return {
-        ...base, level: entry.level, skillIndex, module,
+        ...base, level: entry.level, potential: tables.characters[entry.id].potentialRanks.length + 1, skillIndex, module,
         ...(entry === mel ? { elite: 1, skillLevel: 7 } : {}),
     };
 }
