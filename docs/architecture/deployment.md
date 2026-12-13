@@ -51,13 +51,15 @@ Card 从 Definition 装配自身的 Hooks，也可作为 Effect 的宿主。`car
 
 ### 新牌登记
 
-`card.add` 完成 Store、牌序和 Lifetime 登记后同步派发一次 [`deck.cardAdded`](../../src/core/battle/deployment/deck/hook.ts)，返回所有监听执行后的 BattleState。`deck.setHook` 和 `deck.removeHook` 操作 Deck 自己的 Hooks。`CardAddedHook = Hook<Card, void>` 固定新牌载荷，每项从最新 Deck 复查登记。读取前项写入的新牌状态时，通过 Ref 重读。嵌套加牌独立派发。重复 Ref 仍拒绝，单独构造、写回、库存或资格变化都不触发通知。
+[`card.add`](../../src/core/battle/deployment/deck/card/index.ts) 是公开登记入口，实现在 [`deck/operations.ts`](../../src/core/battle/deployment/deck/operations.ts)。完成 Store、牌序和 Lifetime 登记后，Deck 同步派发一次 [`deck.cardAdded`](../../src/core/battle/deployment/deck/hook.ts)，返回所有监听执行后的 BattleState。
+
+`deck.setHook` 和 `deck.removeHook` 操作 Deck 自己的 Hooks。`CardAddedHook = Hook<Card, void>` 固定新牌载荷，每项从最新 Deck 复查登记。读取前项写入的新牌状态时，通过 Ref 重读。嵌套加牌独立派发。重复 Ref 仍拒绝，单独构造、写回、库存或资格变化都不触发通知。
 
 开场编队 Effect 启用时先订阅新牌，再遍历 `card.all` 处理存量。来源停用时自行撤销监听、各牌登记和需要随来源消失的在场贡献。后来登记的牌即时接收仍有效的编队规则，属于项目时序约定。
 
 ## 场下有效属性
 
-[`card.queryUnit<R>(battle, cardRef, query)`](../../src/core/battle/deployment/deck/card/unit.ts) 从真实战斗取最新已登记的 Card，按需在独立空战斗构造其 `unitDefinition`。登记 Unit、占格和 Lifetime 后执行本次初始化快照，再将临时 Battle 与最新 ACTIVE Unit 交给只读回调一次，原样返回 `R`。找不到牌或 Unit 在初始化中结束，返回 `undefined` 并跳过回调。非法配置按正常构造规则报错。
+[`card.queryUnit<R>(battle, cardRef, query)`](../../src/core/battle/deployment/deck/card/unit.ts) 从真实战斗取最新已登记的 Card，按需在独立空战斗构造其 `unitDefinition`。登记 Unit 和 Lifetime 后执行本次初始化快照。此时 Unit 仅占用临时战场的 `[0, 0]` 格，真实战场的占格不变。随后将临时 Battle 与最新 ACTIVE Unit 交给只读回调一次，原样返回 `R`。找不到牌或 Unit 在初始化中结束，返回 `undefined` 并跳过回调。非法配置按正常构造规则报错。
 
 - 查询独立于库存、冷却、在场和手牌资格。消费者检查能力并组合所需结果，区分缺失与有效零值。例如[主流形](../research/cases/55-tactician-support-and-copy.md)可一次读取生命上限、攻击、防御、法抗、有效阻挡容量与未计攻速的基础间隔，保留小数 Tick。[夕](../research/cases/91-dusk-freeling-and-santalla-ice.md)的在场优先与回退由内容选择。
 - 采样战斗使用自己的地图、Tick、ID、随机数和事件。没有来源 Card、部署历史或编队监听，`deployable.card` 和 `cardForUnit` 均为空。采样入口不登记牌、不支付或消费、不执行 `beforeDeploy`、两级 `entered`、Support 配对或战斗推进。读完即丢弃，无撤退结算。
@@ -124,11 +126,13 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 ## 普通部署流程
 
-合并并判定资格 → 固定初始化快照 → 采样基础费用与本次 COST → 提交 DP、部署位、库存及部署间隔 → 同步派发本次 Card 的 `card.beforeDeploy` → `Unit.initialize` 分配身份并装配 → Deployable.setDeployment 写入本次事实 → 追加 Card.units 关联及部署记录 → 登记 Unit、占格和 Lifetime → 派发 Card 初始化快照 → 派发 Battle 级和 Unit 本地 `entered`。
+合并并判定资格 → 固定初始化快照 → 采样基础费用与本次 COST → 提交 DP、部署位、库存及部署间隔 → 同步派发本次 Card 的 `card.beforeDeploy` → `Unit.initialize` 分配身份并装配 → Deployable.setDeployment 写入本次事实 → 追加 Card.units 关联及部署记录 → 登记 Unit（含结构占格）和 Lifetime → 派发 Card 初始化快照 → 派发 Battle 级和 Unit 本地 `entered`。
 
 付款使用当前 DP 余额。落点与方向通过 Occupancy Initial 提供；Card 不直接重建 Deployable State。
 
-Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本次 Unit.Input.hooks。Unit 构造从调整后的 Unit.Input 装配输入 Hook、Capability 和 Unit Definition 的程序；公共 priority 可调整同一集合，默认同级保持装配顺序。两级 `entered` 各自在派发前重读最新 ACTIVE Unit。Occupancy 配对由本地入场程序处理。
+Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本次 Unit.Input.hooks。Unit 构造从调整后的 Unit.Input 装配输入 Hook、Capability 和 Unit Definition 的程序。公共 priority 可调整同一集合，默认同级保持装配顺序。两级 `entered` 各自在派发前重读最新 ACTIVE Unit。
+
+[`register`](../../src/core/unit/operations.ts) 调用 [`battlefield.add`](../../src/core/battlefield/unit.ts) 同步写入 `battlefield.units` 和 `battlefield.occupancy`，因此初始化程序已能查询占格。Unit 本地 `entered` 中的 [`@occupancy/enter`](../../src/core/unit/capability/occupancy/operations.ts) 读取该索引，尝试为同格的 Support 与 Occupant 建立配对。
 
 ## 开场 Unit
 
