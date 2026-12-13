@@ -19,7 +19,7 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import { resolveResistance } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { camouflage, invisible, allyUntargetable } from "../../../../../dist/core/effects/visibility.js";
 import { invincible } from "../../../../../dist/core/effects/protection/index.js";
-import { install, remove as removeEffect } from "../../../../../dist/core/effect/index.js";
+import { forHost, install, remove as removeEffect, setEnabled } from "../../../../../dist/core/effect/index.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import * as rng from "../../../../../dist/core/common/rng.js";
 import { create, createCard } from "../../../../../dist/content/operators/caster/core-caster/eyjafjalla/unit.js";
@@ -174,25 +174,102 @@ test("Flame Breath samples eligibility on attachment and entry and ends with its
     assert.equal(attack(state, later.ref), 100);
 });
 
-test("the upgraded Flame Breath selects caster cards before Eyjafjalla deploys", () => {
-    const level = 2;
-    const expectedAttack = 118;
-    const parameters = resolve({ ...talentProfile, module: { id: moduleX, level } }, tables);
+function sampleAttack(state, card) {
+    return cards.queryUnit(state, card, (dummy, unit) => {
+        assert.equal(unit.deployable.card, null);
+        return resolveAttack(dummy, unit);
+    });
+}
+
+test("upgraded Flame Breath follows eligible caster cards through addition, suspension and removal", () => {
+    const parameters = resolve({ ...talentProfile, module: { id: moduleX, level: 2 } }, tables);
+    const casterCard = { definition: createCardDefinition(), unitDefinition: allyCaster };
+    const extra = { ...allyCaster, profession: { base: "GUARD", sub: "LORD", extra: ["CASTER"] } };
     const initial = battle([], {
         initialEffects: createRosterEffects(parameters),
         initialCards: [
-            { definition: createCardDefinition(), unitDefinition: allyCaster },
+            casterCard,
             { definition: createCard(parameters), unitDefinition: create(parameters) },
+            { ...casterCard, unitDefinition: extra },
+            { ...casterCard, unitDefinition: { ...allyCaster, side: { value: "ENEMY" } } },
         ],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
     });
+    const [breath] = forHost(initial, null);
+    const [card, sourceCard, guard, enemy] = cards.all(initial);
+    assert.equal(guard.hooks.get(cards.unitInitHooks).length, 0);
+    assert.equal(enemy.hooks.get(cards.unitInitHooks).length, 0);
+
     const withoutCard = receiver(initial, [0, 0]);
-    const [card, sourceCard] = cards.all(withoutCard.state);
-    const deployed = cards.deploy(withoutCard.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
-    assert.equal(attack(deployed.state, withoutCard.ref), 100);
-    assert.equal(attack(deployed.state, deployed.value), expectedAttack);
-    const source = cards.deploy(deployed.state, { card: sourceCard.ref, tilePosition: [1, 1], direction: "RIGHT", quote: null, restrictions: [] });
-    near(attack(source.state, source.value), parameters.attributes.attack * expectedAttack / 100);
+    let state = withoutCard.state;
+    function addCaster() {
+        const added = cards.initialize(state, casterCard);
+        state = cards.add(added.state, added.value);
+        return added.value.ref;
+    }
+    function deploy(card, tilePosition) {
+        const result = cards.deploy(state, { card, tilePosition, direction: "RIGHT", quote: null, restrictions: [] });
+        assert.ok(result.value);
+        state = result.state;
+        return result.value;
+    }
+
+    const later = addCaster();
+    assert.equal(sampleAttack(state, card.ref), 118);
+    assert.equal(sampleAttack(state, later), 118);
+    const first = deploy(card.ref, [2, 0]);
+    const second = deploy(later, [3, 0]);
+    assert.equal(attack(state, withoutCard.ref), 100);
+    assert.equal(attack(state, first), 118);
+    assert.equal(attack(state, second), 118);
+    const source = deploy(sourceCard.ref, [1, 1]);
+    near(attack(state, source), parameters.attributes.attack * 1.18);
+
+    state = setEnabled(state, breath.ref, false);
+    const paused = addCaster();
+    assert.equal(sampleAttack(state, paused), 100);
+    assert.equal(sampleAttack(state, later), 100);
+    assert.equal(attack(state, first), 100);
+    assert.equal(attack(state, second), 100);
+    const third = deploy(paused, [4, 0]);
+    assert.equal(attack(state, third), 100);
+
+    state = setEnabled(state, breath.ref, true);
+    assert.equal(sampleAttack(state, paused), 118);
+    assert.equal(attack(state, withoutCard.ref), 100);
+    assert.equal(attack(state, first), 118);
+    assert.equal(attack(state, third), 118);
+    const resumed = addCaster();
+    assert.equal(sampleAttack(state, resumed), 118);
+
+    state = removeEffect(state, breath.ref);
+    const after = addCaster();
+    assert.equal(sampleAttack(state, after), 100);
+    assert.equal(sampleAttack(state, resumed), 100);
+    assert.equal(attack(state, first), 100);
+    assert.equal(attack(state, third), 100);
+});
+
+test("roster and field Flame Breath compete by strength, but only roster sources affect sampling", () => {
+    const [strong, weak] = [3, 2].map(level =>
+        createRosterEffects(resolve({ ...talentProfile, module: { id: moduleX, level } }, tables))[0]);
+    const initial = battle([], {
+        initialEffects: [weak, strong],
+        initialCards: [{ definition: createCardDefinition(), unitDefinition: groundCaster }],
+    });
+    const roster = definition => forHost(initial, null).find(effect => effect.definition === definition).ref;
+    const [card] = cards.all(initial);
+    const ordinary = eyja(initial, { elite: 1, level: 80, skillIndex: 0 });
+    const deployed = cards.deploy(ordinary.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null, restrictions: [] });
+    let state = deployed.state;
+    assert.equal(sampleAttack(state, card.ref), 122);
+    assert.equal(attack(state, deployed.value), 122);
+    state = removeEffect(state, roster(strong.definition));
+    assert.equal(sampleAttack(state, card.ref), 118);
+    assert.equal(attack(state, deployed.value), 118);
+    state = removeEffect(state, roster(weak.definition));
+    assert.equal(sampleAttack(state, card.ref), 100);
+    assert.equal(attack(state, deployed.value), 107);
 });
 
 test("Wild Fire checks enemy grid positions once at deployment and draws SP before attack speed", () => {

@@ -6,6 +6,8 @@ import {
     type InitialEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
+import * as deck from "../../../../../core/battle/deployment/deck/index.js";
+import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -19,11 +21,12 @@ import {
     setSpeedContribution,
 } from "../../../../../core/unit/capability/action/index.js";
 import {
+    hasProfessionDefinition,
+    hasSideDefinition,
     side,
     profession,
     rank,
 } from "../../../../../core/unit/capability/classification/index.js";
-import { hasDeployable } from "../../../../../core/unit/capability/deployable/index.js";
 import { hasLayer } from "../../../../../core/unit/capability/layer/index.js";
 import {
     hasOffense,
@@ -47,53 +50,45 @@ const inDefaultCategory = inCategories(["DEFAULT"]);
 
 const breathId = "eyjafjalla/flame-breath";
 
-function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<object, null> {
-    const eligible = roster
-        ? ({
-              target,
-          }: {
-              state: BattleState;
-              source: units.Unit | undefined;
-              target: units.Unit;
-          }) => hasDeployable(target) && target.deployable.card !== null
-        : ({
-              state,
-              source,
-              target,
-          }: {
-              state: BattleState;
-              source: units.Unit | undefined;
-              target: units.Unit;
-          }) =>
-              source !== undefined &&
-              hasLayer(target) &&
-              inDefaultCategory(target) &&
-              allowsRestrictions(state, source)(target);
+function breathBonus(id: string, attackBonus: number) {
+    return setAttackContribution({
+        id,
+        group: { id: breathId, priority: attackBonus },
+        value: [modifier({ multiplier: attackBonus })],
+    });
+}
 
+function removeBreath(battle: BattleState, id: string): BattleState {
+    const remove = removeAttackContribution(id);
+
+    for (const target of units.all(battle).filter(hasOffense)) {
+        battle = units.update(battle, units.ref(target), remove);
+    }
+
+    return battle;
+}
+
+function flameBreath(attackBonus: number): EffectDefinition<object, null> {
     return {
         id: breathId,
         group: null,
         initialize: () => ({}),
         onEnable(battle, self) {
-            const id = `${breathId}/${self.id}`;
-            const bonus = setAttackContribution({
-                id,
-                group: { id: breathId, priority: attackBonus },
-                value: [modifier({ multiplier: attackBonus })],
-            });
+            const bonus = breathBonus(`${breathId}/${self.id}`, attackBonus);
 
             function apply(state: BattleState, candidate: units.Unit): BattleState {
                 const target = units.ref(candidate).get(state);
+                const source = self.source?.get(state);
                 if (
                     target?.lifecycle !== "ACTIVE" ||
                     !hasOffense(target) ||
                     !allySide(target) ||
-                    !casterProfession(target)
+                    !casterProfession(target) ||
+                    source === undefined ||
+                    !hasLayer(target) ||
+                    !inDefaultCategory(target) ||
+                    !allowsRestrictions(state, source)(target)
                 ) {
-                    return state;
-                }
-
-                if (!eligible({ state, source: self.source?.get(state), target })) {
                     return state;
                 }
 
@@ -113,18 +108,90 @@ function flameBreath(attackBonus: number, roster: boolean): EffectDefinition<obj
             return battle;
         },
         onDisable(battle, self) {
-            const id = `${breathId}/${self.id}`;
             battle = battleUnits.removeHook(
                 battle,
                 battleUnits.entered,
                 `@effect/${self.id}/entered`,
             );
 
-            for (const target of units.all(battle).filter(hasOffense)) {
-                battle = units.update(battle, units.ref(target), removeAttackContribution(id));
+            return removeBreath(battle, `${breathId}/${self.id}`);
+        },
+    };
+}
+
+function rosterRegistration(id: string, attackBonus: number) {
+    const bonus = breathBonus(`@card/${id}`, attackBonus);
+
+    function apply(state: BattleState, reference: Ref<units.Unit>): BattleState {
+        const target = reference.get(state);
+
+        return target?.lifecycle === "ACTIVE" && hasOffense(target)
+            ? units.update(state, units.ref(target), bonus)
+            : state;
+    }
+
+    const entry: cards.UnitInitHook = {
+        id,
+        priority: 0,
+        invoke: (state, target) => ({ state: apply(state, units.ref(target)), value: undefined }),
+    };
+
+    return (state: BattleState, candidate: cards.Card): BattleState => {
+        const reference = cards.ref(candidate);
+        const card = reference.get(state);
+        if (card === undefined) {
+            return state;
+        }
+
+        const definition = card.unitDefinition;
+        if (
+            !hasSideDefinition(definition) ||
+            definition.side.value !== "ALLY" ||
+            !hasProfessionDefinition(definition) ||
+            definition.profession.base !== "CASTER"
+        ) {
+            return state;
+        }
+
+        state = cards.setHook(state, reference, cards.unitInitHooks, entry);
+
+        for (const target of card.units) {
+            state = apply(state, target);
+        }
+
+        return state;
+    };
+}
+
+function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> {
+    return {
+        id: breathId,
+        group: null,
+        initialize: () => ({}),
+        onEnable(battle, self) {
+            const id = `@effect/${self.id}/${breathId}`;
+            const register = rosterRegistration(id, attackBonus);
+            battle = deck.setHook(battle, deck.cardAdded, {
+                id,
+                priority: 0,
+                invoke: (state, card) => ({ state: register(state, card), value: undefined }),
+            });
+
+            for (const card of cards.all(battle)) {
+                battle = register(battle, card);
             }
 
             return battle;
+        },
+        onDisable(battle, self) {
+            const id = `@effect/${self.id}/${breathId}`;
+            battle = deck.removeHook(battle, deck.cardAdded, id);
+
+            for (const card of cards.all(battle)) {
+                battle = cards.removeHook(battle, cards.ref(card), cards.unitInitHooks, id);
+            }
+
+            return removeBreath(battle, `@card/${id}`);
         },
     };
 }
@@ -135,7 +202,7 @@ export function createRosterEffects(parameters: Parameters): readonly InitialEff
     return breath?.roster
         ? [
               initialEffect({
-                  definition: flameBreath(breath.attackBonus, true),
+                  definition: rosterFlameBreath(breath.attackBonus),
                   resistable: false,
                   durable: false,
                   expiration: { type: "INFINITE" },
@@ -215,7 +282,7 @@ export function talentHooks({ flameBreath: breath, wildFire: fire }: Parameters)
     let hooks = Hooks.empty();
     const programs: ((battle: BattleState, source: Ref<units.Unit>) => BattleState)[] = [];
     if (breath !== null && !breath.roster) {
-        const aura = flameBreath(breath.attackBonus, false);
+        const aura = flameBreath(breath.attackBonus);
         programs.push(
             (battle, source) =>
                 install(battle, null, aura, {
