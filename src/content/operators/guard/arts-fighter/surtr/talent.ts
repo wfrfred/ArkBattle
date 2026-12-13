@@ -85,7 +85,7 @@ export function remnant(parameters: Parameters["remnant"]) {
     return Hooks.empty().set(vitality.lossCommitting, {
         id,
         priority: 2000,
-        invoke(battle, { request }, pending) {
+        invoke(battle, { request, received }, pending) {
             const unit = request.target.get(battle);
             if (
                 pending.hp > 0 ||
@@ -108,7 +108,8 @@ export function remnant(parameters: Parameters["remnant"]) {
                     setHook(vitality.lossCommitted, {
                         id,
                         priority: 2000,
-                        accepts: (_battle, context) => context.request === request,
+                        accepts: (_battle, context) =>
+                            context.request === request && context.received === received,
                         invoke(battle) {
                             battle = update(battle, host, removeHook(vitality.lossCommitted, id));
 

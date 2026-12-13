@@ -5,7 +5,8 @@ import * as units from "../../../../../dist/core/unit/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
+import { apply } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import { lossCommitting, resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setRestriction, resolveRefund } from "../../../../../dist/core/unit/capability/deployable/index.js";
 import { isUndead, undead, healFree } from "../../../../../dist/core/effects/protection/index.js";
 import { resolve } from "../../../../../dist/content/operators/guard/arts-fighter/surtr/parameters.js";
@@ -57,6 +58,26 @@ test("Twilight heals against the raised maximum, then progressively drains HP in
     const dying = advanceUntil(after, b => isUndead(b, ref), 800);
     assert.equal(ref.get(dying).skill.activation.ref, unit.skill.activation.ref);
     assert.ok(effects.forHost(dying, ref).some(e => e.definition === healFree));
+});
+
+test("Remnant waits for the lethal loss when a nested hit reuses its request", () => {
+    const { state, ref } = deploy(1);
+    const ready = units.update(state, ref, units.setHook(lossCommitting, {
+        id: "nested-hit", priority: 0,
+        invoke(battle, { request, basis }, pending) {
+            const nested = apply({
+                state: units.update(battle, ref, units.removeHook(lossCommitting, "nested-hit")),
+                request,
+                value: { basis, initial: { type: "NORMAL", amount: 1 } },
+            });
+            assert.equal(nested.value.application.hpLoss, 1);
+            assert.equal(isUndead(nested.state, ref), false);
+            return { state: nested.state, value: pending };
+        },
+    }));
+    const lethal = damage(ready, { source: null, target: ref, attackHit: null, parameters: parameters(50000, "TRUE") });
+    assert.equal(lethal.value.application.after.hp, 1);
+    assert.equal(isUndead(lethal.state, ref), true);
 });
 
 test("existing undead preserves Remnant, which later forces a refunded retreat even under a manual lock", () => {
