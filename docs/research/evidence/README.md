@@ -215,3 +215,4 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [buff-slowdown-20261212](buff-slowdown-20261212/README.md) | 迟钝资格、普通 Buff 周期、抵抗与中途变速 |
 | [deck-selection-20261213](deck-selection-20261213/README.md) | 三个选卡条件、原生单卡执行、符文排除及外部隐藏 |
 | [card-attributes-20261213](card-attributes-20261213/README.md) | Card 场下快照、后置增益与普通天赋挂载 |
+| [card-deployment-20261213](card-deployment-20261213/README.md) | 手动投放字段与方向、流形窗口的格内条件、风雪之眼的重叠回调与回收 |

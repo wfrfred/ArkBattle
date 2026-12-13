@@ -28,6 +28,14 @@
 
 **I** 若临时角色已带普通倍率 a，后加的同属性倍率 b 可能基于写入后的新底值计算，产生交叉项。此为静态顺序推导，未实机确认对应组合的最终复制值。项目的按需单次合算见[场下有效属性](../../architecture/deployment.md#场下有效属性)。
 
+### 3.2 复制窗口与手动落点
+
+**D／N**　[窗口模板](../evidence/tactician-support-and-copy-20261211/tables.json#L39)在开始时对牌组创建 CardBuff、修改可重叠来源，两项均排除 TOKEN 和 TRAP。重叠事件从黑板读方向转向，并按键结束 CardBuff 和 DeckBuff。窗口结束也有按键清理。[投放选段](../evidence/card-deployment-20261213/README.md)保留了读牌组、检查职业、创建卡牌附加和登记重叠来源的调用点。
+
+**N**　手动分支的 MlyssWtrmanCondition.CheckBuildable #80489 取当前格角色。空格返回假，有角色时还要求它带有条件指定的 Buff。仅凭相同流形模板 ID 不能通过此检查。供体另受[卡牌可用性](../evidence/deck-selection-20261213/sideeffects.md)约束。允许忽略 RESPAWNING 时，隐藏、未豁免的出战排除及 CardBuff 禁用仍能拒绝投放。
+
+**I**　结合窗口模板与落点检查，主流形可在窗口内接收冷却中的合格供体，未开窗的同名副体不能接收。尚未核实开窗后新加入的牌是否补登、哪些非在手牌可用，以及多个临时改写的竞争次序。普通命令字段见 [Case 24](24-deployment-cost-and-supply.md#2026-12-13-手动投放与当前格)。项目映射见[卡牌投放行为](../../architecture/deployment.md#卡牌投放行为)。
+
 ## 4. 偷取与狼群的逐层致命处理
 
 **D/N** 近战流形对 `wtrman_melee_Attack` 的 ON_BEFORE_TARGET_APPLY_MODIFIER 启动 ATK／DEF 两个 StealAttributeAbility；伺夜 Y2/3 主人及其狼群分别对被己方狼群阻挡的目标启动 DEF 版本。两者实际组件均关闭 `_keepTargetAttributeAtLeastOneAfterSteal`。固定原表中的同属性 `steal_attr_target[atk/def]` 使用 DEFAULT 加数值优先级、未按 Character.source 分组。不同来源施给同一个敌人的同属性减益取最大；不同属性相互独立。#97002 处理本来源累计／目标累计、撤换旧 Buff 并给目标装新 Buff，关系绑定随来源的 self Buff 维护。每来源对每目标与自身总上限分别控制；来源自己加成满后，仍可让其它目标获得该来源的有效减益。重复制会对流形的 ATK／DEF 执行 CastDirectly，清原 self Buff 及绑定。此跨来源竞争需共用标准身份。[实际组件](../evidence/tactician-support-and-copy-20261211/bindings.json) · [偷取模板](../evidence/tactician-support-and-copy-20261211/tables.json)

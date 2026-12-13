@@ -1,0 +1,188 @@
+{
+  "provenance": {
+    "scope": "Static native branches; no game execution or runtime XLua verification.",
+    "client": {
+      "dll": {
+        "bytes": 225162728,
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+      },
+      "metadata": {
+        "bytes": 47084612,
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+      },
+      "metadataVersion": 29,
+      "imageBase": "0x180000000"
+    },
+    "probeTool": {
+      "script": {
+        "bytes": 18723,
+        "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]"
+    }
+  },
+  "result": {
+    "types": [
+      {
+        "fullname": "Torappu.Battle.BattleController/PlayerOperationQueue/TargetUnion",
+        "fields": [
+          "0x0 uniqueId uint"
+        ]
+      },
+      {
+        "fullname": "Torappu.Battle.BattleController/PlayerOperationQueue/OperationEntry",
+        "fields": [
+          "0x0 opType Torappu.Battle.PlayerOperationType",
+          "0x8 target Torappu.Battle.BattleController/PlayerOperationQueue/TargetUnion",
+          "0x18 direction Torappu.SharedConsts/Direction",
+          "0x20 tile Torappu.Battle.Tile",
+          "0x28 side Torappu.PlayerSide",
+          "0x30 extraInfo string"
+        ]
+      },
+      {
+        "fullname": "Torappu.Battle.Deck/SpawnDetailsTracker",
+        "fields": [
+          "0x10 isSpawnOperationSucceed bool",
+          "0x14 overlapLikeOperationDetail Torappu.Battle.Deck/SpawnDetailsTracker/OverlapLikeOperationDetail"
+        ]
+      }
+    ],
+    "nativeMethods": [
+      {
+        "index": 106995,
+        "fullname": "Torappu.Battle.UI.UIDragAndPutDownState._OnDirectionSelected",
+        "address": "0x181365e10",
+        "selectedInstructions": [
+          "0x181365e26 mov esi, r8d",
+          "0x181365f0a call 0x181367190 106972 Torappu.Battle.UI.UIDragAndPutDownState.get_card",
+          "0x181365f1d call 0x180705c80 67331 Torappu.Battle.Deck/Card.get_uniqueId",
+          "0x181365f2b mov r9, qword ptr [rbx + 0x48]",
+          "0x181365f2f mov r8d, esi",
+          "0x181365f32 mov edx, eax",
+          "0x181365f40 call 0x180664d60 66156 Torappu.Battle.BattleController.PlayerOp_Spawn"
+        ]
+      },
+      {
+        "index": 80456,
+        "fullname": "Torappu.Battle.BuildCondition.CheckBuildable",
+        "address": "0x180b5b7a0",
+        "selectedInstructions": [
+          "0x180b5b841 xor esi, esi",
+          "0x180b5b8b5 mov edi, esi",
+          "0x180b5b914 mov r8d, edi",
+          "0x180b5b942 call 0x180b5b220 80449 Torappu.Battle.BuildCondition.CheckBuildable",
+          "0x180b5b947 test al, al",
+          "0x180b5b949 jne 0x180b5b984",
+          "0x180b5b94b inc edi",
+          "0x180b5b94d cmp edi, 4",
+          "0x180b5b950 jl 0x180b5b8d0",
+          "0x180b5b984 mov al, 1"
+        ]
+      },
+      {
+        "index": 80449,
+        "fullname": "Torappu.Battle.BuildCondition.CheckBuildable",
+        "address": "0x180b5b220"
+      },
+      {
+        "index": 80489,
+        "fullname": "Torappu.Battle.MlyssWtrmanCondition.CheckBuildable",
+        "address": "0x180b62f50",
+        "slot": 4,
+        "selectedInstructions": [
+          "0x180b62f6b movzx esi, r9b",
+          "0x180b62fc1 call 0x180917b00 72736 Torappu.Battle.Tile.GetCharacter",
+          "0x180b62fc6 mov rbx, rax",
+          "0x180b62fd0 test sil, sil",
+          "0x180b62fd3 jne 0x180b63017",
+          "0x180b62ff4 mov al, 1",
+          "0x180b6302d call 0x186ed7790 291872 UnityEngine.Object.op_Equality",
+          "0x180b63034 jne 0x180b6304e",
+          "0x180b6303b mov rdx, qword ptr [rdi + 0x10]",
+          "0x180b63042 mov rcx, rbx",
+          "0x180b63045 call 0x180735170 68098 Torappu.Battle.Entity.ContainsBuff",
+          "0x180b6304a test al, al",
+          "0x180b6304c jne 0x180b62ff4",
+          "0x180b6304e xor al, al"
+        ]
+      },
+      {
+        "index": 67384,
+        "fullname": "Torappu.Battle.Deck/Card.SpawnPrefab",
+        "address": "0x180700730",
+        "selectedInstructions": [
+          "0x1807007c3 mov r10, qword ptr [rax + 0x300]",
+          "0x1807007e7 call r10"
+        ]
+      },
+      {
+        "index": 67613,
+        "fullname": "Torappu.Battle.Deck/TokenCard.SpawnInternal",
+        "address": "0x18072c390",
+        "slot": 28,
+        "selectedInstructions": [
+          "0x18072c42f call 0x180659560 66180 Torappu.Battle.BattleController.CreateToken"
+        ]
+      },
+      {
+        "index": 66180,
+        "fullname": "Torappu.Battle.BattleController.CreateToken",
+        "address": "0x180659560",
+        "selectedInstructions": [
+          "0x180659613 call 0x180968aa0 Torappu.Battle.BattleFactory.CreateToken",
+          "0x180659618 mov rbx, rax",
+          "0x180659644 call 0x180ab7df0 Torappu.Battle.Character.AssignDataForOverlapCheck",
+          "0x180659649 movzx r15d, byte ptr [rsp + 0xa0]",
+          "0x180659652 mov rdi, qword ptr [rsp + 0xb0]",
+          "0x18065965a test r15b, r15b",
+          "0x18065965d je 0x18065972b",
+          "0x1806596aa mov r9, rdi",
+          "0x1806596ad mov r8, rsi",
+          "0x1806596b0 mov edx, r12d",
+          "0x1806596b3 mov r10, qword ptr [rcx + 0x1050]",
+          "0x1806596c6 mov rcx, rbx",
+          "0x1806596ce call r10",
+          "0x1806596d9 test al, al",
+          "0x1806596db je 0x18065972b",
+          "0x1806596e6 mov byte ptr [rdi + 0x10], 1",
+          "0x180659701 mov rcx, rbx",
+          "0x180659704 call 0x182abe460 Torappu.ObjectPool.PoolManager.Recycle",
+          "0x180659709 xor eax, eax",
+          "0x18065972a ret",
+          "0x180659741 call 0x1809160d0 Torappu.Battle.Tile.CheckBuildable",
+          "0x18065976b call 0x18091a560 Torappu.Battle.Tile.OnEntityWillBuild",
+          "0x180659789 call 0x180ab8590 Torappu.Battle.Character.BuildAt"
+        ]
+      },
+      {
+        "index": 79737,
+        "fullname": "Torappu.Battle.Token.OnEntityOverlapLikeOperationSucceed",
+        "address": "0x180b30bc0",
+        "slot": 241,
+        "selectedInstructions": [
+          "0x180b30d09 call 0x186ed7790 UnityEngine.Object.op_Equality",
+          "0x180b30d10 jne 0x180b30fa4",
+          "0x180b30d24 call 0x180aca5d0 Torappu.Battle.Character.get_buildCondition",
+          "0x180b30dfb call 0x180b5b220 Torappu.Battle.BuildCondition.CheckBuildable",
+          "0x180b30e02 je 0x180b30fa4",
+          "0x180b30fa4 xor al, al"
+        ]
+      }
+    ],
+    "callSites": [
+      [
+        "0x18111b196 call 0x1807110c0 Torappu.Battle.Deck.get_cards",
+        "0x18111b203 call 0x180705c80 Torappu.Battle.Deck/Card.get_uniqueId",
+        "0x18111b26d call 0x180b6dc20 Torappu.Battle.BattleUtil.CheckProfessionMask",
+        "0x18111b32c call 0x180652ef0 Torappu.Battle.BattleController.CreateCardBuffByCardWithBlackboard",
+        "0x18111b34f call 0x181106cc0 Torappu.Battle.Action.Nodes/BaseCreateCardBuff.DoCreateCardBuff"
+      ],
+      [
+        "0x181276f27 call 0x180705c80 Torappu.Battle.Deck/Card.get_uniqueId",
+        "0x181276f7f call 0x180b6dc20 Torappu.Battle.BattleUtil.CheckProfessionMask",
+        "0x181276fc4 call 0x180ab7c20 Torappu.Battle.Character.AddOverlapSourceId"
+      ]
+    ]
+  }
+}
