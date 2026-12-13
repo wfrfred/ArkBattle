@@ -3,7 +3,6 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as timer from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
-import { camouflage } from "../../../../../core/effects/visibility.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
@@ -13,13 +12,12 @@ import {
     type Targetable,
 } from "../../../../../core/unit/capability/targetable/capability.js";
 import { entered, ref, type Unit } from "../../../../../core/unit/index.js";
+import * as camouflage from "../../../common/conditional-camouflage.js";
 
 type Host = Unit & Blocker & Targetable;
 
-interface State {
+interface State extends camouflage.State {
     readonly installedAt: number;
-    readonly check: timer.PeriodicTimer;
-    readonly child: Ref<effects.Effect> | null;
 }
 
 const checkInterval = secondsToTicks(0.5);
@@ -33,45 +31,9 @@ function conditional(id: string): effects.Definition<State, Host> {
             check: timer.periodic(checkInterval),
             child: null,
         }),
-        onTick(battle, self) {
-            if (battle.tick === self.state.installedAt) {
-                return battle;
-            }
-
-            const reference = ref(self);
-            const next = timer.advance(self.state.check, 1);
-            battle = effects.setState(battle, reference, { ...self.state, check: next.timer });
-
-            if (!next.triggered) {
-                return battle;
-            }
-
-            const host = self.ref.host;
-            let child = self.state.child;
-            if (host.get(battle)!.blocker.relations.length > 0) {
-                if (child !== null) {
-                    battle = effects.remove(battle, child, "BLOCKING");
-                    child = null;
-                }
-            } else if (child?.get(battle) === undefined) {
-                const installed = effects.install(battle, host, camouflage, {
-                    source: host,
-                    scopes: [reference],
-                    expiration: { type: "INFINITE" },
-                    resistable: false,
-                    durable: false,
-                    enabled: true,
-                });
-                battle = installed.state;
-                child = installed.value;
-            }
-
-            const current = reference.get(battle);
-
-            return current?.lifecycle === "ACTIVE" && current.state.child !== child
-                ? effects.setState(battle, reference, { ...current.state, child })
-                : battle;
-        },
+        onTick: (battle, self) =>
+            battle.tick === self.state.installedAt ? battle : camouflage.onTick(battle, self),
+        onDisable: camouflage.onDisable,
     };
 }
 

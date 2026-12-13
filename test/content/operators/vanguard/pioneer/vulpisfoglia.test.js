@@ -177,7 +177,7 @@ test("S3 selects by blocking capacity, samples speed on attack start, and lets i
     assert.equal(concealed(state, source.ref), false);
 });
 
-test("SOL-Y's initial camouflage is earned by the first real Card deployment alone and ends at skill start", () => {
+test("SOL-Y grants camouflage only on first Card deployment, retries after an interrupted application and ends at skill start", () => {
     const p = resolve({ ...profile, skillIndex: 1, module: { id: "uniequip_003_vulpis", level: 3 } }, tables);
     const preset = placeOperator(battle([], {
         initialCards: [{ definition: createCard(p), unitDefinition: create(p) }],
@@ -189,7 +189,22 @@ test("SOL-Y's initial camouflage is earned by the first real Card deployment alo
     const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null, restrictions: [] };
     const first = cards.deploy(state, request);
     assert.ok(first.value);
-    state = advanceTo(first.state, first.state.tick + 16);
+    const parent = effects.forHost(first.state, first.value)
+        .find(e => e.definition.id === "vulpisfoglia/first-camouflage").ref;
+    let interrupted;
+    state = effects.setStartedHook(first.state, parent, {
+        id: "test/restart-camouflage", priority: 0,
+        accepts: (current, incoming) => incoming.get(current).definition === camouflage,
+        invoke(current, incoming) {
+            interrupted = incoming;
+            current = effects.setEnabled(current, parent, false);
+            return { state: effects.setEnabled(current, parent, true), value: undefined };
+        },
+    });
+    state = advanceTo(state, first.state.tick + 16);
+    assert.equal(interrupted.get(state), undefined);
+    state = effects.removeStartedHook(state, parent, "test/restart-camouflage");
+    state = advanceTo(state, first.state.tick + 31);
     assert.equal(concealed(state, first.value), true);
     state = chargeAndRequest(state, first.value, p.skill.cost);
     assert.equal(concealed(state, first.value), false);

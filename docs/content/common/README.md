@@ -18,6 +18,7 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | [operators/common/unit.ts](../../../src/content/operators/common/unit.ts)、[card.ts](../../../src/content/operators/common/card.ts) | 标准普通干员基型、基于同一份解析资料的普通 Card；普通卡 UNIQUE、单在场、标准费用/冷却及可部署地格，返费由具体内容选择。模式专属卡及召唤物不默认复用。 | [Roster](../../../test/content/operators/roster.test.js)，部署细节归 Core；无独立 L2。 |
 | [originCost / firstDeploymentAdjustment](../../../src/content/operators/common/card.ts) | originCost 查询关联 Card 初始化静态费用（无卡 null，不等于 0），不计运行贡献/再部署涨费/最终折算；首次部署折算在成功扣费后撤销本次最终费调整，不污染原始费与普通 Card 工厂。 | L4 由[砾](../operators/specialist/executor/gravel.md)验收原始费用，由[截云](../operators/sniper/artilleryman/jieyun.md)验收首次部署折算。[历阵锐枪芬](../operators/vanguard/charger/fang-the-fire-sharpened.md)验收撤退后的全队减费与共享消耗。 |
 | [summon-owner.ts](../../../src/content/operators/common/summon-owner.ts) | 主人优先取关联 Card 的稳定身份，否则取预置 Unit 的实例身份；`activeOwner` 查询当前 ACTIVE 主人，`requireActiveOwner` 要求三种选卡目的均有 ACTIVE 主人。供牌和召唤物去留归分支或个体。 | 工匠/战术家实际分支验收，无独立 L2。 |
+| [conditional-camouflage.ts](../../../src/content/operators/common/conditional-camouflage.ts) | 固定步长复查出向阻挡，仅维护父效果自己的迷彩。父项停用或同步重启时回收旧轮子项。组规则、周期与首次检查时点由施加者决定。 | [乌啾](../../../test/content/operators/medic/chain-medic/ukusik.test.js)、[忍冬](../../../test/content/operators/vanguard/pioneer/vulpisfoglia.test.js) |
 
 ## 行动与输出
 

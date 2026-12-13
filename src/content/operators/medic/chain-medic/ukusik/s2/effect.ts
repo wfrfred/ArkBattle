@@ -1,17 +1,15 @@
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
 import * as timer from "../../../../../../core/common/timer.js";
 import * as effects from "../../../../../../core/effect/index.js";
-import { camouflage } from "../../../../../../core/effects/visibility.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
-import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import {
     hasTargetable,
     type Targetable,
 } from "../../../../../../core/unit/capability/targetable/capability.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../../core/unit/index.js";
+import * as camouflage from "../../../../common/conditional-camouflage.js";
 import type { Attachment } from "../../projectile.js";
 import type { Target } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
@@ -56,51 +54,13 @@ function recovery(attack: number, scale: number): effects.Definition<Recovery, T
     };
 }
 
-interface Concealment {
-    readonly check: timer.PeriodicTimer;
-    readonly child: Ref<effects.Effect> | null;
-}
-
 const checkInterval = 3;
-const concealment: effects.Definition<Concealment, Target & Targetable> = {
+const concealment: effects.Definition<camouflage.State, Target & Targetable> = {
     id: "ukusik/conditional-camouflage",
     group: { id: "ukusik/conditional-camouflage", type: "EXTEND" },
     initialize: () => ({ check: timer.periodic(checkInterval), child: null }),
-    onTick(battle, self) {
-        const reference = ref(self);
-        const next = timer.advance(self.state.check, 1);
-        battle = effects.setState(battle, reference, { ...self.state, check: next.timer });
-
-        if (!next.triggered) {
-            return battle;
-        }
-
-        const target = self.ref.host.get(battle)!;
-        let child = self.state.child;
-        if (blocker.hasBlocker(target) && target.blocker.relations.length > 0) {
-            if (child !== null) {
-                battle = effects.remove(battle, child, "BLOCKING");
-                child = null;
-            }
-        } else if (child?.get(battle) === undefined) {
-            const installed = effects.install(battle, self.ref.host, camouflage, {
-                source: self.source,
-                resistable: false,
-                durable: false,
-                scopes: [reference],
-                enabled: true,
-                expiration: { type: "INFINITE" },
-            });
-            battle = installed.state;
-            child = installed.value;
-        }
-
-        const current = reference.get(battle);
-
-        return current?.lifecycle === "ACTIVE" && current.state.child !== child
-            ? effects.setState(battle, reference, { ...current.state, child })
-            : battle;
-    },
+    onTick: camouflage.onTick,
+    onDisable: camouflage.onDisable,
 };
 
 export function attachment(skill: Extract<Parameters["skill"], { type: "S2" }>): Attachment {
