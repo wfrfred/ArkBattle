@@ -1,0 +1,58 @@
+import type { Result, State as BattleState } from "../../../core/battle/index.js";
+import { allows } from "../../../core/restriction.js";
+import * as actions from "../../../core/unit/capability/action/index.js";
+import type { Unit } from "../../../core/unit/index.js";
+import { faceTarget, type ScaledAttackTiming, type State as AttackState } from "./attack.js";
+
+export interface State {
+    readonly inSession: boolean;
+}
+
+export function initialize(battle: BattleState): Result<State> {
+    return { state: battle, value: { inSession: false } };
+}
+
+export function timing(self: State, first: ScaledAttackTiming): ScaledAttackTiming {
+    return self.inSession ? { ...first, beginTicks: 0 } : first;
+}
+
+export const onStart: actions.ExecutionCallback<State, object, object> = (
+    battle,
+    _host,
+    _self,
+    action,
+) => actions.setState(battle, action, { inSession: true });
+
+export const faceTargetOnStart: actions.ExecutionCallback<State, AttackState, object> = (
+    battle,
+    host,
+    self,
+    action,
+) => faceTarget(onStart(battle, host, self, action), host, self);
+
+export const onEnd: NonNullable<actions.Definition<State>["onEnd"]> = (
+    battle,
+    _host,
+    _self,
+    action,
+    end,
+) => (end.type === "CANCELLED" ? actions.setState(battle, action, { inSession: false }) : battle);
+
+export function select<E extends object>(
+    battle: BattleState,
+    self: Unit & actions.ActionCapability,
+    attack: actions.Definition<State, E, never>,
+    eligible: boolean,
+    fallback: readonly string[] = [],
+): Result<readonly string[]> {
+    if (eligible && allows(battle, { self, definition: attack }, self.action.restrictions)) {
+        return { state: battle, value: [attack.id] };
+    }
+
+    const current = self.action.actions.get(attack)!;
+    if (current.execution === null && current.state.inSession) {
+        battle = actions.setState(battle, actions.ref(current), { inSession: false });
+    }
+
+    return { state: battle, value: fallback };
+}

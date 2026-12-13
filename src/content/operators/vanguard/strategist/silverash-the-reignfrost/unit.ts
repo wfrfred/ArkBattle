@@ -31,7 +31,13 @@ export function create(parameters: Parameters): SilverAsh["definition"] {
     const { attributes, skill } = parameters;
     const normal = createNormal();
     const selected = selectSkill(skill, normal.attack.id);
-    const combat = "combat" in selected ? selected.combat : null;
+    const select: typeof normal.select =
+        "combat" in selected
+            ? (battle, self) =>
+                  self.skill.activation?.lifecycle === "ACTIVE"
+                      ? { state: battle, value: [selected.combat.id] }
+                      : normal.select(battle, self)
+            : normal.select;
 
     return {
         ...baseUnit(operatorId, { base: "VANGUARD", sub: "STRATEGIST" }, parameters),
@@ -42,13 +48,7 @@ export function create(parameters: Parameters): SilverAsh["definition"] {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             engagementAttack: null,
             definitions: [normal.attack, ...selected.actions],
-            select(battle, self) {
-                if (combat !== null && self.skill.activation?.lifecycle === "ACTIVE") {
-                    return { state: battle, value: [combat.id] };
-                }
-
-                return normal.select(battle, self);
-            },
+            select,
         },
         skill: { definition: selected.skill },
     };

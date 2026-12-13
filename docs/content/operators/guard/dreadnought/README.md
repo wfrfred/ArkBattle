@@ -9,7 +9,7 @@
 ## 共享程序与边界
 
 - 基础阻挡使用标准 Blocker；普通近战沿用 [melee / hasMelee](../../../../../src/content/common/targeting.ts)。
-- [session.ts](../../../../../src/content/operators/guard/dreadnought/session.ts) 供玫兰莎和斯卡蒂按各自时序装配 ThreePart 攻击。连续轮省略起手，离开会话、取消或切换形态后重新起手。[Case 07](../../../../research/cases/07-action-timing-and-animation.md)
+- [近战攻击会话](../../../../../src/content/operators/guard/dreadnought/session.ts) 为玫兰莎和斯卡蒂组合单目标近战物伤、转向及[连续攻击起手](../../../../../src/content/common/actions/session.ts)。两人分别提供自己的 ThreePart 时序，斯卡蒂切换形态时额外重置对应攻击。耀骑士临光直接使用普通近战工厂。[Case 07](../../../../research/cases/07-action-timing-and-animation.md)
 - [module.ts](../../../../../src/content/operators/guard/dreadnought/module.ts) 提供 X 的 `blockedAttack` 与 Y 的 `resolveRebirth`、`rebirth`。Y 的优先级和恢复后的专属行为由干员装配，二、三级天赋升级留在各自内容中。
 
 ## 已接入干员
