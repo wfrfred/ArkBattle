@@ -75,6 +75,7 @@ export {
     type LevitateHost,
     type LevitateDefinition,
     isLevitated,
+    installLevitate,
     applyLevitate,
     applyForceLevitate,
     hasEffectiveLevitate,

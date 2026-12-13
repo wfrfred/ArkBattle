@@ -1,7 +1,14 @@
-import type { State as BattleState } from "../../battle/state.js";
+import type { Result, State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../../common/assert.js";
 import type { Ref } from "../../common/ref.js";
-import { composeEffect, duration, forHost, install, type Definition } from "../../effect/index.js";
+import {
+    composeEffect,
+    duration,
+    forHost,
+    install,
+    type Definition,
+    type Effect,
+} from "../../effect/index.js";
 import { ref, type Unit } from "../../unit/index.js";
 import * as layer from "../../unit/capability/layer/index.js";
 import { shiftable, type Shiftable } from "../../unit/capability/shifting/index.js";
@@ -54,6 +61,15 @@ export function applyLevitate(
     source: Ref<Unit> | null,
     durationTicks: number,
 ): BattleState {
+    return installLevitate(battle, target, source, durationTicks).state;
+}
+
+export function installLevitate(
+    battle: BattleState,
+    target: Ref<Unit>,
+    source: Ref<Unit> | null,
+    durationTicks: number,
+): Result<Ref<Effect<object, LevitateHost>> | null> {
     assertNonnegativeSafeInteger(durationTicks, "levitate duration ticks");
 
     const unit = target.get(battle);
@@ -67,10 +83,10 @@ export function applyLevitate(
             (effect) => effect.definition.id === levitate.id && effect.lifecycle !== "ENDING",
         )
     ) {
-        return battle;
+        return { state: battle, value: null };
     }
 
-    return installLevitate(battle, unit, source, durationTicks, levitate);
+    return installWithMass(battle, unit, source, durationTicks, levitate);
 }
 
 export function applyForceLevitate(
@@ -94,7 +110,7 @@ export function applyForceLevitate(
         return battle;
     }
 
-    return installLevitate(battle, unit, source, durationTicks, forceLevitate);
+    return installWithMass(battle, unit, source, durationTicks, forceLevitate).state;
 }
 
 function originalLayer(unit: layer.Layer): layer.Type {
@@ -105,13 +121,13 @@ function originalLayer(unit: layer.Layer): layer.Type {
     return layer.resolveType({ definition: unit.definition, layer: { contributions } });
 }
 
-function installLevitate(
+function installWithMass(
     battle: BattleState,
     target: LevitateHost,
     source: Ref<Unit> | null,
     durationTicks: number,
     definition: LevitateDefinition,
-): BattleState {
+) {
     const effectiveTicks =
         shiftable.resolveMassLevel(battle, target) > 3 ? durationTicks / 2 : durationTicks;
 
@@ -122,7 +138,7 @@ function installLevitate(
         durable: false,
         expiration: duration(effectiveTicks),
         enabled: true,
-    }).state;
+    });
 }
 
 export function hasEffectiveLevitate(battle: BattleState, host: Ref<Unit>): boolean {
