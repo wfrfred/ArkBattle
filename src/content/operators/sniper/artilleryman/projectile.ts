@@ -55,7 +55,7 @@ export function damageTarget<H extends Unit & Sided>(
         },
     });
 
-    return damage.deal(battle, request).state;
+    return damage.deal(battle, request);
 }
 
 export function damageTargets<H extends Unit & Sided>(
@@ -67,7 +67,7 @@ export function damageTargets<H extends Unit & Sided>(
 ) {
     for (const target of targets) {
         if (canReceiveHp(battle, target)) {
-            battle = damageTarget(battle, shot, target, attack, multiplier);
+            battle = damageTarget(battle, shot, target, attack, multiplier).state;
         }
     }
 

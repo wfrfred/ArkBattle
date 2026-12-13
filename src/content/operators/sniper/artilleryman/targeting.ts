@@ -22,7 +22,20 @@ export function blastTargets(
     direct: boolean,
     radius: number,
 ) {
-    const candidates = all(battle)
+    const candidates = blastArea(battle, selector, origin, radius).filter(
+        (reference) => reference !== main,
+    );
+
+    return direct ? [main, ...candidates] : candidates;
+}
+
+export function blastArea(
+    battle: BattleState,
+    selector: Unit & Sided,
+    origin: WorldPosition,
+    radius: number,
+) {
+    return all(battle)
         .filter(
             targeting.damage(
                 selector,
@@ -33,10 +46,7 @@ export function blastTargets(
         .filter(hasLayer)
         .filter(targeting.inRange(origin, [{ type: "CIRCLE", offset: [0, 0], radius }]))
         .map(ref)
-        .filter((reference) => reference !== main)
         .toArray();
-
-    return direct ? [main, ...candidates] : candidates;
 }
 
 type Shooter = Unit & Sided & Range & Occupancy;

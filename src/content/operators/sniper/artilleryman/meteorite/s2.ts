@@ -101,7 +101,7 @@ function createLauncher(s: Skill) {
                     target,
                     (state, owner) => projectile.attack(state, owner, snapshot.attackBonus),
                     s.scale,
-                );
+                ).state;
             }
 
             return battle;
