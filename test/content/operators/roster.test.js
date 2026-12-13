@@ -305,9 +305,22 @@ import * as tragodia from "../../../dist/content/operators/supporter/ritualist/t
 import * as tragodiaUnit from "../../../dist/content/operators/supporter/ritualist/tragodia/unit.js";
 import * as toska from "../../../dist/content/operators/supporter/supportive-ranger/toska/parameters.js";
 import * as toskaUnit from "../../../dist/content/operators/supporter/supportive-ranger/toska/unit.js";
+import * as thornsTheLodestar from "../../../dist/content/operators/specialist/alchemist/thorns-the-lodestar/parameters.js";
+import * as thornsTheLodestarUnit from "../../../dist/content/operators/specialist/alchemist/thorns-the-lodestar/unit.js";
+import * as mizuki from "../../../dist/content/operators/specialist/ambusher/mizuki/parameters.js";
+import * as mizukiUnit from "../../../dist/content/operators/specialist/ambusher/mizuki/unit.js";
+import * as specterTheUnchained from "../../../dist/content/operators/specialist/dollkeeper/specter-the-unchained/parameters.js";
+import * as specterTheUnchainedUnit from "../../../dist/content/operators/specialist/dollkeeper/specter-the-unchained/unit.js";
+import * as gladiia from "../../../dist/content/operators/specialist/hookmaster/gladiia/parameters.js";
+import * as gladiiaUnit from "../../../dist/content/operators/specialist/hookmaster/gladiia/unit.js";
+import * as lee from "../../../dist/content/operators/specialist/merchant/lee/parameters.js";
+import * as leeUnit from "../../../dist/content/operators/specialist/merchant/lee/unit.js";
+import * as weedy from "../../../dist/content/operators/specialist/push-stroker/weedy/parameters.js";
+import * as weedyUnit from "../../../dist/content/operators/specialist/push-stroker/weedy/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
-    return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
+    const positions = (Array.isArray(column) ? column : [column]).map(x => [x, 0]);
+    return { id: parameters.operatorId, resolve: parameters.resolve, unit, positions, modules, skillCount, level };
 }
 const roster = [
     entry(estelle, estelleUnit, 0, ["uniequip_002_estell"]),
@@ -452,6 +465,12 @@ const sixStarRoster = [
     entry(civilightEterna, civilightEternaUnit, 1, ["uniequip_002_cetsyr"], 3, 90),
     entry(tragodia, tragodiaUnit, 1, ["uniequip_002_phatm2"], 3, 90),
     entry(toska, toskaUnit, 1, [], 3, 90),
+    entry(thornsTheLodestar, thornsTheLodestarUnit, 1, ["uniequip_002_thorn2", "uniequip_003_thorn2"], 3, 90),
+    entry(mizuki, mizukiUnit, 0, ["uniequip_002_mizuki", "uniequip_003_mizuki", "uniequip_004_mizuki"], 3, 90),
+    entry(specterTheUnchained, specterTheUnchainedUnit, 0, ["uniequip_002_ghost2", "uniequip_003_ghost2", "uniequip_004_ghost2"], 3, 90),
+    entry(gladiia, gladiiaUnit, [0, 1], ["uniequip_002_glady", "uniequip_003_glady"], 3, 90),
+    entry(lee, leeUnit, 0, ["uniequip_002_lmlee", "uniequip_003_lmlee"], 3, 90),
+    entry(weedy, weedyUnit, [0, 1], ["uniequip_002_weedy", "uniequip_003_weedy"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
@@ -500,15 +519,16 @@ test("each supported operator deploys its real card and binds each selected skil
             if (skillIndex !== 0) continue;
             const state = battle([initialCard({ definition, unitDefinition })]);
             const [hand] = cards.all(state);
-            assert.deepEqual(cards.positions(state, hand.ref), [[entry.column, 0]], entry.id);
-            const deployed = cards.deploy(state, {
-                card: hand.ref, tilePosition: [entry.column, 0], direction: "RIGHT",
-                quote: null,
-            });
-            const [ref] = hand.ref.get(deployed).units;
-            const unit = ref?.get(deployed);
-            assert.equal(unit?.definition.id, entry.id);
-            assert.equal(unit.skill.definition.id, unitDefinition.skill.definition.id);
+            assert.deepEqual(cards.positions(state, hand.ref), entry.positions, entry.id);
+            for (const tilePosition of entry.positions) {
+                const deployed = cards.deploy(state, {
+                    card: hand.ref, tilePosition, direction: "RIGHT", quote: null,
+                });
+                const [ref] = hand.ref.get(deployed).units;
+                const unit = ref?.get(deployed);
+                assert.equal(unit?.definition.id, entry.id);
+                assert.equal(unit.skill.definition.id, unitDefinition.skill.definition.id);
+            }
         }
     }
 });
