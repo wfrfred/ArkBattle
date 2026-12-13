@@ -246,14 +246,14 @@ export function hooks({ tactics, instinct: evade }: Parameters) {
         hooks = hooks.set(sourceOutput, {
             id: "bellone/family-tactics",
             priority: 0,
-            invoke(state, { request }, amount) {
-                const ratio = vitality.hpRatio(request.target.get(state)!);
+            invoke(battle, { request }, amount) {
+                const ratio = vitality.hpRatio(request.target.get(battle)!);
                 const progress = Math.max(
                     0,
                     Math.min(1, (1 - ratio) / (1 - tactics.fullBonusRatio)),
                 );
 
-                return { state, value: amount * (1 + tactics.maxBonus * progress) };
+                return { state: battle, value: amount * (1 + tactics.maxBonus * progress) };
             },
         });
     }

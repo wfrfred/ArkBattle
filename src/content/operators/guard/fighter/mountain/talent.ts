@@ -1,4 +1,4 @@
-import type { State } from "../../../../../core/battle/index.js";
+import type { Result, State } from "../../../../../core/battle/index.js";
 import { completed } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
@@ -14,7 +14,7 @@ import { applyTremble } from "../../../../common/effects/tremble.js";
 import { initialChange } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
-const pending: effects.Definition<object, Unit> = {
+const pendingTremble: effects.Definition<object, Unit> = {
     id: "mountain/after-dodge",
     group: { id: "mountain/after-dodge", type: "UNIQUE" },
     initialize: () => ({}),
@@ -38,7 +38,7 @@ function afterDodge(host: Ref<Unit>) {
                 outcome.received.type === "CANCELLED" &&
                 outcome.received.reason === "MISS"
             ) {
-                battle = effects.install(battle, host, pending, {
+                battle = effects.install(battle, host, pendingTremble, {
                     ...permanent,
                     source: host,
                 }).state;
@@ -97,7 +97,7 @@ export function hooks({ physique, dodge: extra, trembleTicks }: Parameters) {
     });
 }
 
-function reduction(attack: number): effects.Definition<object, Unit & offense.Offense> {
+function attackReduction(attack: number): effects.Definition<object, Unit & offense.Offense> {
     const id = "mountain/reduce-attack";
 
     return {
@@ -120,54 +120,84 @@ function reduction(attack: number): effects.Definition<object, Unit & offense.Of
 }
 
 export interface Round {
-    readonly critical: boolean;
-    readonly tremble: boolean;
+    readonly heavyPunch: {
+        readonly scale: number;
+        readonly attackReduction: ReturnType<typeof attackReduction>;
+        readonly durationTicks: number;
+    } | null;
+    readonly trembleTicks: number | null;
 }
 
-export function createPunch({ punch, trembleTicks }: Parameters, chance = punch?.chance) {
-    const debuff = punch === null ? null : reduction(punch.attack);
+function createHeavyPunch(punch: Parameters["punch"], chanceOverride: number | null) {
+    if (punch === null) {
+        return (battle: State) => ({ state: battle, value: null });
+    }
 
-    return {
-        sample(battle: State, source: Ref<Unit>) {
-            const mark =
-                trembleTicks === null
-                    ? undefined
-                    : effects
-                          .forHost(battle, source)
-                          .find((e) => e.definition === pending && e.lifecycle === "ACTIVE");
-            if (mark) {
-                battle = effects.remove(battle, ref(mark), "CONSUMED");
-            }
-
-            const rolled =
-                chance === undefined ? { state: battle, value: false } : rng.chance(battle, chance);
-
-            return {
-                state: rolled.state,
-                value: { critical: rolled.value, tremble: mark !== undefined },
-            };
-        },
-        scale: (data: Round) => (data.critical && punch !== null ? punch.scale : 1),
-        attach(battle: State, source: Ref<Unit>, target: Ref<Unit>, data: Round) {
-            const unit = target.get(battle)!;
-            if (data.critical && debuff !== null && punch !== null && offense.hasOffense(unit)) {
-                battle = effects.install(battle, ref(unit), debuff, {
-                    source,
-                    scopes: [],
-                    expiration: effects.duration(punch.durationTicks),
-                    enabled: true,
-                    durable: false,
-                    resistable: false,
-                }).state;
-            }
-
-            return data.tremble &&
-                trembleTicks !== null &&
-                !hasImmunity(battle, target, trembleImmunity) &&
-                source.get(battle)?.lifecycle === "ACTIVE" &&
-                target.get(battle)?.lifecycle === "ACTIVE"
-                ? applyTremble(battle, source, target, trembleTicks)
-                : battle;
-        },
+    const chance = chanceOverride ?? punch.chance;
+    const hit = {
+        scale: punch.scale,
+        attackReduction: attackReduction(punch.attack),
+        durationTicks: punch.durationTicks,
     };
+
+    return (battle: State) => {
+        const rolled = rng.chance(battle, chance);
+
+        return { state: rolled.state, value: rolled.value ? hit : null };
+    };
+}
+
+export function createPunchSampler(
+    { punch, trembleTicks }: Parameters,
+    chanceOverride: number | null,
+) {
+    const roll = createHeavyPunch(punch, chanceOverride);
+
+    return (battle: State, host: Ref<Unit>): Result<Round> => {
+        const mark =
+            trembleTicks === null
+                ? undefined
+                : effects
+                      .forHost(battle, host)
+                      .find(
+                          (effect) =>
+                              effect.definition === pendingTremble && effect.lifecycle === "ACTIVE",
+                      );
+        if (mark) {
+            battle = effects.remove(battle, ref(mark), "CONSUMED");
+        }
+
+        const heavyPunch = roll(battle);
+
+        return {
+            state: heavyPunch.state,
+            value: { heavyPunch: heavyPunch.value, trembleTicks: mark ? trembleTicks : null },
+        };
+    };
+}
+
+export function applyPunchEffects(
+    battle: State,
+    source: Ref<Unit>,
+    target: Ref<Unit>,
+    { heavyPunch, trembleTicks }: Round,
+) {
+    const unit = target.get(battle)!;
+    if (heavyPunch && offense.hasOffense(unit)) {
+        battle = effects.install(battle, ref(unit), heavyPunch.attackReduction, {
+            source,
+            scopes: [],
+            expiration: effects.duration(heavyPunch.durationTicks),
+            enabled: true,
+            durable: false,
+            resistable: false,
+        }).state;
+    }
+
+    return trembleTicks !== null &&
+        !hasImmunity(battle, target, trembleImmunity) &&
+        source.get(battle)?.lifecycle === "ACTIVE" &&
+        target.get(battle)?.lifecycle === "ACTIVE"
+        ? applyTremble(battle, source, target, trembleTicks)
+        : battle;
 }

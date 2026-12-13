@@ -8,6 +8,7 @@
 
 ## 共享程序与边界
 
+- 普攻和 S1 强化轮共用[近战普攻槽](../../../../../src/content/operators/common/attack.ts)与 `melee` 选敌，强化轮另用 `hasMeleeTarget` 检查目标。各自保留攻击轮的抽样和命中前处理。[杰克](../../../../../src/content/operators/guard/fighter/jackie/attack.ts)直接按倍率结算。[山](../../../../../src/content/operators/guard/fighter/mountain/talent.ts)选到目标后先消费已有的战栗标记，再为已解锁的巨力重拳抽样一次，整轮共用倍率和减攻效果。[贝洛内](../../../../../src/content/operators/guard/fighter/bellone/attack.ts)按轮确定倍率、逐击施加家族手段。
 - [module.ts](../../../../../src/content/operators/guard/fighter/module.ts) 的 `createModuleY` 维护条件攻速，`moduleYHooks` 按模组配置在入场时装配。门槛遵循项目数值精度，独立于精力充沛。
 - 闪避成功后的攻速、反击与战栗分别归杰克、山。高阶模组对天赋的替换由各自的参数解析和天赋程序处理。
 

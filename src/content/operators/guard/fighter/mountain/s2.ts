@@ -10,7 +10,8 @@ import * as range from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
-import { createNormal, punch, slot } from "./attack.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
+import { createNormal, punch } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Round } from "./talent.js";
 import type { Mountain } from "./unit.js";
@@ -21,7 +22,7 @@ export function createS2(
 ) {
     const normal = createNormal(parameters);
     const sweep = createPrepared<object, Round, Mountain>({
-        ...slot,
+        ...normalMeleeSlot,
         id: "mountain/sweep",
         ...punch(parameters, {
             duration: () => 18,
@@ -29,6 +30,7 @@ export function createS2(
             count: (unit) =>
                 Math.max(1, blocker.resolveCapacity(unit.definition.blocker, unit.blocker)),
             scale: 1,
+            chanceOverride: null,
         }),
     });
     const id = "mountain/stance";
@@ -69,14 +71,14 @@ export function createS2(
         onEnable: (battle, self) => update(battle, self.ref.host, apply),
         onDisable: (battle, self) => update(battle, self.ref.host, clear),
     };
-    const current = (battle: State, host: Ref<Unit>) =>
+    const currentStance = (battle: State, host: Ref<Unit>) =>
         effects
             .forHost(battle, host)
             .find((e) => e.definition === stance && e.lifecycle !== "ENDING");
     const definition: Definition<object, object, Mountain> = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
             startup: null,
@@ -85,7 +87,7 @@ export function createS2(
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
             onStart(battle, host, self) {
-                const previous = current(battle, host);
+                const previous = currentStance(battle, host);
                 battle = previous
                     ? effects.remove(battle, ref(previous), "TOGGLED")
                     : effects.install(battle, host, stance, {
@@ -120,9 +122,11 @@ export function createS2(
         skill: definition,
         action: {
             definitions: [normal, sweep],
-            select: (state: State, unit: Mountain) => ({
-                state,
-                value: [current(state, ref(unit))?.lifecycle === "ACTIVE" ? sweep.id : normal.id],
+            select: (battle: State, self: Mountain) => ({
+                state: battle,
+                value: [
+                    currentStance(battle, ref(self))?.lifecycle === "ACTIVE" ? sweep.id : normal.id,
+                ],
             }),
         },
     };

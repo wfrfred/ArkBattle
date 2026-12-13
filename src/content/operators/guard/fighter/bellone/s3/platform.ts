@@ -24,7 +24,7 @@ export function excludesDeparture(battle: State, pair: Pair) {
 export function keepPlatform(
     battle: State,
     leaving: Ref<Unit & Occupancy>,
-    operation: (state: State) => State,
+    operation: (battle: State) => State,
 ) {
     const pair = leaving.get(battle)?.occupancy.pair;
     if (!pair) {

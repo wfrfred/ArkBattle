@@ -7,7 +7,8 @@ import { update } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
-import { createNormal, normalSlot, punch } from "./attack.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
+import { createNormal, punch } from "./attack.js";
 import type { DodgeReaction } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Jackie } from "./unit.js";
@@ -16,7 +17,7 @@ function base(skill: Parameters["skill"]) {
     return {
         id: skill.id,
         sp: skill.sp,
-        initialize: (state: BattleState) => ({ state, value: {} }),
+        initialize: (battle: BattleState) => ({ state: battle, value: {} }),
     };
 }
 
@@ -52,8 +53,8 @@ function createFocus(
                 state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart(state, host, self) {
-                state = install(state, host, evade, {
+            onStart(battle, host, self) {
+                battle = install(battle, host, evade, {
                     source: host,
                     scopes: [ref(self)],
                     resistable: false,
@@ -63,42 +64,42 @@ function createFocus(
                 }).state;
 
                 if (
-                    ref(self).get(state)?.lifecycle !== "ACTIVE" ||
-                    host.get(state)?.lifecycle !== "ACTIVE"
+                    ref(self).get(battle)?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE"
                 ) {
-                    return state;
+                    return battle;
                 }
 
-                const current = host.get(state)!.action.actions.get(normal)!.execution;
+                const current = host.get(battle)!.action.actions.get(normal)!.execution;
                 if (current?.lifecycle === "ACTIVE") {
-                    state = actions.cancel(state, ref(current), "INTERRUPTED");
+                    battle = actions.cancel(battle, ref(current), "INTERRUPTED");
                 }
                 if (
-                    ref(self).get(state)?.lifecycle !== "ACTIVE" ||
-                    host.get(state)?.lifecycle !== "ACTIVE"
+                    ref(self).get(battle)?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE"
                 ) {
-                    return state;
+                    return battle;
                 }
 
-                state = update(state, host, apply);
+                battle = update(battle, host, apply);
 
                 return actions.clearCooldown(
-                    state,
-                    ref(host.get(state)!.action.actions.get(counter)!),
+                    battle,
+                    ref(host.get(battle)!.action.actions.get(counter)!),
                 );
             },
-            onEnd(state, host) {
-                const current = host.get(state)!.action.actions.get(counter)!.execution;
+            onEnd(battle, host) {
+                const current = host.get(battle)!.action.actions.get(counter)!.execution;
                 if (current?.lifecycle === "ACTIVE") {
-                    state = actions.cancel(state, ref(current), "INTERRUPTED");
+                    battle = actions.cancel(battle, ref(current), "INTERRUPTED");
                 }
 
-                state = update(state, host, clear);
-                const unit = host.get(state);
+                battle = update(battle, host, clear);
+                const unit = host.get(battle);
 
                 return unit?.lifecycle === "ACTIVE"
-                    ? actions.clearCooldown(state, ref(unit.action.actions.get(normal)!))
-                    : state;
+                    ? actions.clearCooldown(battle, ref(unit.action.actions.get(normal)!))
+                    : battle;
             },
         },
     };
@@ -106,7 +107,7 @@ function createFocus(
 
 function createCounter(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     return createPrepared<object, object, Jackie>({
-        ...normalSlot,
+        ...normalMeleeSlot,
         id: "jackie/strike-back",
         ...punch(skill.attackScale, 20, (unit) => unit.skill.activation?.lifecycle === "ACTIVE"),
     });
@@ -116,22 +117,22 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
     const normal = createNormal((unit) => unit.skill.activation?.lifecycle !== "ACTIVE");
     const counter = createCounter(skill);
 
-    const afterDodge: DodgeReaction = (state, host) => {
-        const unit = host.get(state);
+    const afterDodge: DodgeReaction = (battle, host) => {
+        const unit = host.get(battle);
         if (unit?.skill.activation?.lifecycle !== "ACTIVE") {
-            return state;
+            return battle;
         }
 
-        return actions.start(state, ref(unit.action.actions.get(counter)!)).state;
+        return actions.start(battle, ref(unit.action.actions.get(counter)!)).state;
     };
 
     return {
         afterDodge,
         action: {
             definitions: [normal, counter],
-            select: (state, unit) => ({
-                state,
-                value: unit.skill.activation !== null ? [] : [normal.id],
+            select: (battle, self) => ({
+                state: battle,
+                value: self.skill.activation !== null ? [] : [normal.id],
             }),
         } satisfies Pick<actions.CapabilityDefinition<Jackie>, "definitions" | "select">,
         skill: createFocus(skill, normal, counter),

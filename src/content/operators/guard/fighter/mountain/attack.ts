@@ -13,24 +13,17 @@ import {
     type AttackTriggers,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
 import type { Mountain } from "./unit.js";
 import type { Parameters } from "./parameters.js";
-import { createPunch, type Round } from "./talent.js";
-
-export const slot = {
-    id: "normal-attack",
-    normalAttack: true,
-    period: { type: "ATTACK_SPEED" },
-    applyWay: "MELEE",
-    initialize: (state: State) => ({ state, value: {} }),
-} as const;
+import { applyPunchEffects, createPunchSampler, type Round } from "./talent.js";
 
 interface Form {
     readonly duration: (unit: Mountain) => number;
     readonly triggers: AttackTriggers;
     readonly count: (unit: Mountain) => number;
     readonly scale: number;
-    readonly chance?: number;
+    readonly chanceOverride: number | null;
     readonly beforeHit?: (
         battle: State,
         host: Ref<Mountain>,
@@ -43,7 +36,7 @@ export function punch(
     parameters: Parameters,
     form: Form,
 ): Pick<PreparedAttackDefinition<object, Round, Mountain>, "prepare" | "onStart" | "output"> {
-    const talent = createPunch(parameters, form.chance);
+    const samplePunch = createPunchSampler(parameters, form.chanceOverride);
 
     return {
         prepare(battle, host) {
@@ -53,7 +46,7 @@ export function punch(
                 return { state: battle, value: null };
             }
 
-            const sample = talent.sample(battle, host);
+            const sample = samplePunch(battle, host);
 
             return {
                 state: sample.state,
@@ -75,10 +68,10 @@ export function punch(
         onStart: faceTarget,
         output(battle, host, self, _action, segment) {
             const { round } = self.state;
-            const multiplier = form.scale * talent.scale(round.data);
-            const active = (state: State) =>
-                host.get(state)?.lifecycle === "ACTIVE" &&
-                ref(self).get(state)?.lifecycle === "ACTIVE";
+            const multiplier = form.scale * (round.data.heavyPunch?.scale ?? 1);
+            const active = (battle: State) =>
+                host.get(battle)?.lifecycle === "ACTIVE" &&
+                ref(self).get(battle)?.lifecycle === "ACTIVE";
 
             for (const target of round.targets) {
                 if (!active(battle)) {
@@ -88,7 +81,7 @@ export function punch(
                     continue;
                 }
 
-                battle = talent.attach(battle, host, target, round.data);
+                battle = applyPunchEffects(battle, host, target, round.data);
 
                 if (form.beforeHit && active(battle) && canReceiveHp(battle, target)) {
                     battle = form.beforeHit(battle, host, target, segment);
@@ -127,9 +120,13 @@ export function normalPunch(parameters: Parameters) {
         triggers: [{ type: "RELEASE", offsetTicks: 5 }],
         count: () => 1,
         scale: 1,
+        chanceOverride: null,
     });
 }
 
 export function createNormal(parameters: Parameters) {
-    return createPrepared<object, Round, Mountain>({ ...slot, ...normalPunch(parameters) });
+    return createPrepared<object, Round, Mountain>({
+        ...normalMeleeSlot,
+        ...normalPunch(parameters),
+    });
 }

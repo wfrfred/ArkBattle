@@ -46,7 +46,7 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
         hooks: Hooks.empty().set(units.entered, {
             id: "bellone/bond",
             priority: 0,
-            invoke(state, unit) {
+            invoke(battle, unit) {
                 if (hasTargetable(unit)) {
                     const host = ref(unit);
 
@@ -58,7 +58,7 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
                         coldImmunity,
                         sleepImmunity,
                     ]) {
-                        state = install(state, host, effect, {
+                        battle = install(battle, host, effect, {
                             source: host,
                             scopes: [],
                             enabled: true,
@@ -69,7 +69,7 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
                     }
                 }
 
-                return { state, value: undefined };
+                return { state: battle, value: undefined };
             },
         }),
     } as const;

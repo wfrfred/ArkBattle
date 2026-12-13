@@ -85,7 +85,7 @@ export function select(battle: State, unit: Bellone, journey: Journey) {
 
 function dismiss(battle: State, bond: Journey["bond"]) {
     return bond
-        ? keepPlatform(battle, bond, (state) => remove(state, bond, { reason: "SCRIPT" }))
+        ? keepPlatform(battle, bond, (battle) => remove(battle, bond, { reason: "SCRIPT" }))
         : battle;
 }
 
@@ -166,7 +166,7 @@ export function move(
     battle = keepPlatform(
         battle,
         host,
-        (state) => redeploy(state, host, destination, null, "SELF").state,
+        (battle) => redeploy(battle, host, destination, null, "SELF").state,
     );
 
     if (saved.value.get(battle)) {
@@ -177,7 +177,7 @@ export function move(
     return battle;
 }
 
-export function restore(battle: State, host: Ref<Bellone>, skill: skills.Skill<object, Pursuit>) {
+export function restore(battle: State, host: Ref<Bellone>, self: skills.Skill<object, Pursuit>) {
     const card = host.get(battle)!.deployable.card;
     if (!card) {
         return battle;
@@ -215,7 +215,7 @@ export function restore(battle: State, host: Ref<Bellone>, skill: skills.Skill<o
         return battle;
     }
 
-    const resumed = skills.resume(battle, ref(skill), saved.resume);
+    const resumed = skills.resume(battle, ref(self), saved.resume);
 
     return resumed.value ? resumed.state : dismiss(resumed.state, saved.resume.state.bond);
 }
@@ -254,12 +254,12 @@ export function anchor(
         setHook(removing, {
             id: "bellone/release-bond",
             priority: 0,
-            invoke(state, departure) {
+            invoke(battle, departure) {
                 const moving =
                     departure.reason === "REDEPLOY_SELF" &&
-                    pending(state, card)?.state.transfer?.from === host;
+                    pending(battle, card)?.state.transfer?.from === host;
 
-                return { state: moving ? state : dismiss(state, bond), value: undefined };
+                return { state: moving ? battle : dismiss(battle, bond), value: undefined };
             },
         }),
     );

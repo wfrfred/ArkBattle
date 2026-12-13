@@ -19,7 +19,8 @@ import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { lossCommitted } from "../../../../../../core/unit/capability/vitality/index.js";
 import { createPrepared } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
-import { createNormal, slot, strike } from "../attack.js";
+import { normalMeleeSlot } from "../../../../common/attack.js";
+import { createNormal, normalTiming, strike } from "../attack.js";
 import type { Journey, Pursuit } from "../card.js";
 import type { Parameters, S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
@@ -111,30 +112,30 @@ function resume(battle: State, host: Ref<Bellone>, self: skills.Activation<Pursu
             setHook(actions.released, {
                 id,
                 priority: 0,
-                invoke(state) {
-                    const current = active.get(state);
+                invoke(battle) {
+                    const current = active.get(battle);
                     if (current?.lifecycle === "ACTIVE") {
-                        state = skills.setActivationState(state, active, {
+                        battle = skills.setActivationState(battle, active, {
                             ...current.state,
                             idle: 0,
-                            checkAt: state.tick + skill.interval,
+                            checkAt: battle.tick + skill.interval,
                         });
                     }
 
-                    return { state, value: undefined };
+                    return { state: battle, value: undefined };
                 },
             }),
             setHook(lossCommitted, {
                 id,
                 priority: 0,
-                invoke(state, { application, received }) {
+                invoke(battle, { application, received }) {
                     const lethal =
                         application.after.hp === 1 && application.before.hp <= received.amount;
-                    if (lethal && active.get(state)?.lifecycle === "ACTIVE") {
-                        state = skills.cancel(state, active, "LETHAL_DAMAGE");
+                    if (lethal && active.get(battle)?.lifecycle === "ACTIVE") {
+                        battle = skills.cancel(battle, active, "LETHAL_DAMAGE");
                     }
 
-                    return { state, value: undefined };
+                    return { state: battle, value: undefined };
                 },
             }),
         ),
@@ -148,10 +149,11 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
     const normal = createNormal(talent);
     const begin = startup.create("bellone/s3-begin", 5);
     const attack = createPrepared({
-        ...slot,
+        ...normalMeleeSlot,
         id: "bellone/pursuit",
         ...strike(talent, {
-            sample(battle) {
+            timing: normalTiming,
+            sampleScale(battle) {
                 const rolled = rng.chance(battle, skill.chance);
 
                 return { state: rolled.state, value: rolled.value ? skill.scale : 1 };
@@ -162,7 +164,7 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
     const definition: skills.Definition<ReturnTrip, Pursuit, Bellone> = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: { returning: null } }),
+        initialize: (battle) => ({ state: battle, value: { returning: null } }),
         onEnter: restore,
         onTick(battle, host, self) {
             const trip = self.state.returning;
@@ -191,13 +193,13 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
             onStart: (battle, host, self) => beginFlight(battle, host, self, true),
             onResume: (battle, host, self) => resume(battle, host, self, skill),
             onTick: (battle, host, self) => advance(battle, host, self, skill),
-            onEnd: (battle, host, self, reference, end) =>
+            onEnd: (battle, host, self, skillRef, end) =>
                 host.get(battle)?.lifecycle === "ACTIVE"
                     ? returnHome(
                           battle,
                           host,
                           self.state,
-                          reference,
+                          skillRef,
                           end.type === "CANCELLED" && end.reason === "LETHAL_DAMAGE",
                       )
                     : battle,
@@ -208,9 +210,9 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
         skill: definition,
         action: {
             definitions: [normal, begin, attack],
-            select: (state: State, unit: Bellone) => ({
-                state,
-                value: [unit.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
+            select: (battle: State, self: Bellone) => ({
+                state: battle,
+                value: [self.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
             }),
         },
     };

@@ -9,18 +9,8 @@ import {
     type PreparedAttackDefinition,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
 import type { Jackie } from "./unit.js";
-
-export const normalSlot = {
-    id: "normal-attack",
-    normalAttack: true,
-    period: { type: "ATTACK_SPEED" },
-    applyWay: "MELEE",
-    initialize: (state) => ({ state, value: {} }),
-} satisfies Pick<
-    PreparedAttackDefinition<object, object, Jackie>,
-    "id" | "normalAttack" | "period" | "applyWay" | "initialize"
->;
 
 export function punch(
     scale: number,
@@ -50,13 +40,13 @@ export function punch(
             };
         },
         onStart: faceTarget,
-        output: (state, host, self) => {
+        output: (battle, host, self) => {
             const target = self.state.round.targets[0];
-            if (!canReceiveHp(state, target)) {
-                return state;
+            if (!canReceiveHp(battle, target)) {
+                return battle;
             }
 
-            const source = host.get(state)!;
+            const source = host.get(battle)!;
             const request = createRequest({
                 attackHit: roundHit(self.state.round),
                 source: host,
@@ -64,11 +54,11 @@ export function punch(
                 applyWay: "MELEE",
                 parameters: {
                     type: "PHYSICAL",
-                    attack: { power: resolveAttack(state, source), multiplier: scale },
+                    attack: { power: resolveAttack(battle, source), multiplier: scale },
                 },
             });
 
-            return deal(state, request).state;
+            return deal(battle, request).state;
         },
     } satisfies Pick<
         PreparedAttackDefinition<object, object, Jackie>,
@@ -78,7 +68,7 @@ export function punch(
 
 export function createNormal(eligible: (unit: Jackie) => boolean = () => true) {
     return createPrepared<object, object, Jackie>({
-        ...normalSlot,
+        ...normalMeleeSlot,
         ...punch(1, 22, eligible),
     });
 }

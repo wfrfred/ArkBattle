@@ -18,7 +18,7 @@ import { create, roundHit, resetAttack, faceTarget } from "../../../../common/ac
 import * as startup from "../../../../common/actions/startup.js";
 import * as single from "../../../../common/projectiles/single-target.js";
 import { melee } from "../../../../common/targeting.js";
-import { createNormal } from "./attack.js";
+import { createNormal, normalTiming } from "./attack.js";
 import { createTactics, extended } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Bellone } from "./unit.js";
@@ -34,11 +34,11 @@ export function createS2(
 ) {
     const normal = createNormal(talent);
     const begin = startup.create("bellone/s2-begin", 5);
-    const apply = createTactics(talent);
+    const applyTactics = createTactics(talent);
     const launch = single.create<Bellone, Shot>(
         { id: "projectile_chr_demetr_s2", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         (battle, source, target, snapshot) => {
-            battle = apply(battle, source, target);
+            battle = applyTactics(battle, source, target);
 
             if (!canReceiveHp(battle, target)) {
                 return battle;
@@ -66,19 +66,15 @@ export function createS2(
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
         hitType: "PHYSICAL",
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 24,
-            triggers: [{ type: "RELEASE", offsetTicks: 10 }],
-            minScale: 0.1,
-            maxScale: null,
-        },
+        timing: normalTiming,
         onStart: faceTarget,
-        select: (state, host) => {
-            const unit = host.get(state)!;
+        select(battle, host) {
+            const unit = host.get(battle)!;
 
-            return { state, value: melee(state, unit, range.resolveRange(unit), skill.targets) };
+            return {
+                state: battle,
+                value: melee(battle, unit, range.resolveRange(unit), skill.targets),
+            };
         },
         output(battle, host, self) {
             for (const target of self.state.round.targets) {
@@ -111,7 +107,7 @@ export function createS2(
     const definition: Definition<object, object, Bellone> = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
             startup: begin.id,
@@ -157,9 +153,9 @@ export function createS2(
         skill: definition,
         action: {
             definitions: [normal, begin, attack],
-            select: (state: State, unit: Bellone) => ({
-                state,
-                value: [unit.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
+            select: (battle: State, self: Bellone) => ({
+                state: battle,
+                value: [self.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
             }),
         },
     };

@@ -26,7 +26,7 @@ const reselect: effects.Definition<object, Unit> = {
 };
 const listener: effects.Definition<object, Unit> = {
     id: "bellone/watch",
-    group: { id: "bellone/watch", type: "EXTEND", partition: (_state, source) => source },
+    group: { id: "bellone/watch", type: "EXTEND", partition: (_battle, source) => source },
     initialize: () => ({}),
     onEnable(battle, self) {
         return update(
@@ -35,15 +35,15 @@ const listener: effects.Definition<object, Unit> = {
             setHook(removing, {
                 id: `@effect/${self.id}/watch`,
                 priority: 0,
-                invoke(state, { unit, reason }) {
+                invoke(battle, { unit, reason }) {
                     const owner = self.source!;
                     if (
                         reason === "DEATH" &&
                         hasVitality(unit) &&
                         unit.vitality.health.hp === 0 &&
-                        owner.get(state)?.lifecycle === "ACTIVE"
+                        owner.get(battle)?.lifecycle === "ACTIVE"
                     ) {
-                        state = effects.install(state, owner, reselect, {
+                        battle = effects.install(battle, owner, reselect, {
                             source: owner,
                             scopes: [],
                             expiration: { type: "INFINITE" },
@@ -53,7 +53,7 @@ const listener: effects.Definition<object, Unit> = {
                         }).state;
                     }
 
-                    return { state, value: undefined };
+                    return { state: battle, value: undefined };
                 },
             }),
         );

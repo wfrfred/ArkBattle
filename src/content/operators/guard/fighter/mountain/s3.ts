@@ -10,7 +10,8 @@ import { push, shiftable } from "../../../../../core/unit/capability/shifting/in
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { createNormal, punch, slot } from "./attack.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
+import { createNormal, punch } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Round } from "./talent.js";
 import type { Mountain } from "./unit.js";
@@ -22,7 +23,7 @@ export function createS3(
     const normal = createNormal(parameters);
     const begin = startup.create("mountain/s3-begin", 5);
     const attack = createPrepared<object, Round, Mountain>({
-        ...slot,
+        ...normalMeleeSlot,
         id: "mountain/quake",
         ...punch(parameters, {
             duration: (unit) => (unit.occupancy.direction === "UP" ? 37 : 38),
@@ -32,7 +33,7 @@ export function createS3(
             ],
             count: () => skill.targets,
             scale: 1,
-            chance: skill.chance,
+            chanceOverride: skill.chance,
             beforeHit(battle, host, target, segment) {
                 const unit = target.get(battle)!;
                 if (segment !== 1 || !shiftable.hasShiftable(unit)) {
@@ -68,7 +69,7 @@ export function createS3(
     const definition: Definition<object, object, Mountain> = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (state) => ({ state, value: {} }),
+        initialize: (battle) => ({ state: battle, value: {} }),
         activation: {
             trigger: "MANUAL",
             startup: begin.id,
@@ -94,9 +95,9 @@ export function createS3(
         skill: definition,
         action: {
             definitions: [normal, begin, attack],
-            select: (state: State, unit: Mountain) => ({
-                state,
-                value: [unit.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
+            select: (battle: State, self: Mountain) => ({
+                state: battle,
+                value: [self.skill.activation?.lifecycle === "ACTIVE" ? attack.id : normal.id],
             }),
         },
     };

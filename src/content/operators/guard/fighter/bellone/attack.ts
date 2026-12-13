@@ -1,4 +1,4 @@
-import type { State } from "../../../../../core/battle/index.js";
+import type { Result, State } from "../../../../../core/battle/index.js";
 import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -10,19 +10,21 @@ import {
     createPrepared,
     faceTarget,
     type PreparedAttackDefinition,
-    type AttackTriggers,
+    type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
 import { melee } from "../../../../common/targeting.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
 import type { Bellone } from "./unit.js";
 import type { Parameters } from "./parameters.js";
 import { createTactics } from "./talent.js";
 
-export const slot = {
-    id: "normal-attack",
-    normalAttack: true,
-    period: { type: "ATTACK_SPEED" },
-    applyWay: "MELEE",
-    initialize: (state: State) => ({ state, value: {} }),
+export const normalTiming = {
+    type: "SCALED",
+    beginTicks: 0,
+    durationTicks: 24,
+    triggers: [{ type: "RELEASE", offsetTicks: 10 }],
+    minScale: 0.1,
+    maxScale: null,
 } as const;
 
 export interface Hit {
@@ -30,20 +32,16 @@ export interface Hit {
 }
 
 interface Strike {
-    readonly beforeHit?: (
-        battle: State,
-        source: Ref<Bellone>,
-        target: Ref<Unit & Vitality>,
-    ) => State;
-    readonly sample: (battle: State) => { state: State; value: number };
-    readonly triggers?: AttackTriggers;
+    readonly beforeHit?: (battle: State, host: Ref<Bellone>, target: Ref<Unit & Vitality>) => State;
+    readonly sampleScale: (battle: State) => Result<number>;
+    readonly timing: ScaledAttackTiming;
 }
 
 export function strike(
     talent: Parameters["tactics"],
     form: Strike,
 ): Pick<PreparedAttackDefinition<object, Hit, Bellone>, "prepare" | "onStart" | "output"> {
-    const apply = createTactics(talent);
+    const applyTactics = createTactics(talent);
 
     return {
         prepare(battle, host) {
@@ -53,21 +51,14 @@ export function strike(
                 return { state: battle, value: null };
             }
 
-            const sample = form.sample(battle);
+            const sample = form.sampleScale(battle);
 
             return {
                 state: sample.state,
                 value: {
                     targets,
                     hitType: "PHYSICAL",
-                    timing: {
-                        type: "SCALED",
-                        beginTicks: 0,
-                        durationTicks: 24,
-                        triggers: form.triggers ?? [{ type: "RELEASE", offsetTicks: 10 }],
-                        minScale: 0.1,
-                        maxScale: null,
-                    },
+                    timing: form.timing,
                     data: { scale: sample.value },
                 },
             };
@@ -91,7 +82,7 @@ export function strike(
                 }
             }
 
-            battle = apply(battle, host, target);
+            battle = applyTactics(battle, host, target);
             const unit = host.get(battle);
             if (
                 unit?.lifecycle !== "ACTIVE" ||
@@ -122,9 +113,12 @@ export function strike(
 }
 
 export function normalStrike(talent: Parameters["tactics"]) {
-    return strike(talent, { sample: (state) => ({ state, value: 1 }) });
+    return strike(talent, {
+        timing: normalTiming,
+        sampleScale: (battle) => ({ state: battle, value: 1 }),
+    });
 }
 
 export function createNormal(talent: Parameters["tactics"]) {
-    return createPrepared({ ...slot, ...normalStrike(talent) });
+    return createPrepared({ ...normalMeleeSlot, ...normalStrike(talent) });
 }
