@@ -2,20 +2,22 @@
 
 ## 分支特性与一级模组
 
-- 基础（`blessing`）：普通攻击为法术伤害，技能激活后换为友方治疗，治疗基数为攻击力的75%（已实现；`char_343_tknogi` 的 `heal_scale`；遥还显式配置攻击／治疗各一名）。
-- **BLS-X**：基础治疗倍率提高为1（已实现夏栎；`uniequip_002_quercu` 的 `heal_scale`）。
-- **BLS-Y**：攻击和治疗的上限均为两名，保留75%治疗倍率（待支持）。淬羽赫默 `uniequip_003_slent2` 的 `attack@max_target=2` 另有隐藏天赋键10；遥／撷英调香师的 trait 同时给出 `attack@max_target`、`attack@max_target_heal`（如 `uniequip_002_haruka`），撷英调香师 `uniequip_002_flwr2` 另由隐藏 `10_root` 提供 `max_target_heal=2`；实际技能中的名单与独立倍率绑定待证。
+- 普通攻击按仇恨选择范围内地面或空中 DEFAULT 敌方，发射法术追踪弹。技能激活后切为普通治疗，优先选择范围内可受疗、生命比例最低的 DEFAULT 友军（含自己），比例相同按仇恨排序。基础各一名，治疗按攻击力的 75%。
+- **BLS-X** 将治疗倍率改为 1。夏栎和淬羽赫默按所选特性解析。
+- **BLS-Y** 维持 75% 治疗倍率，攻击与治疗分别可选两人。赫默的两种选择都读 `attack@max_target`，遥另读 `attack@max_target_heal`。遥的技能增量叠加在对应上限上。撷英调香师另有隐藏天赋 `10_root`，本分支尚未接入该角色。
+- 依据见 [Case 97](../../../../research/cases/97-abjurer-sanctuary-and-bubbles.md)、[原表](../../../../research/evidence/b6-abjurer-20261211/tables.json)和[实际选择器及技能绑定](../../../../research/evidence/b6-abjurer-20261211/prefabs.json)。
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/supporter/abjurer/action.ts) 的 `createNormal` 按普通仇恨发射单目标地空法术弹。`selectHealTarget` 在范围内可受疗的 DEFAULT 友军（包括自身）中优先选择血比最低的一名，同血比按仇恨排序。夏栎两个技能共用[单目标追踪治疗](../../../common/README.md)的发射采样与命中结算。
-- `select` 根据 Skill Activation 选择普通攻击或治疗行动；具体技能负责模式切换、取消与冷却处理，附加的庇护、治疗成功回技等留给个人机制，分支名称不赋予所有友方庇护。
-- 当前两种模式各固定一名；BLS-Y 是攻击和治疗各自的名额变化轴，需核对其选择及技能实际配置后扩展，不先行将所有角色技能统一成一种治疗形态。
+- [action.ts](../../../../../src/content/operators/supporter/abjurer/action.ts) 的 `createNormal` 和 `createRestore` 各自按名额锁定，按名单逐人发弹。同一攻击轮共用命中样本。弹道命中取当前攻击力，来源已离场时回退发射样本。夏栎用同一 `selectHealTargets(1)` 和[单目标治疗配方](../../../common/README.md)保留 S2 命中回技。
+- 角色负责开场、模式切换、冷却、攻击时序及伴随输出。庇护统一用标准 `shelter` 竞争，触发、重挂和残留由各自天赋维护。遥的浮泡另选受益者，普通治疗上限不会改变给泡数。
 
 ## 已接入干员
 
 - [夏栎](quercus.md)
+- [淬羽赫默与夜灯](silence-the-paradigmatic.md)
+- [遥](haruka.md)
 
 ## 分支验收
 
-- L3 [护佑者](../../../../../test/content/operators/supporter/abjurer/abjurer.test.js)：S1 治疗形态、特性倍率及主动停止；个体技能、天赋见夏栎验收，BLS-Y 尚无验收。
+[L3 护佑者](../../../../../test/content/operators/supporter/abjurer/abjurer.test.js)覆盖模式切换、X 治疗倍率、Y 双攻双疗和低血比优先。

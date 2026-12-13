@@ -13,7 +13,7 @@ const timing = {
 } as const;
 
 export function createNormal() {
-    return abjurer.createNormal("projectile_quercu", 10, timing);
+    return abjurer.createNormal("projectile_quercu", 10, timing, 1);
 }
 
 export function createRestoreParameters(
@@ -32,6 +32,6 @@ export function createRestoreParameters(
             triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
         },
         multiplier: healScale,
-        select: abjurer.selectHealTarget,
+        select: abjurer.selectHealTargets(1),
     };
 }
