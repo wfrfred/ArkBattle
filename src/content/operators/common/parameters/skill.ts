@@ -16,14 +16,14 @@ import {
     type SkillSelection,
 } from "./configuration.js";
 
-interface SkillSpData {
+export interface SkillSpData {
     readonly spType: unknown;
     readonly initial: number;
     readonly maxCharges: number;
     readonly increment: number;
 }
 
-interface SkillLevel {
+export interface SkillLevel {
     readonly blackboard: Blackboard;
     readonly spData: SkillSpData;
     readonly cost: number;
@@ -116,7 +116,7 @@ export function resolveSp(
     };
 }
 
-function parseSkillLevel(selected: JsonObject, ranges: Tables["ranges"]): SkillLevel {
+export function parseSkillLevel(selected: JsonObject, ranges: Tables["ranges"]): SkillLevel {
     switch (selected.durationType) {
         case "NONE":
         case 0:

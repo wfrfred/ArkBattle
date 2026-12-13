@@ -1,18 +1,18 @@
-import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
+import type { State as BattleState } from "../../../../core/battle/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { at } from "../../../../core/battlefield/occupancy.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
 import { containsTile } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
-import { hasRange } from "../../../../core/unit/capability/range/index.js";
+import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
+import { hasRange, resolveRangeTiles } from "../../../../core/unit/capability/range/index.js";
 import { entered, removing, ref, remove, type Unit } from "../../../../core/unit/index.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
 import { activeOwner, ownerOf, requireActiveOwner, type Owner } from "../../common/summon-owner.js";
 import { reinforcements } from "./owner.js";
-import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
 
 export function lowlandSite(battle: BattleState, position: TilePosition): boolean {
     const tile = getTile(battle.battlefield.map, position);
@@ -24,7 +24,21 @@ export function lowlandSite(battle: BattleState, position: TilePosition): boolea
     );
 }
 
-function createCard(owner: Owner, cooldown: number): card.Definition<object, "DEFAULT"> {
+export function allSite(battle: BattleState, position: TilePosition): boolean {
+    const tile = getTile(battle.battlefield.map, position);
+
+    return (
+        tile !== undefined &&
+        tile.state.placement !== "NONE" &&
+        (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
+    );
+}
+
+function createCard(
+    owner: Owner,
+    cooldown: number,
+    site: typeof lowlandSite,
+): card.Definition<object, "DEFAULT"> {
     const resolveOwner = activeOwner(owner);
 
     return {
@@ -42,11 +56,11 @@ function createCard(owner: Owner, cooldown: number): card.Definition<object, "DE
                 hasRange(host) &&
                 hasOccupancy(host) &&
                 request.direction === null &&
-                lowlandSite(battle, request.tilePosition) &&
+                site(battle, request.tilePosition) &&
                 at(battle.battlefield, request.tilePosition)?.support == null &&
                 containsTile(
                     host.occupancy.tile,
-                    host.range.tiles,
+                    resolveRangeTiles(host),
                     host.occupancy.direction,
                 )(request.tilePosition)
             );
@@ -60,6 +74,7 @@ export function supplyHooks(
     tokenId: string,
     cooldown: number,
     createUnit: (owner: Owner) => (Unit & Deployable)["definition"],
+    site: typeof lowlandSite,
 ) {
     function findCard(battle: BattleState, owner: Owner) {
         return card
@@ -93,7 +108,7 @@ export function supplyHooks(
 
                 const initialized = card.initialize(battle, {
                     unitDefinition: createUnit(owner),
-                    definition: createCard(owner, cooldown),
+                    definition: createCard(owner, cooldown, site),
                 });
 
                 return { state: card.add(initialized.state, initialized.value), value: undefined };

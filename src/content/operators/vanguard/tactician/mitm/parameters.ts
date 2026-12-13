@@ -1,17 +1,14 @@
-import { value } from "../../../../../data/blackboard.js";
-import { record } from "../../../../../data/json.js";
-import type { Tables } from "../../../../../data/tables.js";
-import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import type { Placement } from "../../../../../core/placement.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
+import type { Placement } from "../../../../../core/placement.js";
+import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import { value } from "../../../../../data/blackboard.js";
+import type { Tables } from "../../../../../data/tables.js";
+import type { Attributes } from "../../../common/parameters/attributes.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
-import { parsePlacement, resolveStandard } from "../../../common/parameters/resolve.js";
-import { resolveAttributes, type Attributes } from "../../../common/parameters/attributes.js";
-import { resolveTalents } from "../../../common/parameters/talent.js";
-import { selectTrust } from "../../../common/parameters/trust.js";
-import { selectRange } from "../../../common/parameters/range.js";
+import { resolveStandard } from "../../../common/parameters/resolve.js";
 import { resolveSp } from "../../../common/parameters/skill.js";
+import { resolveToken, type TokenParameters } from "../token.js";
 
 export const operatorId = "char_4147_mitm";
 
@@ -19,10 +16,7 @@ export const tokenId = "token_10037_mitm_trshrb";
 
 const moduleId = "uniequip_002_mitm";
 
-export interface CarParameters {
-    readonly position: Placement;
-    readonly attributes: Attributes;
-    readonly range: readonly TilePosition[];
+export interface CarParameters extends TokenParameters {
     readonly refreshTicks: number;
     readonly liveBlock: number;
     readonly taunt: number;
@@ -68,18 +62,8 @@ export interface Parameters {
 
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables): Parameters {
     const standard = resolveStandard(operatorId, configuration, tables, [moduleId]);
-    const token = record(tables.characters[tokenId], "Mitm car record");
-    const attributes = resolveAttributes(
-        token,
-        {
-            elite: configuration.elite,
-            level: configuration.level,
-            potential: 1,
-        },
-        selectTrust(tables.favor, 0),
-        null,
-    );
-    const talents = resolveTalents(token, configuration, standard.module, "TOKEN");
+    const token = resolveToken(tokenId, configuration, tables, standard.module);
+    const { talents } = token;
     const talent = talents.find((item) => item.key === "1");
     const moduleTalent = talents.find((item) => item.key === "10");
     if (talent === undefined) {
@@ -122,9 +106,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         range: standard.range,
         blockedScale: value(standard.trait, "atk_scale"),
         car: {
-            position: parsePlacement(token.position),
-            attributes,
-            range: selectRange(token, tables.ranges, configuration.elite),
+            position: token.position,
+            attributes: token.attributes,
+            range: token.range,
             refreshTicks: secondsToTicks(value(tokenBoard, "interval")),
             liveBlock: value(tokenBoard, "block_cnt"),
             taunt: moduleTalent === undefined ? 0 : value(moduleTalent.blackboard, "taunt_level"),

@@ -18,12 +18,12 @@ import {
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
-import { base } from "./base.js";
-import { lowlandSite } from "../../card.js";
 import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { lowlandSite } from "../../card.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
+import { baseToken } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
-import { type CarParameters } from "../parameters.js";
+import { tokenId, type CarParameters } from "../parameters.js";
 
 const id = "mitm/wreck";
 const adjacent: readonly TilePosition[] = [
@@ -37,7 +37,7 @@ type Wreck = Unit &
     Blocker &
     vitality.Vitality &
     offense.Offense & {
-        readonly definition: ReturnType<typeof base>;
+        readonly definition: ReturnType<typeof baseToken>;
     };
 
 function definition(owner: Owner, parameters: CarParameters): Wreck["definition"] {
@@ -66,7 +66,7 @@ function definition(owner: Owner, parameters: CarParameters): Wreck["definition"
     );
 
     return {
-        ...base(owner, parameters),
+        ...baseToken(tokenId, owner, parameters),
         range: { tiles: [] },
         hooks: healFreeHooks.merge(blockedTaunt(parameters.taunt)).set(entered, {
             id,

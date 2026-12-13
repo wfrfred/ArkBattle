@@ -1,13 +1,13 @@
 import type { ActionCapability } from "../../../../../../core/unit/capability/action/index.js";
-import { actionAttributes } from "../../../../../common/capabilities.js";
 import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";
-import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
 import type { Facing } from "../../../../../../core/unit/capability/facing/index.js";
-import { base } from "./base.js";
+import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
+import { actionAttributes } from "../../../../../common/capabilities.js";
 import type { Owner } from "../../../../common/summon-owner.js";
 import { createRallyPoint, healFreeHooks, type RallyPoint } from "../../rally-point.js";
+import { baseToken } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
-import { type CarParameters } from "../parameters.js";
+import { tokenId, type CarParameters } from "../parameters.js";
 import { createNormal } from "./attack.js";
 import { clearDefense } from "./defense.js";
 import { scheduleWrecks } from "./wreck.js";
@@ -16,7 +16,7 @@ export type Car = RallyPoint &
     Sided &
     Offense &
     Facing &
-    ActionCapability<Car> & { readonly definition: ReturnType<typeof base> };
+    ActionCapability<Car> & { readonly definition: ReturnType<typeof baseToken> };
 
 export function createCarUnit(owner: Owner, parameters: CarParameters): Car["definition"] {
     const { attributes } = parameters;
@@ -26,7 +26,7 @@ export function createCarUnit(owner: Owner, parameters: CarParameters): Car["def
         spawn(clearDefense(battle, host), host),
     );
 
-    const definition = base(owner, parameters);
+    const definition = baseToken(tokenId, owner, parameters);
 
     return {
         ...definition,

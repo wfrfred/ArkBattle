@@ -1,10 +1,10 @@
+import { secondsToTicks } from "../../../../../core/tick.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
-import { secondsToTicks } from "../../../../../core/tick.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { supplyHooks } from "../card.js";
+import { lowlandSite, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
@@ -61,6 +61,7 @@ export function create(parameters: Parameters): Mitm["definition"] {
             tokenId,
             secondsToTicks(parameters.car.attributes.redeployTime),
             (owner) => createCarUnit(owner, parameters.car),
+            lowlandSite,
         ).merge(blockedDamage(parameters.blockedScale)),
     };
 }

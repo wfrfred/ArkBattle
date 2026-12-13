@@ -11,7 +11,7 @@ import * as deployable from "../../../../core/unit/capability/deployable/index.j
 import { setTiles, type Range } from "../../../../core/unit/capability/range/index.js";
 import * as targetable from "../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
-import { compose, entered, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { compose, entered, optional, ref, update, type Unit } from "../../../../core/unit/index.js";
 import { resetAttack } from "../../../common/actions/attack.js";
 
 export type RallyPoint = Unit &
@@ -19,8 +19,7 @@ export type RallyPoint = Unit &
     deployable.Deployable &
     Range &
     targetable.Targetable &
-    vitality.Vitality &
-    actions.ActionCapability & {
+    vitality.Vitality & {
         readonly definition: { readonly rallyPoint: true };
     };
 
@@ -54,10 +53,21 @@ export function selfDestruct(battle: BattleState, host: Ref<RallyPoint>): Battle
     }).state;
 }
 
+export function revive(battle: BattleState, host: Ref<RallyPoint>): BattleState {
+    const point = effects
+        .forHost(battle, host)
+        .find((effect) => effect.definition.id === id && effect.lifecycle === "ACTIVE");
+
+    return point === undefined ? battle : effects.remove(battle, ref(point), "REVIVED");
+}
+
+type Transition = (battle: BattleState, host: Ref<RallyPoint>) => BattleState;
+
 export function createRallyPoint(
     refreshTicks: number,
     block: number,
-    onPoint: (battle: BattleState, host: Ref<RallyPoint>) => BattleState,
+    onPoint: Transition,
+    onRevive?: Transition,
 ) {
     const normalBlock = blocker.setCapacityContribution({
         id: "tactician/live-block",
@@ -77,16 +87,15 @@ export function createRallyPoint(
                     targetable.setCategory("DEVICE"),
                     blocker.setCapacityContribution({ id, group: null, value: [{ type: "ZERO" }] }),
                     deployable.setRestriction(pointRestriction),
-                    actions.setRestriction(pointRestriction),
+                    optional(actions.hasAction, actions.setRestriction(pointRestriction)),
                     setTiles([]),
                 ),
             );
 
-            if (host.get(battle)?.lifecycle !== "ACTIVE") {
-                return battle;
+            const current = host.get(battle);
+            if (current?.lifecycle === "ACTIVE" && actions.hasAction(current)) {
+                battle = actions.cancelForUnit(battle, ref(current), "MODE_CHANGED");
             }
-
-            battle = actions.cancelForUnit(battle, host, "MODE_CHANGED");
 
             if (host.get(battle)?.lifecycle !== "ACTIVE") {
                 return battle;
@@ -131,12 +140,22 @@ export function createRallyPoint(
                     targetable.setCategory("DEFAULT"),
                     blocker.removeCapacityContribution(id),
                     deployable.removeRestriction(id),
-                    actions.removeRestriction(id),
+                    optional(actions.hasAction, actions.removeRestriction(id)),
                     setTiles(current.definition.range.tiles),
                 ),
             );
 
-            return resetAttack(battle, host, "normal-attack");
+            if (actions.hasAction(current) && current.definition.action.engagementAttack !== null) {
+                battle = resetAttack(
+                    battle,
+                    ref(current),
+                    current.definition.action.engagementAttack,
+                );
+            }
+
+            return host.get(battle)?.lifecycle === "ACTIVE"
+                ? (onRevive?.(battle, host) ?? battle)
+                : battle;
         },
     };
 

@@ -5,7 +5,7 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
 import { setTiles } from "../../../../../../core/unit/capability/range/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
-import { compose, update } from "../../../../../../core/unit/index.js";
+import { compose, optional, ref, update } from "../../../../../../core/unit/index.js";
 import { isLive, type RallyPoint } from "../../rally-point.js";
 
 const id = "mitm/defensive-car";
@@ -16,13 +16,14 @@ export function defend(
     extraBlock: number,
     defense: number,
 ) {
-    if (!isLive(battle, host)) {
+    const car = host.get(battle);
+    if (car === undefined || !actions.hasAction(car) || !isLive(battle, host)) {
         return battle;
     }
 
     battle = update(
         battle,
-        host,
+        ref(car),
         compose(
             actions.setRestriction({ id, group: null, value: { allows: () => false } }),
             blocker.setCapacityContribution({
@@ -39,7 +40,7 @@ export function defend(
         ),
     );
 
-    return actions.cancelForUnit(battle, host, "MODE_CHANGED");
+    return actions.cancelForUnit(battle, ref(car), "MODE_CHANGED");
 }
 
 export function clearDefense(battle: BattleState, host: Ref<RallyPoint>): BattleState {
@@ -47,7 +48,7 @@ export function clearDefense(battle: BattleState, host: Ref<RallyPoint>): Battle
         battle,
         host,
         compose(
-            actions.removeRestriction(id),
+            optional(actions.hasAction, actions.removeRestriction(id)),
             blocker.removeCapacityContribution(id),
             vitality.removeContribution("defense", id),
         ),
