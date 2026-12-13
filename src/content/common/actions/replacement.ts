@@ -3,7 +3,7 @@ import { ref } from "../../../core/common/ref.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import * as skills from "../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../core/unit/index.js";
-import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { createPrepared, type Prepared, type ReleaseCallbacks, type State } from "./attack.js";
 import type { ActionSlot } from "./timed.js";
 
@@ -44,6 +44,29 @@ export interface ReplacementDefinition<
         readonly id: string;
         readonly cost: number;
         readonly sp: skills.SpDefinition;
+    };
+}
+
+export function refundSingleTargetOnLoss(
+    cost: number,
+): NonNullable<ReplacementBehavior<object, object, skills.SkillCapability>["onRelease"]> {
+    return (battle, host, self, action) => {
+        const { round, clock } = self.state;
+        if (canReceiveHp(battle, round.targets[0])) {
+            return battle;
+        }
+
+        const first = clock.nextTrigger === 1;
+        const refund = first && round.data.activation?.get(battle)?.lifecycle === "ACTIVE";
+        if (first) {
+            battle = actions.clearCooldown(battle, action);
+        }
+
+        battle = actions.cancel(battle, ref(self), "NO_TARGET");
+
+        return refund && host.get(battle)?.lifecycle === "ACTIVE"
+            ? skills.modify(battle, host, cost, true).state
+            : battle;
     };
 }
 

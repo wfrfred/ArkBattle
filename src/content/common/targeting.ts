@@ -6,6 +6,7 @@ import { and } from "../../core/common/predicate.js";
 import type { Ref } from "../../core/common/ref.js";
 import type { TilePosition } from "../../core/geometry/coordinate.js";
 import { fromTiles, type Range } from "../../core/geometry/range.js";
+import type { Type as LayerType } from "../../core/unit/capability/layer/index.js";
 import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
 import {
     resolveRange,
@@ -78,7 +79,12 @@ export function hatred(battle: BattleState): (left: Target, right: Target) => nu
 
 export const presentEnemy = and<Unit>(living, isPresent, side("ENEMY"), hasRank);
 
-function meleeSources(battle: BattleState, self: Unit & Sided & Blocker, range: Range) {
+function meleeSources(
+    battle: BattleState,
+    self: Unit & Sided & Blocker,
+    range: Range,
+    layers: readonly LayerType[],
+) {
     const eligible = targeting.damage(self)(battle);
 
     return {
@@ -87,13 +93,18 @@ function meleeSources(battle: BattleState, self: Unit & Sided & Blocker, range: 
             allUnits(battle)
                 .filter(eligible)
                 .filter(targeting.inCategories(["DEFAULT"]))
-                .filter(targeting.inLayers(["GROUND"]))
+                .filter(targeting.inLayers(layers))
                 .filter(targeting.inRange(self.position, range)),
     };
 }
 
-export function hasMelee(battle: BattleState, self: Unit & Sided & Blocker, range: Range): boolean {
-    const { blocked, inRange } = meleeSources(battle, self, range);
+export function hasMelee(
+    battle: BattleState,
+    self: Unit & Sided & Blocker,
+    range: Range,
+    layers: readonly LayerType[] = ["GROUND"],
+): boolean {
+    const { blocked, inRange } = meleeSources(battle, self, range, layers);
 
     return blocked.concat(inRange).some(() => true);
 }
@@ -104,8 +115,9 @@ export function melee(
     range: Range,
     count: number,
     compare = hatred(battle),
+    layers: readonly LayerType[] = ["GROUND"],
 ) {
-    const { blocked, inRange } = meleeSources(battle, self, range);
+    const { blocked, inRange } = meleeSources(battle, self, range, layers);
 
     return blocked
         .concat(() => topK(inRange(), count, compare))
