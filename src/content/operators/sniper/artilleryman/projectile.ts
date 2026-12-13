@@ -33,36 +33,42 @@ export function splashTargets<H extends Unit & Sided>(
     );
 }
 
-export function damageTargets<H extends Unit & Sided>(
+export function damageTarget<H extends Unit & Sided>(
     battle: BattleState,
     { source, snapshot }: ShellState<H>,
+    target: Ref<Target>,
+    attack: (battle: BattleState, owner: H) => number,
+    multiplier: number,
+) {
+    const owner = source.get(battle);
+    const request = damage.createRequest({
+        attackHit: snapshot.attackHit,
+        source: owner === undefined ? null : source,
+        target,
+        applyWay: "RANGED",
+        parameters: {
+            type: "PHYSICAL",
+            attack: {
+                power: owner === undefined ? snapshot.cachedAttack : attack(battle, owner),
+                multiplier,
+            },
+        },
+    });
+
+    return damage.deal(battle, request).state;
+}
+
+export function damageTargets<H extends Unit & Sided>(
+    battle: BattleState,
+    shot: ShellState<H>,
     targets: readonly Ref<Target>[],
     attack: (battle: BattleState, owner: H) => number,
     multiplier: number,
-    beforeImpact?: (battle: BattleState, source: Ref<H>, target: Ref<Target>) => BattleState,
 ) {
     for (const target of targets) {
-        if (!canReceiveHp(battle, target)) {
-            continue;
+        if (canReceiveHp(battle, target)) {
+            battle = damageTarget(battle, shot, target, attack, multiplier);
         }
-
-        battle = beforeImpact?.(battle, source, target) ?? battle;
-
-        const owner = source.get(battle);
-        const request = damage.createRequest({
-            attackHit: snapshot.attackHit,
-            source: owner === undefined ? null : source,
-            target,
-            applyWay: "RANGED",
-            parameters: {
-                type: "PHYSICAL",
-                attack: {
-                    power: owner === undefined ? snapshot.cachedAttack : attack(battle, owner),
-                    multiplier,
-                },
-            },
-        });
-        battle = damage.deal(battle, request).state;
     }
 
     return battle;

@@ -1,12 +1,12 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { chain, topK } from "../../../../core/common/collection/order.js";
+import { topK } from "../../../../core/common/collection/order.js";
 import { hatred } from "../../../common/targeting.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
-import { hasLayer, resolveType, type Layer } from "../../../../core/unit/capability/layer/index.js";
+import { hasLayer } from "../../../../core/unit/capability/layer/index.js";
 import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { resolveRange, type Range } from "../../../../core/unit/capability/range/index.js";
 import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
@@ -49,14 +49,6 @@ export function attackCandidates(battle: BattleState, unit: Shooter) {
         .filter(targeting.inRange(unit.position, resolveRange(unit)));
 }
 
-export function selectTargets(battle: BattleState, unit: Shooter, preferAir: boolean) {
-    const compare = hatred(battle);
-    const compareAir = (a: Layer, b: Layer) =>
-        Number(resolveType(b) === "AIR") - Number(resolveType(a) === "AIR");
-
-    return topK(
-        attackCandidates(battle, unit),
-        1,
-        preferAir ? chain(compareAir, compare) : compare,
-    ).map(ref);
+export function selectTargets(battle: BattleState, unit: Shooter) {
+    return topK(attackCandidates(battle, unit), 1, hatred(battle)).map(ref);
 }

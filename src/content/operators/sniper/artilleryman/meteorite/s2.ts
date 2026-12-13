@@ -15,8 +15,15 @@ import { install, type Definition as EffectDefinition } from "../../../../../cor
 import { update, type Unit } from "../../../../../core/unit/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
-import { NORMAL_SPLASH_RADIUS, selectTargets as targets } from "../targeting.js";
+import { chain, topK } from "../../../../../core/common/collection/order.js";
+import { resolveType, type Layer } from "../../../../../core/unit/capability/layer/index.js";
+import * as tracking from "../../../../common/projectiles/tracking.js";
+import { hatred } from "../../../../common/targeting.js";
+import { damageTarget, splashTargets } from "../projectile.js";
+import { NORMAL_SPLASH_RADIUS, attackCandidates } from "../targeting.js";
 import type { createNormal } from "./attack.js";
+
+type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 type Target = Unit & vitality.Vitality;
 
@@ -53,23 +60,60 @@ function reduction(defense: number): EffectDefinition<object, Target> {
     };
 }
 
-function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { type: "S2" }>) {
+function compareAir(a: Layer, b: Layer) {
+    return Number(resolveType(b) === "AIR") - Number(resolveType(a) === "AIR");
+}
+
+function createLauncher(s: Skill) {
+    const launch = tracking.standard<Meteorite, Target, projectile.Snapshot>(
+        { id: "projectile_meteo_s2", ...projectile.flight },
+        (battle, shot, reason) => {
+            if (reason !== "ARRIVED" && reason !== "EXPLICIT" && reason !== "EXPIRED") {
+                return battle;
+            }
+
+            const { source, target: main, snapshot } = shot.state;
+            if (!vitality.canReceiveHp(battle, main)) {
+                return battle;
+            }
+
+            const targets =
+                reason === "ARRIVED"
+                    ? splashTargets(battle, shot.state, NORMAL_SPLASH_RADIUS)
+                    : [main];
+
+            for (const target of targets) {
+                if (!vitality.canReceiveHp(battle, target)) {
+                    continue;
+                }
+
+                battle = install(battle, target, reduction(s.defense), {
+                    source: source.get(battle) === undefined ? null : source,
+                    scopes: [],
+                    enabled: true,
+                    resistable: false,
+                    durable: false,
+                    expiration: { type: "DEADLINE", tick: battle.tick + s.debuffTicks },
+                }).state;
+                battle = damageTarget(
+                    battle,
+                    shot.state,
+                    target,
+                    (state, owner) => projectile.attack(state, owner, snapshot.attackBonus),
+                    s.scale,
+                );
+            }
+
+            return battle;
+        },
+    );
+
+    return projectile.launcher(launch);
+}
+
+function createCast(parameters: Parameters, s: Skill) {
     const sampleTalent = sampler(parameters.talent);
-    const launch = projectile.launcher("projectile_meteo_s2", {
-        scale: s.scale,
-        radius: NORMAL_SPLASH_RADIUS,
-        needsMain: true,
-        hitMainOnStop: true,
-        beforeImpact: (battle, source, receiver) =>
-            install(battle, receiver, reduction(s.defense), {
-                source: source.get(battle) === undefined ? null : source,
-                scopes: [],
-                enabled: true,
-                resistable: false,
-                durable: false,
-                expiration: { type: "DEADLINE", tick: battle.tick + s.debuffTicks },
-            }).state,
-    });
+    const launch = createLauncher(s);
 
     return createPrepared<object, CastRound, Meteorite>({
         id: "meteorite/cast-high-explosive",
@@ -80,7 +124,11 @@ function createCast(parameters: Parameters, s: Extract<Parameters["skill"], { ty
         prepare(state, host) {
             const unit = host.get(state)!;
             const active = unit.skill.activation;
-            const selected = targets(state, unit, true);
+            const selected = topK(
+                attackCandidates(state, unit),
+                1,
+                chain(compareAir, hatred(state)),
+            ).map(ref);
             if (active?.lifecycle !== "ACTIVE" || selected.length === 0) {
                 return { state, value: null };
             }
@@ -155,7 +203,7 @@ function common(s: Parameters["skill"]) {
 }
 
 function createSkill(
-    s: Extract<Parameters["skill"], { type: "S2" }>,
+    s: Skill,
     normal: ReturnType<typeof createNormal>,
     cast: ReturnType<typeof createCast>,
 ) {
@@ -166,7 +214,7 @@ function createSkill(
         activation: {
             ...base.activation,
 
-            accepts: (battle, host) => targets(battle, host.get(battle)!, true).length > 0,
+            accepts: (battle, host) => attackCandidates(battle, host.get(battle)!).some(() => true),
             onStart(battle, host, active) {
                 battle = actions.cancelForUnit(battle, host, "INTERRUPTED");
 
@@ -194,7 +242,7 @@ function createSkill(
 
 export function createS2(
     parameters: Parameters,
-    skill: Extract<Parameters["skill"], { type: "S2" }>,
+    skill: Skill,
     normal: ReturnType<typeof createNormal>,
 ) {
     const cast = createCast(parameters, skill);

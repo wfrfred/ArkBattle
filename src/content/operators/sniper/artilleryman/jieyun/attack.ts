@@ -35,7 +35,7 @@ export function createNormal(id = "normal-attack", projectile = "projectile_chr_
             state: battle,
             value: {
                 hitType: "PHYSICAL",
-                targets: selectTargets(battle, host.get(battle)!, false),
+                targets: selectTargets(battle, host.get(battle)!),
                 timing: {
                     type: "SCALED",
                     beginTicks: 0,

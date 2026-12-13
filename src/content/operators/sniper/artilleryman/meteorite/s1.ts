@@ -13,12 +13,7 @@ export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ) {
     const { talent } = parameters;
-    const enhanced = projectile.launcher("projectile_meteo_s1", {
-        scale: skill.scale,
-        radius: 2,
-        needsMain: false,
-        hitMainOnStop: false,
-    });
+    const enhanced = projectile.splashLauncher("projectile_meteo_s1", skill.scale, 2);
     const sampleTalent = sampler(talent);
 
     return replacement.create<object, object, Meteorite>({

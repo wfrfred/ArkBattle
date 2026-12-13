@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
+import { setHook, update } from "../../../../../dist/core/unit/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
@@ -39,7 +41,15 @@ test("Meteorite S2 prefers air, reduces DEF before damage, and waits for its she
     const ground = enemy(state, [3,1], "GROUND", 2, 500);
     const air = enemy(ground.state, [5,1], "AIR", 0, 500);
     const nearby = enemy(air.state, [5.7,1], "GROUND", 0, 500);
-    state = step(nearby.state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
+    const nearbyDefenseAtImpact = [];
+    state = update(nearby.state, air.ref, setHook(receiving, {
+        id: "observe-splash-defense", priority: 0,
+        invoke(state, _, pending) {
+            nearbyDefenseAtImpact.push(resolveDefense(state, nearby.ref.get(state)));
+            return { state, value: pending };
+        },
+    }));
+    state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
     const shot = launched(state);
     const activation = host.ref.get(shot.state).skill.activation.ref;
     state = projectiles.setMoveContribution(shot.state, shot.ref, { id: "hold", group: null, value: 0 });
@@ -50,10 +60,11 @@ test("Meteorite S2 prefers air, reduces DEF before damage, and waits for its she
     const hits = state.events.filter(e => e.type === "DAMAGE");
     assert.equal(hits.length, 2);
     assert.equal(hits[0].targetUnitId, air.ref.id);
+    assert.deepEqual(nearbyDefenseAtImpact, [500]);
     assert.equal(resolveDefense(state, air.ref.get(state)), 170);
     assert.equal(resolveDefense(state, nearby.ref.get(state)), 170);
     const expected = host.parameters.attributes.attack * 3;
-    assert.ok(Math.abs(hits[0].amount - (expected - 170)) < 1e-6);
+    for (const hit of hits) assert.ok(Math.abs(hit.amount - (expected - 170)) < 1e-6);
     assert.equal(forHost(state, ground.ref).some(e => e.definition.id === "meteorite/high-explosive-shell"), false);
     state = step(state, []);
     assert.equal(activation.get(state), undefined);

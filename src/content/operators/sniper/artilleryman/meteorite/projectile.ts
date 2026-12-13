@@ -13,21 +13,9 @@ import type { Meteorite } from "./unit.js";
 
 type Target = Unit & vitality.Vitality;
 
-const SPEED_PER_SECOND = 8;
+export const flight = { speedPerSecond: 8, lifetimeTicks: secondsToTicks(10) };
 
-interface Shell {
-    readonly scale: number;
-    readonly radius: number;
-    readonly needsMain: boolean;
-    readonly hitMainOnStop: boolean;
-    readonly beforeImpact?: (
-        battle: BattleState,
-        source: Ref<Meteorite>,
-        target: Ref<Target>,
-    ) => BattleState;
-}
-
-interface Snapshot extends ShellSnapshot<Meteorite> {
+export interface Snapshot extends ShellSnapshot<Meteorite> {
     readonly attackBonus: number;
 }
 
@@ -35,7 +23,7 @@ type Shot = tracking.Shot<Meteorite, Target, Snapshot>;
 
 export type ShotRef = Ref<Shot>;
 
-function attack(battle: BattleState, source: Meteorite, bonus: number) {
+export function attack(battle: BattleState, source: Meteorite, bonus: number) {
     const { offense } = source;
     // The talent is an additive ATK coefficient for this attack only.
     const stat = attribute.setContribution(offense.attack, {
@@ -47,43 +35,9 @@ function attack(battle: BattleState, source: Meteorite, bonus: number) {
     return attribute.resolve(source.definition.offense.attack, stat, battle, source);
 }
 
-function explode(shell: Shell) {
-    return function (battle: BattleState, self: Shot, mode: "SPLASH" | "MAIN") {
-        const { target: main, snapshot } = self.state;
-        if (shell.needsMain && !vitality.canReceiveHp(battle, main)) {
-            return battle;
-        }
-
-        const candidates =
-            mode === "SPLASH" ? splashTargets(battle, self.state, shell.radius) : [main];
-
-        return damageTargets(
-            battle,
-            self.state,
-            candidates,
-            (state, owner) => attack(state, owner, snapshot.attackBonus),
-            shell.scale,
-            shell.beforeImpact,
-        );
-    };
-}
-
-export function launcher(id: string, shell: Shell) {
-    const impact = explode(shell);
-    const launch = tracking.standard<Meteorite, Target, Snapshot>(
-        { id, speedPerSecond: SPEED_PER_SECOND, lifetimeTicks: secondsToTicks(10) },
-        (battle, self, reason) => {
-            if (reason === "ARRIVED") {
-                return impact(battle, self, "SPLASH");
-            }
-
-            // S2's ordinary Stop has a locked-target fallback but no forced arrival splash.
-            return shell.hitMainOnStop && (reason === "EXPLICIT" || reason === "EXPIRED")
-                ? impact(battle, self, "MAIN")
-                : battle;
-        },
-    );
-
+export function launcher(
+    launch: ReturnType<typeof tracking.standard<Meteorite, Target, Snapshot>>,
+) {
     return (
         battle: BattleState,
         host: Ref<Meteorite>,
@@ -110,11 +64,27 @@ export function launcher(id: string, shell: Shell) {
     };
 }
 
+export function splashLauncher(id: string, scale: number, radius: number) {
+    const launch = tracking.standard<Meteorite, Target, Snapshot>(
+        { id, ...flight },
+        (battle, shot, reason) => {
+            if (reason !== "ARRIVED") {
+                return battle;
+            }
+
+            return damageTargets(
+                battle,
+                shot.state,
+                splashTargets(battle, shot.state, radius),
+                (state, owner) => attack(state, owner, shot.state.snapshot.attackBonus),
+                scale,
+            );
+        },
+    );
+
+    return launcher(launch);
+}
+
 export function normal() {
-    return launcher("projectile_meteo", {
-        scale: 1,
-        radius: NORMAL_SPLASH_RADIUS,
-        needsMain: false,
-        hitMainOnStop: false,
-    });
+    return splashLauncher("projectile_meteo", 1, NORMAL_SPLASH_RADIUS);
 }

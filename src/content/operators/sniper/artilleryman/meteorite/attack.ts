@@ -33,7 +33,7 @@ export function shot(
                 state: battle,
                 value: {
                     hitType: "PHYSICAL",
-                    targets: targets(battle, host.get(battle)!, false),
+                    targets: targets(battle, host.get(battle)!),
                     timing: {
                         type: "SCALED",
                         beginTicks: 0,
