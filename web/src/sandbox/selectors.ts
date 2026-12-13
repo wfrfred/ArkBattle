@@ -1,4 +1,5 @@
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
+import * as deck from "arkbattle/core/battle/deployment/deck/index.js";
 import { canPay } from "arkbattle/core/battle/deployment/dp/query.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
@@ -31,7 +32,6 @@ import { projectSkillTrigger } from "../projection/battle.js";
 import type { SandboxScenario } from "./scenario.js";
 
 export interface DeckCardSummary {
-    readonly key: string;
     readonly ref: Ref<Card>;
     readonly unitDefId: string;
     readonly label: string;
@@ -86,7 +86,7 @@ export interface UiSnapshot {
     readonly total: number;
     readonly deck: readonly DeckCardSummary[];
     readonly selectedUnit: SelectedUnitSummary | null;
-    readonly draggingCardKey: string | null;
+    readonly draggingCardRef: Ref<Card> | null;
     readonly pendingPickerLabel: string | null;
 }
 
@@ -102,7 +102,7 @@ export function selectUiSnapshot(
     runner: BattleRunner,
     scenario: SandboxScenario,
     selectedUnitKey: string | null,
-    draggingCardKey: string | null,
+    draggingCardRef: Ref<Card> | null,
     pendingPickerLabel: string | null,
 ): UiSnapshot {
     const battle = runner.currentState();
@@ -110,15 +110,15 @@ export function selectUiSnapshot(
     const slotsLimit = deployment.slot.resolveLimit(battle);
     const slotsRemaining = deployment.slot.remaining(battle);
 
-    const deck: DeckCardSummary[] = [];
-    let index = 0;
+    const hand: DeckCardSummary[] = [];
+    for (const card of deck.ordered(battle)) {
+        if (!cards.isInHand(battle, card)) {
+            continue;
+        }
 
-    for (const card of cards.all(battle)) {
-        const cardRef = cards.ref(card);
         const cost = cards.dp.resolveCost(battle, card);
-        deck.push({
-            key: `${card.unitDefinition.id}-${index++}`,
-            ref: cardRef,
+        hand.push({
+            ref: cards.ref(card),
             unitDefId: card.unitDefinition.id,
             label: scenario.resolveLabel(card.unitDefinition.id),
             cost,
@@ -202,9 +202,9 @@ export function selectUiSnapshot(
         killed: battle.statistics.killed,
         finished: battle.statistics.finished,
         total: battle.statistics.total,
-        deck,
+        deck: hand,
         selectedUnit,
-        draggingCardKey,
+        draggingCardRef,
         pendingPickerLabel,
     };
 }

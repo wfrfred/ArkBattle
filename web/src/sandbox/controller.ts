@@ -36,7 +36,6 @@ import type { SandboxScenario } from "./scenario.js";
 import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
 interface DraggingCardState {
-    readonly key: string;
     readonly cardRef: Ref<Card>;
     readonly label: string;
     readonly validTiles: readonly TileCoord[];
@@ -108,7 +107,7 @@ export class SandboxController {
             this.runner,
             this.scenario,
             this.selectedUnitKey,
-            this.draggingCard?.key ?? null,
+            this.draggingCard?.cardRef ?? null,
             this.pendingDirection?.label ?? null,
         );
     }
@@ -177,7 +176,6 @@ export class SandboxController {
         this.selectedUnitKey = null;
 
         this.draggingCard = {
-            key: card.key,
             cardRef: card.ref,
             label: card.label,
             validTiles,

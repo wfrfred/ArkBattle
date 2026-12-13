@@ -1346,7 +1346,7 @@ test("SandboxController previews the card's base range and projects the selected
     assert.deepEqual(skillHighlights(skills.finish(mudrockActive.state, mudrockActive.value)), []);
 });
 
-test("SandboxController draws an explicit Makeup Machine effect preview but no invented range for a range-less device", async () => {
+test("SandboxController previews device ranges and hides the stocked Makeup Machine when Roberta retreats", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const units = await import("arkbattle/core/unit/index.js");
     const { hasRangeDefinition, hasRange } = await import("arkbattle/core/unit/capability/range/index.js");
@@ -1372,31 +1372,29 @@ test("SandboxController draws an explicit Makeup Machine effect preview but no i
     const controller = new SandboxController(scenario, () => {});
     controller.togglePause();
     const handlers = controller.buildInteractionHandlers();
-    const startPreview = (id, tile) => {
-        const entry = controller.readUiSnapshot().deck.find((candidate) => candidate.unitDefId === id);
+    const handCard = (id) => controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === id);
+    const startPreview = (entry, tile) => {
         assert.ok(entry);
-        const state = controller.currentState();
-        assert.ok(cards.positions(state, entry.ref).some(([x, y]) => x === tile[0] && y === tile[1]));
         controller.beginCardDrag(entry, 0, 0, 1);
         handlers.onDrop(tile);
-        return controller.buildOverlay(state).directionPicker.previewRanges;
+        return controller.buildOverlay(controller.currentState()).directionPicker.previewRanges;
     };
-    assert.deepEqual(startPreview("trap_1105_accrate", [6, 4]), {
+    assert.deepEqual(startPreview(handCard("trap_1105_accrate"), [6, 4]), {
         UP: [], RIGHT: [], DOWN: [], LEFT: [],
     });
     handlers.onDirectionCancel();
-    startPreview("char_484_robrta", [4, 2]);
+    const roberta = handCard("char_484_robrta");
+    startPreview(roberta, [4, 2]);
     handlers.onDirectionConfirm("RIGHT");
     const machineId = "token_10018_robrta_mach";
-    assert.equal(controller.readUiSnapshot().deck.find(entry => entry.unitDefId === machineId)?.label, "造型仪");
-    const machine = [...cards.all(controller.currentState())].find((card) => card.unitDefinition.id === machineId);
-    assert.ok(machine && !hasRangeDefinition(machine.unitDefinition));
+    const machine = handCard(machineId);
+    assert.equal(machine?.label, "造型仪");
+    assert.ok(!hasRangeDefinition(machine.ref.get(controller.currentState()).unitDefinition));
     const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);
     assert.ok(effectRange.length > 0);
-    const previewTile = cards.positions(controller.currentState(), cards.ref(machine))[0];
-    assert.ok(previewTile);
+    const previewTile = [6, 4];
     assert.deepEqual(
-        startPreview(machineId, previewTile),
+        startPreview(machine, previewTile),
         buildPreviewRanges(controller.currentState().battlefield.map, previewTile, effectRange),
     );
     handlers.onDirectionConfirm("RIGHT");
@@ -1410,6 +1408,13 @@ test("SandboxController draws an explicit Makeup Machine effect preview but no i
             position, kind: "RANGE",
         })),
     );
+
+    const stock = machine.ref.get(deployed).supply.stock;
+    assert.ok(stock > 0);
+    controller.selectUnit(unitKeyForId(roberta.ref.get(deployed).units[0].id));
+    controller.retreatSelected();
+    assert.equal(machine.ref.get(controller.currentState()).supply.stock, stock);
+    assert.equal(handCard(machineId), undefined);
 });
 
 test("SandboxController clears stale unit selection on seek/fork and sandboxDataPlugin fails loudly when pinned tables are missing", async () => {

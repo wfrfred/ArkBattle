@@ -276,11 +276,11 @@ export function App() {
                 <div class="ark-deck">
                     {view.deck.map((card) => {
                         const disabled = !card.stockSufficient || !card.ready || !card.affordable;
-                        const active = view.draggingCardKey === card.key;
+                        const active = view.draggingCardRef === card.ref;
 
                         return (
                             <div
-                                key={card.key}
+                                key={card.ref}
                                 class={`ark-card ${disabled ? "ark-card-disabled" : ""} ${active ? "ark-card-dragging" : ""}`}
                                 onPointerDown={(event) => {
                                     if (event.button !== 0 || disabled) {
