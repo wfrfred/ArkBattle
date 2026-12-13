@@ -31,6 +31,7 @@ export function output<P extends object, E extends object, H extends Operator>(
 export function behavior<E extends object, H extends Operator>(
     config: HealingChain,
     timing: SingleAttackTiming,
+    select: (battle: BattleState, source: H) => readonly Ref<Target>[] = normalTargets,
 ): Pick<PreparedAttackDefinition<object, E, H, Target>, "onStart" | "output"> & {
     readonly prepare: (
         battle: BattleState,
@@ -42,7 +43,7 @@ export function behavior<E extends object, H extends Operator>(
             state: battle,
             value: {
                 hitType: null,
-                targets: normalTargets(battle, host.get(battle)!),
+                targets: select(battle, host.get(battle)!),
                 timing,
                 data: {},
             },

@@ -11,7 +11,7 @@ import {
     allowsRestrictions,
     hasTargetable,
 } from "../../../../core/unit/capability/targetable/capability.js";
-import { living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { hpRatio, living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -30,7 +30,9 @@ export function isHealFree(battle: BattleState, target: Ref<Unit>) {
     );
 }
 
-export function recipients(battle: BattleState, source: Source) {
+export type HealFreeException = (source: Source, target: Target) => boolean;
+
+export function recipients(battle: BattleState, source: Source, exception?: HealFreeException) {
     const allows = allowsRestrictions(battle, source);
 
     return all(battle)
@@ -42,7 +44,7 @@ export function recipients(battle: BattleState, source: Source) {
             (target) =>
                 target.side.value === source.side.value &&
                 allows(target) &&
-                !isHealFree(battle, ref(target)),
+                (!isHealFree(battle, ref(target)) || exception?.(source, target) === true),
         )
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]));
@@ -52,11 +54,14 @@ function inRange(source: Operator) {
     return targeting.inRange(source.position, resolveRange(source));
 }
 
-export function normalTargets(battle: BattleState, source: Operator) {
+export function normalTargets(
+    battle: BattleState,
+    source: Operator,
+    exception?: HealFreeException,
+) {
     return topK(
-        all(battle)
-            .filter(targeting.healing(source)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
+        recipients(battle, source, exception)
+            .filter((target) => hpRatio(target) < 1)
             .filter(targeting.inLayers(["GROUND"]))
             .filter(inRange(source)),
         1,
