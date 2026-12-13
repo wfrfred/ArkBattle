@@ -5,7 +5,8 @@ import {
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
 import type { Operator } from "../../common/unit.js";
-import { launcher, type Aftershocks, type Attachment } from "./aftershock.js";
+import type { Aftershocks, Attachment } from "./aftershock.js";
+import { launcher } from "./tracking.js";
 import { selectTargets } from "./targeting.js";
 
 export function createNormal(

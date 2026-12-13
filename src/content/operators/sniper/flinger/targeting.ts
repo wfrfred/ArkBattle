@@ -4,12 +4,18 @@ import { topK } from "../../../../core/common/collection/order.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
+import type { Type as Layer } from "../../../../core/unit/capability/layer/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
-function groundCandidates(battle: BattleState, source: Unit & Sided, ignoreCamouflage: boolean) {
+function candidates(
+    battle: BattleState,
+    source: Unit & Sided,
+    ignoreCamouflage: boolean,
+    layers: readonly Layer[],
+) {
     return all(battle)
         .filter(
             targeting.damage(
@@ -20,12 +26,12 @@ function groundCandidates(battle: BattleState, source: Unit & Sided, ignoreCamou
             )(battle),
         )
         .filter(targeting.inCategories(["DEFAULT"]))
-        .filter(targeting.inLayers(["GROUND"]));
+        .filter(targeting.inLayers(layers));
 }
 
 export function selectTargets(battle: BattleState, source: Operator) {
     return topK(
-        groundCandidates(battle, source, false).filter(
+        candidates(battle, source, false, ["GROUND"]).filter(
             targeting.inRange(source.position, resolveRange(source)),
         ),
         1,
@@ -39,8 +45,9 @@ export function areaTargets(
     origin: WorldPosition,
     radius: number,
     ignoreCamouflage: boolean,
+    layers: readonly Layer[] = ["GROUND"],
 ) {
-    return groundCandidates(battle, source, ignoreCamouflage)
+    return candidates(battle, source, ignoreCamouflage, layers)
         .filter(targeting.inRange(origin, [{ type: "CIRCLE", offset: [0, 0], radius }]))
         .map(ref)
         .toArray();

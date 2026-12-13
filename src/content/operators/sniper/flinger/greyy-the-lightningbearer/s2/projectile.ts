@@ -58,7 +58,7 @@ export function launcher(skill: Skill) {
                 continue;
             }
 
-            battle = attach(battle, source, target);
+            battle = attach(battle, source, target, self.state.attackHit);
 
             if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
                 break;

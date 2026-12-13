@@ -2,19 +2,15 @@
 
 ## 分支特性与一级模组
 
-- 基础（已实现）：锁定地面目标，主段与独立余震分别在各自输出时查询落点附近的地面敌人并结算物伤；余震威力为攻击力的一半。原表 `char_1027_greyy2.attack@append_atk_scale=0.5`；迷迭香 `char_391_rosmon` 另用 `attack@times=2` 表达总段数，维什戴尔 `char_1035_wisdel` 的 `attack@enable_third_attack=0` 表达第三段开关。泰拉大陆调查团 `char_4077_palico` 不占部署数量且再部署极长，是未接入的个体例外。
-- BOM-X（已实现承曦格雷伊变体）：增加一个独立余震输出，而非提高原余震倍率或延长作用时间。迷迭香 `uniequip_002_rosmon` 用 `attack@times=3`，承曦格雷伊及维什戴尔 `uniequip_002_greyy2`／`uniequip_002_wisdel` 用 `attack@enable_third_attack=1`；其它实例尚未接入，具体余震间隔和能力路径须另核。
+- 普攻按普通仇恨锁定地面目标。首击与各次余震在各自结算时重新查询半径 0.9 的地面名单，可波及迷彩，仍检查隐匿等限制。目标离开落点不保底命中。首击为一次物伤，余震采用原表 `attack@append_atk_scale`（0.5）。
+- BOM-X 增添一次余震。迷迭香的 `attack@times` 从 2 变为 3，承曦格雷伊用 `attack@enable_third_attack=1`。维什戴尔也用第三击开关，具体弹道尚未接入。泰拉大陆调查团的部署数量与再部署时间是尚未接入的个体例外。
 
 ## 共享程序与边界
 
-- [targeting.ts](../../../../../src/content/operators/sniper/flinger/targeting.ts) 的 `selectTargets`、`areaTargets` 分离普通地面锁定与落点地面范围搜索；后者可忽略迷彩，仍检查其他受选限制，原目标不保底。
-- [aftershock.ts](../../../../../src/content/operators/sniper/flinger/aftershock.ts) 的 `resolveAftershocks`、`launcher` 表达余震倍率和次数、发射与终止结算，以及每笔输出的附加行为接口。当前解析支持第三击开关，不解析迷迭香的总段数；各笔即时读取来源 ATK，来源注销用发射缓存。现实现用半径 0.9、抵达后 0.15s 独立重查，X 的两个余震同次 Stop 发生；提前普通 Stop 补派命中、消除不输出。依据[承曦格雷伊](greyy-the-lightningbearer.md)实际三组 HitBehaviour 和 [Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。
-- [attack.ts](../../../../../src/content/operators/sniper/flinger/attack.ts) 的 `createNormal` 组合普通攻击时序、上述选敌及附加行为；已核弹道配置不预设为所有未接入变体的数值配方，技能专属区域及周期输出依各自能力处理。
-
-## 已接入干员
-
-- [承曦格雷伊](greyy-the-lightningbearer.md)（X）。
+- [targeting.ts](../../../../../src/content/operators/sniper/flinger/targeting.ts) 分离起手选敌与各次命中的范围搜索。[aftershock.ts](../../../../../src/content/operators/sniper/flinger/aftershock.ts) 的 `resolveAftershocks` 统一解析余震次数及倍率。`splash` 对每名接收者先处理该弹附件，再发起远程物伤。各笔共用所属轮的来源命中样本，受击方逐笔判定，来源注销才回退至发射时的攻击力。
+- [承曦格雷伊](greyy-the-lightningbearer.md) 由 [attack.ts](../../../../../src/content/operators/sniper/flinger/attack.ts) 和 [tracking.ts](../../../../../src/content/operators/sniper/flinger/tracking.ts) 组合追踪弹。抵达时首击，0.15 秒后同一次 Stop 结算所有余震。提前普通 Stop 补派首击，消除跳过输出。见 [Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。
+- [迷迭香](rosmontis.md) 的[连续发射](../../../../../src/content/operators/sniper/flinger/rosmontis/attack.ts)在首击确定中心，之后按当前动画倍率逐次等待，分别创建[独立弹体](../../../../../src/content/operators/sniper/flinger/rosmontis/projectile.ts)。中断取消尚未发射的余震。首弹对空、延迟驻留、附伤和晕眩由对应技能装配。见 [Case 81](../../../../research/cases/81-flinger-first-hit-and-aftershocks.md)。
 
 ## 分支验收
 
-- [L3 · flinger.test.js](../../../../../test/content/operators/sniper/flinger/flinger.test.js)：地面范围名单重查、主段与余震时间差、X 增加同次余震且不伤空中目标。
+[L3 · flinger.test.js](../../../../../test/content/operators/sniper/flinger/flinger.test.js) 覆盖两种 BOM-X 表达、落点名单重查、追踪弹同次 Stop 的两次余震及独立弹的连续余震。
