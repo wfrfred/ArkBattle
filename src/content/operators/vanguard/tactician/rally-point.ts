@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
+import { dispatch } from "../../../../core/battle/unit-hook.js";
 import { applyAdjustment } from "../../../../core/battle/resource/hp/adjustment/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import * as effects from "../../../../core/effect/index.js";
@@ -13,6 +14,7 @@ import * as targetable from "../../../../core/unit/capability/targetable/capabil
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import { compose, entered, optional, ref, update, type Unit } from "../../../../core/unit/index.js";
 import { resetAttack } from "../../../common/actions/attack.js";
+import { rallyPointRevived } from "../../common/rally-point.js";
 
 export type RallyPoint = Unit &
     Blocker &
@@ -153,8 +155,15 @@ export function createRallyPoint(
                 );
             }
 
-            return host.get(battle)?.lifecycle === "ACTIVE"
-                ? (onRevive?.(battle, host) ?? battle)
+            if (host.get(battle)?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
+            battle = onRevive?.(battle, host) ?? battle;
+            const revived = host.get(battle);
+
+            return revived?.lifecycle === "ACTIVE"
+                ? dispatch(battle, rallyPointRevived, revived)
                 : battle;
         },
     };

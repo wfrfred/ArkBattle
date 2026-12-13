@@ -1,6 +1,13 @@
-// Contract: [Branch](../../../../../docs/content/operators/defender/juggernaut/branch.md), [Mudrock](../../../../../docs/content/operators/defender/juggernaut/mudrock.md).
+// Contract: [Juggernaut](../../../../../docs/content/operators/defender/juggernaut/README.md).
+import { create as createPenance } from "../../../../../dist/content/operators/defender/juggernaut/penance/unit.js";
+import { resolve as resolvePenance } from "../../../../../dist/content/operators/defender/juggernaut/penance/parameters.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
+import { remove, update, setPosition } from "../../../../../dist/core/unit/index.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { revive, selfDestruct } from "../../../../../dist/content/operators/vanguard/tactician/rally-point.js";
+import { setup, deploy } from "../../vanguard/tactician/scenario.js";
 import { battle } from "../../../../helpers/battle.js";
 import { target, near, placeOperator } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -43,4 +50,28 @@ test("UNY-X reduces ordinary damage only from its current blocked source", () =>
     near(loss(state, source.ref), 85);
     assert.equal(loss(state, other.ref), 100);
     assert.equal(loss(release(state, relations(state, source.ref)), source.ref), 100);
+});
+
+test("UNY-Y samples allied operators on entry, departure and rally revival, ignoring movement alone", () => {
+    const operator = { ...ally, profession: { base: "MEDIC", sub: "MEDIC", extra: [] } };
+    const { state: initial, owner, tokenCard } = setup();
+    const token = deploy(initial, tokenCard, [3, 1]);
+    const point = selfDestruct(token.state, token.value);
+    const config = resolvePenance({ ...base, module: { id: "uniequip_003_judge", level: 1 } }, tables);
+    const { state, ref: host } = placeOperator(point, createPenance(config), [3, 2]);
+    function check(current, scale) {
+        near(resolveAttack(current, host.get(current)), config.attributes.attack * scale);
+        near(resolveDefense(current, host.get(current)), config.attributes.defense * scale);
+    }
+
+    check(state, 1);
+    const moved = update(state, owner, setPosition([1, 1]));
+    check(moved, 1);
+    const revived = revive(moved, token.value);
+    check(revived, 1.08);
+    for (const position of [[2, 3], [3, 2]]) {
+        const adjacent = target(revived, position, operator);
+        check(adjacent.state, 1);
+        check(remove(adjacent.state, adjacent.ref, { reason: "RETREAT" }), 1.08);
+    }
 });

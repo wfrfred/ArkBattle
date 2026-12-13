@@ -17,7 +17,7 @@
 - [card.ts](../../../../../src/content/operators/vanguard/tactician/card.ts) 的 `supplyHooks` 按主人身份和召唤物 ID 复用选点牌，主人每次入场将库存设为 1 并清除冷却。[owner.ts](../../../../../src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
 - [主人选卡限制](../../../../../src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。所有投放都要求主人在场。援军的 `acceptsUnitPlacement` 要求无方向、支援槽为空，按当前主人的位置、朝向和攻击范围校验落点，渡桥和伺夜使用 `lowlandSite`，流形与指挥中心使用 `allSite`，支持合法高低地。
 - [token.ts](../../../../../src/content/operators/vanguard/tactician/token.ts) 按主人养成与技能槽位解析援军，单级技能固定一级，多级跟随主人。基础定义携带主人身份，点态、额外援军及特殊形态由各自内容装配。
-- [rally-point.ts](../../../../../src/content/operators/vanguard/tactician/rally-point.ts) 提供当前活态、主动自毁／手撤接管、归零前转换及恢复程序：点态保留身份、占格和卡，禁攻、禁挡、禁止再撤。恢复时重置已配置的接战攻击并调用援军自己的恢复程序。无普攻的中心也可归点。刷新时长、活态阻挡容量与转换后继按援军配置。
+- [rally-point.ts](../../../../../src/content/operators/vanguard/tactician/rally-point.ts) 提供当前活态、主动自毁／手撤接管、归零前转换及恢复程序：点态保留身份、占格和卡，禁攻、禁挡、禁止再撤。恢复时重置已配置的接战攻击并调用援军自己的恢复程序。仍在场时派发 [rallyPointRevived](../../../../../src/content/operators/common/rally-point.ts)，不重复派发入场。无普攻的中心也可归点。刷新时长、活态阻挡容量与转换后继按援军配置。
 - [trait.ts](../../../../../src/content/operators/vanguard/tactician/trait.ts) 的 `blockedDamage` 查询实际阻挡者与主人的关系，允许以同来源标记扩充资格。`blockedTaunt` 在阻挡期间增加目标仇恨，`blockedProtection` 仅减免来自自身阻挡目标的伤害。
 
 ## 已接入干员
