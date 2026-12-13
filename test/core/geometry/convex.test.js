@@ -58,7 +58,9 @@ test("empty, point and segment regions preserve degenerate shape geometry", () =
     const empty = bevelExpand(convexHull([]), 1);
     assert.equal(overlapsConvex(empty, circle(1), [2, 1]), false);
 
-    const point = bevelExpand(convexHull([[2, 1], [2, 1]]), 1);
+    const repeated = [[2, 1], [2, 1]];
+    assert.throws(() => bevelExpand(repeated, 1), RangeError);
+    const point = bevelExpand(convexHull(repeated), 1);
     assert.deepEqual(point, [[2, 1]]);
     assert.equal(overlapsConvex(point, capsule(0.5, 0, "Y"), [2.5, 1]), true);
 

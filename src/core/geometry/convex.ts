@@ -1,4 +1,4 @@
-import { assertNonnegativeNumber } from "../common/assert.js";
+import { assertNonnegativeNumber, assertPositiveNumber } from "../common/assert.js";
 import { Vec2 } from "../common/vector.js";
 import type { WorldPosition } from "./coordinate.js";
 import type { Shape } from "./shape.js";
@@ -59,10 +59,9 @@ export function bevelExpand(
         const a = boundary[i]!;
         const b = boundary[(i + 1) % boundary.length]!;
         const edge = Vec2.sub(b, a);
-        const normal = Vec2.scale(
-            [edge[1], -edge[0]],
-            (clockwise ? -distance : distance) / Vec2.length(edge),
-        );
+        const length = Vec2.length(edge);
+        assertPositiveNumber(length, "bevel edge length");
+        const normal = Vec2.scale([edge[1], -edge[0]], (clockwise ? -distance : distance) / length);
         result.push(Vec2.add(a, normal), Vec2.add(b, normal));
     }
 
