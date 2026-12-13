@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceTo, advanceUntil, chargeAndRequest, near } from "../../../../helpers/scenario.js";
+import { targetApplied } from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import {
     stun,
@@ -9,7 +10,7 @@ import {
     resolveResistance,
 } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
-import { setPosition, update } from "../../../../../dist/core/unit/index.js";
+import { setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
 import { ally, hp, injure, medic, nextHeal, x, y } from "./scenario.js";
 
 function applyStun(state, target, ticks = 900, resistable = true) {
@@ -64,6 +65,29 @@ test("Emergency treatment sees a zero-duration resistable start and shares its i
     state = applyStun(state, patient.ref, 0);
     state = applyStun(state, other.ref, 0);
     near(hp(state, other.ref), 5000 + host.attack);
+});
+
+test("Nested emergency treatments heal both patients before sharing one cooldown", () => {
+    const host = medic(2, y);
+    const first = ally(host.state, [4, 2], 6000, "AIR");
+    const second = ally(first.state, [2, 2], 5000, "AIR");
+    let state = update(
+        advanceTo(second.state, 241),
+        first.ref,
+        setHook(targetApplied, {
+            id: "stun-other-patient",
+            priority: 0,
+            invoke: (state) => ({ state: applyStun(state, second.ref, 0), value: undefined }),
+        }),
+    );
+    state = applyStun(state, first.ref, 0);
+    near(hp(state, first.ref), 4000 + host.attack);
+    near(hp(state, second.ref), 5000 + host.attack);
+    const cooldowns = effects
+        .forHost(state, host.ref)
+        .filter((effect) => effect.definition.id === "lumen/emergency-cooldown")
+        .toArray();
+    assert.equal(cooldowns.length, 1);
 });
 
 test("Rain stays at the original impact point and starts separate periodic healing for nearby air allies", () => {

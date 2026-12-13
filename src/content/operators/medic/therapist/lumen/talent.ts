@@ -80,9 +80,10 @@ type Medic = Unit & Sided & Occupancy & Range & Offense;
 
 type Emergency = NonNullable<Parameters["emergency"]>;
 
+const cooldownId = "lumen/emergency-cooldown";
 const cooldown: effects.Definition<object, Unit> = {
-    id: "lumen/emergency-cooldown",
-    group: null,
+    id: cooldownId,
+    group: { id: cooldownId, type: "UNIQUE" },
     initialize: () => ({}),
 };
 
@@ -121,7 +122,10 @@ function listener(
                         hpRatio(recipient) >= 1 ||
                         effects
                             .forHost(state, source)
-                            .some((effect) => effect.definition === cooldown)
+                            .some(
+                                (effect) =>
+                                    effect.definition === cooldown && effect.lifecycle !== "ENDING",
+                            )
                     ) {
                         return { state, value: undefined };
                     }
