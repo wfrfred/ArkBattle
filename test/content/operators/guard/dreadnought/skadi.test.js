@@ -41,7 +41,12 @@ test("Skadi grants Abyssal bonuses while absent, including to herself and allies
     const [actor, teammate] = cards.all(initial);
     const deploy = (state, card, tilePosition) =>
         deployUnit(state, { card: card.ref, tilePosition, direction: "RIGHT", quote: null });
+    near(cards.queryUnit(initial, teammate.ref, resolveAttack), ally.attributes.attack * 1.24);
+    const maxHp = (_, unit) => resolveMaxHp(unit.definition.vitality, unit.vitality);
+    const sampled = cards.queryUnit(initial, teammate.ref, maxHp);
+    near(sampled, ally.attributes.maxHp * (1 + ally.maxHpBonus + 0.2));
     const first = deploy(initial, teammate, [2, 1]);
+    near(first.value.get(first.state).vitality.health.hp, sampled);
     near(resolveAttack(first.state, first.value.get(first.state)), ally.attributes.attack * 1.24);
     const self = deploy(initial, actor, [1, 1]);
     near(resolveAttack(self.state, self.value.get(self.state)), p.attributes.attack * 1.24);

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { isOperator, profession } from "../module.js";
+import { isOperator, profession } from "../../../common/roster.js";
 import type { Eye } from "./summons/eye.js";
 
 const professions = [

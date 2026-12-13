@@ -1,22 +1,15 @@
-import {
-    initialEffect,
-    type InitialEffect,
-    type State as BattleState,
-} from "../../../../../core/battle/index.js";
-import * as observers from "../../../../../core/battle/unit-hook.js";
+import { initialEffect, type InitialEffect } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Definition } from "../../../../../core/effect/index.js";
-import { groupTag, side } from "../../../../../core/unit/capability/classification/index.js";
-import { hasDeployable } from "../../../../../core/unit/capability/deployable/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
-import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
+import { compose, optional } from "../../../../../core/unit/index.js";
+import { alliedGroup, removeRosterBonus, setRosterBonus } from "../../../common/roster.js";
 import type { Parameters } from "./parameters.js";
 
 function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Definition<object, null> {
     const id = "skadi/abyssal-predator";
-    const ally = side("ALLY");
-    const abyssal = groupTag("abyssal");
+    const abyssal = alliedGroup("abyssal");
 
     return {
         id,
@@ -25,59 +18,34 @@ function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Defini
         onEnable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
             const bonus = compose(
-                offense.setAttackContribution({
-                    id: registration,
-                    group: { id, priority: attack },
-                    value: [modifier({ multiplier: attack })],
-                }),
-                vitality.setMaxHpContribution({
-                    id: registration,
-                    group: { id, priority: maxHp },
-                    value: [modifier({ multiplier: maxHp })],
-                }),
+                optional(
+                    offense.hasOffense,
+                    offense.setAttackContribution({
+                        id: registration,
+                        group: { id, priority: attack },
+                        value: [modifier({ multiplier: attack })],
+                    }),
+                ),
+                optional(
+                    vitality.hasVitality,
+                    vitality.setMaxHpContribution({
+                        id: registration,
+                        group: { id, priority: maxHp },
+                        value: [modifier({ multiplier: maxHp })],
+                    }),
+                ),
             );
 
-            function apply(state: BattleState, candidate: Unit) {
-                const target = ref(candidate).get(state);
-
-                return target?.lifecycle === "ACTIVE" &&
-                    ally(target) &&
-                    abyssal(target) &&
-                    hasDeployable(target) &&
-                    target.deployable.card !== null &&
-                    offense.hasOffense(target) &&
-                    vitality.hasVitality(target)
-                    ? update(state, ref(target), bonus)
-                    : state;
-            }
-
-            battle = observers.setHook(battle, observers.entered, {
-                id: `@effect/${self.id}/entered`,
-                priority: 0,
-                invoke: (state, target) => ({ state: apply(state, target), value: undefined }),
-            });
-
-            for (const target of all(battle)) {
-                battle = apply(battle, target);
-            }
-
-            return battle;
+            return setRosterBonus(battle, registration, abyssal, bonus);
         },
         onDisable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
-            battle = observers.removeHook(battle, observers.entered, `@effect/${self.id}/entered`);
             const clear = compose(
-                offense.removeAttackContribution(registration),
-                vitality.removeMaxHpContribution(registration),
+                optional(offense.hasOffense, offense.removeAttackContribution(registration)),
+                optional(vitality.hasVitality, vitality.removeMaxHpContribution(registration)),
             );
 
-            for (const target of all(battle)
-                .filter(offense.hasOffense)
-                .filter(vitality.hasVitality)) {
-                battle = update(battle, ref(target), clear);
-            }
-
-            return battle;
+            return removeRosterBonus(battle, registration, clear);
         },
     };
 }

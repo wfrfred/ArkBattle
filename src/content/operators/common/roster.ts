@@ -1,0 +1,97 @@
+import type { State as BattleState } from "../../../core/battle/index.js";
+import * as cards from "../../../core/battle/deployment/deck/card/index.js";
+import * as deck from "../../../core/battle/deployment/deck/index.js";
+import {
+    hasProfessionDefinition,
+    hasSideDefinition,
+    hasTagsDefinition,
+    type BaseProfession,
+} from "../../../core/unit/capability/classification/index.js";
+import { update, type Change, type Unit } from "../../../core/unit/index.js";
+import { initialChange } from "./card.js";
+
+export function profession(card: cards.Card): BaseProfession | null {
+    const definition = card.unitDefinition;
+
+    return hasProfessionDefinition(definition) ? definition.profession.base : null;
+}
+
+export function isOperator(card: cards.Card) {
+    const base = profession(card);
+
+    return base !== null && base !== "TOKEN" && base !== "TRAP";
+}
+
+export function alliedGroup(group: string) {
+    return (card: cards.Card) => {
+        const unit = card.unitDefinition;
+
+        return (
+            isOperator(card) &&
+            hasSideDefinition(unit) &&
+            unit.side.value === "ALLY" &&
+            hasTagsDefinition(unit) &&
+            unit.tags.groups.includes(group)
+        );
+    };
+}
+
+function applyToDeployed(battle: BattleState, card: cards.Card, change: Change<Unit>) {
+    for (const target of card.units) {
+        if (target.get(battle)?.lifecycle === "ACTIVE") {
+            battle = update(battle, target, change);
+        }
+    }
+
+    return battle;
+}
+
+export function setRosterBonus(
+    battle: BattleState,
+    id: string,
+    accepts: (card: cards.Card) => boolean,
+    bonus: Change<Unit>,
+): BattleState {
+    const hook = initialChange(id, bonus);
+
+    function register(state: BattleState, candidate: cards.Card) {
+        const reference = cards.ref(candidate);
+        const card = reference.get(state);
+        if (card === undefined || !accepts(card)) {
+            return state;
+        }
+
+        state = cards.setHook(state, reference, cards.unitInitHooks, hook);
+
+        return applyToDeployed(state, card, bonus);
+    }
+
+    battle = deck.setHook(battle, deck.cardAdded, {
+        id,
+        priority: 0,
+        invoke: (state, card) => ({ state: register(state, card), value: undefined }),
+    });
+
+    for (const card of cards.all(battle)) {
+        battle = register(battle, card);
+    }
+
+    return battle;
+}
+
+export function removeRosterBonus(
+    battle: BattleState,
+    id: string,
+    clear: Change<Unit>,
+): BattleState {
+    battle = deck.removeHook(battle, deck.cardAdded, id);
+
+    for (const card of cards.all(battle)) {
+        if (card.hooks.find(cards.unitInitHooks, id) !== undefined) {
+            battle = cards.removeHook(battle, cards.ref(card), cards.unitInitHooks, id);
+            battle = applyToDeployed(battle, card, clear);
+        }
+    }
+
+    return battle;
+}

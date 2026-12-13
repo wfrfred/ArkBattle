@@ -3,23 +3,8 @@ import { cardForUnit } from "../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../core/battle/deployment/deck/card/index.js";
 import * as deck from "../../../../core/battle/deployment/deck/index.js";
 import { Hooks } from "../../../../core/hook.js";
-import {
-    hasProfessionDefinition,
-    type BaseProfession,
-} from "../../../../core/unit/capability/classification/index.js";
 import { entered, ref } from "../../../../core/unit/index.js";
-
-export function profession(card: cards.Card): BaseProfession | null {
-    const definition = card.unitDefinition;
-
-    return hasProfessionDefinition(definition) ? definition.profession.base : null;
-}
-
-export function isOperator(card: cards.Card) {
-    const base = profession(card);
-
-    return base !== null && base !== "TOKEN" && base !== "TRAP";
-}
+import { isOperator } from "../../common/roster.js";
 
 function discountLeftmost(battle: BattleState, adjustment: number, id: string) {
     const target = deck

@@ -6,8 +6,7 @@ import {
     type InitialEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
-import * as deck from "../../../../../core/battle/deployment/deck/index.js";
-import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
+import type { Card } from "../../../../../core/battle/deployment/deck/card/index.js";
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
@@ -21,7 +20,6 @@ import {
     setSpeedContribution,
 } from "../../../../../core/unit/capability/action/index.js";
 import {
-    hasProfessionDefinition,
     hasSideDefinition,
     side,
     profession,
@@ -39,6 +37,11 @@ import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasSkill, modify } from "../../../../../core/unit/capability/skill/index.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
+import {
+    profession as cardProfession,
+    removeRosterBonus,
+    setRosterBonus,
+} from "../../../common/roster.js";
 import type { Parameters } from "./parameters.js";
 
 const allySide = side("ALLY");
@@ -119,48 +122,12 @@ function flameBreath(attackBonus: number): EffectDefinition<object, null> {
     };
 }
 
-function rosterRegistration(id: string, attackBonus: number) {
-    const bonus = breathBonus(`@card/${id}`, attackBonus);
+function alliedCaster(card: Card) {
+    const unit = card.unitDefinition;
 
-    function apply(state: BattleState, reference: Ref<units.Unit>): BattleState {
-        const target = reference.get(state);
-
-        return target?.lifecycle === "ACTIVE" && hasOffense(target)
-            ? units.update(state, units.ref(target), bonus)
-            : state;
-    }
-
-    const entry: cards.UnitInitHook = {
-        id,
-        priority: 0,
-        invoke: (state, target) => ({ state: apply(state, units.ref(target)), value: undefined }),
-    };
-
-    return (state: BattleState, candidate: cards.Card): BattleState => {
-        const reference = cards.ref(candidate);
-        const card = reference.get(state);
-        if (card === undefined) {
-            return state;
-        }
-
-        const definition = card.unitDefinition;
-        if (
-            !hasSideDefinition(definition) ||
-            definition.side.value !== "ALLY" ||
-            !hasProfessionDefinition(definition) ||
-            definition.profession.base !== "CASTER"
-        ) {
-            return state;
-        }
-
-        state = cards.setHook(state, reference, cards.unitInitHooks, entry);
-
-        for (const target of card.units) {
-            state = apply(state, target);
-        }
-
-        return state;
-    };
+    return (
+        hasSideDefinition(unit) && unit.side.value === "ALLY" && cardProfession(card) === "CASTER"
+    );
 }
 
 function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> {
@@ -170,28 +137,15 @@ function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> 
         initialize: () => ({}),
         onEnable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
-            const register = rosterRegistration(id, attackBonus);
-            battle = deck.setHook(battle, deck.cardAdded, {
-                id,
-                priority: 0,
-                invoke: (state, card) => ({ state: register(state, card), value: undefined }),
-            });
+            const bonus = units.optional(hasOffense, breathBonus(`@card/${id}`, attackBonus));
 
-            for (const card of cards.all(battle)) {
-                battle = register(battle, card);
-            }
-
-            return battle;
+            return setRosterBonus(battle, id, alliedCaster, bonus);
         },
         onDisable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
-            battle = deck.removeHook(battle, deck.cardAdded, id);
+            const clear = units.optional(hasOffense, removeAttackContribution(`@card/${id}`));
 
-            for (const card of cards.all(battle)) {
-                battle = cards.removeHook(battle, cards.ref(card), cards.unitInitHooks, id);
-            }
-
-            return removeBreath(battle, `@card/${id}`);
+            return removeRosterBonus(battle, id, clear);
         },
     };
 }

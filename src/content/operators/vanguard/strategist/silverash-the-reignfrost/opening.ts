@@ -8,7 +8,7 @@ import { Hooks } from "../../../../../core/hook.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../../core/unit/index.js";
-import { isOperator } from "../module.js";
+import { isOperator } from "../../../common/roster.js";
 import { ordering } from "./deck.js";
 import type { Parameters } from "./parameters.js";
 import { findEye, provide, type Eye } from "./summons/eye.js";
