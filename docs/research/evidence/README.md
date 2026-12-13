@@ -214,3 +214,4 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [palsy-release-20261212](palsy-release-20261212/README.md) | 麻痹拒绝释放、两秒触发与震颤退出 |
 | [buff-slowdown-20261212](buff-slowdown-20261212/README.md) | 迟钝资格、普通 Buff 周期、抵抗与中途变速 |
 | [deck-selection-20261213](deck-selection-20261213/README.md) | 三个选卡条件、原生单卡执行、符文排除及外部隐藏 |
+| [card-attributes-20261213](card-attributes-20261213/README.md) | Card 场下快照、后置增益与普通天赋挂载 |

@@ -1,0 +1,202 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-13"
+    ],
+    "collectionDateSource": "batch directory",
+    "organizedOn": "2026-12-13",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "selection.json#/provenance/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "selection.json#/provenance/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "selection.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.2 (3.15.2-1.fc45.x86_64, Oct 26 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "selection.json",
+        "kind": "record",
+        "bytes": 8811,
+        "sha256": "8ad023ad7ec604efdcc2829e0f40c8f62c94551cf6c7ad9fe12eeb96d798dba1"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 65763,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/1"
+          ],
+          "fullname": "Torappu.Battle.Attributes.Dump",
+          "address": "0x180682e50"
+        },
+        {
+          "index": 67425,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/5"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card._ApplyAttributeModifier",
+          "address": "0x1807016b0"
+        },
+        {
+          "index": 67441,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/2"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card._PreprocessDeckBuffs",
+          "address": "0x180701e00"
+        },
+        {
+          "index": 67451,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/3"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddRange",
+          "address": "0x18071a200"
+        },
+        {
+          "index": 67462,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/4"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer._DoUpdateAttributeModifier",
+          "address": "0x18071b7e0"
+        },
+        {
+          "index": 67577,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/0"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card/<>c__DisplayClass168_0.<Init>b__0",
+          "address": "0x18072d620"
+        },
+        {
+          "index": 75734,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/7"
+          ],
+          "fullname": "Torappu.Battle.Talent.get_attachInDummy",
+          "address": "0x180a08e90"
+        },
+        {
+          "index": 78276,
+          "mode": "disasm",
+          "records": [
+            "selection.json#/result/nativeMethods/6"
+          ],
+          "fullname": "Torappu.Battle.Character.OnInit",
+          "address": "0x180abe860"
+        }
+      ],
+      "blocks": [],
+      "types": [],
+      "constants": [],
+      "bundles": [
+        {
+          "kind": "bundle",
+          "path": "charpack/char_208_melan.52202a.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_208_melan.52202a.ab",
+          "sha256": "aa8ccd8467affac2c39332be58a914fd566024fb467eeb95bd62ea48dd76eff3",
+          "records": [
+            "selection.json#/result/talents/0"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_143_ghost.4f1d82.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_143_ghost.4f1d82.ab",
+          "sha256": "cd006063c4087c86e3157388d5e0f8f0ee8de1e46aea22c51e2334fe5f18f836",
+          "records": [
+            "selection.json#/result/talents/1"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_150_snakek.2646a8.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_150_snakek.2646a8.ab",
+          "sha256": "a4d9b97f3da196a8bda6dbe1d20bbd09afed2b5b22160d23bfde553f09ea70d9",
+          "records": [
+            "selection.json#/result/talents/2"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_199_yak.0b1d8f.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_199_yak.0b1d8f.ab",
+          "sha256": "29fb2d24a010f3265409393048bc6540dbccac0999937aba346b735f142e5d0f",
+          "records": [
+            "selection.json#/result/talents/3"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_195_glassb.e56ce2.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_195_glassb.e56ce2.ab",
+          "sha256": "ae9bbe98558e8fd136598559d9f62e81446080968c0bbfc2d2bb857e75d8861c",
+          "records": [
+            "selection.json#/result/talents/4"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_193_frostl.6e405c.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_193_frostl.6e405c.ab",
+          "sha256": "6f19f5f9f6be640d6c5439654c563d13d1697f3cbc67447f55e9ca324e7bb0a3",
+          "records": [
+            "selection.json#/result/talents/5"
+          ]
+        },
+        {
+          "kind": "bundle",
+          "path": "charpack/char_325_bison.9420f0.ab",
+          "gameRelativePath": "Arknights_Data/StreamingAssets/AB/Windows/charpack/char_325_bison.9420f0.ab",
+          "sha256": "a1e4b5301a8c7a9d02e67a914f64f7dd449bf5b7cbbddfd7cb4f102bd8822877",
+          "records": [
+            "selection.json#/result/talents/6"
+          ]
+        }
+      ]
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

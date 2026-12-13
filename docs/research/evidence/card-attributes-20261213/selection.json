@@ -1,0 +1,272 @@
+{
+  "provenance": {
+    "scope": "Selected static branches and decoded first talent fields. No game execution or XLua verification.",
+    "client": {
+      "dll": {
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "bytes": 225162728
+      },
+      "metadata": {
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "bytes": 47084612
+      }
+    },
+    "bundleManifest": "26-11-27-15-08-30-14016618"
+  },
+  "result": {
+    "nativeMethods": [
+      {
+        "index": 67577,
+        "fullname": "Torappu.Battle.Deck/Card/<>c__DisplayClass168_0.<Init>b__0",
+        "address": "0x18072d620",
+        "selectedInstructions": [
+          "0x18072d72e call 0x180abc540 #78187 Torappu.Battle.Character.MakeDummy",
+          "0x18072d7dc call 0x180682e50 #65763 Torappu.Battle.Attributes.Dump",
+          "0x18072d7f3 call 0x1806849c0 #65736 Torappu.Battle.Attributes.Reset",
+          "0x18072d880 call 0x180682e50 #65763 Torappu.Battle.Attributes.Dump",
+          "0x18072d897 call 0x1806849c0 #65736 Torappu.Battle.Attributes.Reset",
+          "0x18072d8d9 call 0x180701e00 #67441 Torappu.Battle.Deck/Card._PreprocessDeckBuffs"
+        ]
+      },
+      {
+        "index": 65763,
+        "fullname": "Torappu.Battle.Attributes.Dump",
+        "address": "0x180682e50",
+        "selectedInstructions": [
+          "0x180682f8e call 0x180683df0 #65744 Torappu.Battle.Attributes.GetValue"
+        ]
+      },
+      {
+        "index": 67441,
+        "fullname": "Torappu.Battle.Deck/Card._PreprocessDeckBuffs",
+        "address": "0x180701e00",
+        "selectedInstructions": [
+          "0x1807021c5 call 0x18071a200 #67451 Torappu.Battle.Deck/Card/DeckBuffContainer.AddRange"
+        ]
+      },
+      {
+        "index": 67451,
+        "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer.AddRange",
+        "address": "0x18071a200",
+        "selectedInstructions": [
+          "0x18071a58a call 0x18071b7e0 #67462 Torappu.Battle.Deck/Card/DeckBuffContainer._DoUpdateAttributeModifier"
+        ]
+      },
+      {
+        "index": 67462,
+        "fullname": "Torappu.Battle.Deck/Card/DeckBuffContainer._DoUpdateAttributeModifier",
+        "address": "0x18071b7e0",
+        "selectedInstructions": [
+          "0x18071bb05 call 0x1807016b0 #67425 Torappu.Battle.Deck/Card._ApplyAttributeModifier"
+        ]
+      },
+      {
+        "index": 67425,
+        "fullname": "Torappu.Battle.Deck/Card._ApplyAttributeModifier",
+        "address": "0x1807016b0",
+        "selectedInstructions": [
+          "0x18070174d jmp 0x18071fe00 #67501 Torappu.Battle.Deck/Card/ObscuredAttributesSnapshot.ApplyModifier"
+        ]
+      },
+      {
+        "index": 78276,
+        "fullname": "Torappu.Battle.Character.OnInit",
+        "address": "0x180abe860",
+        "selectedInstructions": [
+          "0x180abeb15 call 0x1809ddfa0 #75452 Torappu.Battle.BasicTalent.CheckRootOrValidModeTalent",
+          "0x180abeb23 call 0x180b4ed30 #79881 Torappu.Battle.Unit.get_isDummy",
+          "0x180abeb2c mov ecx, 7",
+          "0x180abeb34 call 0x180005610",
+          "0x180abeb3b je 0x180abeb4b",
+          "0x180abeb46 call 0x1809dddc0 #75443 Torappu.Battle.BasicTalent.Attach"
+        ]
+      },
+      {
+        "index": 75734,
+        "fullname": "Torappu.Battle.Talent.get_attachInDummy",
+        "address": "0x180a08e90",
+        "selectedInstructions": [
+          "0x180a08ecb movzx eax, byte ptr [rbx + 0x50]"
+        ]
+      }
+    ],
+    "abilityTail": [
+      "0x18060ad47 call 0x180b4ed30",
+      "0x18060ad4c test al, al",
+      "0x18060ad4e je 0x18060ad56",
+      "0x18060ad50 cmp byte ptr [rbx + 0x49], 0",
+      "0x18060ad54 je 0x18060ad7d"
+    ],
+    "talents": [
+      {
+        "bundle": "charpack/char_208_melan.52202a.ab",
+        "sha256": "aa8ccd8467affac2c39332be58a914fd566024fb467eeb95bd62ea48dd76eff3",
+        "serializedFile": "CAB-c518fbd9711849842012b25373a79182",
+        "hierarchy": "char_208_melan/Talents/1",
+        "talent": {
+          "pathID": "-1353240200450669083",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "-1757267164089940507",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "melan_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_143_ghost.4f1d82.ab",
+        "sha256": "cd006063c4087c86e3157388d5e0f8f0ee8de1e46aea22c51e2334fe5f18f836",
+        "serializedFile": "CAB-8b896c558ef7d3fd8ac2abdc7b695081",
+        "hierarchy": "char_143_ghost/Talents/1",
+        "talent": {
+          "pathID": "-5476491170313068177",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "-928112523861221009",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "ghost_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              0,
+              1
+            ],
+            [
+              19,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_150_snakek.2646a8.ab",
+        "sha256": "a4d9b97f3da196a8bda6dbe1d20bbd09afed2b5b22160d23bfde553f09ea70d9",
+        "serializedFile": "CAB-74f842c9656fec4d0475f3b47304e2fe",
+        "hierarchy": "char_150_snakek/Talents/1",
+        "talent": {
+          "pathID": "-5552825960278554361",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "2566354202705168647",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "snakek_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              2,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_199_yak.0b1d8f.ab",
+        "sha256": "29fb2d24a010f3265409393048bc6540dbccac0999937aba346b735f142e5d0f",
+        "serializedFile": "CAB-5a2f7b88c37f43d8063b99ba343d0268",
+        "hierarchy": "char_199_yak/Talents/1",
+        "talent": {
+          "pathID": "-3794731556834938216",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "5116183847358001816",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "yak_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              3,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_195_glassb.e56ce2.ab",
+        "sha256": "ae9bbe98558e8fd136598559d9f62e81446080968c0bbfc2d2bb857e75d8861c",
+        "serializedFile": "CAB-9710af1c68b7f0ed15bbbe2f73ea0955",
+        "hierarchy": "char_195_glassb/Others/Direction/Talents/1",
+        "talent": {
+          "pathID": "-3617354700546994296",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "-6313898961854623864",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "glassb_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              2,
+              1
+            ],
+            [
+              7,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_193_frostl.6e405c.ab",
+        "sha256": "6f19f5f9f6be640d6c5439654c563d13d1697f3cbc67447f55e9ca324e7bb0a3",
+        "serializedFile": "CAB-233d4dc16a927e94bc497624381608fb",
+        "hierarchy": "char_193_frostl/Talents/1",
+        "talent": {
+          "pathID": "159671809188258578",
+          "_attachInDummy": 1
+        },
+        "ability": {
+          "pathID": "-5452876342940179694",
+          "type": "PassiveBuffAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "frostl_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              8,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "bundle": "charpack/char_325_bison.9420f0.ab",
+        "sha256": "a1e4b5301a8c7a9d02e67a914f64f7dd449bf5b7cbbddfd7cb4f102bd8822877",
+        "serializedFile": "CAB-7efd7ac38c5bc9c6f76f3b43e1dead35",
+        "hierarchy": "char_325_bison/Others/Direction/Talents/1",
+        "talent": {
+          "pathID": "6870421858080708140",
+          "_attachInDummy": 0
+        },
+        "ability": {
+          "pathID": "-7800185517523478996",
+          "type": "AuraAbility",
+          "_attachPassiveBuffsOnDummy": 1,
+          "buffKey": "bison_t_1",
+          "templateKey": "empty",
+          "modifiers": [
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

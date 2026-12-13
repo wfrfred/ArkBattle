@@ -22,6 +22,12 @@
 
 **D/N** 主流形远程 ATTACK_OR_COMBAT 每对一个目标实际施法积一层，满10即清零后尝试生成。普通 tile selector 22 限一格，周围正交格优先空位，其次已有同名单位中较早部署者，剩余相同按当前向前、后、左、右。S3 远程开场另用 x-5 范围最多五格，含中心。DoSpawnOnTile #94445 在 0x180fafaca 取格内角色，经虚门禁后比较实体模板 ID。当相同，经 0x180fafb94 对旧实例 AddBuffs 并返回。新建路径另走 0x180fafe63 SpawnTokenBySkillFreely。已有对象收到 `summon_refresh` 后满血；带分身到期 trigger 的才重新安装25秒到期计时，未把分身换成主流形，也未令主流形变为短寿单位。其他单位不被强制顶替。分身没有复制窗口、失去续期即退场，击倒／手撤直接退场；主流形归点清 SP 与阻挡，保留已复制形态、窃取和计数，等待后原位恢复。S3 不能把已进入点态的主流形唤醒。副体不能像主流形那样继续分裂，原因是覆盖组竞争：副体到期 trigger 的 `mlyss_wtrman_range` 优先级 1 胜过普通计数，state override 优先级 2 胜过普通归点 listener。[地块排序](https://prts.wiki/index.php?oldid=415961) · [Prefab 选段](../evidence/tactician-support-and-copy-20261211/bindings.json)
 
+### 3.1 供体的场下属性（2026-12-13 补核）
+
+**N/D** [Card 初始化与天赋挂载选段](../evidence/card-attributes-20261213/README.md)显示，Card 初始化时先从临时角色取有效属性写入快照，随后处理 DeckBuff。普通天赋是否在临时角色上挂载有独立开关。已解锁的玫兰莎攻击、幽灵鲨生命、蛇屠箱防御、角峰法抗、真理防御和霜叶基础间隔具备对应挂载路径。拜松交叉掩护的天赋开关关闭。
+
+**I** 若临时角色已带普通倍率 a，后加的同属性倍率 b 可能基于写入后的新底值计算，产生交叉项。此为静态顺序推导，未实机确认对应组合的最终复制值。项目的按需单次合算见[场下有效属性](../../architecture/deployment.md#场下有效属性)。
+
 ## 4. 偷取与狼群的逐层致命处理
 
 **D/N** 近战流形对 `wtrman_melee_Attack` 的 ON_BEFORE_TARGET_APPLY_MODIFIER 启动 ATK／DEF 两个 StealAttributeAbility；伺夜 Y2/3 主人及其狼群分别对被己方狼群阻挡的目标启动 DEF 版本。两者实际组件均关闭 `_keepTargetAttributeAtLeastOneAfterSteal`。固定原表中的同属性 `steal_attr_target[atk/def]` 使用 DEFAULT 加数值优先级、未按 Character.source 分组。不同来源施给同一个敌人的同属性减益取最大；不同属性相互独立。#97002 处理本来源累计／目标累计、撤换旧 Buff 并给目标装新 Buff，关系绑定随来源的 self Buff 维护。每来源对每目标与自身总上限分别控制；来源自己加成满后，仍可让其它目标获得该来源的有效减益。重复制会对流形的 ATK／DEF 执行 CastDirectly，清原 self Buff 及绑定。此跨来源竞争需共用标准身份。[实际组件](../evidence/tactician-support-and-copy-20261211/bindings.json) · [偷取模板](../evidence/tactician-support-and-copy-20261211/tables.json)
