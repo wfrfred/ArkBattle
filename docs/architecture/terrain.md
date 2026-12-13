@@ -14,7 +14,7 @@ siteCondition 是单个条件身份或 null，null 不等于普通场地条件�
 
 ## 地形控制器
 
-控制器使用 `Definition<ContactState, null>` 表达独立的全场效果，开场通过 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `initialEffects`，由 Battle 安装；运行中通过 `effect.install(battle, null, definition, initial)` 安装，此时显式提供完整 Initial。Content 的 [地形控制器工厂](../../src/content/terrain/controller.ts) 提供具体程序；indices 为 null 时扫描全部对应地形，数组时仅扫描指定地块。各地形明确提供 retainOnLeave 策略；宿主修正中无对应修正的字段为 null。控制器沿用 [Effect](effect.md) 的登记、状态修改、启停、推进和移除，并可作为其他 Effect 的 Lifetime 依赖，不另建生命周期协议。控制器使用独立的 `terrain/<kind>/controller` 机制 ID，不与宿主 Effect 共用 ID，也不以关卡原始配置的标识覆写机制 ID。
+控制器使用 `Definition<TerrainControllerState, null>` 表达独立的全场效果，开场通过 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `initialEffects`，由 Battle 安装；运行中通过 `effect.install(battle, null, definition, initial)` 安装，此时显式提供完整 Initial。Content 的 [地形控制器工厂](../../src/content/terrain/controller.ts) 提供具体程序；indices 为 null 时扫描全部对应地形，数组时仅扫描指定地块。宿主修正中无对应修正的字段为 null。控制器沿用 [Effect](effect.md) 的登记、状态修改、启停、推进和移除，并可作为其他 Effect 的 Lifetime 依赖，不另建生命周期协议。控制器使用独立的 `terrain/<kind>/controller` 机制 ID，不与宿主 Effect 共用 ID，也不以关卡原始配置的标识覆写机制 ID。
 
 ## 地形接触与调度
 
@@ -30,13 +30,13 @@ Runtime 统一在 Effect 阶段推进所有 Effect，该阶段早于 Movement；
 
 walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定 1,000,000，不用任意 max 叠加或 hole-like 状态替代地穴身份；导航与部署统一消费当前属性。原件和推导见[地形研究](../research/03-space-units-and-mechanisms.md)。
 
-- 活性源石每次入格安装独立 Effect，相邻同参数格也分别登记，离格保留。绝对期限从入格算起，被覆盖仍流逝，停留到期不重装。同组优先级为 `roundToEven(1000 × (attackBonusRatio + attackSpeedBonus))`，高者生效，同级先安装者生效。[周期计时器](effect.md#周期与世界时间)仅在 ACTIVE 时以步长 1 推进，首次等待一秒，被覆盖时暂停周期，恢复沿用余量且不补发。
+- 活性源石每次入格尝试安装独立 Effect，安装失败时同格不重试。相邻同参数格也分别登记，离格保留。绝对期限从入格算起，被覆盖仍流逝，停留到期不重装。同组优先级为 `roundToEven(1000 × (attackBonusRatio + attackSpeedBonus))`，高者生效，同级先安装者生效。[周期计时器](effect.md#周期与世界时间)仅在 ACTIVE 时以步长 1 推进，首次等待一秒，被覆盖时暂停周期，恢复沿用余量且不补发。
 - 烟雾为受选类别为 DEFAULT 的我方单位安装标准隐匿，离开撤销；阻挡不破隐，也没有三秒恢复延迟，空中同样受益。
-- 沼泽与深水连续接触同参数地形时保留原宿主 Effect；原生沼泽 0.1 秒清理检查和深水 0.2 秒资格扫描不作为独立周期或离格保留期限。宿主 Effect 在自身 `initialize(battle)` 读取当前 Tick，初始化周期起点；沼泽一秒叠层、深水一秒伤害的真实输出周期均保留。沼泽的重量门槛与叠层周期是独立参数，重型敌人按内容取得双层。沼泽宿主 Effect 停用时撤销修正，不清除已累积层数或下一次计时；重新启用时立刻按已累积层数恢复修正，沿用原有计时。
+- 烟雾、沼泽与深水按连续接触处理。安装失败时每 Tick 重试；成功后，换到持有同一参数对象的地格保留原宿主 Effect，参数对象改变时撤销旧实例再尝试安装。
+- 原生沼泽 0.1 秒清理检查和深水 0.2 秒资格扫描不作为独立周期或离格保留期限。宿主 Effect 在自身 `initialize(battle)` 读取当前 Tick，初始化周期起点；沼泽一秒叠层、深水一秒伤害的真实输出周期均保留。沼泽的重量门槛与叠层周期是独立参数，重型敌人按内容取得双层。沼泽宿主 Effect 停用时撤销修正，不清除已累积层数或下一次计时；重新启用时立刻按已累积层数恢复修正，沿用原有计时。
 - 活性源石 HP 周期伤害为 ENVIRONMENT，敌方深水为 DAMAGE；均禁本笔 HIT 而保留正常接收／Applied，不把地形、无来源或周期一概等同流失，见 [Resource](resource.md)。
-- 子 Effect 因 `CLEARED` 结束时，控制器只撤销指向该实例的接触记录；下次 Tick 若仍满足地形接触资格便重新安装，重置实例状态、计时。普通净化（PURIFIED／Anti）、自然到期及其他结束原因不自动撤销接触记录，连续的同参数接触不重新施加已经结束的子项；新的实际接触仍按地形原规则处理。未成功安装子项的原有资格／重试政策不因此改变。不重播 Unit 入场或新增 Core 通知。
-
-- 停用控制器时，`onDisable` 清除接触记录，并按内容的保留规则结束接触 Effect。需要随控制器移除的 Effect 绑定其 Lifetime，在依赖结算阶段结束。活性源石的 Effect 在离格及控制器停用后保留，按自身期限结束。
-- 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。
+- 子 Effect 因 `CLEARED` 结束时，控制器只撤销指向该实例的接触记录；下次 Tick 若仍满足地形接触资格便重新安装，重置实例状态、计时。普通净化（PURIFIED／Anti）、自然到期及其他结束原因不自动撤销接触记录，连续的同参数接触不重新施加已经结束的子项；新的实际接触仍按地形原规则处理。不重播 Unit 入场或新增 Core 通知。
+- 停用控制器时，`onDisable` 清除接触记录并撤销烟雾、沼泽与深水的子 Effect。这三类子 Effect 还绑定控制器 Lifetime，控制器移除时仍存续的依赖在依赖结算阶段结束。活性源石的 Effect 不绑定控制器 Lifetime，离格、控制器停用或移除后保留，按自身期限结束。
+- 地穴由内容判断坠落资格并完整移除 Unit，不登记持续接触或安装子 Effect，空地变化在后续接触轮询重判。
 
 各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](semantics.md)，独立结果的集中验收见 [Verification](verification.md)。

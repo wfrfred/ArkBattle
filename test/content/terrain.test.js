@@ -110,6 +110,25 @@ function until(battle, tick) {
     return battle;
 }
 
+test("after denied admission mire retries in place, but infection waits for a new tile", () => {
+    const ore = terrain.infection.create(infectionParams());
+    const configured = setup([ore, ore, terrain.mire.create(mireParams)], [
+        unit(0, combat), unit(2, combat),
+    ], [terrain.infection, terrain.mire]);
+    const hosts = [0, 1].map(id => units.ref(current(configured.battle, id)));
+    const deny = { id: "deny-terrain", group: null, value: { allows: () => false } };
+    let battle = configured.battle;
+    for (const host of hosts) battle = effects.setAdmissionRestriction(battle, host, deny);
+    battle = step(battle, []);
+    for (const host of hosts) battle = effects.removeAdmissionRestriction(battle, host, deny.id);
+    battle = step(battle, []);
+    assert.equal(attackSpeed(battle, 1), 100);
+    battle = step(battle, []);
+    assert.deepEqual([0, 1].map(id => attackSpeed(battle, id)), [100, 95]);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(attackSpeed(battle), 120);
+});
+
 test("HP-06: infection keeps its entry clocks and ordinary reception while excluding HIT SP recovery", () => {
     const resource = {
         id: "terrain-hit-recovery", initialize: state => ({ state, value: {} }), activation: null,
@@ -175,6 +194,7 @@ test("HP-06: infection keeps its entry clocks and ordinary reception while exclu
     battle = effects.setEnabled(battle, configured.controller, false);
     battle = until(battle, 112);
     assert.equal(current(battle).vitality.health.hp, 765);
+    battle = effects.remove(battle, configured.controller);
     battle = until(battle, 122);
     assert.equal(resolveAttack(battle, current(battle)), 120);
     battle = until(battle, 132);
@@ -233,6 +253,21 @@ test("mire preserves its stacking clock across adjacent tiles and uses effective
     assert.equal(attackSpeed(battle), 100);
     battle = step(battle, []);
     assert.equal(attackSpeed(battle), 90);
+});
+
+test("mire replaces the effect on a parameter change and revokes it when disabled", () => {
+    const configured = setup([
+        terrain.mire.create(mireParams),
+        terrain.mire.create({ ...mireParams, attackSpeedPerStack: -0.2 }),
+    ], [unit(0, combat)], [terrain.mire]);
+    let battle = until(configured.battle, 2);
+    assert.equal(attackSpeed(battle), 95);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(attackSpeed(battle), 100);
+    battle = step(battle, []);
+    assert.equal(attackSpeed(battle), 80);
+    battle = effects.setEnabled(battle, configured.controller, false);
+    assert.equal(attackSpeed(battle), 100);
 });
 
 test("clearing a terrain effect renews the contact next tick, but purification does not", () => {
