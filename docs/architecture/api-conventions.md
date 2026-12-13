@@ -57,7 +57,7 @@ Restriction 只提供纯 `allows(battle, context)`，不携带登记身份。领
 
 公共求值先选有效贡献，再按 AND 判断；空集合允许。豁免在竞争后执行，不激活落败项。普通布尔结果不依赖检查顺序；竞争按 priority 决定，等优先级才以 ID 确定赢家。同组候选存在明确业务优劣时，用 priority 表达，不依赖 ID 命名决胜；组竞争优先级不决定限制的检查顺序。
 
-单节点使用 setRestriction／removeRestriction，多节点增加与 Context 配对的 key。ID 只在宿主对应字段内唯一；同 ID 替换保留位置，新 ID 追加，移除缺失项不改变状态。领域决定基础前提、检查时点、拒绝结果与后继；Restriction 不执行支付、RNG 或状态修改。
+Unit 能力的单节点使用 `setRestriction`／`removeRestriction`，多节点增加与 Context 配对的 key。Effect 和 Card 对不同的 Context 分别提供具名的登记与撤销操作。Effect 区分 Admission 和 Enable，Card 区分 Deployment 和 Selection。ID 只在宿主对应字段内唯一；同 ID 替换保留位置，新 ID 追加，移除缺失项不改变状态。领域决定基础前提、检查时点、拒绝结果与后继；Restriction 不执行支付、RNG 或状态修改。
 
 ### 模块与公共入口
 
