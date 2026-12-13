@@ -11,11 +11,12 @@ import type { Operator } from "../../common/unit.js";
 import { receive, type Snapshot } from "./healing.js";
 import { targets } from "./targeting.js";
 
+export function projectile(id: string): singleTarget.Parameters {
+    return { id, speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) };
+}
+
 export function launcher(projectileId: string) {
-    return singleTarget.create<Operator, Snapshot>(
-        { id: projectileId, speedPerSecond: 7, lifetimeTicks: secondsToTicks(10) },
-        receive,
-    );
+    return singleTarget.create<Operator, Snapshot>(projectile(projectileId), receive);
 }
 
 interface HealProfile {
