@@ -183,6 +183,8 @@ import * as bellone from "../../../dist/content/operators/guard/fighter/bellone/
 import * as belloneUnit from "../../../dist/content/operators/guard/fighter/bellone/unit.js";
 import * as vigil from "../../../dist/content/operators/vanguard/tactician/vigil/parameters.js";
 import * as vigilUnit from "../../../dist/content/operators/vanguard/tactician/vigil/unit.js";
+import * as muelsyse from "../../../dist/content/operators/vanguard/tactician/muelsyse/parameters.js";
+import * as muelsyseUnit from "../../../dist/content/operators/vanguard/tactician/muelsyse/unit.js";
 
 function entry(parameters, unit, column, modules, skillCount = 2, level = 70) {
     return { id: parameters.operatorId, resolve: parameters.resolve, unit, column, modules, skillCount, level };
@@ -269,6 +271,7 @@ const sixStarRoster = [
     entry(mountain, mountainUnit, 0, ["uniequip_002_f12yin", "uniequip_003_f12yin"], 3, 90),
     entry(bellone, belloneUnit, 0, ["uniequip_002_demetr"], 3, 90),
     entry(vigil, vigilUnit, 1, ["uniequip_002_vigil", "uniequip_003_vigil"], 3, 90),
+    entry(muelsyse, muelsyseUnit, 1, ["uniequip_002_mlyss", "uniequip_003_mlyss", "uniequip_004_mlyss"], 3, 90),
 ];
 const mel = entry(melantha, melanthaUnit, 0, [], 1, 55);
 
