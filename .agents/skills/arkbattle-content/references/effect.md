@@ -43,7 +43,7 @@ const installed = effects.install(battle, host, definition, {
 battle = installed.state;
 ```
 
-该示意表示依赖某次激活、有限期限且不可抵抗、非耐久的附着。`enabled` 是启用意图；`resistable` 依控制抗性，`durable` 依已证清洗保留政策。无来源、依赖或期限时按契约显式给出相应空值或无限期限。
+`enabled` 表达启用意图。`resistable` 由施加机制指定，表示本次施加能否被抵抗，安装后固定，与目标当前有无抵抗无关。`durable` 决定普通清洗时是否保留。无来源、依赖或期限时分别传 `null`、空数组或无限期限。
 
 **范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的完整周期 Effect、精确宿主、初始相位、独立来源和六字段安装。
 
@@ -61,7 +61,7 @@ battle = installed.state;
 
 ## 4. 生效、清理与同步重入
 
-1. `onEnable` 登记实际 Hook、贡献、限制或附着，`onDisable` 使用同一个实例派生 ID 或精确子 Ref 撤销。普通停用/恢复保持实例身份和时钟，终结与依赖清理由所属生命周期处理。
+1. `onEnable` 登记实际 Hook、贡献、限制或附着，`onDisable` 使用同一个实例派生 ID 或精确子 Ref 撤销。停用保留实例身份，期限照常[推进](../../../../docs/architecture/effect.md#6-时间推进)。INACTIVE 期间不调用 `onTick`，恢复时也不补发。终结与依赖清理由所属生命周期处理。
 2. `onTick` 维护期限之外的业务（如周期相位），依据机制选择首击、周期、期满顺序及缩放；先提交已消费/阶段事实，再发可能同步重入的后继。依赖最新资格时按精确 Ref 重读战斗事实。
 3. 光环按入场采样、空间接触、动态资格或独立残留选择配方。接触记忆、普通净化和全量清洗重连按公共目录及 Effect 契约；区域场依据自己的时钟和所属关系。
 
@@ -72,7 +72,7 @@ battle = installed.state;
 ## 5. 验收
 
 1. 标准竞争/免疫归 L1，公共附着配方归 L2，分支共有行为归 L3，实际个体资格、采样或结束差异归 L4。
-2. 选一条真实核心语义的最小代表场景（包括确有必要的清理/恢复结果），同步更新对应公共设施文档或分支 README/个体备忘。
+2. 每项独立的重要语义选一个最小代表场景。清理或恢复属于该语义时，在同一场景中验证结果。同步更新对应公共设施文档、分支 README 或个体备忘。
 
 **范例**：[公共 aura 测试](../../../../test/content/common/aura.test.js)、[深巡 L4](../../../../test/content/operators/defender/sentry-protector/underflow.test.js)，观察共有附着契约与个体输出的不同验收职责。
 

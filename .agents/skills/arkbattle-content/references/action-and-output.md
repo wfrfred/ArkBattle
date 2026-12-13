@@ -25,7 +25,9 @@
 
 1. 按[时序取证](../../../../docs/architecture/content.md#行动时序取证)确认实际能力配置、动画绑定、触发点、倍率、前后摇、中断及作用域；分别记录执行占用、冷却、持续时间、资源消耗，按证据处理选敌失败与支付边界。
 2. 标明锁定、各 RELEASE/OUTPUT 触发、资源接收及结束的实际先后。锁定后应用真实接收/复验策略；确有跳跃、重选或动态模式时声明其独立资格和时点。
-3. 独立施法与 Skill 的相互终结使用精确 ActivationRef/ExecutionRef，启动失败取消原轮、消费和结束回调按原身份收尾。取消、替换或同步结算后，按精确 Ref 重读执行资格，区分 ACTIVE、ENDING。发射弹道后明确其独立寿命、命中、返回、消除、停止与超时；逻辑 Projectile ID 使用实际发射键，来源采样和回退按 [Projectile 命中](../../../../docs/architecture/projectile.md#7-命中与内容状态)。
+3. 独立施法与 Skill 相互终结时使用精确 ActivationRef/ExecutionRef。启动失败时取消原轮，消费和结束回调按原身份收尾。
+4. 取消、替换或同步结算后，只从最新 BattleState 重读后继依赖的实时事实，保留已确定的样本。继续原轮时用原 Ref 区分 ACTIVE 和 ENDING。独立弹道按自身命中条件结算，无需原轮仍在执行。
+5. 明确弹道的寿命、命中、返回、消除、停止与超时。逻辑 Projectile ID 使用实际发射键，来源采样和回退按 [Projectile 命中](../../../../docs/architecture/projectile.md#7-命中与内容状态)。
 
 **范例**：[极光 s2.ts](../../../../src/content/operators/defender/duelist/aurora/s2.ts) 将激活、开场和弹药消耗/耗尽检查组织在技能内；[回环射手 projectile.ts](../../../../src/content/operators/sniper/loopshooter/projectile.ts) 展示独立弹道身份、终结和来源读回边界。
 
@@ -52,7 +54,7 @@
 
 ## 4. 组合和验收
 
-1. 按实际机制在公共目录和分支 README 选择配方：区分运动与命中、接触与独立驻留、普通锁定与重新选链；现有配方足够时组合，否则使用合法 Definition 或先评审真实缺口。
+1. 按实际机制在公共目录和分支 README 选择配方，区分运动与命中、接触与独立驻留、普通锁定与重新选链。现有配方不足时，可用合法 Definition 表达专属行为，公共扩展按[架构选择](../SKILL.md#3-架构选择与红线)处理。
 2. 保留已证停止、来源、时钟等变化轴。L2 负责公共时序/消费/输出，L3 负责共有特性，L4 选个体特殊机制的最小代表场景，记录原生依据、项目取舍与未闭合边界。
 
 **范例**：[替代攻击 L2](../../../../test/content/actions/replacement.test.js) 和[极光 L4](../../../../test/content/operators/defender/duelist/aurora.test.js)：公共合同与具体弹药、技能行为分别验收。

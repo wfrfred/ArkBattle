@@ -39,13 +39,14 @@ description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人�
 
 - 跨来源必须共享唯一竞争组或标准身份的效果归 Core；仅可选复用的程序归 Content。见 [Effect 归属](../../../docs/architecture/effect.md#目录与职责)。
 - 领域概念使用职责匹配的显式类型、能力及公开操作表达，数据和状态由所属机制维护；共享程序通过公开契约组合。具体边界查所属领域文档。
-- 真实 Core 缺口、新增/改变标准效果、扩充表达力不足的公共模板或未确认且改变战术结果的取舍，暂停受影响部分，按 [架构审查](../arkbattle-architecture-review/SKILL.md) 汇报证据和最小方案，等待裁决；继续不受影响的部分。既有合法组合无需重复审批。
+- 在现有契约和职责范围内，**直接实施**公开操作的组合、公共配方的提取和 Content 模板的参数化。根据已证实的机制差异扩展参数，保留既有调用者的行为。
+- 若需补齐 Core 缺口、新增或改变标准效果、引入核心抽象、改变公共语义或职责边界，或有影响战术结果的未决取舍，按[架构审查](../arkbattle-architecture-review/SKILL.md)说明证据、影响和推荐方案，**只暂停依赖裁决的部分**。已确认的方案直接执行。
 
 ## 4. 实现、复审与验收
 
-遵守 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md)、[函数式内核](../../../docs/architecture/functional-core.md)；以精确 Ref/Definition 配对和状态接续为准，避免无意义注释、静态矩阵和防御性见证。
+遵守 [AGENTS.md](../../../AGENTS.md)、[接口约定](../../../docs/architecture/api-conventions.md)和[状态接续规则](../../../docs/architecture/functional-core.md#状态接续后的读取与续执行)。在入口校验外部配置，内部沿用已建立的 Ref/Definition 配对。完整操作自行检查资格，调用者只检查后续步骤依赖的条件。
 
-- 按[四层验收](../../../test/README.md#content-四层验收)从核心特殊语义选择最小代表场景：Core、公共配方、分支、个体各自负责，不重复证明公共契约。
+- 先从架构文档和内容备忘提取独立的重要语义，按[四层验收](../../../test/README.md#content-四层验收)对照已有测试。每项语义保留一个最小代表场景，公共契约只在所属层验收。
 - 按[文档约定](../../../docs/README.md#内容备忘)更新具体备忘、实际分支覆盖及相应领域支持范围；公共设施改变更新其目录，不因单一配方变化维护 Skill。
-- 按 [arkbattle-review](../arkbattle-review/SKILL.md) 做复审。单内容原子接入/局部重构运行 `npm run check`、受影响的测试文件与干员 Roster；修改 Core、公共 Content 或 Web 时，以及子批次收官，按任务约定执行全量及相应 Web 回归。验证文档链接。
+- 按 [arkbattle-review](../arkbattle-review/SKILL.md) 做复审，遵循[测试运行约定](../../../test/README.md#运行)。单干员接入或局部 Content 重构运行 `npm run check` 和 `npm run build`，再执行受影响的 JS 测试与干员 Roster。改动 Core、`src/content/common/`、Web 或子批次收官时，执行全量 `npm test` 与 Web 测试。验证文档链接。
 - 并行前统一共享边界、互斥文件所有权、合同、验收；主 Agent 对最终集成语义、接口、命名和文档一致性负责，不以分项测试通过代替整体验收。
