@@ -1,8 +1,8 @@
 # 干员装配与参数
 
-先读所属子职业 README、单干员备忘（若已有）及[共享目录](../../../../docs/content/common/README.md)，了解已证分支契约和当前覆盖。权威入口：[Content 装配](../../../../docs/architecture/content.md#单位内容的归属)、[接口约定](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)、[干员资料](../../../../docs/architecture/data.md#干员静态资料)。
+按问题查[职责归属](../../../../docs/architecture/content.md#单位内容的归属)、[命名与构造入口](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)或[干员资料](../../../../docs/architecture/data.md#干员静态资料)。
 
-**第一次接入先看完整范例**：[极光目录](../../../../src/content/operators/defender/duelist/aurora/)。按 `parameters.ts` → `unit.ts` → `attack.ts` / `s1.ts` / `s2.ts` 阅读，认识参数、能力装配和行为之间的关系。范例只展示写法，机制配置仍以对应证据和契约为准。
+需要写法参照时，优先看同分支中职责相同的函数，或选读下方对应范例。只在需要追踪参数如何传到行为时，才从 `parameters.ts` 经 `unit.ts` 跟到具体技能。机制配置仍以对应证据和契约为准。
 
 ## 1. 从资料到明确的构造配置
 
