@@ -1,8 +1,4 @@
-import type { State as BattleState } from "../../../core/battle/index.js";
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
-import * as targeting from "../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../core/common/ref.js";
-import * as units from "../../../core/unit/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
@@ -12,7 +8,9 @@ import {
     faceTarget,
     roundHit,
     type Attack as BaseAttack,
+    type AttackDefinition,
 } from "../../common/actions/attack.js";
+import { selectBlocker } from "./targeting.js";
 
 export type Host = Sided & Blockable & Offense;
 
@@ -21,21 +19,7 @@ export type Attack = BaseAttack<object, object, Host>;
 export interface MeleeTiming {
     readonly durationTicks: number;
     readonly releaseTicks: number;
-}
-
-function selectBlocker(battle: BattleState, source: Ref<units.Unit & Host>) {
-    const self = source.get(battle);
-    const target = self?.blockable.relation?.blocker.get(battle);
-    if (self === undefined || target === undefined) {
-        return { state: battle, value: [] };
-    }
-
-    const eligible = targeting.damage(self, () => true)(battle);
-
-    return {
-        state: battle,
-        value: eligible(target) ? [units.ref(target)] : [],
-    };
+    readonly maxScale: number | null;
 }
 
 export function createBlockerAttack(id: string, timing: MeleeTiming): Attack {
@@ -51,26 +35,32 @@ export function createBlockerAttack(id: string, timing: MeleeTiming): Attack {
             durationTicks: timing.durationTicks,
             triggers: [{ type: "RELEASE", offsetTicks: timing.releaseTicks }],
             minScale: 0.1,
-            maxScale: 1,
+            maxScale: timing.maxScale,
         },
         applyWay: "MELEE",
-        select: selectBlocker,
-        output: (battle, host, self) => {
-            const target = self.state.round.targets[0];
-            if (!canReceiveHp(battle, target)) {
-                return battle;
-            }
+        select(battle, source) {
+            const self = source.get(battle);
 
-            const source = host.get(battle)!;
-            const request = createRequest({
-                source: host,
-                target,
-                applyWay: "MELEE",
-                attackHit: roundHit(self.state.round),
-                parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
-            });
-
-            return deal(battle, request).state;
+            return { state: battle, value: self === undefined ? [] : selectBlocker(battle, self) };
         },
+        output: strikeBlocker,
     });
 }
+
+export const strikeBlocker: AttackDefinition<Host>["output"] = (battle, host, self) => {
+    const target = self.state.round.targets[0];
+    if (!canReceiveHp(battle, target)) {
+        return battle;
+    }
+
+    const source = host.get(battle)!;
+    const request = createRequest({
+        source: host,
+        target,
+        applyWay: "MELEE",
+        attackHit: roundHit(self.state.round),
+        parameters: { type: "PHYSICAL", attack: { power: resolveAttack(battle, source) } },
+    });
+
+    return deal(battle, request).state;
+};

@@ -69,7 +69,7 @@ test("Branch S2 opens without targets and releases tremble against current targe
     const departing = target(current, [2, 1]);
     current = advanceTo(departing.state, 17);
     current = update(current, departing.ref, appear([4, 1]));
-    const melee = createBlockerAttack("normal-attack", { durationTicks: 30, releaseTicks: 18 });
+    const melee = createBlockerAttack("normal-attack", { durationTicks: 30, releaseTicks: 18, maxScale: 1 });
     const late = target(current, [1.2, 1], {
         blockable: { volume: 1, restrictions: [] },
         action: { ...actionCapability(melee), engagementAttack: melee.id },

@@ -1,4 +1,10 @@
 import { Vec2 } from "../../../core/common/vector.js";
+import { install } from "../../../core/effect/index.js";
+import {
+    silenceImmunity,
+    sleepImmunity,
+    type ImmunityDefinition,
+} from "../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../core/hook.js";
 import { entered, ref, update } from "../../../core/unit/index.js";
 import { hasAction, hasExecution } from "../../../core/unit/capability/action/index.js";
@@ -9,6 +15,39 @@ import {
     type Restriction,
 } from "../../../core/unit/capability/locomotion/index.js";
 import { hasRoute, movementTarget } from "../../../core/unit/capability/route/index.js";
+import type { Immunity } from "./parameters.js";
+
+const immunityEffects: Record<Immunity, ImmunityDefinition> = {
+    SILENCE: silenceImmunity,
+    SLEEP: sleepImmunity,
+};
+
+export function innateImmunities(immunities: readonly Immunity[]) {
+    let hooks = Hooks.empty();
+
+    for (const immunity of immunities) {
+        const definition = immunityEffects[immunity];
+        hooks = hooks.set(entered, {
+            id: definition.id,
+            priority: 0,
+            invoke(battle, self) {
+                const host = ref(self);
+                const result = install(battle, host, definition, {
+                    source: host,
+                    scopes: [],
+                    expiration: { type: "INFINITE" },
+                    enabled: true,
+                    resistable: false,
+                    durable: true,
+                });
+
+                return { state: result.state, value: undefined };
+            },
+        });
+    }
+
+    return hooks;
+}
 
 const castingRestriction: Restriction = {
     allows: (battle, { self }) => !hasAction(self) || !hasExecution(battle, ref(self), null),

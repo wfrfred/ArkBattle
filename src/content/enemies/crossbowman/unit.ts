@@ -6,7 +6,7 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
-import { faceRouteOnEntry, stopDuringAction } from "../common/hook.js";
+import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardShiftable, walkingLocomotion } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
 import { createRanged } from "./action.js";
@@ -22,12 +22,18 @@ export type Crossbowman = Enemy &
 export type Definition = Crossbowman["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const melee = createBlockerAttack("melee", { durationTicks: 30, releaseTicks: 15 });
+    const melee = createBlockerAttack("melee", {
+        durationTicks: 30,
+        releaseTicks: 15,
+        maxScale: 1,
+    });
     const ranged = createRanged(parameters.rangeRadius);
 
     return {
         ...baseUnit(parameters),
-        hooks: stopDuringAction.merge(faceRouteOnEntry),
+        hooks: innateImmunities(parameters.immunities)
+            .merge(stopDuringAction)
+            .merge(faceRouteOnEntry),
         layer: { type: "GROUND" },
         locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
         shiftable: standardShiftable(parameters.massLevel),

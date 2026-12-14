@@ -1,5 +1,3 @@
-import * as targeting from "../../../core/battle/targeting/index.js";
-import { hatred } from "../../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,
@@ -12,7 +10,7 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { isAlive } from "../../../core/unit/capability/vitality/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
-import { topK } from "../../../core/common/collection/order.js";
+import { selectGroundTarget } from "../common/targeting.js";
 import { arrowApplyWay, createArrow } from "./projectile.js";
 
 export type Host = Sided & Offense;
@@ -39,24 +37,10 @@ export function createRanged(rangeRadius: number): Attack {
         },
         select(battle, source) {
             const self = source.get(battle);
-            if (self === undefined) {
-                return { state: battle, value: [] };
-            }
-
-            const candidates = units
-                .all(battle)
-                .filter(targeting.damage(self)(battle))
-                .filter(targeting.inCategories(["DEFAULT"]))
-                .filter(targeting.inLayers(["GROUND"]))
-                .filter(
-                    targeting.inRange(self.position, [
-                        { type: "CIRCLE", offset: [0, 0], radius: rangeRadius },
-                    ]),
-                );
 
             return {
                 state: battle,
-                value: topK(candidates, 1, hatred(battle)).map(units.ref),
+                value: self === undefined ? [] : selectGroundTarget(battle, self, rangeRadius),
             };
         },
         output: (state, host, self) => {

@@ -42,6 +42,33 @@ export function assertPrefab(fields: JsonObject, expected: string): void {
     }
 }
 
+export type Immunity = "SILENCE" | "SLEEP";
+
+function readImmunities(attributes: JsonObject): readonly Immunity[] {
+    const immunities: Immunity[] = [];
+
+    for (const [key, value] of Object.entries(attributes)) {
+        if (!key.endsWith("Immune") || !boolean(value, `enemy ${key}`)) {
+            continue;
+        }
+
+        switch (key) {
+            case "silenceImmune":
+                immunities.push("SILENCE");
+                break;
+
+            case "sleepImmune":
+                immunities.push("SLEEP");
+                break;
+
+            default:
+                throw new TypeError(`unsupported enemy immunity ${key}`);
+        }
+    }
+
+    return immunities;
+}
+
 export function readBaseParameters({ fields, attributes }: EnemyData) {
     const maxHp = numeric(attributes, "maxHp");
     const taunt = attributes.tauntLevel ?? 0;
@@ -57,18 +84,13 @@ export function readBaseParameters({ fields, attributes }: EnemyData) {
         damageResistance: numeric(attributes, "epDamageResistance", 0),
         recoverySpeed: numeric(attributes, "hpRecoveryPerSec", 0),
         taunt,
+        immunities: readImmunities(attributes),
         filterTags: parseTags(fields.enemyTags ?? []),
         rank: rank(fields.levelType === undefined ? "NORMAL" : fields.levelType),
     };
 }
 
 export type BaseParameters = ReturnType<typeof readBaseParameters>;
-
-export function assertNoStunImmunity(attributes: JsonObject): void {
-    if (boolean(attributes.stunImmune ?? false, "enemy stunImmune")) {
-        throw new TypeError("this enemy content does not implement stun immunity");
-    }
-}
 
 export function readWalkingSpeed({ fields, attributes }: EnemyData): number {
     if (fields.motion !== "WALK") {

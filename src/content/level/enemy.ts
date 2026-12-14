@@ -4,6 +4,10 @@ import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
+import * as dorFailure from "../enemies/dor-failure/unit.js";
+import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
+import * as dorReplica from "../enemies/dor-replica/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
@@ -28,18 +32,25 @@ export function readSpawnFacts(fields: JsonObject) {
 
 function createDefinition(data: EnemyData): UnitDefinition {
     switch (data.id) {
+        case crossbowmanParameters.enemyId:
+            return crossbowman.create(crossbowmanParameters.resolve(data));
+
+        case dorFailureParameters.enemyId:
+        case dorFailureParameters.alphaId:
+            return dorFailure.create(dorFailureParameters.resolve(data));
+
+        case dorReplicaParameters.enemyId:
+            return dorReplica.create(dorReplicaParameters.resolve(data));
+
+        case ghostLeaderParameters.enemyId:
+            return ghostLeader.create(ghostLeaderParameters.resolve(data));
+
         case houndParameters.enemyId:
         case houndParameters.proId:
             return hound.create(houndParameters.resolve(data));
 
-        case crossbowmanParameters.enemyId:
-            return crossbowman.create(crossbowmanParameters.resolve(data));
-
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
-
-        case ghostLeaderParameters.enemyId:
-            return ghostLeader.create(ghostLeaderParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);

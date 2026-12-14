@@ -1,6 +1,5 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
 import {
-    assertNoStunImmunity,
     assertPrefab,
     readActionAttributes,
     readBaseParameters,
@@ -14,7 +13,6 @@ export const enemyId = "enemy_1007_slime";
 export function resolve(data: EnemyData) {
     const id = readEnemyId(data.id, [enemyId]);
     assertPrefab(data.fields, id);
-    assertNoStunImmunity(data.attributes);
 
     return {
         id,
