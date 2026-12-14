@@ -110,6 +110,8 @@ import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldgua
 import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
 import * as flyingToasterParameters from "../enemies/flying-toaster/parameters.js";
 import * as flyingToaster from "../enemies/flying-toaster/unit.js";
+import * as focusingSoulRemnantParameters from "../enemies/focusing-soul-remnant/parameters.js";
+import * as focusingSoulRemnant from "../enemies/focusing-soul-remnant/unit.js";
 import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
 import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
@@ -144,6 +146,8 @@ import * as infantryParameters from "../enemies/infantry/parameters.js";
 import * as infantry from "../enemies/infantry/unit.js";
 import * as infusedSlugParameters from "../enemies/infused-originium-slug/parameters.js";
 import * as infusedSlug from "../enemies/infused-originium-slug/unit.js";
+import * as infusedSoulHuskParameters from "../enemies/infused-soul-husk/parameters.js";
+import * as infusedSoulHusk from "../enemies/infused-soul-husk/unit.js";
 import * as invisibleCasterParameters from "../enemies/invisible-caster/parameters.js";
 import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
 import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowman/parameters.js";
@@ -218,6 +222,8 @@ import * as sanktaLeviathanParameters from "../enemies/sankta-leviathan/paramete
 import * as sanktaLeviathan from "../enemies/sankta-leviathan/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
+import * as sarkazDecayedVanguardParameters from "../enemies/sarkaz-decayed-vanguard/parameters.js";
+import * as sarkazDecayedVanguard from "../enemies/sarkaz-decayed-vanguard/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
 import * as sarkazLancerParameters from "../enemies/sarkaz-lancer/parameters.js";
@@ -242,6 +248,8 @@ import * as seabornPredatorParameters from "../enemies/seaborn-predator/paramete
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as shanhaiLeaderParameters from "../enemies/shanhai-leader/parameters.js";
 import * as shanhaiLeader from "../enemies/shanhai-leader/unit.js";
+import * as simulatedBlackCloudParameters from "../enemies/simulated-black-cloud/parameters.js";
+import * as simulatedBlackCloud from "../enemies/simulated-black-cloud/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
 import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
 import * as simulatedMirrorMembraneParameters from "../enemies/simulated-mirror-membrane/parameters.js";
@@ -262,6 +270,8 @@ import * as sodaBottleParameters from "../enemies/soda-bottle/parameters.js";
 import * as sodaBottle from "../enemies/soda-bottle/unit.js";
 import * as soulVortexParameters from "../enemies/soul-vortex/parameters.js";
 import * as soulVortex from "../enemies/soul-vortex/unit.js";
+import * as spiritVeilParameters from "../enemies/spirit-veil/parameters.js";
+import * as spiritVeil from "../enemies/spirit-veil/unit.js";
 import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
 import * as taintedOriginiumSlug from "../enemies/tainted-originium-slug/unit.js";
 import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-engineer/parameters.js";
@@ -495,6 +505,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case flyingToasterParameters.enemyId:
             return flyingToaster.create(flyingToasterParameters.resolve(data));
 
+        case focusingSoulRemnantParameters.enemyId:
+        case focusingSoulRemnantParameters.proId:
+            return focusingSoulRemnant.create(focusingSoulRemnantParameters.resolve(data));
+
         case frontlinePusherParameters.enemyId:
             return frontlinePusher.create(frontlinePusherParameters.resolve(data));
 
@@ -551,6 +565,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case infusedSlugParameters.enemyId:
             return infusedSlug.create(infusedSlugParameters.resolve(data));
+
+        case infusedSoulHuskParameters.enemyId:
+        case infusedSoulHuskParameters.proId:
+            return infusedSoulHusk.create(infusedSoulHuskParameters.resolve(data));
 
         case invisibleCasterParameters.enemyId:
             return invisibleCaster.create(invisibleCasterParameters.resolve(data));
@@ -656,6 +674,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sanktaWingParameters.enemyId:
             return sanktaWing.create(sanktaWingParameters.resolve(data));
 
+        case sarkazDecayedVanguardParameters.enemyId:
+        case sarkazDecayedVanguardParameters.proId:
+            return sarkazDecayedVanguard.create(sarkazDecayedVanguardParameters.resolve(data));
+
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
@@ -716,6 +738,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case shanhaiLeaderParameters.proId:
             return shanhaiLeader.create(shanhaiLeaderParameters.resolve(data));
 
+        case simulatedBlackCloudParameters.enemyId:
+            return simulatedBlackCloud.create(simulatedBlackCloudParameters.resolve(data));
+
         case simulatedCorrosionParameters.enemyId:
             return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
 
@@ -745,6 +770,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case soulVortexParameters.enemyId:
             return soulVortex.create(soulVortexParameters.resolve(data));
+
+        case spiritVeilParameters.enemyId:
+            return spiritVeil.create(spiritVeilParameters.resolve(data));
 
         case taintedOriginiumSlugParameters.enemyId:
             return taintedOriginiumSlug.create(taintedOriginiumSlugParameters.resolve(data));

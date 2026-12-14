@@ -17,59 +17,141 @@
 | [隐形术师](invisible-caster.md) | `enemy_1023_jmage` | 悬赏本体 |
 | [寻仇者](avenger.md) | `enemy_1025_reveng` | 悬赏 |
 | [幽灵组长](ghost-leader.md) | `enemy_1026_aghost` | 给定悬赏词条选出的 ID 后构造本体 |
+| [暴鸰](bombtail.md) | `enemy_1040_bombd` | 04 等波次、悬赏 |
 | [法术大师 A1、A2](arts-master.md) | `enemy_1041_lazerd`、`enemy_1041_lazerd_2` | A1 逃离关波次，两型特殊敌，A2 悬赏 |
 | [寒霜](frost-drone.md) | `enemy_1042_frostd` | 03 波次、随队 |
 | [宿主士兵](possessed-soldier.md) | `enemy_1043_zomsbr` | 特殊敌随队 |
+| [粉碎攻坚手、粉碎攻坚组长](defense-crusher.md) | `enemy_1045_hammer`、`enemy_1045_hammer_2` | 特殊敌候选 |
 | [步兵](infantry.md) | `enemy_1046_agent` | 特殊敌随队 |
 | [宿主重装士兵](possessed-heavy-defender.md) | `enemy_1061_zomshd` | 特殊敌随队 |
 | [狂暴宿主组长](enraged-possessed-leader.md) | `enemy_1062_rager_2` | 悬赏 |
 | [雪怪小队](yeti-squadron.md) | `enemy_1064_snsbr` | 随队 |
 | [冰爆源石虫、冰爆源石虫·α](chill-originium-slug.md) | `enemy_1067_snslime`、`enemy_1067_snslime_2` | 基础型 h07_07 波次、随队 |
 | [萨卡兹刀兵](sarkaz-swordsman.md) | `enemy_1071_dftman` | 随队 |
+| [萨卡兹穿刺手](sarkaz-lancer.md) | `enemy_1072_dlancer` | 特殊敌候选、部分模式限制 |
 | [游击队盾卫](guerrilla-shieldguard.md) | `enemy_1081_sotisd` | h07_07 波次 |
 | [泥岩巨像](mudrock-colossus.md) | `enemy_1092_mdgint` | 悬赏 |
+| [沸血骑士团精锐](boilblood-knight.md) | `enemy_1103_wdkght_2` | 随队 |
+| [乌萨斯突击者队长](ursus-raider.md) | `enemy_1111_ucommd_2` | h07_08 等波次 |
 | [帝国炮火先兆者、帝国炮火中枢先兆者](imperial-artillery.md) | `enemy_1112_emppnt`、`enemy_1112_emppnt_2` | 基础型特殊敌候选，部分模式禁用。中枢型悬赏 |
+| [普通囚犯、老练囚犯](prisoner.md) | `enemy_1116_liprr`、`enemy_1116_liprr_2` | 随队 |
+| [拳师囚犯](boxer-prisoner.md) | `enemy_1118_lidbox_2` | 特殊敌候选 |
+| [强壮囚犯](hardened-prisoner.md) | `enemy_1119_vofsd` | 随队 |
+| [重犯、传奇重犯](recidivist.md) | `enemy_1121_lifbos`、`enemy_1121_lifbos_2` | 特殊敌候选 |
 | [底海滑动者、富营养的滑动者](deep-sea-slider.md) | `enemy_1148_dssbr`、`enemy_1148_dssbr_2` | 随队、悬赏 |
+| [潜水员](diver.md) | `enemy_1158_divman` | 随队 |
+| [码头水手、码头水手长](dock-sailor.md) | `enemy_1160_hvyslr`、`enemy_1160_hvyslr_2` | 随队 |
+| [控潮术师、领潮员](tide-caster.md) | `enemy_1161_tidmag`、`enemy_1161_tidmag_2` | 特殊敌候选、悬赏 |
 | [深池侦察犬、深池侦察犬pro](dublinn-hound.md) | `enemy_1165_duhond`、`enemy_1165_duhond_2` | 随队、悬赏 |
 | [深池侦察兵、深池侦察队长](dublinn-scout.md) | `enemy_1166_dusbr`、`enemy_1166_dusbr_2` | 随队 |
 | [深池暗影术师、深池暗影术师队长](dublinn-shadow-caster.md) | `enemy_1168_dumage`、`enemy_1168_dumage_2` | 特殊敌候选、悬赏 |
+| [深池方阵战士、深池方阵指挥官](dublinn-phalanx.md) | `enemy_1169_duphlx`、`enemy_1169_duphlx_2` | 随队、悬赏 |
 | [深池重甲卫士、深池重甲卫士队长](dublinn-heavy-defender.md) | `enemy_1170_dushld`、`enemy_1170_dushld_2` | 特殊敌候选、随队、悬赏 |
+| [深池伙友卫队、深池伙友卫队精英](dublinn-guard.md) | `enemy_1174_duholy`、`enemy_1174_duholy_2` | 特殊敌候选、随队、悬赏、部分模式限制 |
+| [深池伙友影刃精英](dublinn-shadowblade.md) | `enemy_1175_dushdo_2` | 特殊敌候选、部分模式限制 |
+| [无胄盟清扫小队](armorless-union-cleanup-squad.md) | `enemy_1183_mlasrt` | 悬赏 |
+| [冰原卫法者、冰原御法者](icefield-arts-guard.md) | `enemy_1191_krgrg`、`enemy_1191_krgrg_2` | 特殊敌候选 |
+| [寻路者狙击手](pathfinder-sniper.md) | `enemy_1213_mtrsnp` | 随队 |
+| [寻路者阵地破坏者](pathfinder-breaker.md) | `enemy_1216_cansld` | 随队 |
+| [寻路者信使](pathfinder-messenger.md) | `enemy_1219_mtrbty` | 特殊敌候选 |
+| [萨卡兹子裔补给车、萨卡兹子裔改装补给车](sarkaz-supply-cart.md) | `enemy_1224_dsuply`、`enemy_1224_dsuply_2` | 随队 |
 | [萨卡兹王庭军战士、萨卡兹王庭军精锐战士](sarkaz-royal-warrior.md) | `enemy_1229_darmy`、`enemy_1229_darmy_2` | 随队 |
+| [深溟巢涌者、富营养的巢涌者](nethersea-swarmcaller.md) | `enemy_1234_dsubrl`、`enemy_1234_dsubrl_2` | 特殊敌候选、部分模式限制 |
 | [莱茵生命防卫科高级成员](rhine-defense-member.md) | `enemy_1249_lysdb_2` | 随队 |
 | [Dor-1号失败品、Dor-α号失败品](dor-failure.md) | `enemy_1251_lysyta`、`enemy_1251_lysyta_2` | 特殊敌随队 |
 | [Dor-β号复制体](dor-replica.md) | `enemy_1252_lysytb_2` | 特殊敌随队 |
 | [测试用动力装甲](test-power-armor.md) | `enemy_1254_lypa_2` | 部分模式的特殊敌候选 |
+| [萨卡兹枯朽战士、萨卡兹枯朽战士组长](sarkaz-withered-warrior.md) | `enemy_1267_nhpbr`、`enemy_1267_nhpbr_2` | 随队、悬赏 |
+| [逐腐兽、疯狂的逐腐兽](carrion-hound.md) | `enemy_1270_nhstlk`、`enemy_1270_nhstlk_2` | 特殊敌候选、随队、悬赏、部分模式限制 |
+| [萨卡兹枯朽战车、尖端萨卡兹枯朽战车](sarkaz-withered-tank.md) | `enemy_1272_nhtank`、`enemy_1272_nhtank_2` | 数据库引用、特殊敌候选、悬赏、部分模式限制 |
+| [高准度伦蒂尼姆城防自行炮](londinium-artillery.md) | `enemy_1273_stmgun_2` | 悬赏 |
+| [萨卡兹王庭军精锐术师](sarkaz-royal-caster.md) | `enemy_1275_dwlock_2` | 特殊敌候选、部分模式限制 |
 | [家族灭迹人、家族暗影灭迹人](famiglia-cleaner.md) | `enemy_1283_sgkill`、`enemy_1283_sgkill_2` | 特殊敌候选、悬赏、部分模式限制 |
+| [山海众头目、山海众秘使](shanhai-leader.md) | `enemy_1299_ymkilr`、`enemy_1299_ymkilr_2` | h07_11 等波次、特殊敌候选、悬赏 |
 | [灼热源石虫、炽焰源石虫](blazing-originium-slug.md) | `enemy_1305_mhslim`、`enemy_1305_mhslim_2` | 特殊敌候选、随队、悬赏 |
+| [狂暴凶豕兽](raging-boar.md) | `enemy_1309_mhboar_2` | 随队 |
+| [萨卡兹悖谬暴虐兵长](sarkaz-paradox-brute.md) | `enemy_1320_wdrrl_2` | 特殊敌候选 |
 | [军用猎狗、高级军用猎狗](military-hound.md) | `enemy_1325_cbgpro`、`enemy_1325_cbgpro_2` | 特殊敌候选及随队 |
 | [弧光锋卫](arc-guard.md) | `enemy_1328_cbjedi` | 特殊敌候选 |
 | [弧光镜卫、弧光镜卫长](arc-mirror-guard.md) | `enemy_1329_cbshld`、`enemy_1329_cbshld_2` | 特殊敌候选、部分模式限制 |
 | [护障、护障·P](barrier-drone.md) | `enemy_1355_mrfly`、`enemy_1355_mrfly_2` | 特殊敌候选、悬赏、部分模式限制 |
+| [残党乐团圆号手、巫王乐团圆号手](remnant-hornist.md) | `enemy_1373_ltnhor`、`enemy_1373_ltnhor_2` | 随队 |
 | [残党乐团管乐家、巫王乐团管乐家](wind-instrumentalist.md) | `enemy_1375_ltnclr`、`enemy_1375_ltnclr_2` | 特殊敌候选 |
+| [残党乐团鼓手、巫王乐团鼓手](remnant-drummer.md) | `enemy_1376_ltndru`、`enemy_1376_ltndru_2` | 随队 |
 | [访问团新兵、访问团老兵](delegation-soldier.md) | `enemy_1381_winman`、`enemy_1381_winman_2` | 特殊敌随队 |
+| [“喷射罐”、“喷爆罐”](jet-canister.md) | `enemy_1385_winbom`、`enemy_1385_winbom_2` | 随队 |
 | [访问团持盾者](delegation-shieldbearer.md) | `enemy_1387_winshd` | 特殊敌候选 |
+| [“投石机”、“榴弹炮”](catapult.md) | `enemy_1388_wingnt`、`enemy_1388_wingnt_2` | 特殊敌候选 |
 | [访问团强攻冠军](delegation-champion.md) | `enemy_1389_winbab_2` | 特殊敌候选 |
 | [联合政府军犬pro](coalition-hound.md) | `enemy_1401_pogpro_2` | 特殊敌随队 |
 | [重装侦察兵](heavy-scout.md) | `enemy_1402_tgshd_2` | 随队 |
+| [速射轻弩手、速射劲弩手](rapid-crossbowman.md) | `enemy_1403_gunsho`、`enemy_1403_gunsho_2` | 随队 |
+| [重弩突袭者](heavy-crossbow-raider.md) | `enemy_1404_msnip` | 特殊敌候选、随队、悬赏 |
+| [战线推进者](frontline-pusher.md) | `enemy_1406_chghmr` | 特殊敌候选 |
 | [远眺](lookout.md) | `enemy_1407_hummbd` | 特殊敌候选 |
+| [马特奥的近卫](mateo-guard.md) | `enemy_1409_bdguad_2` | 特殊敌候选 |
+| [赏金猎人“骑士”](bounty-hunter-knight.md) | `enemy_1413_mmstck` | 悬赏 |
+| [温顺的武装大驮兽](docile-armed-burdenbeast.md) | `enemy_1415_mmkabi_2` | 悬赏 |
+| [萨卡兹枯朽前锋、萨卡兹枯朽辟路前锋](sarkaz-decayed-vanguard.md) | `enemy_1422_lrsldr`、`enemy_1422_lrsldr_2` | 01 等波次、分支、随队 |
 | [恶尘源石虫](tainted-originium-slug.md) | `enemy_1424_lrboom` | h07_09 波次 |
+| [“灵幛”](spirit-veil.md) | `enemy_1427_lrnazg` | 03 等波次 |
 | [魂灵涡流](soul-vortex.md) | `enemy_1428_lrsoul` | 随队 |
+| [聚焦魂灵残迹、棱镜魂灵残迹](focusing-soul-remnant.md) | `enemy_1429_lrwzrd`、`enemy_1429_lrwzrd_2` | 随队 |
+| [愧悔魂灵圣杯](penitent-chalice.md) | `enemy_1430_lrrook` | h07_02 等波次 |
+| [注能魂灵法骸、粹影魂灵法骸](infused-soul-husk.md) | `enemy_1431_lrmzrd`、`enemy_1431_lrmzrd_2` | 基础型特殊敌候选，粹影型抽取权重为零 |
 | [单核掠食者、异光体掠食者](seaborn-predator.md) | `enemy_1433_dsbasi`、`enemy_1433_dsbasi_2` | 特殊敌随队 |
+| [纤核漂游者](nucleus-drifter.md) | `enemy_1435_dsflys` | h07_10 等波次 |
+| [元核孽生者、异光体孽生者](nucleus-broodling.md) | `enemy_1439_dslntf`、`enemy_1439_dslntf_2` | 特殊敌候选、悬赏 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
 | [骇笑看客](laughing-spectator.md) | `enemy_2009_csaudc` | 悬赏 |
 | [骨海漂流体](bone-sea-drifter.md) | `enemy_2021_syfish` | 随队 |
+| [流泪小子](weeping-boy.md) | `enemy_2034_sythef`、`enemy_2034_sythef_2` | 悬赏、乐队抽选 |
+| [圆仔](yuan-zai.md) | `enemy_2085_skzjxd`、`enemy_2085_skzjxd_2` | 悬赏、乐队抽选 |
+| [聆风猎手](wind-listener.md) | `enemy_2135_shkrbt` | 悬赏 |
 | [假想敌：蚀裂](simulated-corrosion.md) | `enemy_9006_actoxi` | 特殊敌候选、悬赏 |
+| [假想敌：淤困](simulated-parasite.md) | `enemy_9007_acelem` | h08_02 等波次、初始配置、特殊敌候选 |
+| [假想敌：骨刺](simulated-spine.md) | `enemy_9008_acbunn` | 初始配置、特殊敌候选、部分模式限制 |
+| [假想敌：黑云](simulated-black-cloud.md) | `enemy_9009_acfort` | 初始配置、特殊敌候选 |
+| [假想敌：镜膜](simulated-mirror-membrane.md) | `enemy_9011_acrefr` | 初始配置、特殊敌候选 |
+| [假想敌：镜波](simulated-mirror-wave.md) | `enemy_9031_acrefd` | 随队 |
+| [假想敌：影役](simulated-shadow.md) | `enemy_9034_acblk` | 特殊敌候选 |
 | [假想敌：镜眼](mirror-eye.md) | `enemy_9039_acrefm` | 特殊敌候选 |
+| [假想敌：丛生](simulated-thicket.md) | `enemy_9040_accrit` | h08_05 等波次、特殊敌候选 |
+| [简饲源石虫](domesticated-originium-slug.md) | `enemy_10001_trslim` | 悬赏 |
+| [“独轮车玩具”](unicycle-toy.md) | `enemy_10018_sgrobh` | 悬赏 |
+| [“帝国的甲胄”](imperial-armor.md) | `enemy_10027_vtsk` | h08_01 等波次 |
 | [业余竞演者](amateur-performer.md) | `enemy_10031_cnvsld` | 随队 |
+| [节日爵士乐手](festival-saxophonist.md) | `enemy_10034_cnvsax` | 特殊敌候选、悬赏 |
 | [节日气球](festival-balloon.md) | `enemy_10040_cnvbln` | 悬赏本体，未接入狂欢活动装置 |
 | [架桥船工、扶桥老手](bridge-boatman.md) | `enemy_10042_prtrop`、`enemy_10042_prtrop_2` | 特殊敌候选、随队 |
 | [寻险水手](adventure-sailor.md) | `enemy_10043_sailor` | 随队 |
+| [咸鳞汁推荐者](brine-peddler.md) | `enemy_10044_wintun` | 悬赏 |
+| [鼎沸](boiling-point.md) | `enemy_10054_cjhot` | 悬赏 |
+| [卷心籽](cabbage-seed.md) | `enemy_10065_ftzlc` | 随队 |
+| [灼藤](scorching-vine.md) | `enemy_10067_ftsjc` | 特殊敌候选、随队、悬赏、部分模式限制 |
 | [迷茫的修理小助手](repair-assistant.md) | `enemy_10073_mpcar` | 悬赏本体，终端派生待接 |
 | [“萨科塔之翼”](sankta-wing.md) | `enemy_10083_hlbird` | 特殊敌随队 |
+| [“萨科塔之眼”](sankta-eye.md) | `enemy_10084_hlegle` | 特殊敌候选、悬赏 |
+| [“萨科塔昂首”](sankta-leviathan.md) | `enemy_10085_hllevi_2` | h07_06 等波次 |
+| [圣堂剑士](sanctuary-swordsman.md) | `enemy_10087_hlchgr` | 悬赏 |
 | [临时收音师](temporary-sound-engineer.md) | `enemy_10094_crstf` | 悬赏 |
+| [心虚设计师](guilty-designer.md) | `enemy_10097_crshd` | 悬赏 |
+| [反派阵营角色](villain.md) | `enemy_10099_crvln` | 悬赏 |
 | [冒失的小弟](reckless-underling.md) | `enemy_10112_ymgds` | 悬赏 |
+| [水遁忍者](water-ninja.md) | `enemy_10116_ymgtop` | 悬赏 |
+| [澪](mio.md) | `enemy_10118_ymgprc` | 悬赏 |
+| [集团军重型火炮](field-army-heavy-artillery.md) | `enemy_10122_uacann_2` | 特殊敌候选、部分模式限制 |
+| [破城者](city-breaker.md) | `enemy_10123_uareap` | 悬赏 |
 | [集团军中坚盾卫](field-army-shieldguard.md) | `enemy_10124_uashld_2` | 特殊敌候选 |
+| [异质裂兽·α](aberrant-beast.md) | `enemy_10127_rkmbst_2` | 悬赏 |
+| [雪孩子](snow-child.md) | `enemy_10138_xdsnow` | 悬赏 |
+| [拥霜羽兽](frost-featherbeast.md) | `enemy_10141_xdpeng_2` | 悬赏 |
+| [开天汽水瓶](soda-bottle.md) | `enemy_10146_nscola` | 悬赏 |
+| [遮天面包机](flying-toaster.md) | `enemy_10147_nsbomb` | 悬赏 |
+| [新手祭司学徒](novice-priest.md) | `enemy_10156_mncrer` | 悬赏 |
+| [自制投石机](makeshift-catapult.md) | `enemy_10162_mnctpt` | 悬赏 |
+| [搏命养家者](desperate-breadwinner.md) | `enemy_10196_ubba` | 悬赏 |
 | [炫目刀技厨师](dazzling-chef.md) | `enemy_10229_agactr_2` | 悬赏 |
 
 [关卡解析器](../../../src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
@@ -78,21 +160,27 @@
 
 ## 能力装配
 
-- [资料分层](../../architecture/data.md#敌人静态资料)后，家族用 [readEnemyId 和 assertPrefab](../../../src/content/enemies/common/parameters.ts) 校验完整 ID 及预期 Prefab。鸭爵和高普尼克的乐队变体使用各自基础型 Prefab，保留出兵时的完整 ID。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
+- [资料分层](../../architecture/data.md#敌人静态资料)后，家族用 [readEnemyId 和 assertPrefab](../../../src/content/enemies/common/parameters.ts) 校验完整 ID 及预期 Prefab。鸭爵、高普尼克、流泪小子和圆仔的乐队变体使用各自基础型 Prefab，保留出兵时的完整 ID。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
 - [baseUnit](../../../src/content/enemies/common/unit.ts)装配基础属性、分类与受选等共同能力。各家族显式选择空地层、路线、空间存在、阻挡、行动与特性。攻击力属于 Offense，无攻击单位也能保留该属性，无需提供攻击间隔。
+
+## 特殊攻击与技能
+
+- 行动资格按[实际绑定](../../research/cases/08-action-eligibility-and-interruption.md)决定。普通缴械阻止普攻及替代普攻。独立技能按自己的启动限制、冷却和目标选择发动。受阻体积取 Prefab，例如[乌萨斯突击者队长](ursus-raider.md)占 2，[破城者](city-breaker.md)占 3。
+- [初始冷却](../../../src/content/enemies/common/hook.ts)只向指定行动转交本地剩余时间，保留技能的完整周期。独立技能的等待消耗 [DELTA 时钟](../../research/cases/39-death-attribution-and-attribute-ranges.md#L226)，施放结束后再计算下一轮等待。[攻回替代普攻](../../../src/content/enemies/common/charged-strike.ts)共用普攻周期，技能触发冷却另按宿主时间倍率推进。技力、模式检查和动画各自遵守所属契约。
+- 技能黑板、技力和多能力绑定见[静态资料](../../architecture/data.md#敌人静态资料)。[速射轻弩手](rapid-crossbowman.md)验证迟钝和缴械，[粉碎攻坚手](defense-crusher.md)验证攻回、沉默与消费时点，[寄生](simulated-parasite.md)和[重犯](recidivist.md)验证同步触发的应用。
 
 ## 普通步行
 
 - [步行运动和标准受力体](../../../src/content/enemies/common/movement.ts)各自独立。当前步行敌人采用[项目命中圆近似](../../architecture/semantics.md#已确认的项目政策)，半径 0.2。[入场 Hook](../../../src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长无需行动停步。
 - [攻击阻挡者](../../../src/content/enemies/common/attack.ts)的近战行动只选择当前阻挡者，行动占用期间暂停行进，释放时复验目标能否受伤。各攻击声明自己的伤害类型、占用时长、释放偏移和缩放上限（`null` 表示无上限），按[攻击时序](../../research/cases/07-action-timing-and-animation.md)缩放。
 - [接战与范围选敌](../../../src/content/enemies/common/targeting.ts)分别处理阻挡者直选、圆形范围内地面目标的仇恨排序。弩手、隐形弩手和隐形术师受阻切换近战，Dor-β号复制体和家族灭迹人受阻仍使用原远程攻击。
-- 各家族按合并后的免疫配置在入场时安装耐久的标准免疫。支持沉默、沉睡、眩晕、冻结、浮空免疫，关卡覆写可增减这些资格。其他开启的免疫配置在参数入口拒绝。
+- 各家族按合并后的免疫配置在入场时安装耐久的标准免疫。支持沉默、沉睡、眩晕、冻结、浮空、恐惧、诱导、麻痹和战栗免疫，关卡覆写可增减这些资格。其他开启的免疫配置在参数入口拒绝。
 
 ## 飞行与受选层
 
-- 出兵动作按[路线](../../architecture/level.md)提供 FLY 运动模式。本体以 AIR 参与受选和阻挡，允许空中阻挡者接战，通常的地面阻挡者无法拦截。具备攻击的这批飞行敌人受阻时仍使用原攻击和冷却，改为直取阻挡者。
+- 出兵动作按[路线](../../architecture/level.md)提供 FLY 运动模式。本体以 AIR 参与受选和阻挡，允许空中阻挡者接战，通常的地面阻挡者无法拦截。受阻后的攻击由实际模式决定。[妖怪](yokai.md)沿用攻击周期改为直取阻挡者，[遮天面包机](flying-toaster.md)停用下投并切换接战。
 - [转向参数](../../../src/content/enemies/common/movement.ts)取自实际 MoveController。妖怪三型、法术大师两型、先兆者两型、御4 和寒霜使用 20 和 100。萨科塔之翼、节日气球、护障两型和远眺使用与普通步行相同的 8 和 10。转向参数不决定运动模式。
-- 表内飞行敌人均为运动学刚体。重量可查询并参与属性修正，受力限制阻止进入失衡。沿用项目二维命中圆近似，未模拟飞行高度。
+- 飞行和受力分别装配。运动学刚体仍可查询、修正重量，受力限制阻止进入失衡。[纤核漂游者](nucleus-drifter.md)使用动态刚体，另有失衡免疫。沿用项目二维命中圆近似，未模拟飞行高度。
 - [MKII 验收](../../../test/content/enemies/yokai.test.js)区分远程单位身份和直接近战伤害途径。[先兆者验收](../../../test/content/enemies/imperial-artillery.test.js)覆盖定点延迟群伤，[萨科塔之翼验收](../../../test/content/enemies/sankta-wing.test.js)覆盖一次性半血自惧。
 
 ## 已验证的出兵入口
@@ -107,5 +195,9 @@
 | `h07_01_s` | 显式触发 `boss_summon_enemy` 首阶段 | 妖怪 1 |
 | `h07_07` | 动作 16–19 | 冰爆源石虫 8、游击队盾卫 4 |
 | `h07_09` | 动作 16、17 | 恶尘源石虫 4 |
+
+另在 47 张非教学原图上选择特殊攻击及多能力敌人的 319 个波次动作，并分别显式触发 32 个 `boss_escaped_walk` 分支入口。共观察到 1,055 次出生，覆盖 11 个 ID，均与选定入口的数量及运动模式一致。分支按测试显式触发，未运行首领。
+
+`h02` 至 `h06` 各有一个[枯朽前锋](sarkaz-decayed-vanguard.md)动作带权重 50 且没有随机组，分别为首波首片段动作 5、6、9、11、10。[出兵编译](../../../src/content/level/schedule.ts)拒绝这一组合，未计入上面的回放。其余出兵、抽取和结算需按实际模式单独验证。
 
 公共验收见[参数继承与覆盖](../../../test/content/enemies/parameters.test.js)、[行进与接战](../../../test/content/enemies.test.js)和[出兵编译](../../../test/content/level/route-schedule.test.js)。

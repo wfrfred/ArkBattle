@@ -1,12 +1,9 @@
-import { install, type Definition } from "../../../core/effect/index.js";
+import { install } from "../../../core/effect/index.js";
 import { Hooks } from "../../../core/hook.js";
-import { entered, ref, type Unit } from "../../../core/unit/index.js";
+import { entered, ref } from "../../../core/unit/index.js";
+import { soul } from "../common/soul.js";
 
-export const soul: Definition<object, Unit> = {
-    id: "soul-vortex/soul",
-    group: null,
-    initialize: () => ({}),
-};
+export { soul };
 
 export const soulMark = Hooks.empty().set(entered, {
     id: soul.id,
