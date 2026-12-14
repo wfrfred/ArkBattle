@@ -26,6 +26,7 @@ import { all } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
 import { setContribution } from '../../dist/core/unit/capability/layer/index.js';
 import { invisibleRestriction } from '../../dist/core/effects/visibility.js';
+import { isSleeping, sleep } from '../../dist/core/effects/abnormal/index.js';
 import { invincible } from '../../dist/core/effects/protection/index.js';
 import { install } from '../../dist/core/effect/index.js';
 import { inRange } from '../../dist/core/battle/targeting/index.js';
@@ -98,6 +99,21 @@ function routeInitial(position, destination = null) {
     checkpoints: [],
   }, offset: [0, 0] } };
 }
+
+test('stage overrides can grant and remove innate sleep immunity across enemy families', () => {
+  const resolve = createEnemyResolver(database);
+  function sleeps(id, overwrittenData) {
+    const { definition } = resolve({ id, level: 0, overwrittenData });
+    const enemy = spawn(emptyBattle(), definition, [1, 1], routeInitial([1, 1]));
+    const applied = install(enemy.state, enemy.ref, sleep, effectInitial);
+    return isSleeping(applied.state, enemy.ref);
+  }
+
+  const immunity = enabled => ({ attributes: { sleepImmune: { m_defined: true, m_value: enabled } } });
+  assert.equal(sleeps('enemy_1254_lypa_2', null), false);
+  assert.equal(sleeps('enemy_1254_lypa_2', immunity(false)), true);
+  assert.equal(sleeps('enemy_1046_agent', immunity(true)), false);
+});
 
 test('an uncapped blocker attack stretches its release with the full attack period', () => {
   const { definition } = createEnemyResolver(database)({ id: 'enemy_1325_cbgpro', level: 0, overwrittenData: null });

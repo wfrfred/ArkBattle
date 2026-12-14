@@ -22,10 +22,22 @@ import * as infantryParameters from "../enemies/infantry/parameters.js";
 import * as infantry from "../enemies/infantry/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
+import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
+import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
 import * as slug from "../enemies/originium-slug/unit.js";
+import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-defender/parameters.js";
+import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
+import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
+import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
+import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
+import * as repairAssistant from "../enemies/repair-assistant/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
+import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
+import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
+import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
 import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
@@ -80,12 +92,31 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case militaryHoundParameters.advancedId:
             return militaryHound.create(militaryHoundParameters.resolve(data));
 
+        case mudrockColossusParameters.enemyId:
+            return mudrockColossus.create(mudrockColossusParameters.resolve(data));
+
+        case possessedHeavyDefenderParameters.enemyId:
+            return possessedHeavyDefender.create(possessedHeavyDefenderParameters.resolve(data));
+
+        case possessedSoldierParameters.enemyId:
+            return possessedSoldier.create(possessedSoldierParameters.resolve(data));
+
+        case repairAssistantParameters.enemyId:
+            return repairAssistant.create(repairAssistantParameters.resolve(data));
+
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
 
+        case seabornPredatorParameters.enemyId:
+        case seabornPredatorParameters.iridescentId:
+            return seabornPredator.create(seabornPredatorParameters.resolve(data));
+
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
+
+        case testPowerArmorParameters.enemyId:
+            return testPowerArmor.create(testPowerArmorParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);

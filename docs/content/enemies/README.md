@@ -16,6 +16,12 @@
 | [萨卡兹大剑手、萨卡兹大剑组长](sarkaz-greatswordsman.md) | `enemy_1010_demon`、`enemy_1010_demon_2` | 特殊敌候选及随队 |
 | [步兵](infantry.md) | `enemy_1046_agent` | 特殊敌随队 |
 | [访问团新兵、访问团老兵](delegation-soldier.md) | `enemy_1381_winman`、`enemy_1381_winman_2` | 特殊敌随队 |
+| [宿主士兵](possessed-soldier.md) | `enemy_1043_zomsbr` | 特殊敌随队 |
+| [宿主重装士兵](possessed-heavy-defender.md) | `enemy_1061_zomshd` | 特殊敌随队 |
+| [测试用动力装甲](test-power-armor.md) | `enemy_1254_lypa_2` | 部分模式的特殊敌候选 |
+| [泥岩巨像](mudrock-colossus.md) | `enemy_1092_mdgint` | 悬赏 |
+| [单核掠食者、异光体掠食者](seaborn-predator.md) | `enemy_1433_dsbasi`、`enemy_1433_dsbasi_2` | 特殊敌随队 |
+| [迷茫的修理小助手](repair-assistant.md) | `enemy_10073_mpcar` | 悬赏本体，终端派生待接 |
 
 [关卡解析器](../../../src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
 
