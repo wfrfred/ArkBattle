@@ -92,3 +92,25 @@ export function mergeDefinedFields(layers: readonly JsonObject[]): JsonObject {
 
     return Object.fromEntries(result);
 }
+
+export interface EnemyData extends EnemyLayers {
+    readonly fields: JsonObject;
+    readonly attributes: JsonObject;
+}
+
+export function selectEnemyData(
+    value: unknown,
+    level: number,
+    overwrittenData?: unknown,
+): EnemyData {
+    const selected = selectEnemyLayers(value, level, overwrittenData);
+    const attributes = selected.layers
+        .filter((layer) => layer.attributes !== undefined)
+        .map((layer) => record(layer.attributes, "enemy attributes"));
+
+    return {
+        ...selected,
+        fields: mergeDefinedFields(selected.layers),
+        attributes: mergeDefinedFields(attributes),
+    };
+}

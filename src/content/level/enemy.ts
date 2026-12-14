@@ -1,4 +1,7 @@
-import type { JsonObject } from "../../data/json.js";
+import type { UnitDefinition } from "../../core/battle/schedule/index.js";
+import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
+import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
+import { boolean, type JsonObject } from "../../data/json.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
@@ -8,6 +11,40 @@ import * as hound from "../enemies/hound/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
 import * as slug from "../enemies/originium-slug/unit.js";
 import type { EnemyResolver } from "./schedule.js";
+
+export function readSpawnFacts(fields: JsonObject) {
+    const notCountInTotal = fields.notCountInTotal;
+    const lifePointLoss = fields.lifePointReduce === undefined ? 1 : fields.lifePointReduce;
+    assertNonnegativeSafeInteger(lifePointLoss, "enemy lifePointReduce");
+
+    return {
+        notCountInTotal:
+            notCountInTotal === undefined
+                ? false
+                : boolean(notCountInTotal, "enemy notCountInTotal"),
+        lifePointLoss,
+    };
+}
+
+function createDefinition(data: EnemyData): UnitDefinition {
+    switch (data.id) {
+        case houndParameters.enemyId:
+        case houndParameters.proId:
+            return hound.create(houndParameters.resolve(data));
+
+        case crossbowmanParameters.enemyId:
+            return crossbowman.create(crossbowmanParameters.resolve(data));
+
+        case slugParameters.enemyId:
+            return slug.create(slugParameters.resolve(data));
+
+        case ghostLeaderParameters.enemyId:
+            return ghostLeader.create(ghostLeaderParameters.resolve(data));
+
+        default:
+            throw new RangeError(`unsupported enemy content ${data.id}`);
+    }
+}
 
 export function createEnemyResolver(database: ReadonlyMap<string, JsonObject>): EnemyResolver {
     return ({ id, level, overwrittenData }) => {
@@ -20,36 +57,8 @@ export function createEnemyResolver(database: ReadonlyMap<string, JsonObject>): 
             throw new TypeError(`enemy database record does not match requested ID ${id}`);
         }
 
-        const configuration = { level, overwrittenData };
+        const data = selectEnemyData(raw, level, overwrittenData);
 
-        switch (id) {
-            case houndParameters.enemyId:
-            case houndParameters.proId: {
-                const parameters = houndParameters.resolve(configuration, raw);
-
-                return { ...parameters, definition: hound.create(parameters) };
-            }
-
-            case crossbowmanParameters.enemyId: {
-                const parameters = crossbowmanParameters.resolve(configuration, raw);
-
-                return { ...parameters, definition: crossbowman.create(parameters) };
-            }
-
-            case slugParameters.enemyId: {
-                const parameters = slugParameters.resolve(configuration, raw);
-
-                return { ...parameters, definition: slug.create(parameters) };
-            }
-
-            case ghostLeaderParameters.enemyId: {
-                const parameters = ghostLeaderParameters.resolve(configuration, raw);
-
-                return { ...parameters, definition: ghostLeader.create(parameters) };
-            }
-
-            default:
-                throw new RangeError(`unsupported enemy content ${id}`);
-        }
+        return { definition: createDefinition(data), ...readSpawnFacts(data.fields) };
     };
 }

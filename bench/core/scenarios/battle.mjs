@@ -11,6 +11,7 @@ import * as units from "../../../dist/core/unit/index.js";
 import * as action from "../../../dist/core/unit/capability/action/index.js";
 import * as skill from "../../../dist/core/unit/capability/skill/index.js";
 import { normal } from "../../../dist/content/terrain/definition.js";
+import { selectEnemyData } from "../../../dist/data/enemy-database.js";
 import { loadTables, loadEnemyDatabase } from "../../../dist/data/load.js";
 import { create as createHound } from "../../../dist/content/enemies/hound/unit.js";
 import {
@@ -187,15 +188,8 @@ function makeUnits(fields) {
 }
 
 function enemyDefinitions(extreme) {
-    const config = { level: 0, overwrittenData: null };
-    const hound = resolveHound(
-        config,
-        enemyDatabase.get(houndId),
-    );
-    const crossbowman = resolveCrossbowman(
-        config,
-        enemyDatabase.get(crossbowmanId),
-    );
+    const hound = resolveHound(selectEnemyData(enemyDatabase.get(houndId), 0));
+    const crossbowman = resolveCrossbowman(selectEnemyData(enemyDatabase.get(crossbowmanId), 0));
     // "Invincible" effects remove attack eligibility. Extra HP instead preserves real
     // damage, hit recovery, statuses, targeting, projectiles and blocking.
     return [

@@ -33,7 +33,7 @@ Effect 的重复施加、启用竞争、接收免疫／抵抗和生命周期关�
 | `json.ts` | 共享原始 JSON 结构读取与校验。 |
 | `tables.ts` | 保留完整原表，按表根对象校验。 |
 | `load.ts` | 唯一文件系统读取入口；其余格式转换不依赖文件系统。 |
-| `enemy-database.ts` | 原始条目索引、等级层选择与定义字段合并，不解释战斗属性。 |
+| `enemy-database.ts` | 原始条目索引、等级层选择及普通字段与属性的分层合并，保留技能等原始层资料。 |
 | `level.ts` | 保留原始关卡对象，按需读取格坐标与原始地图索引矩阵。 |
 | `blackboard.ts` | 读取规范化黑板与按 key 查询数值参数；静态覆写顺序由使用这些资料的业务决定。 |
 | `range.ts` | 将范围表转换为可直接使用的几何描述。 |
@@ -68,9 +68,12 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 ## 敌人静态资料
 
-具体敌人的 `resolve(configuration, raw)` 接收按关卡 ID 找到的敌人数据库条目。`data/enemy-database.ts` 提供 `selectEnemyLayers` 与 `mergeDefinedFields`：标有 `m_defined` 的字段和属性按等级 0、指定等级、关卡覆写的顺序合并；选择结果的 `layers` 保留完整原始层，包括 `skills`、`talentBlackboard` 和 `spData`，由需要这些数据的内容读取。内容解析器复用[普通战斗属性和出生事实的读取](../../src/content/enemies/common/parameters.ts)，分别提供其 `create(parameters)` 所需参数和出生配置所需的 `notCountInTotal`、`lifePointLoss`。普通出怪编译要求同步出生，不在敌人 Parameters 或 EnemyResolver 契约传递恒零出生延迟；传入的非零旧字段仍拒绝。原始敌人引用的 useDb 必须为 true，规范化引用无需保留它。[普通步行配置](../../src/content/enemies/common/parameters.ts)的 `resolveWalking` 在家族声明的 ID 范围内校验同名 Prefab 和运动方式，解析出的 `id` 用作本次 Unit Definition 的身份。[原始敌人资料](../../src/data/enemy-database.ts) · [家族索引](../content/enemies/README.md)
+[selectEnemyData(raw, level, overwrittenData)](../../src/data/enemy-database.ts) 按等级 0、指定等级、关卡覆写的顺序选择资料。返回的 `EnemyData` 保留实际 ID、等级和原始 `layers`，并将 `m_defined` 生效的普通字段和属性分别合并到 `fields` 与 `attributes`。技能、天赋黑板与 SP 资料仍由相关内容按需读取原始层。
 
-共享解析器读取原表 `epResistance`／`epDamageResistance`，分别绑定 EP 损伤抗性（elementResistance）／HP 元素伤害抗性（damageResistance），并保留眩晕免疫事实供具体内容校验；`blockCnt` 不表示被阻挡体积。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)。
+- [家族解析器](../content/enemies/README.md)的 `resolve(data)` 只产出本体 `create(parameters)` 所需参数。基础属性包含攻击力。只有选用攻击时钟的家族才读取攻速并要求正的基础攻击间隔。步行速度与受力重量也按能力分别读取。
+- [关卡解析器](../../src/content/level/enemy.ts)复用同一份 `EnemyData`，用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 与 `lifePointLoss`。这两项随 Definition 交给出兵编译，直接构造 Unit 无需提供。普通出怪同步出生，非零旧出生延迟仍拒绝。原始敌人引用的 `useDb` 必须为 true，规范化引用无需保留它。
+
+[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab、运动方式和免疫配置，显式提供被阻挡体积。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
 
 ## 路线静态资料
 

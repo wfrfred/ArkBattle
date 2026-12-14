@@ -1,15 +1,25 @@
-import { Hooks } from "../../../core/hook.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
-import { createWalker, type WalkingEnemy } from "../common/walking.js";
+import type { Presence } from "../../../core/unit/capability/presence/index.js";
+import type { Route } from "../../../core/unit/capability/route/index.js";
+import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
+import { faceRouteOnEntry } from "../common/hook.js";
+import { standardShiftable, walkingLocomotion } from "../common/movement.js";
+import { baseUnit, type Enemy } from "../common/unit.js";
 import type { Parameters } from "./parameters.js";
 
-export type GhostLeader = WalkingEnemy & Blockable;
+export type GhostLeader = Enemy & Blockable & Shiftable & Route & Presence;
 
 export type Definition = GhostLeader["definition"];
 
 export function create(parameters: Parameters): Definition {
     return {
-        ...createWalker(parameters, Hooks.empty()),
+        ...baseUnit(parameters),
+        hooks: faceRouteOnEntry,
+        layer: { type: "GROUND" },
+        locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
+        shiftable: standardShiftable(parameters.massLevel),
+        route: { alwaysCheckCurrentPoint: false },
+        presence: {},
         blockable: {
             volume: 1,
             restrictions: [

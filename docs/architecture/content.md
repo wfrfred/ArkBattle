@@ -69,7 +69,9 @@ Content 共享的是可选工厂；具体机制选用程序、提供实际参数
 
 领域概念由职责匹配的显式类型、能力及公开操作表达，各机制维护所属数据与状态。公开契约无法表达已确认的共享机制时，应在所属层明确缺口并调整共享抽象；不得在调用端改写模板私有状态、替换已构造 Definition 的内部程序或绕过领域操作以伪造支持。专属行为可以直接使用合法 Definition，公开接口支持的组合不受此限。
 
-具体敌人的解析器只接受已实现的 Prefab、运动方式及能力配置；任意替换模型不能自动复用普通行为。共享敌人解析器读取原表眩晕免疫事实，由具体内容判断能否实现；现有普通敌人仍拒绝眩晕免疫。被阻挡体积由具体内容明确配置，不使用原表 `blockCnt`（阻挡容量）推导体积；现有近战及远程普通敌人体积为 1。固定转向、避让宽度、路点策略和出生延迟等不要求场景传入；特殊行动选择与独立冷却由具体内容组织。[敌人数据接入](data.md#敌人静态资料)
+干员和敌人分别通过所属类别的 `baseUnit` 装配基础能力，在各自的 `unit.ts` 组合 Action、Skill、Hook 和特性。[敌人基础装配](../../src/content/enemies/common/unit.ts)提供身份、分类、生命、攻击力、元素、受选、命中体和朝向。空地层、运动、路线、受力、空间存在与阻挡分别由家族声明。移动模式与攻击方式是独立的选择，避免按两者的组合建立新的 Unit 工厂。
+
+具体敌人只接受已实现的 Prefab、运动方式与能力配置。现有家族显式拒绝眩晕免疫。受阻体积由具体内容给出，当前均为 1。阻挡资格、是否安装攻击以及行动中能否移动各自独立。普通接战可选用 [createBlockerAttack](../../src/content/enemies/common/attack.ts)，行动选择、特殊触发和阶段接续归具体敌人。[敌人数据接入](data.md#敌人静态资料)
 
 Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速与连续基础攻击间隔归 Action Capability，每个 Action 显式选择 ATTACK_SPEED 或 FIXED 周期。固定时序由具体 Action 声明，普通攻击共享缩放、开始预算和分段等待程序，专属的首次／续轮时序使用持久 Action 状态，详见 [Action](action.md#8-普通攻击释放-hook-与移动)。
 
@@ -97,7 +99,7 @@ Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速
 
 ## Unit 与 Capability 的类型约束
 
-基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的 `acceptsUnitPlacement`（[原表与 Prefab 初值的核对证据](../research/evidence/placement-20261209/README.md)）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/common/enemy.ts) · [装置基型](../../src/content/devices/device.ts)
+基础类型及类别内共享的装配函数放在所属类别目录。单位有效部署类型归 [Deployable](deployment.md#deployable-依赖与构造)，不是分类标签；普通干员的 `resolveStandard` 解析原表 `position`，同时供给 Unit 基础类型和普通 Card 的 `acceptsUnitPlacement`（[原表与 Prefab 初值的核对证据](../research/evidence/placement-20261209/README.md)）。召唤物与装置按实际基础类型装配；原表与 Prefab 不一致时，以后者为在场类型依据（如阻隔工事、射击台）。`Tags.filters` 仅承载原生 FilterTag，不存放其他领域概念或自造合成标签。局部身份优先使用已能精确区分机制的 Definition 或 Effect 标识；确需分支局部判据时，将类型声明和查询留在该分支，不为个体机制扩张公共 Unit 或 Operator 的 Definition。基于阻挡关系接战的单位在 Action Capability 中显式绑定 `engagementAttack`，供具体战栗 Buff 的施加中断程序使用；该绑定不由阵营、攻击方式或当前目标推断。`Operator` 用于普通可部署干员，`Enemy` 用于常规战斗敌人。`Device` 是当前地块装置的资料组合，具体装置另行组合自身行为能力。[干员基型](../../src/content/operators/common/unit.ts) · [敌人基型](../../src/content/enemies/common/unit.ts) · [装置基型](../../src/content/devices/device.ts)
 
 ```typescript
 type Operator = Unit &

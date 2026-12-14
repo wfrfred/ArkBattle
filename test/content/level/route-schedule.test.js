@@ -6,9 +6,8 @@ import { Hooks } from "../../../dist/core/hook.js";
 import { parseBattlefieldMap } from "../../../dist/content/level/map.js";
 import { parseRouteDefinition } from "../../../dist/content/level/route.js";
 import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
-import { selectEnemyLayers, mergeDefinedFields } from "../../../dist/data/enemy-database.js";
-import { readSpawnFacts } from "../../../dist/content/enemies/common/parameters.js";
-import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
+import { selectEnemyData } from "../../../dist/data/enemy-database.js";
+import { createEnemyResolver, readSpawnFacts } from "../../../dist/content/level/enemy.js";
 import { initialize, step } from "../../../dist/core/battle/index.js";
 import { emptyDeployment } from "../../helpers/battle.js";
 import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/index.js";
@@ -83,8 +82,8 @@ test("native dragon branch uses the default one point loss when the database lea
     assert.deepEqual(raw.Value[0].enemyData.lifePointReduce, { m_defined: false, m_value: 0 });
     const compiled = compileSpawnSchedule(level, { actions: [], branches: ["dragon"] }, reference => {
         assert.equal(reference.id, raw.Key);
-        const { id, layers } = selectEnemyLayers(raw, reference.level, reference.overwrittenData);
-        const facts = readSpawnFacts(mergeDefinedFields(layers));
+        const { id, fields } = selectEnemyData(raw, reference.level, reference.overwrittenData);
+        const facts = readSpawnFacts(fields);
         return {
             definition: { id, hooks: Hooks.empty(), route: { alwaysCheckCurrentPoint: true } },
             ...facts,

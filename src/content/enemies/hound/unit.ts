@@ -1,10 +1,35 @@
-import { createMeleeWalker, type MeleeWalker } from "../common/walking.js";
+import type { ActionCapability } from "../../../core/unit/capability/action/index.js";
+import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
+import type { Presence } from "../../../core/unit/capability/presence/index.js";
+import type { Route } from "../../../core/unit/capability/route/index.js";
+import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
+import { actionAttributes } from "../../common/capabilities.js";
+import { createBlockerAttack } from "../common/attack.js";
+import { faceRouteOnEntry, stopDuringAction } from "../common/hook.js";
+import { standardShiftable, walkingLocomotion } from "../common/movement.js";
+import { baseUnit, type Enemy } from "../common/unit.js";
 import type { Parameters } from "./parameters.js";
 
-export type Hound = MeleeWalker;
+export type Hound = Enemy & Blockable & Shiftable & Route & Presence & ActionCapability<Hound>;
 
 export type Definition = Hound["definition"];
 
 export function create(parameters: Parameters): Definition {
-    return createMeleeWalker(parameters, { durationTicks: 30, releaseTicks: 18 });
+    const attack = createBlockerAttack("normal-attack", { durationTicks: 30, releaseTicks: 18 });
+
+    return {
+        ...baseUnit(parameters),
+        hooks: stopDuringAction.merge(faceRouteOnEntry),
+        layer: { type: "GROUND" },
+        locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
+        shiftable: standardShiftable(parameters.massLevel),
+        route: { alwaysCheckCurrentPoint: false },
+        presence: {},
+        blockable: { volume: 1, restrictions: [] },
+        action: {
+            engagementAttack: attack.id,
+            ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
+            definitions: [attack],
+        },
+    };
 }

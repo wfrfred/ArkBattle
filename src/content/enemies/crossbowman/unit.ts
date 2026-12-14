@@ -1,22 +1,38 @@
 import { ref } from "../../../core/unit/index.js";
 import { hasExecution, type ActionCapability } from "../../../core/unit/capability/action/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
+import type { Presence } from "../../../core/unit/capability/presence/index.js";
+import type { Route } from "../../../core/unit/capability/route/index.js";
+import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
-import { createWalker, stationaryAttackHooks, type WalkingEnemy } from "../common/walking.js";
-import type { Parameters } from "./parameters.js";
+import { faceRouteOnEntry, stopDuringAction } from "../common/hook.js";
+import { standardShiftable, walkingLocomotion } from "../common/movement.js";
+import { baseUnit, type Enemy } from "../common/unit.js";
 import { createRanged } from "./action.js";
+import type { Parameters } from "./parameters.js";
 
-export type Crossbowman = WalkingEnemy & Blockable & ActionCapability<Crossbowman>;
+export type Crossbowman = Enemy &
+    Blockable &
+    Shiftable &
+    Route &
+    Presence &
+    ActionCapability<Crossbowman>;
 
 export type Definition = Crossbowman["definition"];
 
-export function create(parameters: Parameters) {
+export function create(parameters: Parameters): Definition {
     const melee = createBlockerAttack("melee", { durationTicks: 30, releaseTicks: 15 });
     const ranged = createRanged(parameters.rangeRadius);
 
     return {
-        ...createWalker(parameters, stationaryAttackHooks),
+        ...baseUnit(parameters),
+        hooks: stopDuringAction.merge(faceRouteOnEntry),
+        layer: { type: "GROUND" },
+        locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
+        shiftable: standardShiftable(parameters.massLevel),
+        route: { alwaysCheckCurrentPoint: false },
+        presence: {},
         blockable: { volume: 1, restrictions: [] },
         action: {
             engagementAttack: melee.id,
@@ -29,5 +45,5 @@ export function create(parameters: Parameters) {
                     : [self.blockable.relation !== null ? melee.id : ranged.id],
             }),
         },
-    } satisfies Definition;
+    };
 }

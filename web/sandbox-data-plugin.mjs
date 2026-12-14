@@ -134,17 +134,15 @@ async function resolveSandboxData(repoRoot) {
         }
     }
 
-    const [houndParams, crossbowmanParams] = await Promise.all([
+    const [{ selectEnemyData }, houndParams, crossbowmanParams] = await Promise.all([
+        import("arkbattle/data/enemy-database.js"),
         import("arkbattle/content/enemies/hound/parameters.js"),
         import("arkbattle/content/enemies/crossbowman/parameters.js"),
     ]);
 
     const enemies = {
-        hound: houndParams.resolve({ level: 0, overwrittenData: null }, enemyDb.get(houndParams.enemyId)),
-        crossbowman: crossbowmanParams.resolve(
-            { level: 0, overwrittenData: null },
-            enemyDb.get(crossbowmanParams.enemyId),
-        ),
+        hound: houndParams.resolve(selectEnemyData(enemyDb.get(houndParams.enemyId), 0)),
+        crossbowman: crossbowmanParams.resolve(selectEnemyData(enemyDb.get(crossbowmanParams.enemyId), 0)),
     };
 
     return { operators, enemies, skillSlots };

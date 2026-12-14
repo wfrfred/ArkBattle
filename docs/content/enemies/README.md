@@ -13,8 +13,9 @@
 
 ## 普通步行
 
-- [参数读取](../../../src/content/enemies/common/parameters.ts)校验已支持的 ID、同名 Prefab 和 WALK，保留实际 ID。关卡覆盖等级、属性和出生事实的规则见[资料分层](../../architecture/data.md#敌人静态资料)。
-- [步行装配](../../../src/content/enemies/common/walking.ts)提供普通地面运动、受力、在场状态、朝向和受选能力。采用[项目命中圆近似](../../architecture/semantics.md#已确认的项目政策)，半径 0.2。阻挡资格和行动由具体内容装配。
+- [资料分层](../../architecture/data.md#敌人静态资料)后，家族按完整 ID 和实际能力解析参数。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
+- [baseUnit](../../../src/content/enemies/common/unit.ts)装配基础属性、分类与受选等共同能力。各家族显式选择空地层、路线、空间存在、阻挡、行动与特性。攻击力属于 Offense，无攻击单位也能保留该属性，无需提供攻击间隔。
+- [步行运动和标准受力体](../../../src/content/enemies/common/movement.ts)各自独立。当前步行敌人采用[项目命中圆近似](../../architecture/semantics.md#已确认的项目政策)，半径 0.2。[入场 Hook](../../../src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长只选用路线朝向。
 - 普通近战步行敌人在接战时攻击阻挡者，行动占用期间暂停行进。[物理近战](../../../src/content/enemies/common/attack.ts)只选择当前阻挡者，释放时复验目标能否受伤。各攻击声明自己的占用时长和释放偏移，按[攻击时序](../../research/cases/07-action-timing-and-animation.md)缩放。
 
 公共验收见[参数继承与覆盖](../../../test/content/enemies/parameters.test.js)、[行进与接战](../../../test/content/enemies.test.js)和[出兵编译](../../../test/content/level/route-schedule.test.js)。

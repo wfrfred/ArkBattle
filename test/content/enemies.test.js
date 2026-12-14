@@ -9,6 +9,7 @@ import { advance as advanceBlocking, release as releaseBlocking } from "../../di
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enemyDatabase as database } from '../helpers/enemy-database.js';
+import { selectEnemyData } from '../../dist/data/enemy-database.js';
 import { loadLevel } from '../../dist/data/load.js';
 import { compileSpawnSchedule } from '../../dist/content/level/schedule.js';
 import { createEnemyResolver } from '../../dist/content/level/enemy.js';
@@ -36,9 +37,9 @@ import { battle as createBattle } from '../helpers/battle.js';
 import { effectInitial } from "../helpers/effect.js";
 
 const houndParameters = (level = 0, overwrittenData) =>
-  resolveHound({ level, overwrittenData }, database.get('enemy_1000_gopro'));
+  resolveHound(selectEnemyData(database.get('enemy_1000_gopro'), level, overwrittenData));
 const crossbowman = (level = 0, overwrittenData) =>
-  resolveCrossbowman({ level, overwrittenData }, database.get('enemy_1003_ncbow'));
+  resolveCrossbowman(selectEnemyData(database.get('enemy_1003_ncbow'), level, overwrittenData));
 
 function emptyBattle() {
   return createBattle([], { rows: 5, columns: 5, siteCondition: normalSite, rngState: 0 });

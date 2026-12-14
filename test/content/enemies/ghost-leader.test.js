@@ -15,8 +15,12 @@ test("Ghost Leader walks through an available blocker without engaging", () => {
         side: { value: "ALLY" },
         blocker: { calculateOffset, capacity: 1, rule: blocker.ground, restrictions: [] },
     });
-    const resolveEnemy = createEnemyResolver(enemyDatabase);
-    const { definition } = resolveEnemy({ id: "enemy_1026_aghost", level: 0, overwrittenData: null });
+    const raw = structuredClone(enemyDatabase.get("enemy_1026_aghost"));
+    const { attributes } = raw.Value[0].enemyData;
+    delete attributes.baseAttackTime;
+    delete attributes.attackSpeed;
+    const resolveEnemy = createEnemyResolver(new Map([[raw.Key, raw]]));
+    const { definition } = resolveEnemy({ id: raw.Key, level: 0, overwrittenData: null });
     const plan = { startPosition: [0, 1], destination: { type: "MOVE", position: [6, 1] }, checkpoints: [] };
     const ghost = spawn(guard.state, definition, plan.startPosition, {
         locomotion: { mode: "WALK" },
