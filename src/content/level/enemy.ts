@@ -235,6 +235,8 @@ import * as remnantHornistParameters from "../enemies/remnant-hornist/parameters
 import * as remnantHornist from "../enemies/remnant-hornist/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
+import * as reverberationParameters from "../enemies/reverberation/parameters.js";
+import * as reverberation from "../enemies/reverberation/unit.js";
 import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/parameters.js";
 import * as rhineDefenseMember from "../enemies/rhine-defense-member/unit.js";
 import * as sanctuarySwordsmanParameters from "../enemies/sanctuary-swordsman/parameters.js";
@@ -301,6 +303,8 @@ import * as simulatedMirrorWaveParameters from "../enemies/simulated-mirror-wave
 import * as simulatedMirrorWave from "../enemies/simulated-mirror-wave/unit.js";
 import * as simulatedParasiteParameters from "../enemies/simulated-parasite/parameters.js";
 import * as simulatedParasite from "../enemies/simulated-parasite/unit.js";
+import * as simulatedRegenerationParameters from "../enemies/simulated-regeneration/parameters.js";
+import * as simulatedRegeneration from "../enemies/simulated-regeneration/unit.js";
 import * as simulatedShadowParameters from "../enemies/simulated-shadow/parameters.js";
 import * as simulatedShadow from "../enemies/simulated-shadow/unit.js";
 import * as simulatedSpineParameters from "../enemies/simulated-spine/parameters.js";
@@ -325,6 +329,8 @@ import * as testPowerArmorParameters from "../enemies/test-power-armor/parameter
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
 import * as tideCasterParameters from "../enemies/tide-caster/parameters.js";
 import * as tideCaster from "../enemies/tide-caster/unit.js";
+import * as translationSubstrateParameters from "../enemies/translation-substrate/parameters.js";
+import * as translationSubstrate from "../enemies/translation-substrate/unit.js";
 import * as unicycleToyParameters from "../enemies/unicycle-toy/parameters.js";
 import * as unicycleToy from "../enemies/unicycle-toy/unit.js";
 import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
@@ -739,6 +745,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case repairAssistantParameters.enemyId:
             return repairAssistant.create(repairAssistantParameters.resolve(data));
 
+        case reverberationParameters.enemyId:
+            return reverberation.create(reverberationParameters.resolve(data));
+
         case rhineDefenseMemberParameters.enemyId:
             return rhineDefenseMember.create(rhineDefenseMemberParameters.resolve(data));
 
@@ -903,6 +912,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case simulatedParasiteParameters.enemyId:
             return simulatedParasite.create(simulatedParasiteParameters.resolve(data));
 
+        case simulatedRegenerationParameters.enemyId:
+            return simulatedRegeneration.create(simulatedRegenerationParameters.resolve(data));
+
         case simulatedShadowParameters.enemyId:
             return simulatedShadow.create(simulatedShadowParameters.resolve(data));
 
@@ -940,6 +952,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case tideCasterParameters.enemyId:
         case tideCasterParameters.proId:
             return tideCaster.create(tideCasterParameters.resolve(data));
+
+        case translationSubstrateParameters.enemyId:
+            return translationSubstrate.create(translationSubstrateParameters.resolve(data));
 
         case unicycleToyParameters.enemyId:
             return unicycleToy.create(unicycleToyParameters.resolve(data));
