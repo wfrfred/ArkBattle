@@ -26,6 +26,8 @@ import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.j
 import * as boxerPrisoner from "../enemies/boxer-prisoner/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
+import * as carrionHoundParameters from "../enemies/carrion-hound/parameters.js";
+import * as carrionHound from "../enemies/carrion-hound/unit.js";
 import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
 import * as chillOriginiumSlug from "../enemies/chill-originium-slug/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
@@ -46,6 +48,8 @@ import * as delegationShieldbearerParameters from "../enemies/delegation-shieldb
 import * as delegationShieldbearer from "../enemies/delegation-shieldbearer/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
+import * as diverParameters from "../enemies/diver/parameters.js";
+import * as diver from "../enemies/diver/unit.js";
 import * as dockSailorParameters from "../enemies/dock-sailor/parameters.js";
 import * as dockSailor from "../enemies/dock-sailor/unit.js";
 import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
@@ -112,6 +116,10 @@ import * as mirrorEyeParameters from "../enemies/mirror-eye/parameters.js";
 import * as mirrorEye from "../enemies/mirror-eye/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
 import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
+import * as netherseaSwarmcallerParameters from "../enemies/nethersea-swarmcaller/parameters.js";
+import * as netherseaSwarmcaller from "../enemies/nethersea-swarmcaller/unit.js";
+import * as nucleusBroodlingParameters from "../enemies/nucleus-broodling/parameters.js";
+import * as nucleusBroodling from "../enemies/nucleus-broodling/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
 import * as slug from "../enemies/originium-slug/unit.js";
 import * as pathfinderBreakerParameters from "../enemies/pathfinder-breaker/parameters.js";
@@ -142,6 +150,10 @@ import * as sarkazRoyalWarriorParameters from "../enemies/sarkaz-royal-warrior/p
 import * as sarkazRoyalWarrior from "../enemies/sarkaz-royal-warrior/unit.js";
 import * as sarkazSwordsmanParameters from "../enemies/sarkaz-swordsman/parameters.js";
 import * as sarkazSwordsman from "../enemies/sarkaz-swordsman/unit.js";
+import * as sarkazWitheredTankParameters from "../enemies/sarkaz-withered-tank/parameters.js";
+import * as sarkazWitheredTank from "../enemies/sarkaz-withered-tank/unit.js";
+import * as sarkazWitheredWarriorParameters from "../enemies/sarkaz-withered-warrior/parameters.js";
+import * as sarkazWitheredWarrior from "../enemies/sarkaz-withered-warrior/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
@@ -166,6 +178,8 @@ import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-en
 import * as temporarySoundEngineer from "../enemies/temporary-sound-engineer/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
+import * as tideCasterParameters from "../enemies/tide-caster/parameters.js";
+import * as tideCaster from "../enemies/tide-caster/unit.js";
 import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/parameters.js";
 import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
@@ -233,6 +247,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case bridgeBoatmanParameters.veteranId:
             return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
 
+        case carrionHoundParameters.enemyId:
+        case carrionHoundParameters.proId:
+            return carrionHound.create(carrionHoundParameters.resolve(data));
+
         case chillOriginiumSlugParameters.enemyId:
         case chillOriginiumSlugParameters.alphaId:
             return chillOriginiumSlug.create(chillOriginiumSlugParameters.resolve(data));
@@ -266,6 +284,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case delegationSoldierParameters.enemyId:
         case delegationSoldierParameters.veteranId:
             return delegationSoldier.create(delegationSoldierParameters.resolve(data));
+
+        case diverParameters.enemyId:
+            return diver.create(diverParameters.resolve(data));
 
         case dockSailorParameters.enemyId:
         case dockSailorParameters.advancedId:
@@ -427,9 +448,25 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazSwordsmanParameters.enemyId:
             return sarkazSwordsman.create(sarkazSwordsmanParameters.resolve(data));
 
+        case sarkazWitheredTankParameters.enemyId:
+        case sarkazWitheredTankParameters.proId:
+            return sarkazWitheredTank.create(sarkazWitheredTankParameters.resolve(data));
+
+        case sarkazWitheredWarriorParameters.enemyId:
+        case sarkazWitheredWarriorParameters.proId:
+            return sarkazWitheredWarrior.create(sarkazWitheredWarriorParameters.resolve(data));
+
         case seabornPredatorParameters.enemyId:
         case seabornPredatorParameters.iridescentId:
             return seabornPredator.create(seabornPredatorParameters.resolve(data));
+
+        case netherseaSwarmcallerParameters.enemyId:
+        case netherseaSwarmcallerParameters.proId:
+            return netherseaSwarmcaller.create(netherseaSwarmcallerParameters.resolve(data));
+
+        case nucleusBroodlingParameters.enemyId:
+        case nucleusBroodlingParameters.proId:
+            return nucleusBroodling.create(nucleusBroodlingParameters.resolve(data));
 
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
@@ -466,6 +503,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));
+
+        case tideCasterParameters.enemyId:
+        case tideCasterParameters.proId:
+            return tideCaster.create(tideCasterParameters.resolve(data));
 
         case windInstrumentalistParameters.enemyId:
         case windInstrumentalistParameters.witchKingId:
