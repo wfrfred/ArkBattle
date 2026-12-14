@@ -12,7 +12,7 @@ import {
     boolean as flag,
     type JsonObject,
 } from "../../../data/json.js";
-import { mergeDefinedFields } from "../../../data/enemy-database.js";
+import { mergeDefinedFields, selectEnemyLayers } from "../../../data/enemy-database.js";
 
 export interface Configuration {
     readonly level: number;
@@ -93,3 +93,29 @@ export function readCombatParameters(attributes: JsonObject, fields: JsonObject)
         rank: rank(fields.levelType === undefined ? "NORMAL" : fields.levelType),
     };
 }
+
+export function resolveWalking<Id extends string>(
+    configuration: Configuration,
+    raw: unknown,
+    ids: readonly Id[],
+) {
+    const selected = selectEnemyLayers(raw, configuration.level, configuration.overwrittenData);
+    const id = ids.find((candidate) => candidate === selected.id);
+    if (id === undefined) {
+        throw new TypeError(`expected enemy ${ids.join(" or ")}, got ${selected.id}`);
+    }
+
+    const fields = mergeDefinedFields(selected.layers);
+    validateWalkingPrefab(fields, id);
+    const { stunImmune, ...combat } = readCombatParameters(readAttributes(selected.layers), fields);
+    if (stunImmune) {
+        throw new TypeError("this enemy content does not implement stun immunity");
+    }
+
+    return {
+        fields,
+        parameters: { id, ...combat, ...readSpawnFacts(fields) },
+    };
+}
+
+export type WalkingParameters = ReturnType<typeof resolveWalking>["parameters"];

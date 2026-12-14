@@ -13,15 +13,12 @@ import type { Seed } from "../../core/common/rng.js";
 import { secondsToTicks } from "../../core/tick.js";
 import { boolean, denseArray, record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
-import * as houndParameters from "../enemies/hound/parameters.js";
-import * as hound from "../enemies/hound/unit.js";
-import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
-import * as crossbowman from "../enemies/crossbowman/unit.js";
 import { createTerrainEffect } from "../terrain/controller.js";
 import { infection, hole, smog } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
 import { parsePredefined } from "./predefined.js";
-import { compileSpawnSchedule, type EnemyResolver, type Selection } from "./schedule.js";
+import { createEnemyResolver } from "./enemy.js";
+import { compileSpawnSchedule, type Selection } from "./schedule.js";
 
 export interface Sources {
     readonly tables: Pick<Tables, "characters" | "skills">;
@@ -161,34 +158,10 @@ export function createLevel(
         }
     }
 
-    const resolveEnemy: EnemyResolver = ({ id, level, overwrittenData }) => {
-        const raw = sources.enemyDatabase.get(id);
-        if (raw === undefined) {
-            throw new RangeError(`missing enemy database record ${id}`);
-        }
-
-        switch (id) {
-            case houndParameters.enemyId: {
-                const parameters = houndParameters.resolve({ level, overwrittenData }, raw);
-
-                return { ...parameters, definition: hound.create(parameters) };
-            }
-
-            case crossbowmanParameters.enemyId: {
-                const parameters = crossbowmanParameters.resolve({ level, overwrittenData }, raw);
-
-                return { ...parameters, definition: crossbowman.create(parameters) };
-            }
-
-            default:
-                throw new RangeError(`unsupported enemy content ${id}`);
-        }
-    };
-
     const { schedule, rngState } = compileSpawnSchedule(
         level,
         configuration.schedule,
-        resolveEnemy,
+        createEnemyResolver(sources.enemyDatabase),
         configuration.rngState,
     );
 

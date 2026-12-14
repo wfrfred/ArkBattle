@@ -1,6 +1,6 @@
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
-import { selectBlocker } from "../common/targeting.js";
+import { selectBlocker } from "./targeting.js";
 import {
     create as createAttack,
     faceTarget,
@@ -15,9 +15,14 @@ export type Host = Sided & Blockable & Offense;
 
 export type Attack = BaseAttack<object, object, Host>;
 
-export function create(): Attack {
+export interface MeleeTiming {
+    readonly durationTicks: number;
+    readonly releaseTicks: number;
+}
+
+export function createBlockerAttack(id: string, timing: MeleeTiming): Attack {
     return createAttack<Host>({
-        id: "normal-attack",
+        id,
         normalAttack: true,
         hitType: "PHYSICAL",
         onStart: faceTarget,
@@ -25,8 +30,8 @@ export function create(): Attack {
         timing: {
             type: "SCALED",
             beginTicks: 0,
-            durationTicks: 30,
-            triggers: [{ type: "RELEASE", offsetTicks: 18 }],
+            durationTicks: timing.durationTicks,
+            triggers: [{ type: "RELEASE", offsetTicks: timing.releaseTicks }],
             minScale: 0.1,
             maxScale: 1,
         },

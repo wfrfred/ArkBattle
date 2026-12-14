@@ -1,5 +1,5 @@
+// Contract: [Enemies](../../docs/content/enemies/README.md).
 import { attribute, vitality } from "../helpers/attribute.js";
-// Contract: [content](../../docs/architecture/content.md).
 import { blocker } from "../../dist/core/unit/capability/blocking/index.js";
 import { World } from "../../dist/core/geometry/coordinate.js";
 import { Hooks } from "../../dist/core/hook.js";
@@ -9,14 +9,18 @@ import { advance as advanceBlocking, release as releaseBlocking } from "../../di
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enemyDatabase as database } from '../helpers/enemy-database.js';
+import { loadLevel } from '../../dist/data/load.js';
+import { compileSpawnSchedule } from '../../dist/content/level/schedule.js';
+import { createEnemyResolver } from '../../dist/content/level/enemy.js';
 import { resolve as resolveHound } from '../../dist/content/enemies/hound/parameters.js';
 import { resolve as resolveCrossbowman } from '../../dist/content/enemies/crossbowman/parameters.js';
 import { create as createHound } from '../../dist/content/enemies/hound/unit.js';
 import { create as createCrossbowman } from '../../dist/content/enemies/crossbowman/unit.js';
 import { spawn } from "../helpers/unit.js";
+import { advanceTo, advanceUntil } from "../helpers/scenario.js";
 
 import { update, remove as removeUnit } from '../../dist/core/unit/operations.js';
-import { start as startAction, ref as actionRef, resolveApplyWay } from '../../dist/core/unit/capability/action/index.js';
+import { start as startAction, ref as actionRef, hasExecution, resolveApplyWay } from '../../dist/core/unit/capability/action/index.js';
 import { all } from '../../dist/core/unit/index.js';
 import { allowsRestrictions, setCategory } from '../../dist/core/unit/capability/targetable/capability.js';
 import { setContribution } from '../../dist/core/unit/capability/layer/index.js';
@@ -93,6 +97,45 @@ function routeInitial(position, destination = null) {
     checkpoints: [],
   }, offset: [0, 0] } };
 }
+
+async function firstSpawn(stage) {
+  const path = `../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_${stage}.json`;
+  const level = await loadLevel(new URL(path, import.meta.url));
+  const selection = { actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 0 }], branches: [] };
+  const { schedule, rngState } = compileSpawnSchedule(level, selection, createEnemyResolver(database), 1);
+  return createBattle([], {
+    schedule, rngState, rows: level.mapData.map.length, columns: level.mapData.map[0].length,
+  });
+}
+
+test('scheduled slugs strike their blocker on the authored frame and resume their route', async () => {
+  const defender = guard(await firstSpawn('01'), [6, 0]);
+  const slugs = state => all(state).filter(unit => unit.definition.id === 'enemy_1007_slime').toArray();
+  const born = advanceUntil(defender.state, state => slugs(state).length === 1, 100);
+  const [slug] = slugs(born);
+  const started = advanceUntil(born, state => hasExecution(state, slug.ref, null), 60);
+  assert.equal(slug.ref.get(started).blockable.relation.blocker, defender.ref);
+  const before = advanceTo(started, started.tick + 9);
+  assert.equal(defender.ref.get(before).vitality.health.hp, 1000);
+  const hit = step(before, []);
+  assert.equal(defender.ref.get(hit).vitality.health.hp, 910);
+
+  const released = removeUnit(hit, defender.ref, { reason: 'RETREAT' });
+  const next = advanceUntil(released, state => slugs(state).length === 2, 130);
+  assert.ok(slug.ref.get(next).position[0] < 6);
+});
+
+test('the scheduled Hound Pro retains its variant identity, stats and ordinary visibility', async () => {
+  const defender = guard(await firstSpawn('m01'), [25, 11]);
+  const state = advanceUntil(defender.state, current => all(current).some(unit => unit.side.value === 'ENEMY'), 100);
+  const enemy = all(state).find(unit => unit.side.value === 'ENEMY');
+  assert.equal(enemy.definition.id, 'enemy_1000_gopro_2');
+  assert.equal(enemy.vitality.health.hp, 1700);
+  assert.ok(allowsRestrictions(state, defender.ref.get(state))(enemy));
+
+  const mismatched = createEnemyResolver(new Map([[enemy.definition.id, database.get('enemy_1000_gopro')]]));
+  assert.throws(() => mismatched({ id: enemy.definition.id, level: 0, overwrittenData: null }), /requested ID/);
+});
 
 test('scheduled hound faces its route after the first checkpoint has changed its birth position', () => {
   const definition = createHound(houndParameters());

@@ -10,6 +10,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 | --- | --- |
 | [map.ts](../../src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；`parseSiteCondition(value, name)` 将无特殊条件的 0 转为 null，将已支持的单一高级部署条件掩码转为 SiteCondition，拒绝未知或多重条件；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
 | [route.ts](../../src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
+| [enemy.ts](../../src/content/level/enemy.ts) | `createEnemyResolver(database)` 为已选出兵或外部提供的敌人引用装配 Unit Definition、计数与出口扣血参数。数据库记录的 Key 须与请求 ID 一致，同族变体也逐一匹配。 |
 | [schedule.ts](../../src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input，而不是运行 Battle。 |
@@ -18,7 +19,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 ## 标准组合与外部调用
 
-标准组合当前接入猎狗与弩手的敌人解析，以及阻隔工事、射击台、沼泽和深水控制器的开场预置；选中但尚未接入的身份由解析入口拒绝。其他玩法可以独立提供 resolver 或预置输入，而不扩张标准关卡组合。
+标准组合支持[已接入敌人](../content/enemies/README.md)与阻隔工事、射击台、沼泽和深水控制器的开场预置。选中但尚未接入的身份由解析入口拒绝。其他玩法可以复用敌人解析器编译指定动作，或独立提供 resolver 与预置输入。单项出兵可用时，整关仍需满足地图、预置和模式规则的校验。
 
 关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。不在 Level 或 Content 建立普通干员 ID 到构造工厂的中心映射，序列化还原和阵容选择属于调用者。
 

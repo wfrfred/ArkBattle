@@ -1,35 +1,11 @@
-import { mergeDefinedFields, selectEnemyLayers } from "../../../data/enemy-database.js";
-import {
-    readAttributes,
-    readCombatParameters,
-    readSpawnFacts,
-    validateWalkingPrefab,
-    type Configuration,
-} from "../common/parameters.js";
+import { resolveWalking, type Configuration } from "../common/parameters.js";
 
 export const enemyId = "enemy_1000_gopro";
 
+export const proId = "enemy_1000_gopro_2";
+
 export function resolve(configuration: Configuration, raw: unknown) {
-    const { id, layers } = selectEnemyLayers(
-        raw,
-        configuration.level,
-        configuration.overwrittenData,
-    );
-    if (id !== enemyId) {
-        throw new TypeError(`expected enemy ${enemyId}, got ${id}`);
-    }
-
-    const fields = mergeDefinedFields(layers);
-    validateWalkingPrefab(fields, enemyId);
-    const { stunImmune, ...combat } = readCombatParameters(readAttributes(layers), fields);
-    if (stunImmune) {
-        throw new TypeError("this enemy content does not implement stun immunity");
-    }
-
-    return {
-        ...combat,
-        ...readSpawnFacts(fields),
-    };
+    return resolveWalking(configuration, raw, [enemyId, proId]).parameters;
 }
 
 export type Parameters = ReturnType<typeof resolve>;

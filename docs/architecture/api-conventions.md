@@ -40,6 +40,8 @@
 
 内容目录的业务归属见 [Content](content.md#单位内容的归属)。干员职业及子职业目录采用 [Classification](capability.md#classification) 当前标识的小写形式，多词用连字符（lower kebab-case）；干员目录、测试与备忘名称统一使用原表 `appellation` 的 lower kebab-case。
 
+敌人目录、备忘和独立测试使用同一个 lower kebab-case 家族名。`parameters.ts` 按完整敌人 ID 解析已支持的变体，`unit.ts` 提供 `create(parameters)`。独立的攻击与弹道分别放在 `action.ts` 和 `projectile.ts`，专属技能按机制命名。直接采用公共程序时省去转发文件。
+
 普通攻击与普通治疗的标准 Action ID 分别为 `normal-attack`、`normal-heal`；Content 自定义 Action、Effect、Hook ID 采用 `{unit-or-branch}/{mechanism}`（lower kebab-case），Effect 派生的 Hook 使用 `@effect/${self.id}/...` 绑定具体实例。标准接口约定的 ID、原表 SkillID、逻辑 Projectile ID 保持原契约。已有分组 ID 随其所属机制维护，不因命名改动改变叠加语义。
 
 具体单位通过 `resolve` 解析本次配置与原始资料得到 Parameters，再通过对应构造入口消费具名参数。干员的 `resolve(configuration, tables)` 使用共享 Configuration，无模组时 module 为 null；有技能时还要求 SkillSelection，tables 为 Data 提供的完整原表。普通干员统一导出 `create(parameters)` 与 `createCard(parameters)`，分别返回 Unit Definition 与 Card Definition；有实际编队级行为时提供对应初始效果入口（如 `createRosterEffects(parameters)`）。不同静态分支在 `unit.ts` 明确选择对应工厂；模组阶段、技能槽和天赋解锁在构造时确定。仅数值不同的行为复用参数化工厂，不在运行态重派发静态配置。

@@ -7,7 +7,7 @@ import * as effects from "../../../../../dist/core/effect/index.js";
 import { tremble } from "../../../../../dist/core/effects/abnormal/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
-import { create as createHoundAttack } from "../../../../../dist/content/enemies/hound/action.js";
+import { createBlockerAttack } from "../../../../../dist/content/enemies/common/attack.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
 import { acquire } from "../../../../../dist/core/battle/blocking/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -69,12 +69,13 @@ test("Branch S2 opens without targets and releases tremble against current targe
     const departing = target(current, [2, 1]);
     current = advanceTo(departing.state, 17);
     current = update(current, departing.ref, appear([4, 1]));
+    const melee = createBlockerAttack("normal-attack", { durationTicks: 30, releaseTicks: 18 });
     const late = target(current, [1.2, 1], {
         blockable: { volume: 1, restrictions: [] },
-        action: { ...actionCapability(createHoundAttack()), engagementAttack: "normal-attack" },
+        action: { ...actionCapability(melee), engagementAttack: melee.id },
     });
     current = acquire(late.state, host, late.ref);
-    const attacking = start(current, late.ref, "normal-attack");
+    const attacking = start(current, late.ref, melee.id);
     assert.ok(attacking.value);
     current = advanceUntil(attacking.state, s => trembles(s, late.ref).length > 0, 10);
     assert.equal(attacking.value.get(current), undefined);

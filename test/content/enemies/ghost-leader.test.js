@@ -1,0 +1,31 @@
+// Contract: [Ghost Leader](../../../docs/content/enemies/ghost-leader.md).
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
+import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
+import { resolveApplyWay } from "../../../dist/core/unit/capability/action/index.js";
+import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
+import { battle } from "../../helpers/battle.js";
+import { enemyDatabase } from "../../helpers/enemy-database.js";
+import { advanceUntil, target } from "../../helpers/scenario.js";
+import { spawn } from "../../helpers/unit.js";
+
+test("Ghost Leader walks through an available blocker without engaging", () => {
+    const guard = target(battle(), [2, 1], {
+        side: { value: "ALLY" },
+        blocker: { calculateOffset, capacity: 1, rule: blocker.ground, restrictions: [] },
+    });
+    const resolveEnemy = createEnemyResolver(enemyDatabase);
+    const { definition } = resolveEnemy({ id: "enemy_1026_aghost", level: 0, overwrittenData: null });
+    const plan = { startPosition: [0, 1], destination: { type: "MOVE", position: [6, 1] }, checkpoints: [] };
+    const ghost = spawn(guard.state, definition, plan.startPosition, {
+        locomotion: { mode: "WALK" },
+        facing: { direction: "RIGHT" },
+        route: { plan, offset: [0, 0] },
+    });
+    const overlap = advanceUntil(ghost.state, state => ghost.ref.get(state).position[0] >= 2, 70);
+    assert.equal(ghost.ref.get(overlap).blockable.relation, null);
+    assert.equal(resolveApplyWay(ghost.ref.get(overlap)), "NONE");
+    const passed = advanceUntil(overlap, state => ghost.ref.get(state).position[0] > 3, 40);
+    assert.equal(guard.ref.get(passed).vitality.health.hp, 10000);
+});

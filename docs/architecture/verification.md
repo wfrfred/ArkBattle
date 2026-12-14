@@ -110,6 +110,7 @@
 | --- | --- | --- |
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../test/content/enemies/parameters.test.js) |
+| [敌人装配](../content/enemies/README.md) | 出兵保留变体身份，普通步行、接战、行动切换与恢复行进 | [步行敌人](../../test/content/enemies.test.js) |
 | [Level](level.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../test/content/level/create.test.js)、[预置](../../test/content/level/predefined.test.js)、[路线调度](../../test/content/level/route-schedule.test.js) |
 | [公共配方](../content/common/README.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药名义计数与同步命中后免耗抽样 | [Timeline](../../test/content/actions/timeline.test.js)、[Timed](../../test/content/actions/timed.test.js)、[Attack](../../test/content/actions/attack.test.js)、[攻击时序](../../test/content/actions/attack-timing.test.js)、[攻击会话](../../test/content/actions/session.test.js)、[Ammo](../../test/content/actions/ammo.test.js) |
 | [公共配方](../content/common/README.md)、[Skill](skill.md) | 未支付开场同步取消并禁止常规攻击，结束解锁，不派发攻击释放 | [Startup](../../test/content/actions/startup.test.js) |

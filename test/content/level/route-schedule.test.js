@@ -8,8 +8,7 @@ import { parseRouteDefinition } from "../../../dist/content/level/route.js";
 import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
 import { selectEnemyLayers, mergeDefinedFields } from "../../../dist/data/enemy-database.js";
 import { readSpawnFacts } from "../../../dist/content/enemies/common/parameters.js";
-import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
-import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
+import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
 import { initialize, step } from "../../../dist/core/battle/index.js";
 import { emptyDeployment } from "../../helpers/battle.js";
 import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/index.js";
@@ -221,21 +220,10 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
         } },
     ];
     const map = parseBattlefieldMap(raw.mapData, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
-    const definition = {
-        id: "scheduled-unit", hooks: Hooks.empty(),
-        route: { alwaysCheckCurrentPoint: true },
-        locomotion: { speed: { default: 0, min: 0, max: null }, halfBodyWidth: 0, steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
-    };
     const compiled = compileSpawnSchedule(raw, {
         actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: ["uncounted"],
-    }, (reference) => {
-        const record = enemyDatabase.get(reference.id);
-        const parameters = (reference.id === enemy ? resolveCrossbowman : resolveHound)(reference, record);
-        assert.equal("delayToBornTicks" in parameters, false);
-        const { notCountInTotal, lifePointLoss } = parameters;
-        return { definition, notCountInTotal, lifePointLoss };
-    }, 7);
+    }, createEnemyResolver(enemyDatabase), 7);
     const spawns = compiled.schedule.waves[0].fragments[0].entries;
     assert.deepEqual(spawns.map(({ wait }) => wait), ["NONE", "WAVE", "NONE"]);
     assert.deepEqual(spawns.map(({ statistics }) => statistics), [null, "NORMAL", null]);

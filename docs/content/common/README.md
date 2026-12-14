@@ -1,6 +1,6 @@
 # Content 公共原语与配方
 
-本页是 [跨类别公共设施](../../../src/content/common/) 与 [干员类别公共设施](../../../src/content/operators/common/) 的实时目录。公共原语表达同一机制族的基础操作，配方组合已有原语；具体 Content 显式选用并提供真实参数，不以本目录代替 Core 标准契约或全部具体行为。归属见 [Content](../../architecture/content.md#内容目录与共享规则)，分支共有机制见所属子职业 README。
+本页是 [跨类别公共设施](../../../src/content/common/)、[干员类别公共设施](../../../src/content/operators/common/) 与[敌人类别公共设施](../../../src/content/enemies/common/)的实时目录。公共原语表达同一机制族的基础操作，配方组合已有原语；具体 Content 显式选用并提供真实参数，不以本目录代替 Core 标准契约或全部具体行为。归属见 [Content](../../architecture/content.md#内容目录与共享规则)，分支共有机制见所属子职业 README。
 
 每项按实际适用范围、关键差异和代表验收登记。接口签名以链接源码为准；设施新增或改变时更新本页及对应领域文档，不在 Skill 中重复维护目录。下列 L2 是已有的主要验收入口，无独立 L2 的配置/查询不为目录补造测试。
 
@@ -14,6 +14,8 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | --- | --- | --- |
 | [capabilities.ts](../../../src/content/common/capabilities.ts) | 独立能力配置片段（targetable、vitality、offense、actionAttributes、elemental）而非通用 Unit 模板；调用者声明实际能力、受选类别/仇恨、各项数值、元素容量/两种抗性及爆发表。元素默认自然损伤回复速率 0、爆发回复速度 1 是共同配置，不代具体内容选择爆发预设。 | 所属 Core 能力及 [Roster](../../../test/content/operators/roster.test.js) 冒烟，无独立 L2。 |
 | [tags.ts](../../../src/content/common/tags.ts) | 原表身份标签及主/副 power 所属国家、组织、队伍读取、去重；空值按已知表表示处理。FilterTag 与 GroupTag 不互作兜底，不承载非标签概念。 | [tags.test.js](../../../test/content/common/tags.test.js)、[parameters.test.js](../../../test/content/operators/parameters.test.js) |
+| [敌人参数](../../../src/content/enemies/common/parameters.ts)与[步行装配](../../../src/content/enemies/common/walking.ts) | 普通步行配置保留变体 ID。createWalker 只提供步行敌人的共用能力，createMeleeWalker 另装配普通接战与攻击期间停步。各家族自行选择阻挡与进攻行为。 | [参数继承](../../../test/content/enemies/parameters.test.js)、[行进与接战](../../../test/content/enemies.test.js) |
+| [敌人接战攻击](../../../src/content/enemies/common/attack.ts) | createBlockerAttack 按实际阻挡关系选敌并结算单次物理伤害，攻击身份与时序由调用者给出。双攻击切换归弩手。 | [普通步行](../enemies/README.md#普通步行) |
 | [operators/common/parameters/](../../../src/content/operators/common/parameters/) | resolveStandard 与配置、属性/信赖、范围、技能、候选/天赋/特性、模组解析；从 Configuration、SkillSelection、原表和具体支持模组列表获取选定静态事实。resolveSp 核对真实回复方式；无 SP 按合法占位返回 null。具体内容解释黑板、验证支持范围、构造技能行为；不由解析器从 skillType 推导调度。见 [Data](../../architecture/data.md#干员静态资料)。 | [parameters.test.js](../../../test/content/operators/parameters.test.js)、[Roster](../../../test/content/operators/roster.test.js) |
 | [operators/common/unit.ts](../../../src/content/operators/common/unit.ts)、[card.ts](../../../src/content/operators/common/card.ts) | 标准普通干员基型、基于同一份解析资料的普通 Card。`range` 保留原表精英阶段范围，天赋或模组通过 `rangeOverride` 指定作战默认范围，`phaseRange` 只读前者。普通卡 UNIQUE、单在场，绑定 [`standardDeployment`](../../architecture/deployment.md#卡牌投放行为)，用 `acceptsUnitPlacement` 检查部署类型和场地许可，返费由具体内容选择。`createWithTalent` 在普通卡上登记可空的固有初始化程序，`initialChange` 将 Unit Change 包装为默认优先级的 [Card 初始化 Hook](../../architecture/deployment.md#初始化快照)。模式专属卡及召唤物不默认复用。 | [Roster](../../../test/content/operators/roster.test.js)，部署细节归 Core；无独立 L2。 |
 | [originCost / firstDeploymentAdjustment](../../../src/content/operators/common/card.ts) | originCost 查询关联 Card 初始化静态费用（无卡 null，不等于 0），不计运行贡献/再部署涨费/最终折算；首次部署折算在成功扣费后撤销本次最终费调整，不污染原始费与普通 Card 工厂。 | L4 由[砾](../operators/specialist/executor/gravel.md)验收原始费用，由[截云](../operators/sniper/artilleryman/jieyun.md)验收首次部署折算。[历阵锐枪芬](../operators/vanguard/charger/fang-the-fire-sharpened.md)验收撤退后的全队减费与共享消耗。 |

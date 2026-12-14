@@ -27,6 +27,8 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 `content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，以基础职业和子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。职业、子职业与干员名称遵循[内容命名约定](api-conventions.md#内容命名与构造入口)。独立特殊语义的干员测试保持相同职业和子职业层次，具体内容支持与验收见[子职业和单内容备忘](../README.md#内容备忘)及[测试规范](../../test/README.md#content-四层验收)。
 
+敌人按 `content/enemies/{family}/` 组织，按实际 ID 标明[支持范围与变体](../content/enemies/README.md)。同族仅数值不同的变体共享构造程序，能力差异在装配时选择。跨家族按共同战斗规则复用 `enemies/common/` 的程序。关卡出兵选择和模式抽选留给各自的调用方。
+
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。专属召唤物按实际玩法装配职业（如 TOKEN）、阵营、阶级或标签等资料能力，目录归属不决定这些事实。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 
 共享程序根据已确认的机制归属和实际适用范围组织：子职业内共享放在对应子职业目录，跨子职业共享的行为放在职业 `common/`，跨职业的干员共享行为放在 `operators/common/`，跨类别共享按功能放在 `content/common/`；战斗标准机制仍由对应 Core 领域负责。以子职业基础特性和 X／Y 模组一级特性核对行为归属（含原表以隐藏天赋表达的特性）；自首名接入即归对应子职业，不以已有多个调用者为条件。具体数值由参数解析提供，个体差异归所属机制，跨职业通用结算归 `content/common/`。标准 Capability、Effect 或资源请求能直接表达的配置无需额外包装。具体内容显式选用适用程序，不要求统一继承模板、强制 `trait.ts` 或预设尚未证实的变体；不为未接入内容预建空目录，不强求不同类别文件结构对称。共享模块不得反向依赖使用它的具体内容，`content/common/` 不依赖各内容类别；Content 通过 Core 的公开领域入口操作战斗状态。
