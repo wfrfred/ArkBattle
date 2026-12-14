@@ -10,6 +10,12 @@
 | [幽灵组长](ghost-leader.md) | `enemy_1026_aghost` | 给定悬赏词条选出的 ID 后构造本体 |
 | [Dor-β号复制体](dor-replica.md) | `enemy_1252_lysytb_2` | 特殊敌随队 |
 | [Dor-1号失败品、Dor-α号失败品](dor-failure.md) | `enemy_1251_lysyta`、`enemy_1251_lysyta_2` | 特殊敌随队 |
+| [军用猎狗、高级军用猎狗](military-hound.md) | `enemy_1325_cbgpro`、`enemy_1325_cbgpro_2` | 特殊敌候选及随队 |
+| [联合政府军犬pro](coalition-hound.md) | `enemy_1401_pogpro_2` | 特殊敌随队 |
+| [重装防御者、重装防御组长、重装五十夫长](heavy-defender.md) | `enemy_1006_shield`、`enemy_1006_shield_2`、`enemy_1006_shield_3` | 组长在 h07_01、h07_01_s 出兵，其余为悬赏或特殊敌候选 |
+| [萨卡兹大剑手、萨卡兹大剑组长](sarkaz-greatswordsman.md) | `enemy_1010_demon`、`enemy_1010_demon_2` | 特殊敌候选及随队 |
+| [步兵](infantry.md) | `enemy_1046_agent` | 特殊敌随队 |
+| [访问团新兵、访问团老兵](delegation-soldier.md) | `enemy_1381_winman`、`enemy_1381_winman_2` | 特殊敌随队 |
 
 [关卡解析器](../../../src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
 

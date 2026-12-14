@@ -99,6 +99,16 @@ function routeInitial(position, destination = null) {
   }, offset: [0, 0] } };
 }
 
+test('an uncapped blocker attack stretches its release with the full attack period', () => {
+  const { definition } = createEnemyResolver(database)({ id: 'enemy_1325_cbgpro', level: 0, overwrittenData: null });
+  const defender = guard(emptyBattle(), [2, 2]);
+  const hound = spawn(defender.state, definition, [2, 2.5], routeInitial([2, 2.5]));
+  const started = advanceUntil(hound.state, state => hasExecution(state, hound.ref, null), 3);
+  const before = advanceTo(started, started.tick + 19);
+  assert.equal(defender.ref.get(before).vitality.health.hp, 1000);
+  assert.equal(defender.ref.get(step(before, [])).vitality.health.hp, 750);
+});
+
 async function firstSpawn(stage) {
   const path = `../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_${stage}.json`;
   const level = await loadLevel(new URL(path, import.meta.url));

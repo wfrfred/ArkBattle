@@ -218,6 +218,20 @@ ThreePartOneshot 用参与本轮的段长总和计算 `a=T/total`，不是复用
 
 中途改速时，ThreePartOneshot 总会重算未来段使用的速度。仅当 `fixAnimWhenCooldownSlow && oldSpeed > newSpeed && isCasting` 时，它才显式更新正在播放的 clip。玫兰莎该配置为 false。已经创建的段等待仍不变。
 
+### 萨卡兹大剑手的接战首击
+
+2026-12-14 补核客户端 26-11-27。萨卡兹大剑手与组长的 MeleeAttack 使用空动画键。同节点的 [NoPreOneshotAnimation](../evidence/enemy-e5-a-20261211/config.json#L950) 绑定三段动画。两型的 Spine 映射速度均为 1，缩放上限为 1。
+
+| 绑定 | 原长 | OnAttack |
+| --- | ---: | ---: |
+| `Attack` | 45 帧 | 27 帧 |
+| `Attack_NoPre` | 33 帧 | 15 帧 |
+| `Attack_Idle` | 30 帧 | 无 |
+
+静态客户端中 `AbstractAnimatedAbility.OnCastStart`（94905）遇空键跳过自身播放。动画由 `NoPreOneshotAnimation.UpdatePlaybackSpeed`（97256）按 `firstAttack` 选择，协程 97266 负责播放与收尾。`Enemy.CombatState.OnEnter`（78958）在进入时尝试首击，`OnTick`（78959）和 `CombatFinishCallback`（79140）发起的攻击使用短前摇。进入时若冷却未完，稍后就绪也使用短前摇。
+
+[项目实现](../../content/enemies/sarkaz-greatswordsman.md)以新阻挡关系的首次行动选择近似进入接战。基础周期保持 60 Tick，正常续击相对起手早 12 Tick 命中。尚未实机核对强制状态切换时的接战重入。
+
 ## 6. 能天使：多段发射有自己的时间链
 
 所读 MultiRangedAttack 配置 `_waitAttackEventForAllAttacks=false`。首次发射等待 OnAttack；后继发射走：
