@@ -7,10 +7,25 @@ import { enemyBursts } from "../../../../../../../core/effects/elemental/index.j
 import { untargetable } from "../../../../../../../core/effects/visibility.js";
 import type { TilePosition } from "../../../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../../../core/hook.js";
-import { side } from "../../../../../../../core/unit/capability/classification/index.js";
+import {
+    side,
+    type Ranked,
+    type Sided,
+    type Tags,
+} from "../../../../../../../core/unit/capability/classification/index.js";
+import {
+    hasElemental,
+    type Elemental,
+} from "../../../../../../../core/unit/capability/elemental/index.js";
+import type { Facing } from "../../../../../../../core/unit/capability/facing/index.js";
+import type { Hitbox } from "../../../../../../../core/unit/capability/hitbox/capability.js";
+import type { Layer } from "../../../../../../../core/unit/capability/layer/index.js";
+import type { Offense } from "../../../../../../../core/unit/capability/offense/index.js";
 import type { ActivationRef } from "../../../../../../../core/unit/capability/skill/index.js";
-import { hasElemental } from "../../../../../../../core/unit/capability/elemental/index.js";
-import { hasTargetable } from "../../../../../../../core/unit/capability/targetable/capability.js";
+import {
+    hasTargetable,
+    type Targetable,
+} from "../../../../../../../core/unit/capability/targetable/capability.js";
 import {
     hasVitality,
     resolveDefense,
@@ -19,12 +34,23 @@ import {
 } from "../../../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
-import type { Enemy } from "../../../../../../enemies/common/unit.js";
 import { candleMark, marked, permanent } from "../../effect.js";
 import type { Parameters } from "../../parameters.js";
 import { admission, listener, minimum } from "./damage.js";
 
 type Original = units.Unit & Vitality;
+
+type Heartcandle = units.Unit &
+    Sided &
+    Ranked &
+    Tags &
+    Targetable &
+    Facing &
+    Layer &
+    Hitbox &
+    Vitality &
+    Elemental &
+    Offense;
 
 const neutral = side("NEUTRAL");
 
@@ -122,7 +148,7 @@ export function summon(
             bursts: enemyBursts,
         }),
         offense: capabilities.offense(1000),
-    } satisfies Enemy["definition"];
+    } satisfies Heartcandle["definition"];
     const x = next(battle);
     const y = next(x.state);
     const candle = units.initialize(y.state, {
