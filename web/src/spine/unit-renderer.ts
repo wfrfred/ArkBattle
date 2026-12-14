@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { UnitView, WorldCoord } from "../scene/index.js";
-import { TacticalUnitRenderer, type UnitRenderer } from "../stage/unit-renderer.js";
+import { TacticalUnitRenderer, unitOpacity, type UnitRenderer } from "../stage/unit-renderer.js";
 import { ActorAnimation } from "./animation.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "./frame.js";
 import { createAueSpineRuntime } from "./aue-runtime.js";
@@ -18,6 +18,7 @@ export interface SpineRendererOptions {
 interface ActorEntry {
     readonly resource: SpineResource;
     readonly pending: SpineCue[];
+    readonly preview: boolean;
     loading: boolean;
     initialized: boolean;
     actor: SpineActor | null;
@@ -115,21 +116,23 @@ export class SpineUnitRenderer implements UnitRenderer {
                 unit.deployDirection === "UP"
                     ? (variants?.back ?? variants?.front)
                     : variants?.front;
+            const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);
-            if (entry !== undefined && entry.resource !== resource) {
+            if (entry !== undefined && (entry.resource !== resource || entry.preview !== preview)) {
                 this.remove(unit.key, entry, false);
                 entry = undefined;
             }
             if (entry === undefined && resource !== undefined) {
-                entry = this.create(unit.key, resource);
+                entry = this.create(unit.key, resource, preview);
             }
             if (entry?.actor !== null && entry?.actor !== undefined) {
                 entry.actor.setFacing((unit.horizontalFacing ?? unit.deployDirection) === "LEFT");
-                entry.actor.setOpacity(
-                    unit.statuses.some((s) => s.kind === "INVISIBLE" || s.kind === "CAMOUFLAGE")
-                        ? 0.42
-                        : 1,
-                );
+                entry.actor.setOpacity(unitOpacity(unit));
+                if (preview) {
+                    entry.animation?.settle(unit, undefined);
+                    entry.animation?.advance(Math.max(0, dtSeconds));
+                    continue;
+                }
                 entry.animation?.configure(unit, metadata.get(unit.key));
                 if (reset || !entry.initialized) {
                     entry.initialized = true;
@@ -173,7 +176,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             this.advance(at - cursor);
             cursor = at;
             const entry = this.actors.get(cue.unitKey);
-            if (entry === undefined) {
+            if (entry === undefined || entry.preview) {
                 continue;
             }
             if (cue.type === "REMOVED") {
@@ -194,7 +197,9 @@ export class SpineUnitRenderer implements UnitRenderer {
         for (const unit of present.values()) {
             // Discrete cues are replayed against the previous visual mode. The
             // final snapshot reconciles sustained state only after that replay.
-            this.actors.get(unit.key)?.animation?.settle(unit, metadata.get(unit.key));
+            if (unit.preview === undefined) {
+                this.actors.get(unit.key)?.animation?.settle(unit, metadata.get(unit.key));
+            }
         }
         for (const [key, entry] of this.actors) {
             if (!present.has(key)) {
@@ -257,9 +262,10 @@ export class SpineUnitRenderer implements UnitRenderer {
         return this.disposed;
     }
 
-    private create(key: string, resource: SpineResource): ActorEntry {
+    private create(key: string, resource: SpineResource, preview: boolean): ActorEntry {
         const entry: ActorEntry = {
             resource,
+            preview,
             actor: null,
             animation: null,
             loading: true,
@@ -301,7 +307,9 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     private advance(seconds: number): void {
         for (const entry of this.actors.values()) {
-            entry.animation?.advance(seconds);
+            if (!entry.preview) {
+                entry.animation?.advance(seconds);
+            }
         }
         for (let index = this.ghosts.length - 1; index >= 0; index--) {
             const ghost = this.ghosts[index]!;

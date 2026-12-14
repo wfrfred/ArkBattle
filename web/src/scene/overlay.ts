@@ -17,6 +17,7 @@ export interface DragGhostOverlay {
     readonly label: string;
     readonly side: UnitSide;
     readonly tile: TileCoord | null;
+    readonly hideBody?: boolean;
     readonly valid: boolean;
     readonly worldPosition: WorldCoord | null;
 }
@@ -30,6 +31,7 @@ export interface DirectionPickerOverlay {
 }
 
 export interface BoardOverlay {
+    readonly routes?: readonly (readonly TileCoord[])[];
     readonly highlights: readonly TileHighlight[];
     readonly selectedUnitKey: string | null;
     readonly hoveredTile: TileCoord | null;

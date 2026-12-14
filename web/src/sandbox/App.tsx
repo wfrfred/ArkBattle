@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { createSandboxScenario, randomSeed, type SandboxScenario } from "./scenario.js";
+import { Roster } from "./Roster.js";
+import { Artwork } from "./Artwork.js";
+import type { OperatorEntry } from "./operators.js";
+import {
+    createSandboxScenario,
+    randomSquad,
+    randomSeed,
+    type SandboxScenario,
+} from "./scenario.js";
 import { Briefing, Setup, type SetupPage } from "./Setup.js";
 import { SandboxController } from "./controller.js";
 import { formatTime, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
-export function App() {
+export function App({ initial }: { initial: SandboxScenario }) {
+    const [rosterOpen, setRosterOpen] = useState(false);
     const [setup, setSetup] = useState<{ page: SetupPage; resume: boolean } | null>(null);
     const stageHostRef = useRef<HTMLDivElement | null>(null);
     const [ui, setUi] = useState<UiSnapshot | null>(null);
 
-    const controller = useMemo(() => new SandboxController(createSandboxScenario(), setUi), []);
+    const controller = useMemo(() => new SandboxController(initial, setUi), [initial]);
     const scenario = controller.currentScenario();
 
     useEffect(() => {
@@ -25,6 +34,15 @@ export function App() {
     const view = ui ?? controller.readUiSnapshot();
 
     const preview = !controller.hasStarted();
+    const manual = scenario.options.manual ?? false;
+    const formation = controller.placements();
+    const squad = scenario.plan.squad;
+    const listed = preview
+        ? squad.flatMap((entry) => {
+              const card = view.deck.find((item) => item.unitDefId === entry.id);
+              return card ? [card] : [];
+          })
+        : view.deck;
 
     function openSetup(page: SetupPage) {
         setSetup({ page, resume: !view.paused });
@@ -37,117 +55,121 @@ export function App() {
     }
 
     return (
-        <div class={preview ? "ark-shell is-preview" : "ark-shell"}>
+        <div class={`ark-shell${preview ? " is-preview" : ""}${manual ? " is-manual" : ""}`}>
             <div class="ark-stage-host" ref={stageHostRef} />
 
             <header class="ark-topbar">
                 <div class="ark-brand">
-                    <div class="ark-brand-title">{scenario.title}</div>
-                    <div class="ark-brand-sub">
-                        {scenario.subtitle} · 第 {scenario.plan.template.round} 回合
-                    </div>
+                    <strong>ArkBattle</strong>
+                    <span>{scenario.subtitle}</span>
+                    <span class="ark-mode">
+                        {manual ? "手动调试" : preview ? "战前布阵" : "自动战斗"}
+                    </span>
                 </div>
-
-                <div class="ark-metrics">
-                    <div class="ark-metric">
-                        <span class="ark-metric-label">时间 / Tick</span>
-                        <span class="ark-metric-value">
-                            {formatTime(view.tick)} · T{view.tick}
-                        </span>
-                    </div>
-                    <div class="ark-metric">
-                        <span class="ark-metric-label">部署费用</span>
-                        <span class="ark-metric-value ark-accent-cyan">
-                            {Math.floor(view.dp)} / {view.dpMax}
-                        </span>
-                    </div>
-                    <div class="ark-metric">
-                        <span class="ark-metric-label">剩余部署位</span>
-                        <span class="ark-metric-value">
-                            {view.slotsRemaining === null
-                                ? "∞"
-                                : `${view.slotsRemaining} / ${view.slotsLimit ?? "∞"}`}
-                        </span>
-                    </div>
-                    <div class="ark-metric">
-                        <span class="ark-metric-label">目标生命</span>
-                        <span class="ark-metric-value ark-accent-rose">
-                            ♥ {view.lpBalance}
-                            {view.lpTemporary > 0 ? ` (+${view.lpTemporary})` : ""}
-                        </span>
-                    </div>
-                    <div class="ark-metric">
-                        <span class="ark-metric-label">击杀 / 完成 / 总数</span>
-                        <span class="ark-metric-value">
-                            {view.killed} / {view.finished} / {view.total}
-                        </span>
-                    </div>
-                </div>
-
-                <div class="ark-controls">
-                    <button
-                        class="ark-btn"
-                        onClick={() => {
-                            openSetup("scene");
-                        }}
-                    >
-                        战斗配置
-                    </button>
-                    <button
-                        class="ark-btn"
-                        onClick={() => {
-                            replace(
-                                createSandboxScenario({
-                                    ...scenario.options,
-                                    seed: randomSeed(),
-                                }),
-                            );
-                        }}
-                    >
-                        重新随机
-                    </button>
-                    {!preview && (
+                {preview ? (
+                    <div class="ark-controls">
                         <button
                             class="ark-btn"
                             onClick={() => {
-                                controller.reset();
+                                openSetup("scene");
                             }}
                         >
-                            重开本局
+                            战斗配置
                         </button>
-                    )}
-                    {!preview && (
+                        {!manual && (
+                            <>
+                                <span class="ark-placed">
+                                    已上阵 {formation.length} / {view.slotsLimit ?? "∞"}
+                                </span>
+                                <button
+                                    class="ark-btn"
+                                    onClick={() => {
+                                        controller.autoArrange();
+                                    }}
+                                >
+                                    自动布阵
+                                </button>
+                            </>
+                        )}
                         <button
-                            class="ark-btn"
+                            class="ark-btn ark-btn-primary"
                             onClick={() => {
-                                controller.stepOnce();
+                                controller.togglePause();
                             }}
                         >
-                            +1 Tick
+                            开始战斗 ▶
                         </button>
-                    )}
-                    <div class="ark-speeds">
-                        {([0.5, 1, 2] as const).map((speed) => (
+                    </div>
+                ) : (
+                    <>
+                        <div class="ark-metrics">
+                            <b title={`Tick ${view.tick}`}>{formatTime(view.tick)}</b>
+                            <span>
+                                防线 {view.lpBalance}
+                                {view.lpTemporary ? ` +${view.lpTemporary}` : ""}
+                            </span>
+                            <span title={`击杀 ${view.killed}`}>
+                                完成 {view.finished} / {view.total}
+                            </span>
+                            {manual && (
+                                <span>
+                                    部署位 {view.slotsRemaining} 费用 {Math.floor(view.dp)}
+                                </span>
+                            )}
+                        </div>
+                        <div class="ark-controls">
                             <button
-                                key={speed}
-                                class={view.speed === speed ? "ark-btn ark-btn-active" : "ark-btn"}
+                                class="ark-btn"
                                 onClick={() => {
-                                    controller.setSpeed(speed);
+                                    controller.reset();
                                 }}
                             >
-                                {speed}×
+                                {manual ? "重开本局" : "重新布阵"}
                             </button>
-                        ))}
-                    </div>
-                    <button
-                        class="ark-btn ark-btn-primary"
-                        onClick={() => {
-                            controller.togglePause();
-                        }}
-                    >
-                        {preview ? "开始战斗" : view.paused ? "继续" : "暂停"}
-                    </button>
-                </div>
+                            <button
+                                class="ark-btn"
+                                onClick={() => {
+                                    openSetup("scene");
+                                }}
+                            >
+                                配置
+                            </button>
+                            <button
+                                class="ark-btn"
+                                onClick={() => {
+                                    controller.stepOnce();
+                                }}
+                            >
+                                +1 Tick
+                            </button>
+                            <div class="ark-speeds">
+                                {([0.5, 1, 2] as const).map((speed) => (
+                                    <button
+                                        key={speed}
+                                        class={
+                                            view.speed === speed
+                                                ? "ark-btn ark-btn-active"
+                                                : "ark-btn"
+                                        }
+                                        onClick={() => {
+                                            controller.setSpeed(speed);
+                                        }}
+                                    >
+                                        {speed}×
+                                    </button>
+                                ))}
+                            </div>
+                            <button
+                                class="ark-btn ark-btn-primary"
+                                onClick={() => {
+                                    controller.togglePause();
+                                }}
+                            >
+                                {view.paused ? "继续" : "暂停"}
+                            </button>
+                        </div>
+                    </>
+                )}
             </header>
 
             {preview ? (
@@ -178,6 +200,26 @@ export function App() {
                 </div>
             )}
 
+            {rosterOpen && (
+                <Roster
+                    squad={squad.map((entry) => entry.selection)}
+                    random={() => randomSquad(randomSeed())}
+                    cancel={() => {
+                        setRosterOpen(false);
+                    }}
+                    apply={async (selections) => {
+                        replace(
+                            await createSandboxScenario({ ...scenario.options, squad: selections }),
+                        );
+                        setRosterOpen(false);
+                    }}
+                />
+            )}
+            {controller.message() && (
+                <div class="ark-banner" role="alert">
+                    {controller.message()}
+                </div>
+            )}
             {setup && (
                 <Setup
                     scenario={scenario}
@@ -284,46 +326,48 @@ export function App() {
                                           : "未激活"}
                                 </strong>
                             </div>
-                            <div class="ark-inspector-actions">
-                                {view.selectedUnit.skill.trigger === "MANUAL" &&
-                                    !view.selectedUnit.skill.active && (
-                                        <button
-                                            class="ark-btn ark-btn-primary"
-                                            disabled={!view.selectedUnit.skill.canActivate}
-                                            onClick={() => {
-                                                controller.operateSelectedSkill("ACTIVATE");
-                                            }}
-                                        >
-                                            发送发动技能命令
-                                        </button>
-                                    )}
-                                {view.selectedUnit.skill.active &&
-                                    view.selectedUnit.skill.hasStop && (
-                                        <button
-                                            class="ark-btn"
-                                            onClick={() => {
-                                                controller.operateSelectedSkill("STOP");
-                                            }}
-                                        >
-                                            手动关闭技能
-                                        </button>
-                                    )}
-                                {view.selectedUnit.skill.active &&
-                                    view.selectedUnit.skill.hasRetrigger && (
-                                        <button
-                                            class="ark-btn"
-                                            onClick={() => {
-                                                controller.operateSelectedSkill("RETRIGGER");
-                                            }}
-                                        >
-                                            重触发技能
-                                        </button>
-                                    )}
-                            </div>
+                            {manual && (
+                                <div class="ark-inspector-actions">
+                                    {view.selectedUnit.skill.trigger === "MANUAL" &&
+                                        !view.selectedUnit.skill.active && (
+                                            <button
+                                                class="ark-btn ark-btn-primary"
+                                                disabled={!view.selectedUnit.skill.canActivate}
+                                                onClick={() => {
+                                                    controller.operateSelectedSkill("ACTIVATE");
+                                                }}
+                                            >
+                                                发送发动技能命令
+                                            </button>
+                                        )}
+                                    {view.selectedUnit.skill.active &&
+                                        view.selectedUnit.skill.hasStop && (
+                                            <button
+                                                class="ark-btn"
+                                                onClick={() => {
+                                                    controller.operateSelectedSkill("STOP");
+                                                }}
+                                            >
+                                                手动关闭技能
+                                            </button>
+                                        )}
+                                    {view.selectedUnit.skill.active &&
+                                        view.selectedUnit.skill.hasRetrigger && (
+                                            <button
+                                                class="ark-btn"
+                                                onClick={() => {
+                                                    controller.operateSelectedSkill("RETRIGGER");
+                                                }}
+                                            >
+                                                重触发技能
+                                            </button>
+                                        )}
+                                </div>
+                            )}
                         </div>
                     )}
 
-                    {view.selectedUnit.canRetreatNow && (
+                    {manual && view.selectedUnit.canRetreatNow && (
                         <button
                             class="ark-btn ark-btn-danger ark-btn-full"
                             onClick={() => {
@@ -336,48 +380,67 @@ export function App() {
                 </aside>
             )}
 
-            <footer class="ark-bottombar">
-                <div class="ark-hint">
-                    {preview ? (
-                        <button
-                            class="ark-btn"
-                            onClick={() => {
-                                openSetup("squad");
-                            }}
-                        >
-                            调整编队 · {scenario.plan.squad.length} 人
-                        </button>
-                    ) : (
-                        "拖动手牌至高亮格，松开后选择朝向"
+            {(preview || manual) && (
+                <footer class="ark-bottombar">
+                    {preview && (
+                        <div class="ark-hint">
+                            <strong>编队 {squad.length} 人</strong>
+                            <button
+                                class="ark-link"
+                                onClick={() => {
+                                    controller.pauseForSetup();
+                                    setRosterOpen(true);
+                                }}
+                            >
+                                选人和配置 ›
+                            </button>
+                            <span>
+                                {manual
+                                    ? "开战后拖动手牌部署"
+                                    : "拖动换位 · 点选转向 · 拖回编队取消上阵"}
+                            </span>
+                        </div>
                     )}
-                </div>
-                <div class="ark-deck">
-                    {view.deck.map((card) => (
-                        <HandCard
-                            key={card.ref}
-                            card={card}
-                            active={view.draggingCardRef === card.ref}
-                            controller={controller}
-                        />
-                    ))}
-                </div>
-            </footer>
+                    <div class="ark-deck">
+                        {listed.map((card) => (
+                            <HandCard
+                                key={card.ref}
+                                card={card}
+                                entry={squad.find((item) => item.id === card.unitDefId)}
+                                order={
+                                    formation.findIndex((item) => item.id === card.unitDefId) + 1
+                                }
+                                manual={manual}
+                                active={view.draggingCardRef === card.ref}
+                                controller={controller}
+                            />
+                        ))}
+                    </div>
+                </footer>
+            )}
         </div>
     );
 }
 
 export function HandCard({
     card,
+    entry,
+    order,
+    manual,
     active,
     controller,
 }: {
-    readonly card: DeckCardSummary;
-    readonly active: boolean;
-    readonly controller: SandboxController;
+    card: DeckCardSummary;
+    entry: OperatorEntry | undefined;
+    order: number;
+    manual: boolean;
+    active: boolean;
+    controller: SandboxController;
 }) {
     return (
         <div
-            class={`ark-card ${active ? "ark-card-dragging" : ""}`}
+            class={`ark-card${active ? " ark-card-dragging" : ""}${order ? " is-placed" : ""}`}
+            title={card.label}
             onPointerDown={(event) => {
                 if (event.button !== 0) {
                     return;
@@ -386,20 +449,38 @@ export function HandCard({
                 controller.beginCardDrag(card, event.clientX, event.clientY, event.pointerId);
             }}
         >
-            <div class="ark-card-cost">{card.cost}</div>
+            {entry && <Artwork kind="portrait" id={card.unitDefId} elite={entry.selection.elite} />}
+            <div class="ark-card-number">
+                {manual ? `${card.cost} 费` : order ? String(order).padStart(2, "0") : "候补"}
+            </div>
+            {order > 0 && (
+                <button
+                    aria-label={`取消上阵 ${card.label}`}
+                    class="ark-bench"
+                    onPointerDown={(event) => {
+                        event.stopPropagation();
+                    }}
+                    onClick={() => {
+                        controller.bench(card.unitDefId);
+                    }}
+                >
+                    ×
+                </button>
+            )}
             <div class="ark-card-name">
-                {card.label}
-                {card.stock !== 1 && <span class="ark-card-stock">×{card.stock}</span>}
+                <strong>{card.label}</strong>
+                {manual && card.stock !== 1 && <span>×{card.stock}</span>}
+                {entry && <span>S{entry.selection.skillIndex + 1}</span>}
             </div>
-            <div class="ark-card-sub">
-                {card.cooldownSeconds > 0
-                    ? `${card.ready ? "补充" : "再部署"} ${card.cooldownSeconds.toFixed(1)}s`
-                    : !card.stockSufficient
-                      ? "库存不足"
-                      : card.affordable
-                        ? ""
-                        : "费用不足"}
-            </div>
+            {manual && (!card.ready || !card.affordable || !card.stockSufficient) && (
+                <div class="ark-card-cost">
+                    {!card.ready
+                        ? `${card.cooldownSeconds.toFixed(1)}s`
+                        : !card.stockSufficient
+                          ? "库存不足"
+                          : "费用不足"}
+                </div>
+            )}
         </div>
     );
 }

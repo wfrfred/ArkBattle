@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { BoardMapView, MarkerView, TileCoord, TileView, WorldCoord } from "../scene/index.js";
-import { elevationTopY, HIGHLAND_Y, HOLE_Y, LOWLAND_Y, roundToEven } from "./space.js";
+import { GroundLines } from "./ground-lines.js";
+import { elevationTopY, HOLE_Y, LOWLAND_Y, roundToEven } from "./space.js";
 
 export interface BoardSurface {
     readonly group: THREE.Group;
@@ -15,9 +16,9 @@ interface TileVisual {
     readonly key: string;
     signature: string;
     readonly group: THREE.Group;
-    readonly body: THREE.Mesh;
-    readonly cap: THREE.Mesh;
-    readonly trim: THREE.LineSegments;
+    readonly body: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+    readonly cap: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>;
+    readonly trim: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
     topY: number;
 }
 
@@ -25,95 +26,131 @@ interface TileVisual {
 const TILE_SIZE = 1;
 const HOLE_THICKNESS = 0.14;
 const FOUNDATION_TOP_Y = HOLE_Y - HOLE_THICKNESS;
-const LOWLAND_THICKNESS = LOWLAND_Y - FOUNDATION_TOP_Y;
-const HIGHLAND_THICKNESS = HIGHLAND_Y - FOUNDATION_TOP_Y;
+const CAP_THICKNESS = 0.025;
 
 function tileSignature(tile: TileView): string {
-    return `${tile.elevation}|${tile.placement}|${tile.terrain}|${tile.allowsBlocking}|${tile.walkCost}`;
+    return `${tile.elevation}|${tile.placement}|${tile.terrain}|${tile.allowsBlocking}|${tile.walkable}`;
 }
 
-function tileColors(tile: TileView): {
-    readonly body: number;
-    readonly cap: number;
-    readonly emissive: number;
-    readonly trim: number;
-} {
-    if (tile.terrain === "HOLE") {
-        return { body: 0x090c12, cap: 0x0d111a, emissive: 0x04060a, trim: 0x263042 };
-    }
-    if (tile.terrain === "INFECTION") {
-        return { body: 0x3b2316, cap: 0xc2571a, emissive: 0x6b2809, trim: 0xfb923c };
-    }
-    if (tile.terrain === "MIRE") {
-        return { body: 0x2b2419, cap: 0x4b402a, emissive: 0x1a150c, trim: 0x85714c };
-    }
-    if (tile.terrain === "DEEPSEA") {
-        return { body: 0x0c2738, cap: 0x0f4c6b, emissive: 0x082f49, trim: 0x38bdf8 };
-    }
-    if (tile.terrain === "SMOG") {
-        return { body: 0x242a34, cap: 0x475569, emissive: 0x1e293b, trim: 0x94a3b8 };
+function tileColors(tile: TileView) {
+    switch (tile.terrain) {
+        case "NORMAL":
+        case "OTHER":
+            break;
+        case "HOLE":
+            return { body: 0x090c12, cap: 0x0d111a, trim: 0x263042 };
+        case "INFECTION":
+            return { body: 0x522a20, cap: 0x894329, trim: 0xffaf60 };
+        case "MIRE":
+            return { body: 0x3e3624, cap: 0x5b5038, trim: 0xd4ba79 };
+        case "GRASSLAND":
+            return { body: 0x113e34, cap: 0x204f47, trim: 0x71ceaa };
+        case "SPEEDUP":
+            return { body: 0x322956, cap: 0x50417b, trim: 0xcab4ff };
+        case "DEEPSEA":
+            return { body: 0x0c2738, cap: 0x0f4c6b, trim: 0x38bdf8 };
+        case "SMOG":
+            return { body: 0x242a34, cap: 0x475569, trim: 0x94a3b8 };
     }
 
+    if (tile.placement === "NONE" && !tile.walkable) {
+        return { body: 0x101b24, cap: 0x18252e, trim: 0x263945 };
+    }
     if (tile.elevation === "HIGHLAND") {
-        if (tile.placement === "RANGED" || tile.placement === "ALL") {
-            return { body: 0x2e3748, cap: 0x49576e, emissive: 0x0f172a, trim: 0x7c8ea8 };
+        return { body: 0x57708a, cap: 0x70869a, trim: 0xaac3d6 };
+    }
+
+    return { body: 0x1c2934, cap: 0x2e3e4b, trim: 0x506574 };
+}
+
+function tileMarkings(tile: TileView): THREE.BufferGeometry {
+    const lines = new GroundLines();
+    lines.frame(0.482, 0.014);
+    if (tile.placement === "NONE" && tile.walkable && tile.terrain !== "HOLE") {
+        for (let i = -7; i <= 7; i++) {
+            const offset = i * 0.12;
+            const start = -0.45 + Math.max(offset, 0);
+            const end = 0.45 + Math.min(offset, 0);
+            lines.stroke(start, offset - start, end, offset - end, 0.021);
         }
-
-        return { body: 0x1f2532, cap: 0x2a3140, emissive: 0x0a0d14, trim: 0x424d61 };
     }
 
-    if (tile.placement === "MELEE" || tile.placement === "ALL") {
-        return { body: 0x1c222e, cap: 0x2a3444, emissive: 0x090d16, trim: 0x4b5c75 };
+    if (tile.terrain === "MIRE") {
+        for (const z of [-0.35, -0.26]) {
+            for (let i = 0; i < 8; i++) {
+                const x = -0.36 + i * 0.09;
+                const wave = i % 2 === 0 ? 0.023 : -0.023;
+                lines.stroke(x, z - wave, x + 0.09, z + wave, 0.028);
+            }
+        }
+    } else if (tile.terrain === "NORMAL" && tile.placement === "NONE" && !tile.walkable) {
+        lines.stroke(-0.06, 0, 0.06, 0, 0.018);
+        lines.stroke(0, -0.06, 0, 0.06, 0.018);
+    } else if (
+        tile.terrain === "NORMAL" &&
+        tile.placement !== "NONE" &&
+        tile.walkable === false &&
+        tile.elevation === "LOWLAND"
+    ) {
+        for (let i = 0; i < 6; i++) {
+            const x = -0.42 + i * 0.145;
+            lines.stroke(x, 0.34, x + 0.115, 0.34, 0.076);
+        }
     }
 
-    return { body: 0x151923, cap: 0x1d2330, emissive: 0x05070c, trim: 0x323b4d };
+    for (const x of [-0.31, 0, 0.31]) {
+        if (tile.terrain === "GRASSLAND") {
+            lines.stroke(x, -0.22, x - 0.064, -0.36, 0.022);
+            lines.stroke(x, -0.22, x + 0.064, -0.36, 0.022);
+            lines.stroke(x, -0.22, x, -0.4, 0.022);
+        } else if (tile.terrain === "INFECTION") {
+            for (const side of [-0.062, 0.062]) {
+                lines.stroke(x, -0.42, x + side, -0.29, 0.032);
+                lines.stroke(x, -0.21, x + side, -0.29, 0.032);
+            }
+        } else if (tile.terrain === "SPEEDUP") {
+            for (const z of [-0.4, -0.3]) {
+                lines.stroke(x - 0.09, z + 0.078, x, z, 0.034);
+                lines.stroke(x + 0.09, z + 0.078, x, z, 0.034);
+            }
+        }
+    }
+
+    return lines.geometry();
 }
 
 function createMarkerMesh(marker: MarkerView, topY: number): THREE.Group {
     const group = new THREE.Group();
-    group.position.set(marker.position[0], topY + 0.02, -marker.position[1]);
-
-    const color =
-        marker.type === "END"
-            ? 0x38bdf8
-            : marker.type === "START"
-              ? 0xf43f5e
-              : marker.type === "TELEPORT_IN"
-                ? 0xa855f7
-                : 0x22d3ee;
-
-    const frameGeom = new THREE.RingGeometry(0.28, 0.38, 4);
-    frameGeom.rotateX(-Math.PI / 2);
-    frameGeom.rotateY(Math.PI / 4);
-
-    const frameMat = new THREE.MeshBasicMaterial({
-        color,
-        transparent: true,
-        opacity: 0.88,
-        side: THREE.DoubleSide,
-    });
-    const frame = new THREE.Mesh(frameGeom, frameMat);
-    group.add(frame);
-
-    const pillarGeom = new THREE.BoxGeometry(0.08, 0.42, 0.08);
-    const pillarMat = new THREE.MeshStandardMaterial({
-        color,
-        emissive: color,
-        emissiveIntensity: 0.65,
-        roughness: 0.3,
-        metalness: 0.4,
-    });
-
-    for (const [ox, oz] of [
-        [-0.34, -0.34],
-        [0.34, -0.34],
-        [-0.34, 0.34],
-        [0.34, 0.34],
-    ] as const) {
-        const pillar = new THREE.Mesh(pillarGeom, pillarMat);
-        pillar.position.set(ox, 0.21, oz);
-        group.add(pillar);
+    group.position.set(marker.position[0], topY + 0.019, -marker.position[1]);
+    const [fill, accent] = {
+        START: [0x703b3b, 0xff8874],
+        END: [0x174865, 0x61d6ff],
+        TELEPORT_IN: [0x493061, 0xd3a0ff],
+        TELEPORT_OUT: [0x175254, 0x68eee6],
+    }[marker.type];
+    const pad = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.97, 0.97).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: fill, toneMapped: false }),
+    );
+    const lines = new GroundLines();
+    lines.frame(0.466, 0.032);
+    if (marker.type === "START" || marker.type === "END") {
+        for (const x of [-0.16, 0.04]) {
+            lines.stroke(x, 0.22, x + 0.13, 0.09, 0.055);
+            lines.stroke(x, 0.22, x + 0.13, 0.35, 0.055);
+        }
+        if (marker.type === "END") {
+            lines.stroke(-0.27, 0.07, -0.27, 0.37, 0.05);
+        }
+    } else {
+        lines.frame(0.24, 0.056);
     }
+    const symbol = new THREE.Mesh(
+        lines.geometry(),
+        new THREE.MeshBasicMaterial({ color: accent, toneMapped: false }),
+    );
+    symbol.position.y = 0.002;
+    group.add(pad, symbol);
 
     return group;
 }
@@ -131,8 +168,7 @@ export class ProceduralBoardSurface implements BoardSurface {
     private readonly baseGroup = new THREE.Group();
 
     private readonly unitBox = new THREE.BoxGeometry(TILE_SIZE, 1, TILE_SIZE);
-    private readonly capPlane = new THREE.BoxGeometry(TILE_SIZE, 0.025, TILE_SIZE);
-    private readonly trimEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE_SIZE, 0.02, TILE_SIZE));
+    private readonly capPlane = new THREE.BoxGeometry(TILE_SIZE, CAP_THICKNESS, TILE_SIZE);
 
     private tiles = new Map<string, TileVisual>();
     private rows = 0;
@@ -221,7 +257,6 @@ export class ProceduralBoardSurface implements BoardSurface {
         this.clearGroup(this.baseGroup);
         this.unitBox.dispose();
         this.capPlane.dispose();
-        this.trimEdges.dispose();
     }
 
     private rebuildFoundation(rows: number, columns: number): void {
@@ -267,14 +302,8 @@ export class ProceduralBoardSurface implements BoardSurface {
             roughness: 0.72,
             metalness: 0.22,
         });
-        const capMat = new THREE.MeshStandardMaterial({
-            roughness: 0.55,
-            metalness: 0.18,
-        });
-        const trimMat = new THREE.LineBasicMaterial({
-            transparent: true,
-            opacity: 0.65,
-        });
+        const capMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+        const trimMat = new THREE.MeshBasicMaterial({ toneMapped: false });
 
         const body = new THREE.Mesh(this.unitBox, bodyMat);
         body.castShadow = true;
@@ -285,7 +314,7 @@ export class ProceduralBoardSurface implements BoardSurface {
         cap.receiveShadow = true;
         cap.userData.tileCoord = [tile.col, tile.row] as TileCoord;
 
-        const trim = new THREE.LineSegments(this.trimEdges, trimMat);
+        const trim = new THREE.Mesh(new THREE.BufferGeometry(), trimMat);
 
         group.add(body, cap, trim);
 
@@ -308,42 +337,26 @@ export class ProceduralBoardSurface implements BoardSurface {
         const topY = elevationTopY(tile.elevation, tile.terrain);
         visual.topY = topY;
 
-        const thickness =
-            tile.terrain === "HOLE"
-                ? HOLE_THICKNESS
-                : tile.elevation === "HIGHLAND"
-                  ? HIGHLAND_THICKNESS
-                  : LOWLAND_THICKNESS;
-
+        const thickness = topY - FOUNDATION_TOP_Y - CAP_THICKNESS;
         const colors = tileColors(tile);
-        const bodyMat = visual.body.material as THREE.MeshStandardMaterial;
-        bodyMat.color.setHex(colors.body);
-        bodyMat.emissive.setHex(colors.emissive);
-        bodyMat.emissiveIntensity = tile.terrain === "INFECTION" ? 0.35 : 0.15;
-
+        visual.body.material.color.setHex(colors.body);
         visual.body.scale.set(1, thickness, 1);
-        visual.body.position.y = topY - thickness / 2;
+        visual.body.position.y = FOUNDATION_TOP_Y + thickness / 2;
 
-        const capMat = visual.cap.material as THREE.MeshStandardMaterial;
-        capMat.color.setHex(colors.cap);
-        capMat.emissive.setHex(colors.emissive);
-        capMat.emissiveIntensity =
-            tile.terrain === "INFECTION" || tile.terrain === "DEEPSEA" ? 0.55 : 0.12;
-        visual.cap.position.y = topY + 0.005;
+        visual.cap.material.color.setHex(colors.cap);
+        visual.cap.position.y = topY - CAP_THICKNESS / 2;
 
-        const trimMat = visual.trim.material as THREE.LineBasicMaterial;
-        trimMat.color.setHex(colors.trim);
-        visual.trim.position.y = topY + 0.015;
-
-        if (tile.terrain === "HOLE") {
-            visual.body.position.y = HOLE_Y - HOLE_THICKNESS / 2;
-        }
+        visual.trim.geometry.dispose();
+        visual.trim.geometry = tileMarkings(tile);
+        visual.trim.material.color.setHex(colors.trim);
+        visual.trim.position.y = topY + 0.005;
     }
 
     private disposeTileVisual(visual: TileVisual): void {
-        (visual.body.material as THREE.Material).dispose();
-        (visual.cap.material as THREE.Material).dispose();
-        (visual.trim.material as THREE.Material).dispose();
+        visual.body.material.dispose();
+        visual.cap.material.dispose();
+        visual.trim.geometry.dispose();
+        visual.trim.material.dispose();
     }
 
     private clearGroup(target: THREE.Group): void {

@@ -36,7 +36,10 @@ export class BattleRunner {
     private timeScale = 1;
     private revision = 0;
 
-    constructor(initialState: BattleState) {
+    constructor(
+        initialState: BattleState,
+        private readonly commandsForTick?: (current: BattleState) => readonly Command[],
+    ) {
         this.history = [initialState];
         this.cursor = 0;
     }
@@ -177,7 +180,8 @@ export class BattleRunner {
             this.revision += 1;
         }
 
-        const next = step(current, commands);
+        const generated = this.commandsForTick?.(current);
+        const next = step(current, generated?.length ? [...commands, ...generated] : commands);
         this.history.push(next);
         if (this.history.length > MAX_HISTORY_TICKS) {
             this.history.shift();

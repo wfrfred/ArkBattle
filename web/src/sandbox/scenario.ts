@@ -4,10 +4,11 @@ import { initialize, type State as BattleState } from "arkbattle/core/battle/ind
 import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import { sandboxData, sandboxSkillSlots } from "virtual:sandbox-data";
+import { sandboxData } from "virtual:sandbox-data";
 import type { SpineSkillSlotResolver } from "../projection/spine.js";
 import type { EnemyGroup, SandboxMap, Template } from "./data.js";
-import { createOperatorPool, type OperatorEntry } from "./operators.js";
+import type { OperatorSelection } from "./catalog.js";
+import { catalog, loadOperator, type OperatorEntry } from "./operators.js";
 import {
     compatible,
     enemies,
@@ -19,14 +20,15 @@ import {
     type WaveRow,
 } from "./waves.js";
 
-export const MAX_SQUAD_SIZE = 12;
+const DEPLOYMENT_LIMIT = 8;
 
 export interface SandboxScenarioOptions {
     readonly seed?: number;
     readonly mapId?: string | null;
     readonly templateId?: string | null;
     readonly groupId?: string | null;
-    readonly pinnedIds?: readonly string[];
+    readonly squad?: readonly (string | OperatorSelection)[];
+    readonly manual?: boolean;
     readonly custom?: CustomWave | null;
 }
 
@@ -58,19 +60,11 @@ export function randomSeed(): number {
     return crypto.getRandomValues(new Uint32Array(1))[0]!;
 }
 
-function selectSquad(pool: readonly OperatorEntry[], pinnedIds: readonly string[], seed: number) {
-    const selected = new Set<OperatorEntry>();
-    for (const id of pinnedIds) {
-        const match = pool.find((entry) => entry.id === id);
-        if (match) {
-            selected.add(match);
-        }
-        if (selected.size === MAX_SQUAD_SIZE) {
-            break;
-        }
-    }
-    const remaining = pool.filter((entry) => !selected.has(entry));
-    return [...selected, ...rng.shuffle(seed, remaining).value].slice(0, MAX_SQUAD_SIZE);
+export function randomSquad(seed: number): readonly OperatorSelection[] {
+    return rng
+        .shuffle(seed, catalog)
+        .value.slice(0, DEPLOYMENT_LIMIT)
+        .map((entry) => entry.initial);
 }
 
 function choose<T extends { readonly id: string; readonly weight: number }>(
@@ -91,7 +85,7 @@ function choose<T extends { readonly id: string; readonly weight: number }>(
 
 function resolvePlan(
     options: SandboxScenario["options"],
-    operators: readonly OperatorEntry[],
+    squad: readonly OperatorEntry[],
 ): BattlePlan {
     const { seed, custom } = options;
     const templateId = custom?.templateId ?? options.templateId;
@@ -118,7 +112,6 @@ function resolvePlan(
     const group = choose(groupSeed.value, groups, groupId);
     const routes = routesFor(template);
     const rows = custom?.rows ?? referenceRows(template, group, routes, rosterSeed.value);
-    const squad = selectSquad(operators, options.pinnedIds ?? [], squadSeed.value);
     return {
         version: sandboxData.version,
         map,
@@ -132,18 +125,45 @@ function resolvePlan(
     };
 }
 
-export function createSandboxScenario(selection: SandboxScenarioOptions = {}): SandboxScenario {
-    const options = { ...selection, seed: selection.seed ?? randomSeed() };
-    const pool = createOperatorPool();
-    const plan = resolvePlan(options, pool.operators);
+export async function createSandboxScenario(
+    options: SandboxScenarioOptions = {},
+): Promise<SandboxScenario> {
+    const seed = options.seed ?? randomSeed();
+    const selected = options.squad ?? randomSquad(seed);
+    const squad = await Promise.all(
+        selected.map((selection) => {
+            if (typeof selection !== "string") {
+                return loadOperator(selection);
+            }
+            const match = catalog.find((item) => item.id === selection);
+            if (!match) {
+                throw new Error(`未知干员 ${selection}`);
+            }
+            return loadOperator(match.initial);
+        }),
+    );
+    return configureScenario({ ...options, seed }, squad);
+}
+
+export function configureScenario(
+    selection: SandboxScenarioOptions & { readonly seed: number },
+    squad: readonly OperatorEntry[],
+): SandboxScenario {
+    const options = { ...selection, squad: squad.map((entry) => entry.selection) };
+    const plan = resolvePlan(options, squad);
     const labels: Record<string, string> = {
         trap_1105_accrate: "阻隔工事",
         trap_1106_achplat: "射击台",
-        ...pool.extraLabels,
     };
     const skillPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
-    for (const entry of pool.operators) {
+    const effectPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
+    const byId = new Map(squad.map((entry) => [entry.id, entry]));
+    for (const entry of squad) {
         labels[entry.id] = entry.label;
+        Object.assign(labels, entry.extraLabels);
+        for (const [id, range] of entry.effectPreviews ?? []) {
+            effectPreviewsByUnitDefId.set(id, range);
+        }
         if (entry.skillPreview !== undefined) {
             skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
         }
@@ -156,7 +176,7 @@ export function createSandboxScenario(selection: SandboxScenarioOptions = {}): S
                 initialCost: 36,
                 maxCost: 99,
                 costIncreaseTime: 1,
-                characterLimit: 8,
+                characterLimit: DEPLOYMENT_LIMIT,
                 maxLifePoint: 3,
                 moveMultiplier: 0.5,
                 steeringEnabled: true,
@@ -208,10 +228,10 @@ export function createSandboxScenario(selection: SandboxScenarioOptions = {}): S
         createInitialState,
         resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
         resolveSpineSkillSlot: (definitionId, skillId) => {
-            const selection = sandboxSkillSlots[definitionId];
-            return selection?.skillId === skillId ? selection.slot : null;
+            const entry = byId.get(definitionId);
+            return entry?.skillId === skillId ? entry.selection.skillIndex : null;
         },
         skillPreviewsByUnitDefId,
-        effectPreviewsByUnitDefId: pool.effectPreviews,
+        effectPreviewsByUnitDefId,
     };
 }

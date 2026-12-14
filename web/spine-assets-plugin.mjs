@@ -45,10 +45,10 @@ function fileWithin(root, relative) {
     }
 }
 
-function asset(root, url, extension) {
+function asset(root, url, extension, directories = ["spine", "local/spine"]) {
     if (
         typeof url !== "string" ||
-        !(url.startsWith("/assets/spine/") || url.startsWith("/assets/local/spine/")) ||
+        !directories.some((dir) => url.startsWith(`/assets/${dir}/`)) ||
         path.posix.extname(url) !== extension ||
         url.includes("\\") ||
         url.includes("\0")
@@ -170,7 +170,7 @@ function localModel(root, value, localGroups, files) {
  * Normalize only skeleton, atlas, texture, animation and model-scale metadata from the
  * supplied local manifests. No resource is copied and unrelated data is excluded.
  */
-export function createLocalSpineAssets(spineRoot) {
+export function createLocalSpineAssets(spineRoot, includeArtwork = false) {
     const root = directory(path.join(spineRoot, "assets"));
     const source = readJson(path.join(spineRoot, "manifest.json"));
     if (!root || !source) {
@@ -188,11 +188,13 @@ export function createLocalSpineAssets(spineRoot) {
         }
         const back = model(root, variants.back, files);
         if (id === "char_311_mudrok") {
-            // The legacy manifest assigns S3's stance to S2. skchr_mudrok_2 uses Skill_1.
+            // Mudrock has no S1 animation. The legacy manifest lists S2 and S3 one slot early.
             for (const view of [front, back]) {
                 const skills = view?.animations.skills;
                 if (skills?.[0]?.loop === "Skill_1" && skills[1]?.loop === "Skill_2_Attack") {
-                    skills[1] = { loop: "Skill_1" };
+                    skills[2] = skills[1];
+                    skills[1] = skills[0];
+                    delete skills[0];
                 }
             }
         }
@@ -215,6 +217,7 @@ export function createLocalSpineAssets(spineRoot) {
         }
     }
     return {
+        artwork: includeArtwork ? artwork(source, root, files) : undefined,
         manifest: {
             units: Object.fromEntries(units),
         },
@@ -222,8 +225,46 @@ export function createLocalSpineAssets(spineRoot) {
     };
 }
 
+function artwork(source, root, files) {
+    function image(url, directory) {
+        const file = asset(root, url, ".png", [directory]);
+        if (file) {
+            files.set(file.url, file);
+            return file.url;
+        }
+    }
+
+    function index(entries, directory) {
+        return Object.fromEntries(Object.entries(record(entries)).map(
+            ([id, url]) => [id, image(url, directory)],
+        ));
+    }
+
+    const chars = Object.entries(record(source.chars));
+    const portraits = (key, directory) => Object.fromEntries(chars.map(
+        ([id, item]) => [id, image(record(item)[key], directory)],
+    ));
+    const skills = record(source.skills);
+    const prof = record(source.prof);
+    return {
+        avatar: portraits("avatar", "char/avatar"),
+        avatarE2: portraits("avatarE2", "char/avatar"),
+        portrait: portraits("portrait", "char/portrait"),
+        portraitE2: portraits("portraitE2", "char/portrait"),
+        skill: Object.fromEntries(Object.entries(record(source.skillsById)).map(
+            ([id, icon]) => [id, image(skills[icon], "skill")],
+        )),
+        module: index(source.modules, "module"),
+        profession: index(prof.battlecard, "prof"),
+        branch: index(prof.sub, "prof/sub"),
+        enemy: Object.fromEntries(Object.entries(record(source.enemies)).map(
+            ([id, item]) => [id, image(record(item).icon, "enemy")],
+        )),
+    };
+}
+
 export function createSpineAssetMiddleware(spineRoot) {
-    const source = createLocalSpineAssets(spineRoot);
+    const source = createLocalSpineAssets(spineRoot, true);
     return (request, response, next) => {
         const url = request.url?.split("?")[0];
         if (!url?.startsWith(SPINE_ASSET_PREFIX)) {
@@ -240,6 +281,11 @@ export function createSpineAssetMiddleware(spineRoot) {
         if (relative === "manifest.json" && source) {
             response.setHeader("Content-Type", "application/json; charset=utf-8");
             response.end(request.method === "HEAD" ? undefined : JSON.stringify(source.manifest));
+            return;
+        }
+        if (relative === "artwork.json") {
+            response.setHeader("Content-Type", "application/json; charset=utf-8");
+            response.end(request.method === "HEAD" ? undefined : JSON.stringify(source?.artwork ?? {}));
             return;
         }
         const file = source?.files.get(relative);

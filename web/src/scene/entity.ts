@@ -105,6 +105,7 @@ export interface UnitSnapshot {
  * Interpolated unit view consumed by renderers (snapshot + transient visual cues).
  */
 export interface UnitView extends UnitSnapshot {
+    readonly preview?: "PLAN" | "GHOST";
     readonly attackPulse: number;
     readonly hitFlash: number;
 }

@@ -291,3 +291,38 @@ test("Spine startup plays Begin once, survives unrelated cancellation, and recon
     assert.equal(actor.log.at(-1)[0], "idle", "cancelled startup returns to ordinary idle");
     renderer.dispose();
 });
+
+test("planned actors idle while paused and become unpickable ghosts without advancing battle", async () => {
+    const runtime = fakeRuntime();
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({ resolve: () => ({ front: resource }) }),
+        loadRuntime: () => runtime,
+    });
+    await flush();
+    const battle = unit();
+    const plan = unit("plan:model", "model", {
+        preview: "PLAN", position: [1, 0], tile: [1, 0], draggable: true,
+    });
+    frame(renderer, [battle, plan], 0);
+    await flush();
+    frame(renderer, [battle, plan], 0);
+    assert.equal(renderer.pickUnit(ray(1)), plan.key);
+
+    const ghost = { ...plan, preview: "GHOST", position: [2, 0], tile: [2, 0], draggable: false };
+    frame(renderer, [battle, ghost], 0);
+    const [fighter, preview] = runtime.actors;
+    assert.equal(runtime.actors.length, 2);
+    assert.equal(fighter.elapsed, 0);
+    assert.equal(preview.elapsed, 2 / 60);
+    assert.deepEqual(preview.log.map(([name]) => name), ["idle"]);
+    assert.ok(preview.opacity > 0 && preview.opacity < 1);
+    assert.equal(renderer.pickUnit(ray(1)), null);
+    assert.equal(renderer.pickUnit(ray(2)), null);
+
+    frame(renderer, [battle, plan], 1);
+    assert.equal(preview.elapsed, 3 / 60);
+    assert.equal(preview.opacity, 1);
+    assert.equal(renderer.pickUnit(ray(1)), plan.key);
+    renderer.dispose();
+});

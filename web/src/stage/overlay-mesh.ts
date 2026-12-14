@@ -10,7 +10,8 @@ import type {
     UnitView,
     WorldCoord,
 } from "../scene/index.js";
-import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, SUPPORT_LIFT_Y } from "./space.js";
+import { RouteMesh } from "./route-mesh.js";
+import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, SUPPORT_LIFT_Y, supportLiftAt, supportTileKeys } from "./space.js";
 
 const HIGHLIGHT_STYLES: Readonly<
     Record<
@@ -48,6 +49,7 @@ interface ProjectileEntry {
  */
 export class OverlayRenderer {
     readonly group = new THREE.Group();
+    private readonly routes = new RouteMesh();
     private readonly highlightsGroup = new THREE.Group();
     private readonly projectilesGroup = new THREE.Group();
     private readonly pickerGroup = new THREE.Group();
@@ -190,6 +192,7 @@ export class OverlayRenderer {
             this.projectilesGroup,
             this.ghostGroup,
             this.pickerGroup,
+            this.routes.mesh,
         );
     }
 
@@ -203,14 +206,20 @@ export class OverlayRenderer {
     ): void {
         this.elapsed += dtSeconds;
 
-        this.syncHighlights(overlay, tileTopHeight);
+        const supports = supportTileKeys(units);
+        const topHeight = (tile: TileCoord) =>
+            tileTopHeight(tile) + supportLiftAt(tile, supports);
+
+        this.routes.sync(overlay.routes, topHeight);
+        this.syncHighlights(overlay, topHeight);
         this.syncSelection(overlay.selectedUnitKey, units, surfaceHeightAt);
         this.syncProjectiles(projectiles, surfaceHeightAt);
-        this.syncDragGhost(overlay, tileTopHeight, surfaceHeightAt);
-        this.syncDirectionPicker(overlay.directionPicker, tileTopHeight);
+        this.syncDragGhost(overlay, topHeight, surfaceHeightAt);
+        this.syncDirectionPicker(overlay.directionPicker, topHeight);
     }
 
     dispose(): void {
+        this.routes.dispose();
         for (const entry of this.highlightEntries.values()) {
             this.highlightsGroup.remove(entry.pad, entry.border);
         }
@@ -386,6 +395,7 @@ export class OverlayRenderer {
         }
 
         this.ghostGroup.visible = true;
+        this.ghostBody.visible = !ghost.hideBody;
         const pos = ghost.tile ?? ghost.worldPosition!;
         const y =
             ghost.tile !== null ? tileTopHeight(ghost.tile) : surfaceHeightAt(ghost.worldPosition!);

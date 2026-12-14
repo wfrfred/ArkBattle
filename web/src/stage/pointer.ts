@@ -8,7 +8,7 @@ import type {
 } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import type { BoardSurface } from "./board-mesh.js";
-import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET } from "./space.js";
+import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, supportLiftAt, supportTileKeys } from "./space.js";
 import type { UnitRenderer } from "./unit-renderer.js";
 
 const DRAG_THRESHOLD_PX = 6;
@@ -205,9 +205,11 @@ export class PointerController {
         const rect = this.canvas.getBoundingClientRect();
         if (
             clientX < rect.left ||
-            clientX > rect.right ||
+            clientX >= rect.right ||
             clientY < rect.top ||
-            clientY > rect.bottom
+            clientY >= rect.bottom ||
+            (typeof document !== "undefined" &&
+                this.canvas.ownerDocument.elementFromPoint(clientX, clientY) !== this.canvas)
         ) {
             return { tile: null, unitKey: null, world: null };
         }
@@ -222,7 +224,8 @@ export class PointerController {
 
     private projectDirectionWheel(tile: TileCoord): ProjectedDirectionWheel {
         const rect = this.canvas.getBoundingClientRect();
-        const y = this.surface.tileTopHeight(tile) + PICKER_Y_OFFSET;
+        const supports = supportTileKeys(this.latestScene?.units ?? []);
+        const y = this.surface.tileTopHeight(tile) + supportLiftAt(tile, supports) + PICKER_Y_OFFSET;
         const project = (world: WorldCoord) => {
             const p = this.camera.worldToScreen(world, y, rect.width, rect.height);
 
@@ -398,7 +401,7 @@ export class PointerController {
 
         if (mode === "DRAGGING") {
             const { tile, unitKey } = this.pick(event.clientX, event.clientY);
-            this.handlers.onDrop?.(tile, unitKey);
+            this.handlers.onDrop?.(tile, unitKey, { x: event.clientX, y: event.clientY });
 
             return;
         }

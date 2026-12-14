@@ -45,14 +45,7 @@ import {
     isMudrockShield,
 } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
-import {
-    deepsea,
-    hole,
-    infection,
-    mire,
-    normal,
-    smog,
-} from "arkbattle/content/terrain/definition.js";
+import * as terrains from "arkbattle/content/terrain/definition.js";
 import type {
     ActivationView,
     BoardMapView,
@@ -77,23 +70,30 @@ export function projectSkillTrigger(trigger: Trigger | undefined): SkillView["tr
 }
 
 function terrainKind(terrain: Terrain): TerrainKind {
-    if (terrain.definition === normal) {
+    if (terrain.definition === terrains.normal) {
         return "NORMAL";
     }
-    if (terrain.definition === hole) {
+    if (terrain.definition === terrains.hole) {
         return "HOLE";
     }
-    if (terrain.definition === infection) {
+    if (terrain.definition === terrains.infection) {
         return "INFECTION";
     }
-    if (terrain.definition === mire) {
+    if (terrain.definition === terrains.mire) {
         return "MIRE";
     }
-    if (terrain.definition === deepsea) {
+    if (terrain.definition === terrains.deepsea) {
         return "DEEPSEA";
     }
-    if (terrain.definition === smog) {
+    if (terrain.definition === terrains.smog) {
         return "SMOG";
+    }
+
+    if ("grassland" in terrains && terrain.definition === terrains.grassland) {
+        return "GRASSLAND";
+    }
+    if ("speedup" in terrains && terrain.definition === terrains.speedup) {
+        return "SPEEDUP";
     }
 
     return "OTHER";
@@ -135,6 +135,7 @@ export function projectMap(map: BattlefieldMap): BoardMapView {
                 placement: tile.state.placement,
                 terrain: terrainKind(tile.definition.terrain),
                 allowsBlocking: tile.state.allowsBlocking,
+                walkable: tile.state.passability === "ALL" || tile.state.passability === "WALK_ONLY",
                 walkCost: tile.state.walkCost,
             });
         }

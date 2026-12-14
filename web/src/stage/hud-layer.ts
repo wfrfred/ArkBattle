@@ -206,7 +206,7 @@ export class HudLayer {
         const supportTiles = supportTileKeys(units);
 
         for (const unit of units) {
-            if (!unit.present) {
+            if (!unit.present || unit.preview === "GHOST") {
                 continue;
             }
 

@@ -66,6 +66,15 @@ function directionAngleY(
     return horizontal === "LEFT" ? Math.PI : 0;
 }
 
+export function unitOpacity(unit: UnitView): number {
+    if (unit.preview === "GHOST") {
+        return 0.55;
+    }
+    return unit.statuses.some((s) => s.kind === "INVISIBLE" || s.kind === "CAMOUFLAGE")
+        ? 0.42
+        : 1;
+}
+
 function unitPalette(unit: UnitView): { readonly body: number; readonly accent: number } {
     switch (unit.visualKind) {
         case "PLATFORM":
@@ -216,15 +225,15 @@ export class TacticalUnitRenderer implements UnitRenderer {
             visual.chevron.rotation.y = facingAngle;
 
             visual.root.visible = unit.present;
-            visual.hitProxy.visible = unit.present;
+            const ghost = unit.preview === "GHOST";
+            visual.hitProxy.visible = unit.present && !ghost;
+            visual.baseRing.visible = !ghost;
+            visual.chevron.visible = !ghost && !isStaticDeviceKind(unit.visualKind);
             if (!unit.present) {
                 continue;
             }
 
-            const isInvisible = unit.statuses.some(
-                (status) => status.kind === "INVISIBLE" || status.kind === "CAMOUFLAGE",
-            );
-            const opacity = isInvisible ? 0.42 : 1;
+            const opacity = unitOpacity(unit);
 
             const bodyMat = visual.bodyMesh.material as THREE.MeshStandardMaterial;
             const headMat = visual.headMesh.material as THREE.MeshStandardMaterial;

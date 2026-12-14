@@ -60,9 +60,9 @@ function unitFor(state, definitionId) {
 }
 
 test("Spine projection maps the equipped native skill slot without ID heuristics and drains tick cues once", async () => {
-    const scenario = createSandboxScenario({
+    const scenario = await createSandboxScenario({
         ...sandboxOptions,
-        pinnedIds: ["char_208_melan", "char_311_mudrok", "char_180_amgoat"],
+        squad: ["char_208_melan", "char_311_mudrok", "char_180_amgoat"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const initial = runner.currentState();
@@ -189,8 +189,8 @@ test("a real Ignition attack activates its skill before choosing the attack anim
     assert.equal(played.at(-1), "Ignition");
 });
 
-test("Spine projection follows simulation time, catch-up movement and attack cues instead of render time", () => {
-    const scenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: ["char_208_melan"] });
+test("Spine projection follows simulation time, catch-up movement and attack cues instead of render time", async () => {
+    const scenario = await createSandboxScenario({ ...sandboxOptions, squad: ["char_208_melan"] });
     const runner = new BattleRunner(scenario.createInitialState());
     const projection = new SpineProjection(runner.currentState(), scenario.resolveSpineSkillSlot);
     const anchor = runner.currentState();
@@ -245,9 +245,9 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
 
 test("SandboxController forwards paused command steps, clears stale Spine cues on seek/fork and retains the new fork's first tick", async () => {
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
-    const scenario = createSandboxScenario({
+    const scenario = await createSandboxScenario({
         ...sandboxOptions,
-        pinnedIds: ["char_208_melan", "char_237_gravel"],
+        squad: ["char_208_melan", "char_237_gravel"],
     });
     const controller = new SandboxController(scenario, () => {});
     const handlers = controller.buildInteractionHandlers();

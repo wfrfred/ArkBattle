@@ -135,6 +135,7 @@ test("local Spine normalization and serving only include complete manifest-liste
             path.join(root, "assets/spine/escape/skeleton.skel"),
         );
         put(root, "assets/spine/unlisted.skel");
+        put(root, "assets/char/avatar/avatar.png");
         put(root, "runtime/pixi.min.js");
         put(root, "runtime/pixi-spine.js");
         put(root, "runtime/unlisted.js");
@@ -144,7 +145,7 @@ test("local Spine normalization and serving only include complete manifest-liste
             JSON.stringify({
                 chars: {
                     "char-fixture": { avatar: "/assets/not-served.png", spine: { front, back } },
-                    char_311_mudrok: { spine: { front: mudrock } },
+                    char_311_mudrok: { avatar: "/assets/char/avatar/avatar.png", spine: { front: mudrock } },
                     "escape-fixture": { spine: { front: external } },
                 },
                 enemies: { "enemy-fixture": { spine: enemy } },
@@ -211,6 +212,7 @@ test("local Spine normalization and serving only include complete manifest-liste
         assert.deepEqual(source.manifest.units.char_311_mudrok.front.animations.skills[1], {
             loop: "Skill_1",
         });
+        assert.equal(source.manifest.units.char_311_mudrok.front.animations.skills[2].loop, "Skill_2_Attack");
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScale, 0.7);
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScaleY, 1.26);
         assert.equal(source.manifest.units["enemy-fixture"].front.stats, undefined);
@@ -225,6 +227,8 @@ test("local Spine normalization and serving only include complete manifest-liste
         const manifest = await request(middleware, `${SPINE_ASSET_PREFIX}manifest.json`);
         assert.equal(manifest.status, 200);
         assert.deepEqual(JSON.parse(manifest.body), source.manifest);
+        const artwork = await request(middleware, SPINE_ASSET_PREFIX + "artwork.json");
+        assert.deepEqual(JSON.parse(artwork.body).avatar, { char_311_mudrok: "char/avatar/avatar.png" });
         const atlas = await request(middleware, SPINE_ASSET_PREFIX + char.front.atlas);
         assert.equal(atlas.status, 200);
         assert.equal(atlas.body, "fixture");

@@ -1,52 +1,32 @@
 declare module "virtual:sandbox-data" {
-    import type { Parameters as MelanthaParameters } from "arkbattle/content/operators/guard/dreadnought/melantha/parameters.js";
-    import type { Parameters as MudrockParameters } from "arkbattle/content/operators/defender/juggernaut/mudrock/parameters.js";
-    import type { Parameters as GravelParameters } from "arkbattle/content/operators/specialist/executor/gravel/parameters.js";
-    import type { Parameters as RobertaParameters } from "arkbattle/content/operators/supporter/artificer/roberta/parameters.js";
-    import type { Parameters as PodencoParameters } from "arkbattle/content/operators/supporter/decel-binder/podenco/parameters.js";
-    import type { Parameters as CloudtrailParameters } from "arkbattle/content/operators/specialist/skyranger/cloudtrail/parameters.js";
-    import type { Parameters as UtageParameters } from "arkbattle/content/operators/guard/soloblade/utage/parameters.js";
-    import type { Parameters as EthanParameters } from "arkbattle/content/operators/specialist/ambusher/ethan/parameters.js";
-    import type { Parameters as BubbleParameters } from "arkbattle/content/operators/defender/protector/bubble/parameters.js";
-    import type { Parameters as CuoraParameters } from "arkbattle/content/operators/defender/protector/cuora/parameters.js";
-    import type { Parameters as EyjafjallaParameters } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/parameters.js";
-    import type { Parameters as IndigoParameters } from "arkbattle/content/operators/caster/mystic-caster/indigo/parameters.js";
-    import type { Parameters as FrostleafParameters } from "arkbattle/content/operators/guard/lord/frostleaf/parameters.js";
-    import type { Parameters as EarthspiritParameters } from "arkbattle/content/operators/supporter/decel-binder/earthspirit/parameters.js";
-    import type { Parameters as ClickParameters } from "arkbattle/content/operators/caster/mech-accord-caster/click/parameters.js";
-    import type { Parameters as ChestnutParameters } from "arkbattle/content/operators/medic/wandering-medic/chestnut/parameters.js";
-    import type { Parameters as JackieParameters } from "arkbattle/content/operators/guard/fighter/jackie/parameters.js";
-    import type { Parameters as EstelleParameters } from "arkbattle/content/operators/guard/centurion/estelle/parameters.js";
-    import type { Parameters as MousseParameters } from "arkbattle/content/operators/guard/arts-fighter/mousse/parameters.js";
-    import type { Parameters as MatterhornParameters } from "arkbattle/content/operators/defender/protector/matterhorn/parameters.js";
-
-    export const sandboxOperators: {
-        readonly melantha: MelanthaParameters;
-        readonly mudrock: MudrockParameters;
-        readonly gravel: GravelParameters;
-        readonly roberta: RobertaParameters;
-        readonly podenco: PodencoParameters;
-        readonly cloudtrail: CloudtrailParameters;
-        readonly utage: UtageParameters;
-        readonly ethan: EthanParameters;
-        readonly bubble: BubbleParameters;
-        readonly cuora: CuoraParameters;
-        readonly eyjafjalla: EyjafjallaParameters;
-        readonly indigo: IndigoParameters;
-        readonly frostleaf: FrostleafParameters;
-        readonly earthspirit: EarthspiritParameters;
-        readonly click: ClickParameters;
-        readonly chestnut: ChestnutParameters;
-        readonly jackie: JackieParameters;
-        readonly estelle: EstelleParameters;
-        readonly mousse: MousseParameters;
-        readonly matterhorn: MatterhornParameters;
-    };
-
     export const sandboxData: import("./data.js").SandboxData;
+}
 
-    export const sandboxSkillSlots: Readonly<Record<string, {
-        readonly skillId: string;
-        readonly slot: number;
-    }>>;
+declare module "virtual:sandbox-operators" {
+    import type { Tables } from "arkbattle/data/tables.js";
+    import type { InitialEffect } from "arkbattle/core/battle/index.js";
+    import type {
+        Definition as CardDefinition,
+        UnitDefinition,
+    } from "arkbattle/core/battle/deployment/deck/card/index.js";
+    import type { MachineParameters } from "arkbattle/content/operators/supporter/artificer/roberta/parameters.js";
+
+    interface Parameters {
+        readonly machine?: MachineParameters;
+    }
+
+    interface OperatorContent {
+        readonly tables: Tables;
+        readonly tokenId?: string;
+        readonly resolve: (
+            selection: import("./catalog.js").OperatorSelection,
+            tables: Tables,
+        ) => Parameters;
+        readonly create: (params: Parameters) => UnitDefinition;
+        readonly createCard: (params: Parameters) => CardDefinition;
+        readonly createRosterEffects?: (params: Parameters) => readonly InitialEffect[];
+    }
+
+    export const catalog: readonly import("./catalog.js").OperatorOption[];
+    export const loaders: ReadonlyMap<string, () => Promise<OperatorContent>>;
 }

@@ -8,7 +8,16 @@ export type TileElevation = "LOWLAND" | "HIGHLAND";
 
 export type TilePlacement = "NONE" | "MELEE" | "RANGED" | "ALL";
 
-export type TerrainKind = "NORMAL" | "HOLE" | "INFECTION" | "MIRE" | "DEEPSEA" | "SMOG" | "OTHER";
+export type TerrainKind =
+    | "NORMAL"
+    | "HOLE"
+    | "INFECTION"
+    | "MIRE"
+    | "GRASSLAND"
+    | "SPEEDUP"
+    | "DEEPSEA"
+    | "SMOG"
+    | "OTHER";
 
 export type MarkerKind = "START" | "END" | "TELEPORT_IN" | "TELEPORT_OUT";
 
@@ -20,6 +29,7 @@ export interface TileView {
     readonly placement: TilePlacement;
     readonly terrain: TerrainKind;
     readonly allowsBlocking: boolean;
+    readonly walkable?: boolean;
     readonly walkCost: number;
 }
 

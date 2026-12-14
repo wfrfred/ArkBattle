@@ -38,6 +38,10 @@ function tileKey(tile: TileCoord): string {
     return `${tile[0]},${tile[1]}`;
 }
 
+export function supportLiftAt(tile: TileCoord, supports: ReadonlySet<string>): number {
+    return supports.has(tileKey(tile)) ? SUPPORT_LIFT_Y : 0;
+}
+
 export function supportTileKeys(
     units: readonly Pick<UnitView, "present" | "occupancySlot" | "tile">[],
 ): Set<string> {
@@ -55,10 +59,8 @@ export function supportLift(
     unit: Pick<UnitView, "occupancySlot" | "tile">,
     supportTiles: ReadonlySet<string>,
 ): number {
-    return unit.occupancySlot === "OCCUPANT" &&
-        unit.tile !== null &&
-        supportTiles.has(tileKey(unit.tile))
-        ? SUPPORT_LIFT_Y
+    return unit.occupancySlot === "OCCUPANT" && unit.tile !== null
+        ? supportLiftAt(unit.tile, supportTiles)
         : 0;
 }
 

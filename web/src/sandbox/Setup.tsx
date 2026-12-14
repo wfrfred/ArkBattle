@@ -1,17 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { sandboxData } from "virtual:sandbox-data";
-import { createOperatorPool } from "./operators.js";
+import { Artwork } from "./Artwork.js";
 import type { SandboxController } from "./controller.js";
-import {
-    createSandboxScenario,
-    MAX_SQUAD_SIZE,
-    randomSeed,
-    type SandboxScenario,
-} from "./scenario.js";
+import { configureScenario, randomSeed, type SandboxScenario } from "./scenario.js";
 import { compatible, enemies, routeLabel, routeTiles, type WaveRow } from "./waves.js";
 import { WaveEditor } from "./WaveEditor.js";
 
-const pages = { scene: "场景", squad: "编队", waves: "出怪表" };
+const pages = { scene: "场景", waves: "出怪表" };
 export type SetupPage = keyof typeof pages;
 
 function Composition({ rows }: { rows: readonly WaveRow[] }) {
@@ -23,6 +18,7 @@ function Composition({ rows }: { rows: readonly WaveRow[] }) {
         <ul class="ark-composition">
             {Array.from(counts, ([id, count]) => (
                 <li key={id} title={id}>
+                    <Artwork kind="enemy" id={id} />
                     <span>{enemies.get(id)?.fly ? "空" : "地"}</span>
                     {enemies.get(id)?.label ?? id}
                     <b>× {Number.isFinite(count) ? count : "—"}</b>
@@ -47,11 +43,6 @@ export function Briefing({
     const { map, template, group, rows, routes } = plan;
     const [highlight, setHighlight] = useState<number | null>(null);
     const used = Array.from(new Set(rows.map((row) => row.routeIndex)));
-    const choices = [
-        ["地图", "mapId", map.id, map.label],
-        ["波次", "templateId", template.id, `第 ${template.round} 回合 · ${template.id}`],
-        ["敌群", "groupId", group.id, group.label],
-    ] as const;
 
     function showRoute(index: number | null) {
         setHighlight(index);
@@ -63,42 +54,19 @@ export function Briefing({
     return (
         <aside class="ark-briefing">
             <div class="ark-section-title">
-                <strong>战前预览</strong>
-                <span>{options.custom ? "自定义" : "参考波次"}</span>
+                <strong>敌情预览</strong>
+                <span>第 {template.round} 回合</span>
             </div>
-            {choices.map(([label, key, id, value]) => {
-                const locked = options.custom && key !== "mapId";
-                const fixed = options[key] != null;
-                return (
-                    <div class="ark-choice" key={key}>
-                        <span>{label}</span>
-                        <b>{value}</b>
-                        <button
-                            class="ark-link"
-                            disabled={!!locked}
-                            aria-label={label + (locked ? "已锁定" : fixed ? "解除固定" : "固定")}
-                            onClick={() => {
-                                replace(
-                                    createSandboxScenario({ ...options, [key]: fixed ? null : id }),
-                                );
-                            }}
-                        >
-                            {locked ? "手编" : fixed ? "解除" : "固定"}
-                        </button>
-                    </div>
-                );
-            })}
+            <h2>{options.custom ? "自定义出怪" : group.label}</h2>
+            <p>
+                {new Set(used.map((index) => routes[index]!.plan.startPosition.join())).size} 个入口
+                · {rows.length} 组 · {plan.entries.length} 名敌人
+            </p>
             {map.notes.map((note) => (
                 <small class="ark-note" key={note}>
                     {note}
                 </small>
             ))}
-            <div class="ark-section-title">
-                <strong>出怪预告</strong>
-                <span>
-                    {rows.length} 组 · {plan.entries.length} 名
-                </span>
-            </div>
             <Composition rows={rows} />
             <div class="ark-route-header">
                 <span>路线预览</span>
@@ -140,59 +108,22 @@ export function Briefing({
                 查看时间表 · 编辑出怪
             </button>
             <div class="ark-seed">
-                开局种子 <b>{options.seed}</b>
-            </div>
-        </aside>
-    );
-}
-
-function Squad({
-    scenario,
-    pinned,
-    update,
-}: {
-    scenario: SandboxScenario;
-    pinned: readonly string[];
-    update: (ids: string[]) => void;
-}) {
-    const pool = useMemo(createOperatorPool, []);
-    return (
-        <section>
-            <div class="ark-section-title">
-                <strong>
-                    固定干员 · {pinned.length} / {MAX_SQUAD_SIZE}
-                </strong>
                 <button
                     class="ark-link"
                     onClick={() => {
-                        update([]);
+                        replace(configureScenario({ ...options, seed: randomSeed() }, plan.squad));
                     }}
                 >
-                    全部解除
+                    重新随机场景
                 </button>
+                <b title="开局种子">{options.seed}</b>
             </div>
-            <p>点击干员固定或解除，剩余位置将随机补齐。蓝色标记表示本局出战。</p>
-            <div class="ark-roster">
-                {pool.operators.map(({ id, label }) => {
-                    const fixed = pinned.includes(id);
-                    const active = scenario.plan.squad.some((operator) => operator.id === id);
-                    return (
-                        <button
-                            key={id}
-                            class={active ? "ark-btn is-selected" : "ark-btn"}
-                            aria-pressed={fixed}
-                            disabled={!fixed && pinned.length >= MAX_SQUAD_SIZE}
-                            onClick={() => {
-                                update(fixed ? pinned.filter((x) => x !== id) : [...pinned, id]);
-                            }}
-                        >
-                            {label}
-                            <span>{fixed ? "已固定" : active ? "出战" : "候补"}</span>
-                        </button>
-                    );
-                })}
-            </div>
-        </section>
+            <p class="ark-guidance">
+                {options.manual
+                    ? "调试模式下，开战后手动部署和使用技能。"
+                    : "开战时自动部署，技能就绪即发动。战斗中无法换人或主动撤退。"}
+            </p>
+        </aside>
     );
 }
 
@@ -215,21 +146,23 @@ export function Setup({
         dialog.current?.showModal();
     }, []);
 
-    const { custom, seed, mapId, pinnedIds } = draft;
+    const { custom, seed, mapId } = draft;
     const templateId = custom?.templateId ?? draft.templateId ?? null;
     const groupId = custom?.groupId ?? draft.groupId ?? null;
     const validSeed = Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32;
     const previewSeed = validSeed ? seed : scenario.options.seed;
     const reference = useMemo(
         () =>
-            createSandboxScenario({
-                seed: previewSeed,
-                mapId: mapId ?? null,
-                templateId,
-                groupId,
-                pinnedIds: pinnedIds ?? [],
-            }),
-        [previewSeed, mapId, templateId, groupId, pinnedIds],
+            configureScenario(
+                {
+                    seed: previewSeed,
+                    mapId: mapId ?? null,
+                    templateId,
+                    groupId,
+                },
+                scenario.plan.squad,
+            ),
+        [previewSeed, mapId, templateId, groupId, scenario.plan.squad],
     );
     const { map, template, group, rows } = reference.plan;
 
@@ -240,7 +173,7 @@ export function Setup({
 
     function confirm() {
         try {
-            apply(createSandboxScenario(draft));
+            apply(configureScenario(draft, scenario.plan.squad));
         } catch (cause) {
             setError(cause instanceof Error ? cause.message : String(cause));
         }
@@ -380,19 +313,21 @@ export function Setup({
                                 {custom?.rows.length ?? rows.length} 组
                             </p>
                             <Composition rows={custom?.rows ?? rows} />
-                            <p>{reference.plan.squad.map((member) => member.label).join("、")}</p>
+                            <label>
+                                战斗方式
+                                <select
+                                    value={draft.manual ? "manual" : "auto"}
+                                    onChange={(e) => {
+                                        change({ manual: e.currentTarget.value === "manual" });
+                                    }}
+                                >
+                                    <option value="auto">布阵 · 自动战斗</option>
+                                    <option value="manual">调试 · 手动部署</option>
+                                </select>
+                            </label>
                             <small>{reference.plan.version}</small>
                         </section>
                     </div>
-                )}
-                {tab === "squad" && (
-                    <Squad
-                        scenario={reference}
-                        pinned={pinnedIds ?? []}
-                        update={(ids) => {
-                            change({ pinnedIds: ids });
-                        }}
-                    />
                 )}
                 {tab === "waves" && (
                     <WaveEditor

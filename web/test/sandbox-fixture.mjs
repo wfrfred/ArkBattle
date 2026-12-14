@@ -4,6 +4,7 @@ import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 // Round 01 opens with ground slugs on the bottom lane, even for a flying group.
 export const sandboxOptions = {
     seed: 20261215,
+    manual: true,
     mapId: "m02",
     templateId: "01",
     groupId: "enemy_1041_lazerd",
