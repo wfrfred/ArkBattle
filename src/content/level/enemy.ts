@@ -6,6 +6,10 @@ import * as amateurPerformerParameters from "../enemies/amateur-performer/parame
 import * as amateurPerformer from "../enemies/amateur-performer/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
+import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
+import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
+import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
+import * as boneSeaDrifter from "../enemies/bone-sea-drifter/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
 import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
@@ -14,6 +18,8 @@ import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as deepSeaSliderParameters from "../enemies/deep-sea-slider/parameters.js";
+import * as deepSeaSlider from "../enemies/deep-sea-slider/unit.js";
 import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
 import * as delegationChampion from "../enemies/delegation-champion/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
@@ -50,6 +56,8 @@ import * as invisibleCasterParameters from "../enemies/invisible-caster/paramete
 import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
 import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowman/parameters.js";
 import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
+import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
+import * as laughingSpectator from "../enemies/laughing-spectator/unit.js";
 import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
@@ -70,6 +78,8 @@ import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as sarkazRoyalWarriorParameters from "../enemies/sarkaz-royal-warrior/parameters.js";
+import * as sarkazRoyalWarrior from "../enemies/sarkaz-royal-warrior/unit.js";
 import * as sarkazSwordsmanParameters from "../enemies/sarkaz-swordsman/parameters.js";
 import * as sarkazSwordsman from "../enemies/sarkaz-swordsman/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
@@ -78,6 +88,8 @@ import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/pa
 import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
 import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
 import * as taintedOriginiumSlug from "../enemies/tainted-originium-slug/unit.js";
+import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-engineer/parameters.js";
+import * as temporarySoundEngineer from "../enemies/temporary-sound-engineer/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
@@ -109,6 +121,13 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
 
+        case blazingOriginiumSlugParameters.enemyId:
+        case blazingOriginiumSlugParameters.flamingId:
+            return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
+
+        case boneSeaDrifterParameters.enemyId:
+            return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
+
         case bridgeBoatmanParameters.enemyId:
         case bridgeBoatmanParameters.veteranId:
             return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
@@ -122,6 +141,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
+
+        case deepSeaSliderParameters.enemyId:
+        case deepSeaSliderParameters.enrichedId:
+            return deepSeaSlider.create(deepSeaSliderParameters.resolve(data));
 
         case delegationChampionParameters.enemyId:
             return delegationChampion.create(delegationChampionParameters.resolve(data));
@@ -189,6 +212,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case invisibleCrossbowmanParameters.leaderId:
             return invisibleCrossbowman.create(invisibleCrossbowmanParameters.resolve(data));
 
+        case laughingSpectatorParameters.enemyId:
+            return laughingSpectator.create(laughingSpectatorParameters.resolve(data));
+
         case lurkerParameters.enemyId:
             return lurker.create(lurkerParameters.resolve(data));
 
@@ -218,6 +244,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
 
+        case sarkazRoyalWarriorParameters.enemyId:
+        case sarkazRoyalWarriorParameters.eliteId:
+            return sarkazRoyalWarrior.create(sarkazRoyalWarriorParameters.resolve(data));
+
         case sarkazSwordsmanParameters.enemyId:
             return sarkazSwordsman.create(sarkazSwordsmanParameters.resolve(data));
 
@@ -233,6 +263,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case taintedOriginiumSlugParameters.enemyId:
             return taintedOriginiumSlug.create(taintedOriginiumSlugParameters.resolve(data));
+
+        case temporarySoundEngineerParameters.enemyId:
+            return temporarySoundEngineer.create(temporarySoundEngineerParameters.resolve(data));
 
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));

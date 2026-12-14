@@ -5,6 +5,7 @@ import {
     create as createAttack,
     faceTarget,
     type Attack as BaseAttack,
+    type AttackDefinition,
 } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
 import { selectBlocker } from "./targeting.js";
@@ -25,6 +26,17 @@ export function createBlockerAttack(
     timing: MeleeTiming,
 ): Attack {
     return createAttack<Host>({
+        ...blockerStrike(id, damageType, timing),
+        output: meleeOutput(damageType),
+    });
+}
+
+export function blockerStrike(
+    id: string,
+    damageType: "PHYSICAL" | "ARTS",
+    timing: MeleeTiming,
+): Omit<AttackDefinition<Host>, "output"> {
+    return {
         id,
         normalAttack: true,
         hitType: damageType,
@@ -44,6 +56,5 @@ export function createBlockerAttack(
 
             return { state: battle, value: self === undefined ? [] : selectBlocker(battle, self) };
         },
-        output: meleeOutput(damageType),
-    });
+    };
 }
