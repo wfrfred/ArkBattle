@@ -11,17 +11,22 @@ export async function readJson(file: string | URL): Promise<unknown> {
 }
 
 export async function loadTables(excel = new URL("excel/", gamedata)): Promise<Tables> {
-    const [characters, skills, ranges, equipment, battleEquipment, favor] = await Promise.all([
-        readJson(new URL("character_table.json", excel)),
-        readJson(new URL("skill_table.json", excel)),
-        readJson(new URL("range_table.json", excel)),
-        readJson(new URL("uniequip_table.json", excel)),
-        readJson(new URL("battle_equip_table.json", excel)),
-        readJson(new URL("favor_table.json", excel)),
-    ]);
+    const [characters, patches, skills, ranges, equipment, battleEquipment, favor] =
+        await Promise.all([
+            readJson(new URL("character_table.json", excel)),
+            readJson(new URL("char_patch_table.json", excel)),
+            readJson(new URL("skill_table.json", excel)),
+            readJson(new URL("range_table.json", excel)),
+            readJson(new URL("uniequip_table.json", excel)),
+            readJson(new URL("battle_equip_table.json", excel)),
+            readJson(new URL("favor_table.json", excel)),
+        ]);
 
     return {
-        characters: record(characters, "character table"),
+        characters: {
+            ...record(characters, "character table"),
+            ...record(record(patches, "character patch table").patchChars, "character templates"),
+        },
         skills: record(skills, "skill table"),
         ranges: record(ranges, "range table"),
         equipment: record(equipment, "equipment table"),

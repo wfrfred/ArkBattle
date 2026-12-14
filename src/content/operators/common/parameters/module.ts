@@ -46,7 +46,7 @@ export function selectModule(
 
     const equipment = record(tables.equipment.equipDict, "module equipment table");
     const raw = record(equipment[selection.id], "module equipment record");
-    if (raw.uniEquipId !== selection.id || raw.charId !== operatorId) {
+    if (raw.uniEquipId !== selection.id || (raw.tmplId ?? raw.charId) !== operatorId) {
         throw new TypeError("module equipment does not match the selected operator and module");
     }
 
