@@ -70,12 +70,13 @@ function resolveCage(
 
 function resolveSkill({ id, level }: SelectedSkill, limit: number) {
     const { blackboard, cost } = level;
-    const common = { id, cost, sp: resolveSp(level, "TIME") };
+    const common = { cost, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skcom_heal_up[3]":
             return {
                 ...common,
+                id,
                 type: "S1" as const,
                 durationTicks: secondsToTicks(level.duration),
                 attack: value(blackboard, "atk"),
@@ -84,6 +85,7 @@ function resolveSkill({ id, level }: SelectedSkill, limit: number) {
         case "skchr_cgbird_2":
             return {
                 ...common,
+                id,
                 type: "S2" as const,
                 limit,
                 durationTicks: secondsToTicks(value(blackboard, "duration")),
@@ -98,6 +100,7 @@ function resolveSkill({ id, level }: SelectedSkill, limit: number) {
 
             return {
                 ...common,
+                id,
                 type: "S3" as const,
                 limit,
                 durationTicks: secondsToTicks(level.duration),

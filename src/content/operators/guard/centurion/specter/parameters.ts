@@ -19,7 +19,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const base = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
@@ -40,9 +39,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         abyssalDamageScale: abyssal === undefined ? 1 : value(abyssal.blackboard, "damage_scale"),
         skill:
             id === "skcom_atk_up[3]"
-                ? { ...base, type: "S1" as const }
+                ? ({ ...base, id, type: "S1" } as const)
                 : {
                       ...base,
+                      id,
                       type: "S2" as const,
                       stunTicks: secondsToTicks(value(blackboard, "stun")),
                   },

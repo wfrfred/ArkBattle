@@ -11,7 +11,6 @@ export const operatorId = "char_346_aosta";
 function resolveSkill({ id, level }: SelectedSkill) {
     const { blackboard, duration, cost } = level;
     const common = {
-        id,
         cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
@@ -20,11 +19,12 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
     switch (id) {
         case "skcom_quickattack[3]":
-            return { ...common, type: "S1" as const, speed: value(blackboard, "attack_speed") };
+            return { ...common, id, type: "S1" as const, speed: value(blackboard, "attack_speed") };
 
         case "skchr_aosta_2":
             return {
                 ...common,
+                id,
                 type: "S2" as const,
                 interval: value(blackboard, "base_attack_time"),
                 bindTicks: secondsToTicks(value(blackboard, "attack@frozen_duration")),

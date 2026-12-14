@@ -26,20 +26,20 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         blockedDefense: module === null ? 0 : value(trait, "def"),
         defenseSpecialization: talent === undefined ? 0 : value(talent.blackboard, "def"),
         skill: {
-            id,
             sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),
             ...(id === "skchr_snakek_2"
                 ? {
+                      id,
                       type: "S2" as const,
                       shell: {
                           blockCapacity: value(blackboard, "block_cnt"),
                           recoveryRatio: value(blackboard, "hp_recovery_per_sec_by_max_hp_ratio"),
                       },
                   }
-                : { type: "S1" as const }),
+                : ({ id, type: "S1" } as const)),
         },
     };
 }

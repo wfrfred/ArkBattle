@@ -26,7 +26,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     };
     const { id, level } = skill;
     const common = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
@@ -36,9 +35,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             ...base,
             skill: {
                 ...common,
-                type: "S1" as const,
+                id,
+                type: "S1",
                 attackBonus: value(level.blackboard, "atk"),
-            },
+            } as const,
         };
     }
     if (id !== "skchr_skgoat_2") {
@@ -49,6 +49,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ...base,
         skill: {
             ...common,
+            id,
             type: "S2" as const,
             interval: secondsToTicks(value(level.blackboard, "interval")),
         },

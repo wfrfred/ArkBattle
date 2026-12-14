@@ -10,7 +10,6 @@ export const operatorId = "char_341_sntlla";
 function resolveSkill({ id, level }: SelectedSkill) {
     const { range, blackboard, cost, duration } = level;
     const base = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
@@ -20,6 +19,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skcom_quickattack[3]":
             return {
                 ...base,
+                id,
                 type: "S1" as const,
                 attack: value(blackboard, "atk"),
                 speed: value(blackboard, "attack_speed"),
@@ -32,6 +32,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
             return {
                 ...base,
+                id,
                 type: "S2" as const,
                 range,
                 intervalTicks: secondsToTicks(value(blackboard, "base_attack_time")),

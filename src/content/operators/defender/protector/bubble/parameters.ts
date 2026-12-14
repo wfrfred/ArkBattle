@@ -32,20 +32,20 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       durationTicks: secondsToTicks(value(talent.blackboard, "duration")),
                   },
         skill: {
-            id,
             sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),
             ...(id === "skchr_bubble_2"
                 ? {
+                      id,
                       type: "S2" as const,
                       reflect: {
                           taunt: value(blackboard, "taunt_level"),
                           scale: value(blackboard, "atk_scale"),
                       },
                   }
-                : { type: "S1" as const }),
+                : ({ id, type: "S1" } as const)),
         },
     };
 }

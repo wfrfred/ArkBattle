@@ -13,13 +13,12 @@ const moduleDelta = "uniequip_003_thorns";
 function resolveSkill({ id, level }: SelectedSkill) {
     const { range, blackboard } = level;
     const base = {
-        id,
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         attack: value(blackboard, "atk"),
     };
     if (id === "skcom_atk_up[3]") {
-        return { ...base, type: "S1" as const, sp: resolveSp(level, "TIME") };
+        return { ...base, id, type: "S1", sp: resolveSp(level, "TIME") } as const;
     }
     if (range === null) {
         throw new TypeError("Thorns skill requires a range");
@@ -28,6 +27,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skchr_thorns_2":
             return {
                 ...base,
+                id,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
                 range,
@@ -43,6 +43,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
             return {
                 ...base,
+                id,
                 type: "S3" as const,
                 sp: resolveSp(level, "ACTION"),
                 range,

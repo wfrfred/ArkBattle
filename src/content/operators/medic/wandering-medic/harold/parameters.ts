@@ -25,7 +25,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         resistance: talent === undefined ? 0 : value(talent.blackboard, "ep_damage_resistance"),
     };
     const common = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
@@ -35,7 +34,12 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         case "skcom_heal_up[3]":
             return {
                 ...base,
-                skill: { ...common, type: "S1" as const, attack: value(level.blackboard, "atk") },
+                skill: {
+                    ...common,
+                    id,
+                    type: "S1" as const,
+                    attack: value(level.blackboard, "atk"),
+                },
             };
 
         case "skchr_harold_2":
@@ -43,6 +47,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 ...base,
                 skill: {
                     ...common,
+                    id,
                     type: "S2" as const,
                     speed: value(level.blackboard, "attack_speed"),
                     epScale: value(level.blackboard, "trait_scale"),

@@ -25,13 +25,16 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 
 ## 干员公共技能
 
-[skills.ts](../../../src/content/operators/common/skills.ts) 处理下表列出的限时属性技能。默认手动触发，`createAttackUp` 和 `createQuickAttack` 也接受显式 `AUTO`。各干员按原表 ID 选择技能，传入所选等级的 SP、消耗、持续时间与增益。激活时按原技能 ID 登记贡献，到期或中断时撤销，保留原来的普通攻击。通用行为由[公共技能回归](../../../test/content/operators/common-skills.test.js)验收。
+[skills.ts](../../../src/content/operators/common/skills.ts) 只实现下表具名的手动公共技能。各入口用原表 ID 的字面量类型限定调用范围。解析器在匹配 ID 后构造参数，保留精确身份。技能激活时按原 ID 登记贡献，到期或中断时撤销，保留原有普攻或治疗。见[公共技能回归](../../../test/content/operators/common-skills.test.js)。
+
+专属技能自行管理触发、增益和收尾。即使增益相同，[铃兰 S1](../operators/supporter/decel-binder/suzuran.md)、[安洁莉娜 S1](../operators/supporter/decel-binder/angelina.md)和[归溟幽灵鲨 S2](../operators/specialist/dollkeeper/specter-the-unchained.md)也各自构造完整定义。
 
 | 入口 | 已接入技能 | 生效规则与个体边界 |
 | --- | --- | --- |
-| `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[铃兰 S1](../operators/supporter/decel-binder/suzuran.md)自动触发。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
-| `createAttackSpeedUp` | 战术咏唱·γ型 `skcom_magic_rage[3]` | [阿米娅](../operators/caster/core-caster/amiya.md)的 `skcom_attack_speed_up` 在激活期间增加自身攻速，沿用原攻击。 |
-| `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。[安洁莉娜 S1](../operators/supporter/decel-binder/angelina.md)攻回自动触发。治疗强化·γ型 `skcom_heal_up[3]` 也按同一限时攻击加成装配。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。幽灵鲨与艾丝黛尔的专属 S2 各自管理激活与结束。 |
+| `createQuickAttack` | 迅捷打击·γ型 `skcom_quickattack[3]` | 同时增加攻击倍率和攻速加值。[烈夏](../operators/guard/lord/leto.md)自行将学生光环绑定到本次激活。 |
+| `createAttackSpeedUp` | 战术咏唱·γ型 `skcom_magic_rage[3]` | [阿米娅](../operators/caster/core-caster/amiya.md)在激活期间增加自身攻速，沿用原攻击。 |
+| `createAttackUp` | 攻击力强化·β型、γ型 `skcom_atk_up[2]`、`skcom_atk_up[3]` | 增加自身攻击倍率。[卡达](../operators/caster/mech-accord-caster/click.md)自行切换弹道。 |
+| `createHealUp` | 治疗强化·γ型 `skcom_heal_up[3]` | [夜莺](../operators/medic/multi-target-medic/nightingale.md)和[哈洛德](../operators/medic/wandering-medic/harold.md)在激活期间提高攻击力，沿用各自的治疗程序。 |
 | `createDefenseUp` | 防御力强化·β型、γ型 `skcom_def_up[2]`、`skcom_def_up[3]` | 增加自身防御倍率，与已有同乘区加成相加。各自的 S2 另行装配。 |
 
 ## 行动与输出

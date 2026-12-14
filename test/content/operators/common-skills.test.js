@@ -11,8 +11,11 @@ import * as thorns from "../../../dist/content/operators/guard/lord/thorns/unit.
 import { resolve as resolveThorns } from "../../../dist/content/operators/guard/lord/thorns/parameters.js";
 import * as cuora from "../../../dist/content/operators/defender/protector/cuora/unit.js";
 import { resolve as resolveCuora } from "../../../dist/content/operators/defender/protector/cuora/parameters.js";
+import * as nightingale from "../../../dist/content/operators/medic/multi-target-medic/nightingale/unit.js";
+import { resolve as resolveNightingale } from "../../../dist/content/operators/medic/multi-target-medic/nightingale/parameters.js";
 import { advanceTo, advanceUntil, chargeAndActivate, deployOperator, near, target } from "../../helpers/scenario.js";
 import { tables } from "../../helpers/tables.js";
+import { damage, parameters } from "../../helpers/vitality.js";
 
 const profile = { elite: 2, level: 60, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 
@@ -44,6 +47,21 @@ test("ATK Up keeps the bonus through the last active tick", () => {
     near(resolveAttack(last, host.get(last)), attack * 2);
     const ended = advanceTo(last, last.tick + 1);
     near(resolveAttack(ended, host.get(ended)), attack);
+});
+
+test("Healing Up strengthens an ordinary heal and removes its attack bonus on interruption", () => {
+    const p = resolveNightingale(profile, tables);
+    const { state, ref: host } = deployOperator(nightingale, p, [1, 1]);
+    const ally = target(state, [2, 1], { side: { value: "ALLY" } });
+    const injured = damage(ally.state, {
+        source: null, target: ally.ref, attackHit: null, parameters: parameters(5000, "TRUE"),
+    }).state;
+    const active = chargeAndActivate(injured, host, p.skill.cost).state;
+    const hp = battle => ally.ref.get(battle).vitality.health.hp;
+    const healed = advanceUntil(active, battle => hp(battle) > 5000, 90);
+    near(hp(healed), 5000 + p.attributes.attack * 1.9);
+    const ended = cancel(healed, ref(host.get(healed).skill.activation));
+    near(resolveAttack(ended, host.get(ended)), p.attributes.attack);
 });
 
 test("DEF Up adds to Cuora's talent and leaves it intact on expiry", () => {

@@ -22,7 +22,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const { cost, duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
     const base = {
-        id,
         cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
@@ -31,7 +30,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     function skill() {
         if (id === "skcom_atk_up[3]") {
-            return { ...base, type: "S1" as const };
+            return { ...base, id, type: "S1" } as const;
         }
         if (id !== "skchr_kjera_2" || value(blackboard, "attack@cnt") !== 1) {
             throw new TypeError("unsupported Kjera skill");
@@ -39,6 +38,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
         return {
             ...base,
+            id,
             type: "S2" as const,
             coldChance: value(blackboard, "attack@prob"),
             coldTicks: secondsToTicks(value(blackboard, "attack@cold")),

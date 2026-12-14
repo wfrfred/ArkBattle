@@ -33,7 +33,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     };
     const { id, level } = skill;
     const common = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
@@ -42,13 +41,14 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 
     switch (id) {
         case "skcom_atk_up[3]":
-            return { ...base, skill: { ...common, type: "S1" as const } };
+            return { ...base, skill: { ...common, id, type: "S1" as const } };
 
         case "skchr_cuttle_2":
             return {
                 ...base,
                 skill: {
                     ...common,
+                    id,
                     type: "S2" as const,
                     slowScale: 1 + value(level.blackboard, "attack@move_speed"),
                     slowTicks: secondsToTicks(value(level.blackboard, "attack@duration")),

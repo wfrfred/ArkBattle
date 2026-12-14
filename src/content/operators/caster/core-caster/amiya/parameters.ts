@@ -12,7 +12,6 @@ const moduleY = "uniequip_002_amiya";
 function resolveSkill({ id, level }: SelectedSkill) {
     const { cost, duration, blackboard, range } = level;
     const base = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
@@ -20,11 +19,12 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
     switch (id) {
         case "skcom_magic_rage[3]":
-            return { ...base, type: "S1" as const, speed: value(blackboard, "attack_speed") };
+            return { ...base, id, type: "S1" as const, speed: value(blackboard, "attack_speed") };
 
         case "skchr_amiya_2":
             return {
                 ...base,
+                id,
                 type: "S2" as const,
                 beginTicks: 5,
                 scale: value(blackboard, "attack@atk_scale"),
@@ -39,6 +39,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
             return {
                 ...base,
+                id,
                 type: "S3" as const,
                 beginTicks: 4,
                 attack: value(blackboard, "atk"),

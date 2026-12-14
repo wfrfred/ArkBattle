@@ -2,7 +2,7 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
-import { createAttackUp } from "../../../common/skills.js";
+import { createHealUp } from "../../../common/skills.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -27,7 +27,7 @@ function combat({
         case "S1":
             return {
                 action: { ...period, definitions: [createNormal(limit)] },
-                skill: { definition: createAttackUp(skill) },
+                skill: { definition: createHealUp(skill) },
             };
 
         case "S2": {

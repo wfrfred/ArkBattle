@@ -22,7 +22,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const base = {
-        id,
         cost,
         durationTicks: secondsToTicks(duration),
         attackBonus: value(blackboard, "atk"),
@@ -36,8 +35,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         range,
         skill:
             id === "skcom_atk_up[2]"
-                ? { ...base, type: "S1" as const, sp: resolveSp(level, "TIME") }
-                : { ...base, type: "S2" as const, sp: resolveSp(level, "HIT") },
+                ? ({ ...base, id, type: "S1", sp: resolveSp(level, "TIME") } as const)
+                : { ...base, id, type: "S2" as const, sp: resolveSp(level, "HIT") },
         healing:
             healing === undefined
                 ? null

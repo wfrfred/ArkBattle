@@ -21,7 +21,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_malist"]);
     const talent = talents.find((entry) => entry.key === "1");
     const { blackboard, cost, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const base = { cost, sp: resolveSp(level, "TIME") };
     if (id !== "skcom_quickattack[3]" && id !== "skchr_malist_2") {
         throw new TypeError(`unsupported skill ${id} for ${operatorId}`);
     }
@@ -40,14 +40,15 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         skill:
             id === "skcom_quickattack[3]"
-                ? {
+                ? ({
                       ...base,
-                      type: "S1" as const,
+                      id,
+                      type: "S1",
                       attackBonus: value(blackboard, "atk"),
                       attackSpeed: value(blackboard, "attack_speed"),
                       durationTicks: secondsToTicks(duration),
-                  }
-                : { ...base, type: "S2" as const, scale: value(blackboard, "atk_scale") },
+                  } as const)
+                : { ...base, id, type: "S2" as const, scale: value(blackboard, "atk_scale") },
         ...resolveStacks(trait),
     };
 }

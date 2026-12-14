@@ -20,7 +20,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const { blackboard, cost, duration } = skill.level;
 
     const baseSkill = {
-        id: skill.id,
         sp: resolveSp(skill.level, "TIME"),
         cost,
         durationTicks: secondsToTicks(duration),
@@ -32,6 +31,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             case "skcom_quickattack[3]":
                 return {
                     ...baseSkill,
+                    id: skill.id,
                     type: "S1" as const,
                     speed: value(blackboard, "attack_speed"),
                 };
@@ -39,6 +39,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             case "skchr_leto_2":
                 return {
                     ...baseSkill,
+                    id: skill.id,
                     type: "S2" as const,
                     count: value(blackboard, "attack@max_target"),
                 };

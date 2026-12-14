@@ -6,21 +6,18 @@ import * as vitality from "../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../core/unit/index.js";
 
 interface TimedSkill {
-    readonly id: string;
     readonly sp: SpDefinition;
     readonly cost: number;
     readonly durationTicks: number;
 }
 
 export interface QuickAttack extends TimedSkill {
+    readonly id: "skcom_quickattack[3]";
     readonly attack: number;
     readonly speed: number;
 }
 
-export function createQuickAttack(
-    { id, sp, cost, durationTicks, attack, speed }: QuickAttack,
-    trigger: "AUTO" | "MANUAL" = "MANUAL",
-) {
+export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }: QuickAttack) {
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -36,7 +33,7 @@ export function createQuickAttack(
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger,
+            trigger: "MANUAL",
             startup: null,
             requirement: cost,
             cost,
@@ -49,6 +46,7 @@ export function createQuickAttack(
 }
 
 export interface AttackSpeedUp extends TimedSkill {
+    readonly id: "skcom_magic_rage[3]";
     readonly speed: number;
 }
 
@@ -84,13 +82,17 @@ export function createAttackSpeedUp({
 }
 
 export interface AttackUp extends TimedSkill {
+    readonly id: "skcom_atk_up[2]" | "skcom_atk_up[3]";
     readonly attack: number;
 }
 
-export function createAttackUp(
-    { id, sp, cost, durationTicks, attack }: AttackUp,
-    trigger: "AUTO" | "MANUAL" = "MANUAL",
-): Definition<object, object, offense.Offense> {
+export function createAttackUp({
+    id,
+    sp,
+    cost,
+    durationTicks,
+    attack,
+}: AttackUp): Definition<object, object, offense.Offense> {
     const start = offense.setAttackContribution({
         id,
         group: null,
@@ -103,7 +105,43 @@ export function createAttackUp(
         sp,
         initialize: (state) => ({ state, value: {} }),
         activation: {
-            trigger,
+            trigger: "MANUAL",
+            startup: null,
+            requirement: cost,
+            cost,
+            ignoreRestrictions: [],
+            initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
+            onStart: (battle, host) => update(battle, host, start),
+            onEnd: (battle, host) => update(battle, host, end),
+        },
+    };
+}
+
+export interface HealUp extends TimedSkill {
+    readonly id: "skcom_heal_up[3]";
+    readonly attack: number;
+}
+
+export function createHealUp({
+    id,
+    sp,
+    cost,
+    durationTicks,
+    attack,
+}: HealUp): Definition<object, object, offense.Offense> {
+    const start = offense.setAttackContribution({
+        id,
+        group: null,
+        value: [modifier({ multiplier: attack })],
+    });
+    const end = offense.removeAttackContribution(id);
+
+    return {
+        id,
+        sp,
+        initialize: (state) => ({ state, value: {} }),
+        activation: {
+            trigger: "MANUAL",
             startup: null,
             requirement: cost,
             cost,
@@ -116,6 +154,7 @@ export function createAttackUp(
 }
 
 export interface DefenseUp extends TimedSkill {
+    readonly id: "skcom_def_up[2]" | "skcom_def_up[3]";
     readonly defense: number;
 }
 

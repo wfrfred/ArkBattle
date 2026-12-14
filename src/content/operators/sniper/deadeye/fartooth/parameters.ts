@@ -54,7 +54,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     };
     const { id, level } = skill;
     const common = {
-        id,
         sp: resolveSp(level, "TIME"),
         cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
@@ -66,6 +65,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 ...base,
                 skill: {
                     ...common,
+                    id,
                     type: "S1" as const,
                     attack: value(level.blackboard, "atk"),
                     speed: value(level.blackboard, "attack_speed"),
@@ -77,6 +77,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 ...base,
                 skill: {
                     ...common,
+                    id,
                     type: "S2" as const,
                     speed: value(level.blackboard, "attack_speed"),
                 },
@@ -87,6 +88,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 ...base,
                 skill: {
                     ...common,
+                    id,
                     type: "S3" as const,
                     attack: value(level.blackboard, "atk"),
                     outsideScale: value(level.blackboard, "damage_scale"),

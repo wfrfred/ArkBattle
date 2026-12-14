@@ -38,13 +38,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                       allProfessions: module?.level === 3,
                   },
         skill: {
-            id,
             sp: resolveSp(level, "TIME"),
             cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, id === "skchr_bison_2" ? "bison_s_2[self].def" : "def"),
             ...(id === "skchr_bison_2"
                 ? {
+                      id,
                       type: "S2" as const,
                       formation: {
                           defense: value(blackboard, "bison_s_2[ally].def"),
@@ -52,7 +52,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                           range: skillRange ?? [],
                       },
                   }
-                : { type: "S1" as const }),
+                : ({ id, type: "S1" } as const)),
         },
     };
 }
