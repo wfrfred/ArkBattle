@@ -18,8 +18,8 @@ import type { Shifter } from "../../../../../../core/unit/capability/shifting/in
 import type { SkillCapability, Skill } from "../../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../../../core/unit/index.js";
-import type { BorrowableRange } from "../../../../../common/targeting.js";
 import type { RallyPoint } from "../../rally-point.js";
+import type { BorrowableRange } from "../../range.js";
 import type { baseToken } from "../../token.js";
 
 export interface Imprint {

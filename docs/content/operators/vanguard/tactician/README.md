@@ -13,6 +13,7 @@
 - [attack.ts](../../../../../src/content/operators/vanguard/tactician/attack.ts) 的 `eligibleTargets` 筛选可伤害的 DEFAULT 地面、空中目标，`attackTargets` 再按仇恨从自身范围内选一名。追踪弹沿用本轮命中样本，`physicalImpact` 在命中时重读来源攻击力，来源已移除则使用发射快照。
 - 各干员自行配置起手、主段时长、释放偏移与缩放上下限。已接入的四名战术家普攻主段均为 30 Tick，随攻击周期缩放。渡桥和缪尔赛思无额外起手，伺夜和可露希尔在[连续攻击](../../../../../src/content/common/actions/session.ts)中省去后续起手。
 - [可露希尔](../../../../../src/content/operators/vanguard/tactician/closure/attack.ts) S2、S3 将自身范围内的目标与标记友方阻挡的目标合并，S3 还纳入借用范围内的目标。所有候选统一按仇恨排序，S2 对每个选中目标各发一弹，S3 直接结算。
+- [range.ts](../../../../../src/content/operators/vanguard/tactician/range.ts) 的 `borrowedRange` 优先读取提供者声明的 `borrowedTiles`，其余单位借出当前有效范围。无朝向时按朝右计算。主副流形只借出基础范围，复制获得的范围仅供自身使用。
 - [伺夜 S3](../../../../../src/content/operators/vanguard/tactician/vigil/s3.ts) 对同一目标连发三弹，原轮中断即停止后续发射。每弹命中时，若主人仍活跃且目标正被狼群阻挡，先结算法术附伤，目标仍能接收伤害时才继续结算物理主伤害。
 - [card.ts](../../../../../src/content/operators/vanguard/tactician/card.ts) 的 `supplyHooks` 按主人身份和召唤物 ID 复用选点牌，主人每次入场将库存设为 1 并清除冷却。[owner.ts](../../../../../src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
 - [主人选卡限制](../../../../../src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。所有投放都要求主人在场。援军的 `acceptsUnitPlacement` 要求无方向、支援槽为空，按当前主人的位置、朝向和攻击范围校验落点，渡桥和伺夜使用 `lowlandSite`，流形与指挥中心使用 `allSite`，支持合法高低地。

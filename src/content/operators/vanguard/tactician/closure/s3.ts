@@ -18,10 +18,11 @@ import {
     roundHit,
 } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { borrowedRange, presentEnemy } from "../../../../common/targeting.js";
+import { presentEnemy } from "../../../../common/targeting.js";
 import { ownerOf } from "../../../common/summon-owner.js";
 import { belongsTo } from "../owner.js";
 import { isLive, isRallyPoint } from "../rally-point.js";
+import { borrowedRange } from "../range.js";
 import { skillTargets } from "./attack.js";
 import { periodicIncome } from "./income.js";
 import type { Skill } from "./parameters.js";

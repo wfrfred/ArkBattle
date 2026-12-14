@@ -4,16 +4,8 @@ import { blockedUnits } from "../../core/battle/blocking/index.js";
 import { topK } from "../../core/common/collection/order.js";
 import { and } from "../../core/common/predicate.js";
 import type { Ref } from "../../core/common/ref.js";
-import type { TilePosition } from "../../core/geometry/coordinate.js";
-import { fromTiles, type Range } from "../../core/geometry/range.js";
+import type { Range } from "../../core/geometry/range.js";
 import type { Type as LayerType } from "../../core/unit/capability/layer/index.js";
-import type { Occupancy } from "../../core/unit/capability/occupancy/index.js";
-import {
-    resolveRange,
-    resolveRangeTiles,
-    type Definition as RangeDefinition,
-    type Range as UnitRange,
-} from "../../core/unit/capability/range/index.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";
 import { hasRank, side, type Sided } from "../../core/unit/capability/classification/index.js";
 import type { Blocker } from "../../core/unit/capability/blocking/index.js";
@@ -135,19 +127,4 @@ export function retainPrimary<T extends Unit & Vitality>(
     return canReceiveHp(battle, primary) && !selected.includes(primary)
         ? [...selected.slice(0, -1), primary]
         : selected;
-}
-
-export interface BorrowableRange extends RangeDefinition {
-    readonly borrowedTiles?: readonly TilePosition[];
-}
-
-export function borrowedRange(unit: Unit & UnitRange & Occupancy): Range {
-    const range: BorrowableRange = unit.definition.range;
-    if (range.borrowedTiles !== undefined) {
-        return fromTiles(range.borrowedTiles, unit.occupancy.direction ?? "RIGHT");
-    }
-
-    return unit.occupancy.direction === null
-        ? fromTiles(resolveRangeTiles(unit), "RIGHT")
-        : resolveRange(unit);
 }
