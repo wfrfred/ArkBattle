@@ -19,8 +19,6 @@ declare module "virtual:sandbox-data" {
     import type { Parameters as EstelleParameters } from "arkbattle/content/operators/guard/centurion/estelle/parameters.js";
     import type { Parameters as MousseParameters } from "arkbattle/content/operators/guard/arts-fighter/mousse/parameters.js";
     import type { Parameters as MatterhornParameters } from "arkbattle/content/operators/defender/protector/matterhorn/parameters.js";
-    import type { Parameters as HoundParameters } from "arkbattle/content/enemies/hound/parameters.js";
-    import type { Parameters as CrossbowmanParameters } from "arkbattle/content/enemies/crossbowman/parameters.js";
 
     export const sandboxOperators: {
         readonly melantha: MelanthaParameters;
@@ -45,10 +43,7 @@ declare module "virtual:sandbox-data" {
         readonly matterhorn: MatterhornParameters;
     };
 
-    export const sandboxEnemies: {
-        readonly hound: HoundParameters;
-        readonly crossbowman: CrossbowmanParameters;
-    };
+    export const sandboxData: import("./data.js").SandboxData;
 
     export const sandboxSkillSlots: Readonly<Record<string, {
         readonly skillId: string;

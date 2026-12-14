@@ -134,18 +134,13 @@ async function resolveSandboxData(repoRoot) {
         }
     }
 
-    const [{ selectEnemyData }, houndParams, crossbowmanParams] = await Promise.all([
-        import("arkbattle/data/enemy-database.js"),
-        import("arkbattle/content/enemies/hound/parameters.js"),
-        import("arkbattle/content/enemies/crossbowman/parameters.js"),
-    ]);
-
-    const enemies = {
-        hound: houndParams.resolve(selectEnemyData(enemyDb.get(houndParams.enemyId), 0)),
-        crossbowman: crossbowmanParams.resolve(selectEnemyData(enemyDb.get(crossbowmanParams.enemyId), 0)),
-    };
-
-    return { operators, enemies, skillSlots };
+    const { prepareSandbox } = await import("./sandbox-prepare.mjs");
+    const data = await prepareSandbox(excelUrl, tables, enemyDb);
+    return (
+        `export const sandboxOperators = ${JSON.stringify(operators)};\n` +
+        `export const sandboxSkillSlots = ${JSON.stringify(skillSlots)};\n` +
+        `export const sandboxData = { ...${JSON.stringify(data)}, database: new Map(${JSON.stringify([...enemyDb])}) };\n`
+    );
 }
 
 export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "..")) {
@@ -160,14 +155,10 @@ export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "
             if (id !== RESOLVED_ID) {
                 return null;
             }
-            if (cachedCode === null) {
-                const resolved = await resolveSandboxData(repoRoot);
-                cachedCode =
-                    `export const sandboxOperators = ${JSON.stringify(resolved.operators)};\n` +
-                    `export const sandboxEnemies = ${JSON.stringify(resolved.enemies)};\n` +
-                    `export const sandboxSkillSlots = ${JSON.stringify(resolved.skillSlots)};\n`;
-            }
-
+            cachedCode ??= resolveSandboxData(repoRoot).catch((error) => {
+                cachedCode = null;
+                throw error;
+            });
             return cachedCode;
         },
     };

@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import * as THREE from "three";
 import { createServer } from "vite";
+import { sandboxOptions, deploymentTiles, entranceTile, startPaused } from "./sandbox-fixture.mjs";
 import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
 import { aueSourceResolve } from "../aue-source.mjs";
 
@@ -40,12 +41,13 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
 
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_311_mudrok"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
 
-    // Deploy Melantha first (-13 DP, leaving 23 DP at T1..T5), then advance at 2x speed.
+    const [melanthaTile, spareTile] = deploymentTiles(runner.currentState(), "char_208_melan");
+    assert.ok(spareTile);
     const melanthaCard = [...cards.all(runner.currentState())].find(
         (c) => c.unitDefinition.id === "char_208_melan",
     );
@@ -53,7 +55,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(melanthaCard),
-        tilePosition: [6, 4],
+        tilePosition: melanthaTile,
         direction: "LEFT",
     });
     runner.setSpeed(2);
@@ -98,7 +100,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     assert.equal(runner.timelineRevision(), revAfterSeek);
     assert.equal(runner.seek(2), batch.stepped[1]);
 
-    // Mudrock costs 36 DP while T2 only has ~23 DP. The new intent forks even though Core rejects it.
+    // The new intent forks even though Melantha's deployment left too little DP for Mudrock.
     const mudrockCard = [...cards.all(runner.currentState())].find(
         (c) => c.unitDefinition.id === "char_311_mudrok",
     );
@@ -107,7 +109,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(mudrockCard),
-        tilePosition: [4, 2],
+        tilePosition: spareTile,
         direction: "RIGHT",
     });
     const rejectedDeploy = runner.stepOnce();
@@ -200,23 +202,23 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_311_mudrok"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const presentation = new BoardPresentation();
 
     const initial = runner.currentState();
-    const [melanthaCard] = [...cards.all(initial)];
+    const melanthaCard = cards.all(initial).find(card => card.unitDefinition.id === "char_208_melan");
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(melanthaCard),
-        tilePosition: [6, 4],
+        tilePosition: entranceTile(initial),
         direction: "LEFT",
     });
 
     let fatalDamageFloats = 0;
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < 420 && !fatalDamageFloats; i++) {
         const next = runner.stepOnce();
         const events = extractSceneEvents(next);
         const removedIds = new Set(
@@ -301,37 +303,37 @@ test("projection reports elemental recovery independently of the root effect, an
     const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
 
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_311_mudrok"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
 
-    for (let i = 0; i < 420; i++) {
-        runner.stepOnce();
-    }
-
-    let state = runner.currentState();
+    const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
+    const findTarget = state => units.all(state).find(u => u.side?.value === "ENEMY" && blockable.hasBlockable(u));
+    while (runner.currentState().tick < 420 && !findTarget(runner.currentState())) runner.stepOnce();
+    let state = modify(runner.currentState(), 99);
     const melanthaCard = [...cards.all(state)].find((c) => c.unitDefinition.id === "char_208_melan");
     const mudrockCard = [...cards.all(state)].find((c) => c.unitDefinition.id === "char_311_mudrok");
     assert.ok(melanthaCard && mudrockCard);
 
     state = cards.deploy(state, {
         card: cards.ref(melanthaCard),
-        tilePosition: [6, 4],
+        tilePosition: deploymentTiles(state, "char_208_melan")[0],
         direction: "LEFT",
         quote: null,
     });
+    const mudrockTile = deploymentTiles(state, "char_311_mudrok")[0];
     state = cards.deploy(state, {
         card: cards.ref(mudrockCard),
-        tilePosition: [4, 2],
+        tilePosition: mudrockTile,
         direction: "RIGHT",
         quote: null,
     });
 
     const melanthaUnit = [...units.all(state)].find((u) => u.definition.id === "char_208_melan");
     const mudrockUnit = [...units.all(state)].find((u) => u.definition.id === "char_311_mudrok");
-    const houndUnit = [...units.all(state)].find((u) => u.definition.id === "enemy_1000_gopro");
-    assert.ok(melanthaUnit && mudrockUnit && houndUnit);
+    const target = findTarget(state);
+    assert.ok(melanthaUnit && mudrockUnit && target);
 
     const melantha = units.ref(melanthaUnit);
     const projectMelantha = () => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
@@ -360,11 +362,11 @@ test("projection reports elemental recovery independently of the root effect, an
     });
     const burst = applyEp("BURN", 1000);
 
-    state = units.update(state, units.ref(houndUnit), presence.appear([4, 2]));
-    state = blocking.acquire(state, units.ref(mudrockUnit), units.ref(houndUnit));
+    state = units.update(state, units.ref(target), presence.appear(mudrockTile));
+    state = blocking.acquire(state, units.ref(mudrockUnit), units.ref(target));
     state = units.update(
         state,
-        units.ref(houndUnit),
+        units.ref(target),
         blockable.setVolumeContribution({
             id: "test/heavy",
             group: null,
@@ -400,7 +402,7 @@ test("projection derives visual roles from independent profession and rank, not 
     const units = await import("arkbattle/core/unit/index.js");
     const { projectBattleSnapshot } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const scenario = createSandboxScenario({ squadSeed: 1 });
+    const scenario = createSandboxScenario(sandboxOptions);
     let state = scenario.createInitialState();
     const cases = [
         [{ side: { value: "ALLY" }, rank: { value: "BOSS" } }, "ALLY", "ENEMY", null, "BOSS"],
@@ -428,7 +430,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
     const { selectUiSnapshot } = await server.ssrLoadModule("/src/sandbox/selectors.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const scenario = createSandboxScenario({ squadSeed: 1 });
+    const scenario = createSandboxScenario(sandboxOptions);
     let state = scenario.createInitialState();
     const attribute = (value) => ({ default: value, min: 0, max: null });
     const spawn = (id, definition) => {
@@ -553,7 +555,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
         pinnedIds: ["char_311_mudrok", "char_484_robrta"],
     });
     let state = modify(scenario.createInitialState(), 99);
@@ -567,9 +569,11 @@ test("projection classifies effects by definition ID, merges shield presence, an
         state = result.state;
         return result.value;
     };
-    const mudrock = deploy("char_311_mudrok", [4, 2]);
-    const roberta = deploy("char_484_robrta", [6, 4]);
-    const machine = deploy("token_10018_robrta_mach", [3, 2]);
+    const tiles = deploymentTiles(state, "char_311_mudrok");
+    const [x, y] = tiles.find(([col, row]) => tiles.some(([c, r]) => c === col - 1 && r === row));
+    const mudrock = deploy("char_311_mudrok", [x, y]);
+    const roberta = deploy("char_484_robrta", deploymentTiles(state, "char_484_robrta").at(-1));
+    const machine = deploy("token_10018_robrta_mach", [x - 1, y]);
 
     const mudrockShield = effects.forHost(state, mudrock).find((effect) => effect.definition.id === "mudrock/shield");
     const machineShield = effects.forHost(state, mudrock).find((effect) => effect.definition.id === "roberta/machine-shield");
@@ -940,17 +944,20 @@ test("a shooting platform changes combat placement without rendering a second hi
     const { LOWLAND_Y } = await server.ssrLoadModule("/src/stage/space.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
+        mapId: "m03",
         pinnedIds: ["char_208_melan", "char_258_podego"],
     });
     const battle = scenario.createInitialState();
-    const position = [3, 2];
+    const snapshot = projectBattleSnapshot(battle, scenario.resolveLabel);
+    const platform = snapshot.units.find(unit => unit.occupancySlot === "SUPPORT");
+    assert.ok(platform?.tile);
+    const position = platform.tile;
     const tile = getTile(battle.battlefield.map, position);
     assert.equal(tile.definition.initial.elevation, "LOWLAND");
     assert.equal(tile.state.elevation, "HIGHLAND");
     assert.equal(tile.state.placement, "RANGED");
 
-    const snapshot = projectBattleSnapshot(battle, scenario.resolveLabel);
     const ground = snapshot.map.tiles.find((tile) => tile.col === position[0] && tile.row === position[1]);
     assert.equal(ground.elevation, "LOWLAND");
     assert.equal(ground.placement, "RANGED");
@@ -1102,7 +1109,7 @@ test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map b
     const { projectRangeTiles, buildPreviewRanges } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
 
-    const battle = createSandboxScenario({ squadSeed: 1 }).createInitialState();
+    const battle = createSandboxScenario(sandboxOptions).createInitialState();
     const map = battle.battlefield.map;
     const relative = [
         [0, 0],
@@ -1126,6 +1133,70 @@ test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map b
     ]);
 });
 
+// Contract: ../README.md#单场战斗沙盒
+test("sandbox restart returns to the same preview and reroll preserves pinned selections", async () => {
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const scenario = createSandboxScenario({
+        seed: 21, mapId: "m03", pinnedIds: ["char_237_gravel"],
+    });
+    const controller = new SandboxController(scenario, () => {});
+    const preview = () => {
+        const state = controller.currentState();
+        return {
+            seed: state.execution.rngState,
+            cards: controller.readUiSnapshot().deck.map(card => card.unitDefId),
+            spawns: state.schedule.definition.waves[0].fragments[0].entries.map(
+                entry => [entry.atTick, entry.definition.id],
+            ),
+        };
+    };
+    const before = preview();
+    controller.stepOnce();
+    controller.reset();
+    assert.equal(controller.readUiSnapshot().tick, 0);
+    assert.ok(controller.readUiSnapshot().paused);
+    assert.deepEqual(preview(), before);
+
+    const next = createSandboxScenario({ ...scenario.options, seed: 22 });
+    controller.reset(next);
+    assert.equal(next.plan.map.id, "m03");
+    assert.ok(preview().cards.includes("char_237_gravel"));
+    assert.notDeepEqual(preview().cards, before.cards);
+});
+
+test("reference waves rebalance only matching slots and convert absolute times to ticks", async () => {
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const ground = createSandboxScenario({
+        ...sandboxOptions, templateId: "h01", groupId: "enemy_1329_cbshld",
+    }).plan;
+    assert.deepEqual(ground.rows.map(row => row.count), [4, 4, 3, 2, 4, 4, 5, 1]);
+    assert.deepEqual(ground.entries.slice(0, 4).map(entry => entry.atTick), [60, 128, 195, 263]);
+
+    const flying = createSandboxScenario(sandboxOptions).plan;
+    assert.deepEqual(flying.entries.map(entry => [entry.definition.id, entry.mode]), [
+        ["enemy_1007_slime", "WALK"], ["enemy_1007_slime", "WALK"],
+        ["enemy_10083_hlbird", "FLY"], ["enemy_10083_hlbird", "FLY"],
+    ]);
+});
+
+test("editing a row locks the wave, preserves its neighbors and respects row order on ties", async () => {
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { templateId, groupId } = sandboxOptions;
+    const [ground, flying] = createSandboxScenario(sandboxOptions).plan.rows;
+    const rows = [ground, { ...flying, count: 1, time: ground.time }];
+    const custom = { templateId, groupId, rows };
+    const edited = createSandboxScenario({ seed: 7, mapId: "m04", custom });
+    assert.deepEqual(edited.plan.entries.map(entry => [entry.atTick, entry.mode]), [
+        [90, "WALK"], [90, "FLY"], [240, "WALK"],
+    ]);
+    const rerolled = createSandboxScenario({ ...edited.options, seed: 8 });
+    assert.deepEqual(rerolled.plan.rows, rows);
+    assert.throws(() => createSandboxScenario({
+        custom: { ...custom, rows: [ground, { ...flying, routeIndex: ground.routeIndex }] },
+    }), /第 2 组.*飞行路线/);
+});
+
 test("sandbox draws a seeded squad from the resolved operator pool and keeps pinned cards and labels", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { createOperatorPool } = await server.ssrLoadModule("/src/sandbox/operators.ts");
@@ -1138,7 +1209,7 @@ test("sandbox draws a seeded squad from the resolved operator pool and keeps pin
     assert.equal(byId.size, pool.operators.length);
     assert.equal(byId.get("char_237_gravel").label, "砾");
     const squad = options => {
-        const scenario = createSandboxScenario(options);
+        const scenario = createSandboxScenario({ ...sandboxOptions, ...options });
         const ids = [...cards.all(scenario.createInitialState())].map(card => card.unitDefinition.id);
         assert.equal(ids.length, MAX_SQUAD_SIZE);
         assert.equal(new Set(ids).size, MAX_SQUAD_SIZE);
@@ -1148,12 +1219,12 @@ test("sandbox draws a seeded squad from the resolved operator pool and keeps pin
         }
         return ids;
     };
-    const seeded = squad({ squadSeed: 101 });
-    assert.deepEqual(squad({ squadSeed: 101 }), seeded);
-    assert.notDeepEqual(squad({ squadSeed: 202 }), seeded);
+    const seeded = squad({ seed: 101 });
+    assert.deepEqual(squad({ seed: 101 }), seeded);
+    assert.notDeepEqual(squad({ seed: 202 }), seeded);
 
     const pinnedIds = ["char_237_gravel", "char_484_robrta", "char_4165_ctrail"];
-    const pinned = squad({ squadSeed: 20261129, pinnedIds });
+    const pinned = squad({ pinnedIds });
     for (const id of pinnedIds) {
         assert.ok(pinned.includes(id), `expected ${id} in sandbox roster`);
     }
@@ -1166,17 +1237,12 @@ test("sandbox installs roster effects only for the selected squad, after terrain
     const { createSandboxScenario, MAX_SQUAD_SIZE } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const eyjafjallaId = "char_180_amgoat";
     const effectId = "eyjafjalla/flame-breath";
-    const selected = { pinnedIds: [eyjafjallaId], squadSeed: 20261129 };
+    const selected = { pinnedIds: [eyjafjallaId] };
     const initialEffectIds = (options) => forHost(
-        createSandboxScenario(options).createInitialState(), null,
+        createSandboxScenario({ ...sandboxOptions, mapId: "m04", ...options }).createInitialState(), null,
     ).map((effect) => effect.definition.id).toArray();
     const terrainEffects = initialEffectIds(selected);
-    assert.deepEqual(terrainEffects, [
-        "terrain/infection/controller",
-        "terrain/mire/controller",
-        "terrain/smog/controller",
-        "terrain/hole/controller",
-    ]);
+    assert.deepEqual(terrainEffects, ["terrain/infection/controller"]);
 
     // Keep the real pool configuration unchanged; resolve a supported X3 configuration for this test.
     const { loadTables } = await import("arkbattle/data/load.js");
@@ -1193,7 +1259,7 @@ test("sandbox installs roster effects only for the selected squad, after terrain
             .slice(0, MAX_SQUAD_SIZE)
             .map((entry) => entry.id);
         assert.deepEqual(initialEffectIds(selected), [...terrainEffects, effectId]);
-        assert.deepEqual(initialEffectIds({ pinnedIds: excluded, squadSeed: 20261129 }), terrainEffects);
+        assert.deepEqual(initialEffectIds({ pinnedIds: excluded }), terrainEffects);
     } finally {
         sandboxOperators.eyjafjalla = original;
     }
@@ -1205,14 +1271,15 @@ test("SandboxController scans legal positions only for the dragged card at each 
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const draggedId = "char_208_melan";
     const otherId = "char_237_gravel";
-    const firstTile = [6, 4];
-    const secondTile = [4, 2];
+    let firstTile, secondTile;
     const checks = [];
-    const baseScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: [draggedId, otherId] });
+    const baseScenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: [draggedId, otherId] });
     const scenario = {
         ...baseScenario,
         createInitialState() {
             let state = baseScenario.createInitialState();
+            [firstTile, secondTile] = deploymentTiles(state, draggedId);
+            assert.ok(secondTile);
             for (const id of [draggedId, otherId]) {
                 const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
                 assert.ok(card);
@@ -1233,6 +1300,7 @@ test("SandboxController scans legal positions only for the dragged card at each 
         },
     };
     const controller = new SandboxController(scenario, () => {});
+    controller.togglePause();
     const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === draggedId);
     assert.ok(card);
     assert.deepEqual(checks, [], "reading the hand must not scan deployment tiles");
@@ -1302,13 +1370,16 @@ test("hand drag follows the live deployment even while cooling down and unafford
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
     const id = "char_208_melan";
-    const scenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: [id] });
-    const tile = [6, 4];
+    const scenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: [id] });
+    let tile, invalidTile;
     const played = [];
     const controller = new SandboxController({
         ...scenario,
         createInitialState() {
-            let state = dp.modify(scenario.createInitialState(), -99);
+            let state = scenario.createInitialState();
+            [tile, invalidTile] = deploymentTiles(state, id);
+            assert.ok(invalidTile);
+            state = dp.modify(state, -99);
             const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
             state = deck.replace(state, cards.supply.setCooldown(card, 60));
             return cards.setDeploymentContribution(state, cards.ref(card), "test/picker", 1, {
@@ -1322,7 +1393,7 @@ test("hand drag follows the live deployment even while cooling down and unafford
             });
         },
     }, () => {});
-    controller.togglePause();
+    startPaused(controller);
     const handlers = controller.buildInteractionHandlers();
     const picker = () => controller.buildOverlay(controller.currentState()).directionPicker;
     const drop = (target = tile) => {
@@ -1334,7 +1405,7 @@ test("hand drag follows the live deployment even while cooling down and unafford
         handlers.onDrop(target);
     };
 
-    drop([4, 2]);
+    drop(invalidTile);
     assert.equal(picker(), null);
     assert.equal(controller.currentState().tick, 0, "a rejected drop cannot submit a command");
     drop();
@@ -1368,16 +1439,17 @@ test("SandboxController previews the card's base range and projects the selected
     const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const scenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_328_cammou"] });
+    const scenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: ["char_328_cammou"] });
     const controller = new SandboxController(scenario, () => {});
     const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === "char_328_cammou");
     assert.ok(card);
     const initial = controller.currentState();
     const map = initial.battlefield.map;
     const base = card.ref.get(initial).unitDefinition.range.tiles;
-    const tile = [4, 3];
+    const tile = deploymentTiles(initial, card.unitDefId).find(([col]) => col >= 2);
+    assert.ok(tile);
     const direction = "LEFT";
-    controller.togglePause();
+    startPaused(controller);
     const handlers = controller.buildInteractionHandlers();
     controller.beginCardDrag(card, 0, 0, 1);
     handlers.onDrop(tile);
@@ -1423,15 +1495,15 @@ test("SandboxController previews the card's base range and projects the selected
 
     const { sandboxOperators } = await server.ssrLoadModule("virtual:sandbox-data");
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
-    const mudrockScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_311_mudrok"] });
+    const mudrockScenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: ["char_311_mudrok"] });
     const mudrockController = new SandboxController({
         ...mudrockScenario,
         createInitialState: () => modify(mudrockScenario.createInitialState(), 99),
     }, () => {});
-    const mudrockTile = [4, 2];
+    const mudrockTile = deploymentTiles(mudrockController.currentState(), "char_311_mudrok")[0];
     const mudrockCard = mudrockController.readUiSnapshot().deck.find(entry => entry.unitDefId === "char_311_mudrok");
     assert.ok(mudrockCard);
-    mudrockController.togglePause();
+    startPaused(mudrockController);
     const mudrockHandlers = mudrockController.buildInteractionHandlers();
     mudrockController.beginCardDrag(mudrockCard, 0, 0, 1);
     mudrockHandlers.onDrop(mudrockTile);
@@ -1476,45 +1548,53 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
     const { buildPreviewRanges, projectRangeTiles, unitKeyForId } = await import("arkbattle-web/integration");
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
-    const baseScenario = createSandboxScenario({ squadSeed: 20261129, pinnedIds: ["char_484_robrta"] });
+    const baseScenario = createSandboxScenario({
+        ...sandboxOptions, mapId: "m03", pinnedIds: ["char_484_robrta"],
+    });
+    let deviceId;
     const scenario = {
         ...baseScenario,
         createInitialState() {
             const state = baseScenario.createInitialState();
-            const crate = [...units.all(state)].find((unit) => unit.definition.id === "trap_1105_accrate");
-            assert.ok(crate && !hasRangeDefinition(crate.definition));
-            // The production scenario places this device initially; a card fixture also exercises its deployment preview.
+            const device = units.all(state).find(({ definition }) =>
+                definition.profession?.base === "TRAP" && definition.occupancy?.slot === "OCCUPANT"
+                && !hasRangeDefinition(definition),
+            );
+            assert.ok(device);
+            deviceId = device.definition.id;
             const initialized = cards.initialize(state, {
                 definition: createCard({ cost: 0, redeployTime: 0, placement: "MELEE" }),
-                unitDefinition: crate.definition,
+                unitDefinition: device.definition,
             });
             return cards.add(initialized.state, initialized.value);
         },
     };
     const controller = new SandboxController(scenario, () => {});
-    controller.togglePause();
+    startPaused(controller);
     const handlers = controller.buildInteractionHandlers();
     const handCard = (id) => controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === id);
+    const previewPosition = id => deploymentTiles(controller.currentState(), id)[0];
     const startPreview = (entry, tile) => {
         assert.ok(entry);
         controller.beginCardDrag(entry, 0, 0, 1);
         handlers.onDrop(tile);
         return controller.buildOverlay(controller.currentState()).directionPicker.previewRanges;
     };
-    assert.deepEqual(startPreview(handCard("trap_1105_accrate"), [6, 4]), {
+    assert.deepEqual(startPreview(handCard(deviceId), previewPosition(deviceId)), {
         UP: [], RIGHT: [], DOWN: [], LEFT: [],
     });
     handlers.onDirectionCancel();
     const roberta = handCard("char_484_robrta");
-    startPreview(roberta, [4, 2]);
+    startPreview(roberta, previewPosition(roberta.unitDefId));
     handlers.onDirectionConfirm("RIGHT");
     const machineId = "token_10018_robrta_mach";
     const machine = handCard(machineId);
-    assert.equal(machine?.label, "造型仪");
+    assert.ok(machine);
+    assert.equal(machine.label, scenario.resolveLabel(machineId));
     assert.ok(!hasRangeDefinition(machine.ref.get(controller.currentState()).unitDefinition));
     const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);
     assert.ok(effectRange.length > 0);
-    const previewTile = [6, 4];
+    const previewTile = previewPosition(machineId);
     assert.deepEqual(
         startPreview(machine, previewTile),
         buildPreviewRanges(controller.currentState().battlefield.map, previewTile, effectRange),
@@ -1546,7 +1626,7 @@ test("SandboxController clears stale unit selection on seek/fork and sandboxData
     const { unitKeyForId } = await import("arkbattle-web/integration");
 
     const scenario = createSandboxScenario({
-        squadSeed: 20261129,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_237_gravel"],
     });
     const controller = new SandboxController(scenario, () => {});
@@ -1556,10 +1636,10 @@ test("SandboxController clears stale unit selection on seek/fork and sandboxData
     assert.ok(melanthaCard && gravelCard);
 
     // Branch A: deploy Melantha via controller interaction handlers and select her.
-    controller.togglePause();
+    startPaused(controller);
     const handlers = controller.buildInteractionHandlers();
     controller.beginCardDrag(melanthaCard, 0, 0, 1);
-    handlers.onDrop([6, 4]);
+    handlers.onDrop(deploymentTiles(controller.currentState(), melanthaCard.unitDefId)[0]);
     handlers.onDirectionConfirm("LEFT");
 
     const melanthaUnit = [...units.all(controller.currentState())].find(
@@ -1575,7 +1655,7 @@ test("SandboxController clears stale unit selection on seek/fork and sandboxData
     assert.equal(controller.readUiSnapshot().selectedUnit, null);
 
     controller.beginCardDrag(gravelCard, 0, 0, 2);
-    handlers.onDrop([6, 4]);
+    handlers.onDrop(deploymentTiles(controller.currentState(), gravelCard.unitDefId)[0]);
     handlers.onDirectionConfirm("LEFT");
 
     const gravelUnit = [...units.all(controller.currentState())].find(

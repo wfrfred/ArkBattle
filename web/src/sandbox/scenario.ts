@@ -1,37 +1,50 @@
-import {
-    initialEffect,
-    initialUnit,
-    initialize,
-    type State as BattleState,
-} from "arkbattle/core/battle/index.js";
-import { create as createMap, type Marker } from "arkbattle/core/battlefield/map/map.js";
-import { create as createTile, type Elevation, type Placement } from "arkbattle/core/battlefield/map/tile.js";
-import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
-import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
-import { shuffle } from "arkbattle/core/common/rng.js";
-import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import { Hooks } from "arkbattle/core/hook.js";
-import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import { createLevel } from "arkbattle/content/level/create.js";
+import type { Route } from "arkbattle/content/level/route.js";
+import { initialize, type State as BattleState } from "arkbattle/core/battle/index.js";
 import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
-import * as hound from "arkbattle/content/enemies/hound/unit.js";
-import * as crossbowman from "arkbattle/content/enemies/crossbowman/unit.js";
-import * as crate from "arkbattle/content/devices/crate.js";
-import * as shootingPlatform from "arkbattle/content/devices/shooting-platform.js";
-import * as siteConditions from "arkbattle/content/terrain/condition.js";
-import { createTerrainEffect } from "arkbattle/content/terrain/controller.js";
-import { hole, infection, mire, normal, smog } from "arkbattle/content/terrain/definition.js";
-import { sandboxEnemies, sandboxSkillSlots } from "virtual:sandbox-data";
+import * as rng from "arkbattle/core/common/rng.js";
+import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { sandboxData, sandboxSkillSlots } from "virtual:sandbox-data";
 import type { SpineSkillSlotResolver } from "../projection/spine.js";
+import type { EnemyGroup, SandboxMap, Template } from "./data.js";
 import { createOperatorPool, type OperatorEntry } from "./operators.js";
+import {
+    compatible,
+    enemies,
+    expandRows,
+    referenceRows,
+    routesFor,
+    routePoints,
+    type CustomWave,
+    type WaveRow,
+} from "./waves.js";
 
 export const MAX_SQUAD_SIZE = 12;
 
 export interface SandboxScenarioOptions {
-    readonly squadSeed?: number;
+    readonly seed?: number;
+    readonly mapId?: string | null;
+    readonly templateId?: string | null;
+    readonly groupId?: string | null;
     readonly pinnedIds?: readonly string[];
+    readonly custom?: CustomWave | null;
+}
+
+export interface BattlePlan {
+    readonly version: string;
+    readonly map: SandboxMap;
+    readonly template: Template;
+    readonly group: EnemyGroup;
+    readonly routes: readonly Route[];
+    readonly rows: readonly WaveRow[];
+    readonly entries: readonly Spawn[];
+    readonly squad: readonly OperatorEntry[];
+    readonly battleSeed: number;
 }
 
 export interface SandboxScenario {
+    readonly options: SandboxScenarioOptions & { readonly seed: number };
+    readonly plan: BattlePlan;
     readonly title: string;
     readonly subtitle: string;
     readonly createInitialState: () => BattleState;
@@ -41,311 +54,159 @@ export interface SandboxScenario {
     readonly effectPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
 }
 
-const NON_OPERATOR_LABELS: Readonly<Record<string, string>> = {
-    enemy_1000_gopro: "源石虫·猎狗",
-    enemy_1003_ncbow: "弩手",
-    trap_1105_accrate: "整理箱",
-    trap_1106_achplat: "射击台",
-};
-
-function makeTile(
-    elevation: Elevation,
-    placement: Placement,
-    terrain: Terrain,
-    walkCost = 1,
-) {
-    return createTile({
-        terrain,
-        initial: {
-            elevation,
-            allowsBlocking: elevation === "LOWLAND" && terrain.definition !== hole,
-            placement,
-            passability: elevation === "HIGHLAND" ? "FLY_ONLY" : "ALL",
-            collision:
-                elevation === "HIGHLAND"
-                    ? { type: "BOX", offset: [0, 0], halfExtents: [0.5, 0.5] }
-                    : null,
-            siteCondition: siteConditions.normal,
-            walkCost,
-        },
-    });
+export function randomSeed(): number {
+    return crypto.getRandomValues(new Uint32Array(1))[0]!;
 }
 
-function buildSandboxMap() {
-    // 10 columns (0..9) x 6 rows (0..5), row 0 at bottom, row 5 at top.
-    const layout = [
-        "##RRRRRR##",
-        "E.M..O..GS",
-        "#.RRRR..##",
-        "E....M...R",
-        "#..H.RRRR#",
-        "##......GS",
-    ];
-    const rows = layout.length;
-    const columns = layout[0]!.length;
-
-    const infectionTerrain = infection.create({
-        damage: 80,
-        attackBonusRatio: 0.35,
-        attackSpeedBonus: 35,
-        durationTicks: 8 * TICKS_PER_SECOND,
-    });
-    const mireTerrain = mire.create({
-        stackIntervalTicks: TICKS_PER_SECOND,
-        massThreshold: 2,
-        attackSpeedPerStack: -0.1,
-        moveSpeedRatioPerStack: -0.1,
-        maxStacks: 5,
-    });
-
-    let tiles = Tiles.empty();
-    const markers: Marker[] = [];
-
-    for (let row = 0; row < rows; row++) {
-        const line = layout[rows - 1 - row]!;
-
-        for (let col = 0; col < columns; col++) {
-            const ch = line[col]!;
-
-            switch (ch) {
-                case "#":
-                    tiles = tiles.add(makeTile("HIGHLAND", "NONE", normal.create({})));
-                    break;
-
-                case "R":
-                    tiles = tiles.add(makeTile("HIGHLAND", "RANGED", normal.create({})));
-                    break;
-
-                case "H":
-                    tiles = tiles.add(makeTile("LOWLAND", "NONE", hole.create({}), 1_000_000));
-                    break;
-
-                case "O":
-                    tiles = tiles.add(makeTile("LOWLAND", "MELEE", infectionTerrain));
-                    break;
-
-                case "M":
-                    tiles = tiles.add(makeTile("LOWLAND", "MELEE", mireTerrain));
-                    break;
-
-                case "G":
-                    tiles = tiles.add(makeTile("LOWLAND", "MELEE", smog.create({})));
-                    break;
-
-                case "S":
-                    tiles = tiles.add(makeTile("LOWLAND", "NONE", normal.create({})));
-                    markers.push({ type: "START", position: [col, row] });
-                    break;
-
-                case "E":
-                    tiles = tiles.add(makeTile("LOWLAND", "NONE", normal.create({})));
-                    markers.push({ type: "END", position: [col, row] });
-                    break;
-
-                default:
-                    tiles = tiles.add(makeTile("LOWLAND", "MELEE", normal.create({})));
-                    break;
-            }
-        }
-    }
-
-    return createMap(rows, columns, tiles, markers, []);
-}
-
-function selectSquad(
-    pool: readonly OperatorEntry[],
-    options?: SandboxScenarioOptions,
-): readonly OperatorEntry[] {
-    const selected: OperatorEntry[] = [];
-    const chosenIds = new Set<string>();
-
-    for (const id of options?.pinnedIds ?? []) {
+function selectSquad(pool: readonly OperatorEntry[], pinnedIds: readonly string[], seed: number) {
+    const selected = new Set<OperatorEntry>();
+    for (const id of pinnedIds) {
         const match = pool.find((entry) => entry.id === id);
-        if (match !== undefined && !chosenIds.has(match.id) && selected.length < MAX_SQUAD_SIZE) {
-            selected.push(match);
-            chosenIds.add(match.id);
+        if (match) {
+            selected.add(match);
         }
-    }
-
-    const remaining = pool.filter((entry) => !chosenIds.has(entry.id));
-    const seed = options?.squadSeed ?? Math.floor(Math.random() * 0x7ffffffe) + 1;
-
-    for (const entry of shuffle(seed, remaining).value) {
-        if (selected.length >= MAX_SQUAD_SIZE) {
+        if (selected.size === MAX_SQUAD_SIZE) {
             break;
         }
-        selected.push(entry);
     }
-
-    return selected;
+    const remaining = pool.filter((entry) => !selected.has(entry));
+    return [...selected, ...rng.shuffle(seed, remaining).value].slice(0, MAX_SQUAD_SIZE);
 }
 
-export function createSandboxScenario(options?: SandboxScenarioOptions): SandboxScenario {
-    const houndDef = hound.create(sandboxEnemies.hound);
-    const crossbowmanDef = crossbowman.create(sandboxEnemies.crossbowman);
+function choose<T extends { readonly id: string; readonly weight: number }>(
+    seed: number,
+    choices: readonly T[],
+    fixed: string | null | undefined,
+): T {
+    const [first, ...rest] =
+        fixed == null ? choices : choices.filter((entry) => entry.id === fixed);
+    if (!first) {
+        throw new Error("没有兼容的地图、波次或敌群，请解除固定后重试");
+    }
+    return rng.weighted(seed, [
+        [first, first.weight],
+        ...rest.map((entry) => [entry, entry.weight] as const),
+    ]).value;
+}
 
-    const crateDef = crate.create({
-        maxHp: 2500,
-        recoverySpeed: 0,
-        taunt: 0,
-        groupTags: [],
-    });
-    const platformDef = shootingPlatform.create({
-        maxHp: 2500,
-        recoverySpeed: 0,
-        taunt: 0,
-        groupTags: [],
-    });
+function resolvePlan(
+    options: SandboxScenario["options"],
+    operators: readonly OperatorEntry[],
+): BattlePlan {
+    const { seed, custom } = options;
+    const templateId = custom?.templateId ?? options.templateId;
+    const groupId = custom?.groupId ?? options.groupId;
+    // Separate streams keep pinning a result from shifting subsequent draws.
+    const mapSeed = rng.int(seed, 2 ** 32);
+    const templateSeed = rng.int(mapSeed.state, 2 ** 32);
+    const groupSeed = rng.int(templateSeed.state, 2 ** 32);
+    const rosterSeed = rng.int(groupSeed.state, 2 ** 32);
+    const squadSeed = rng.int(rosterSeed.state, 2 ** 32);
+    const map = choose(mapSeed.value, sandboxData.maps, options.mapId);
+    const fixedGroup = sandboxData.groups.find((group) => group.id === groupId);
+    const template = rng
+        .shuffle(templateSeed.value, sandboxData.templates)
+        .value.find(
+            (candidate) =>
+                (templateId == null || candidate.id === templateId) &&
+                (!fixedGroup || compatible(candidate, fixedGroup)),
+        );
+    if (!template) {
+        throw new Error("波次与固定敌群不兼容，请解除其中一项固定");
+    }
+    const groups = sandboxData.groups.filter((group) => compatible(template, group));
+    const group = choose(groupSeed.value, groups, groupId);
+    const routes = routesFor(template);
+    const rows = custom?.rows ?? referenceRows(template, group, routes, rosterSeed.value);
+    const squad = selectSquad(operators, options.pinnedIds ?? [], squadSeed.value);
+    return {
+        version: sandboxData.version,
+        map,
+        template,
+        group,
+        routes,
+        rows,
+        squad,
+        entries: expandRows(rows, routes),
+        battleSeed: rng.int(squadSeed.state, 2 ** 32).value,
+    };
+}
 
+export function createSandboxScenario(selection: SandboxScenarioOptions = {}): SandboxScenario {
+    const options = { ...selection, seed: selection.seed ?? randomSeed() };
     const pool = createOperatorPool();
+    const plan = resolvePlan(options, pool.operators);
     const labels: Record<string, string> = {
-        ...NON_OPERATOR_LABELS,
+        trap_1105_accrate: "阻隔工事",
+        trap_1106_achplat: "射击台",
         ...pool.extraLabels,
     };
     const skillPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
-
     for (const entry of pool.operators) {
         labels[entry.id] = entry.label;
         if (entry.skillPreview !== undefined) {
             skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
         }
     }
-
-    const upperPlan = {
-        startPosition: [9, 4] as TilePosition,
-        destination: { type: "EXIT" as const, position: [0, 4] as TilePosition, requireFinish: true },
-        checkpoints: [
-            { type: "MOVE" as const, position: [6, 4] as TilePosition, offset: [0, 0] as const, randomizeOffset: false },
-            { type: "MOVE" as const, position: [1, 4] as TilePosition, offset: [0, 0] as const, randomizeOffset: false },
-        ],
-    };
-
-    const lowerPlan = {
-        startPosition: [9, 0] as TilePosition,
-        destination: { type: "EXIT" as const, position: [0, 2] as TilePosition, requireFinish: true },
-        checkpoints: [
-            { type: "MOVE" as const, position: [4, 0] as TilePosition, offset: [0, 0] as const, randomizeOffset: false },
-            { type: "MOVE" as const, position: [4, 2] as TilePosition, offset: [0, 0] as const, randomizeOffset: false },
-            { type: "MOVE" as const, position: [1, 2] as TilePosition, offset: [0, 0] as const, randomizeOffset: false },
-        ],
-    };
-
-    const spawnEntry = (
-        definition: Spawn["definition"],
-        plan: Spawn["plan"],
-        atSeconds: number,
-    ): Spawn => ({
-        definition,
-        plan,
-        mode: "WALK",
-        offset: [0, 0],
-        randomRange: [0.06, 0.06],
-        atTick: Math.round(atSeconds * TICKS_PER_SECOND),
-        order: 0,
-        wait: "WAVE",
-        statistics: "NORMAL",
-        lifePointLoss: 1,
-    });
-
-    const createInitialState = (): BattleState => {
-        const squad = selectSquad(pool.operators, options);
-
-        return initialize({
-            moveMultiplier: 1,
-            pushMultiplier: 0.5,
-            rngState: 20261129,
-            map: buildSandboxMap(),
-            deployment: {
-                costCeiling: 99,
-                dp: {
-                    initial: 36,
-                    min: 0,
-                    max: 99,
-                    recoveryInterval: TICKS_PER_SECOND,
-                },
-                slot: { limit: 8 },
+    const field = createLevel(
+        {
+            mapData: plan.map.mapData,
+            predefines: plan.map.predefines,
+            options: {
+                initialCost: 36,
+                maxCost: 99,
+                costIncreaseTime: 1,
+                characterLimit: 8,
+                maxLifePoint: 3,
+                moveMultiplier: 0.5,
+                steeringEnabled: true,
+                functionDisableMask: "NONE",
             },
-            lifePoints: { balance: 3, temporary: 0 },
-            initialCards: squad.map((entry) => entry.card),
+            waves: [],
+            branches: null,
+        },
+        {
+            tables: sandboxData.tables,
+            enemyDatabase: sandboxData.database,
+            tileDeploymentPrefabs: [],
+        },
+        { schedule: { actions: [], branches: [] }, rngState: plan.battleSeed },
+    );
+
+    const createInitialState = () => {
+        const battle = initialize({
+            ...field,
+            initialCards: plan.squad.map((entry) => entry.card),
             initialEffects: [
-                initialEffect({
-                    definition: createTerrainEffect(infection, null),
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                }),
-                initialEffect({
-                    definition: createTerrainEffect(mire, null),
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                }),
-                initialEffect({
-                    definition: createTerrainEffect(smog, null),
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                }),
-                initialEffect({
-                    definition: createTerrainEffect(hole, null),
-                    resistable: false,
-                    durable: false,
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                }),
-                ...squad.flatMap((entry) => entry.effects),
-            ],
-            initialUnits: [
-                initialUnit({
-                    definition: crateDef,
-                    position: Tile.center([7, 2]),
-                    hooks: Hooks.empty(),
-                    initial: { occupancy: { tile: [7, 2], direction: null } },
-                }),
-                initialUnit({
-                    definition: platformDef,
-                    position: Tile.center([3, 2]),
-                    hooks: Hooks.empty(),
-                    initial: { occupancy: { tile: [3, 2], direction: null } },
-                }),
+                ...field.initialEffects,
+                ...plan.squad.flatMap((entry) => entry.effects),
             ],
             schedule: {
                 waves: [
                     {
-                        preDelayTicks: 30,
-                        postDelayTicks: 60,
+                        preDelayTicks: 0,
+                        postDelayTicks: 0,
                         maxWaitingTicks: null,
-                        fragments: [
-                            {
-                                preDelayTicks: 0,
-                                entries: [
-                                    spawnEntry(houndDef, upperPlan, 0),
-                                    spawnEntry(houndDef, lowerPlan, 2),
-                                    spawnEntry(crossbowmanDef, upperPlan, 4),
-                                    spawnEntry(houndDef, lowerPlan, 6.5),
-                                    spawnEntry(crossbowmanDef, lowerPlan, 9),
-                                    spawnEntry(houndDef, upperPlan, 11),
-                                    spawnEntry(houndDef, upperPlan, 12.5),
-                                    spawnEntry(crossbowmanDef, upperPlan, 15),
-                                    spawnEntry(houndDef, lowerPlan, 16.5),
-                                ],
-                            },
-                        ],
+                        fragments: [{ preDelayTicks: 0, entries: plan.entries }],
                     },
                 ],
                 branches: {},
             },
         });
+
+        for (const index of new Set(plan.rows.map((row) => row.routeIndex))) {
+            routePoints(battle, plan.routes[index]!);
+        }
+        return battle;
     };
 
     return {
-        title: "ArkBattle · 通用战斗沙盒",
-        subtitle: "3D 受控棋盘舞台 · 真实 30 Hz 引擎驱动",
+        options,
+        plan,
+        title: "ArkBattle",
+        subtitle: plan.map.label,
         createInitialState,
-        resolveLabel: (id) => labels[id] ?? id,
+        resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
         resolveSpineSkillSlot: (definitionId, skillId) => {
             const selection = sandboxSkillSlots[definitionId];
             return selection?.skillId === skillId ? selection.slot : null;

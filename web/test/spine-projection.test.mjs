@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { createServer } from "vite";
+import { sandboxOptions, deploymentTiles, entranceTile, startPaused } from "./sandbox-fixture.mjs";
 import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
 import { aueSourceResolve } from "../aue-source.mjs";
 import { appendEvents, defineEvent, emitEvent, step } from "arkbattle/core/battle/index.js";
@@ -60,7 +61,7 @@ function unitFor(state, definitionId) {
 
 test("Spine projection maps the equipped native skill slot without ID heuristics and drains tick cues once", async () => {
     const scenario = createSandboxScenario({
-        squadSeed: 17,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_311_mudrok", "char_180_amgoat"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
@@ -87,7 +88,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(cardFor(initial, "char_208_melan")),
-        tilePosition: [6, 4],
+        tilePosition: deploymentTiles(initial, "char_208_melan")[0],
         direction: "LEFT",
     });
     const deployed = runner.stepOnce();
@@ -189,14 +190,14 @@ test("a real Ignition attack activates its skill before choosing the attack anim
 });
 
 test("Spine projection follows simulation time, catch-up movement and attack cues instead of render time", () => {
-    const scenario = createSandboxScenario({ squadSeed: 17, pinnedIds: ["char_208_melan"] });
+    const scenario = createSandboxScenario({ ...sandboxOptions, pinnedIds: ["char_208_melan"] });
     const runner = new BattleRunner(scenario.createInitialState());
     const projection = new SpineProjection(runner.currentState(), scenario.resolveSpineSkillSlot);
     const anchor = runner.currentState();
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(cardFor(anchor, "char_208_melan")),
-        tilePosition: [6, 4],
+        tilePosition: entranceTile(anchor),
         direction: "LEFT",
     });
     runner.setSpeed(2);
@@ -228,7 +229,7 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
         projection.ingest(state);
         const frame = projection.frame(runner.previousState(), 1);
         const enemy = [...units.all(state)].find(
-            (unit) => unit.definition.id === "enemy_1000_gopro",
+            (unit) => unit.side?.value === "ENEMY",
         );
         if (
             enemy !== undefined &&
@@ -245,17 +246,17 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
 test("SandboxController forwards paused command steps, clears stale Spine cues on seek/fork and retains the new fork's first tick", async () => {
     const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
     const scenario = createSandboxScenario({
-        squadSeed: 17,
+        ...sandboxOptions,
         pinnedIds: ["char_208_melan", "char_237_gravel"],
     });
     const controller = new SandboxController(scenario, () => {});
     const handlers = controller.buildInteractionHandlers();
-    controller.togglePause();
+    startPaused(controller);
     const deploy = (id) => {
         const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === id);
         assert.ok(card);
         controller.beginCardDrag(card, 0, 0, 1);
-        handlers.onDrop([6, 4]);
+        handlers.onDrop(deploymentTiles(controller.currentState(), id)[0]);
         handlers.onDirectionConfirm("LEFT");
     };
     const animationFrame = () =>

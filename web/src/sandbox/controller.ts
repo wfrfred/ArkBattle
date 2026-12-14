@@ -7,7 +7,11 @@ import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
-import { hasRange, hasRangeDefinition, resolveRangeTiles } from "arkbattle/core/unit/capability/range/index.js";
+import {
+    hasRange,
+    hasRangeDefinition,
+    resolveRangeTiles,
+} from "arkbattle/core/unit/capability/range/index.js";
 import {
     BoardPresentation,
     BoardStage,
@@ -74,8 +78,8 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
 export class SandboxController {
     private readonly runner: BattleRunner;
     private readonly presentation = new BoardPresentation();
-    private readonly spineProjection: SpineProjection;
-    private readonly scenario: SandboxScenario;
+    private spineProjection: SpineProjection;
+    private scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
     private stage: BoardStage | null = null;
@@ -93,17 +97,41 @@ export class SandboxController {
     private hoveredUnitKey: string | null = null;
     private draggingCard: DraggingCardState | null = null;
     private pendingDirection: PendingDirectionState | null = null;
+    private started = false;
+    private routePreview: readonly TileCoord[] = [];
 
     constructor(scenario: SandboxScenario, onUiChange: (snapshot: UiSnapshot) => void) {
         this.scenario = scenario;
         this.onUiChange = onUiChange;
         this.runner = new BattleRunner(scenario.createInitialState());
-        this.spineProjection = new SpineProjection(this.runner.currentState(), scenario.resolveSpineSkillSlot);
+        this.runner.setPaused(true);
+        this.spineProjection = new SpineProjection(
+            this.runner.currentState(),
+            scenario.resolveSpineSkillSlot,
+        );
         this.lastRevision = this.runner.timelineRevision();
     }
 
     currentState(): BattleState {
         return this.runner.currentState();
+    }
+
+    currentScenario(): SandboxScenario {
+        return this.scenario;
+    }
+
+    hasStarted(): boolean {
+        return this.started;
+    }
+
+    previewRoute(tiles: readonly TileCoord[]): void {
+        this.routePreview = tiles;
+    }
+
+    pauseForSetup(): void {
+        this.clearPlacement();
+        this.runner.setPaused(true);
+        this.emitUi();
     }
 
     readUiSnapshot(): UiSnapshot {
@@ -171,7 +199,15 @@ export class SandboxController {
         };
     }
 
-    beginCardDrag(card: DeckCardSummary, clientX: number, clientY: number, pointerId: number): void {
+    beginCardDrag(
+        card: DeckCardSummary,
+        clientX: number,
+        clientY: number,
+        pointerId: number,
+    ): void {
+        if (!this.started) {
+            return;
+        }
         const battle = this.runner.currentState();
         const validTiles = cards.positions(battle, card.ref);
         if (validTiles.length === 0) {
@@ -207,11 +243,15 @@ export class SandboxController {
     }
 
     togglePause(): void {
+        this.started = true;
+        this.routePreview = [];
         this.runner.togglePaused();
         this.emitUi();
     }
 
     stepOnce(): void {
+        this.started = true;
+        this.routePreview = [];
         this.runner.setPaused(true);
         this.stepRunnerOnce();
         this.presentation.advance(1 / TICKS_PER_SECOND);
@@ -233,13 +273,19 @@ export class SandboxController {
         this.emitUi();
     }
 
-    reset(): void {
+    reset(scenario = this.scenario): void {
+        const initial = scenario.createInitialState();
+        this.scenario = scenario;
+        this.hoveredTile = null;
+        this.hoveredUnitKey = null;
+        this.started = false;
+        this.routePreview = [];
         this.selectedUnitKey = null;
         this.clearPlacement();
-        this.runner.reset(this.scenario.createInitialState());
-        this.runner.setPaused(false);
+        this.runner.reset(initial);
+        this.runner.setPaused(true);
         this.presentation.reset();
-        this.spineProjection.reset(this.runner.currentState());
+        this.spineProjection = new SpineProjection(initial, scenario.resolveSpineSkillSlot);
         this.lastRevision = this.runner.timelineRevision();
         this.snapshotCache = null;
         this.emitUi();
@@ -382,7 +428,10 @@ export class SandboxController {
     }
 
     private buildOverlay(battle: BattleState): BoardOverlay {
-        const highlights: TileHighlight[] = [];
+        const highlights: TileHighlight[] = this.routePreview.map((position) => ({
+            position,
+            kind: "RANGE_SKILL",
+        }));
         let dragGhost: DragGhostOverlay | null = null;
 
         const dragging = this.draggingCard;
@@ -497,7 +546,8 @@ export class SandboxController {
 
                 const battle = this.runner.currentState();
                 const card = current.cardRef.get(battle);
-                const directions = tile === null ? [] : cards.directions(battle, current.cardRef, tile);
+                const directions =
+                    tile === null ? [] : cards.directions(battle, current.cardRef, tile);
                 if (tile === null || card === undefined || directions.length === 0) {
                     cancelPlacement();
 
@@ -523,7 +573,11 @@ export class SandboxController {
                         tile,
                         allowedDirections,
                         direction: null,
-                        previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
+                        previewRanges: buildPreviewRanges(
+                            battle.battlefield.map,
+                            tile,
+                            relativeRange,
+                        ),
                     },
                 };
                 this.emitUi();
