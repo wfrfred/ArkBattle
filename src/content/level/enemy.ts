@@ -14,6 +14,8 @@ import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
 import * as avengerParameters from "../enemies/avenger/parameters.js";
 import * as avenger from "../enemies/avenger/unit.js";
+import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js";
+import * as barrierDrone from "../enemies/barrier-drone/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
@@ -26,8 +28,12 @@ import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as dazzlingChefParameters from "../enemies/dazzling-chef/parameters.js";
+import * as dazzlingChef from "../enemies/dazzling-chef/unit.js";
 import * as deepSeaSliderParameters from "../enemies/deep-sea-slider/parameters.js";
 import * as deepSeaSlider from "../enemies/deep-sea-slider/unit.js";
+import * as defenseDroneParameters from "../enemies/defense-drone/parameters.js";
+import * as defenseDrone from "../enemies/defense-drone/unit.js";
 import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
 import * as delegationChampion from "../enemies/delegation-champion/unit.js";
 import * as delegationShieldbearerParameters from "../enemies/delegation-shieldbearer/parameters.js";
@@ -56,6 +62,8 @@ import * as festivalBalloonParameters from "../enemies/festival-balloon/paramete
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
 import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldguard/parameters.js";
 import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
+import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
+import * as frostDrone from "../enemies/frost-drone/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
 import * as gopnikParameters from "../enemies/gopnik/parameters.js";
@@ -80,6 +88,8 @@ import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowma
 import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
 import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
 import * as laughingSpectator from "../enemies/laughing-spectator/unit.js";
+import * as lookoutParameters from "../enemies/lookout/parameters.js";
+import * as lookout from "../enemies/lookout/unit.js";
 import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
@@ -164,6 +174,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case avengerParameters.enemyId:
             return avenger.create(avengerParameters.resolve(data));
 
+        case barrierDroneParameters.enemyId:
+        case barrierDroneParameters.proId:
+            return barrierDrone.create(barrierDroneParameters.resolve(data));
+
         case blazingOriginiumSlugParameters.enemyId:
         case blazingOriginiumSlugParameters.flamingId:
             return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
@@ -185,9 +199,15 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
 
+        case dazzlingChefParameters.enemyId:
+            return dazzlingChef.create(dazzlingChefParameters.resolve(data));
+
         case deepSeaSliderParameters.enemyId:
         case deepSeaSliderParameters.enrichedId:
             return deepSeaSlider.create(deepSeaSliderParameters.resolve(data));
+
+        case defenseDroneParameters.enemyId:
+            return defenseDrone.create(defenseDroneParameters.resolve(data));
 
         case delegationChampionParameters.enemyId:
             return delegationChampion.create(delegationChampionParameters.resolve(data));
@@ -239,6 +259,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case fieldArmyShieldguardParameters.enemyId:
             return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
 
+        case frostDroneParameters.enemyId:
+            return frostDrone.create(frostDroneParameters.resolve(data));
+
         case ghostLeaderParameters.enemyId:
             return ghostLeader.create(ghostLeaderParameters.resolve(data));
 
@@ -280,6 +303,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case laughingSpectatorParameters.enemyId:
             return laughingSpectator.create(laughingSpectatorParameters.resolve(data));
+
+        case lookoutParameters.enemyId:
+            return lookout.create(lookoutParameters.resolve(data));
 
         case lurkerParameters.enemyId:
             return lurker.create(lurkerParameters.resolve(data));
