@@ -12,4 +12,4 @@
 
 ## 卫戍协议入口
 
-悬赏 `enemyeffect_18_2` 直接指定本体。出餐终端 `enemy_10077_mpbarr` 的 Spawn 技能也引用该 ID，本次只接入独立实例，派生时点和路线继承留给终端。
+悬赏 `enemyeffect_18_2` 直接指定本体。[出餐终端](meal-terminal.md)的 Spawn 技能也会召唤同一 ID 的实例，召唤时点和路线继承由终端决定。

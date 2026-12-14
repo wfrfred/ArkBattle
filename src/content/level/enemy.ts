@@ -1,7 +1,8 @@
 import type { UnitDefinition } from "../../core/battle/schedule/index.js";
-import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
+import type { Lookup } from "../enemies/common/summon.js";
+import { readLifePointLoss } from "../enemies/common/parameters.js";
 import * as aberrantBeastParameters from "../enemies/aberrant-beast/parameters.js";
 import * as aberrantBeast from "../enemies/aberrant-beast/unit.js";
 import * as adventureSailorParameters from "../enemies/adventure-sailor/parameters.js";
@@ -42,6 +43,8 @@ import * as cabbageSeedParameters from "../enemies/cabbage-seed/parameters.js";
 import * as cabbageSeed from "../enemies/cabbage-seed/unit.js";
 import * as carrionHoundParameters from "../enemies/carrion-hound/parameters.js";
 import * as carrionHound from "../enemies/carrion-hound/unit.js";
+import * as casterSpeedboatParameters from "../enemies/caster-speedboat/parameters.js";
+import * as casterSpeedboat from "../enemies/caster-speedboat/unit.js";
 import * as catapultParameters from "../enemies/catapult/parameters.js";
 import * as catapult from "../enemies/catapult/unit.js";
 import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
@@ -166,6 +169,8 @@ import * as makeshiftCatapultParameters from "../enemies/makeshift-catapult/para
 import * as makeshiftCatapult from "../enemies/makeshift-catapult/unit.js";
 import * as mateoGuardParameters from "../enemies/mateo-guard/parameters.js";
 import * as mateoGuard from "../enemies/mateo-guard/unit.js";
+import * as mealTerminalParameters from "../enemies/meal-terminal/parameters.js";
+import * as mealTerminal from "../enemies/meal-terminal/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
 import * as mioParameters from "../enemies/mio/parameters.js";
@@ -174,6 +179,12 @@ import * as mirrorEyeParameters from "../enemies/mirror-eye/parameters.js";
 import * as mirrorEye from "../enemies/mirror-eye/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
 import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
+import * as mutantGiantRockSpiderParameters from "../enemies/mutant-giant-rock-spider/parameters.js";
+import * as mutantGiantRockSpider from "../enemies/mutant-giant-rock-spider/unit.js";
+import * as mutantRockSpiderParameters from "../enemies/mutant-rock-spider/parameters.js";
+import * as mutantRockSpider from "../enemies/mutant-rock-spider/unit.js";
+import * as mutantSandBeastParameters from "../enemies/mutant-sand-beast/parameters.js";
+import * as mutantSandBeast from "../enemies/mutant-sand-beast/unit.js";
 import * as netherseaSwarmcallerParameters from "../enemies/nethersea-swarmcaller/parameters.js";
 import * as netherseaSwarmcaller from "../enemies/nethersea-swarmcaller/unit.js";
 import * as novicePriestParameters from "../enemies/novice-priest/parameters.js";
@@ -294,6 +305,8 @@ import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/
 import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
 import * as windListenerParameters from "../enemies/wind-listener/parameters.js";
 import * as windListener from "../enemies/wind-listener/unit.js";
+import * as witheredApostleParameters from "../enemies/withered-apostle/parameters.js";
+import * as witheredApostle from "../enemies/withered-apostle/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
 import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
@@ -304,19 +317,17 @@ import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
     const notCountInTotal = fields.notCountInTotal;
-    const lifePointLoss = fields.lifePointReduce === undefined ? 1 : fields.lifePointReduce;
-    assertNonnegativeSafeInteger(lifePointLoss, "enemy lifePointReduce");
 
     return {
         notCountInTotal:
             notCountInTotal === undefined
                 ? false
                 : boolean(notCountInTotal, "enemy notCountInTotal"),
-        lifePointLoss,
+        lifePointLoss: readLifePointLoss(fields),
     };
 }
 
-function createDefinition(data: EnemyData): UnitDefinition {
+function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
     switch (data.id) {
         case aberrantBeastParameters.enemyId:
             return aberrantBeast.create(aberrantBeastParameters.resolve(data));
@@ -385,6 +396,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case carrionHoundParameters.enemyId:
         case carrionHoundParameters.proId:
             return carrionHound.create(carrionHoundParameters.resolve(data));
+
+        case casterSpeedboatParameters.enemyId:
+            return casterSpeedboat.create(casterSpeedboatParameters.resolve(data, lookup));
 
         case catapultParameters.enemyId:
         case catapultParameters.advancedId:
@@ -599,6 +613,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case mateoGuardParameters.enemyId:
             return mateoGuard.create(mateoGuardParameters.resolve(data));
 
+        case mealTerminalParameters.enemyId:
+            return mealTerminal.create(mealTerminalParameters.resolve(data, lookup));
+
         case militaryHoundParameters.enemyId:
         case militaryHoundParameters.advancedId:
             return militaryHound.create(militaryHoundParameters.resolve(data));
@@ -717,6 +734,20 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case seabornPredatorParameters.iridescentId:
             return seabornPredator.create(seabornPredatorParameters.resolve(data));
 
+        case mutantGiantRockSpiderParameters.enemyId:
+        case mutantGiantRockSpiderParameters.alphaId:
+            return mutantGiantRockSpider.create(
+                mutantGiantRockSpiderParameters.resolve(data, lookup),
+            );
+
+        case mutantRockSpiderParameters.enemyId:
+        case mutantRockSpiderParameters.alphaId:
+            return mutantRockSpider.create(mutantRockSpiderParameters.resolve(data, lookup));
+
+        case mutantSandBeastParameters.enemyId:
+        case mutantSandBeastParameters.alphaId:
+            return mutantSandBeast.create(mutantSandBeastParameters.resolve(data, lookup));
+
         case netherseaSwarmcallerParameters.enemyId:
         case netherseaSwarmcallerParameters.proId:
             return netherseaSwarmcaller.create(netherseaSwarmcallerParameters.resolve(data));
@@ -810,6 +841,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case windListenerParameters.enemyId:
             return windListener.create(windListenerParameters.resolve(data));
 
+        case witheredApostleParameters.enemyId:
+            return witheredApostle.create(witheredApostleParameters.resolve(data, lookup));
+
         case yetiSquadronParameters.enemyId:
             return yetiSquadron.create(yetiSquadronParameters.resolve(data));
 
@@ -828,7 +862,7 @@ function createDefinition(data: EnemyData): UnitDefinition {
 }
 
 export function createEnemyResolver(database: ReadonlyMap<string, JsonObject>): EnemyResolver {
-    return ({ id, level, overwrittenData }) => {
+    function record(id: string): JsonObject {
         const raw = database.get(id);
         if (raw === undefined) {
             throw new RangeError(`missing enemy database record ${id}`);
@@ -838,8 +872,14 @@ export function createEnemyResolver(database: ReadonlyMap<string, JsonObject>): 
             throw new TypeError(`enemy database record does not match requested ID ${id}`);
         }
 
-        const data = selectEnemyData(raw, level, overwrittenData);
+        return raw;
+    }
 
-        return { definition: createDefinition(data), ...readSpawnFacts(data.fields) };
+    const lookup: Lookup = (id) => selectEnemyData(record(id), 0);
+
+    return ({ id, level, overwrittenData }) => {
+        const data = selectEnemyData(record(id), level, overwrittenData);
+
+        return { definition: createDefinition(data, lookup), ...readSpawnFacts(data.fields) };
     };
 }

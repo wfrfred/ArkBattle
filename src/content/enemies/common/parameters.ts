@@ -20,6 +20,13 @@ import {
 } from "../../../data/json.js";
 import { parseTags } from "../../common/tags.js";
 
+export function readLifePointLoss(fields: JsonObject): number {
+    const loss = fields.lifePointReduce === undefined ? 1 : fields.lifePointReduce;
+    assertNonnegativeSafeInteger(loss, "enemy lifePointReduce");
+
+    return loss;
+}
+
 export function numeric(source: JsonObject, key: string, fallback?: number): number {
     const value = source[key] ?? fallback;
     assertNonnegativeNumber(value, `enemy ${key}`);

@@ -37,6 +37,6 @@ walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定
 - 活性源石 HP 周期伤害为 ENVIRONMENT，敌方深水为 DAMAGE；均禁本笔 HIT 而保留正常接收／Applied，不把地形、无来源或周期一概等同流失，见 [Resource](resource.md)。
 - 子 Effect 因 `CLEARED` 结束时，控制器只撤销指向该实例的接触记录；下次 Tick 若仍满足地形接触资格便重新安装，重置实例状态、计时。普通净化（PURIFIED／Anti）、自然到期及其他结束原因不自动撤销接触记录，连续的同参数接触不重新施加已经结束的子项；新的实际接触仍按地形原规则处理。不重播 Unit 入场或新增 Core 通知。
 - 停用控制器时，`onDisable` 清除接触记录并撤销烟雾、沼泽与深水的子 Effect。这三类子 Effect 还绑定控制器 Lifetime，控制器移除时仍存续的依赖在依赖结算阶段结束。活性源石的 Effect 不绑定控制器 Lifetime，离格、控制器停用或移除后保留，按自身期限结束。
-- 地穴由内容判断坠落资格并完整移除 Unit，不登记持续接触或安装子 Effect，空地变化在后续接触轮询重判。
+- 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。控制器只在同步移除期间登记当前坠落者的接触。死亡派生在 removing 中用 [isFalling](../../src/content/terrain/controller.ts) 区分坠落与同格的其他死亡，不按击杀者推断。
 
 各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](semantics.md)，独立结果的集中验收见 [Verification](verification.md)。

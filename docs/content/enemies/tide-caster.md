@@ -1,6 +1,6 @@
 # 控潮术师与领潮员
 
-[参数](../../../src/content/enemies/tide-caster/parameters.ts)和[本体](../../../src/content/enemies/tide-caster/unit.ts)支持卫戍协议 V3_1_1 非教学 ELEMENT 的 [`enemy_1161_tidmag`、`enemy_1161_tidmag_2`](../../research/evidence/enemy-e3-b-20261211/tables.json#L1643)，均为等级 0，未列静态出生。搭配敌人的投放归模式层。
+[参数](../../../src/content/enemies/tide-caster/parameters.ts)和[本体](../../../src/content/enemies/tide-caster/unit.ts)支持卫戍协议 V3_1_1 非教学 ELEMENT 的 [`enemy_1161_tidmag`、`enemy_1161_tidmag_2`](../../research/evidence/enemy-e3-b-20261211/tables.json#L1643)，均为等级 0，未列静态出生。[术师快艇](caster-speedboat.md)死亡可派生基础型控潮术师。搭配敌人的投放归模式层。
 
 [Default 远程攻击](../../research/evidence/enemy-e3-b-20261211/config.json#L2438)优先取阻挡者，否则在 2.2 范围内选地面或空中普通目标。Attack 原长 40 帧，第 17 帧发射，缩放上限 1。两型均免疫沉默。
 

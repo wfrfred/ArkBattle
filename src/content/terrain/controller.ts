@@ -311,9 +311,21 @@ function createContinuousController<P extends object, S extends object, T extend
     };
 }
 
+const holeControllerId = "terrain/hole/controller";
+
+function isHoleController(effect: Effect): effect is TerrainControllerEffect {
+    return effect.definition.id === holeControllerId;
+}
+
+export function isFalling(battle: BattleState, host: Ref<Unit>): boolean {
+    return effects
+        .forHost(battle, null)
+        .some((effect) => isHoleController(effect) && effect.state.contacts.has(host));
+}
+
 function createHoleController(indices: readonly number[] | null): TerrainControllerDefinition {
     return {
-        id: "terrain/hole/controller",
+        id: holeControllerId,
         group: null,
         initialize: () => ({ indices, contacts: new Map() }),
         onTick(battle, self) {
@@ -326,8 +338,20 @@ function createHoleController(indices: readonly number[] | null): TerrainControl
                 if (controller.get(battle)?.lifecycle !== "ACTIVE") {
                     break;
                 }
-                if (locate(battle, host) !== undefined) {
+
+                const contact = locate(battle, host);
+                if (contact !== undefined) {
+                    battle = setContact(battle, controller, host, {
+                        index: contact.index,
+                        effect: null,
+                    });
                     battle = units.remove(battle, host, { reason: "DEATH", killer: null });
+
+                    if (controller.get(battle) === undefined) {
+                        break;
+                    }
+
+                    battle = setContact(battle, controller, host, null);
                 }
             }
 
