@@ -255,6 +255,8 @@ import * as warfarin from "../../../dist/content/operators/medic/physician/warfa
 import * as warfarinUnit from "../../../dist/content/operators/medic/physician/warfarin/unit.js";
 import * as lumen from "../../../dist/content/operators/medic/therapist/lumen/parameters.js";
 import * as lumenUnit from "../../../dist/content/operators/medic/therapist/lumen/unit.js";
+import * as medicAmiya from "../../../dist/content/operators/medic/incantation-medic/amiya/parameters.js";
+import * as medicAmiyaUnit from "../../../dist/content/operators/medic/incantation-medic/amiya/unit.js";
 import * as amiya from "../../../dist/content/operators/caster/core-caster/amiya/parameters.js";
 import * as amiyaUnit from "../../../dist/content/operators/caster/core-caster/amiya/unit.js";
 import * as hoolheyak from "../../../dist/content/operators/caster/core-caster/hoolheyak/parameters.js";
@@ -440,6 +442,7 @@ const sixStarRoster = [
     entry(eyjafjallaTheHvitAska, eyjafjallaTheHvitAskaUnit, 1, ["uniequip_002_agoat2", "uniequip_003_agoat2"], 3, 90),
     entry(warfarin, warfarinUnit, 1, ["uniequip_002_bldsk"], 2, 80),
     entry(lumen, lumenUnit, 1, ["uniequip_002_lumen", "uniequip_003_lumen"], 3, 90),
+    entry(medicAmiya, medicAmiyaUnit, 1, ["uniequip_002_amiya3"], 2, 80),
     entry(amiya, amiyaUnit, 1, ["uniequip_002_amiya"], 3, 80),
     entry(hoolheyak, hoolheyakUnit, 1, ["uniequip_002_heyak", "uniequip_003_heyak", "uniequip_004_heyak"], 3, 90),
     entry(logos, logosUnit, 1, ["uniequip_002_logos", "uniequip_003_logos"], 3, 90),
