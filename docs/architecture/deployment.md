@@ -43,7 +43,7 @@ Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格�
 
 `dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡限制，初始化时检查 ID 唯一。实例持有选卡与[动态部署限制](../../src/core/battle/deployment/deck/card/restriction.ts)，部署限制和投放行为覆盖初始为空。
 
-Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 `card.advance` 提交计时变化，再执行 `Definition.onTick`。[Card 操作](../../src/core/battle/deployment/deck/card/operations.ts)
+Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 [card.advance](../../src/core/battle/deployment/deck/card/operations.ts) 依次推进 Supply、派发 `card.tick`、执行 `Definition.onTick`。
 
 Supply 的库存、计时和 Contribution 操作保留 `Card<S, P>` 的私有状态和策略类型。调用者可以组合多项修改，再通过 `deck.replace(battle, card)` 按 Ref 写回。如果中途有其他操作更新了同一张卡，从最新 BattleState 重新取卡后再修改。[Supply 操作](../../src/core/battle/deployment/deck/card/supply/operations.ts) · [Deck 写回](../../src/core/battle/deployment/deck/operations.ts)
 
@@ -228,7 +228,9 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 每张卡保存一个 `cooldown`，记录当前段的剩余 Tick。DEFAULT 在 Draw 时开始冷却，普通离场保留库存。默认消耗为零的 Card（如风雪之眼）普通部署不扣库存，仍启动冷却；库存容量不限不等于免消耗。见[原生策略与消费行为](../research/cases/24-deployment-cost-and-supply.md#计时与消耗是不同的原生维度)。UNIQUE 普通离场立即归还一份库存并开始冷却。两种策略的普通手动部署都要求冷却到零。QUEUED 普通离场追加一份待恢复库存，已在推进的恢复段保留余时。QUEUED 的可用库存可以在恢复期间部署。
 
-调度器每 Tick 通过 Deck 逐张调用 `card.advance`。Card 先推进库存和冷却，再用已发布的状态执行 `Definition.onTick`。暂停保留余时。QUEUED 中一段到期时，将一份从 `pending` 移到 `stock`，必要时用有效时长开始下一段。每次推进最多恢复一份，包括零时长。`setCooldown`、`reduceCooldown` 只改当前余时，设置为零后由下一次正常推进结算队列。时长 Contribution 作用于未来段。
+调度器每 Tick 通过 Deck 逐张调用 `card.advance`。Supply 暂停时保留余时。QUEUED 中一段到期时，将一份从 `pending` 移到 `stock`，必要时用有效时长开始下一段。每次推进最多恢复一份，包括零时长。`setCooldown`、`reduceCooldown` 只改当前余时，设置为零后由下一次正常推进结算队列。时长 Contribution 作用于未来段。
+
+Supply 写回后，当前牌派发一次 [`card.tick`](../../src/core/battle/deployment/deck/card/hook.ts)。暂停或库存、冷却未变化时也派发。载荷固定为此时的 Card，监听者通过 `card.setHook` 和 `card.removeHook` 登记与撤销。要接续上一项的修改，从最新 BattleState 按 Ref 重读。派发结束后，`Definition.onTick` 取得最新 Card。直接写回 Card 或回收库存不会额外派发 Tick。
 
 持有上限和在场上限使用各自的 Contribution。有效上限取非负整数，`null` 表示不限。`supply.total(card)` 返回总持有量，`supply.remaining(card)` 返回还能增加的份数，不限量时返回 `null`。持有上限降低时同步裁剪总持有量，优先保留待恢复份数。若裁掉最后一份待恢复库存，则清除当前计时与暂停状态。在场上限用于后续部署资格，已部署单位由内容决定是否召回。
 

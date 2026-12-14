@@ -48,6 +48,7 @@ accepts 只读。通知使用 void；取消、固定数值等工作值转换由�
 | [Effect started](effect.md#同宿主开始通知) | 独立新实例在 onInstall 后、组件和生效前通知同宿主其他有效 Effect。逐项重读监听资格，输入结束或不可用时停止。 |
 | Unit entered／tick | 固定候选，每项前要求当前宿主 ACTIVE |
 | [Deck cardAdded](deployment.md#新牌登记) | 新牌、完整顺序和 Lifetime 登记后派发。新牌载荷固定，逐项复查最新 Deck 监听。 |
+| [Card tick](deployment.md#库存与计时) | Supply 写回后、Definition.onTick 前逐卡派发。固定该牌的更新快照，逐项复查最新监听。暂停只影响 Supply 自动推进。 |
 | [Card unitInitHooks](deployment.md#初始化快照) | 部署支付前或场下查询开始时固定全部条目。Unit 登记后、入场或查询前派发，逐项检查 ACTIVE，按 Ref 读取最新 Unit。 |
 | Card beforeDeploy | 仅在 Card 创建 Unit 时派发。提交本次消费后、Unit.initialize 前从 Card 读取 `card.beforeDeploy`，固定 DeployRequest，接续 Unit.Input。独立 Draw 与无实体投放不派发 |
 | Unit removing | 使用首次结束快照与输入构造 Departure，在发布 ENDING 后执行，早于 Lifetime 自动请求依赖者结束 |

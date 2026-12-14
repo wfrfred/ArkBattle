@@ -8,7 +8,9 @@
 
 - 正常消化结束，按这张卡当时的再部署时间重新开始完整冷却。
 - 首次卡牌更新前提前中断，保留回收产生的原冷却。
-- 已经历更新再中断，旧冷却已失效，下一次未暂停的更新即可就绪。项目在部署更新后的效果阶段维持两 Tick 余量，避免下一轮部署更新中途显示就绪。提前解锁时只留一 Tick，不改其他来源的暂停或部署限制。依据见 [Case 114](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L5)。
+- 已经历更新再中断，旧冷却已失效，下一次未暂停的更新即可就绪。提前解救只移除本次监听和部署限制，不改其他来源的暂停或部署限制。依据见 [Case 114](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L5)。
+
+吞食期间通过 [`card.tick`](../../architecture/deployment.md#库存与计时) 在每次 Supply 更新后把当前冷却设为 1 Tick，暂停期间也执行。若其他效果在该监听之后把余时削减到零，并在同一 Tick 提前解救，可能提前 1 Tick 就绪。项目接受这处差异。
 
 [释放至收招](../../research/evidence/enemy-e6-a-20261211/config.json#L4410)自缚、免疫失衡、晕眩、浮空、冻结和睡眠。吞食命中后按[模板 1742](../../research/evidence/enemy-e6-a-20261211/config.json#L30750)在攻击结束时转入 `Eat`，持续 20 秒，期间[另免疫恐惧](../../research/evidence/enemy-e6-a-20261211/config.json#L8395)。按[模板 1743](../../research/evidence/enemy-e6-a-20261211/config.json#L30844)区分正常结束和倒下。项目按 EnemySkill 的沉默配置阻止消化起手，解除后重试。行动取消按提前中断处理，`Attack_Idle` 循环和 `Attack_End` 不另延长卡牌锁。
 

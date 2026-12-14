@@ -41,10 +41,12 @@ export {
 export { deploy, draw, standardDeployment, unitDeployment, setState } from "./operations.js";
 
 export {
+    tick,
     beforeDeploy,
     unitInitHooks,
     setHook,
     removeHook,
+    type TickHook,
     type BeforeDeployHook,
     type UnitInitHook,
 } from "./hook.js";

@@ -1071,17 +1071,22 @@ test("queued recovery preserves the current interval and transfers at most one a
                     activeLimit: null,
                     cooldown: 2,
                 },
+                initialize: current => ({ state: current, value: { samples: [] } }),
                 onTick(current, self) {
-                    observedStock = {
-                        self: self.supply.stock,
-                        registered: cards.ref(self).get(current).supply.stock,
-                    };
+                    observedStock = self.state.samples;
                     return current;
                 },
             },
         }],
     });
     const card = cards.ref([...cards.all(state)][0]);
+    state = cards.setHook(state, card, cards.tick, {
+        id: "record-stock", priority: 0,
+        invoke(current, self) {
+            const samples = [...self.state.samples, self.supply.stock];
+            return { state: cards.setState(current, card, { samples }), value: undefined };
+        },
+    });
     const assertSupply = (expected) => {
         const { stock, pending, cooldown } = card.get(state).supply;
         assert.deepEqual({ stock, pending, cooldown }, expected);
@@ -1108,7 +1113,7 @@ test("queued recovery preserves the current interval and transfers at most one a
     state = step(state, []);
     assertSupply({ stock: 1, pending: 2, cooldown: 4 });
     assertSelection(state, card, true);
-    assert.deepEqual(observedStock, { self: 1, registered: 1 });
+    assert.deepEqual(observedStock, [0, 0, 0, 1]);
 
     const next = { card, tilePosition: [2, 1], direction: null, quote: null };
     const deployed = deployUnit(state, next);

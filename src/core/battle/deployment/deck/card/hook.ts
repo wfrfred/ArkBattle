@@ -1,5 +1,5 @@
 import type { Entry } from "../../../../common/collection/entries.js";
-import type { Ref } from "../../../../common/ref.js";
+import { ref, type Ref } from "../../../../common/ref.js";
 import { replaceIn } from "../../../../common/object.js";
 import * as hooks from "../../../../hook.js";
 import type { Input as UnitInput } from "../../../../unit/initialize.js";
@@ -8,6 +8,10 @@ import type { Result, State as BattleState } from "../../../state.js";
 import type { DeployRequest } from "./request.js";
 import { replace } from "../operations.js";
 import type { Card, UnitDefinition } from "./card.js";
+
+export type TickHook = hooks.Hook<Card, void>;
+
+export const tick = hooks.key<TickHook, Card>("card.tick");
 
 export type BeforeDeployHook = hooks.Hook<DeployRequest, UnitInput<UnitDefinition>>;
 
@@ -41,7 +45,21 @@ export function removeHook<H extends Entry>(
     return next === self ? battle : replace(battle, next);
 }
 
-export function dispatch(
+export function dispatchTick(battle: BattleState, self: Card): BattleState {
+    const candidates = self.hooks.get(tick);
+    if (candidates.length === 0) {
+        return battle;
+    }
+
+    const reference = ref(self);
+
+    return hooks.dispatch(battle, self, undefined, {
+        candidates: () => candidates,
+        find: (current, id) => reference.get(current)!.hooks.find(tick, id),
+    }).state;
+}
+
+export function dispatchBeforeDeploy(
     battle: BattleState,
     request: DeployRequest,
     input: UnitInput<UnitDefinition>,

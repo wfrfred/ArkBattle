@@ -14,7 +14,7 @@ import {
 import { Hooks } from "../../../dist/core/hook.js";
 import { cancelForUnit } from "../../../dist/core/unit/capability/action/index.js";
 import { unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
-import { remove, removing } from "../../../dist/core/unit/index.js";
+import { remove, removing, setHook, tick, update } from "../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { battle } from "../../helpers/battle.js";
 import { createCardDefinition } from "../../helpers/deployable.js";
@@ -105,11 +105,21 @@ test("Eat starts a full redeployment clock at completion using the current card 
     assert.equal(cards.canDeploy(advanceTo(finished, 676), request(card)), true);
 });
 
-test("Death before the first card update leaves the recycled cooldown intact", () => {
+test("the first card update determines which cooldown survives an early rescue", () => {
     const { state, card, ref } = encounter();
-    const released = remove(advanceTo(state, 25), ref, { reason: "DEATH", killer: null });
+    const bitten = advanceTo(state, 25);
+    const rescue = current => remove(current, ref, { reason: "DEATH", killer: null });
+    const released = rescue(bitten);
     assert.equal(cards.canDeploy(advanceTo(released, 84), request(card)), false);
     assert.equal(cards.canDeploy(advanceTo(released, 85), request(card)), true);
+
+    const between = update(bitten, ref, setHook(tick, {
+        id: "rescue-before-effects", priority: 0,
+        invoke: current => ({ state: rescue(current), value: undefined }),
+    }));
+    const freed = advanceTo(between, 26);
+    assert.equal(cards.canDeploy(freed, request(card)), false);
+    assert.equal(cards.canDeploy(advanceTo(freed, 27), request(card)), true);
 });
 
 test("Death during digestion invalidates only this plant's timer and keeps unrelated locks", () => {
@@ -148,9 +158,9 @@ test("Swallowing resists displacement, Eat adds fear immunity and interruption r
 
 test("A separate card pause survives interrupted digestion", () => {
     const { state, card, ref } = encounter();
-    const held = advanceTo(state, 46);
+    const held = advanceTo(state, 25);
     const paused = replace(held, cards.supply.setPaused(card.get(held), true));
-    const released = cancelForUnit(paused, ref, "INTERRUPTED");
+    const released = cancelForUnit(advanceTo(paused, 46), ref, "INTERRUPTED");
     const waiting = advanceTo(released, 48);
     assert.equal(cards.canDeploy(waiting, request(card)), false);
     const resumed = replace(waiting, cards.supply.setPaused(card.get(waiting), false));

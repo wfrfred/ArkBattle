@@ -18,7 +18,7 @@ import { consume, enqueue, recharge, setCooldown } from "./supply/operations.js"
 import { isReady, resolveCooldown } from "./supply/query.js";
 import type { DeployRequest } from "./request.js";
 import { admittedCard, authorized, canPlaceUnit, defaultQuote } from "./query.js";
-import { dispatch as prepareDeployment, unitInitHooks } from "./hook.js";
+import { dispatchBeforeDeploy, dispatchTick, unitInitHooks } from "./hook.js";
 import { registerUnit } from "./unit.js";
 import * as dp from "../../dp/operations.js";
 import * as slot from "../../slot/operations.js";
@@ -100,7 +100,7 @@ function placeUnit(battle: BattleState, request: DeployRequest): Result<Ref<Unit
 
     battle = slot.occupy(battle, quote.slots);
     battle = draw(battle, request.card, quote.stock);
-    const prepared = prepareDeployment(battle, request, {
+    const prepared = dispatchBeforeDeploy(battle, request, {
         definition: self.unitDefinition,
         position: Tile.center(request.tilePosition),
         initial: {
@@ -196,9 +196,10 @@ export function advance(battle: BattleState, reference: Ref<Card>): BattleState 
     }
 
     battle = replace(battle, next);
+    battle = dispatchTick(battle, next);
 
     const onTick = next.definition.onTick as
         ((battle: BattleState, self: Card) => BattleState) | undefined;
 
-    return onTick?.(battle, next) ?? battle;
+    return onTick?.(battle, reference.get(battle)!) ?? battle;
 }
