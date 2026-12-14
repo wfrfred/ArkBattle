@@ -55,7 +55,8 @@ export function pollute(
             const tile = get(battle.battlefield.map, World.toTile(unit.position));
             const power = tile?.state.elevation === "LOWLAND" ? lowland : highland;
             const request = damage.createRequest({
-                source: self.source,
+                source: self.source?.get(battle)?.lifecycle === "ACTIVE" ? self.source : null,
+                killer: self.source,
                 target,
                 attackType: "BUFF",
                 attackHit: null,
@@ -64,7 +65,7 @@ export function pollute(
                 parameters: { type: "TRUE", attack: { power } },
             });
 
-            // Fixed base power skips calculation while retaining the actual source for output.
+            // 固定威力跳过公式阶段，仍接受在场来源的输出修正。
             return damage.apply(
                 damage.output({
                     state: battle,

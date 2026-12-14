@@ -18,7 +18,9 @@
 
 逐腐兽 `enemy_1270_nhstlk` 两型实际 Holder2846：10s DOT、首次等待1s、固定100/150法伤，NoSourceDamage MAGICAL/BUFF、applyWay NONE、`_isUndeadable=true`、`_setOriginalSource=false`，不是 skip 或保留真实来源的公式解耦。经过正常计算及接收后每笔非致命，保留接收工作值、在实际 HP 提交阶段按 latest previous 限制该笔扣量。可用现 `vitality.lossCommitting` 精确 request scoped Hook（结束立即撤，嵌套其他笔不继承），不是常驻不死、#8初始FIXED或#22公式源。例：满血10收到100 normal damage，报告保留而最终扣9；另一笔正常伤害不受前者保护。
 
-同模板 event6 ON_APPLYING_MODIFIER 的 IsHeal→FinishBuff，沿 [Case29](29-hp-and-ep-healing-settlement.md) 的普通治疗接收阶段，收到已准入对应 HEAL 包即可结束精确 DOT（满血零实回复亦非理由延后）；EP恢复与自然恢复非 ordinary HP healing。仍遵现项目普通治疗/禁止选择政策，零输入与特殊取消的未核边界不推成全治疗均解除。已有 hp increase receiving 与精确 Effect Ref 有足够构件。枯朽战士死亡后独立8s污染弹、对高台固定真伤，以及战车独立固定纯伤污染区域应保留死亡后 Effect/Projectile/lifetime，非敌人必须活着才有伤，也不为其构造跨来源新协议。
+同模板 event6 ON_APPLYING_MODIFIER 的 IsHeal→FinishBuff，沿 [Case29](29-hp-and-ep-healing-settlement.md) 的普通治疗接收阶段，收到已准入对应 HEAL 包即可结束精确 DOT（满血零实回复亦非理由延后）；EP恢复与自然恢复非 ordinary HP healing。仍遵现项目普通治疗/禁止选择政策，零输入与特殊取消的未核边界不推成全治疗均解除。已有 hp increase receiving 与精确 Effect Ref 有足够构件。
+
+[枯朽战士的死亡污染](../evidence/enemy-e3-b-20261211/config.json#L21397)和[战车的污染弹](../evidence/enemy-e3-c-20261211/config.json#L22298)共用 `polluted_area`。两档固定真伤均取 `SOURCE`。按[客户端指纹](../evidence/projectile-source-20261212/archive.json#L14)核对，#73507 分别传入施放者和弹体，每次触发时 `Buff.get_source` #66564 按[实例身份](18-projectile-source-and-target-lifecycles.md#L45)读取施放者。HP 已归零但尚未回收时仍可能带源。身份失效后，`FixedValueDamage.Execute` #100315 从有源的 #80571 转入无源分支 #80569，固定伤害仍可结算。未实测具体哪一跳跨过回收，也未由此推断击杀奖励。
 
 ## 4. 实际地形、次数生命伴生和动态池
 

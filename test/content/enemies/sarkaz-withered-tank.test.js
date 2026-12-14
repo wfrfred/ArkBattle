@@ -1,6 +1,8 @@
 // Contract: [Sarkaz Withered Tank](../../../docs/content/enemies/sarkaz-withered-tank.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { targetApplied } from "../../../dist/core/battle/resource/hp/damage/index.js";
+import { Hooks } from "../../../dist/core/hook.js";
 import * as projectiles from "../../../dist/core/projectile/index.js";
 import { remove } from "../../../dist/core/unit/index.js";
 import { battle } from "../../helpers/battle.js";
@@ -37,12 +39,28 @@ test("the tank spends full SP on parallel shells and only normal releases rechar
     assert.equal(airborne.ref.get(after).vitality.health.hp, 9900);
 });
 
-test("a lost tank target leaves the input point for pollution", () => {
+test("pollution at a lost target's position keeps kill credit when the tank dies", () => {
     const primary = target(battle(), [3, 1], { side: { value: "ALLY" } });
     const tank = spawnEnemy(primary.state, "enemy_1272_nhtank", "WALK", { destination: null });
     const windup = advanceTo(tank.state, 5);
     const gone = remove(windup, primary.ref, { reason: "RETREAT" });
-    const next = target(gone, [4, 1], { side: { value: "ALLY" } });
+    const pulses = [];
+    const next = target(gone, [4, 1], {
+        side: { value: "ALLY" },
+        hooks: Hooks.empty().set(targetApplied, {
+            id: "pollution",
+            priority: 0,
+            accepts: (_, { request }) => request.attackType === "BUFF",
+            invoke(state, { request }) {
+                pulses.push(request);
+                return { state, value: undefined };
+            },
+        }),
+    });
     const impact = advanceTo(next.state, 65);
     assert.equal(next.ref.get(impact).vitality.health.hp, 9950);
+    assert.equal(pulses[0].source, tank.ref);
+    advanceTo(remove(impact, tank.ref, { reason: "DEATH", killer: null }), 95);
+    assert.equal(pulses[1].source, null);
+    assert.equal(pulses[1].killer, tank.ref);
 });
