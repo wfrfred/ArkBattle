@@ -50,6 +50,7 @@ Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`startup`、`canActi
 | 红字、MISS 等特殊数字 | 仅在已知相应显示资格与实际结算原因时显示。 | 待核实。现有 DAMAGE Event 的零值不区分取消或其原因，只能作中性数值等回退，不能擅自标为 MISS、暴击或 BLOCKED。 |
 | 元素损伤／恢复数字 | 如需辅助观察，读 EP Event 的实际变化，区别于元素 HP 伤害。 | 自定义，当前 `EP ±n` 文本；不要求常驻。 |
 | 技能发动、元素爆发 | 实际发生时的动画、声音或特效；爆发表现区分类型。 | 参考 AUE、Stronghold；资源缺失时允许简单特效或明确标注的自定义文字。当前 `SKILL`、`… BURST` 文本是回退候选。 |
+| 泥岩 S2 | 正面和背面均播放[原生旋转动作 `Skill_1`](../docs/research/evidence/action-timing-20261014/records.json#L31857)。 | 本地 Spine 清单适配时纠正误指向 S3 的旧映射，保留 S2 技能槽与结算时序。 |
 | 攻击、弹道与命中 | 按实际 Action、Projectile、Event 表现；发生时点与持续的状态分开。 | 无对应模型／特效时使用简单几何动画或闪色。当前程序化模型有攻击脉冲、白闪，Spine 命中反馈尚未完整；零值 DAMAGE 也会生成 `UNIT_HIT`，其闪白不能证明实际命中或 HP 损失，需明确回退语义。 |
 
 瞬时输出按每个已结算 Tick 消费一次。既有 Event 契约没有某项事实时，先说明当前表现边界；若实际功能确实要求增加事实，再单独决定合适的输出位置与字段，而不是提前复制全部结算报告或设计事件总线。具体参见 [Event](../docs/architecture/event.md)。

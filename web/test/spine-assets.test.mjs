@@ -116,6 +116,14 @@ test("local Spine normalization and serving only include complete manifest-liste
             bounds: { x: -4, y: 0, width: 80, height: 100 },
         });
         const back = model(root, "spine/op/char-fixture/back");
+        const mudrock = model(root, "spine/op/char_311_mudrok/front", {
+            anims: {
+                skills: {
+                    0: { loop: "Skill_1" },
+                    1: { begin: "Skill_2_Begin", loop: "Skill_2_Attack", end: "Skill_2_End" },
+                },
+            },
+        });
         const enemy = model(root, "spine/enemy/enemy-fixture");
         const token = model(root, "local/spine/token/token-fixture");
         const external = model(root, "spine/escape");
@@ -136,6 +144,7 @@ test("local Spine normalization and serving only include complete manifest-liste
             JSON.stringify({
                 chars: {
                     "char-fixture": { avatar: "/assets/not-served.png", spine: { front, back } },
+                    char_311_mudrok: { spine: { front: mudrock } },
                     "escape-fixture": { spine: { front: external } },
                 },
                 enemies: { "enemy-fixture": { spine: enemy } },
@@ -178,6 +187,7 @@ test("local Spine normalization and serving only include complete manifest-liste
         const source = createLocalSpineAssets(root);
         assert.deepEqual(Object.keys(source.manifest.units), [
             "char-fixture",
+            "char_311_mudrok",
             "enemy-fixture",
             "token-fixture",
         ]);
@@ -198,6 +208,9 @@ test("local Spine normalization and serving only include complete manifest-liste
             bounds: { x: -4, y: 0, width: 80, height: 100 },
         });
         assert.equal(char.back.skeleton, "spine/op/char-fixture/back/skeleton.skel");
+        assert.deepEqual(source.manifest.units.char_311_mudrok.front.animations.skills[1], {
+            loop: "Skill_1",
+        });
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScale, 0.7);
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScaleY, 1.26);
         assert.equal(source.manifest.units["enemy-fixture"].front.stats, undefined);
@@ -207,7 +220,7 @@ test("local Spine normalization and serving only include complete manifest-liste
         );
         assert.equal(source.manifest.units["token-fixture"].front.modelScale, undefined);
         assert.equal("runtime" in source.manifest, false);
-        assert.equal(source.files.size, 12);
+        assert.equal(source.files.size, 15);
         const middleware = createSpineAssetMiddleware(root);
         const manifest = await request(middleware, `${SPINE_ASSET_PREFIX}manifest.json`);
         assert.equal(manifest.status, 200);

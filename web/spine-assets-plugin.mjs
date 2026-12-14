@@ -187,6 +187,15 @@ export function createLocalSpineAssets(spineRoot) {
             continue;
         }
         const back = model(root, variants.back, files);
+        if (id === "char_311_mudrok") {
+            // The legacy manifest assigns S3's stance to S2. skchr_mudrok_2 uses Skill_1.
+            for (const view of [front, back]) {
+                const skills = view?.animations.skills;
+                if (skills?.[0]?.loop === "Skill_1" && skills[1]?.loop === "Skill_2_Attack") {
+                    skills[1] = { loop: "Skill_1" };
+                }
+            }
+        }
         units.set(id, { front, ...(back ? { back } : {}) });
     }
     for (const [category, isEnemy] of [
