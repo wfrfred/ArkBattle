@@ -83,6 +83,10 @@ import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
 import * as dorReplica from "../enemies/dor-replica/unit.js";
+import * as dublinnFlamechaserParameters from "../enemies/dublinn-flamechaser/parameters.js";
+import * as dublinnFlamechaser from "../enemies/dublinn-flamechaser/unit.js";
+import * as dublinnFlamechaserGuardParameters from "../enemies/dublinn-flamechaser-guard/parameters.js";
+import * as dublinnFlamechaserGuard from "../enemies/dublinn-flamechaser-guard/unit.js";
 import * as dublinnGuardParameters from "../enemies/dublinn-guard/parameters.js";
 import * as dublinnGuard from "../enemies/dublinn-guard/unit.js";
 import * as dublinnHeavyDefenderParameters from "../enemies/dublinn-heavy-defender/parameters.js";
@@ -125,6 +129,8 @@ import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
 import * as gopnikParameters from "../enemies/gopnik/parameters.js";
 import * as gopnik from "../enemies/gopnik/unit.js";
+import * as gravekeeperGargoyleParameters from "../enemies/gravekeeper-gargoyle/parameters.js";
+import * as gravekeeperGargoyle from "../enemies/gravekeeper-gargoyle/unit.js";
 import * as guerrillaShieldguardParameters from "../enemies/guerrilla-shieldguard/parameters.js";
 import * as guerrillaShieldguard from "../enemies/guerrilla-shieldguard/unit.js";
 import * as guiltyDesignerParameters from "../enemies/guilty-designer/parameters.js";
@@ -209,6 +215,8 @@ import * as possessedSoldierParameters from "../enemies/possessed-soldier/parame
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
 import * as prisonerParameters from "../enemies/prisoner/parameters.js";
 import * as prisoner from "../enemies/prisoner/unit.js";
+import * as protagonistParameters from "../enemies/protagonist/parameters.js";
+import * as protagonist from "../enemies/protagonist/unit.js";
 import * as ragingBoarParameters from "../enemies/raging-boar/parameters.js";
 import * as ragingBoar from "../enemies/raging-boar/unit.js";
 import * as rapidCrossbowmanParameters from "../enemies/rapid-crossbowman/parameters.js";
@@ -255,10 +263,14 @@ import * as sarkazWitheredWarriorParameters from "../enemies/sarkaz-withered-war
 import * as sarkazWitheredWarrior from "../enemies/sarkaz-withered-warrior/unit.js";
 import * as scorchingVineParameters from "../enemies/scorching-vine/parameters.js";
 import * as scorchingVine from "../enemies/scorching-vine/unit.js";
+import * as seaSkimmerParameters from "../enemies/sea-skimmer/parameters.js";
+import * as seaSkimmer from "../enemies/sea-skimmer/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as shanhaiLeaderParameters from "../enemies/shanhai-leader/parameters.js";
 import * as shanhaiLeader from "../enemies/shanhai-leader/unit.js";
+import * as sharphelmKnightParameters from "../enemies/sharphelm-knight/parameters.js";
+import * as sharphelmKnight from "../enemies/sharphelm-knight/unit.js";
 import * as simulatedBlackCloudParameters from "../enemies/simulated-black-cloud/parameters.js";
 import * as simulatedBlackCloud from "../enemies/simulated-black-cloud/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
@@ -275,6 +287,8 @@ import * as simulatedSpineParameters from "../enemies/simulated-spine/parameters
 import * as simulatedSpine from "../enemies/simulated-spine/unit.js";
 import * as simulatedThicketParameters from "../enemies/simulated-thicket/parameters.js";
 import * as simulatedThicket from "../enemies/simulated-thicket/unit.js";
+import * as sinfulChimeraParameters from "../enemies/sinful-chimera/parameters.js";
+import * as sinfulChimera from "../enemies/sinful-chimera/unit.js";
 import * as snowChildParameters from "../enemies/snow-child/parameters.js";
 import * as snowChild from "../enemies/snow-child/unit.js";
 import * as sodaBottleParameters from "../enemies/soda-bottle/parameters.js";
@@ -466,6 +480,13 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case dorReplicaParameters.enemyId:
             return dorReplica.create(dorReplicaParameters.resolve(data));
 
+        case dublinnFlamechaserParameters.enemyId:
+        case dublinnFlamechaserParameters.advancedId:
+            return dublinnFlamechaser.create(dublinnFlamechaserParameters.resolve(data));
+
+        case dublinnFlamechaserGuardParameters.enemyId:
+            return dublinnFlamechaserGuard.create(dublinnFlamechaserGuardParameters.resolve(data));
+
         case dublinnGuardParameters.enemyId:
         case dublinnGuardParameters.proId:
             return dublinnGuard.create(dublinnGuardParameters.resolve(data));
@@ -538,6 +559,10 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case gopnikParameters.enemyId:
         case gopnikParameters.enhancedId:
             return gopnik.create(gopnikParameters.resolve(data));
+
+        case gravekeeperGargoyleParameters.enemyId:
+        case gravekeeperGargoyleParameters.advancedId:
+            return gravekeeperGargoyle.create(gravekeeperGargoyleParameters.resolve(data));
 
         case guerrillaShieldguardParameters.enemyId:
             return guerrillaShieldguard.create(guerrillaShieldguardParameters.resolve(data));
@@ -651,6 +676,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case prisonerParameters.experiencedId:
             return prisoner.create(prisonerParameters.resolve(data));
 
+        case protagonistParameters.enemyId:
+            return protagonist.create(protagonistParameters.resolve(data));
+
         case ragingBoarParameters.enemyId:
             return ragingBoar.create(ragingBoarParameters.resolve(data));
 
@@ -730,6 +758,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case scorchingVineParameters.enemyId:
             return scorchingVine.create(scorchingVineParameters.resolve(data));
 
+        case seaSkimmerParameters.enemyId:
+            return seaSkimmer.create(seaSkimmerParameters.resolve(data));
+
         case seabornPredatorParameters.enemyId:
         case seabornPredatorParameters.iridescentId:
             return seabornPredator.create(seabornPredatorParameters.resolve(data));
@@ -769,6 +800,10 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case shanhaiLeaderParameters.proId:
             return shanhaiLeader.create(shanhaiLeaderParameters.resolve(data));
 
+        case sharphelmKnightParameters.enemyId:
+        case sharphelmKnightParameters.captainId:
+            return sharphelmKnight.create(sharphelmKnightParameters.resolve(data));
+
         case simulatedBlackCloudParameters.enemyId:
             return simulatedBlackCloud.create(simulatedBlackCloudParameters.resolve(data));
 
@@ -792,6 +827,10 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case simulatedThicketParameters.enemyId:
             return simulatedThicket.create(simulatedThicketParameters.resolve(data));
+
+        case sinfulChimeraParameters.enemyId:
+        case sinfulChimeraParameters.proId:
+            return sinfulChimera.create(sinfulChimeraParameters.resolve(data));
 
         case snowChildParameters.enemyId:
             return snowChild.create(snowChildParameters.resolve(data));

@@ -67,6 +67,7 @@
 
 | 优先级 | 机制 | 依据与顺序 |
 | ---: | --- | --- |
+| 3000 | [次数生命](../../src/content/common/effects/hit-count.ts) | 项目。按[每击固定提交](../research/cases/11-damage-apply-and-hp-application.md#L82)先换算为一击，再判断致命和复生，不改写接收量。 |
 | 3000 | [逐腐兽流血](../../src/content/enemies/carrion-hound/bleeding.ts) | [本笔流血非致命](../content/enemies/carrion-hound.md)。项目把限额排在余烬、重生等致命反应之前，仅匹配本次请求。 |
 | 2000 | [史尔特尔余烬](../../src/content/operators/guard/arts-fighter/surtr/talent.ts) | 原生。[surtr_t_2](../research/evidence/reception-stages-20261115/content/inventory.json#L3379)先于普通归零干预。 |
 | 2000 | [Mon3tr S3](../../src/content/operators/medic/chain-medic/mon3tr/s3/assault.ts) | 项目，提前的必要性待核。[原生模板](../research/evidence/reception-stages-20261115/content/inventory.json#L53735)为 0，[创建时未覆盖](../research/evidence/b4-chain-medic-20261211/holder.json#L909)。项目保存致命伤前的生命比例，等提交后返程。 |

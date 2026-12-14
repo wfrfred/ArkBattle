@@ -8,6 +8,7 @@ import * as effects from "../../../../../core/effect/index.js";
 import { profession } from "../../../../../core/unit/capability/classification/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { removeHook, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { hasHitCount } from "../../../../common/effects/hit-count.js";
 import { createMaxHp } from "../../../../common/effects/steal.js";
 import { candleMark, marked, passive, permanent } from "./effect.js";
 import type { Parameters } from "./parameters.js";
@@ -217,6 +218,7 @@ export function extraction(parameters: Extraction) {
                                 victim === undefined ||
                                 !vitality.living(victim) ||
                                 trap(victim) ||
+                                hasHitCount(battle, target) ||
                                 marked(battle, target, candleMark)
                             ) {
                                 return { state: battle, value };

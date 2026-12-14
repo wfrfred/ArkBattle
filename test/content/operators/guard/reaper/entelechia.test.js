@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { entelechia } from "./scenario.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { hitCount } from "../../../../../dist/content/common/effects/hit-count.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
@@ -56,6 +57,18 @@ test("Blocked S1 strikes still heal and apply a phased DOT, without stealing or 
     state = advanceTo(state, first + 34);
     assert.equal(maxHp(host.ref.get(state)), host.parameters.attributes.maxHp);
     assert.equal(host.ref.get(state).vitality.health.hp, before + 100);
+});
+
+test("extraction skips active hit-count life and resumes when the same enemy changes back", () => {
+    const host = entelechia(0);
+    const enemy = target(host.state, [3, 1]);
+    const mode = attach(enemy.state, enemy.ref, hitCount);
+    const strike = { source: host.ref, target: enemy.ref, attackHit: "HIT", parameters: parameters(500, "TRUE") };
+    const first = damage(mode, strike).state;
+    assert.equal(enemy.ref.get(first).vitality.health.hp, 9999);
+    const ordinary = effects.removeMatching(first, enemy.ref, effect => effect.definition === hitCount);
+    const second = damage(ordinary, strike).state;
+    assert.ok(maxHp(enemy.ref.get(second)) < 10000);
 });
 
 test("Y regeneration tracks the last remaining DOT, independently of stolen max HP", () => {
