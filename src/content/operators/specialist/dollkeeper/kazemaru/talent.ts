@@ -1,5 +1,4 @@
-import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Definition } from "../../../../../core/effect/index.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
@@ -8,40 +7,52 @@ import { resolveAttack, type Offense } from "../../../../../core/unit/capability
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
 
-export function appearance(area: readonly TilePosition[], scale: number) {
-    return (battle: BattleState, host: Ref<Unit & Offense & Sided>) => {
-        const source = host.get(battle);
-        if (source?.lifecycle !== "ACTIVE") {
-            return battle;
-        }
+export function appearance(
+    id: string,
+    area: readonly TilePosition[],
+    scale: number,
+): Definition<object, Unit & Offense & Sided> {
+    const range = fromTiles(area, "RIGHT");
 
-        const targets = all(battle)
-            .filter(targeting.damage(source)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND"]))
-            .filter(targeting.inRange(source.position, fromTiles(area, "RIGHT")))
-            .map(ref)
-            .toArray();
-
-        for (const target of targets) {
-            const current = host.get(battle);
-            if (current?.lifecycle !== "ACTIVE") {
-                break;
+    return {
+        id,
+        group: null,
+        initialize: () => ({}),
+        onEnd(battle, self, reason) {
+            const host = self.ref.host;
+            const source = host.get(battle);
+            if (reason !== "EXPIRED" || source?.lifecycle !== "ACTIVE") {
+                return battle;
             }
 
-            const request = createRequest({
-                source: host,
-                target,
-                attackHit: null,
-                applyWay: "MELEE",
-                parameters: {
-                    type: "ARTS",
-                    attack: { power: resolveAttack(battle, current), multiplier: scale },
-                },
-            });
-            battle = deal(battle, request).state;
-        }
+            const targets = all(battle)
+                .filter(targeting.damage(source)(battle))
+                .filter(targeting.inCategories(["DEFAULT"]))
+                .filter(targeting.inLayers(["GROUND"]))
+                .filter(targeting.inRange(source.position, range))
+                .map(ref)
+                .toArray();
 
-        return battle;
+            for (const target of targets) {
+                const current = host.get(battle);
+                if (current?.lifecycle !== "ACTIVE") {
+                    break;
+                }
+
+                const request = createRequest({
+                    source: host,
+                    target,
+                    attackHit: null,
+                    applyWay: "MELEE",
+                    parameters: {
+                        type: "ARTS",
+                        attack: { power: resolveAttack(battle, current), multiplier: scale },
+                    },
+                });
+                battle = deal(battle, request).state;
+            }
+
+            return battle;
+        },
     };
 }

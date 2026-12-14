@@ -4,39 +4,23 @@ import { Hooks } from "../../../../../../core/hook.js";
 import {
     hasOffense,
     setAttackContribution,
-    type Offense,
 } from "../../../../../../core/unit/capability/offense/index.js";
-import { entered, ref, update, type Unit } from "../../../../../../core/unit/index.js";
+import { entered, ref, update } from "../../../../../../core/unit/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import { blocker, sides } from "../../../../../../core/unit/capability/blocking/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
-import {
-    hasSide,
-    type Sided,
-} from "../../../../../../core/unit/capability/classification/index.js";
+import { hasSide } from "../../../../../../core/unit/capability/classification/index.js";
 import { createNormal } from "../attack.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { appearance } from "../talent.js";
-
-type Paper = Unit & Sided & Offense;
 
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 export function createPaper(skill: Skill) {
     const { attributes, range, damageScale } = skill.paper;
-    const appear = appearance(range, damageScale);
-    const burst: effects.Definition<object, Paper> = {
-        id: "kazemaru/paper-appearance",
-        group: null,
-        initialize: () => ({}),
-        onEnd(battle, self, reason) {
-            return reason === "EXPIRED" && self.ref.host.get(battle)?.lifecycle === "ACTIVE"
-                ? appear(battle, self.ref.host)
-                : battle;
-        },
-    };
+    const burst = appearance("kazemaru/paper-appearance", range, damageScale);
 
     return {
         id: tokenId,

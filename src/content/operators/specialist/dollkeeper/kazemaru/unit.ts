@@ -1,3 +1,4 @@
+import { install } from "../../../../../core/effect/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
@@ -25,6 +26,7 @@ export function create(parameters: Parameters): Kazemaru["definition"] {
     const { attributes } = parameters;
     const selected = combat(parameters);
     const stand = createDoll();
+    const burst = appearance("kazemaru/doll-appearance", parameters.area, parameters.damageScale);
 
     return {
         ...baseUnit(operatorId, { base: "SPECIALIST", sub: "DOLLKEEPER" }, parameters),
@@ -35,9 +37,19 @@ export function create(parameters: Parameters): Kazemaru["definition"] {
             maxHpBonus: 0,
             enterTicks: 60,
             returnTicks: 60,
-            appearance: {
-                offsetTicks: 38,
-                release: appearance(parameters.area, parameters.damageScale),
+            onForm(battle, host, form, transition) {
+                if (form !== "ENTERING" || transition === null) {
+                    return battle;
+                }
+
+                return install(battle, host, burst, {
+                    source: host,
+                    scopes: [transition],
+                    expiration: { type: "DEADLINE", tick: battle.tick + 38 },
+                    enabled: true,
+                    resistable: false,
+                    durable: false,
+                }).state;
             },
         }),
         action: {

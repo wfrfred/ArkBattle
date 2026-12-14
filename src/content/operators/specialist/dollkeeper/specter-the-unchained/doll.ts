@@ -95,12 +95,15 @@ export function hooks({ area, doll }: Parameters) {
         maxHpBonus: doll.maxHpBonus,
         enterTicks: 60,
         returnTicks: 60,
-        appearance: null,
         onForm(battle, host, form) {
             if (form === "BODY") {
                 return doll.returnSp === 0
                     ? battle
                     : skills.modify(battle, host, doll.returnSp, false).state;
+            }
+
+            if (form !== "DOLL") {
+                return battle;
             }
 
             return effects.install(battle, host, aura, {

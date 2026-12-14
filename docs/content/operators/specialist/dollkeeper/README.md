@@ -10,8 +10,9 @@
 
 - [trait.ts](../../../../../src/content/operators/specialist/dollkeeper/trait.ts) 的 `formHooks` 管理同一 Unit Ref／Card 的本体、入替身过渡、替身、返身过渡；`phase` 供内容选择对应行动。`enterDoll` 只接受在场本体的主动请求，与致死路径共用过渡，不伪造损伤。致死干预须在已有不死等保护不足以避免归零时发生，夹 HP 至 1；替身可真正死亡，任何阶段仍允许手撤。
 - 风丸与归溟幽灵鲨的过渡起止各清理一次普通效果，保留耐久和精确阶段保护，过渡期间无敌、同阵营不可选择（SwitchBegin 旗标 15）、禁疗，释放阻挡、取消旧攻击与技能，清空 SP 余额及回复时钟而不重置 EP；过渡内恢复满 HP，替身禁用技能和 SP 回复，返身再次清理、恢复及启用本体，不产生新部署或初始 SP。依据 [Case 11](../../../../research/cases/11-damage-apply-and-hp-application.md)、[Case 01](../../../../research/cases/01-buff-installation-and-parent-scope.md) 与[实际 Buff 审计](../../../../research/evidence/core-buff-audit-20261209/README.md)。
-- 持续时间、范围、替身攻击与生命上限贡献、入返过渡时长及可选入场输出由内容配置。`onForm` 在切换完成且保护撤销后执行，供替身挂接光环和本体返身后继使用。见 [Case 103](../../../../research/cases/103-dollkeeper-specter-exchange-and-transform.md) 和[原始证据](../../../../research/evidence/b7-dollkeeper-20261211/README.md)。本体普通近战候选可用[公共 targeting](../../../../../src/content/common/targeting.ts)，具体替身攻击由个体装配（风丸替身可选地空目标）。其他角色替身的时序、范围（含原表 `talent_override_rangeid_flag` 差异）、伤害形式与其他特性绑定应核实后再接入。
-- 风丸的入替身过渡开始后第 38 Tick 的群伤及 S2 独立纸偶是个人机制；纸偶是另一个召唤物实例，不属于分支本体切换生命周期。
+- `onForm(battle, host, form, transition)` 依次通知 `ENTERING → DOLL → RETURNING → BODY`。两次过渡开始时先清洗、取消旧行动与技能、重置 SP，返身还会撤销替身属性贡献。随后回调收到当次过渡的不死保护 Ref，可用于限定派生效果的作用域。两次完成时先再次清洗、切换形态并撤销过渡保护，再以 `transition = null` 通知。初次部署不触发返身回调。
+- 持续时间、范围、替身攻击与生命上限贡献、入返过渡时长由内容配置。见 [Case 103](../../../../research/cases/103-dollkeeper-specter-exchange-and-transform.md) 和[原始证据](../../../../research/evidence/b7-dollkeeper-20261211/README.md)。本体普通近战候选可用[公共 targeting](../../../../../src/content/common/targeting.ts)，具体替身攻击由个体装配（风丸替身可选地空目标）。其他角色替身的时序、范围（含原表 `talent_override_rangeid_flag` 差异）、伤害形式与其他特性绑定应核实后再接入。
+- [风丸](kazemaru.md)在入替身过渡中安排群伤，S2 纸偶有独立的召唤物生命周期。[归溟幽灵鲨](specter-the-unchained.md)只在替身完成时挂接光环、返身完成时回复技力。
 
 ## 已接入干员
 

@@ -11,10 +11,12 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import { encourageAttack, spRecover } from "../../../../../dist/core/effects/attribute.js";
+import { isUndead } from "../../../../../dist/core/effects/protection/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import { setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
 import { resolveAttackPeriod } from "../../../../../dist/core/unit/capability/action/index.js";
-import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
+import { cancel, resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { hpRatio, lossCommitted, resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { resolve as resolveSkadi } from "../../../../../dist/content/operators/guard/dreadnought/skadi/parameters.js";
 import * as skadi from "../../../../../dist/content/operators/guard/dreadnought/skadi/unit.js";
@@ -24,7 +26,9 @@ import { deploySpecter, specterParameters, hit, hp } from "./scenario.js";
 
 test("X3 doll slows on contact, restarts the 27-tick delay on reentry, ignores air and gives SP only on return", () => {
     let { state, host, p } = deploySpecter(1, { id: "uniequip_002_ghost2", level: 3 });
+    const maxHp = 100000;
     const ground = target(state, [1, 1], {
+        vitality: vitality(maxHp),
         locomotion: {
             speed: attribute(1), halfBodyWidth: 0.1,
             steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 },
@@ -35,23 +39,26 @@ test("X3 doll slows on contact, restarts the 27-tick delay on reentry, ignores a
         const unit = ground.ref.get(state);
         return resolveAttribute(unit.definition.locomotion.speed, unit.locomotion.speed, state, unit);
     };
-    state = advanceTo(hit(air.state, host, 100000).state, 61);
+    state = advanceTo(hit(air.state, host, 100000).state, 60);
+    near(speed(state), 1);
+    state = advanceTo(state, 61);
     near(speed(state), 0.4);
     assert.equal(host.get(state).skill.sp.value, 0);
     const pulse = p.attributes.attack * 1.15 * 0.8;
-    assert.equal(hp(advanceTo(state, 87), ground.ref), 10000);
+    assert.equal(hp(advanceTo(state, 87), ground.ref), maxHp);
     state = advanceTo(state, 118);
-    near(hp(state, ground.ref), 10000 - 2 * pulse);
+    near(hp(state, ground.ref), maxHp - 2 * pulse);
     state = advanceTo(update(state, ground.ref, setPosition([5, 1])), 119);
     near(speed(state), 1);
     state = advanceTo(update(state, ground.ref, setPosition([1, 1])), 146);
-    near(hp(state, ground.ref), 10000 - 2 * pulse);
+    near(hp(state, ground.ref), maxHp - 2 * pulse);
     state = effects.install(state, host, encourageAttack({ ratio: 0.5, sampledAmount: 100 }), {
         source: null, scopes: [], enabled: true, expiration: { type: "INFINITE" }, durable: false, resistable: false,
     }).state;
     state = advanceTo(state, 147);
-    near(hp(state, ground.ref), 10000 - 3 * pulse - 80);
+    near(hp(state, ground.ref), maxHp - 3 * pulse - 80);
     state = advanceTo(state, 720);
+    near(speed(state), 1);
     assert.equal(hp(state, air.ref), 10000);
     assert.equal(host.get(state).skill.sp.value, 0);
     state = advanceTo(state, 721);
@@ -135,14 +142,20 @@ test("S1 never gives up the caster's last HP and also spends its fixed cast with
     near(hp(advanceTo(cast, 44), enemy.ref), 10000 - p.attributes.attack * 2.5);
 });
 
-test("S2 suppresses a lethal transition during the skill and retreat cannot start a doll", () => {
-    let {state, host} = deploySpecter(1);
+test("S2 protects the body and loses its buffs without switching on cancellation", () => {
+    let { state, host, p } = deploySpecter(1);
     state = chargeAndRequest(state, host, 35);
+    near(resolveAttack(state, host.get(state)), p.attributes.attack * 2.3);
     near(resolveAttackPeriod(host.get(state)), 24);
     state = hit(state, host, 100000).state;
     near(hp(state, host), 1);
     assert.equal(phase(state, host), "BODY");
     assert.equal(host.get(retreat(state, host)), undefined);
+    state = cancel(state, host.get(state).skill.activation.ref);
+    assert.equal(phase(state, host), "BODY");
+    assert.equal(isUndead(state, host), false);
+    near(resolveAttack(state, host.get(state)), p.attributes.attack);
+    near(resolveAttackPeriod(host.get(state)), 36);
 });
 
 test("S3 fills both slots without blocks and rechecks HP after each target before the main strike", () => {

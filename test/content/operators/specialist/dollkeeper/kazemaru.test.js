@@ -20,15 +20,25 @@ test("appearance burst precedes X form attack contribution, covers ground only, 
     state = hit(air.state, host, 100000).state;
     state = advanceTo(state, 38);
     assert.equal(hp(state, ground.ref), 10000);
+    const withdrawn = advanceTo(retreat(state, host), 61);
+    assert.equal(hp(withdrawn, ground.ref), 10000);
     state = advanceTo(state, 39);
+    assert.equal(phase(state, host), "ENTERING");
     near(hp(state, ground.ref), 10000 - p.attributes.attack * p.damageScale);
     assert.equal(hp(state, air.ref), 10000);
     state = advanceTo(state, 74);
+    near(hp(state, ground.ref), 10000 - p.attributes.attack * p.damageScale);
     near(hp(state, air.ref), 10000 - p.attributes.attack * 1.15);
     state = advanceTo(state, 661);
     const returnNeighbor = target(state, [1, 2]);
     state = advanceTo(returnNeighbor.state, 721);
     assert.equal(hp(state, returnNeighbor.ref), 10000);
+
+    state = hit(state, host, 100000).state;
+    state = advanceTo(state, state.tick + 38);
+    assert.equal(hp(state, returnNeighbor.ref), 10000);
+    state = advanceTo(state, state.tick + 1);
+    near(hp(state, returnNeighbor.ref), 10000 - p.attributes.attack * p.damageScale);
 });
 
 test("S1 replaces one attack and its max-HP LOSS can itself start the lethal transition", () => {

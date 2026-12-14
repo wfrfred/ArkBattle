@@ -18,6 +18,7 @@ import {
 } from "../../../../core/effects/protection/index.js";
 import { allyUntargetable } from "../../../../core/effects/visibility.js";
 import { Hooks } from "../../../../core/hook.js";
+import type { Lifetime } from "../../../../core/lifetime/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../core/unit/capability/offense/index.js";
@@ -56,7 +57,7 @@ interface State {
     readonly since: number;
     readonly committed: boolean;
     readonly recovered: boolean;
-    readonly released: boolean;
+    readonly onForm: Parameters["onForm"];
     readonly guard: Ref<effects.Effect> | null;
     readonly persistent: readonly Ref<effects.Effect>[];
     readonly transition: readonly Ref<effects.Effect>[];
@@ -85,14 +86,11 @@ interface Parameters {
     readonly onForm?: (
         battle: BattleState,
         host: Ref<Dollkeeper>,
-        form: "DOLL" | "BODY",
+        form: Phase,
+        transition: Ref<Lifetime> | null,
     ) => BattleState;
     readonly enterTicks: number;
     readonly returnTicks: number;
-    readonly appearance: {
-        readonly offsetTicks: number;
-        readonly release: (battle: BattleState, host: Ref<Dollkeeper>) => BattleState;
-    } | null;
 }
 
 function installProtection(
@@ -136,7 +134,20 @@ function clear(battle: BattleState, self: Manager): BattleState {
     return effects.clear(battle, self.ref.host, (effect) => keep.includes(effects.ref(effect)));
 }
 
-function stop(battle: BattleState, reference: ManagerRef): BattleState {
+function notifyForm(battle: BattleState, reference: ManagerRef, form: Phase): BattleState {
+    const current = reference.get(battle);
+    if (
+        current?.lifecycle !== "ACTIVE" ||
+        current.state.phase !== form ||
+        current.ref.host.get(battle)?.lifecycle !== "ACTIVE"
+    ) {
+        return battle;
+    }
+
+    return current.state.onForm?.(battle, current.ref.host, form, current.state.guard) ?? battle;
+}
+
+function commitTransition(battle: BattleState, reference: ManagerRef): BattleState {
     const self = reference.get(battle);
     if (self === undefined) {
         return battle;
@@ -197,7 +208,21 @@ function stop(battle: BattleState, reference: ManagerRef): BattleState {
         battle = skills.modify(battle, host, -active.skill.sp.value, true).state;
     }
 
-    return skills.resetRecovery(battle, host);
+    battle = skills.resetRecovery(battle, host);
+
+    if (self.state.phase === "RETURNING") {
+        if (host.get(battle)?.lifecycle !== "ACTIVE" || reference.get(battle) === undefined) {
+            return battle;
+        }
+
+        battle = update(
+            battle,
+            host,
+            compose(offense.removeAttackContribution(id), vitality.removeMaxHpContribution(id)),
+        );
+    }
+
+    return notifyForm(battle, reference, self.state.phase);
 }
 
 function begin(battle: BattleState, self: Manager, phase: "ENTERING" | "RETURNING"): BattleState {
@@ -208,7 +233,6 @@ function begin(battle: BattleState, self: Manager, phase: "ENTERING" | "RETURNIN
         since: battle.tick,
         committed: false,
         recovered: false,
-        released: false,
     });
 
     // Only the HP clamp guard precedes the loss report; installing other effects may reconcile existing effects.
@@ -243,7 +267,9 @@ export function enterDoll(battle: BattleState, host: Ref<Unit>): BattleState {
     const reference = effects.ref(self);
     battle = begin(battle, self, "ENTERING");
 
-    return reference.get(battle)?.state.committed === false ? stop(battle, reference) : battle;
+    return reference.get(battle)?.state.committed === false
+        ? commitTransition(battle, reference)
+        : battle;
 }
 
 function recover(battle: BattleState, self: Manager): BattleState {
@@ -338,14 +364,7 @@ function complete(battle: BattleState, self: Manager, parameters: Parameters): B
         battle = effects.remove(battle, latest.state.guard);
     }
 
-    const form = doll ? "DOLL" : "BODY";
-    const ready = reference.get(battle);
-
-    return ready?.lifecycle === "ACTIVE" &&
-        ready.state.phase === form &&
-        host.get(battle)?.lifecycle === "ACTIVE"
-        ? (parameters.onForm?.(battle, host, form) ?? battle)
-        : battle;
+    return notifyForm(battle, reference, doll ? "DOLL" : "BODY");
 }
 
 export function formHooks(parameters: Parameters): Hooks {
@@ -357,7 +376,7 @@ export function formHooks(parameters: Parameters): Hooks {
             since: battle.tick,
             committed: false,
             recovered: false,
-            released: false,
+            onForm: parameters.onForm,
             guard: null,
             persistent: [],
             transition: [],
@@ -414,7 +433,7 @@ export function formHooks(parameters: Parameters): Hooks {
                                     current?.lifecycle === "ACTIVE" &&
                                     current.state.phase === "ENTERING" &&
                                     !current.state.committed
-                                        ? stop(battle, reference)
+                                        ? commitTransition(battle, reference)
                                         : battle,
                                 value: undefined,
                             };
@@ -450,23 +469,8 @@ export function formHooks(parameters: Parameters): Hooks {
                 }
 
                 battle = begin(battle, self, "RETURNING");
-                battle = stop(battle, reference);
 
-                if (
-                    host.get(battle)?.lifecycle !== "ACTIVE" ||
-                    reference.get(battle) === undefined
-                ) {
-                    return battle;
-                }
-
-                return update(
-                    battle,
-                    host,
-                    compose(
-                        offense.removeAttackContribution(id),
-                        vitality.removeMaxHpContribution(id),
-                    ),
-                );
+                return commitTransition(battle, reference);
             }
 
             if (!self.state.committed) {
@@ -476,26 +480,11 @@ export function formHooks(parameters: Parameters): Hooks {
                 battle = recover(battle, self);
             }
 
-            const latest = reference.get(battle);
-            if (latest === undefined || host.get(battle)?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
-
-            const entering = latest.state.phase === "ENTERING";
-            const appearance = parameters.appearance;
-            if (
-                entering &&
-                appearance !== null &&
-                elapsed >= appearance.offsetTicks &&
-                !latest.state.released
-            ) {
-                battle = effects.setState(battle, reference, { ...latest.state, released: true });
-                battle = appearance.release(battle, host);
-            }
-
             const current = reference.get(battle);
+            const duration =
+                self.state.phase === "ENTERING" ? parameters.enterTicks : parameters.returnTicks;
 
-            return elapsed >= (entering ? parameters.enterTicks : parameters.returnTicks) &&
+            return elapsed >= duration &&
                 current !== undefined &&
                 host.get(battle)?.lifecycle === "ACTIVE"
                 ? complete(battle, current, parameters)
