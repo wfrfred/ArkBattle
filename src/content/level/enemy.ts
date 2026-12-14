@@ -2,6 +2,8 @@ import type { UnitDefinition } from "../../core/battle/schedule/index.js";
 import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
+import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
+import * as artsMaster from "../enemies/arts-master/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -12,12 +14,16 @@ import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
 import * as dorReplica from "../enemies/dor-replica/unit.js";
+import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
+import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
 import * as heavyDefenderParameters from "../enemies/heavy-defender/parameters.js";
 import * as heavyDefender from "../enemies/heavy-defender/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
+import * as imperialArtilleryParameters from "../enemies/imperial-artillery/parameters.js";
+import * as imperialArtillery from "../enemies/imperial-artillery/unit.js";
 import * as infantryParameters from "../enemies/infantry/parameters.js";
 import * as infantry from "../enemies/infantry/unit.js";
 import * as infusedSlugParameters from "../enemies/infused-originium-slug/parameters.js";
@@ -36,12 +42,16 @@ import * as possessedSoldierParameters from "../enemies/possessed-soldier/parame
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
+import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
+import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
+import * as yokaiParameters from "../enemies/yokai/parameters.js";
+import * as yokai from "../enemies/yokai/unit.js";
 import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
@@ -60,6 +70,10 @@ export function readSpawnFacts(fields: JsonObject) {
 
 function createDefinition(data: EnemyData): UnitDefinition {
     switch (data.id) {
+        case artsMasterParameters.enemyId:
+        case artsMasterParameters.advancedId:
+            return artsMaster.create(artsMasterParameters.resolve(data));
+
         case coalitionHoundParameters.enemyId:
             return coalitionHound.create(coalitionHoundParameters.resolve(data));
 
@@ -77,6 +91,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dorReplicaParameters.enemyId:
             return dorReplica.create(dorReplicaParameters.resolve(data));
 
+        case festivalBalloonParameters.enemyId:
+            return festivalBalloon.create(festivalBalloonParameters.resolve(data));
+
         case ghostLeaderParameters.enemyId:
             return ghostLeader.create(ghostLeaderParameters.resolve(data));
 
@@ -88,6 +105,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case houndParameters.enemyId:
         case houndParameters.proId:
             return hound.create(houndParameters.resolve(data));
+
+        case imperialArtilleryParameters.enemyId:
+        case imperialArtilleryParameters.advancedId:
+            return imperialArtillery.create(imperialArtilleryParameters.resolve(data));
 
         case infantryParameters.enemyId:
             return infantry.create(infantryParameters.resolve(data));
@@ -114,6 +135,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case repairAssistantParameters.enemyId:
             return repairAssistant.create(repairAssistantParameters.resolve(data));
 
+        case sanktaWingParameters.enemyId:
+            return sanktaWing.create(sanktaWingParameters.resolve(data));
+
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
@@ -127,6 +151,11 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));
+
+        case yokaiParameters.enemyId:
+        case yokaiParameters.mk2Id:
+        case yokaiParameters.eliteId:
+            return yokai.create(yokaiParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);
