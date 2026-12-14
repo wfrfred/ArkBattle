@@ -2,18 +2,26 @@ import type { UnitDefinition } from "../../core/battle/schedule/index.js";
 import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
+import * as amateurPerformerParameters from "../enemies/amateur-performer/parameters.js";
+import * as amateurPerformer from "../enemies/amateur-performer/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
+import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
+import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
+import * as delegationChampion from "../enemies/delegation-champion/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
 import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
 import * as dorReplica from "../enemies/dor-replica/unit.js";
+import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/parameters.js";
+import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
@@ -30,6 +38,10 @@ import * as infusedSlugParameters from "../enemies/infused-originium-slug/parame
 import * as infusedSlug from "../enemies/infused-originium-slug/unit.js";
 import * as invisibleCasterParameters from "../enemies/invisible-caster/parameters.js";
 import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
+import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowman/parameters.js";
+import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
+import * as lurkerParameters from "../enemies/lurker/parameters.js";
+import * as lurker from "../enemies/lurker/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
@@ -70,15 +82,25 @@ export function readSpawnFacts(fields: JsonObject) {
 
 function createDefinition(data: EnemyData): UnitDefinition {
     switch (data.id) {
+        case amateurPerformerParameters.enemyId:
+            return amateurPerformer.create(amateurPerformerParameters.resolve(data));
+
         case artsMasterParameters.enemyId:
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
+
+        case bridgeBoatmanParameters.enemyId:
+        case bridgeBoatmanParameters.veteranId:
+            return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
 
         case coalitionHoundParameters.enemyId:
             return coalitionHound.create(coalitionHoundParameters.resolve(data));
 
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
+
+        case delegationChampionParameters.enemyId:
+            return delegationChampion.create(delegationChampionParameters.resolve(data));
 
         case delegationSoldierParameters.enemyId:
         case delegationSoldierParameters.veteranId:
@@ -90,6 +112,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case dorReplicaParameters.enemyId:
             return dorReplica.create(dorReplicaParameters.resolve(data));
+
+        case famigliaCleanerParameters.enemyId:
+        case famigliaCleanerParameters.shadowId:
+            return famigliaCleaner.create(famigliaCleanerParameters.resolve(data));
 
         case festivalBalloonParameters.enemyId:
             return festivalBalloon.create(festivalBalloonParameters.resolve(data));
@@ -118,6 +144,13 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case invisibleCasterParameters.enemyId:
             return invisibleCaster.create(invisibleCasterParameters.resolve(data));
+
+        case invisibleCrossbowmanParameters.enemyId:
+        case invisibleCrossbowmanParameters.leaderId:
+            return invisibleCrossbowman.create(invisibleCrossbowmanParameters.resolve(data));
+
+        case lurkerParameters.enemyId:
+            return lurker.create(lurkerParameters.resolve(data));
 
         case militaryHoundParameters.enemyId:
         case militaryHoundParameters.advancedId:

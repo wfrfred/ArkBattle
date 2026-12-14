@@ -1,3 +1,4 @@
+import { secondsToTicks } from "../../../core/tick.js";
 import { ref } from "../../../core/unit/index.js";
 import { hasExecution, type ActionCapability } from "../../../core/unit/capability/action/index.js";
 import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
@@ -7,10 +8,10 @@ import type { Shiftable } from "../../../core/unit/capability/shifting/index.js"
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
+import { createInvisibility } from "../common/invisibility.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
 import { createRanged } from "./action.js";
-import { invisibility } from "./invisibility.js";
 import type { Parameters } from "./parameters.js";
 
 export type InvisibleCaster = Enemy &
@@ -21,6 +22,8 @@ export type InvisibleCaster = Enemy &
     ActionCapability<InvisibleCaster>;
 
 export type Definition = InvisibleCaster["definition"];
+
+const invisibility = createInvisibility(secondsToTicks(3));
 
 export function create(parameters: Parameters): Definition {
     const melee = createBlockerAttack("melee", "ARTS", {
@@ -35,7 +38,7 @@ export function create(parameters: Parameters): Definition {
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)
-            .merge(invisibility),
+            .merge(invisibility.hooks),
         layer: { type: "GROUND" },
         locomotion: standardLocomotion(parameters.moveSpeedPerSecond),
         shiftable: standardShiftable(parameters.massLevel),
