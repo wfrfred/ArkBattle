@@ -22,6 +22,8 @@ import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-sl
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
 import * as boneSeaDrifter from "../enemies/bone-sea-drifter/unit.js";
+import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.js";
+import * as boxerPrisoner from "../enemies/boxer-prisoner/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
 import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
@@ -78,6 +80,8 @@ import * as gopnikParameters from "../enemies/gopnik/parameters.js";
 import * as gopnik from "../enemies/gopnik/unit.js";
 import * as guerrillaShieldguardParameters from "../enemies/guerrilla-shieldguard/parameters.js";
 import * as guerrillaShieldguard from "../enemies/guerrilla-shieldguard/unit.js";
+import * as hardenedPrisonerParameters from "../enemies/hardened-prisoner/parameters.js";
+import * as hardenedPrisoner from "../enemies/hardened-prisoner/unit.js";
 import * as heavyDefenderParameters from "../enemies/heavy-defender/parameters.js";
 import * as heavyDefender from "../enemies/heavy-defender/unit.js";
 import * as heavyScoutParameters from "../enemies/heavy-scout/parameters.js";
@@ -118,6 +122,10 @@ import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-de
 import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
 import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
+import * as prisonerParameters from "../enemies/prisoner/parameters.js";
+import * as prisoner from "../enemies/prisoner/unit.js";
+import * as recidivistParameters from "../enemies/recidivist/parameters.js";
+import * as recidivist from "../enemies/recidivist/unit.js";
 import * as recklessUnderlingParameters from "../enemies/reckless-underling/parameters.js";
 import * as recklessUnderling from "../enemies/reckless-underling/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
@@ -203,6 +211,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case boneSeaDrifterParameters.enemyId:
             return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
+
+        case boxerPrisonerParameters.enemyId:
+            return boxerPrisoner.create(boxerPrisonerParameters.resolve(data));
 
         case bridgeBoatmanParameters.enemyId:
         case bridgeBoatmanParameters.veteranId:
@@ -302,6 +313,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case guerrillaShieldguardParameters.enemyId:
             return guerrillaShieldguard.create(guerrillaShieldguardParameters.resolve(data));
 
+        case hardenedPrisonerParameters.enemyId:
+            return hardenedPrisoner.create(hardenedPrisonerParameters.resolve(data));
+
         case heavyDefenderParameters.enemyId:
         case heavyDefenderParameters.leaderId:
         case heavyDefenderParameters.centurionId:
@@ -364,6 +378,14 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case possessedSoldierParameters.enemyId:
             return possessedSoldier.create(possessedSoldierParameters.resolve(data));
+
+        case prisonerParameters.enemyId:
+        case prisonerParameters.experiencedId:
+            return prisoner.create(prisonerParameters.resolve(data));
+
+        case recidivistParameters.enemyId:
+        case recidivistParameters.legendaryId:
+            return recidivist.create(recidivistParameters.resolve(data));
 
         case recklessUnderlingParameters.enemyId:
             return recklessUnderling.create(recklessUnderlingParameters.resolve(data));
