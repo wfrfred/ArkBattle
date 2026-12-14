@@ -12,15 +12,6 @@ import { defenses, enter } from "../trait.js";
 import type { Parameters } from "./parameters.js";
 import type { Carnelian } from "./unit.js";
 
-export const timing = {
-    type: "SCALED",
-    beginTicks: 0,
-    durationTicks: 32,
-    minScale: 0.1,
-    maxScale: 1,
-    triggers: [{ type: "RELEASE", offsetTicks: 10 }],
-} as const;
-
 export interface Charge {
     readonly charged: boolean;
 }

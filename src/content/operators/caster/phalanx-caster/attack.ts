@@ -10,13 +10,7 @@ import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vi
 import { all, type Unit } from "../../../../core/unit/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { hatred } from "../../../common/targeting.js";
-import {
-    create,
-    roundHit,
-    type AttackDefinition,
-    type ReleaseRound,
-    type SingleScaledAttackTiming,
-} from "../../../common/actions/attack.js";
+import { roundHit, type ReleaseRound } from "../../../common/actions/attack.js";
 
 type Caster = Unit & Sided & Occupancy & Range;
 
@@ -28,6 +22,13 @@ export function enemies(battle: BattleState, source: Caster) {
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]))
         .filter(targeting.inRange(source.position, resolveRange(source)));
+}
+
+export function selectPrimary(battle: BattleState, host: Ref<Caster>) {
+    return {
+        state: battle,
+        value: topK(enemies(battle, host.get(battle)!), 1, hatred(battle)).map(ref),
+    };
 }
 
 export function hit(
@@ -55,24 +56,4 @@ export function hit(
             },
         }),
     ).state;
-}
-
-export function createNormal(
-    id: string,
-    timing: SingleScaledAttackTiming,
-    output: AttackDefinition<Caster & Offense>["output"],
-) {
-    return create<Caster & Offense>({
-        id,
-        normalAttack: true,
-        applyWay: "MELEE",
-        period: { type: "ATTACK_SPEED" },
-        hitType: "ARTS",
-        timing,
-        select: (battle, host) => ({
-            state: battle,
-            value: topK(enemies(battle, host.get(battle)!), 1, hatred(battle)).map(ref),
-        }),
-        output,
-    });
 }
