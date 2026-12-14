@@ -17,6 +17,8 @@ import * as armorlessUnionCleanupSquadParameters from "../enemies/armorless-unio
 import * as armorlessUnionCleanupSquad from "../enemies/armorless-union-cleanup-squad/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
+import * as auspiciousParrotParameters from "../enemies/auspicious-parrot/parameters.js";
+import * as auspiciousParrot from "../enemies/auspicious-parrot/unit.js";
 import * as avengerParameters from "../enemies/avenger/parameters.js";
 import * as avenger from "../enemies/avenger/unit.js";
 import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js";
@@ -149,6 +151,8 @@ import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as icefieldArtsGuardParameters from "../enemies/icefield-arts-guard/parameters.js";
 import * as icefieldArtsGuard from "../enemies/icefield-arts-guard/unit.js";
+import * as ilionWoodenBurdenbeastParameters from "../enemies/ilion-wooden-burdenbeast/parameters.js";
+import * as ilionWoodenBurdenbeast from "../enemies/ilion-wooden-burdenbeast/unit.js";
 import * as imperialArmorParameters from "../enemies/imperial-armor/parameters.js";
 import * as imperialArmor from "../enemies/imperial-armor/unit.js";
 import * as imperialArtilleryParameters from "../enemies/imperial-artillery/parameters.js";
@@ -373,6 +377,8 @@ import * as yokaiParameters from "../enemies/yokai/parameters.js";
 import * as yokai from "../enemies/yokai/unit.js";
 import * as yuanZaiParameters from "../enemies/yuan-zai/parameters.js";
 import * as yuanZai from "../enemies/yuan-zai/unit.js";
+import * as yuechangchenParameters from "../enemies/yuechangchen/parameters.js";
+import * as yuechangchen from "../enemies/yuechangchen/unit.js";
 import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
@@ -413,6 +419,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case artsMasterParameters.enemyId:
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
+
+        case auspiciousParrotParameters.enemyId:
+            return auspiciousParrot.create(auspiciousParrotParameters.resolve(data));
 
         case avengerParameters.enemyId:
             return avenger.create(avengerParameters.resolve(data));
@@ -640,6 +649,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case icefieldArtsGuardParameters.enemyId:
         case icefieldArtsGuardParameters.proId:
             return icefieldArtsGuard.create(icefieldArtsGuardParameters.resolve(data));
+
+        case ilionWoodenBurdenbeastParameters.enemyId:
+            return ilionWoodenBurdenbeast.create(ilionWoodenBurdenbeastParameters.resolve(data));
 
         case imperialArmorParameters.enemyId:
             return imperialArmor.create(imperialArmorParameters.resolve(data));
@@ -1038,6 +1050,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case yuanZaiParameters.enemyId:
         case yuanZaiParameters.proId:
             return yuanZai.create(yuanZaiParameters.resolve(data));
+
+        case yuechangchenParameters.enemyId:
+            return yuechangchen.create(yuechangchenParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);

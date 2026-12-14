@@ -71,6 +71,8 @@ Content 共享的是可选工厂；具体机制选用程序、提供实际参数
 
 干员和敌人分别通过所属类别的 `baseUnit` 装配基础能力，在各自的 `unit.ts` 组合 Action、Skill、Hook 和特性。[敌人基础装配](../../src/content/enemies/common/unit.ts)提供身份、分类、生命、攻击力、元素、受选、命中体和朝向。空地层、运动、路线、受力、空间存在与阻挡分别由家族声明。移动模式与攻击方式是独立的选择，避免按两者的组合建立新的 Unit 工厂。
 
+[派生与复生](../content/enemies/README.md#派生复生和运载)按单位身份区分。新建子体仅保存出生所需的路线快照与构造资料。需要接续非零游标时，初始 Hook `summon/resume-route` 与 `@route/enter` 同为优先级 0，前者先登记，保证被跳过的路点不会执行或消耗随机数。同体复生与运载保留原有身份和登记。
+
 具体敌人只接受已实现的 Prefab、运动方式与能力配置。[标准免疫](data.md#敌人静态资料)由合并后的属性决定。受阻体积按 Prefab 的 `_blockVolume` 给出，普通敌人多为 1，也有占用 2 或 3 点阻挡容量的敌人。阻挡资格、是否安装攻击以及行动中能否移动各自独立。普通接战可选用 [createBlockerAttack](../../src/content/enemies/common/attack.ts)，行动选择、特殊触发和阶段接续归具体敌人。[敌人数据接入](data.md#敌人静态资料)
 
 Content 按 [Attribute](attribute.md) 契约绑定所属能力的属性；攻速与连续基础攻击间隔归 Action Capability，每个 Action 显式选择 ATTACK_SPEED、FIXED 或 TIME_RATE 周期。[敌人独立技能](../content/enemies/README.md#特殊攻击与技能)的触发冷却可使用 TIME_RATE 的 DELTA 模式。固定时序由具体 Action 声明，普通攻击共享缩放、开始预算和分段等待程序，专属的首次／续轮时序使用持久 Action 状态，详见 [Action](action.md#8-普通攻击释放-hook-与移动)。
