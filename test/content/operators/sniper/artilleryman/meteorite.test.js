@@ -10,7 +10,8 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setup, enemy, hit, launched } from "./scenario.js";
-import { advanceTo } from "../../../../helpers/scenario.js";
+import { advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
+import { damage as dealDamage, parameters } from "../../../../helpers/vitality.js";
 
 function activateS2(state, host) {
     return step(modify(state, host, 20, true).state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
@@ -69,6 +70,26 @@ test("Meteorite S2 prefers air, reduces DEF before damage, and waits for its she
     state = step(state, []);
     assert.equal(activation.get(state), undefined);
 
+});
+
+test("Meteorite's ordinary shell still splashes after the main target dies in flight, but S2 does not", () => {
+    const host = setup({ skillIndex: 1 });
+    const main = enemy(host.state, [5,1], "GROUND", 2, 500);
+    const nearby = enemy(main.state, [5.7,1], "GROUND", 0, 500);
+
+    function finishAfterKill(shot) {
+        const killed = dealDamage(shot.state, {
+            source: null, target: main.ref, attackHit: null, parameters: parameters(10000, "TRUE"),
+        });
+        assert.ok(killed.value.killed);
+        return advanceUntil(killed.state, state => shot.ref.get(state) === undefined, 30);
+    }
+
+    const ordinary = finishAfterKill(launched(nearby.state, "projectile_meteo"));
+    assert.ok(nearby.ref.get(ordinary).vitality.health.hp < 10000);
+    const explosive = finishAfterKill(launched(activateS2(nearby.state, host.ref)));
+    assert.equal(nearby.ref.get(explosive).vitality.health.hp, 10000);
+    assert.equal(resolveDefense(explosive, nearby.ref.get(explosive)), 500);
 });
 
 test("Meteorite S2 clearance hits only the living main target and leaves an older ordinary shell alone", () => {

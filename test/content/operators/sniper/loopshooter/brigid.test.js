@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
+import { isSluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import * as offense from "../../../../../dist/core/unit/capability/offense/index.js";
@@ -46,7 +47,7 @@ test("S2 can activate empty; missed initial hit still attaches an independent 8/
     state = advanceUntil(victim.state, current => forHost(current, victim.ref).some(e => e.definition.id === "brigid/cut"), 30);
     const impactTick = state.tick - 1;
     assert.equal(victim.ref.get(state).vitality.health.hp, 10000);
-    assert.ok(forHost(state, victim.ref).some(e => e.definition.id.includes("sluggish")));
+    assert.ok(isSluggish(state, victim.ref));
     assert.ok(shot(state));
     state = skills.cancel(state, skills.ref(source.ref.get(state).skill.activation), "INTERRUPTED");
     state = update(state, source.ref, actions.setRestriction({ id: "test/pause", group: null, value: { allows: () => false } }));

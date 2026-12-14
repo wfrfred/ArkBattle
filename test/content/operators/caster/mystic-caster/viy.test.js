@@ -106,8 +106,8 @@ function record(state, ref, reports, stop) {
     );
 }
 
-test("S3 defers three rolls to one partial debit even if its observer stops the skill", () => {
-    const { state, ref, store } = setup(2);
+test("S3 debits once and keeps bouncing by hit count then distance after the observer stops it", () => {
+    const { state, ref, store, p } = setup(2);
     const reports = [];
     const spare = install(record(state, ref, reports, true), ref, spareAmmo(0.12), {
         ...effectInitial,
@@ -121,11 +121,16 @@ test("S3 defers three rolls to one partial debit even if its observer stops the 
     assert.deepEqual(reports, [[3, 2, 25]]);
     assert.equal(ref.get(fired).skill.activation, null);
     const hit = advanceUntil(fired, (s) => damage(s).length > 0, 15);
-    const next = advanceTo(hit, hit.tick + 15);
-    assert.equal(damage(next)[0].targetUnitId, second.ref.id);
-    near(damage(next)[0].amount, damage(hit)[0].amount * 1.65);
-    const third = damage(advanceTo(next, next.tick + 15)).find((e) => e.amount > 1000);
-    assert.ok(third);
+    const [initial] = damage(hit);
+    assert.equal(initial.targetUnitId, first.ref.id);
+    const maxWarArt = p.art.power * p.art.limit;
+    let current = hit;
+    for (const target of [second.ref, second.ref, first.ref]) {
+        current = advanceTo(current, current.tick + 15);
+        const contacts = damage(current).filter((e) => e.amount > maxWarArt);
+        assert.deepEqual(contacts.map((e) => e.targetUnitId), [target.id]);
+        near(contacts[0].amount, initial.amount * 1.65);
+    }
 });
 
 test("S3 reports zero even for the empty opening shot", () => {

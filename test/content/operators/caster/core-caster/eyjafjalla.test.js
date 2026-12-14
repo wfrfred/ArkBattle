@@ -8,7 +8,8 @@ import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { tables } from "../../../../helpers/tables.js";
 import { createCardDefinition } from "../../../../helpers/deployable.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { step } from "../../../../../dist/core/battle/index.js";
+import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
+import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as actions from "../../../../../dist/core/unit/capability/action/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -102,7 +103,7 @@ test("Double Chant adds attack only on repeated casts in the same deployment", (
     cast(next, 292);
 });
 
-test("Ignition reduces resistance before two main hits and splashes only one hit on nearby targets", () => {
+test("Ignition reduces resistance before impact and loses only the extra main hit on retreat", () => {
     const caster = ignition();
     let state = skills.modify(caster.state, caster.ref, 6, true).state;
     const primary = artsTarget(state, [3, 1], { taunt: 1 });
@@ -112,19 +113,23 @@ test("Ignition reduces resistance before two main hits and splashes only one hit
     state = conceal(conceal(distant.state, camouflaged.ref, camouflage), hidden.ref, invisible);
     const attack = resolveAttack(state, caster.ref.get(state));
     state = advanceUntil(state, current => projectiles.all(current).some(() => true), 40);
-    // The saved primary may become invisible in flight. The explosion still checks secondary candidates.
-    state = advanceUntil(conceal(state, primary.ref, invisible),
-        current => projectiles.all(current).some(() => true) === false, 30);
+    const flight = conceal(state, primary.ref, invisible);
+    const impact = current => advanceUntil(current, s => !projectiles.all(s).some(() => true), 30);
+    state = impact(flight);
     assert.equal(resolveResistance(state, primary.ref.get(state)), 40);
     assert.equal(resolveResistance(state, camouflaged.ref.get(state)), 50);
     near(primary.ref.get(state).vitality.health.hp, 10000 - 2 * attack * 1.55 * 0.6);
     near(camouflaged.ref.get(state).vitality.health.hp, 10000 - attack * 1.55 * 0.5);
     assert.equal(hidden.ref.get(state).vitality.health.hp, 10000);
     assert.equal(distant.ref.get(state).vitality.health.hp, 10000);
+
+    const retired = impact(retreat(flight, caster.ref));
+    near(primary.ref.get(retired).vitality.health.hp, 10000 - attack * 1.55 * 0.6);
+    near(camouflaged.ref.get(retired).vitality.health.hp, 10000 - attack * 1.55 * 0.5);
 });
 
-test("Volcano includes its independently drawn main target in the capped volley", () => {
-    const source = caster({ skillIndex: 2 }, 3);
+test("Volcano replaces the last independently drawn volley target with the missing primary", () => {
+    const source = caster({ skillIndex: 2 }, 28);
     const config = resolve({ ...max, skillIndex: 2 }, tables);
     const front = artsTarget(source.state, [4, 1], { resistance: 60 });
     let state = front.state;
@@ -135,20 +140,16 @@ test("Volcano includes its independently drawn main target in the capped volley"
         victims.push(target.ref);
     }
     const active = chargeAndActivate(state, source.ref, 80);
-    state = advanceUntil(active.state, current =>
-        source.ref.get(current).action.actions.get("eyjafjalla/volcano").execution !== null, 3);
-    const round = source.ref.get(state).action.actions.get("eyjafjalla/volcano").execution.state.round;
-    const primary = round.targets[0];
-    // Seed 3 draws a primary omitted by the independent volley selector.
-    assert.ok(!round.data.volley.includes(primary));
+    const start = current => current.events.find(e => isContentEvent(e, attackStarted));
+    state = advanceUntil(active.state, start, 3);
+    // Seed 28 draws [5, 6, 1, 4, 0, 2] at startup and [0, 7, 4, 1, 3, 2] for the volley.
+    assert.equal(start(state).payload.targetUnitId, victims[5].id);
     state = advanceUntil(state, current => projectiles.all(current).some(() => true), 30);
-    const volley = [...projectiles.all(state)].map(bolt => bolt.state.target);
+    const volley = projectiles.all(state).map(bolt => bolt.ref).toArray();
     assert.equal(volley.length, config.skill.maxTargets);
-    assert.equal(new Set(volley).size, config.skill.maxTargets);
-    assert.ok(volley.includes(primary));
-    state = advanceUntil(state, current =>
-        victims.filter(target => target.get(current).vitality.health.hp < 10000).length === config.skill.maxTargets, 16);
-    assert.ok(primary.get(state).vitality.health.hp < 10000);
+    state = advanceUntil(state, current => volley.every(ref => ref.get(current) === undefined), 16);
+    const hit = victims.filter(target => target.get(state).vitality.health.hp < 10000);
+    assert.deepEqual(hit, [0, 1, 3, 4, 5, 7].map(i => victims[i]));
 });
 
 test("Flame Breath samples eligibility on attachment and entry and ends with its source", () => {
@@ -176,10 +177,7 @@ test("Flame Breath samples eligibility on attachment and entry and ends with its
 });
 
 function sampleAttack(state, card) {
-    return cards.queryUnit(state, card, (dummy, unit) => {
-        assert.equal(unit.deployable.card, null);
-        return resolveAttack(dummy, unit);
-    });
+    return cards.queryUnit(state, card, resolveAttack);
 }
 
 test("upgraded Flame Breath follows eligible caster cards through addition, suspension and removal", () => {
@@ -198,8 +196,8 @@ test("upgraded Flame Breath follows eligible caster cards through addition, susp
     });
     const [breath] = forHost(initial, null);
     const [card, sourceCard, guard, enemy] = cards.all(initial);
-    assert.equal(guard.hooks.get(cards.unitInitHooks).length, 0);
-    assert.equal(enemy.hooks.get(cards.unitInitHooks).length, 0);
+    assert.equal(sampleAttack(initial, guard.ref), 100);
+    assert.equal(sampleAttack(initial, enemy.ref), 100);
 
     const withoutCard = receiver(initial, [0, 0]);
     let state = withoutCard.state;
