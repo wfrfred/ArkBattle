@@ -150,6 +150,12 @@
 
 ## 技能
 
+### skill.activationStarted
+
+| 优先级 | 机制 | 依据与顺序 |
+| ---: | --- | --- |
+| 1 | [整场发动次数](../../src/content/operators/common/skill-uses.ts) | 项目。在普通发动监听及后续 `spPaid` 通知前记入已经支付的次数。观察者同步结束技能或令宿主离场时，不能漏计本轮。 |
+
 ### skill.activationEnded
 
 | 优先级 | 机制 | 依据与顺序 |

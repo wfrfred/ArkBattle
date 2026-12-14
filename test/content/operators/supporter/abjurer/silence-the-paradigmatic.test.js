@@ -166,6 +166,8 @@ test("Protocol counts a stopped activation with no rescue and carries its two us
         direction: "RIGHT",
         quote: null,
     });
-    const state = skills.modify(use(next.state, next.value), next.value, 30, false).state;
+    const spent = use(next.state, next.value);
+    assert.equal(skills.modify(spent, next.value, 30, false).value.type, "REJECTED");
+    const state = skills.modify(spent, next.value, 30, true).state;
     assert.equal(skills.request(state, next.value.get(state).skill.ref).value, false);
 });

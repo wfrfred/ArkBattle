@@ -1,6 +1,3 @@
-import type { State } from "../../../../../core/battle/index.js";
-import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
-import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
@@ -11,34 +8,14 @@ import {
     lossCommitting,
     resolveMaxMinusHp,
 } from "../../../../../core/unit/capability/vitality/index.js";
-import { update, setHook, removeHook, type Unit } from "../../../../../core/unit/index.js";
+import { update, setHook, removeHook } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
+import * as uses from "../../../common/skill-uses.js";
 import type { Target } from "../action.js";
 import { friendlyAura, permanent, sanctuary } from "./aura.js";
 import type { Parameters } from "./parameters.js";
 import { enter } from "./talent.js";
 import type { Silence } from "./unit.js";
-
-const key = Symbol("silence-the-paradigmatic/activations");
-
-export interface CardState {
-    readonly [key]: number;
-}
-
-export function limited(
-    base: cards.Definition<object, "UNIQUE">,
-): cards.Definition<CardState, "UNIQUE"> {
-    return { ...base, initialize: (state) => ({ state, value: { [key]: 0 } }) };
-}
-
-function paired(card: cards.Card): card is cards.Card<CardState, "UNIQUE"> {
-    return key in card.state;
-}
-function usageCard(battle: State, host: Ref<Unit>) {
-    const card = cardForUnit(battle, host)?.get(battle);
-
-    return card && paired(card) ? card : null;
-}
 
 interface Rescue {
     readonly available: boolean;
@@ -107,11 +84,17 @@ export function createS3(
     p: Parameters,
     s: Extract<Parameters["skill"], { type: "S3" }>,
     startup: string,
-): skills.Definition<{ uses: number }, Rescue, Silence> {
+): skills.Definition<uses.State, Rescue, Silence> {
+    const applyTalent = enter(p);
+
     return {
         id: s.id,
         sp: s.sp,
-        onEnter: enter(p),
+        onEnter(battle, host, skill) {
+            battle = update(battle, host, uses.track(skill, s.uses));
+
+            return applyTalent(battle, host);
+        },
         initialize: (state) => ({ state, value: { uses: 0 } }),
         activation: {
             trigger: "MANUAL",
@@ -119,18 +102,13 @@ export function createS3(
             cost: s.cost,
             requirement: s.cost,
             ignoreRestrictions: [],
-            accepts: (battle, host, skill) =>
-                (usageCard(battle, host)?.state[key] ?? skill.state.uses) < s.uses,
+            accepts: (battle, _host, skill) => uses.available(battle, skill, s.uses),
             initialize: () => ({
                 state: { available: true },
                 duration: { type: "TIME", durationTicks: s.durationTicks },
             }),
             operations: { STOP: (battle, _host, active) => skills.finish(battle, ref(active)) },
-            onStart(battle, host, active, skill) {
-                const card = usageCard(battle, host);
-                battle = card
-                    ? cards.setState(battle, ref(card), { [key]: card.state[key] + 1 })
-                    : skills.setState(battle, skill, { uses: skill.get(battle)!.state.uses + 1 });
+            onStart(battle, host, active) {
                 battle = resetAttack(battle, host, "normal-heal");
 
                 if (ref(active).get(battle)?.lifecycle !== "ACTIVE") {

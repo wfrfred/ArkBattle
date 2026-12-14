@@ -4,12 +4,13 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import * as startup from "../../../../common/actions/startup.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as operatorCard } from "../../../common/card.js";
+import * as uses from "../../../common/skill-uses.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as abjurer from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
-import { createS3, limited } from "./s3.js";
+import { createS3 } from "./s3.js";
 
 export type Silence = Operator & ActionCapability<Silence> & SkillCapability<Silence>;
 
@@ -71,5 +72,5 @@ export function createCard(parameters: Parameters) {
     const { cost, redeployTime } = parameters.attributes;
     const base = operatorCard({ cost, redeployTime, placement: parameters.position });
 
-    return parameters.skill.type === "S3" ? limited(base) : base;
+    return parameters.skill.type === "S3" ? uses.limited(base) : base;
 }
