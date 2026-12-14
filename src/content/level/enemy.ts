@@ -20,6 +20,8 @@ import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js"
 import * as barrierDrone from "../enemies/barrier-drone/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
+import * as boilbloodKnightParameters from "../enemies/boilblood-knight/parameters.js";
+import * as boilbloodKnight from "../enemies/boilblood-knight/unit.js";
 import * as boilingPointParameters from "../enemies/boiling-point/parameters.js";
 import * as boilingPoint from "../enemies/boiling-point/unit.js";
 import * as bombtailParameters from "../enemies/bombtail/parameters.js";
@@ -34,6 +36,8 @@ import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.j
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
 import * as brinePeddlerParameters from "../enemies/brine-peddler/parameters.js";
 import * as brinePeddler from "../enemies/brine-peddler/unit.js";
+import * as cabbageSeedParameters from "../enemies/cabbage-seed/parameters.js";
+import * as cabbageSeed from "../enemies/cabbage-seed/unit.js";
 import * as carrionHoundParameters from "../enemies/carrion-hound/parameters.js";
 import * as carrionHound from "../enemies/carrion-hound/unit.js";
 import * as catapultParameters from "../enemies/catapult/parameters.js";
@@ -152,6 +156,8 @@ import * as mateoGuardParameters from "../enemies/mateo-guard/parameters.js";
 import * as mateoGuard from "../enemies/mateo-guard/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
+import * as mioParameters from "../enemies/mio/parameters.js";
+import * as mio from "../enemies/mio/unit.js";
 import * as mirrorEyeParameters from "../enemies/mirror-eye/parameters.js";
 import * as mirrorEye from "../enemies/mirror-eye/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
@@ -192,6 +198,8 @@ import * as repairAssistantParameters from "../enemies/repair-assistant/paramete
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
 import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/parameters.js";
 import * as rhineDefenseMember from "../enemies/rhine-defense-member/unit.js";
+import * as sanctuarySwordsmanParameters from "../enemies/sanctuary-swordsman/parameters.js";
+import * as sanctuarySwordsman from "../enemies/sanctuary-swordsman/unit.js";
 import * as sanktaEyeParameters from "../enemies/sankta-eye/parameters.js";
 import * as sanktaEye from "../enemies/sankta-eye/unit.js";
 import * as sanktaLeviathanParameters from "../enemies/sankta-leviathan/parameters.js";
@@ -216,8 +224,12 @@ import * as sarkazWitheredTankParameters from "../enemies/sarkaz-withered-tank/p
 import * as sarkazWitheredTank from "../enemies/sarkaz-withered-tank/unit.js";
 import * as sarkazWitheredWarriorParameters from "../enemies/sarkaz-withered-warrior/parameters.js";
 import * as sarkazWitheredWarrior from "../enemies/sarkaz-withered-warrior/unit.js";
+import * as scorchingVineParameters from "../enemies/scorching-vine/parameters.js";
+import * as scorchingVine from "../enemies/scorching-vine/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
+import * as shanhaiLeaderParameters from "../enemies/shanhai-leader/parameters.js";
+import * as shanhaiLeader from "../enemies/shanhai-leader/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
 import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
 import * as simulatedMirrorMembraneParameters from "../enemies/simulated-mirror-membrane/parameters.js";
@@ -250,8 +262,12 @@ import * as unicycleToyParameters from "../enemies/unicycle-toy/parameters.js";
 import * as unicycleToy from "../enemies/unicycle-toy/unit.js";
 import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
 import * as ursusRaider from "../enemies/ursus-raider/unit.js";
+import * as villainParameters from "../enemies/villain/parameters.js";
+import * as villain from "../enemies/villain/unit.js";
 import * as waterNinjaParameters from "../enemies/water-ninja/parameters.js";
 import * as waterNinja from "../enemies/water-ninja/unit.js";
+import * as weepingBoyParameters from "../enemies/weeping-boy/parameters.js";
+import * as weepingBoy from "../enemies/weeping-boy/unit.js";
 import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/parameters.js";
 import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
 import * as windListenerParameters from "../enemies/wind-listener/parameters.js";
@@ -311,6 +327,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case blazingOriginiumSlugParameters.flamingId:
             return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
 
+        case boilbloodKnightParameters.enemyId:
+            return boilbloodKnight.create(boilbloodKnightParameters.resolve(data));
+
         case boilingPointParameters.enemyId:
             return boilingPoint.create(boilingPointParameters.resolve(data));
 
@@ -332,6 +351,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case brinePeddlerParameters.enemyId:
             return brinePeddler.create(brinePeddlerParameters.resolve(data));
+
+        case cabbageSeedParameters.enemyId:
+            return cabbageSeed.create(cabbageSeedParameters.resolve(data));
 
         case carrionHoundParameters.enemyId:
         case carrionHoundParameters.proId:
@@ -536,6 +558,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case militaryHoundParameters.advancedId:
             return militaryHound.create(militaryHoundParameters.resolve(data));
 
+        case mioParameters.enemyId:
+            return mio.create(mioParameters.resolve(data));
+
         case mirrorEyeParameters.enemyId:
             return mirrorEye.create(mirrorEyeParameters.resolve(data));
 
@@ -589,6 +614,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case rhineDefenseMemberParameters.enemyId:
             return rhineDefenseMember.create(rhineDefenseMemberParameters.resolve(data));
 
+        case sanctuarySwordsmanParameters.enemyId:
+            return sanctuarySwordsman.create(sanctuarySwordsmanParameters.resolve(data));
+
         case sanktaEyeParameters.enemyId:
             return sanktaEye.create(sanktaEyeParameters.resolve(data));
 
@@ -630,6 +658,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazWitheredWarriorParameters.proId:
             return sarkazWitheredWarrior.create(sarkazWitheredWarriorParameters.resolve(data));
 
+        case scorchingVineParameters.enemyId:
+            return scorchingVine.create(scorchingVineParameters.resolve(data));
+
         case seabornPredatorParameters.enemyId:
         case seabornPredatorParameters.iridescentId:
             return seabornPredator.create(seabornPredatorParameters.resolve(data));
@@ -647,6 +678,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
+
+        case shanhaiLeaderParameters.enemyId:
+        case shanhaiLeaderParameters.proId:
+            return shanhaiLeader.create(shanhaiLeaderParameters.resolve(data));
 
         case simulatedCorrosionParameters.enemyId:
             return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
@@ -697,8 +732,15 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case ursusRaiderParameters.enemyId:
             return ursusRaider.create(ursusRaiderParameters.resolve(data));
 
+        case villainParameters.enemyId:
+            return villain.create(villainParameters.resolve(data));
+
         case waterNinjaParameters.enemyId:
             return waterNinja.create(waterNinjaParameters.resolve(data));
+
+        case weepingBoyParameters.enemyId:
+        case weepingBoyParameters.proId:
+            return weepingBoy.create(weepingBoyParameters.resolve(data));
 
         case windInstrumentalistParameters.enemyId:
         case windInstrumentalistParameters.witchKingId:
