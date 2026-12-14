@@ -1,14 +1,16 @@
-import type { AttackHit } from "../../../../core/battle/resource/damage.js";
-import type { State as BattleState } from "../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
-import * as projectile from "../../../../core/projectile/index.js";
-import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";
-import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
-import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
-import type { Unit } from "../../../../core/unit/index.js";
-import * as tracking from "../../../common/projectiles/tracking.js";
-import type { Operator } from "../../common/unit.js";
-import { splash, type Aftershocks, type Attachment, type Impact } from "./aftershock.js";
+import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
+import type { State as BattleState } from "../../../../../core/battle/index.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
+import * as projectile from "../../../../../core/projectile/index.js";
+import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js";
+import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import type { Unit } from "../../../../../core/unit/index.js";
+import * as tracking from "../../../../common/projectiles/tracking.js";
+import type { Operator } from "../../../common/unit.js";
+import { splash, type Impact } from "../aftershock.js";
+import type { Parameters } from "./parameters.js";
+import { sluggishAttachment } from "./talent.js";
 
 type Target = Unit & Vitality;
 
@@ -25,13 +27,15 @@ const delay = secondsToTicks(0.15);
 type Definition = projectile.Definition<ShotState, projectile.Slowable> &
     projectile.Eliminatable["definition"];
 
-export function launcher(id: string, aftershocks: Aftershocks, attach?: Attachment) {
+export function launcher({ aftershocks, talent }: Parameters) {
+    const attach = talent === null ? undefined : sluggishAttachment(talent);
+
     function hit(battle: BattleState, self: projectile.Projectile<ShotState>, scale: number) {
         return splash(battle, self, radius, ["GROUND"], scale, attach);
     }
 
     const definition: Definition = {
-        id,
+        id: "projectile_chr_greyy2",
         eliminatable: true,
         onTick(battle, self) {
             const identity = ref(self);

@@ -8,7 +8,7 @@
 ## 共享程序与边界
 
 - [targeting.ts](../../../../../src/content/operators/sniper/flinger/targeting.ts) 分离起手选敌与各次命中的范围搜索。[aftershock.ts](../../../../../src/content/operators/sniper/flinger/aftershock.ts) 的 `resolveAftershocks` 统一解析余震次数及倍率。`splash` 对每名接收者先处理该弹附件，再发起远程物伤。各笔共用所属轮的来源命中样本，受击方逐笔判定，来源注销才回退至发射时的攻击力。
-- [承曦格雷伊](greyy-the-lightningbearer.md) 由 [attack.ts](../../../../../src/content/operators/sniper/flinger/attack.ts) 和 [tracking.ts](../../../../../src/content/operators/sniper/flinger/tracking.ts) 组合追踪弹。抵达时首击，0.15 秒后同一次 Stop 结算所有余震。提前普通 Stop 补派首击，消除跳过输出。见 [Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。
+- [承曦格雷伊](greyy-the-lightningbearer.md) 由 [attack.ts](../../../../../src/content/operators/sniper/flinger/greyy-the-lightningbearer/attack.ts) 和 [tracking.ts](../../../../../src/content/operators/sniper/flinger/greyy-the-lightningbearer/tracking.ts) 组合追踪弹。抵达时首击，0.15 秒后同一次 Stop 结算所有余震。提前普通 Stop 补派首击，消除跳过输出。见 [Case 17](../../../../research/cases/17-projectile-stop-and-termination.md)。
 - [迷迭香](rosmontis.md) 的[连续发射](../../../../../src/content/operators/sniper/flinger/rosmontis/attack.ts)在首击确定中心，之后按当前动画倍率逐次等待，分别创建[独立弹体](../../../../../src/content/operators/sniper/flinger/rosmontis/projectile.ts)。中断取消尚未发射的余震。首弹对空、延迟驻留、附伤和晕眩由对应技能装配。见 [Case 81](../../../../research/cases/81-flinger-first-hit-and-aftershocks.md)。
 
 ## 分支验收
