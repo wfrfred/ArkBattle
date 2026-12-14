@@ -8,6 +8,8 @@ import * as amateurPerformerParameters from "../enemies/amateur-performer/parame
 import * as amateurPerformer from "../enemies/amateur-performer/unit.js";
 import * as arcGuardParameters from "../enemies/arc-guard/parameters.js";
 import * as arcGuard from "../enemies/arc-guard/unit.js";
+import * as arcMirrorGuardParameters from "../enemies/arc-mirror-guard/parameters.js";
+import * as arcMirrorGuard from "../enemies/arc-mirror-guard/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
 import * as avengerParameters from "../enemies/avenger/parameters.js";
@@ -28,6 +30,8 @@ import * as deepSeaSliderParameters from "../enemies/deep-sea-slider/parameters.
 import * as deepSeaSlider from "../enemies/deep-sea-slider/unit.js";
 import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
 import * as delegationChampion from "../enemies/delegation-champion/unit.js";
+import * as delegationShieldbearerParameters from "../enemies/delegation-shieldbearer/parameters.js";
+import * as delegationShieldbearer from "../enemies/delegation-shieldbearer/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
 import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
@@ -50,10 +54,18 @@ import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/paramete
 import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
+import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldguard/parameters.js";
+import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
+import * as gopnikParameters from "../enemies/gopnik/parameters.js";
+import * as gopnik from "../enemies/gopnik/unit.js";
+import * as guerrillaShieldguardParameters from "../enemies/guerrilla-shieldguard/parameters.js";
+import * as guerrillaShieldguard from "../enemies/guerrilla-shieldguard/unit.js";
 import * as heavyDefenderParameters from "../enemies/heavy-defender/parameters.js";
 import * as heavyDefender from "../enemies/heavy-defender/unit.js";
+import * as heavyScoutParameters from "../enemies/heavy-scout/parameters.js";
+import * as heavyScout from "../enemies/heavy-scout/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as imperialArtilleryParameters from "../enemies/imperial-artillery/parameters.js";
@@ -86,6 +98,8 @@ import * as recklessUnderlingParameters from "../enemies/reckless-underling/para
 import * as recklessUnderling from "../enemies/reckless-underling/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
+import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/parameters.js";
+import * as rhineDefenseMember from "../enemies/rhine-defense-member/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
@@ -98,6 +112,8 @@ import * as seabornPredatorParameters from "../enemies/seaborn-predator/paramete
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
 import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
+import * as soulVortexParameters from "../enemies/soul-vortex/parameters.js";
+import * as soulVortex from "../enemies/soul-vortex/unit.js";
 import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
 import * as taintedOriginiumSlug from "../enemies/tainted-originium-slug/unit.js";
 import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-engineer/parameters.js";
@@ -137,6 +153,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case arcGuardParameters.enemyId:
             return arcGuard.create(arcGuardParameters.resolve(data));
 
+        case arcMirrorGuardParameters.enemyId:
+        case arcMirrorGuardParameters.leaderId:
+            return arcMirrorGuard.create(arcMirrorGuardParameters.resolve(data));
+
         case artsMasterParameters.enemyId:
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
@@ -171,6 +191,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case delegationChampionParameters.enemyId:
             return delegationChampion.create(delegationChampionParameters.resolve(data));
+
+        case delegationShieldbearerParameters.enemyId:
+            return delegationShieldbearer.create(delegationShieldbearerParameters.resolve(data));
 
         case delegationSoldierParameters.enemyId:
         case delegationSoldierParameters.veteranId:
@@ -213,13 +236,26 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case festivalBalloonParameters.enemyId:
             return festivalBalloon.create(festivalBalloonParameters.resolve(data));
 
+        case fieldArmyShieldguardParameters.enemyId:
+            return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
+
         case ghostLeaderParameters.enemyId:
             return ghostLeader.create(ghostLeaderParameters.resolve(data));
+
+        case gopnikParameters.enemyId:
+        case gopnikParameters.enhancedId:
+            return gopnik.create(gopnikParameters.resolve(data));
+
+        case guerrillaShieldguardParameters.enemyId:
+            return guerrillaShieldguard.create(guerrillaShieldguardParameters.resolve(data));
 
         case heavyDefenderParameters.enemyId:
         case heavyDefenderParameters.leaderId:
         case heavyDefenderParameters.centurionId:
             return heavyDefender.create(heavyDefenderParameters.resolve(data));
+
+        case heavyScoutParameters.enemyId:
+            return heavyScout.create(heavyScoutParameters.resolve(data));
 
         case houndParameters.enemyId:
         case houndParameters.proId:
@@ -270,6 +306,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case repairAssistantParameters.enemyId:
             return repairAssistant.create(repairAssistantParameters.resolve(data));
 
+        case rhineDefenseMemberParameters.enemyId:
+            return rhineDefenseMember.create(rhineDefenseMemberParameters.resolve(data));
+
         case sanktaWingParameters.enemyId:
             return sanktaWing.create(sanktaWingParameters.resolve(data));
 
@@ -293,6 +332,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case simulatedCorrosionParameters.enemyId:
             return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
+
+        case soulVortexParameters.enemyId:
+            return soulVortex.create(soulVortexParameters.resolve(data));
 
         case taintedOriginiumSlugParameters.enemyId:
             return taintedOriginiumSlug.create(taintedOriginiumSlugParameters.resolve(data));
