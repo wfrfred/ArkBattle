@@ -9,6 +9,7 @@ import { Tile, World, type TilePosition } from "../../../../../core/geometry/coo
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { profession } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
+import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import {
     resolveRange,
     resolveRangeTiles,
@@ -17,9 +18,10 @@ import {
 import type { Definition, ActivationRef } from "../../../../../core/unit/capability/skill/index.js";
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, compose, update } from "../../../../../core/unit/index.js";
-import { resetAttack } from "../../../../common/actions/attack.js";
+import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import { create as createStartup } from "../../../../common/actions/startup.js";
-import { createAttack } from "../attack.js";
+import { normalMeleeSlot } from "../../../common/attack.js";
+import { behavior, targets } from "../attack.js";
 import { normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import { clearCandles, isCandle, summon } from "./summons/heartcandle/unit.js";
@@ -28,6 +30,19 @@ import type { Entelechia } from "./unit.js";
 type S3 = Extract<Parameters["skill"], { type: "S3" }>;
 
 const excluded = profession(["TRAP", "TOKEN"], false);
+
+function attackTargets(battle: BattleState, source: Entelechia) {
+    const candles = all(battle)
+        .filter(living)
+        .filter(isPresent)
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND"]))
+        .filter(targeting.inRange(source.position, resolveRange(source)))
+        .filter((unit) => isCandle(battle, unit))
+        .map(ref);
+
+    return [...new Set([...targets(battle, source), ...candles])];
+}
 
 function lightCandles(
     battle: BattleState,
@@ -85,11 +100,14 @@ function lightCandles(
 export function createS3(skill: S3, normal: string, baseRange: readonly TilePosition[]) {
     const { id } = skill;
     const startup = createStartup("entelechia/s3-startup", 10);
-    const attack = createAttack<Entelechia>(
-        "entelechia/s3-attack",
-        { ...normalTiming, triggers: [{ type: "RELEASE", offsetTicks: 14 }] },
-        isCandle,
-    );
+    const attack = createPrepared<object, object, Entelechia>({
+        ...normalMeleeSlot,
+        id: "entelechia/s3-attack",
+        ...behavior<Entelechia>(
+            { ...normalTiming, triggers: [{ type: "RELEASE", offsetTicks: 14 }] },
+            attackTargets,
+        ),
+    });
     const apply = compose(
         setTiles(skill.range),
         offense.setAttackContribution({

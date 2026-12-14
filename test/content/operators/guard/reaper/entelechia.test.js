@@ -141,6 +141,19 @@ test("S3 attacks both the enemy and its snapshot, transferring the full floor th
     assert.equal(maxHp(host.ref.get(state)), host.parameters.attributes.maxHp + 75);
 });
 
+test("Each S3 strikes the enemy first, then both casters’ candles once each", () => {
+    const host = entelechia(2);
+    const other = placeOperator(host.state, host.ref.get(host.state).definition, [3,1]);
+    const enemy = target(other.state, [4,1], { vitality: vitality(50000) });
+    let state = chargeAndRequest(enemy.state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, other.ref, host.parameters.skill.cost);
+    state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE"), 30);
+    const [first, second] = candles(state);
+    const strikes = state.events.filter(e => e.type === "DAMAGE" && e.damageType === "PHYSICAL");
+    const round = [enemy.ref.id, first.ref.id, second.ref.id];
+    assert.deepEqual(strikes.map(e => e.targetUnitId), [...round, ...round]);
+});
+
 test("Candle DOT relays its arts result as a fixed no-source hit while the original controls HP commitment", () => {
     const host = entelechia(2);
     const enemy = target(host.state, [3,1], {

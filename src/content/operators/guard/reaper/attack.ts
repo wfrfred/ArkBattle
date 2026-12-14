@@ -7,14 +7,13 @@ import type {
     SkillCapability,
     SpDefinition,
 } from "../../../../core/unit/capability/skill/index.js";
-import { isPresent } from "../../../../core/unit/capability/presence/index.js";
-import { living } from "../../../../core/unit/capability/vitality/index.js";
-import { all, ref, type Unit } from "../../../../core/unit/index.js";
+import { all, ref } from "../../../../core/unit/index.js";
 import { turn } from "../../../../core/unit/capability/facing/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import {
     type AttackTiming,
     createPrepared,
+    type Prepared,
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
@@ -23,9 +22,7 @@ import { hatred } from "../../../common/targeting.js";
 import { normalMeleeSlot, strikeTargets } from "../../common/attack.js";
 import type { Operator } from "../../common/unit.js";
 
-type AdditionalTarget = (battle: BattleState, target: Unit) => boolean;
-
-export function targets(battle: BattleState, source: Operator, additional?: AdditionalTarget) {
+export function targets(battle: BattleState, source: Operator) {
     const eligible = targeting.damage(source)(battle);
     const inRange = targeting.inRange(source.position, resolveRange(source));
 
@@ -41,17 +38,6 @@ export function targets(battle: BattleState, source: Operator, additional?: Addi
                 hatred(battle),
             ),
         )
-        .concat(() =>
-            additional === undefined
-                ? []
-                : all(battle)
-                      .filter(living)
-                      .filter(isPresent)
-                      .filter(targeting.inCategories(["DEFAULT"]))
-                      .filter(targeting.inLayers(["GROUND"]))
-                      .filter(inRange)
-                      .filter((target) => additional(battle, target)),
-        )
         .distinct(ref)
         .map(ref)
         .toArray();
@@ -59,7 +45,11 @@ export function targets(battle: BattleState, source: Operator, additional?: Addi
 
 type Timing<H> = ScaledAttackTiming | ((source: H) => AttackTiming);
 
-function behavior<H extends Operator>(timing: Timing<H>, scale = 1, additional?: AdditionalTarget) {
+export function behavior<H extends Operator>(
+    timing: Timing<H>,
+    select: (battle: BattleState, source: H) => Prepared<object>["targets"],
+    scale = 1,
+) {
     return {
         prepare(battle, host) {
             const source = host.get(battle)!;
@@ -69,7 +59,7 @@ function behavior<H extends Operator>(timing: Timing<H>, scale = 1, additional?:
                 value: {
                     hitType: "PHYSICAL",
                     timing: typeof timing === "function" ? timing(source) : timing,
-                    targets: targets(battle, source, additional),
+                    targets: select(battle, source),
                     data: {},
                 },
             };
@@ -80,7 +70,7 @@ function behavior<H extends Operator>(timing: Timing<H>, scale = 1, additional?:
             return turn(battle, host, source.occupancy.direction === "LEFT" ? "LEFT" : "RIGHT");
         },
         onRelease(battle, host, self, action) {
-            const [first, ...others] = targets(battle, host.get(battle)!, additional);
+            const [first, ...others] = select(battle, host.get(battle)!);
             if (first === undefined) {
                 if (self.state.clock.nextTrigger === 1) {
                     battle = actions.clearCooldown(battle, action);
@@ -101,15 +91,11 @@ function behavior<H extends Operator>(timing: Timing<H>, scale = 1, additional?:
     >;
 }
 
-export function createAttack<H extends Operator>(
-    id: string,
-    timing: ScaledAttackTiming,
-    additional?: AdditionalTarget,
-) {
+export function createAttack<H extends Operator>(id: string, timing: ScaledAttackTiming) {
     return createPrepared<object, object, H>({
         ...normalMeleeSlot,
         id,
-        ...behavior<H>(timing, 1, additional),
+        ...behavior<H>(timing, targets),
     });
 }
 
@@ -126,9 +112,9 @@ export function createDoubleStrike<H extends Operator & SkillCapability>(
     return replacement.create<object, object, H>({
         ...normalMeleeSlot,
         skill,
-        normal: behavior<H>(normal),
+        normal: behavior<H>(normal, targets),
         enhanced: {
-            ...behavior<H>(enhanced, skill.scale),
+            ...behavior<H>(enhanced, targets, skill.scale),
             hasTarget: (battle, self) => targets(battle, self).length > 0,
         },
     });

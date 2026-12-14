@@ -15,7 +15,8 @@
 - S1 玫影觅迹使用双段替代普攻，两次释放各自重选，均可偷取，回复共用短窗。普攻与技能的释放绑定见[动画](../../../../research/evidence/reaper-20261211/animation.json)及[实际组件](../../../../research/evidence/reaper-20261211/prefabs.json)。
 - S2 绯红壁合即时切换停攻模式，本人强制缴械。本人和开技时最近部署的合格低地友方各携一把血镰，只接受八职业和 TOKEN，排己及普通禁选，离场不补。首等及周期均为 0.5 秒，在宿主当前九格内按干员实时攻击力独立造成物理伤害。宿主飞行阻挡时增选空中目标，交叠区可吃两笔，无普通攻击轮。[Case 71](../../../../research/cases/71-reaper-heartcandle.md)
 - S3 灵与欲的惜别开场结束支付并提升攻击、攻速和范围，一次选取当前 HP 最高的至多三名范围内普通地面敌人，排除 TOKEN、TRAP。每名原敌绑定一枚中立心烛，按先近原敌再近干员选格，格心双轴各随机偏移 ±0.35。出生复制原敌当前 HP 的 60% 为满生命，并取当时有效双防。心烛禁选、无攻击、不可阻挡或强制移动，不能进蓝门。原敌结束清除对应心烛，技能结束或干员离场清全场标记心烛。
-- S3 每轮群攻另选范围内标记心烛，忽略禁选及召唤者归属。心烛仅允许带干员标记的来源造成 HP／EP 伤害，非 BUFF 伤害下限为当前来源攻击的 35%。在接收时同步转发正工作值，残血不截断，DOT 同样转发。原敌独立接收无源真实伤害，击杀归心烛，不回受击技力。从首个接收 Hook 开始固定数值并禁止 MISS／BLOCKED，保留原敌无敌及生命提交机制。[转伤时点](../../../../research/cases/71-reaper-heartcandle.md) · [权限](../../../../research/cases/38-damage-classification-and-permissions.md) · [归属](../../../../research/cases/39-death-attribution-and-attribute-ranges.md)
+- [S3 群攻](../../../../../src/content/operators/guard/reaper/entelechia/s3.ts) 在起手和每次释放时先取分支标准目标，再追加当前攻击范围内存活、逻辑在场、类别为 DEFAULT 的中立地面心烛，按单位引用去重。心烛按标记识别，忽略普通禁选和召唤者归属，仅有心烛时也能起手。
+- 心烛仅允许带干员标记的来源造成 HP／EP 伤害，非 BUFF 伤害下限为当前来源攻击的 35%。在接收时同步转发正工作值，残血不截断，DOT 同样转发。原敌独立接收无源真实伤害，击杀归心烛，不回受击技力。从首个接收 Hook 开始固定数值并禁止 MISS／BLOCKED，保留原敌无敌及生命提交机制。[转伤时点](../../../../research/cases/71-reaper-heartcandle.md) · [权限](../../../../research/cases/38-damage-classification-and-permissions.md) · [归属](../../../../research/cases/39-death-attribution-and-attribute-ranges.md)
 
 ## 取舍与未核实项
 

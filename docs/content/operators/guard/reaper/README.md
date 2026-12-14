@@ -9,7 +9,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/guard/reaper/attack.ts) 提供 `targets`、`createAttack` 和双段替代攻击 `createDoubleStrike`。额外地面目标由具体形态给出资格，普通敌方与阻挡资格不变。两名干员的 S1 共用替代程序，各自提供时序。海沫两段随动画缩放，隐德来希在首段释放后固定等 1 Tick。
+- [attack.ts](../../../../../src/content/operators/guard/reaper/attack.ts) 的 `targets` 只选合法阻挡对象和范围内普通地面敌方。`createAttack` 与双段替代攻击 `createDoubleStrike` 都使用这套标准选敌。两名干员的 S1 各自提供时序，海沫两段随动画缩放，隐德来希在首段释放后固定等 1 Tick。
+- `behavior` 在起手和每段释放时调用同一个完整选敌函数，共用朝向、落空取消与冷却处理，并通过 `strikeTargets` 按序输出。[隐德来希 S3](../../../../../src/content/operators/guard/reaper/entelechia/s3.ts) 自行组合标准结果和心烛，再将选敌函数交给 `behavior`。
 - [recovery.ts](../../../../../src/content/operators/guard/reaper/recovery.ts) 的 `traitHooks` 安装标准禁疗和固定回复，`outputRecovery` 接收输出谓词及逐笔回复程序，`recoveryHooks` 负责入场安装。海沫天赋另有独立的元素回复时钟。
 - [module.ts](../../../../../src/content/operators/guard/reaper/module.ts) 的 `rangeSpeed` 管理 REA-Y 计数周期及攻速贡献。
 
