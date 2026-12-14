@@ -325,6 +325,35 @@ test("forced movement slides along a physical wall and publishes its committed c
     assert.deepEqual(contact, [{ tile: [2, 1], normal: [-1, 0] }]);
 });
 
+test("one end notification follows pull cleanup and can start another segment", () => {
+    const endings = [];
+    const { state, host, source } = setup({
+        ...targetDefinition,
+        hooks: Hooks.empty().set(unbalance.ended, {
+            id: "rebound", priority: 0,
+            invoke(current, event) {
+                endings.push(event);
+                assert.equal(first.value.get(current), undefined);
+                return {
+                    state: event.reason === "SETTLED"
+                        ? unbalance.applyImpulse(current, host, [30, 0]).state
+                        : current,
+                    value: undefined,
+                };
+            },
+        }),
+    });
+    const first = pull.apply(state, source, host, fixedPull(source, [5, 1]));
+    const pushed = unbalance.applyImpulse(first.state, host, [1, 0]);
+    const resumed = lifetime.end(pushed.state, pushed.value, "SETTLED");
+    const next = host.get(resumed).shiftable.unbalance.ref;
+    units.remove(resumed, host, { reason: "SCRIPT" });
+    assert.deepEqual(endings.map(event => event.reason), ["SETTLED", "HOST_UNAVAILABLE"]);
+    assert.equal(endings[0].unbalance, first.value.unbalance);
+    assert.equal(endings[1].unbalance, next);
+    assert.notEqual(next, first.value.unbalance);
+});
+
 test("ending a segment settles its pulls even when a pull dependent starts the next segment", () => {
     const { state, host, source } = setup();
     const first = pull.apply(state, source, host, fixedPull(source, [5, 1]));

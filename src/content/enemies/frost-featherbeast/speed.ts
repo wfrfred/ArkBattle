@@ -10,7 +10,7 @@ import {
     unbalance,
     type Shiftable,
 } from "../../../core/unit/capability/shifting/index.js";
-import { compose, ref, removeHook, tick, update, type Unit } from "../../../core/unit/index.js";
+import { compose, ref, removeHook, update, type Unit } from "../../../core/unit/index.js";
 
 type Host = Unit & Shiftable & action.ActionCapability;
 
@@ -98,47 +98,29 @@ export function afterUnbalance(skill: ReturnType<typeof speedMode>) {
                 : effects.setState(result.state, ref(self), { next: battle.tick + 3 });
         },
     };
-    const waiting: effects.Definition<object, Host> = {
-        id,
-        group: null,
-        initialize: () => ({}),
-        onEnd(battle, self, reason) {
-            const host = self.ref.host;
-            const owner = host.get(battle);
-            if (reason !== "CANCELLED" || owner?.lifecycle !== "ACTIVE") {
-                return battle;
-            }
 
-            const result = attempt(battle, owner);
-
-            return result.success
-                ? result.state
-                : effects.install(result.state, host, retry, {
-                      source: host,
-                      scopes: [],
-                      expiration: { type: "INFINITE" },
-                      enabled: true,
-                      resistable: false,
-                      durable: true,
-                  }).state;
-        },
-    };
-
-    return Hooks.empty().set(tick, {
+    return Hooks.empty().set(unbalance.ended, {
         id,
         priority: 0,
-        invoke(battle, previous) {
-            const self = ref(previous).get(battle)!;
+        invoke(battle, { unbalance: motion, reason }) {
+            const owner = motion.host.get(battle);
             if (
-                shiftable.hasShiftable(self) &&
-                action.hasAction(self) &&
-                self.shiftable.unbalance?.lifecycle === "ACTIVE"
+                reason === "HOST_UNAVAILABLE" ||
+                owner?.lifecycle !== "ACTIVE" ||
+                !action.hasAction(owner)
             ) {
-                const host = ref(self);
-                battle = update(battle, host, removeHook(tick, id));
-                battle = effects.install(battle, host, waiting, {
+                return { state: battle, value: undefined };
+            }
+
+            const host = ref(owner);
+            battle = update(battle, host, removeHook(unbalance.ended, id));
+            const result = attempt(battle, host.get(battle)!);
+            battle = result.state;
+
+            if (!result.success && host.get(battle)?.lifecycle === "ACTIVE") {
+                battle = effects.install(battle, host, retry, {
                     source: host,
-                    scopes: [unbalance.ref(self.shiftable.unbalance)],
+                    scopes: [],
                     expiration: { type: "INFINITE" },
                     enabled: true,
                     resistable: false,

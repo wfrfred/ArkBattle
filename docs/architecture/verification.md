@@ -70,7 +70,7 @@
 | [Blocking](blocking.md) | 双端关系唯一身份、当前资格、容量尾部裁撤及批量解除；偏移与关系独立 | [Blocking](../../test/core/blocking.test.js) |
 | [Navigation](navigation.md) | Main、Alternative、Override 的执行权、等待、采样和独立出口，重入接续当前路线 | [Route](../../test/core/navigation/route.test.js) |
 | [Navigation](navigation.md) | 当前导航代价与几何路程区别；自主移动保留实际速度、避障和碰撞政策 | [Distance](../../test/core/navigation/distance.test.js)、[Locomotion](../../test/core/navigation/locomotion.test.js)、[Avoidance](../../test/core/navigation/avoidance.test.js)、[Speed](../../test/core/navigation/speed.test.js) |
-| [Navigation](navigation.md) | 推拉采样、运动轨迹、摩擦、阻挡脱离及作用域结束 | [强制位移](../../test/core/navigation/unbalance.test.js) |
+| [Navigation](navigation.md) | 推拉采样、运动轨迹、摩擦、阻挡脱离、失衡结束通知与重入 | [强制位移](../../test/core/navigation/unbalance.test.js) |
 | [Schedule](schedule.md) | 波次、片段和 Branch 时基独立，抽选接续 RNG，等待登记早于入场并按真实结束释放 | [Schedule](../../test/core/schedule.test.js) |
 | [LifePoints](life-points.md)、[Statistics](statistics.md) | 生命点保护、离场归因、统计计数与等待资格独立 | [LifePoints](../../test/core/life-points.test.js)、[Statistics](../../test/core/statistics.test.js) |
 

@@ -1,22 +1,20 @@
 // Contract: [Frost Featherbeast](../../../docs/content/enemies/frost-featherbeast.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { duration, install } from "../../../dist/core/effect/index.js";
-import { isBlockFree, stun } from "../../../dist/core/effects/abnormal/index.js";
+import { installLevitate, isBlockFree } from "../../../dist/core/effects/abnormal/index.js";
 import { resolve } from "../../../dist/core/unit/attribute.js";
-import { shiftable, unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
+import { hasExecution } from "../../../dist/core/unit/capability/action/index.js";
+import { unbalance } from "../../../dist/core/unit/capability/shifting/index.js";
 import { battle } from "../../helpers/battle.js";
-import { effectInitial } from "../../helpers/effect.js";
 import { spawnEnemy } from "../../helpers/enemy.js";
 import { advanceTo, advanceUntil, near } from "../../helpers/scenario.js";
 
-test("the featherbeast retries its speed switch after settling under stun", () => {
+test("the featherbeast retries its speed switch after levitation ends the first push", () => {
     const bird = spawnEnemy(battle(), "enemy_10141_xdpeng_2", "WALK");
     const pushed = unbalance.applyImpulse(bird.state, bird.ref, [1, 0]).state;
-    const stunned = install(pushed, bird.ref, stun, { ...effectInitial, expiration: duration(20) }).state;
-    const settled = advanceUntil(stunned, state => !shiftable.isUnbalanced(bird.ref.get(state)), 12);
-    assert.equal(isBlockFree(settled, bird.ref), false);
-    const switching = advanceUntil(settled, state => bird.ref.get(state).action.actions.get("switch").execution !== null, 20);
+    const lifted = installLevitate(pushed, bird.ref, null, 12).state;
+    assert.equal(hasExecution(lifted, bird.ref, "switch"), false);
+    const switching = advanceUntil(lifted, state => hasExecution(state, bird.ref, "switch"), 20);
     const before = advanceTo(switching, switching.tick + 49);
     assert.equal(isBlockFree(before, bird.ref), false);
     const fast = advanceTo(before, before.tick + 1);

@@ -18,7 +18,7 @@ import { releaseAll } from "../blocking/blocker/operations.js";
 import { isPresent } from "../presence/capability.js";
 import { hasVitality } from "../vitality/capability.js";
 import { isAlive } from "../vitality/query.js";
-import { dispatchMoved } from "./hook.js";
+import { dispatch, ended, forcedMoved } from "./hook.js";
 import * as pull from "./pull.js";
 import type { Shiftable } from "./shiftable.js";
 
@@ -30,7 +30,7 @@ const FRICTION = 9.81 * 0.5;
 type Host = Unit & Shiftable;
 
 export interface Unbalance extends lifetimes.Lifetime<{ readonly host: Ref<Host> }> {
-    readonly config: lifetimes.Config<Unbalance, End>;
+    readonly config: lifetimes.Config<Unbalance, UnbalanceEndReason>;
     readonly lifecycle: "ACTIVE" | "ENDING";
     readonly velocity: Vec2;
     readonly protectedUntil: number;
@@ -38,7 +38,7 @@ export interface Unbalance extends lifetimes.Lifetime<{ readonly host: Ref<Host>
     readonly pulls: ReadonlyMap<Ref<pull.Pull>, pull.Pull>;
 }
 
-type End = "SETTLED" | "RESTRICTED" | "HOST_UNAVAILABLE";
+export type UnbalanceEndReason = "SETTLED" | "RESTRICTED" | "HOST_UNAVAILABLE";
 
 export { ref } from "../../../common/ref.js";
 
@@ -71,7 +71,8 @@ const config: Unbalance["config"] = {
                 pendingForce: ZERO,
             });
         },
-        finalize(battle, reference) {
+        finalize(battle, reference, _initial, reason) {
+            battle = dispatch(battle, ended, { unbalance: reference, reason });
             const unit = reference.host.get(battle)!;
             const { shiftable } = unit;
             if (shiftable.unbalance?.ref === reference) {
@@ -89,16 +90,16 @@ const config: Unbalance["config"] = {
     },
 };
 
-function present(unit: Host): boolean {
-    return unit.lifecycle === "ACTIVE" && isPresent(unit) && (!hasVitality(unit) || isAlive(unit));
-}
+function forceRestriction(battle: BattleState, unit: Host): UnbalanceEndReason | null {
+    if (unit.lifecycle !== "ACTIVE" || !isPresent(unit) || (hasVitality(unit) && !isAlive(unit))) {
+        return "HOST_UNAVAILABLE";
+    }
 
-function permitsForce(battle: BattleState, unit: Host): boolean {
-    return allows(battle, { self: unit }, unit.shiftable.restrictions);
+    return allows(battle, { self: unit }, unit.shiftable.restrictions) ? null : "RESTRICTED";
 }
 
 export function prepare(battle: BattleState, unit: Host): Unbalance | null {
-    if (!present(unit) || !permitsForce(battle, unit)) {
+    if (forceRestriction(battle, unit) !== null) {
         return null;
     }
 
@@ -192,8 +193,7 @@ export function active(
     return unit !== undefined &&
         self?.ref === reference &&
         self.lifecycle === "ACTIVE" &&
-        present(unit) &&
-        permitsForce(battle, unit)
+        forceRestriction(battle, unit) === null
         ? { unit, self }
         : undefined;
 }
@@ -225,14 +225,17 @@ export function setVelocity(
 }
 
 function finishIfSettled(battle: BattleState, reference: Ref<Unbalance>): BattleState {
-    const self = reference.get(battle);
+    const unit = reference.host.get(battle);
+    const self = unit?.shiftable.unbalance;
 
-    return self?.lifecycle === "ACTIVE" &&
+    return unit !== undefined &&
+        self?.ref === reference &&
+        self.lifecycle === "ACTIVE" &&
         battle.tick >= self.protectedUntil &&
         Vec2.length(self.velocity) <= REST_SPEED &&
         Vec2.equal(self.pendingForce, ZERO) &&
         ![...self.pulls.values()].some((item) => pull.available(battle, item))
-        ? lifetimes.end(battle, reference, "SETTLED")
+        ? lifetimes.end(battle, reference, forceRestriction(battle, unit) ?? "SETTLED")
         : battle;
 }
 
@@ -268,11 +271,10 @@ export function advance(battle: BattleState, reference: Ref<Unbalance>): BattleS
     if (unit === undefined || self?.ref !== reference || self.lifecycle !== "ACTIVE") {
         return battle;
     }
-    if (!present(unit)) {
-        return lifetimes.end(battle, reference, "HOST_UNAVAILABLE");
-    }
-    if (!permitsForce(battle, unit)) {
-        return lifetimes.end(battle, reference, "RESTRICTED");
+
+    const restriction = forceRestriction(battle, unit);
+    if (restriction !== null) {
+        return lifetimes.end(battle, reference, restriction);
     }
 
     const pulls = [...self.pulls.values()].filter((item) => pull.available(battle, item));
@@ -301,7 +303,7 @@ export function advance(battle: BattleState, reference: Ref<Unbalance>): BattleS
     ]);
 
     if (!Vec2.equal(unit.position, motion.position) || motion.contacts.length > 0) {
-        battle = dispatchMoved(battle, {
+        battle = dispatch(battle, forcedMoved, {
             unbalance: reference,
             from: unit.position,
             to: motion.position,

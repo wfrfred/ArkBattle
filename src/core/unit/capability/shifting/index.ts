@@ -1,4 +1,4 @@
-import { forcedMoved } from "./hook.js";
+import { ended, forcedMoved } from "./hook.js";
 import * as pulls from "./pull.js";
 import * as unbalances from "./unbalance.js";
 
@@ -8,7 +8,7 @@ export * as shiftable from "./shiftable.js";
 
 export { push, type PushInput } from "./force.js";
 
-export type { ForcedMovement } from "./hook.js";
+export type { ForcedMovement, UnbalanceEnded } from "./hook.js";
 
 export type { Brake, Input as PullInput, NearStop, Point, Pull } from "./pull.js";
 
@@ -16,7 +16,7 @@ export type { BodyDefinition, Shiftable } from "./shiftable.js";
 
 export type { Shifter } from "./shifter.js";
 
-export type { Unbalance } from "./unbalance.js";
+export type { Unbalance, UnbalanceEndReason } from "./unbalance.js";
 
 export const pull = {
     apply: pulls.apply,
@@ -32,4 +32,5 @@ export const unbalance = {
     addForce: unbalances.addForce,
     setVelocity: unbalances.setVelocity,
     forcedMoved,
+    ended,
 } as const;

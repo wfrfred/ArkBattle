@@ -10,7 +10,7 @@ import * as action from "../../../core/unit/capability/action/index.js";
 import * as locomotion from "../../../core/unit/capability/locomotion/index.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { shiftable, unbalance } from "../../../core/unit/capability/shifting/index.js";
-import { all, ref, update } from "../../../core/unit/index.js";
+import { all, ref, removeHook, setHook, update } from "../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { WaterNinja } from "./unit.js";
 
@@ -91,45 +91,43 @@ interface Rotation {
 
 export function rotation(parameters: Parameters) {
     const { cooldownTicks, rotateTicks, protectTicks, intervalTicks } = parameters;
-    const settled: effects.Definition<object, WaterNinja> = {
-        id: "water-ninja/settled",
-        group: { id: "water-ninja/settled", type: "UNIQUE" },
-        initialize: () => ({}),
-        onEnd(battle, self, reason) {
-            if (reason !== "CANCELLED") {
-                return battle;
-            }
-
-            const host = self.ref.host;
-            const current = effects
-                .forHost(battle, host)
-                .find((e) => e.definition === spin && e.lifecycle === "ACTIVE");
-            const active =
-                current === undefined ? undefined : effects.get(battle, ref(current), spin);
-
-            return active !== undefined && battle.tick >= active.state.started + protectTicks
-                ? effects.remove(battle, ref(active), "SETTLED")
-                : battle;
-        },
-    };
     const spin: effects.Definition<Rotation, WaterNinja> = {
         id: "water-ninja/rotation",
         group: null,
         initialize: (battle) => ({ started: battle.tick, next: battle.tick + intervalTicks }),
-        onTick(battle, self) {
-            const host = self.ref.host;
-            const motion = host.get(battle)!.shiftable.unbalance;
-            if (motion?.lifecycle === "ACTIVE") {
-                battle = effects.install(battle, host, settled, {
-                    source: host,
-                    scopes: [unbalance.ref(motion), ref(self)],
-                    expiration: { type: "INFINITE" },
-                    enabled: true,
-                    resistable: false,
-                    durable: true,
-                }).state;
-            }
+        onEnable(battle, self) {
+            const identity = ref(self);
 
+            return update(
+                battle,
+                self.ref.host,
+                setHook(unbalance.ended, {
+                    id: `@effect/${self.id}/settled`,
+                    priority: 0,
+                    invoke(battle, { reason }) {
+                        const active = identity.get(battle);
+                        if (
+                            reason !== "HOST_UNAVAILABLE" &&
+                            active?.lifecycle === "ACTIVE" &&
+                            active.ref.host.get(battle)?.lifecycle === "ACTIVE" &&
+                            battle.tick >= active.state.started + protectTicks
+                        ) {
+                            battle = effects.remove(battle, identity, "SETTLED");
+                        }
+
+                        return { state: battle, value: undefined };
+                    },
+                }),
+            );
+        },
+        onDisable(battle, self) {
+            return update(
+                battle,
+                self.ref.host,
+                removeHook(unbalance.ended, `@effect/${self.id}/settled`),
+            );
+        },
+        onTick(battle, self) {
             if (battle.tick < self.state.next) {
                 return battle;
             }
@@ -139,7 +137,7 @@ export function rotation(parameters: Parameters) {
                 next: self.state.next + intervalTicks,
             });
 
-            return strike(battle, host, parameters);
+            return strike(battle, self.ref.host, parameters);
         },
         onEnd(battle, self, reason) {
             const host = self.ref.host;
