@@ -13,7 +13,7 @@ import { resolveAttack, sampleHit } from "../../../../../core/unit/capability/of
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";
-import { castSlot, manualCast, type Cast } from "../cast.js";
+import { castSlot, clearNormalCooldown, manualCast, type Cast } from "../cast.js";
 import { strike } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Irene } from "./unit.js";
@@ -182,7 +182,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
         cast,
         skill: manualCast(skill, cast, {
             startup: null,
-            resetCooldown: true,
+            onEnd: clearNormalCooldown,
             accepts: (battle, host) =>
                 candidates(battle, host.get(battle)!).some(targeting.inLayers(["GROUND", "AIR"])),
         }),

@@ -1,6 +1,8 @@
-import { ref } from "../../../../core/common/ref.js";
+import type { State as BattleState } from "../../../../core/battle/index.js";
+import { ref, type Ref } from "../../../../core/common/ref.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import type * as skills from "../../../../core/unit/capability/skill/index.js";
+import type { Unit } from "../../../../core/unit/index.js";
 import * as paidCast from "../../../common/actions/paid-cast.js";
 import { normalMeleeSlot } from "../../common/attack.js";
 import type { ActionSlot } from "../../../common/actions/timed.js";
@@ -17,13 +19,25 @@ export const castSlot = {
 
 type Host = actions.ActionCapability & skills.SkillCapability;
 
+export function clearNormalCooldown(
+    battle: BattleState,
+    host: Ref<Unit & actions.ActionCapability>,
+) {
+    const source = host.get(battle);
+    if (source?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+
+    return actions.clearCooldown(battle, ref(source.action.actions.get(normalMeleeSlot.id)!));
+}
+
 export function manualCast<H extends Host, E extends { readonly round: { readonly data: Cast } }>(
     skill: { readonly id: string; readonly sp: skills.SpDefinition; readonly cost: number },
     cast: actions.Definition<object, E, H>,
     options: {
         readonly startup: string | null;
-        readonly resetCooldown: boolean;
         readonly accepts: skills.SkillCallback<object, object, H, boolean>;
+        readonly onEnd?: skills.ActivationDefinition<object, object, H>["onEnd"];
     },
 ): skills.Definition<object, object, H> {
     return {
@@ -48,7 +62,7 @@ export function manualCast<H extends Host, E extends { readonly round: { readonl
 
                 return paidCast.start(battle, host, ref(self), cast, "INTERRUPTED");
             },
-            onEnd(battle, host, self) {
+            onEnd(battle, host, self, reference, end) {
                 battle = paidCast.cancel(
                     battle,
                     host,
@@ -57,14 +71,8 @@ export function manualCast<H extends Host, E extends { readonly round: { readonl
                     (state) => state.round.data.activation,
                     "INTERRUPTED",
                 );
-                const source = host.get(battle);
 
-                return options.resetCooldown && source?.lifecycle === "ACTIVE"
-                    ? actions.clearCooldown(
-                          battle,
-                          ref(source.action.actions.get(normalMeleeSlot.id)!),
-                      )
-                    : battle;
+                return options.onEnd?.(battle, host, self, reference, end) ?? battle;
             },
         },
     };

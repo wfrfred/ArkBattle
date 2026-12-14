@@ -9,7 +9,7 @@ import type { Vitality } from "../../../../../core/unit/capability/vitality/inde
 import { createRelease } from "../../../../common/actions/attack.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
-import { castSlot, manualCast, type Cast } from "../cast.js";
+import { castSlot, clearNormalCooldown, manualCast, type Cast } from "../cast.js";
 import type { Parameters } from "./parameters.js";
 import type { Degenbrecher } from "./unit.js";
 import { skillRequest } from "../module.js";
@@ -123,7 +123,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         cast,
         skill: manualCast(skill, cast, {
             startup: null,
-            resetCooldown: true,
+            onEnd: clearNormalCooldown,
             accepts(battle, host) {
                 const source = host.get(battle)!;
 

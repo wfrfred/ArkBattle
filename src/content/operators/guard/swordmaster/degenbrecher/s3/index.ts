@@ -20,7 +20,7 @@ import { createRelease, roundHit } from "../../../../../common/actions/attack.js
 import { endActivation } from "../../../../../common/actions/paid-cast.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { hasMelee, hatred, melee } from "../../../../../common/targeting.js";
-import { castSlot, manualCast, type Cast } from "../../cast.js";
+import { castSlot, clearNormalCooldown, manualCast, type Cast } from "../../cast.js";
 import { slash } from "../attack.js";
 import type { Parameters } from "../parameters.js";
 import type { Degenbrecher } from "../unit.js";
@@ -171,7 +171,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
         opening,
         skill: manualCast(skill, cast, {
             startup: opening.id,
-            resetCooldown: true,
+            onEnd: clearNormalCooldown,
             accepts(battle, host) {
                 const source = host.get(battle)!;
 

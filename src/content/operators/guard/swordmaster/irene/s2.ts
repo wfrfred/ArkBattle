@@ -62,7 +62,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         cast,
         skill: manualCast(skill, cast, {
             startup: null,
-            resetCooldown: false,
             accepts(battle, host) {
                 const source = host.get(battle)!;
 

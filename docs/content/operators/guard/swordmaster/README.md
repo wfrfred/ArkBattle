@@ -9,7 +9,7 @@
 ## 共享程序与边界
 
 - [attack.ts](../../../../../src/content/operators/guard/swordmaster/attack.ts) 提供双帧时序、普攻行为和完整普攻。两名干员 S1 都使用[公共替代攻击](../../../common/README.md)，各自负责强化轮选敌与输出。
-- [cast.ts](../../../../../src/content/operators/guard/swordmaster/cast.ts) 绑定手动施法与本次激活，按各自入口检查目标、开场和施法后普攻冷却。技能名单、附着、命中样本和弹体由个人技能管理。
+- [cast.ts](../../../../../src/content/operators/guard/swordmaster/cast.ts) 绑定手动施法与本次激活。开始施法时取消当前普攻，激活结束时只取消本次施法。锏 S2、S3 和艾丽妮 S3 在结束时另行调用 `clearNormalCooldown`，艾丽妮 S2 保留原普攻冷却。技能名单、附着、命中样本和弹体由个人技能管理。
 - [module.ts](../../../../../src/content/operators/guard/swordmaster/module.ts) 解析一级模组黑板并登记 X／Y 效果。技能请求携带分支内的来源资格，避免把同一技能期间的其他来源输出算入增伤。二、三级天赋升级和模式限制见个人备忘。
 
 ## 分支验收
