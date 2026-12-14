@@ -55,6 +55,8 @@ import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as currentEnvoyParameters from "../enemies/current-envoy/parameters.js";
+import * as currentEnvoy from "../enemies/current-envoy/unit.js";
 import * as dazzlingChefParameters from "../enemies/dazzling-chef/parameters.js";
 import * as dazzlingChef from "../enemies/dazzling-chef/unit.js";
 import * as deepSeaSliderParameters from "../enemies/deep-sea-slider/parameters.js";
@@ -199,8 +201,12 @@ import * as newbornBloodlineParameters from "../enemies/newborn-bloodline/parame
 import * as newbornBloodline from "../enemies/newborn-bloodline/unit.js";
 import * as novicePriestParameters from "../enemies/novice-priest/parameters.js";
 import * as novicePriest from "../enemies/novice-priest/unit.js";
+import * as nucleusBreederParameters from "../enemies/nucleus-breeder/parameters.js";
+import * as nucleusBreeder from "../enemies/nucleus-breeder/unit.js";
 import * as nucleusBroodlingParameters from "../enemies/nucleus-broodling/parameters.js";
 import * as nucleusBroodling from "../enemies/nucleus-broodling/unit.js";
+import * as nucleusCollectorParameters from "../enemies/nucleus-collector/parameters.js";
+import * as nucleusCollector from "../enemies/nucleus-collector/unit.js";
 import * as nucleusDrifterParameters from "../enemies/nucleus-drifter/parameters.js";
 import * as nucleusDrifter from "../enemies/nucleus-drifter/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
@@ -223,6 +229,8 @@ import * as protagonistParameters from "../enemies/protagonist/parameters.js";
 import * as protagonist from "../enemies/protagonist/unit.js";
 import * as ragingBoarParameters from "../enemies/raging-boar/parameters.js";
 import * as ragingBoar from "../enemies/raging-boar/unit.js";
+import * as rampagingManeaterParameters from "../enemies/rampaging-maneater/parameters.js";
+import * as rampagingManeater from "../enemies/rampaging-maneater/unit.js";
 import * as rapidCrossbowmanParameters from "../enemies/rapid-crossbowman/parameters.js";
 import * as rapidCrossbowman from "../enemies/rapid-crossbowman/unit.js";
 import * as recidivistParameters from "../enemies/recidivist/parameters.js";
@@ -468,6 +476,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
+
+        case currentEnvoyParameters.enemyId:
+            return currentEnvoy.create(currentEnvoyParameters.resolve(data));
 
         case dazzlingChefParameters.enemyId:
             return dazzlingChef.create(dazzlingChefParameters.resolve(data));
@@ -723,6 +734,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case ragingBoarParameters.enemyId:
             return ragingBoar.create(ragingBoarParameters.resolve(data));
 
+        case rampagingManeaterParameters.enemyId:
+            return rampagingManeater.create(rampagingManeaterParameters.resolve(data));
+
         case rapidCrossbowmanParameters.enemyId:
         case rapidCrossbowmanParameters.advancedId:
             return rapidCrossbowman.create(rapidCrossbowmanParameters.resolve(data));
@@ -879,9 +893,17 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case novicePriestParameters.enemyId:
             return novicePriest.create(novicePriestParameters.resolve(data));
 
+        case nucleusBreederParameters.enemyId:
+        case nucleusBreederParameters.iridescentId:
+            return nucleusBreeder.create(nucleusBreederParameters.resolve(data, lookup));
+
         case nucleusBroodlingParameters.enemyId:
         case nucleusBroodlingParameters.proId:
             return nucleusBroodling.create(nucleusBroodlingParameters.resolve(data));
+
+        case nucleusCollectorParameters.enemyId:
+        case nucleusCollectorParameters.iridescentId:
+            return nucleusCollector.create(nucleusCollectorParameters.resolve(data, lookup));
 
         case nucleusDrifterParameters.enemyId:
             return nucleusDrifter.create(nucleusDrifterParameters.resolve(data));
