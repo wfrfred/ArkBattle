@@ -26,6 +26,8 @@ import * as bombtailParameters from "../enemies/bombtail/parameters.js";
 import * as bombtail from "../enemies/bombtail/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
 import * as boneSeaDrifter from "../enemies/bone-sea-drifter/unit.js";
+import * as bountyHunterKnightParameters from "../enemies/bounty-hunter-knight/parameters.js";
+import * as bountyHunterKnight from "../enemies/bounty-hunter-knight/unit.js";
 import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.js";
 import * as boxerPrisoner from "../enemies/boxer-prisoner/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
@@ -60,8 +62,12 @@ import * as delegationSoldierParameters from "../enemies/delegation-soldier/para
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
 import * as diverParameters from "../enemies/diver/parameters.js";
 import * as diver from "../enemies/diver/unit.js";
+import * as docileArmedBurdenbeastParameters from "../enemies/docile-armed-burdenbeast/parameters.js";
+import * as docileArmedBurdenbeast from "../enemies/docile-armed-burdenbeast/unit.js";
 import * as dockSailorParameters from "../enemies/dock-sailor/parameters.js";
 import * as dockSailor from "../enemies/dock-sailor/unit.js";
+import * as domesticatedOriginiumSlugParameters from "../enemies/domesticated-originium-slug/parameters.js";
+import * as domesticatedOriginiumSlug from "../enemies/domesticated-originium-slug/unit.js";
 import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
@@ -100,6 +106,8 @@ import * as frontlinePusherParameters from "../enemies/frontline-pusher/paramete
 import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
 import * as frostDrone from "../enemies/frost-drone/unit.js";
+import * as frostFeatherbeastParameters from "../enemies/frost-featherbeast/parameters.js";
+import * as frostFeatherbeast from "../enemies/frost-featherbeast/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
 import * as ghostLeader from "../enemies/ghost-leader/unit.js";
 import * as gopnikParameters from "../enemies/gopnik/parameters.js";
@@ -168,6 +176,8 @@ import * as possessedSoldierParameters from "../enemies/possessed-soldier/parame
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
 import * as prisonerParameters from "../enemies/prisoner/parameters.js";
 import * as prisoner from "../enemies/prisoner/unit.js";
+import * as ragingBoarParameters from "../enemies/raging-boar/parameters.js";
+import * as ragingBoar from "../enemies/raging-boar/unit.js";
 import * as rapidCrossbowmanParameters from "../enemies/rapid-crossbowman/parameters.js";
 import * as rapidCrossbowman from "../enemies/rapid-crossbowman/unit.js";
 import * as recidivistParameters from "../enemies/recidivist/parameters.js";
@@ -190,6 +200,8 @@ import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as sarkazLancerParameters from "../enemies/sarkaz-lancer/parameters.js";
+import * as sarkazLancer from "../enemies/sarkaz-lancer/unit.js";
 import * as sarkazParadoxBruteParameters from "../enemies/sarkaz-paradox-brute/parameters.js";
 import * as sarkazParadoxBrute from "../enemies/sarkaz-paradox-brute/unit.js";
 import * as sarkazRoyalCasterParameters from "../enemies/sarkaz-royal-caster/parameters.js";
@@ -220,6 +232,8 @@ import * as simulatedSpineParameters from "../enemies/simulated-spine/parameters
 import * as simulatedSpine from "../enemies/simulated-spine/unit.js";
 import * as simulatedThicketParameters from "../enemies/simulated-thicket/parameters.js";
 import * as simulatedThicket from "../enemies/simulated-thicket/unit.js";
+import * as snowChildParameters from "../enemies/snow-child/parameters.js";
+import * as snowChild from "../enemies/snow-child/unit.js";
 import * as sodaBottleParameters from "../enemies/soda-bottle/parameters.js";
 import * as sodaBottle from "../enemies/soda-bottle/unit.js";
 import * as soulVortexParameters from "../enemies/soul-vortex/parameters.js";
@@ -236,8 +250,12 @@ import * as unicycleToyParameters from "../enemies/unicycle-toy/parameters.js";
 import * as unicycleToy from "../enemies/unicycle-toy/unit.js";
 import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
 import * as ursusRaider from "../enemies/ursus-raider/unit.js";
+import * as waterNinjaParameters from "../enemies/water-ninja/parameters.js";
+import * as waterNinja from "../enemies/water-ninja/unit.js";
 import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/parameters.js";
 import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
+import * as windListenerParameters from "../enemies/wind-listener/parameters.js";
+import * as windListener from "../enemies/wind-listener/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
 import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
@@ -302,6 +320,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case boneSeaDrifterParameters.enemyId:
             return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
 
+        case bountyHunterKnightParameters.enemyId:
+            return bountyHunterKnight.create(bountyHunterKnightParameters.resolve(data));
+
         case boxerPrisonerParameters.enemyId:
             return boxerPrisoner.create(boxerPrisonerParameters.resolve(data));
 
@@ -360,9 +381,17 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case diverParameters.enemyId:
             return diver.create(diverParameters.resolve(data));
 
+        case docileArmedBurdenbeastParameters.enemyId:
+            return docileArmedBurdenbeast.create(docileArmedBurdenbeastParameters.resolve(data));
+
         case dockSailorParameters.enemyId:
         case dockSailorParameters.advancedId:
             return dockSailor.create(dockSailorParameters.resolve(data));
+
+        case domesticatedOriginiumSlugParameters.enemyId:
+            return domesticatedOriginiumSlug.create(
+                domesticatedOriginiumSlugParameters.resolve(data),
+            );
 
         case dorFailureParameters.enemyId:
         case dorFailureParameters.alphaId:
@@ -429,6 +458,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case frostDroneParameters.enemyId:
             return frostDrone.create(frostDroneParameters.resolve(data));
+
+        case frostFeatherbeastParameters.enemyId:
+            return frostFeatherbeast.create(frostFeatherbeastParameters.resolve(data));
 
         case ghostLeaderParameters.enemyId:
             return ghostLeader.create(ghostLeaderParameters.resolve(data));
@@ -529,6 +561,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case prisonerParameters.experiencedId:
             return prisoner.create(prisonerParameters.resolve(data));
 
+        case ragingBoarParameters.enemyId:
+            return ragingBoar.create(ragingBoarParameters.resolve(data));
+
         case rapidCrossbowmanParameters.enemyId:
         case rapidCrossbowmanParameters.advancedId:
             return rapidCrossbowman.create(rapidCrossbowmanParameters.resolve(data));
@@ -566,6 +601,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
+
+        case sarkazLancerParameters.enemyId:
+            return sarkazLancer.create(sarkazLancerParameters.resolve(data));
 
         case sarkazParadoxBruteParameters.enemyId:
             return sarkazParadoxBrute.create(sarkazParadoxBruteParameters.resolve(data));
@@ -631,6 +669,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case simulatedThicketParameters.enemyId:
             return simulatedThicket.create(simulatedThicketParameters.resolve(data));
 
+        case snowChildParameters.enemyId:
+            return snowChild.create(snowChildParameters.resolve(data));
+
         case sodaBottleParameters.enemyId:
             return sodaBottle.create(sodaBottleParameters.resolve(data));
 
@@ -656,9 +697,15 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case ursusRaiderParameters.enemyId:
             return ursusRaider.create(ursusRaiderParameters.resolve(data));
 
+        case waterNinjaParameters.enemyId:
+            return waterNinja.create(waterNinjaParameters.resolve(data));
+
         case windInstrumentalistParameters.enemyId:
         case windInstrumentalistParameters.witchKingId:
             return windInstrumentalist.create(windInstrumentalistParameters.resolve(data));
+
+        case windListenerParameters.enemyId:
+            return windListener.create(windListenerParameters.resolve(data));
 
         case yetiSquadronParameters.enemyId:
             return yetiSquadron.create(yetiSquadronParameters.resolve(data));
