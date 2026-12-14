@@ -20,7 +20,7 @@ export type DelegationSoldier = Enemy &
 export type Definition = DelegationSoldier["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 40,
         releaseTicks: 17,
         maxScale: 1,

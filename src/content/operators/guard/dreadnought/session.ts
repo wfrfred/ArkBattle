@@ -17,9 +17,10 @@ import {
     type Attack,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
+import { meleeOutput } from "../../../common/actions/melee.js";
 import * as session from "../../../common/actions/session.js";
 import { melee } from "../../../common/targeting.js";
-import { hasMeleeTarget, meleeOutput } from "../../common/attack.js";
+import { hasMeleeTarget } from "../../common/attack.js";
 
 type Host = Sided & Occupancy & Blocker & Offense & Range;
 

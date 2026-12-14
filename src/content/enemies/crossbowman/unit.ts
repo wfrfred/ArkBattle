@@ -22,7 +22,7 @@ export type Crossbowman = Enemy &
 export type Definition = Crossbowman["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const melee = createBlockerAttack("melee", {
+    const melee = createBlockerAttack("melee", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 15,
         maxScale: 1,

@@ -20,7 +20,7 @@ export type MilitaryHound = Enemy &
 export type Definition = MilitaryHound["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 32,
         releaseTicks: 14,
         maxScale: null,

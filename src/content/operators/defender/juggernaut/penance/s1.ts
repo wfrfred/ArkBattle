@@ -7,14 +7,10 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, removeHook, setHook, update } from "../../../../../core/unit/index.js";
 import { faceTarget, roundHit } from "../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../common/actions/melee.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { melee } from "../../../../common/targeting.js";
-import {
-    hasMeleeTarget,
-    meleeOutput,
-    normalMeleeSlot,
-    strikeTargets,
-} from "../../../common/attack.js";
+import { hasMeleeTarget, normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
 import { normalTiming, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Penance } from "./unit.js";

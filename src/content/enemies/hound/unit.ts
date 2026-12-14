@@ -15,7 +15,7 @@ export type Hound = Enemy & Blockable & Shiftable & Route & Presence & ActionCap
 export type Definition = Hound["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 18,
         maxScale: 1,

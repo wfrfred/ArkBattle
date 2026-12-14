@@ -20,7 +20,7 @@ export type MudrockColossus = Enemy &
 export type Definition = MudrockColossus["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 155,
         releaseTicks: 83,
         maxScale: 1,

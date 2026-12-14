@@ -20,7 +20,7 @@ export type OriginiumSlug = Enemy &
 export type Definition = OriginiumSlug["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 23,
         releaseTicks: 10,
         maxScale: 1,

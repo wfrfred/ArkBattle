@@ -20,7 +20,7 @@ export type SeabornPredator = Enemy &
 export type Definition = SeabornPredator["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 15,
         maxScale: 1,

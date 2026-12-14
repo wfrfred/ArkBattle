@@ -14,8 +14,9 @@ import {
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../common/actions/melee.js";
 import { melee, retainPrimary } from "../../../../common/targeting.js";
-import { meleeOutput, normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
+import { normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
 
 export interface Round {
     readonly primary: Ref<Unit & Vitality>;

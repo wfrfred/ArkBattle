@@ -2,9 +2,10 @@ import { pick } from "../../../../../core/battle/rng.js";
 import type * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../common/actions/melee.js";
 import * as session from "../../../../common/actions/session.js";
 import { melee } from "../../../../common/targeting.js";
-import { hasMeleeTarget, meleeOutput } from "../../../common/attack.js";
+import { hasMeleeTarget } from "../../../common/attack.js";
 import type { SilverAsh } from "./unit.js";
 
 export function createNormal() {

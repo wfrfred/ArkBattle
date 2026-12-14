@@ -20,7 +20,7 @@ export type PossessedSoldier = Enemy &
 export type Definition = PossessedSoldier["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 12,
         maxScale: 1,

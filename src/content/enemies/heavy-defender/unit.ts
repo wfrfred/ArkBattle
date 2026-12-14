@@ -20,7 +20,7 @@ export type HeavyDefender = Enemy &
 export type Definition = HeavyDefender["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 14,
         maxScale: 1.1,

@@ -20,7 +20,7 @@ export type Infantry = Enemy &
 export type Definition = Infantry["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 14,
         maxScale: 1,

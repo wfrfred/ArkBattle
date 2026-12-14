@@ -14,18 +14,16 @@ import {
     roundHit,
     create,
     faceTarget,
-    type AttackDefinition,
     type AttackTiming,
     type AttackTriggerType,
     type SingleAttackTiming,
     type SingleScaledAttackTiming,
     type State as AttackState,
 } from "../../common/actions/attack.js";
+import { meleeOutput, type MeleeDamageType } from "../../common/actions/melee.js";
 import { sample } from "../../common/actions/timeline.js";
 import type { ActionSlot } from "../../common/actions/timed.js";
 import { hasMelee, melee } from "../../common/targeting.js";
-
-export type MeleeDamageType = "PHYSICAL" | "ARTS" | "TRUE";
 
 type MeleeHost = Sided & Occupancy & Blocker & Range;
 
@@ -65,26 +63,6 @@ export function createMeleeAttack({
         },
         output: meleeOutput(damageType),
     });
-}
-
-export function meleeOutput(damageType: MeleeDamageType): AttackDefinition<Offense>["output"] {
-    return (battle, host, self) => {
-        const target = self.state.round.targets[0];
-        if (!canReceiveHp(battle, target)) {
-            return battle;
-        }
-
-        const source = host.get(battle)!;
-        const request = createRequest({
-            attackHit: roundHit(self.state.round),
-            source: host,
-            target,
-            applyWay: "MELEE",
-            parameters: { type: damageType, attack: { power: resolveAttack(battle, source) } },
-        });
-
-        return deal(battle, request).state;
-    };
 }
 
 export function strikeTargets(

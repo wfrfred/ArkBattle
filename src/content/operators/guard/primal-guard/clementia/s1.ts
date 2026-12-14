@@ -1,6 +1,7 @@
 import { faceTarget } from "../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../common/actions/melee.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasMeleeTarget, meleeOutput, normalMeleeSlot } from "../../../common/attack.js";
+import { hasMeleeTarget, normalMeleeSlot } from "../../../common/attack.js";
 import { erodingStrike, select, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Clementia } from "./unit.js";

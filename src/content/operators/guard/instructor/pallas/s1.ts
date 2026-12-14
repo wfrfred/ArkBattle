@@ -3,13 +3,9 @@ import type { Ref } from "../../../../../core/common/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { faceTarget, type AttackTiming } from "../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../common/actions/melee.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import {
-    hasMeleeTarget,
-    meleeOutput,
-    normalMeleeSlot,
-    withFollowUp,
-} from "../../../common/attack.js";
+import { hasMeleeTarget, normalMeleeSlot, withFollowUp } from "../../../common/attack.js";
 import { normalTiming, select, strike } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Pallas } from "./unit.js";

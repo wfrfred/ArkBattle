@@ -4,9 +4,10 @@ import type { SkillCapability } from "../../../../core/unit/capability/skill/ind
 import { hpRatio } from "../../../../core/unit/capability/vitality/index.js";
 import { value } from "../../../../data/blackboard.js";
 import { faceTarget, type SingleScaledAttackTiming } from "../../../common/actions/attack.js";
+import { meleeOutput } from "../../../common/actions/melee.js";
 import * as replacement from "../../../common/actions/replacement.js";
 import { melee } from "../../../common/targeting.js";
-import { meleeOutput, normalMeleeSlot } from "../../common/attack.js";
+import { normalMeleeSlot } from "../../common/attack.js";
 import { resolveSp, type SelectedSkill } from "../../common/parameters/skill.js";
 import type { Operator } from "../../common/unit.js";
 import { heal, lowestHp, wounded } from "./healing.js";

@@ -20,7 +20,7 @@ export type DorFailure = Enemy &
 export type Definition = DorFailure["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 54,
         releaseTicks: 23,
         maxScale: 1,

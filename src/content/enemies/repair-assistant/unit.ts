@@ -20,7 +20,7 @@ export type RepairAssistant = Enemy &
 export type Definition = RepairAssistant["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
         durationTicks: 30,
         releaseTicks: 14,
         maxScale: null,

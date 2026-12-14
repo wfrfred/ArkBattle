@@ -1,7 +1,7 @@
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type { Relation } from "../../../core/unit/capability/blocking/index.js";
 import { createPrepared, faceTarget } from "../../common/actions/attack.js";
-import { strikeBlocker } from "../common/attack.js";
+import { meleeOutput } from "../../common/actions/melee.js";
 import { selectBlocker } from "../common/targeting.js";
 import type { SarkazGreatswordsman } from "./unit.js";
 
@@ -44,7 +44,7 @@ export function createNormal() {
             };
         },
         onStart: faceTarget,
-        output: strikeBlocker,
+        output: meleeOutput("PHYSICAL"),
     });
 
     const select: NonNullable<actions.CapabilityDefinition<SarkazGreatswordsman>["select"]> = (

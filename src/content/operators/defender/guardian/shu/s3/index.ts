@@ -6,9 +6,10 @@ import { setTiles } from "../../../../../../core/unit/capability/range/index.js"
 import type { Definition } from "../../../../../../core/unit/capability/skill/index.js";
 import { compose, update } from "../../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../../common/actions/attack.js";
+import { meleeOutput } from "../../../../../common/actions/melee.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { melee } from "../../../../../common/targeting.js";
-import { normalMeleeSlot, meleeOutput } from "../../../../common/attack.js";
+import { normalMeleeSlot } from "../../../../common/attack.js";
 import { heal, lowestHp, wounded } from "../../healing.js";
 import { attackTiming, healingTiming, resumeAttack } from "../attack.js";
 import type { Farm } from "../farm.js";

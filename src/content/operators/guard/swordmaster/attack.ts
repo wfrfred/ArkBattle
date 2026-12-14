@@ -5,8 +5,9 @@ import {
     type ScaledAttackTiming,
     type PreparedAttackDefinition,
 } from "../../../common/actions/attack.js";
+import { meleeOutput } from "../../../common/actions/melee.js";
 import { melee } from "../../../common/targeting.js";
-import { meleeOutput, normalMeleeSlot } from "../../common/attack.js";
+import { normalMeleeSlot } from "../../common/attack.js";
 import type { Operator } from "../../common/unit.js";
 
 export function doubleStrike(
