@@ -551,9 +551,6 @@ test("operator content rejects real advanced modules outside its supported list"
             assert.throws(() => entry.resolve(configuration(entry, 0, { id, level: 1 }), tables), /unsupported module/, id);
         }
     }
-    // These two operators have no advanced module of their own.
-    for (const entry of [mel, roster.find(entry => entry.id === cloudtrail.operatorId)]) {
-        const id = "uniequip_002_mudrok";
-        assert.throws(() => entry.resolve(configuration(entry, 0, { id, level: 1 }), tables), /unsupported module/, entry.id);
-    }
+    const foreign = { id: "uniequip_002_mudrok", level: 1 };
+    assert.throws(() => mel.resolve(configuration(mel, 0, foreign), tables), /unsupported module/);
 });

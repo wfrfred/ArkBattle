@@ -193,7 +193,7 @@ test("S2 requires ground, keeps passive speed, pays after ten ticks and marks th
     assert.equal(ref.get(advanceTo(paid, 41)).skill.sp.value, 1);
 });
 
-test("S2 counts cancelled HP hits, waits for its 0.1s check and uses live ATK against ground and camouflaged air", () => {
+test("S2 counts cancelled hits but not HP loss and detonates at the next 0.1s check using live ATK", () => {
     const { state, ref, main, air, power } = marked();
     let current = effects.install(state, air, camouflage, effectInitial).state;
     current = update(
@@ -205,21 +205,18 @@ test("S2 counts cancelled HP hits, waits for its 0.1s check and uses live ATK ag
             value: [modifier({ addition: 50 })],
         }),
     );
-    for (let i = 0; i < 30; i++) {
-        const failed = damage(current, {
-            target: main,
-            source: null,
-            attackHit: "HIT_FAILED",
-            parameters: parameters(1, "TRUE"),
-        });
-        assert.equal(failed.value.type, "CANCELLED");
-        current = failed.state;
+    const missed = { target: main, source: null, attackHit: "HIT_FAILED", parameters: parameters(1, "TRUE") };
+    for (let i = 0; i < 29; i++) {
+        current = damage(current, missed).state;
     }
-    const before = advanceTo(current, 13);
-    assert.equal(hp(before, main), 10000);
+    const loss = damage(current, { ...missed, attackHit: null, nature: "LOSS" });
+    const checked = advanceTo(loss.state, 14);
+    assert.equal(resolveTaunt(checked, main.get(checked)), 1);
+    const before = advanceTo(damage(checked, missed).state, 16);
+    assert.equal(hp(before, main), 9999);
     const blast = step(before, []);
     assert.equal(arts(blast).length, 2);
-    for (const unit of [main, air]) near(hp(blast, unit), 10000 - (power + 50) * 9);
+    for (const unit of [main, air]) near(hp(before, unit) - hp(blast, unit), (power + 50) * 9);
     assert.equal(resolveTaunt(blast, main.get(blast)), 0);
 });
 

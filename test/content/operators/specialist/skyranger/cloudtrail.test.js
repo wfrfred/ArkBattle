@@ -5,6 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/unit.js";
 import { resolve } from "../../../../../dist/content/operators/specialist/skyranger/cloudtrail/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { sluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { setContribution } from "../../../../../dist/core/unit/capability/layer/index.js";
@@ -34,17 +35,21 @@ function hasEffect(state, unit, definition) {
     return forHost(state, unit).some(effect => effect.lifecycle === "ACTIVE" && effect.definition === definition);
 }
 
-test("Cloudtrail publishes skill range through takeoff and landing, then restores the base range", () => {
+test("Cloudtrail keeps skill range until landing even when the skill ends during takeoff", () => {
     const host = cloud(battle(), { skillIndex: 0 });
-    let state = host.state;
-    const live = () => host.ref.get(state);
-    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
-    state = advanceTo(state, state.tick + 35);
-    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
-    state = skill.finish(state, skill.ref(live().skill.activation));
-    assert.deepEqual(live().range.tiles, host.parameters.skill.range);
-    state = advanceUntil(state, current => !hasEffect(current, host.ref, liftoff), 40);
-    assert.deepEqual(live().range.tiles, host.parameters.range);
+    assert.deepEqual(host.ref.get(host.state).range.tiles, host.parameters.skill.range);
+    const takeoff = step(host.state, []);
+    const flight = advanceTo(takeoff, 35);
+    assert.deepEqual(host.ref.get(flight).range.tiles, host.parameters.skill.range);
+    for (const active of [takeoff, flight]) {
+        const landing = skill.finish(active, skill.ref(host.ref.get(active).skill.activation));
+        assert.deepEqual(host.ref.get(landing).range.tiles, host.parameters.skill.range);
+        const ground = enemy(landing, [2.2, 1]);
+        const descending = step(ground.state, []);
+        assert.equal(blockerOf(descending, ground.ref), undefined);
+        const landed = advanceUntil(descending, current => blockerOf(current, ground.ref) === host.ref, 40);
+        assert.deepEqual(host.ref.get(landed).range.tiles, host.parameters.range);
+    }
 });
 
 test("Cloudtrail talent swaps grounded defense for airborne damage", () => {

@@ -8,6 +8,7 @@ import { resolve as resolveMizuki } from "../../../../../dist/content/operators/
 import { create as createMizuki } from "../../../../../dist/content/operators/specialist/ambusher/mizuki/unit.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
+import * as targeting from "../../../../../dist/core/battle/targeting/index.js";
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import * as presence from "../../../../../dist/core/unit/capability/presence/index.js";
@@ -29,10 +30,11 @@ const moveSpeed = (state, ref) => {
     return resolveAttribute(unit.definition.locomotion.speed, unit.locomotion.speed, state, unit);
 };
 
-test("branch evades physical and Arts independently of being untargetable, and taunt is -1", () => {
-    const { state, ref: host } = setup();
+test("Ambushers remain targetable at -1 taunt and can evade physical and Arts damage", () => {
+    const { state: initial, ref: host } = setup();
+    const { state, ref: attacker } = target(initial, [3, 1]);
     assert.equal(resolveTaunt(state, host.get(state)), -1);
-    assert.equal(host.get(state).targetable.restrictions.length, 0);
+    assert.ok(targeting.damage(attacker.get(state))(state)(host.get(state)));
     for (const type of ["PHYSICAL", "ARTS"]) {
         const result = damage(state, { attackHit: null, source: null, target: host, parameters: parameters(1000, type) });
         assert.equal(result.value.received.reason, "MISS");

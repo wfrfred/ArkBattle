@@ -2,20 +2,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createMeleeAttack } from "../../../dist/content/operators/common/attack.js";
+import { createGroupAttack } from "../../../dist/content/operators/common/group-attack.js";
+import { hatred } from "../../../dist/content/common/targeting.js";
 import { step } from "../../../dist/core/battle/index.js";
-import { sourceFormula } from "../../../dist/core/battle/resource/hp/damage/index.js";
+import { sourceFormula, targetApplied } from "../../../dist/core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { Hooks } from "../../../dist/core/hook.js";
+import { cancelForUnit } from "../../../dist/core/unit/capability/action/index.js";
 import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
 import { setAttackContribution, setHitRateContribution, removeHitRateContribution } from "../../../dist/core/unit/capability/offense/index.js";
 import { setTiles, setForwardExtendContribution } from "../../../dist/core/unit/capability/range/index.js";
-import { update, remove } from "../../../dist/core/unit/index.js";
+import { update, remove, setHook } from "../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../helpers/attribute.js";
 import { actionCapability } from "../../helpers/actions.js";
 import { battle } from "../../helpers/battle.js";
 import { normal as normalSite } from "../../../dist/content/terrain/condition.js";
 import { placeOperator, target, advanceTo } from "../../helpers/scenario.js";
+
+function attacker(action, capacity, hooks) {
+    return placeOperator(battle([], { siteCondition: normalSite }), {
+        id: "attacker", hooks,
+        side: { value: "ALLY" }, presence: {}, vitality: vitality(),
+        offense: { attack: attribute(40) }, layer: { type: "GROUND" },
+        occupancy: { slot: "OCCUPANT" }, facing: { restrictions: [] },
+        blocker: { capacity, rule: blocker.ground, restrictions: [], calculateOffset },
+        range: { tiles: [[1, 0]] },
+        action: actionCapability(action),
+    }, [0, 0]);
+}
 
 function fixture(damageType) {
     const requests = [];
@@ -23,21 +38,13 @@ function fixture(damageType) {
         id: "normal-attack", damageType,
         timing: { type: "FIXED", durationTicks: 4, triggers: [{ type: "RELEASE", offsetTicks: 2 }] },
     });
-    const source = placeOperator(battle([], { siteCondition: normalSite }), {
-        id: "attacker", hooks: Hooks.empty().set(sourceFormula, {
-            id: "test/request", priority: 0,
-            invoke(state, { request }, value) {
-                requests.push(request);
-                return { state, value };
-            },
-        }),
-        side: { value: "ALLY" }, presence: {}, vitality: vitality(),
-        offense: { attack: attribute(40) }, layer: { type: "GROUND" },
-        occupancy: { slot: "OCCUPANT" }, facing: { restrictions: [] },
-        blocker: { capacity: 1, rule: blocker.ground, restrictions: [], calculateOffset },
-        range: { tiles: [[1, 0]] },
-        action: actionCapability(action),
-    }, [0, 0]);
+    const source = attacker(action, 1, Hooks.empty().set(sourceFormula, {
+        id: "test/request", priority: 0,
+        invoke(state, { request }, value) {
+            requests.push(request);
+            return { state, value };
+        },
+    }));
     const enemy = target(source.state, [1, 0], {
         vitality: vitality(100, { defense: attribute(10), resistance: attribute(50, 0, 100) }),
     });
@@ -47,13 +54,33 @@ function fixture(damageType) {
 test("ordinary melee selection consumes effective forward range", () => {
     const { state: initial, source, enemy } = fixture("PHYSICAL");
     const base = update(initial, source, setTiles([[0, 0]]));
-    let state = step(base, []);
-    assert.equal(source.get(state).action.actions.get("normal-attack").execution, null);
+    let state = advanceTo(base, 3);
+    assert.equal(enemy.get(state).vitality.health.hp, 100);
     state = update(state, source, setForwardExtendContribution({
         id: "test/forward", group: null, value: [modifier({ addition: 1 })],
     }));
-    state = advanceTo(state, 4);
+    state = advanceTo(state, 6);
     assert.equal(enemy.get(state).vitality.health.hp, 70);
+});
+
+test("interrupting a group attack on the first hit spares the next target", () => {
+    const action = createGroupAttack("normal-attack", {
+        type: "SCALED", beginTicks: 0, durationTicks: 10, minScale: 0.1, maxScale: 1,
+        triggers: [{ type: "RELEASE", offsetTicks: 2 }],
+    }, hatred);
+    const source = attacker(action, 2, Hooks.empty());
+    const first = target(source.state, [1, 0]);
+    const second = target(first.state, [1, 0]);
+    const started = step(second.state, []);
+    assert.equal(second.ref.get(advanceTo(started, 3)).vitality.health.hp, 9960);
+
+    const interrupted = update(started, first.ref, setHook(targetApplied, {
+        id: "test/interrupt", priority: 0,
+        invoke: state => ({ state: cancelForUnit(state, source.ref, "INTERRUPTED"), value: undefined }),
+    }));
+    const hit = advanceTo(interrupted, 3);
+    assert.equal(first.ref.get(hit).vitality.health.hp, 9960);
+    assert.equal(second.ref.get(hit).vitality.health.hp, 10000);
 });
 
 test("single melee output keeps its locked receiver but reads current ATK, and does not replace an unavailable receiver", () => {
