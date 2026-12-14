@@ -1,11 +1,10 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import * as healing from "../../../core/battle/resource/hp/healing/index.js";
 import type { Ref } from "../../../core/common/ref.js";
-import { Hooks } from "../../../core/hook.js";
 import type { ActionCapability } from "../../../core/unit/capability/action/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
-import { hpRatio, type Vitality } from "../../../core/unit/capability/vitality/index.js";
+import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import {
     create as attack,
@@ -14,30 +13,6 @@ import {
     type SingleAttackTiming,
 } from "../../common/actions/attack.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
-
-export interface LowHpHealing {
-    readonly threshold: number;
-    readonly scale: number;
-    readonly comparison: "LT" | "LE";
-}
-
-export function lowHpHealing(id: string, bonus: LowHpHealing): Hooks {
-    return Hooks.empty().set(healing.sourceOutput, {
-        id,
-        priority: 0,
-        accepts(battle, { request }) {
-            const target = request.target.get(battle);
-            if (target === undefined) {
-                return false;
-            }
-
-            const ratio = hpRatio(target);
-
-            return bonus.comparison === "LE" ? ratio <= bonus.threshold : ratio < bonus.threshold;
-        },
-        invoke: (battle, _context, amount) => ({ state: battle, value: amount * bonus.scale }),
-    });
-}
 
 export interface HealSnapshot {
     readonly power: number;

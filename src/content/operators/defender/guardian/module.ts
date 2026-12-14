@@ -1,7 +1,7 @@
 import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../core/hook.js";
 import { value, type Blackboard } from "../../../../data/blackboard.js";
-import { lowHpHealing } from "../../common/healing.js";
+import { lowHpHealing } from "../../common/low-hp-healing.js";
 
 export function resolveModule(trait: Blackboard, comparison: "LT" | "LE") {
     if (trait.some(({ key }) => key === "heal_scale")) {

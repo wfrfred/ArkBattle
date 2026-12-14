@@ -8,7 +8,7 @@ import { hasRange, resolveRange } from "../../../../../core/unit/capability/rang
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";
 import { ref } from "../../../../../core/unit/index.js";
-import { lowHpHealing } from "../../../common/healing.js";
+import { lowHpHealing } from "../../../common/low-hp-healing.js";
 import type { Parameters } from "./parameters.js";
 import { randomAlly } from "./targeting.js";
 
