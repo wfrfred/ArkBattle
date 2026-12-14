@@ -5,7 +5,6 @@ import { create as modifier } from "../../../core/common/modifier.js";
 import type { Ref } from "../../../core/common/ref.js";
 import * as effects from "../../../core/effect/index.js";
 import { silenceable } from "../../../core/effects/abnormal/index.js";
-import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../core/hook.js";
 import { hasSide, side } from "../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../core/unit/capability/offense/index.js";
@@ -13,6 +12,7 @@ import { allowsRestrictions } from "../../../core/unit/capability/targetable/cap
 import { living } from "../../../core/unit/capability/vitality/index.js";
 import { entered, ref, removeHook, setHook, update, type Unit } from "../../../core/unit/index.js";
 import { entryAura } from "../../common/aura.js";
+import { hasBloodsuckerMark } from "../common/bloodline/bloodsucker.js";
 import { deal } from "../common/elemental-damage.js";
 import { enemyId, type Parameters } from "./parameters.js";
 
@@ -135,7 +135,7 @@ export function supply({ id, attackBonus, elementRatio, limit }: Parameters) {
                 targeting.inLayers(["GROUND"])(target) &&
                 targeting.inCategories(["DEFAULT"])(target) &&
                 allowsRestrictions(battle, source)(target) &&
-                hasEffectiveEffect(battle, ref(target), { id: "enemy_bloodsucker_mark" }),
+                hasBloodsuckerMark(battle, target),
         ),
     );
 

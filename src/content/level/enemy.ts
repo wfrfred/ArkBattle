@@ -195,6 +195,8 @@ import * as mutantSandBeastParameters from "../enemies/mutant-sand-beast/paramet
 import * as mutantSandBeast from "../enemies/mutant-sand-beast/unit.js";
 import * as netherseaSwarmcallerParameters from "../enemies/nethersea-swarmcaller/parameters.js";
 import * as netherseaSwarmcaller from "../enemies/nethersea-swarmcaller/unit.js";
+import * as newbornBloodlineParameters from "../enemies/newborn-bloodline/parameters.js";
+import * as newbornBloodline from "../enemies/newborn-bloodline/unit.js";
 import * as novicePriestParameters from "../enemies/novice-priest/parameters.js";
 import * as novicePriest from "../enemies/novice-priest/unit.js";
 import * as nucleusBroodlingParameters from "../enemies/nucleus-broodling/parameters.js";
@@ -243,6 +245,22 @@ import * as sanktaLeviathanParameters from "../enemies/sankta-leviathan/paramete
 import * as sanktaLeviathan from "../enemies/sankta-leviathan/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
+import * as sarkazBloodlineArtisanParameters from "../enemies/sarkaz-bloodline-artisan/parameters.js";
+import * as sarkazBloodlineArtisan from "../enemies/sarkaz-bloodline-artisan/unit.js";
+import * as sarkazBloodlineBombardierParameters from "../enemies/sarkaz-bloodline-bombardier/parameters.js";
+import * as sarkazBloodlineBombardier from "../enemies/sarkaz-bloodline-bombardier/unit.js";
+import * as sarkazBloodlineChainCasterParameters from "../enemies/sarkaz-bloodline-chain-caster/parameters.js";
+import * as sarkazBloodlineChainCaster from "../enemies/sarkaz-bloodline-chain-caster/unit.js";
+import * as sarkazBloodlineHatredParameters from "../enemies/sarkaz-bloodline-hatred/parameters.js";
+import * as sarkazBloodlineHatred from "../enemies/sarkaz-bloodline-hatred/unit.js";
+import * as sarkazBloodlineParasiteParameters from "../enemies/sarkaz-bloodline-parasite/parameters.js";
+import * as sarkazBloodlineParasite from "../enemies/sarkaz-bloodline-parasite/unit.js";
+import * as sarkazBloodlinePunisherParameters from "../enemies/sarkaz-bloodline-punisher/parameters.js";
+import * as sarkazBloodlinePunisher from "../enemies/sarkaz-bloodline-punisher/unit.js";
+import * as sarkazBloodlineWarriorParameters from "../enemies/sarkaz-bloodline-warrior/parameters.js";
+import * as sarkazBloodlineWarrior from "../enemies/sarkaz-bloodline-warrior/unit.js";
+import * as sarkazBoneGuardLeaderParameters from "../enemies/sarkaz-bone-guard-leader/parameters.js";
+import * as sarkazBoneGuardLeader from "../enemies/sarkaz-bone-guard-leader/unit.js";
 import * as sarkazDecayedVanguardParameters from "../enemies/sarkaz-decayed-vanguard/parameters.js";
 import * as sarkazDecayedVanguard from "../enemies/sarkaz-decayed-vanguard/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
@@ -736,6 +754,52 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case sanktaWingParameters.enemyId:
             return sanktaWing.create(sanktaWingParameters.resolve(data));
 
+        case sarkazBloodlineArtisanParameters.enemyId:
+        case sarkazBloodlineArtisanParameters.advancedId:
+            return sarkazBloodlineArtisan.create(
+                sarkazBloodlineArtisanParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlineBombardierParameters.enemyId:
+        case sarkazBloodlineBombardierParameters.advancedId:
+            return sarkazBloodlineBombardier.create(
+                sarkazBloodlineBombardierParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlineChainCasterParameters.enemyId:
+        case sarkazBloodlineChainCasterParameters.advancedId:
+            return sarkazBloodlineChainCaster.create(
+                sarkazBloodlineChainCasterParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlineHatredParameters.enemyId:
+        case sarkazBloodlineHatredParameters.advancedId:
+            return sarkazBloodlineHatred.create(
+                sarkazBloodlineHatredParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlineParasiteParameters.enemyId:
+            return sarkazBloodlineParasite.create(
+                sarkazBloodlineParasiteParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlinePunisherParameters.enemyId:
+        case sarkazBloodlinePunisherParameters.advancedId:
+            return sarkazBloodlinePunisher.create(
+                sarkazBloodlinePunisherParameters.resolve(data, lookup),
+            );
+
+        case sarkazBloodlineWarriorParameters.enemyId:
+        case sarkazBloodlineWarriorParameters.advancedId:
+            return sarkazBloodlineWarrior.create(
+                sarkazBloodlineWarriorParameters.resolve(data, lookup),
+            );
+
+        case sarkazBoneGuardLeaderParameters.enemyId:
+            return sarkazBoneGuardLeader.create(
+                sarkazBoneGuardLeaderParameters.resolve(data, lookup),
+            );
+
         case sarkazDecayedVanguardParameters.enemyId:
         case sarkazDecayedVanguardParameters.proId:
             return sarkazDecayedVanguard.create(sarkazDecayedVanguardParameters.resolve(data));
@@ -799,6 +863,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case netherseaSwarmcallerParameters.enemyId:
         case netherseaSwarmcallerParameters.proId:
             return netherseaSwarmcaller.create(netherseaSwarmcallerParameters.resolve(data));
+
+        case newbornBloodlineParameters.enemyId:
+            return newbornBloodline.create(newbornBloodlineParameters.resolve(data, lookup));
 
         case novicePriestParameters.enemyId:
             return novicePriest.create(novicePriestParameters.resolve(data));

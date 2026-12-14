@@ -6,4 +6,4 @@
 
 [全图光环](../../research/evidence/enemy-e5-b-20261211/config.json#L19518)在启用及新单位入场时筛选拥有 `enemy_bloodsucker_mark` 的同侧可选地面造物。沉默暂停光环，恢复后重查全场。每辆车贡献一层，退场或停用时各自撤一层。[两级模板 1061、1062](../../research/evidence/enemy-e5-b-20261211/config.json#L26573)独立，每级最多 5 层有效，超额来源仍保留。[每层](../../research/evidence/enemy-e5-b-20261211/tables.json#L4964)提升攻击力 10%。造物计算输出伤害时，每级各按造物当前攻击力 × 10% × 该级有效层数施加凋亡损伤，主伤害被抵挡也可生效。
 
-[标记来源](../../research/evidence/enemy-e5-b-20261211/README.md#L9)为大君之触、仁慈之触、大君之赐及慷慨之赐，派生者负责挂载标记。[回归](../../../test/content/enemies/sarkaz-supply-cart.test.js)用带标记的受益者验证两级叠加和撤销，未验证造物实际出生。
+[标记来源](../../research/evidence/enemy-e5-b-20261211/README.md#L9)为大君之触、仁慈之触、大君之赐及慷慨之赐，入场观察先于本地标记挂载，[造物身份查询](../../../src/content/enemies/common/bloodline/bloodsucker.ts)同时识别这四种固有身份与有效标记。[回归](../../../test/content/enemies/sarkaz-supply-cart.test.js)用先到场的补给车、后来派生的大君之赐和后续补给车验证两级叠加与撤销。
