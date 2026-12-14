@@ -20,6 +20,14 @@ import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
 import * as dorReplica from "../enemies/dor-replica/unit.js";
+import * as dublinnHeavyDefenderParameters from "../enemies/dublinn-heavy-defender/parameters.js";
+import * as dublinnHeavyDefender from "../enemies/dublinn-heavy-defender/unit.js";
+import * as dublinnHoundParameters from "../enemies/dublinn-hound/parameters.js";
+import * as dublinnHound from "../enemies/dublinn-hound/unit.js";
+import * as dublinnScoutParameters from "../enemies/dublinn-scout/parameters.js";
+import * as dublinnScout from "../enemies/dublinn-scout/unit.js";
+import * as dublinnShadowCasterParameters from "../enemies/dublinn-shadow-caster/parameters.js";
+import * as dublinnShadowCaster from "../enemies/dublinn-shadow-caster/unit.js";
 import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/parameters.js";
 import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
@@ -44,6 +52,8 @@ import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
+import * as mirrorEyeParameters from "../enemies/mirror-eye/parameters.js";
+import * as mirrorEye from "../enemies/mirror-eye/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
 import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
@@ -113,6 +123,22 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dorReplicaParameters.enemyId:
             return dorReplica.create(dorReplicaParameters.resolve(data));
 
+        case dublinnHeavyDefenderParameters.enemyId:
+        case dublinnHeavyDefenderParameters.leaderId:
+            return dublinnHeavyDefender.create(dublinnHeavyDefenderParameters.resolve(data));
+
+        case dublinnHoundParameters.enemyId:
+        case dublinnHoundParameters.proId:
+            return dublinnHound.create(dublinnHoundParameters.resolve(data));
+
+        case dublinnScoutParameters.enemyId:
+        case dublinnScoutParameters.leaderId:
+            return dublinnScout.create(dublinnScoutParameters.resolve(data));
+
+        case dublinnShadowCasterParameters.enemyId:
+        case dublinnShadowCasterParameters.leaderId:
+            return dublinnShadowCaster.create(dublinnShadowCasterParameters.resolve(data));
+
         case famigliaCleanerParameters.enemyId:
         case famigliaCleanerParameters.shadowId:
             return famigliaCleaner.create(famigliaCleanerParameters.resolve(data));
@@ -155,6 +181,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case militaryHoundParameters.enemyId:
         case militaryHoundParameters.advancedId:
             return militaryHound.create(militaryHoundParameters.resolve(data));
+
+        case mirrorEyeParameters.enemyId:
+            return mirrorEye.create(mirrorEyeParameters.resolve(data));
 
         case mudrockColossusParameters.enemyId:
             return mudrockColossus.create(mudrockColossusParameters.resolve(data));
