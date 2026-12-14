@@ -66,7 +66,6 @@ export function castTargets(
     primary: Target | null,
     center: WorldPosition,
     radius: number,
-    extra: Iterable<Target> = [],
 ) {
     const targets = new Set<Target>();
     if (primary !== null) {
@@ -77,62 +76,39 @@ export function castTargets(
     ])) {
         targets.add(ref(target));
     }
-    for (const target of extra) {
-        targets.add(target);
-    }
 
-    return [...targets];
+    return targets;
 }
 
 export interface Strike {
     readonly primary: Target | null;
-    readonly targets: readonly Target[];
-    readonly scale: number;
+    readonly targets: ReadonlySet<Target>;
     readonly trait: Trait;
-    readonly beforeDamage?: (battle: BattleState, target: Target, main: boolean) => BattleState;
-    readonly dealSplash?: (battle: BattleState, request: damage.Request) => BattleState;
+    readonly scale: number;
 }
 
-export function strike(
-    battle: BattleState,
+export function prepareStrike(
     host: Ref<Unit & Offense>,
-    execution: actions.ExecutionRef,
-    round: attack.ReleaseRound<object>,
-    input: Strike,
+    self: actions.Execution<attack.ReleaseState>,
+    { primary, targets, trait, scale }: Strike,
 ) {
-    const { primary, targets, scale, trait } = input;
-    const multiplier = scale * moduleScale(trait, targets.length);
-    const attackHit = attack.roundHit(round);
+    const execution = ref(self);
+    const attackHit = attack.roundHit(self.state.round);
+    const multiplier = scale * moduleScale(trait, targets.size);
 
-    for (const target of targets) {
+    function request(battle: BattleState, target: Target) {
+        const source = host.get(battle);
         if (
+            source?.lifecycle !== "ACTIVE" ||
             execution.get(battle)?.lifecycle !== "ACTIVE" ||
-            host.get(battle)?.lifecycle !== "ACTIVE"
+            !canReceiveHp(battle, target)
         ) {
-            break;
-        }
-        if (!canReceiveHp(battle, target)) {
-            continue;
+            return null;
         }
 
         const main = target === primary;
-        if (input.beforeDamage !== undefined) {
-            battle = input.beforeDamage(battle, target, main);
 
-            if (execution.get(battle)?.lifecycle !== "ACTIVE") {
-                break;
-            }
-            if (!canReceiveHp(battle, target)) {
-                continue;
-            }
-        }
-
-        const source = host.get(battle);
-        if (source?.lifecycle !== "ACTIVE") {
-            break;
-        }
-
-        const request = damage.createRequest({
+        return damage.createRequest({
             source: host,
             target,
             attackHit,
@@ -146,13 +122,9 @@ export function strike(
                 },
             },
         });
-        battle =
-            !main && input.dealSplash !== undefined
-                ? input.dealSplash(battle, request)
-                : damage.deal(battle, request).state;
     }
 
-    return battle;
+    return { attackHit, request };
 }
 
 export function timing(release: number, durationTicks: number): attack.SingleScaledAttackTiming {
@@ -239,12 +211,16 @@ export function splash(trait: Trait, scale: number): attack.AttackDefinition<Hos
             trait.radius,
         );
 
-        return strike(battle, host, ref(self), self.state.round, {
-            primary,
-            targets,
-            scale,
-            trait,
-        });
+        const strike = prepareStrike(host, self, { primary, targets, trait, scale });
+
+        for (const target of targets) {
+            const request = strike.request(battle, target);
+            if (request !== null) {
+                battle = damage.deal(battle, request).state;
+            }
+        }
+
+        return battle;
     };
 }
 

@@ -6,6 +6,7 @@ import { effectInitial } from "../../../../helpers/effect.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, target } from "../../../../helpers/scenario.js";
 import { acquire } from "../../../../../dist/core/battle/blocking/index.js";
+import { sourceFormula } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { duration, install } from "../../../../../dist/core/effect/index.js";
 import { bind, blockSkillActivation, isBound, isStunned, stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { released as releaseHook, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -142,6 +143,13 @@ test("S3 adds an out-of-circle blocker and grows once per swing, then clears the
     assert.ok(!isStunned(missed, second.ref));
     state = advanceTo(state, 20);
     state = update(state, second.ref, setPosition([0, 1]));
+    state = update(state, host.ref, setHook(sourceFormula, {
+        id: "test/stun-before-damage", priority: 0,
+        invoke(state, { request }, value) {
+            assert.ok(isStunned(state, request.target));
+            return { state, value };
+        },
+    }));
     const origin = first.ref.get(state).position;
     const edge = target(state, [origin[0] + 1.2, origin[1]]);
     state = advanceUntil(edge.state, released, 28);

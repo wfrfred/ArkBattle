@@ -6,12 +6,11 @@ import {
     castTargets,
     createNormal as createHammerAttack,
     splash,
-    strike,
     timing,
     type Trait,
 } from "../attack.js";
 import { highlands, propagate } from "./highland.js";
-import { furyDamage } from "./talent.js";
+import { dealFuryStrike } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Zima } from "./unit.js";
 
@@ -37,10 +36,11 @@ export function createNormal(
             const primary = round.targets[0];
             const center = primary.get(battle)!.position;
             const targets = castTargets(battle, host.get(battle)!, primary, center, trait.radius);
+            const [, ...secondary] = targets;
             const execution = ref(self);
             battle = actions.setExecutionState(battle, execution, {
                 ...self.state,
-                round: { ...round, targets: [primary, ...targets.slice(1)] },
+                round: { ...round, targets: [primary, ...secondary] },
             });
             const tiles = highlands(battle, center, trait.radius);
             battle = propagate(battle, host, tiles, {
@@ -60,13 +60,7 @@ export function createNormal(
                 battle = onHighlands(battle, host, tiles.length);
             }
 
-            return strike(battle, host, execution, round, {
-                trait,
-                primary,
-                targets,
-                scale: 1,
-                dealSplash: furyDamage(host, self.id, fury.damageScale),
-            });
+            return dealFuryStrike(battle, host, self, fury, { primary, targets, trait, scale: 1 });
         },
         id,
     );

@@ -10,9 +10,9 @@ import { ref, update } from "../../../../../core/unit/index.js";
 import { createRelease } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { hatred } from "../../../../common/targeting.js";
-import { castTargets, ground, strike } from "../attack.js";
+import { castTargets, ground } from "../attack.js";
 import { highlands, propagate } from "./highland.js";
-import { furyDamage } from "./talent.js";
+import { dealFuryStrike } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Zima } from "./unit.js";
 
@@ -86,7 +86,7 @@ export function createS3(
             const { round } = self.state;
             battle = actions.setExecutionState(battle, execution, {
                 ...self.state,
-                round: { ...round, data: { ...round.data, count: targets.length } },
+                round: { ...round, data: { ...round.data, count: targets.size } },
             });
             battle = propagate(battle, host, highlands(battle, center, trait.radius), {
                 trait,
@@ -97,12 +97,11 @@ export function createS3(
                 count,
             });
 
-            return strike(battle, host, execution, round, {
-                trait,
+            return dealFuryStrike(battle, host, self, fury, {
                 primary,
                 targets,
+                trait,
                 scale: skill.scale,
-                dealSplash: furyDamage(host, self.id, fury.damageScale),
             });
         },
         onEnd: (battle, _host, self, _action, end) =>

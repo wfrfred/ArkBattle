@@ -139,6 +139,7 @@ test("S3 starts empty and rebuilds each hammer around the front tile with one hi
         assert.equal(state.tick - 1, tick);
     }
     near(50000 - hp(state, main.ref), power * 2.4);
+    near(50000 - hp(state, edge.ref), host.parameters.attributes.attack * (2.88 + 3.18 + 3.48) * 1.2 * 1.24);
     assert.equal(host.ref.get(advanceTo(state, 277)).skill.sp.value, 0);
     state = advanceTo(state, 278);
     assert.equal(host.ref.get(state).skill.activation, null);

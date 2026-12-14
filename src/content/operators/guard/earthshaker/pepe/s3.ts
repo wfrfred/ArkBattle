@@ -1,5 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { blockedUnits } from "../../../../../core/battle/blocking/index.js";
+import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
@@ -7,10 +8,11 @@ import { stun } from "../../../../../core/effects/abnormal/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { resetAttack, roundHit } from "../../../../common/actions/attack.js";
+import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { castTargets, createNormal, strike, timing, type Trait } from "../attack.js";
+import { castTargets, createNormal, prepareStrike, timing, type Trait } from "../attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Pepe } from "./unit.js";
 
@@ -73,29 +75,34 @@ export function createS3(skill: Skill, trait: Trait) {
                         (effect) =>
                             effect.lifecycle === "ACTIVE" && effect.definition === expansion,
                     )?.stackCount ?? 0;
-            const blocked = blockedUnits(battle, host)
-                .filter(targeting.damage(source)(battle))
-                .map(ref);
             const targets = castTargets(
                 battle,
                 source,
                 primary,
                 primary.get(battle)!.position,
                 trait.radius + skill.extension * stacks,
-                blocked,
             );
-            const execution = ref(self);
-            battle = strike(battle, host, execution, self.state.round, {
-                primary,
-                targets,
-                scale: 1,
-                trait,
-                beforeDamage(battle, target, main) {
-                    if (!main && roundHit(self.state.round) !== "HIT") {
-                        return battle;
-                    }
 
-                    return effects.install(battle, target, stun, {
+            const blocked = blockedUnits(battle, host).filter(targeting.damage(source)(battle));
+
+            for (const target of blocked) {
+                targets.add(ref(target));
+            }
+
+            const execution = ref(self);
+            const strike = prepareStrike(host, self, { primary, targets, trait, scale: 1 });
+
+            for (const target of targets) {
+                if (
+                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE"
+                ) {
+                    return battle;
+                }
+
+                const main = target === primary;
+                if ((main || strike.attackHit === "HIT") && canReceiveHp(battle, target)) {
+                    battle = effects.install(battle, target, stun, {
                         source: host,
                         scopes: [],
                         expiration: effects.duration(main ? skill.mainStunTicks : skill.stunTicks),
@@ -103,8 +110,13 @@ export function createS3(skill: Skill, trait: Trait) {
                         resistable: true,
                         durable: false,
                     }).state;
-                },
-            });
+                }
+
+                const request = strike.request(battle, target);
+                if (request !== null) {
+                    battle = damage.deal(battle, request).state;
+                }
+            }
 
             if (execution.get(battle)?.lifecycle !== "ACTIVE") {
                 return battle;

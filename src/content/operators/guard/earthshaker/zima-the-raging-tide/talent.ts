@@ -5,6 +5,7 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
+import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import {
     groupTag,
     profession,
@@ -16,7 +17,9 @@ import { allowsRestrictions } from "../../../../../core/unit/capability/targetab
 import { activationStarted } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, removeHook, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import type { ReleaseState } from "../../../../common/actions/attack.js";
 import { entryAura } from "../../../../common/aura.js";
+import { prepareStrike, type Strike } from "../attack.js";
 import type { Parameters } from "./parameters.js";
 
 const student = groupTag("student");
@@ -103,26 +106,52 @@ export function createHooks(tide: Parameters["tide"]) {
     });
 }
 
-export function furyDamage(host: Ref<Unit>, executionId: number, scale: number) {
-    return (battle: BattleState, request: damage.Request) => {
-        const id = `zima-the-raging-tide/fury/${executionId}`;
-        battle = update(
-            battle,
-            host,
-            setHook(damage.sourceOutput, {
-                id,
-                priority: 0,
-                accepts: (_battle, context) =>
-                    context.request === request && context.basis.type === "PHYSICAL",
-                invoke: (battle, _context, amount) => ({ state: battle, value: amount * scale }),
-            }),
-        );
-        const output = damage.output(damage.formula(battle, request, host));
-        const state =
-            host.get(output.state) === undefined
-                ? output.state
-                : update(output.state, host, removeHook(damage.sourceOutput, id));
+function dealFurySplash(
+    battle: BattleState,
+    host: Ref<Unit>,
+    executionId: number,
+    request: damage.Request,
+    scale: number,
+) {
+    const id = `zima-the-raging-tide/fury/${executionId}`;
+    battle = update(
+        battle,
+        host,
+        setHook(damage.sourceOutput, {
+            id,
+            priority: 0,
+            accepts: (_battle, context) =>
+                context.request === request && context.basis.type === "PHYSICAL",
+            invoke: (battle, _context, amount) => ({ state: battle, value: amount * scale }),
+        }),
+    );
+    const output = damage.output(damage.formula(battle, request, host));
+    const state =
+        host.get(output.state) === undefined
+            ? output.state
+            : update(output.state, host, removeHook(damage.sourceOutput, id));
 
-        return damage.apply({ ...output, state }).state;
-    };
+    return damage.apply({ ...output, state }).state;
+}
+
+export function dealFuryStrike(
+    battle: BattleState,
+    host: Ref<Unit & offense.Offense>,
+    self: Execution<ReleaseState>,
+    fury: NonNullable<Parameters["fury"]>,
+    input: Strike,
+) {
+    const strike = prepareStrike(host, self, input);
+
+    for (const target of input.targets) {
+        const request = strike.request(battle, target);
+        if (request !== null) {
+            battle =
+                target === input.primary
+                    ? damage.deal(battle, request).state
+                    : dealFurySplash(battle, host, self.id, request, fury.damageScale);
+        }
+    }
+
+    return battle;
 }
