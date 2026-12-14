@@ -94,20 +94,14 @@ test("Branch S2 group caps targets by effective block capacity, with a minimum o
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
     });
     let current = acquire(fourth.state, host, blocked.ref);
-    const active = activate(current, host);
-    current = active.state;
-    current = advanceUntil(current, s => hasExecution(s, host, group), 110);
-    const targets = host.get(current).action.actions.get(group).execution.state.round.targets;
-    assert.deepEqual(targets, [blocked.ref, fourth.ref, nearby.ref]);
-    current = advanceUntil(current, s => [blocked.ref, nearby.ref, third.ref, fourth.ref].filter(ref => hp(s, ref) < 10000).length === 3, 100);
+    const hits = s => s.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId);
+    current = advanceUntil(activate(current, host).state, s => hits(s).length > 0, 150);
+    assert.deepEqual(hits(current), [blocked.ref.id, fourth.ref.id, nearby.ref.id]);
     near(hp(current, blocked.ref), 10000 - config.attributes.attack * 2.5);
 
     current = update(current, host, blocker.setCapacityContribution({
         id: "test/zero-block", group: null, value: [{ type: "ZERO" }],
     }));
-    current = advanceUntil(current, s => {
-        const execution = host.get(s).action.actions.get(group).execution;
-        return execution !== null && execution.state.round.targets.length === 1;
-    }, 110);
-    assert.equal(host.get(current).action.actions.get(group).execution.state.round.targets.length, 1);
+    current = advanceUntil(current, s => hits(s).length > 0, 110);
+    assert.deepEqual(hits(current), [fourth.ref.id]);
 });

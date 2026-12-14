@@ -9,6 +9,8 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 import { battle } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, near, placeOperator, target, chargeAndActivate } from "../../../../helpers/scenario.js";
 import { advance as advanceBlocking } from "../../../../../dist/core/battle/blocking/index.js";
+import { update } from "../../../../../dist/core/unit/index.js";
+import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
@@ -66,7 +68,7 @@ test("Sarkaz damage is reduced even when no shield remains", () => {
     assert.equal(hit(reduced.state, host, 100, ordinary.ref).value.application.hpLoss, 100);
 });
 
-test("S2 waits for targets and heals herself while counterattacking nearby enemies", () => {
+test("S2 needs a target to start, hits current targets on release and heals even if all leave", () => {
     const { state: initial, ref: host } = setup();
     let state = hit(initial, host).state;
     state = hit(state, host, 2000).state;
@@ -75,20 +77,28 @@ test("S2 waits for targets and heals herself while counterattacking nearby enemi
     assert.equal(sp(state, host), 5);
 
     const first = target(state, [1, 0]);
-    const second = target(first.state, [0, 1]);
-    const distant = target(second.state, [5, 0]);
-    const before = hp(distant.state, host);
-    state = step(distant.state, []);
+    const departing = target(first.state, [0, 1]);
+    const arriving = target(departing.state, [5, 0]);
+    const before = hp(arriving.state, host);
+    state = step(arriving.state, []);
     assert.ok(host.get(state).skill.activation);
     assert.equal(hp(state, host), before);
     assert.equal(hp(state, first.ref), 10000);
-    assert.equal(hp(state, second.ref), 10000);
+    assert.equal(hp(state, departing.ref), 10000);
 
+    state = update(state, departing.ref, appear([4, 0]));
+    const empty = update(state, first.ref, appear([3, 0]));
+    state = update(state, arriving.ref, appear([0, 1]));
     state = advanceUntil(state, next => hp(next, first.ref) < 10000, 60);
     near(hp(state, host), before + baseMaxHp * 0.05);
-    for (const recipient of [first.ref, second.ref]) near(hp(state, recipient), 10000 - baseAttack * 2.1);
+    for (const recipient of [first.ref, arriving.ref]) near(hp(state, recipient), 10000 - baseAttack * 2.1);
     assert.ok(stunned(state, first.ref));
-    assert.equal(hp(state, distant.ref), 10000);
+    assert.equal(hp(state, departing.ref), 10000);
+
+    const healed = advanceTo(empty, state.tick);
+    near(hp(healed, host), before + baseMaxHp * 0.05);
+    for (const enemy of [first.ref, departing.ref, arriving.ref]) assert.equal(hp(healed, enemy), 10000);
+
     state = advanceUntil(state, next => host.get(next).skill.activation === null, 60);
     state = hit(state, host).state;
     assert.equal(sp(state, host), 1);

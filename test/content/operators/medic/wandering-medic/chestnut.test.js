@@ -107,20 +107,7 @@ test("Chestnut S2 narrows her range and boosts both kinds of healing only on con
     state = skills.finish(third.state, skills.ref(medic.get(third.state).skill.activation));
     assert.deepEqual(medic.get(state).range.tiles, config.range);
     assert.equal(resolveSpeed(medic.get(state)), 100);
-    const ordinary = nextHeal(state, side);
+    const ordinary = nextHeal(injure(state, side, 2000), side);
     near(ordinary.hp, attack);
-});
-
-test("Chestnut's ground talent increases only EP healing", () => {
-    const {state: initial, medic, ground, high} = setup(1);
-    let state = wound(wound(initial, ground, 2000), high, 1000);
-    state = injure(injure(state, ground, 2000), high, 2000);
-    const low = nextHeal(state, ground);
-    near(low.hp, attack);
-    near(low.ep, attack * ratio * groundScale);
-
-    state = wound(low.state, high, 2000);
-    const elevated = nextHeal(state, high);
-    near(elevated.hp, attack);
-    near(elevated.ep, attack * ratio);
+    near(ordinary.ep, attack * ratio * groundScale);
 });

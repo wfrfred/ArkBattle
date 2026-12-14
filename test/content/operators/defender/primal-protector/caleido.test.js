@@ -7,13 +7,14 @@ import { create } from "../../../../../dist/content/operators/defender/primal-pr
 import { step } from "../../../../../dist/core/battle/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import * as ep from "../../../../../dist/core/battle/resource/ep/damage/index.js";
+import { fix, receiving } from "../../../../../dist/core/battle/resource/hp/decrease.js";
 import * as elemental from "../../../../../dist/core/unit/capability/elemental/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveAttack, setAttackContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveMaxHp, resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { enemyBursts } from "../../../../../dist/core/effects/elemental/index.js";
-import { update } from "../../../../../dist/core/unit/index.js";
+import { setHook, update } from "../../../../../dist/core/unit/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { attribute, elemental as elementalFixture } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -110,9 +111,17 @@ test("Caleido's talent follows the active recovery type and stops healing at rec
     near(resolveRecoverySpeed(state, host.get(state)), 0);
 });
 
-test("PRP-X also boosts S2 self-converted Mania injury while blocking another target", () => {
+test("S2 converts fixed Arts damage without reducing it and PRP-X boosts conversion while blocking", () => {
     const { state: initial, ref: host } = setup({ module: moduleX });
     let state = activate(initial, host);
+    const fixed = update(state, host, setHook(receiving, {
+        id: "test/fix-damage", priority: 1,
+        invoke: (state, _context, pending) => ({ state, value: fix(pending) }),
+    }));
+    const full = incoming(fixed, host, 1000);
+    near(full.value.application.hpLoss, 900);
+    near(host.get(full.state).elemental.ep.MANIA, 1000 - 900 * 0.15);
+
     const unblocked = incoming(state, host, 1000);
     state = unblocked.state;
     near(host.get(state).elemental.ep.MANIA, 1000 - 900 * 0.15);

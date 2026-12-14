@@ -18,11 +18,12 @@ test("Sentry Protector's single-target tracking attack prefers blocked targets o
     let state = acquire(blocked.state, host.ref, blocked.ref);
 
     state = advanceUntil(state, s => s.events.some(e => e.type === "ACTION_RELEASED"), 50);
-    assert.ok(projectiles.all(state).some(p => p.definition.id === "projectile_chr_udflow"));
+    assert.equal(projectiles.all(state).toArray().length, 1);
     assert.equal(blocked.ref.get(state).vitality.health.hp, 10000);
 
     state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE"), 30);
-    assert.equal(state.events.find(e => e.type === "DAMAGE").targetUnitId, blocked.ref.id);
+    assert.ok(blocked.ref.get(state).vitality.health.hp < 10000);
+    assert.equal(air.ref.get(state).vitality.health.hp, 10000);
 });
 
 test("SPT-X reveals hidden air enemies only while the expanded range covers them", () => {

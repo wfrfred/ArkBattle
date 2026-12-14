@@ -35,13 +35,16 @@ test("Emergency Triage at half HP applies PHY-X to the MaxHP heal before checkin
     assert.ok(sp(ordinary, medic.ref) >= 4);
 });
 
-test("Blood Sample Recycle distributes the elite award on an uncredited death in range", () => {
-    const medic = placeOperator(battle(), physician(0), [1, 1]);
-    const ally = placeOperator(medic.state, physician(0), [2, 1]);
-    const enemy = target(ally.state, [1, 2], { rank: { value: "ELITE" } });
-    const state = hit(enemy.state, enemy.ref, 10000);
-    assert.equal(sp(state, medic.ref), 4);
-    assert.equal(sp(state, ally.ref), 4);
+test("Blood Sample Recycle awards uncredited elite deaths without rerolling a skill-less ally", () => {
+    for (const [rngState, allySp] of [[7, 4], [1, 0]]) {
+        const medic = placeOperator(battle([], { rngState }), physician(0), [1, 1]);
+        const ally = placeOperator(medic.state, physician(0), [2, 1]);
+        const noSkill = target(ally.state, [3, 1], { side: { value: "ALLY" } });
+        const enemy = target(noSkill.state, [1, 2], { rank: { value: "ELITE" } });
+        const state = hit(enemy.state, enemy.ref, 10000);
+        assert.equal(sp(state, medic.ref), 4);
+        assert.equal(sp(state, ally.ref), allySp);
+    }
 });
 
 test("Unstable Plasma drains each recipient's MaxHP after a full interval and outlives the caster", () => {
