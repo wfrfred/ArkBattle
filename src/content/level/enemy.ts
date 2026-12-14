@@ -2,10 +2,16 @@ import type { UnitDefinition } from "../../core/battle/schedule/index.js";
 import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
+import * as adventureSailorParameters from "../enemies/adventure-sailor/parameters.js";
+import * as adventureSailor from "../enemies/adventure-sailor/unit.js";
 import * as amateurPerformerParameters from "../enemies/amateur-performer/parameters.js";
 import * as amateurPerformer from "../enemies/amateur-performer/unit.js";
+import * as arcGuardParameters from "../enemies/arc-guard/parameters.js";
+import * as arcGuard from "../enemies/arc-guard/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
+import * as avengerParameters from "../enemies/avenger/parameters.js";
+import * as avenger from "../enemies/avenger/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
@@ -36,6 +42,10 @@ import * as dublinnScoutParameters from "../enemies/dublinn-scout/parameters.js"
 import * as dublinnScout from "../enemies/dublinn-scout/unit.js";
 import * as dublinnShadowCasterParameters from "../enemies/dublinn-shadow-caster/parameters.js";
 import * as dublinnShadowCaster from "../enemies/dublinn-shadow-caster/unit.js";
+import * as duckLordParameters from "../enemies/duck-lord/parameters.js";
+import * as duckLord from "../enemies/duck-lord/unit.js";
+import * as enragedPossessedLeaderParameters from "../enemies/enraged-possessed-leader/parameters.js";
+import * as enragedPossessedLeader from "../enemies/enraged-possessed-leader/unit.js";
 import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/parameters.js";
 import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
@@ -72,6 +82,8 @@ import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-de
 import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
 import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
+import * as recklessUnderlingParameters from "../enemies/reckless-underling/parameters.js";
+import * as recklessUnderling from "../enemies/reckless-underling/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
@@ -92,6 +104,8 @@ import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-en
 import * as temporarySoundEngineer from "../enemies/temporary-sound-engineer/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
+import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/parameters.js";
+import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
 import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
@@ -114,12 +128,21 @@ export function readSpawnFacts(fields: JsonObject) {
 
 function createDefinition(data: EnemyData): UnitDefinition {
     switch (data.id) {
+        case adventureSailorParameters.enemyId:
+            return adventureSailor.create(adventureSailorParameters.resolve(data));
+
         case amateurPerformerParameters.enemyId:
             return amateurPerformer.create(amateurPerformerParameters.resolve(data));
+
+        case arcGuardParameters.enemyId:
+            return arcGuard.create(arcGuardParameters.resolve(data));
 
         case artsMasterParameters.enemyId:
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
+
+        case avengerParameters.enemyId:
+            return avenger.create(avengerParameters.resolve(data));
 
         case blazingOriginiumSlugParameters.enemyId:
         case blazingOriginiumSlugParameters.flamingId:
@@ -175,6 +198,13 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dublinnShadowCasterParameters.enemyId:
         case dublinnShadowCasterParameters.leaderId:
             return dublinnShadowCaster.create(dublinnShadowCasterParameters.resolve(data));
+
+        case duckLordParameters.enemyId:
+        case duckLordParameters.bandId:
+            return duckLord.create(duckLordParameters.resolve(data));
+
+        case enragedPossessedLeaderParameters.enemyId:
+            return enragedPossessedLeader.create(enragedPossessedLeaderParameters.resolve(data));
 
         case famigliaCleanerParameters.enemyId:
         case famigliaCleanerParameters.shadowId:
@@ -234,6 +264,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case possessedSoldierParameters.enemyId:
             return possessedSoldier.create(possessedSoldierParameters.resolve(data));
 
+        case recklessUnderlingParameters.enemyId:
+            return recklessUnderling.create(recklessUnderlingParameters.resolve(data));
+
         case repairAssistantParameters.enemyId:
             return repairAssistant.create(repairAssistantParameters.resolve(data));
 
@@ -269,6 +302,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));
+
+        case windInstrumentalistParameters.enemyId:
+        case windInstrumentalistParameters.witchKingId:
+            return windInstrumentalist.create(windInstrumentalistParameters.resolve(data));
 
         case yetiSquadronParameters.enemyId:
             return yetiSquadron.create(yetiSquadronParameters.resolve(data));

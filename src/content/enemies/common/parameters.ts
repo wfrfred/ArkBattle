@@ -47,7 +47,7 @@ export function assertPrefab(fields: JsonObject, expected: string): void {
     }
 }
 
-export type Immunity = "SILENCE" | "SLEEP";
+export type Immunity = "SILENCE" | "SLEEP" | "STUN" | "FROZEN" | "LEVITATE";
 
 function readImmunities(attributes: JsonObject): readonly Immunity[] {
     const immunities: Immunity[] = [];
@@ -64,6 +64,18 @@ function readImmunities(attributes: JsonObject): readonly Immunity[] {
 
             case "sleepImmune":
                 immunities.push("SLEEP");
+                break;
+
+            case "stunImmune":
+                immunities.push("STUN");
+                break;
+
+            case "frozenImmune":
+                immunities.push("FROZEN");
+                break;
+
+            case "levitateImmune":
+                immunities.push("LEVITATE");
                 break;
 
             default:
@@ -98,8 +110,8 @@ export function readBaseParameters({ fields, attributes }: EnemyData) {
 export type BaseParameters = ReturnType<typeof readBaseParameters>;
 
 export function readWalkingSpeed({ fields, attributes }: EnemyData): number {
-    if (fields.motion !== "WALK") {
-        throw new TypeError(`unsupported enemy motion ${String(fields.motion)}`);
+    if (fields.motion !== undefined && fields.motion !== "WALK") {
+        throw new TypeError(`unsupported enemy motion ${JSON.stringify(fields.motion)}`);
     }
 
     return numeric(attributes, "moveSpeed");
@@ -107,7 +119,7 @@ export function readWalkingSpeed({ fields, attributes }: EnemyData): number {
 
 export function readFlyingSpeed({ fields, attributes }: EnemyData): number {
     if (fields.motion !== "FLY") {
-        throw new TypeError(`unsupported enemy motion ${String(fields.motion)}`);
+        throw new TypeError(`unsupported enemy motion ${JSON.stringify(fields.motion)}`);
     }
 
     return numeric(attributes, "moveSpeed");

@@ -17,6 +17,22 @@ export interface LossState {
 type PeriodicLoss = effects.Definition<LossState, Unit & Vitality>;
 
 export function periodicMaxHpLoss(ratio: number, intervalTicks: number) {
+    return periodicLoss(
+        (unit) => resolveMaxHp(unit.definition.vitality, unit.vitality) * ratio,
+        intervalTicks,
+        "NORMAL",
+    );
+}
+
+export function periodicFixedHpLoss(amount: number, intervalTicks: number) {
+    return periodicLoss(() => amount, intervalTicks, "BUFF");
+}
+
+function periodicLoss(
+    resolveAmount: (unit: Unit & Vitality) => number,
+    intervalTicks: number,
+    attackType: damage.AttackType,
+) {
     return {
         initialize: (battle) => ({
             installedAt: battle.tick,
@@ -34,13 +50,13 @@ export function periodicMaxHpLoss(ratio: number, intervalTicks: number) {
                 return battle;
             }
 
-            const unit = target.get(battle)!;
-            const amount = resolveMaxHp(unit.definition.vitality, unit.vitality) * ratio;
+            const amount = resolveAmount(target.get(battle)!);
             const request = damage.createRequest({
                 source: self.source?.get(battle)?.lifecycle === "ACTIVE" ? self.source : null,
                 killer: self.source,
                 target,
                 attackHit: null,
+                attackType,
                 nature: "LOSS",
                 applyWay: "NONE",
                 hitRecovery: false,

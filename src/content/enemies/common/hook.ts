@@ -1,8 +1,11 @@
 import { Vec2 } from "../../../core/common/vector.js";
 import { install } from "../../../core/effect/index.js";
 import {
+    frozenImmunity,
+    levitateImmunity,
     silenceImmunity,
     sleepImmunity,
+    stunImmunity,
     type ImmunityDefinition,
 } from "../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../core/hook.js";
@@ -20,6 +23,9 @@ import type { Immunity } from "./parameters.js";
 const immunityEffects: Record<Immunity, ImmunityDefinition> = {
     SILENCE: silenceImmunity,
     SLEEP: sleepImmunity,
+    STUN: stunImmunity,
+    FROZEN: frozenImmunity,
+    LEVITATE: levitateImmunity,
 };
 
 export function innateImmunities(immunities: readonly Immunity[]) {

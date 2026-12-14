@@ -73,7 +73,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 - [家族解析器](../content/enemies/README.md)的 `resolve(data)` 只产出本体 `create(parameters)` 所需参数。家族声明支持的完整 ID 及其对应的 Prefab，保留实际 ID 作为本体身份。基础属性读取与这层映射独立。只有选用攻击时钟的家族才读取攻速并要求正的基础攻击间隔。按本体运动方式读取步行或飞行速度，受力重量单独读取。需要天赋参数的家族通过 [readTalentBlackboard](../../src/content/enemies/common/parameters.ts) 从原始层按键合并，后层只替换给出的键。
 - [关卡解析器](../../src/content/level/enemy.ts)复用同一份 `EnemyData`，用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 与 `lifePointLoss`。这两项随 Definition 交给出兵编译，直接构造 Unit 无需提供。普通出怪同步出生，非零旧出生延迟仍拒绝。原始敌人引用的 `useDb` 必须为 true，规范化引用无需保留它。
 
-[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。合并后的 `silenceImmune` 与 `sleepImmune` 控制沉默与沉睡免疫。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
+[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。运动方式未定义时按步行处理，飞行需显式声明。合并后的 `silenceImmune`、`sleepImmune`、`stunImmune`、`frozenImmune`、`levitateImmune` 分别控制沉默、沉睡、眩晕、冻结、浮空免疫。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
 
 ## 路线静态资料
 
