@@ -23,7 +23,7 @@ export type Enemy = Unit &
     Hitbox &
     Facing;
 
-export function baseUnit(parameters: BaseParameters) {
+export function baseUnit(parameters: BaseParameters & { readonly id: string }) {
     return {
         id: parameters.id,
         side: { value: "ENEMY" },

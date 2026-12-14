@@ -26,24 +26,29 @@ function rank(value: unknown): Rank {
     throw new TypeError(`unknown enemy rank ${String(value)}`);
 }
 
-export function readBaseParameters<Id extends string>(data: EnemyData, ids: readonly Id[]) {
-    const { fields, attributes } = data;
-    const id = ids.find((candidate) => candidate === data.id);
+export function readEnemyId<Id extends string>(value: string, ids: readonly Id[]): Id {
+    const id = ids.find((candidate) => candidate === value);
     if (id === undefined) {
-        throw new TypeError(`expected enemy ${ids.join(" or ")}, got ${data.id}`);
+        throw new TypeError(`expected enemy ${ids.join(" or ")}, got ${value}`);
     }
 
-    if (nonemptyString(fields.prefabKey, "enemy prefabKey") !== id) {
-        throw new TypeError(`unsupported enemy prefab ${String(fields.prefabKey)}`);
-    }
+    return id;
+}
 
+export function assertPrefab(fields: JsonObject, expected: string): void {
+    const prefab = nonemptyString(fields.prefabKey, "enemy prefabKey");
+    if (prefab !== expected) {
+        throw new TypeError(`unsupported enemy prefab ${prefab}`);
+    }
+}
+
+export function readBaseParameters({ fields, attributes }: EnemyData) {
     const maxHp = numeric(attributes, "maxHp");
     const taunt = attributes.tauntLevel ?? 0;
     assertPositiveNumber(maxHp, "enemy maxHp");
     assertFiniteNumber(taunt, "enemy taunt level");
 
     return {
-        id,
         maxHp,
         attack: numeric(attributes, "atk"),
         defense: numeric(attributes, "def", 0),
