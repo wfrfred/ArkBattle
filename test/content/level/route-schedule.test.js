@@ -7,7 +7,7 @@ import { parseBattlefieldMap } from "../../../dist/content/level/map.js";
 import { parseRouteDefinition } from "../../../dist/content/level/route.js";
 import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
 import { selectEnemyLayers, mergeDefinedFields } from "../../../dist/data/enemy-database.js";
-import { readSpawnFacts } from "../../../dist/content/enemies/parameters.js";
+import { readSpawnFacts } from "../../../dist/content/enemies/common/parameters.js";
 import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
 import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
 import { initialize, step } from "../../../dist/core/battle/index.js";

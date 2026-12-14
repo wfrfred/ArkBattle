@@ -5,7 +5,7 @@ import {
     readSpawnFacts,
     validateWalkingPrefab,
     type Configuration,
-} from "../parameters.js";
+} from "../common/parameters.js";
 
 export const enemyId = "enemy_1000_gopro";
 

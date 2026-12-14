@@ -1,6 +1,6 @@
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
-import { selectBlocker } from "../targeting.js";
+import { selectBlocker } from "../common/targeting.js";
 import {
     create as createAttack,
     faceTarget,

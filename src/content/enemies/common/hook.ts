@@ -1,14 +1,14 @@
-import type { Result, State as BattleState } from "../../core/battle/index.js";
-import { Vec2 } from "../../core/common/vector.js";
-import { hasAction, hasExecution } from "../../core/unit/capability/action/index.js";
-import { fromVector, hasFacing, turn } from "../../core/unit/capability/facing/index.js";
+import type { Result, State as BattleState } from "../../../core/battle/index.js";
+import { Vec2 } from "../../../core/common/vector.js";
+import { hasAction, hasExecution } from "../../../core/unit/capability/action/index.js";
+import { fromVector, hasFacing, turn } from "../../../core/unit/capability/facing/index.js";
 import {
     hasLocomotion,
     setRestriction,
     type Restriction,
-} from "../../core/unit/capability/locomotion/index.js";
-import { hasRoute, movementTarget } from "../../core/unit/capability/route/index.js";
-import { ref, update, type Unit } from "../../core/unit/index.js";
+} from "../../../core/unit/capability/locomotion/index.js";
+import { hasRoute, movementTarget } from "../../../core/unit/capability/route/index.js";
+import { ref, update, type Unit } from "../../../core/unit/index.js";
 
 const castingRestriction: Restriction = {
     allows: (battle, { self }) => !hasAction(self) || !hasExecution(battle, ref(self), null),

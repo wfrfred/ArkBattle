@@ -1,5 +1,5 @@
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
-import { selectBlocker } from "../targeting.js";
+import { selectBlocker } from "../common/targeting.js";
 import * as targeting from "../../../core/battle/targeting/index.js";
 import { hatred } from "../../common/targeting.js";
 import {

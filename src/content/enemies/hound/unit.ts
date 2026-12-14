@@ -15,8 +15,8 @@ import {
     vitality,
 } from "../../common/capabilities.js";
 import { enemyId, type Parameters } from "./parameters.js";
-import type { Enemy } from "../enemy.js";
-import { faceRoute, restrictMovementDuringAction } from "../hook.js";
+import type { Enemy } from "../common/enemy.js";
+import { faceRoute, restrictMovementDuringAction } from "../common/hook.js";
 import { create as createAttack } from "./action.js";
 
 export type Hound = Enemy & Blockable & Shiftable & Route & Presence & ActionCapability<Hound>;

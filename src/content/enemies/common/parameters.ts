@@ -3,16 +3,16 @@ import {
     assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
     assertPositiveNumber,
-} from "../../core/common/assert.js";
-import { RANKS, type Rank } from "../../core/unit/capability/classification/index.js";
-import { parseTags } from "../common/tags.js";
+} from "../../../core/common/assert.js";
+import { RANKS, type Rank } from "../../../core/unit/capability/classification/index.js";
+import { parseTags } from "../../common/tags.js";
 import {
     record,
     nonemptyString as textValue,
     boolean as flag,
     type JsonObject,
-} from "../../data/json.js";
-import { mergeDefinedFields } from "../../data/enemy-database.js";
+} from "../../../data/json.js";
+import { mergeDefinedFields } from "../../../data/enemy-database.js";
 
 export interface Configuration {
     readonly level: number;

@@ -1,9 +1,9 @@
-import type { State as BattleState } from "../../core/battle/index.js";
-import type { Ref } from "../../core/common/ref.js";
-import * as targeting from "../../core/battle/targeting/index.js";
-import * as units from "../../core/unit/index.js";
-import type { Sided } from "../../core/unit/capability/classification/index.js";
-import type { Blockable } from "../../core/unit/capability/blocking/index.js";
+import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Ref } from "../../../core/common/ref.js";
+import * as targeting from "../../../core/battle/targeting/index.js";
+import * as units from "../../../core/unit/index.js";
+import type { Sided } from "../../../core/unit/capability/classification/index.js";
+import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
 
 export function selectBlocker(battle: BattleState, source: Ref<units.Unit & Sided & Blockable>) {
     const self = source.get(battle);

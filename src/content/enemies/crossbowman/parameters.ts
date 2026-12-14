@@ -6,7 +6,7 @@ import {
     validateWalkingPrefab,
     numeric,
     type Configuration,
-} from "../parameters.js";
+} from "../common/parameters.js";
 
 export const enemyId = "enemy_1003_ncbow";
 

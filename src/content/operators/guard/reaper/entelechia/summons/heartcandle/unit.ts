@@ -19,7 +19,7 @@ import {
 } from "../../../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
-import type { Enemy } from "../../../../../../enemies/enemy.js";
+import type { Enemy } from "../../../../../../enemies/common/enemy.js";
 import { candleMark, marked, permanent } from "../../effect.js";
 import type { Parameters } from "../../parameters.js";
 import { admission, listener, minimum } from "./damage.js";
