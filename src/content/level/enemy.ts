@@ -2,6 +2,8 @@ import type { UnitDefinition } from "../../core/battle/schedule/index.js";
 import { assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
+import * as aberrantBeastParameters from "../enemies/aberrant-beast/parameters.js";
+import * as aberrantBeast from "../enemies/aberrant-beast/unit.js";
 import * as adventureSailorParameters from "../enemies/adventure-sailor/parameters.js";
 import * as adventureSailor from "../enemies/adventure-sailor/unit.js";
 import * as amateurPerformerParameters from "../enemies/amateur-performer/parameters.js";
@@ -64,6 +66,8 @@ import * as delegationShieldbearerParameters from "../enemies/delegation-shieldb
 import * as delegationShieldbearer from "../enemies/delegation-shieldbearer/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
+import * as desperateBreadwinnerParameters from "../enemies/desperate-breadwinner/parameters.js";
+import * as desperateBreadwinner from "../enemies/desperate-breadwinner/unit.js";
 import * as diverParameters from "../enemies/diver/parameters.js";
 import * as diver from "../enemies/diver/unit.js";
 import * as docileArmedBurdenbeastParameters from "../enemies/docile-armed-burdenbeast/parameters.js";
@@ -118,6 +122,8 @@ import * as gopnikParameters from "../enemies/gopnik/parameters.js";
 import * as gopnik from "../enemies/gopnik/unit.js";
 import * as guerrillaShieldguardParameters from "../enemies/guerrilla-shieldguard/parameters.js";
 import * as guerrillaShieldguard from "../enemies/guerrilla-shieldguard/unit.js";
+import * as guiltyDesignerParameters from "../enemies/guilty-designer/parameters.js";
+import * as guiltyDesigner from "../enemies/guilty-designer/unit.js";
 import * as hardenedPrisonerParameters from "../enemies/hardened-prisoner/parameters.js";
 import * as hardenedPrisoner from "../enemies/hardened-prisoner/unit.js";
 import * as heavyCrossbowRaiderParameters from "../enemies/heavy-crossbow-raider/parameters.js";
@@ -128,6 +134,8 @@ import * as heavyScoutParameters from "../enemies/heavy-scout/parameters.js";
 import * as heavyScout from "../enemies/heavy-scout/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
+import * as icefieldArtsGuardParameters from "../enemies/icefield-arts-guard/parameters.js";
+import * as icefieldArtsGuard from "../enemies/icefield-arts-guard/unit.js";
 import * as imperialArmorParameters from "../enemies/imperial-armor/parameters.js";
 import * as imperialArmor from "../enemies/imperial-armor/unit.js";
 import * as imperialArtilleryParameters from "../enemies/imperial-artillery/parameters.js";
@@ -164,6 +172,8 @@ import * as mudrockColossusParameters from "../enemies/mudrock-colossus/paramete
 import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
 import * as netherseaSwarmcallerParameters from "../enemies/nethersea-swarmcaller/parameters.js";
 import * as netherseaSwarmcaller from "../enemies/nethersea-swarmcaller/unit.js";
+import * as novicePriestParameters from "../enemies/novice-priest/parameters.js";
+import * as novicePriest from "../enemies/novice-priest/unit.js";
 import * as nucleusBroodlingParameters from "../enemies/nucleus-broodling/parameters.js";
 import * as nucleusBroodling from "../enemies/nucleus-broodling/unit.js";
 import * as nucleusDrifterParameters from "../enemies/nucleus-drifter/parameters.js";
@@ -176,6 +186,8 @@ import * as pathfinderMessengerParameters from "../enemies/pathfinder-messenger/
 import * as pathfinderMessenger from "../enemies/pathfinder-messenger/unit.js";
 import * as pathfinderSniperParameters from "../enemies/pathfinder-sniper/parameters.js";
 import * as pathfinderSniper from "../enemies/pathfinder-sniper/unit.js";
+import * as penitentChaliceParameters from "../enemies/penitent-chalice/parameters.js";
+import * as penitentChalice from "../enemies/penitent-chalice/unit.js";
 import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-defender/parameters.js";
 import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
 import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
@@ -276,6 +288,8 @@ import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js"
 import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
 import * as yokai from "../enemies/yokai/unit.js";
+import * as yuanZaiParameters from "../enemies/yuan-zai/parameters.js";
+import * as yuanZai from "../enemies/yuan-zai/unit.js";
 import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
@@ -294,6 +308,9 @@ export function readSpawnFacts(fields: JsonObject) {
 
 function createDefinition(data: EnemyData): UnitDefinition {
     switch (data.id) {
+        case aberrantBeastParameters.enemyId:
+            return aberrantBeast.create(aberrantBeastParameters.resolve(data));
+
         case adventureSailorParameters.enemyId:
             return adventureSailor.create(adventureSailorParameters.resolve(data));
 
@@ -400,6 +417,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case delegationSoldierParameters.veteranId:
             return delegationSoldier.create(delegationSoldierParameters.resolve(data));
 
+        case desperateBreadwinnerParameters.enemyId:
+            return desperateBreadwinner.create(desperateBreadwinnerParameters.resolve(data));
+
         case diverParameters.enemyId:
             return diver.create(diverParameters.resolve(data));
 
@@ -494,6 +514,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case guerrillaShieldguardParameters.enemyId:
             return guerrillaShieldguard.create(guerrillaShieldguardParameters.resolve(data));
 
+        case guiltyDesignerParameters.enemyId:
+            return guiltyDesigner.create(guiltyDesignerParameters.resolve(data));
+
         case hardenedPrisonerParameters.enemyId:
             return hardenedPrisoner.create(hardenedPrisonerParameters.resolve(data));
 
@@ -511,6 +534,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case houndParameters.enemyId:
         case houndParameters.proId:
             return hound.create(houndParameters.resolve(data));
+
+        case icefieldArtsGuardParameters.enemyId:
+        case icefieldArtsGuardParameters.proId:
+            return icefieldArtsGuard.create(icefieldArtsGuardParameters.resolve(data));
 
         case imperialArmorParameters.enemyId:
             return imperialArmor.create(imperialArmorParameters.resolve(data));
@@ -575,6 +602,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case pathfinderSniperParameters.enemyId:
             return pathfinderSniper.create(pathfinderSniperParameters.resolve(data));
+
+        case penitentChaliceParameters.enemyId:
+            return penitentChalice.create(penitentChaliceParameters.resolve(data));
 
         case possessedHeavyDefenderParameters.enemyId:
             return possessedHeavyDefender.create(possessedHeavyDefenderParameters.resolve(data));
@@ -669,6 +699,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case netherseaSwarmcallerParameters.proId:
             return netherseaSwarmcaller.create(netherseaSwarmcallerParameters.resolve(data));
 
+        case novicePriestParameters.enemyId:
+            return novicePriest.create(novicePriestParameters.resolve(data));
+
         case nucleusBroodlingParameters.enemyId:
         case nucleusBroodlingParameters.proId:
             return nucleusBroodling.create(nucleusBroodlingParameters.resolve(data));
@@ -756,6 +789,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case yokaiParameters.mk2Id:
         case yokaiParameters.eliteId:
             return yokai.create(yokaiParameters.resolve(data));
+
+        case yuanZaiParameters.enemyId:
+        case yuanZaiParameters.proId:
+            return yuanZai.create(yuanZaiParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);
