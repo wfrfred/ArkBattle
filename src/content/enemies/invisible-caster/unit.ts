@@ -1,0 +1,57 @@
+import { ref } from "../../../core/unit/index.js";
+import { hasExecution, type ActionCapability } from "../../../core/unit/capability/action/index.js";
+import type { Blockable } from "../../../core/unit/capability/blocking/index.js";
+import type { Presence } from "../../../core/unit/capability/presence/index.js";
+import type { Route } from "../../../core/unit/capability/route/index.js";
+import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
+import { actionAttributes } from "../../common/capabilities.js";
+import { createBlockerAttack } from "../common/attack.js";
+import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
+import { standardShiftable, walkingLocomotion } from "../common/movement.js";
+import { baseUnit, type Enemy } from "../common/unit.js";
+import { createRanged } from "./action.js";
+import { invisibility } from "./invisibility.js";
+import type { Parameters } from "./parameters.js";
+
+export type InvisibleCaster = Enemy &
+    Blockable &
+    Shiftable &
+    Route &
+    Presence &
+    ActionCapability<InvisibleCaster>;
+
+export type Definition = InvisibleCaster["definition"];
+
+export function create(parameters: Parameters): Definition {
+    const melee = createBlockerAttack("melee", "ARTS", {
+        durationTicks: 36,
+        releaseTicks: 19,
+        maxScale: 1.1,
+    });
+    const ranged = createRanged(parameters.rangeRadius);
+
+    return {
+        ...baseUnit(parameters),
+        hooks: innateImmunities(parameters.immunities)
+            .merge(stopDuringAction)
+            .merge(faceRouteOnEntry)
+            .merge(invisibility),
+        layer: { type: "GROUND" },
+        locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
+        shiftable: standardShiftable(parameters.massLevel),
+        route: { alwaysCheckCurrentPoint: false },
+        presence: {},
+        blockable: { volume: 1, restrictions: [] },
+        action: {
+            engagementAttack: melee.id,
+            ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
+            definitions: [melee, ranged],
+            select: (battle, self) => ({
+                state: battle,
+                value: hasExecution(battle, ref(self), null)
+                    ? []
+                    : [self.blockable.relation !== null ? melee.id : ranged.id],
+            }),
+        },
+    };
+}

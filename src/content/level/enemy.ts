@@ -20,6 +20,10 @@ import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
 import * as infantryParameters from "../enemies/infantry/parameters.js";
 import * as infantry from "../enemies/infantry/unit.js";
+import * as infusedSlugParameters from "../enemies/infused-originium-slug/parameters.js";
+import * as infusedSlug from "../enemies/infused-originium-slug/unit.js";
+import * as invisibleCasterParameters from "../enemies/invisible-caster/parameters.js";
+import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
 import * as mudrockColossusParameters from "../enemies/mudrock-colossus/parameters.js";
@@ -87,6 +91,12 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case infantryParameters.enemyId:
             return infantry.create(infantryParameters.resolve(data));
+
+        case infusedSlugParameters.enemyId:
+            return infusedSlug.create(infusedSlugParameters.resolve(data));
+
+        case invisibleCasterParameters.enemyId:
+            return invisibleCaster.create(invisibleCasterParameters.resolve(data));
 
         case militaryHoundParameters.enemyId:
         case militaryHoundParameters.advancedId:
