@@ -1,4 +1,4 @@
-// Contract: [Content](../../../../../docs/content/operators/vanguard/charger/wild-mane.md).
+// Contract: [冲锋手](../../../../../docs/content/operators/vanguard/charger/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
@@ -6,47 +6,43 @@ import { resolve } from "../../../../../dist/content/operators/vanguard/charger/
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/charger/wild-mane/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
-import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
-import { target as addTarget, advanceTo } from "../../../../helpers/scenario.js";
+import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import { target, advanceTo } from "../../../../helpers/scenario.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
-import { attribute, vitality } from "../../../../helpers/attribute.js";
+import { vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
-const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10, module: null };
+const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10 };
 const moduleX = { id: "uniequip_002_wildmn", level: 3 };
-const build = (overrides = {}) => resolve({ ...profile, ...overrides }, tables);
 
-function target(state, position) {
-    return addTarget(state, position, {
-        locomotion: { speed: attribute(1), halfBodyWidth: 0.1, steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 } },
-        shiftable: { massLevel: attribute(1), restrictions: [], body: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 }, mass: 1, frictionFactor: 0 } },
-        blockable: { volume: 1, restrictions: [] },
-    }, { locomotion: { mode: "WALK" } });
-}
-
-function deckSetup(overrides) {
-    const p = build(overrides);
-    const state = battle([], { initialCards: [
+function redeploy(module) {
+    const p = resolve({ ...profile, module }, tables);
+    const initial = battle([], { initialCards: [
         { definition: createCard(p), unitDefinition: create(p) },
-    ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } } });
-    const wild = cards.all(state).find(card => card.unitDefinition.id === "char_496_wildmn").ref;
-    return { state, wild, p };
-}
-function deploy(state, card, tilePosition) {
-    return deployUnit(state, { card, tilePosition, direction: "RIGHT", quote: null });
+    ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 80 } } });
+    const [wild] = cards.all(initial);
+    const request = { card: wild.ref, tilePosition: [0, 0], direction: "RIGHT", quote: null };
+    const first = deployUnit(initial, request);
+    const withdrawn = retreat(first.state, first.value);
+    assert.equal(withdrawn.deployment.dp.balance, initial.deployment.dp.balance);
+    const ready = advanceTo(withdrawn, withdrawn.tick + wild.ref.get(withdrawn).supply.cooldown);
+    const second = deployUnit(ready, request);
+    const paid = ready.deployment.dp.balance - second.state.deployment.dp.balance;
+    assert.ok(paid > p.attributes.cost);
+    return { state: second.state, ref: second.value, paid, baseCost: p.attributes.cost };
 }
 
-test("CHG-X returns current cost and receives two DP for a credited enemy kill", () => {
-    const { state: initial, wild, p } = deckSetup({ module: moduleX });
-    const first = deploy(initial, wild, [0, 0]);
-    let state = deployment.retreat(first.state, first.value);
-    assert.equal(state.deployment.dp.balance, 99);
-    state = advanceTo(state, state.tick + wild.get(state).supply.cooldown);
-    const second = deploy(state, wild, [0, 0]);
-    state = second.state;
-    const enemy = addTarget(state, [3, 0], { vitality: vitality(1) });
-    state = damage(enemy.state, { attackHit: null, source: second.value, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
-    assert.equal(state.deployment.dp.balance, 99 - Math.floor(p.attributes.cost * 1.5) + 2);
-    state = deployment.retreat(state, second.value);
-    assert.equal(state.deployment.dp.balance, 99);
+test("A Charger without a module refunds only the base cost after redeployment", () => {
+    const { state, ref, baseCost } = redeploy(null);
+    const withdrawn = retreat(state, ref);
+    assert.equal(withdrawn.deployment.dp.balance - state.deployment.dp.balance, baseCost);
+});
+
+test("CHG-X returns the full redeployment cost and receives two DP for a credited enemy kill", () => {
+    const { state, ref, paid } = redeploy(moduleX);
+    const enemy = target(state, [3, 0], { vitality: vitality(1) });
+    const killed = damage(enemy.state, { attackHit: null, source: ref, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
+    assert.equal(killed.deployment.dp.balance - state.deployment.dp.balance, 2);
+    const withdrawn = retreat(killed, ref);
+    assert.equal(withdrawn.deployment.dp.balance - killed.deployment.dp.balance, paid);
 });

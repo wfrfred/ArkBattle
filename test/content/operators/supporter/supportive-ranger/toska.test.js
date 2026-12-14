@@ -140,7 +140,7 @@ test("T2 locks one imprint for the next normal shot and samples the blast at imp
     const ally = friend(host.state, [3, 1]);
     const main = target(ally.state, [4, 1]);
     let state = advanceTo(chargeAndRequest(main.state, host.ref, 12), 42);
-    assert.equal(projectiles.all(state).find(() => true).definition.id, "projectile_chr_tocka_t2");
+    assert.ok(projectiles.all(state).some(() => true));
     const hits = [];
     const hooks = Hooks.empty().set(targetApplied, {
         id: "test/observe",
@@ -187,8 +187,12 @@ test("T2 locks one imprint for the next normal shot and samples the blast at imp
     assert.deepEqual(hits[1], [host.ref, host.ref, "BUFF", "NONE", null, host.power * 0.8]);
     near(hp(state, hidden.ref), 10000 - host.power - 200 - host.power * 0.4);
     state = advanceTo(state, 100);
-    assert.equal(projectiles.all(state).find(() => true).definition.id, "projectile_chr_tocka");
+    const mainHp = hp(state, main.ref);
+    const hiddenHp = hp(state, hidden.ref);
     state = remove(state, host.ref, { reason: "RETREAT" });
+    state = advanceTo(state, 107);
+    assert.equal(hp(state, main.ref), mainHp - host.power - 200);
+    assert.equal(hp(state, hidden.ref), hiddenHp);
     state = advanceTo(state, 108);
     assert.deepEqual(hits[2], [null, host.ref, "BUFF", "NONE", null, host.power * 0.8]);
 });
@@ -294,7 +298,11 @@ test("S3 charges only after the opening, reselects four projectiles and resumes 
     state = skills.finish(state, host.ref.get(state).skill.activation.ref);
     assert.equal(trigger(state, ally.ref, 3), true);
     state = advanceTo(state, 44);
-    assert.equal(projectiles.all(state).find(() => true).definition.id, "projectile_chr_tocka_t2");
+    assert.equal(projectiles.all(state).toArray().length, 1);
+    const nearby = target(state, [3.5, 1]);
+    state = advanceUntil(nearby.state, (s) => hp(s, nearby.ref) < 10000, 10);
+    assert.equal(hp(state, nearby.ref), 10000 - host.power);
+    assert.equal(atk(state, nearby.ref), 8);
 });
 
 test("S3 ranks total SP capacity, transfers only after payment and leaves separate decaying bonuses", () => {

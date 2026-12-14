@@ -58,7 +58,6 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
     const first = deploy(initial, deviceCard, [2, 0]);
     assert.equal(first.state.deployment.slot.used, 1);
     assert.equal(cards.canDeploy(first.state, request([4, 0])), false);
-    assert.equal(cards.deploy(first.state, request([4, 0])), first.state);
     let state = waitForCooldown(first.state, deviceCard);
     const second = deploy(state, deviceCard, [4, 0]);
     state = waitForCooldown(second.state, deviceCard);

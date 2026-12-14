@@ -13,7 +13,7 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 
 const module = { id: "uniequip_002_robrta", level: 3 };
 
-test("Roberta S2 stops attacking and restores one machine at its normal end", () => {
+test("Roberta S2 stops attacking and restores one machine only on normal completion", () => {
     const second = setup(robertaParameters, robertaUnit, { module }, [1, 0]);
     const victim = target(second.state, [2, 0]);
     let state = skill.modify(victim.state, second.owner, 100, false).state;
@@ -21,7 +21,10 @@ test("Roberta S2 stops attacking and restores one machine at its normal end", ()
     const unit = second.owner.get(state);
     assert.equal(resolveCapacity(unit.definition.blocker, unit.blocker), second.p.attributes.blockCapacity + 1);
 
-    assert.equal(second.deviceCard.get(state).supply.stock, 3);
+    const cancelled = skill.cancel(state, unit.skill.activation.ref);
+    assert.equal(second.owner.get(cancelled).skill.activation, null);
+    assert.equal(second.deviceCard.get(cancelled).supply.stock, 3);
+
     state = advanceTo(state, state.tick + second.p.skill.durationTicks);
     assert.equal(second.deviceCard.get(state).supply.stock, 3);
     assert.equal(victim.ref.get(state).vitality.health.hp, 10000);
@@ -29,8 +32,7 @@ test("Roberta S2 stops attacking and restores one machine at its normal end", ()
     assert.equal(second.deviceCard.get(state).supply.stock, 4);
     const after = second.owner.get(state);
     assert.equal(resolveCapacity(after.definition.blocker, after.blocker), second.p.attributes.blockCapacity);
-    state = advanceUntil(state, current => victim.ref.get(current).vitality.health.hp < 10000, 100);
-
+    advanceUntil(state, current => victim.ref.get(current).vitality.health.hp < 10000, 100);
 });
 
 test("the same machine retains its remaining shield charges when the protected occupant changes", () => {

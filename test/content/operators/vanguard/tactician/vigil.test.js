@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
+import { blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
@@ -118,7 +119,7 @@ test("S2 waits for the wolf attack, heals at cast, boosts both hits and pays for
     assert.equal(rearmed.deployment.dp.balance, balance + 5);
 });
 
-test("S3 resolves Arts before each shot and before the wolf strikes, sharing physical rolls and paying twelve pulses", () => {
+test("S3 checks blocking at impact, resolves Arts before physical hits, shares physical rolls and pays twelve pulses", () => {
     const { state: initial, owner, card, p } = setup(2);
     const placed = deploy(initial, card, [3, 1]);
     const wolf = placed.value;
@@ -149,6 +150,12 @@ test("S3 resolves Arts before each shot and before the wolf strikes, sharing phy
     assert.equal(state.tick, 4);
     assert.deepEqual(projectiles.all(state).map(item => item.definition.id).toArray().sort(),
         ["projectile_chr_vigil_s3_1", "projectile_chr_vigil_s3_2", "projectile_chr_vigil_s3_3"]);
+    assert.equal(blockerOf(state, enemy.ref), wolf);
+    const unblocked = retreat(state, wolf);
+    assert.equal(blockerOf(unblocked, enemy.ref), undefined);
+    advanceTo(unblocked, 22);
+    assert.deepEqual(hits.splice(0), Array(3).fill([owner, "RANGED", "PHYSICAL", p.attributes.attack]));
+
     state = advanceTo(state, 22);
     assert.equal(state.execution.rngState, next(next(seed).state).state);
     assert.deepEqual(hits, [

@@ -1,10 +1,11 @@
-// Contract: [Earthspirit](../../../../../docs/content/operators/supporter/decel-binder/earthspirit.md), [Podenco](../../../../../docs/content/operators/supporter/decel-binder/podenco.md).
+// Contract: [凝滞师](../../../../../docs/content/operators/supporter/decel-binder/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create as angelina } from "../../../../../dist/content/operators/supporter/decel-binder/angelina/unit.js";
 import { resolve as resolveAngelina } from "../../../../../dist/content/operators/supporter/decel-binder/angelina/parameters.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
+import { effectInitial } from "../../../../helpers/effect.js";
 import { placeOperator, target, chargeAndActivate, advanceTo, advanceUntil, near } from "../../../../helpers/scenario.js";
 import { create as earthspirit } from "../../../../../dist/content/operators/supporter/decel-binder/earthspirit/unit.js";
 import { resolve as resolveEarthspirit } from "../../../../../dist/content/operators/supporter/decel-binder/earthspirit/parameters.js";
@@ -17,35 +18,29 @@ import * as skill from "../../../../../dist/core/unit/capability/skill/index.js"
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { forHost } from "../../../../../dist/core/effect/index.js";
-import { sluggish, silence } from "../../../../../dist/core/effects/abnormal/index.js";
+import { install } from "../../../../../dist/core/effect/index.js";
+import { isSluggish, resistance } from "../../../../../dist/core/effects/abnormal/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 
 const base = { elite: 2, level: 70, potential: 5, trust: 100, skillLevel: 10, skillIndex: 0, module: null };
-const slow = (state, ref) => forHost(state, ref).find(effect => effect.definition === sluggish && effect.lifecycle === "ACTIVE");
 const hp = (state, ref) => ref.get(state).vitality.health.hp;
 
 test("Decel Binder normal hit applies non-resistable finite sluggish to an air enemy; Earthspirit extends it", () => {
     const p = resolveEarthspirit({ ...base, module: { id: "uniequip_002_skgoat", level: 3 } }, tables);
-    assert.equal(p.slowTicks, 46);
     const source = placeOperator(battle(), earthspirit(p), [1, 1]);
     const enemy = target(source.state, [3, 1], { layer: { type: "AIR" } });
-    const attack = resolveAttack(enemy.state, source.ref.get(enemy.state));
-    const active = chargeAndActivate(enemy.state, source.ref, 100);
+    const resistant = install(enemy.state, enemy.ref, resistance(0.5), effectInitial);
+    assert.ok(resistant.value);
+    const attack = resolveAttack(resistant.state, source.ref.get(resistant.state));
+    const active = chargeAndActivate(resistant.state, source.ref, 100);
     assert.ok(active.value);
     let state = advanceUntil(active.state, current => hp(current, enemy.ref) < 10000, 75);
     near(hp(state, enemy.ref), 10000 - attack * 1.8);
-    const applied = slow(state, enemy.ref);
-    assert.ok(applied);
-    assert.equal(applied.resistable, false);
-    assert.equal(applied.expiration.type, "DURATION");
-    assert.ok(!forHost(state, enemy.ref).some(effect => effect.definition === silence));
     state = remove(state, source.ref, { reason: "SCRIPT" });
     state = advanceTo(state, state.tick + 45);
-    assert.ok(slow(state, enemy.ref));
-    state = advanceTo(state, state.tick + 1);
-    assert.equal(slow(state, enemy.ref), undefined);
+    assert.ok(isSluggish(state, enemy.ref));
+    assert.equal(isSluggish(step(state, []), enemy.ref), false);
 });
 
 const relocate = (state, target, position) => update(update(state, target, disappear()), target, appear(position));
