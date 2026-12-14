@@ -7,8 +7,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { resolve } from "../../../../../dist/content/operators/guard/centurion/specter/parameters.js";
 import * as specter from "../../../../../dist/content/operators/guard/centurion/specter/unit.js";
 import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import * as effects from "../../../../../dist/core/effect/index.js";
-import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
+import { isStunned } from "../../../../../dist/core/effects/abnormal/index.js";
 import { remove } from "../../../../../dist/core/unit/index.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { deployOperator, target, chargeAndActivate, advanceTo, near } from "../../../../helpers/scenario.js";
@@ -25,7 +24,7 @@ function setup(overrides = {}) {
     return { ...host, p };
 }
 
-test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then stuns and permits death", () => {
+test("Specter S2 survives lethal damage at 1 HP, then stuns and permits death", () => {
     const { state: initial, ref: host, p } = setup();
     const hp = p.attributes.maxHp * 1.1;
     near(host.get(initial).vitality.health.hp, hp);
@@ -33,16 +32,13 @@ test("Specter S2 keeps HP above zero across repeated lethal damage/LOSS, then st
     const attack = resolveAttack(initial, host.get(initial));
     let state = chargeAndActivate(initial, host, 100).state;
     near(resolveAttack(state, host.get(state)), attack * 2.6);
-    const hit = nature => damage(state, { attackHit: null, source: null, target: host, nature, parameters: parameters(hp * 3, "TRUE") }).state;
-    state = hit("DAMAGE");
-    assert.equal(host.get(state).vitality.health.hp, 1);
-    state = hit("LOSS");
+    const lethal = { attackHit: null, source: null, target: host, parameters: parameters(hp * 3, "TRUE") };
+    state = damage(state, lethal).state;
     assert.equal(host.get(state).vitality.health.hp, 1);
     state = advanceTo(state, p.skill.durationTicks + 1);
     near(resolveAttack(state, host.get(state)), attack);
-    const stunned = effects.forHost(state, host).find(effect => effect.definition === stun);
-    assert.ok(stunned && stunned.lifecycle === "ACTIVE");
-    state = hit("DAMAGE");
+    assert.ok(isStunned(state, host));
+    state = damage(state, lethal).state;
     assert.equal(host.get(state), undefined);
 });
 

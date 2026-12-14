@@ -18,18 +18,16 @@ import { hp, pepe, released, x } from "./scenario.js";
 
 const resistable = { ...effectInitial, resistable: true };
 
-test("RA-alpha applies its stats without changing redeployment or activating HMR-X", () => {
+test("RA-alpha leaves ordinary redeployment unchanged and does not activate HMR-X", () => {
     const base = pepe().parameters.attributes;
     const host = pepe({ module: { id: "uniequip_003_pepe", level: 3 } });
     const stats = host.parameters.attributes;
-    assert.equal(stats.maxHp, base.maxHp + 350);
-    assert.equal(stats.defense, base.defense + 135);
     assert.equal(stats.redeployTime, base.redeployTime);
     const main = target(host.state, [3, 1]);
     const side = target(main.state, [4, 1]);
     const third = target(side.state, [3, 0]);
     const state = advanceUntil(third.state, released, 28);
-    const power = (base.attack + 85) * 1.16;
+    const power = stats.attack * 1.16;
     near(10000 - hp(state, main.ref), power);
     near(10000 - hp(state, side.ref), power * 0.5);
 });

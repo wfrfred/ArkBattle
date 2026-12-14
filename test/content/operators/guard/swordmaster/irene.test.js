@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { groundBound, isLevitated } from "../../../../../dist/core/effects/abnormal/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { forUnit, hasExecution, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { remove, setPosition, update } from "../../../../../dist/core/unit/index.js";
@@ -70,6 +70,25 @@ test("S2 locks before release and still damages an overweight target without lev
     assert.deepEqual(result.hits.map(hit => hit.targetUnitId), [heavy.ref.id]);
     near(result.hits[0].amount, p.attributes.attack * 4 - 500);
     assert.equal(isLevitated(result.state, heavy.ref), false);
+});
+
+test("S2 cancels both pending strikes but keeps the original attack cooldown", () => {
+    const { state, ref, p } = setupIrene(1);
+    const sea = target(state, [7, 1], { tags: { groups: [], filters: ["seamonster"] } });
+    const heavy = movable(sea.state, [2, 1], 4);
+    const started = step(heavy.state, []);
+    const [swing] = forUnit(started, ref);
+    assert.ok(swing);
+    const cast = chargeAndRequest(started, ref, 2);
+    assert.equal(swing.get(cast), undefined);
+
+    const loseSpeed = battle => remove(battle, sea.ref, { reason: "EXIT" });
+    const next = advanceUntil(loseSpeed(started), s => forUnit(s, ref).some(action => action !== swing), 40);
+    const before = observe(loseSpeed(cast), next.tick - 1 - cast.tick);
+    assert.deepEqual(before.hits.map(hit => hit.amount), [p.attributes.attack * 4]);
+    assert.equal(ref.get(before.state).skill.activation, null);
+    assert.equal(hasExecution(before.state, ref, null), false);
+    assert.ok(hasExecution(step(before.state, []), ref, null));
 });
 
 test("X3 remembers multiple airborne kills once and credits SP three ticks after the cast ends", () => {

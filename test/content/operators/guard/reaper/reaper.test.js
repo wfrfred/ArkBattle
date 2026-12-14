@@ -3,12 +3,33 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setup, entelechia } from "./scenario.js";
 import { advanceTo, advanceUntil, chargeAndRequest, target } from "../../../../helpers/scenario.js";
+import { step } from "../../../../../dist/core/battle/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { dodge } from "../../../../../dist/core/effects/protection/index.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
-import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { hasExecution, resolveAttackPeriod, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { invisible } from "../../../../../dist/core/effects/visibility.js";
-import { remove } from "../../../../../dist/core/unit/index.js";
+import { remove, setPosition, update } from "../../../../../dist/core/unit/index.js";
+
+test("Reaper clears cooldown only when the first strike finds no targets", () => {
+    const host = setup({ skillIndex: 0 });
+    const victim = target(host.state, [3, 1]);
+    const started = step(modify(victim.state, host.ref, host.parameters.skill.cost, false).state, []);
+    const firstHit = advanceUntil(started, state => victim.ref.get(state).vitality.health.hp < 10000, 30);
+
+    function replaceAfterMiss(state) {
+        const outside = update(state, victim.ref, setPosition([6, 1]));
+        const cancelled = advanceUntil(outside, current => current.events.some(event =>
+            event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.ref.id), 20);
+        return target(cancelled, [3, 1]).state;
+    }
+
+    const attacking = state => hasExecution(state, host.ref, null);
+    assert.ok(attacking(step(replaceAfterMiss(started), [])));
+    const restarted = advanceUntil(replaceAfterMiss(firstHit), attacking, 40);
+    assert.equal(restarted.tick, started.tick + resolveAttackPeriod(host.ref.get(started)));
+});
 
 test("Reaper attacks all targets but restores only its capacity per output window, including dodged outputs", () => {
     const host = setup({ module: { id: "uniequip_002_highmo", level: 1 } });

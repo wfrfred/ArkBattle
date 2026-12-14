@@ -166,7 +166,7 @@ test("S2 refreshes the shared decay timer and enhanced attacks use block capacit
     near(resolveAttack(state, host.ref.get(state)), host.attack * 1.6);
 });
 
-test("a burning enemy lays a trail and nearby targets keep a single phase across tiles until leaving", () => {
+test("a burning enemy lays a trail that keeps its damage phase across tiles and brief absences", () => {
     const host = setup(1);
     const carrier = target(host.state, [5, 1], { elemental: elemental(enemyBursts) });
     const victim = target(carrier.state, [5, 1], { elemental: elemental(enemyBursts) });
@@ -180,9 +180,13 @@ test("a burning enemy lays a trail and nearby targets keep a single phase across
     near(carrierHp - hp(state, carrier.ref), amount);
     near(1000 - victim.ref.get(state).elemental.ep.BURN, amount * 0.11);
     state = update(state, victim.ref, appear([5, 1]));
-    near(10000 - hp(advanceTo(state, 20), victim.ref), 2 * amount);
+    near(10000 - hp(advanceTo(state, 19), victim.ref), 2 * amount);
     state = update(state, victim.ref, appear([7, 1]));
-    near(10000 - hp(advanceTo(state, 20), victim.ref), amount);
+    near(10000 - hp(advanceTo(state, 19), victim.ref), amount);
+    const returned = update(advanceTo(state, 15), victim.ref, appear([5, 1]));
+    const before = advanceTo(returned, 18);
+    near(10000 - hp(before, victim.ref), amount);
+    near(10000 - hp(advanceTo(before, 19), victim.ref), 2 * amount);
     state = remove(state, host.ref, { reason: "EXIT" });
     state = update(state, victim.ref, appear([5, 1]));
     near(10000 - hp(advanceTo(state, 30), victim.ref), amount);

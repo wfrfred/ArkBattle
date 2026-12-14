@@ -19,6 +19,7 @@ import { Hooks } from "../../../../../dist/core/hook.js";
 import { setHitRateContribution } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
+import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { update, setHook } from "../../../../../dist/core/unit/index.js";
 import { disappear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { battle } from "../../../../helpers/battle.js";
@@ -76,14 +77,24 @@ function lapplandTarget(state, position, options = {}) {
         ...options,
     });
 }
-test("Lord Combat prioritizes the blocked target", () => {
-    const host = lappland();
+
+test("Lord prioritizes the blocked target and delivers the entire round in melee", () => {
+    const host = lappland({ skillIndex: 1 });
     const air = lapplandTarget(host.state, [4, 1], { layer: { type: "AIR" } });
     const ground = enemy(air.state, [2.5, 1], "GROUND", true);
-    let state = step(block(ground.state), []);
-    state = advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 100);
-    near(ground.ref.get(state).vitality.health.hp, 10000 - host.parameters.attributes.attack);
-    assert.equal(air.ref.get(state).vitality.health.hp, 100000);
+    const blocked = block(ground.state);
+    const released = current => current.events.some(event => event.type === "ACTION_RELEASED");
+    const normal = advanceUntil(blocked, released, 40);
+    near(ground.ref.get(normal).vitality.health.hp, 10000 - host.parameters.attributes.attack);
+    assert.equal(air.ref.get(normal).vitality.health.hp, 100000);
+    assert.equal([...projectiles.all(normal)].length, 0);
+
+    const charged = skill.modify(blocked, host.ref, host.parameters.skill.cost, false).state;
+    const state = advanceUntil(charged, released, 40);
+    const hits = state.events.filter(event => event.type === "DAMAGE" && event.amount > 0);
+    assert.deepEqual(hits.map(event => [event.targetUnitId, event.damageType]), [
+        [ground.ref.id, "ARTS"], [air.ref.id, "ARTS"],
+    ]);
     assert.equal([...projectiles.all(state)].length, 0);
 });
 

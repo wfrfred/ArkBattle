@@ -4,11 +4,13 @@ import { test } from "node:test";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as effects from "../../../../../dist/core/effect/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
+import { hasExecution } from "../../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { apply } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
+import * as targeting from "../../../../../dist/core/battle/targeting/index.js";
 import { lossCommitting, resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { setRestriction, resolveRefund } from "../../../../../dist/core/unit/capability/deployable/index.js";
-import { isUndead, undead, healFree } from "../../../../../dist/core/effects/protection/index.js";
+import { isUndead, undead } from "../../../../../dist/core/effects/protection/index.js";
 import { resolve } from "../../../../../dist/content/operators/guard/arts-fighter/surtr/parameters.js";
 import * as surtr from "../../../../../dist/content/operators/guard/arts-fighter/surtr/unit.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -31,16 +33,29 @@ test("Flameblast refills the paid round on a kill, but not when the victim survi
     }
 });
 
-test("Molten Giant applies the single-target multiplier once per round and extends the reach", () => {
+test("Molten Giant extends reach and counts surviving targets at release for its multiplier", () => {
     const { state, ref, p } = deploy(1);
     const active = chargeAndRequest(state, ref, p.skill.cost);
     const primary = target(active, [3, 1]);
-    const both = target(primary.state, [2, 1]);
     const attack = resolveAttack(active, ref.get(active));
-    near(primary.ref.get(advanceTo(primary.state, 20)).vitality.health.hp, 10000 - attack * p.skill.scale);
-    const after = advanceTo(both.state, 20);
-    for (const enemy of [primary, both]) near(enemy.ref.get(after).vitality.health.hp, 10000 - attack);
+    const singleHp = 10000 - attack * p.skill.scale;
+    near(primary.ref.get(advanceTo(primary.state, 20)).vitality.health.hp, singleHp);
+
+    const secondary = target(primary.state, [2, 1]);
+    const started = advanceUntil(secondary.state, s => hasExecution(s, ref, null), 10);
+    const both = advanceTo(started, 20);
+    for (const enemy of [primary, secondary]) near(enemy.ref.get(both).vitality.health.hp, 10000 - attack);
+
+    const alone = damage(started, {
+        source: null, target: secondary.ref, attackHit: null, parameters: parameters(10000, "TRUE"),
+    }).state;
+    near(primary.ref.get(advanceTo(alone, 20)).vitality.health.hp, singleHp);
 });
+
+function canSelectForHealing(state, ref) {
+    const ally = target(state, [0, 1], { side: { value: "ALLY" } });
+    return targeting.healing(ally.ref.get(ally.state))(ally.state)(ref.get(ally.state));
+}
 
 test("Twilight heals against the raised maximum, then progressively drains HP into Remnant", () => {
     const { ref, state, p } = deploy(2);
@@ -57,7 +72,8 @@ test("Twilight heals against the raised maximum, then progressively drains HP in
     near(ref.get(after).vitality.health.hp, hp * (1 - 0.04 * (0.2 + 0.4) / 60));
     const dying = advanceUntil(after, b => isUndead(b, ref), 800);
     assert.equal(ref.get(dying).skill.activation.ref, unit.skill.activation.ref);
-    assert.ok(effects.forHost(dying, ref).some(e => e.definition === healFree));
+    assert.equal(ref.get(dying).vitality.health.hp, 1);
+    assert.equal(canSelectForHealing(dying, ref), false);
 });
 
 test("Remnant waits for the lethal loss when a nested hit reuses its request", () => {
@@ -93,7 +109,7 @@ test("existing undead preserves Remnant, which later forces a refunded retreat e
     const {state: dying, value} = lethal(ready);
     assert.equal(value.application.after.hp, 1);
     assert.equal(isUndead(dying, ref), true);
-    assert.equal(effects.forHost(dying, ref).some(e => e.definition === healFree), false);
+    assert.equal(canSelectForHealing(dying, ref), true);
     const after = advanceTo(dying, dying.tick + p.remnant.ticks + 1);
     assert.equal(ref.get(after), undefined);
     assert.equal(after.deployment.dp.balance, dying.deployment.dp.balance + resolveRefund(ref.get(dying)));

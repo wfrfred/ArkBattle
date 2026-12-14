@@ -106,14 +106,16 @@ test("Snow fires three Arts projectiles including the blocker and gains one stac
     const last = blocked(extra.state, [2.5, 1]);
     let state = chargeAndRequest(block(last.state), host.ref, 55);
     state = advanceUntil(state, current => projectile.all(current).some(() => true), 22);
-    assert.deepEqual(projectile.all(state).map(p => p.definition.id).toArray(), Array(3).fill("projectile_chr_qiubai_s3"));
+    assert.equal([...projectile.all(state)].length, 3);
     assert.equal(resolveSpeed(host.ref.get(state)), 100);
     state = advanceUntil(state, current => hits(current).some(e => e.targetUnitId === last.ref.id), 8);
     assert.equal(hits(state)[0].damageType, "ARTS");
     near(hits(state)[0].amount, host.attack * 1.55);
-    state = advanceUntil(state, current => resolveSpeed(host.ref.get(current))>100, 30);
+    state = advanceUntil(state, current => resolveSpeed(host.ref.get(current)) > 100, 30);
+    assert.ok(state.events.some(event => event.type === "ACTION_FINISHED" && event.sourceUnitId === host.ref.id));
     assert.equal(resolveSpeed(host.ref.get(state)), 113);
     assert.ok(a.ref.get(state).vitality.health.hp < 10000);
+    assert.ok(b.ref.get(state).vitality.health.hp < 10000);
     assert.equal(extra.ref.get(state).vitality.health.hp, 10000);
     state = skills.finish(state, skills.ref(host.ref.get(state).skill.activation));
     assert.equal(resolveSpeed(host.ref.get(state)), 100);

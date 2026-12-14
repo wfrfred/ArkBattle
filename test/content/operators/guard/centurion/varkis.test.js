@@ -52,7 +52,7 @@ function damageTarget(state, source, target, amount) {
 }
 
 function barrierAmount(state, host) {
-    return forHost(state, host).find(isBarrier)?.state.amount;
+    return forHost(state, host).find(isBarrier)?.state.amount ?? 0;
 }
 
 function activate(state, host) {
@@ -60,25 +60,27 @@ function activate(state, host) {
     return step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
 
-test("Varkis S1 strikes the hatred-priority target list three times", () => {
+test("Varkis S1 keeps the hatred-priority list for all three strikes after a first-strike kill", () => {
     const host = setup();
     const first = enemy(host.state, [3, 1], -1);
     const second = enemy(first.state, [3.1, 1]);
     const third = enemy(second.state, [3.2, 1], 1);
     const fourth = enemy(third.state, [3.3, 1], 2);
 
-    let state = skill.modify(fourth.state, host.ref, 4, false).state;
+    let state = setHpRatio(fourth.state, fourth.ref, 0.01);
+    state = skill.modify(state, host.ref, 4, false).state;
     const hits = [];
-    for (let i = 0; i < 60 && hits.length < 9; i++) {
-        state = step(state, []);
-        hits.push(...state.events.filter(event => event.type === "DAMAGE"));
-    }
+    state = advanceUntil(state, current => {
+        hits.push(...current.events.filter(event => event.type === "DAMAGE"));
+        return current.events.some(event => event.type === "ACTION_FINISHED" && event.sourceUnitId === host.ref.id);
+    }, 60);
+    assert.equal(fourth.ref.get(state), undefined);
     assert.deepEqual(hits.map(event => event.targetUnitId), [
         fourth.ref.id, third.ref.id, second.ref.id,
-        fourth.ref.id, third.ref.id, second.ref.id,
-        fourth.ref.id, third.ref.id, second.ref.id,
+        third.ref.id, second.ref.id,
+        third.ref.id, second.ref.id,
     ]);
-    for (const hit of hits) near(hit.amount, host.parameters.attributes.attack * 1.35 * 1.1);
+    for (const hit of hits.slice(1)) near(hit.amount, host.parameters.attributes.attack * 1.35 * 1.1);
     assert.equal(first.ref.get(state).vitality.health.hp, 10000);
 });
 
@@ -116,7 +118,10 @@ test("Varkis S2 switches attack modes, heals before a group attack, and keeps a 
     near(host.ref.get(state).vitality.health.hp, max * 0.58);
     near(first.ref.get(state).vitality.health.hp, 5500 - attack * 2 * 1.1);
     near(second.ref.get(state).vitality.health.hp, 10000 - attack * 2);
-    assert.ok(Math.abs(barrierAmount(state, host.ref)) < 1e-8);
+    near(barrierAmount(state, host.ref), 0);
+    const healed = heal(state, host.ref, max * 0.52);
+    const probe = damageTarget(healed, null, host.ref, max * 0.1 + 1);
+    near(host.ref.get(probe.state).vitality.health.hp, max - 1);
     state = heal(state, host.ref, max * 3);
     assert.equal(barrierAmount(state, host.ref), max);
     const absorbed = damageTarget(state, null, host.ref, 250);
@@ -146,5 +151,8 @@ test("Varkis S2 switches attack modes, heals before a group attack, and keeps a 
     near(barrierAmount(state, host.ref), beforeOpening);
     state = advanceTo(state, nextDecay + 1);
     assert.equal(host.ref.get(state).skill.activation, null);
-    near(barrierAmount(state, host.ref), beforeOpening - host.parameters.skill.decay);
+    const remaining = beforeOpening - host.parameters.skill.decay;
+    near(barrierAmount(state, host.ref), remaining);
+    state = advanceUntil(state, current => host.ref.get(current).skill.activation?.lifecycle === "ACTIVE", 10);
+    near(barrierAmount(state, host.ref), remaining);
 });
