@@ -4,8 +4,10 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import {
-    installLevitate,
     hasEffectiveLevitate,
+    hasImmunity,
+    installLevitate,
+    levitateImmunity,
 } from "../../../../../core/effects/abnormal/index.js";
 import { isInvincible } from "../../../../../core/effects/protection/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
@@ -71,7 +73,8 @@ export function counter(battle: State, source: Ref<Haruka>, enemy: Ref<Unit>, s:
         !owner ||
         hasProfession(target) ||
         !targeting.damage(owner)(battle)(target) ||
-        isInvincible(battle, enemy)
+        isInvincible(battle, enemy) ||
+        hasImmunity(battle, enemy, levitateImmunity)
     ) {
         return battle;
     }

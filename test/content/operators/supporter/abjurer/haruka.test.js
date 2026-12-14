@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { battle } from "../../../../helpers/battle.js";
 import { attribute } from "../../../../helpers/attribute.js";
+import { effectInitial } from "../../../../helpers/effect.js";
 import {
     advanceTo,
     advanceUntil,
@@ -20,7 +21,7 @@ import { redeployUnit } from "../../../../../dist/core/battle/deployment/deck/ca
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { install, remove as removeEffect, setStartedHook } from "../../../../../dist/core/effect/index.js";
 import { barrier, healFree } from "../../../../../dist/core/effects/protection/index.js";
-import { applyLevitate, hasEffectiveLevitate, levitate } from "../../../../../dist/core/effects/abnormal/index.js";
+import { applyLevitate, hasEffectiveLevitate, levitate, levitateImmunity } from "../../../../../dist/core/effects/abnormal/index.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { remove, update } from "../../../../../dist/core/unit/index.js";
 import { finish } from "../../../../../dist/core/unit/capability/skill/index.js";
@@ -221,23 +222,42 @@ test("S3 enhances existing bubbles and counters two distant attackers before a s
     near(hp(state, b.ref), 10000 - 2 * host.attack * 1.55 * 0.8);
 });
 
+function onCounterStart(state, target, source, invoke) {
+    return attach(state, target, {
+        id: "observe-counter", group: null, initialize: () => ({}),
+        onEnable: (battle, self) => setStartedHook(battle, self.ref, {
+            id: "observe-counter", priority: 0,
+            accepts(current, incoming) {
+                const effect = incoming.get(current);
+                return effect.definition === levitate && effect.source === source;
+            },
+            invoke,
+        }),
+    });
+}
+
+test("S3 rejects an immune attacker before levitation starts, even if immunity ends before the first pulse", () => {
+    const host = setup(2);
+    const friend = ally(host.state, [3, 1]);
+    const enemy = attacker(friend.state, [6, 1], 1);
+    const active = start(advanceTo(hit(enemy.state, friend.ref, 1), 16), host.ref);
+    const immunity = install(active, enemy.ref, levitateImmunity, effectInitial);
+    const observed = onCounterStart(immunity.state, enemy.ref, host.ref, () => {
+        assert.fail("An immune attacker must not receive a levitation start");
+    });
+    const countered = hit(observed, friend.ref, 100, enemy.ref);
+    const exposed = removeEffect(countered, immunity.value);
+    assert.equal(hasEffectiveLevitate(exposed, enemy.ref), false);
+    near(hp(advanceTo(exposed, exposed.tick + 16), enemy.ref), 10000);
+});
+
 test("An independent levitation replacing Haruka's counter does not inherit her damage pulses", () => {
     const host = setup(2);
     const friend = ally(host.state, [3, 1]);
     const enemy = attacker(friend.state, [6, 1], 1);
-    let state = attach(enemy.state, enemy.ref, {
-        id: "replace-levitate", group: null, initialize: () => ({}),
-        onEnable: (battle, self) => setStartedHook(battle, self.ref, {
-            id: "replace-levitate", priority: 0,
-            accepts(current, incoming) {
-                const effect = incoming.get(current);
-                return effect.definition === levitate && effect.source === host.ref;
-            },
-            invoke(current, incoming) {
-                const cleared = removeEffect(current, incoming);
-                return { state: applyLevitate(cleared, enemy.ref, friend.ref, 60), value: undefined };
-            },
-        }),
+    let state = onCounterStart(enemy.state, enemy.ref, host.ref, (current, incoming) => {
+        const cleared = removeEffect(current, incoming);
+        return { state: applyLevitate(cleared, enemy.ref, friend.ref, 60), value: undefined };
     });
     state = start(advanceTo(hit(state, friend.ref, 1), 16), host.ref);
     state = hit(state, friend.ref, 100, enemy.ref, "ARTS");
