@@ -8,6 +8,8 @@ import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
+import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
+import * as chillOriginiumSlug from "../enemies/chill-originium-slug/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -68,10 +70,18 @@ import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as sarkazSwordsmanParameters from "../enemies/sarkaz-swordsman/parameters.js";
+import * as sarkazSwordsman from "../enemies/sarkaz-swordsman/unit.js";
 import * as seabornPredatorParameters from "../enemies/seaborn-predator/parameters.js";
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
+import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
+import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
+import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
+import * as taintedOriginiumSlug from "../enemies/tainted-originium-slug/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
+import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
+import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
 import * as yokai from "../enemies/yokai/unit.js";
 import type { EnemyResolver } from "./schedule.js";
@@ -102,6 +112,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case bridgeBoatmanParameters.enemyId:
         case bridgeBoatmanParameters.veteranId:
             return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
+
+        case chillOriginiumSlugParameters.enemyId:
+        case chillOriginiumSlugParameters.alphaId:
+            return chillOriginiumSlug.create(chillOriginiumSlugParameters.resolve(data));
 
         case coalitionHoundParameters.enemyId:
             return coalitionHound.create(coalitionHoundParameters.resolve(data));
@@ -204,6 +218,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
 
+        case sarkazSwordsmanParameters.enemyId:
+            return sarkazSwordsman.create(sarkazSwordsmanParameters.resolve(data));
+
         case seabornPredatorParameters.enemyId:
         case seabornPredatorParameters.iridescentId:
             return seabornPredator.create(seabornPredatorParameters.resolve(data));
@@ -211,8 +228,17 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
 
+        case simulatedCorrosionParameters.enemyId:
+            return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
+
+        case taintedOriginiumSlugParameters.enemyId:
+            return taintedOriginiumSlug.create(taintedOriginiumSlugParameters.resolve(data));
+
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));
+
+        case yetiSquadronParameters.enemyId:
+            return yetiSquadron.create(yetiSquadronParameters.resolve(data));
 
         case yokaiParameters.enemyId:
         case yokaiParameters.mk2Id:

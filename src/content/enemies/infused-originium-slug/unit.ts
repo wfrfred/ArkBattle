@@ -5,11 +5,11 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
+import { deathBlast, physicalSplash } from "../common/death-projectile.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
 import type { Parameters } from "./parameters.js";
-import { deathBlast } from "./talent.js";
 
 export type InfusedOriginiumSlug = Enemy &
     Blockable &
@@ -32,7 +32,14 @@ export function create(parameters: Parameters): Definition {
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)
-            .merge(deathBlast(parameters.blastScale)),
+            .merge(
+                deathBlast({
+                    id: "infused-originium-slug/boom",
+                    projectileId: "projectile_bslime",
+                    radius: 1.25,
+                    hit: physicalSplash(parameters.blastScale),
+                }),
+            ),
         layer: { type: "GROUND" },
         locomotion: standardLocomotion(parameters.moveSpeedPerSecond),
         shiftable: standardShiftable(parameters.massLevel),
