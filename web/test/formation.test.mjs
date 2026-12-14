@@ -123,3 +123,15 @@ test("automatic battles assign both ground lanes and replay a manual skill at it
     controller.reset();
     assert.deepEqual(controller.placements(), plan);
 });
+
+test("changing the entire lineup places the new squad but restarting preserves a manual bench", async () => {
+    const { createSandboxScenario } = await server.ssrLoadModule("/src/sandbox/scenario.ts");
+    const { SandboxController } = await server.ssrLoadModule("/src/sandbox/controller.ts");
+    const single = (id) => createSandboxScenario({ ...sandboxOptions, manual: false, squad: [id] });
+    const controller = new SandboxController(await single(melantha), () => {});
+    controller.reset(await single(gravel));
+    assert.deepEqual(controller.placements().map(({ id }) => id), [gravel]);
+    controller.bench(gravel);
+    controller.reset();
+    assert.deepEqual(controller.placements(), []);
+});
