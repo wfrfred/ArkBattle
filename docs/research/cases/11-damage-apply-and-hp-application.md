@@ -138,7 +138,9 @@ Enemy 的 `keepAlive` 路径在进入复活状态时以 force 将 HP 置 1；普
 
 该类普通 `CheckReborn` #74716 总是失败；主动 `CanBeManualTriggered` #74717 才检查和消耗次数、返回数据。`SwitchToRebornState.Execute` #102430 找当前有效的该类天赋，成功后调用同一 Unit 的虚 `OnReborn`。因此“HP 归零时不自动复活”不能推成“对象没有复活能力”。
 
-实际 `enemy_1288_duskls` 主模式有普通 RebornTalent（mode 1），道具模式有 ManualTriggerRebornTalent（mode 0，PathID `-4178707869654469388`）。道具模式实际登记的 `enemy_duskls_revive_listener` 在事件 2 进入 `SwitchToRebornState` 并恢复原 MaxHP；开始时会先保存原 MaxHP 并改为道具用值。完整模式、PassiveBuffAbility、原始程序已保存，不能仅根据名为“复活”的技能概括这条路。
+实际 `enemy_1288_duskls` 主模式有普通 RebornTalent（mode 1），道具模式有 ManualTriggerRebornTalent（mode 0，PathID `-4178707869654469388`）。[逐火战士](../evidence/enemy-e3-c-20261211/config.json#L21831)、[逐火护卫](../evidence/enemy-e3-c-20261211/config.json#L21681)和[假想敌再生](../evidence/enemy-e1-a-20261211/holder.json#L3614)的监听程序在事件 0 用 `AssignAttributeRawDataIntoBlackboard` 保存原 MAX_HP 底值，再用 `UpdateAttributeRawData` 写入 `prop_max_hp`。事件 2 先触发 `SwitchToRebornState`，再写回保存的底值。
+
+按[客户端指纹](../evidence/projectile-source-20261212/archive.json#L14)复核，#99286 读取底值，#100167 调用 `OverwriteRawData` #65737 更新底值并刷新求值，保留属性修正。次数生命每笔实扣 1，满血时的可承受次数由[有效生命上限](39-death-attribution-and-attribute-ranges.md#底值修正与有效值)决定。切换后仍生效的上限修正参与两套底值的计算。例如再生的傀儡底值为 15，若保留 +100% 和最终加算 8，上限为 38。预先计入普通形态底值的加成只随原底值恢复。
 
 本指纹 #102430 普通 native 完整体只读取节点的 `_targetType`（偏移 `+0x10`），未读取 `_isForce`（`+0x14`）。Holder 的实际 duskls 程序该字段为 true，spnwiz 程序为 false。该事实只支持“此 native 分支未消费该字段”，不支持擅自宣布字段在全部热更／客户端中废弃。
 

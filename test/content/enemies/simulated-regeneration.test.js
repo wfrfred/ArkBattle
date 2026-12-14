@@ -4,8 +4,10 @@ import { test } from "node:test";
 import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
 import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
 import { applyAdjustment } from "../../../dist/core/battle/resource/hp/adjustment/index.js";
-import { remove } from "../../../dist/core/unit/index.js";
+import { create as modifier } from "../../../dist/core/common/modifier.js";
 import { install } from "../../../dist/core/effect/index.js";
+import { setMaxHpContribution } from "../../../dist/core/unit/capability/vitality/index.js";
+import { remove, update } from "../../../dist/core/unit/index.js";
 import { blockOnce, effectInitial } from "../../helpers/effect.js";
 import { battle } from "../../helpers/battle.js";
 import { spawnEnemy } from "../../helpers/enemy.js";
@@ -61,15 +63,18 @@ test("Regeneration retains block immunity after birth protection ends but dies o
     assert.equal(strike(state, enemy.ref).value.killed, true);
 });
 
-test("Even an untouched puppet comes back at half HP and can transform again", () => {
+test("Max HP bonuses apply to both the half-health return and the next puppet form", () => {
     const enemy = spawnEnemy(battle(), "enemy_9010_acpupp", "WALK", { destination: null });
-    const lethal = (state) => strike(state, enemy.ref, "TRUE", 13000).state;
-    const puppet = lethal(enemy.state);
+    const boosted = update(enemy.state, enemy.ref, setMaxHpContribution({
+        id: "test/max-hp", group: null, value: [modifier({ multiplier: 1, finalAddition: 8 })],
+    }));
+    const lethal = (state) => strike(state, enemy.ref, "TRUE", 30000).state;
+    const puppet = lethal(boosted);
     const back = advanceTo(puppet, 451);
-    assert.equal(enemy.ref.get(back).vitality.health.hp, 6000);
+    assert.equal(enemy.ref.get(back).vitality.health.hp, 12004);
     const ordinary = strike(back, enemy.ref).state;
-    assert.equal(enemy.ref.get(ordinary).vitality.health.hp, 5900);
-    assert.equal(enemy.ref.get(lethal(ordinary)).vitality.health.hp, 15);
+    assert.equal(enemy.ref.get(ordinary).vitality.health.hp, 11904);
+    assert.equal(enemy.ref.get(lethal(ordinary)).vitality.health.hp, 38);
 });
 
 test("positive adjustments leave hit counts intact and restore HP after rebirth", () => {
