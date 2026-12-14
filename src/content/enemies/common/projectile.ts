@@ -11,15 +11,18 @@ interface Shot {
     readonly attackHit: damage.AttackHit;
 }
 
-export function magicBallOutput(
+export const magicBall = {
+    id: "projectile_enemy_magic_ball",
+    speedPerSecond: 10,
+    lifetimeTicks: secondsToTicks(10),
+} satisfies singleTarget.Parameters;
+
+export function trackingOutput(
+    projectile: singleTarget.Parameters,
     damageType: "PHYSICAL" | "ARTS",
 ): AttackDefinition<Sided & Offense>["output"] {
     const launch = singleTarget.create<Unit & Sided & Offense, Shot>(
-        {
-            id: "projectile_enemy_magic_ball",
-            speedPerSecond: 10,
-            lifetimeTicks: secondsToTicks(10),
-        },
+        projectile,
         (battle, host, target, shot) => {
             const source = host.get(battle);
             const request = damage.createRequest({

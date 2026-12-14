@@ -10,7 +10,7 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { isAlive } from "../../../core/unit/capability/vitality/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
-import { selectGroundTarget } from "../common/targeting.js";
+import { selectRangedTarget } from "../common/targeting.js";
 import { arrowApplyWay, createArrow } from "./projectile.js";
 
 export type Host = Sided & Offense;
@@ -40,7 +40,10 @@ export function createRanged(rangeRadius: number): Attack {
 
             return {
                 state: battle,
-                value: self === undefined ? [] : selectGroundTarget(battle, self, rangeRadius),
+                value:
+                    self === undefined
+                        ? []
+                        : selectRangedTarget(battle, self, rangeRadius, ["GROUND"]),
             };
         },
         output: (state, host, self) => {

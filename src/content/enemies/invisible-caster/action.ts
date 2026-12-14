@@ -1,8 +1,8 @@
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Offense } from "../../../core/unit/capability/offense/index.js";
 import { create as createAttack, faceTarget } from "../../common/actions/attack.js";
-import { magicBallOutput } from "../common/magic-ball.js";
-import { selectGroundTarget } from "../common/targeting.js";
+import { magicBall, trackingOutput } from "../common/projectile.js";
+import { selectRangedTarget } from "../common/targeting.js";
 
 export function createRanged(rangeRadius: number) {
     return createAttack<Sided & Offense>({
@@ -25,9 +25,12 @@ export function createRanged(rangeRadius: number) {
 
             return {
                 state: battle,
-                value: source === undefined ? [] : selectGroundTarget(battle, source, rangeRadius),
+                value:
+                    source === undefined
+                        ? []
+                        : selectRangedTarget(battle, source, rangeRadius, ["GROUND"]),
             };
         },
-        output: magicBallOutput("ARTS"),
+        output: trackingOutput(magicBall, "ARTS"),
     });
 }

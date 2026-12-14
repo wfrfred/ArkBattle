@@ -2,8 +2,8 @@ import type { Blockable } from "../../../core/unit/capability/blocking/index.js"
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Offense } from "../../../core/unit/capability/offense/index.js";
 import { create as createAttack, faceTarget } from "../../common/actions/attack.js";
-import { magicBallOutput } from "../common/magic-ball.js";
-import { selectBlocker, selectGroundTarget } from "../common/targeting.js";
+import { magicBall, trackingOutput } from "../common/projectile.js";
+import { selectBlockerOrRangedTarget } from "../common/targeting.js";
 
 export function createNormal(rangeRadius: number) {
     return createAttack<Sided & Offense & Blockable>({
@@ -21,20 +21,7 @@ export function createNormal(rangeRadius: number) {
             minScale: 0.1,
             maxScale: 1,
         },
-        select(battle, host) {
-            const self = host.get(battle);
-            if (self === undefined) {
-                return { state: battle, value: [] };
-            }
-
-            return {
-                state: battle,
-                value:
-                    self.blockable.relation === null
-                        ? selectGroundTarget(battle, self, rangeRadius)
-                        : selectBlocker(battle, self),
-            };
-        },
-        output: magicBallOutput("PHYSICAL"),
+        select: selectBlockerOrRangedTarget(rangeRadius, ["GROUND"]),
+        output: trackingOutput(magicBall, "PHYSICAL"),
     });
 }

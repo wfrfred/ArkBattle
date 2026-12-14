@@ -5,9 +5,14 @@ import {
     assertPositiveNumber,
 } from "../../../core/common/assert.js";
 import { RANKS, type Rank } from "../../../core/unit/capability/classification/index.js";
-import { parseTags } from "../../common/tags.js";
+import {
+    parseBlackboard,
+    type Blackboard,
+    type BlackboardEntry,
+} from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
 import { boolean, nonemptyString, type JsonObject } from "../../../data/json.js";
+import { parseTags } from "../../common/tags.js";
 
 export function numeric(source: JsonObject, key: string, fallback?: number): number {
     const value = source[key] ?? fallback;
@@ -98,6 +103,35 @@ export function readWalkingSpeed({ fields, attributes }: EnemyData): number {
     }
 
     return numeric(attributes, "moveSpeed");
+}
+
+export function readFlyingSpeed({ fields, attributes }: EnemyData): number {
+    if (fields.motion !== "FLY") {
+        throw new TypeError(`unsupported enemy motion ${String(fields.motion)}`);
+    }
+
+    return numeric(attributes, "moveSpeed");
+}
+
+export function readTalentBlackboard({ layers }: EnemyData): Blackboard {
+    const entries = new Map<string, BlackboardEntry>();
+
+    for (const layer of layers) {
+        if (layer.talentBlackboard == null) {
+            continue;
+        }
+
+        const board = parseBlackboard(layer.talentBlackboard, "enemy talentBlackboard", {
+            allowEmptyKeys: false,
+            allowMissingValueStr: true,
+        });
+
+        for (const entry of board) {
+            entries.set(entry.key, entry);
+        }
+    }
+
+    return [...entries.values()];
 }
 
 export function readMassLevel(attributes: JsonObject): number {

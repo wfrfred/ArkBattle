@@ -10,7 +10,7 @@
 
 [远程攻击](../../../src/content/enemies/dor-replica/action.ts)的同一个 RangedAttack（路径 ID `-4200468980050510458`）同时绑定 `_attack` 和 `_combat`。通常在数据库半径 2.2 内按仇恨选择地面目标。受阻时直接攻击阻挡者，保留同一冷却和远程弹道。[验收](../../../test/content/enemies/dor-replica.test.js)覆盖高嘲讽目标、切换阻挡者后的第二次发射和物理减伤。
 
-[发射能力](../../research/evidence/enemy-e5-b-20261211/config.json#L21052)固定 `_damageType=1`，按攻击力 100% 造成远程物理伤害。名为 `projectile_enemy_magic_ball` 的[追踪弹](../../../src/content/enemies/common/magic-ball.ts)以每秒 10 格飞行，寿命 10 秒，可以减速或消除。命中时读取当前攻击力，来源退场时用发射快照并保留击杀归属。数据库提供沉默免疫。[PRTS 资料](https://prts.wiki/w/Dor-β号复制体)
+[发射能力](../../research/evidence/enemy-e5-b-20261211/config.json#L21052)固定 `_damageType=1`，按攻击力 100% 造成远程物理伤害。名为 `projectile_enemy_magic_ball` 的[追踪弹](../../../src/content/enemies/common/projectile.ts)以每秒 10 格飞行，寿命 10 秒，可以减速或消除。命中时读取当前攻击力，来源退场时用发射快照并保留击杀归属。数据库提供沉默免疫。[PRTS 资料](https://prts.wiki/w/Dor-β号复制体)
 
 ## 卫戍协议入口
 

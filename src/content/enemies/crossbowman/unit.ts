@@ -7,7 +7,7 @@ import type { Shiftable } from "../../../core/unit/capability/shifting/index.js"
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
-import { standardShiftable, walkingLocomotion } from "../common/movement.js";
+import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
 import { createRanged } from "./action.js";
 import type { Parameters } from "./parameters.js";
@@ -35,7 +35,7 @@ export function create(parameters: Parameters): Definition {
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry),
         layer: { type: "GROUND" },
-        locomotion: walkingLocomotion(parameters.moveSpeedPerSecond),
+        locomotion: standardLocomotion(parameters.moveSpeedPerSecond),
         shiftable: standardShiftable(parameters.massLevel),
         route: { alwaysCheckCurrentPoint: false },
         presence: {},
