@@ -25,7 +25,6 @@ import * as skills from "../../../../../dist/core/unit/capability/skill/index.js
 import { resolveTaunt } from "../../../../../dist/core/unit/capability/targetable/capability.js";
 import { resolveRecoverySpeed as hpRate, setMaxHpContribution } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { remove, setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
-import { clementiaBlinkImmunity, shuBlinkImmunity, yuBlinkImmunity } from "../../../../../dist/content/common/effects/blink.js";
 import { resolve } from "../../../../../dist/content/operators/defender/primal-protector/yu/parameters.js";
 import { create } from "../../../../../dist/content/operators/defender/primal-protector/yu/unit.js";
 
@@ -162,12 +161,10 @@ test("S2 rechecks the delayed target's immunities and current WALK path without 
     const struck = advanceTo(cast(victim.state, host.ref), 16);
     assert.ok(health(struck, victim.ref) < 30000);
     const moved = state => victim.ref.get(advanceTo(state, 20)).position[0] < 3;
-    for (const immunity of [selfBind, teleportImmunity, shuBlinkImmunity, yuBlinkImmunity]) {
+    for (const immunity of [selfBind, teleportImmunity]) {
         assert.equal(moved(install(struck, victim.ref, immunity, effectInitial).state), false);
     }
-    for (const effect of [bind, clementiaBlinkImmunity]) {
-        assert.equal(moved(install(struck, victim.ref, effect, effectInitial).state), true);
-    }
+    assert.equal(moved(install(struck, victim.ref, bind, effectInitial).state), true);
     const costly = cells => createOverlay(struck, "WALK", { cells, cost: 1000, denyPassage: false, denyDepartures: [] }).state;
     assert.equal(moved(costly([[4, 1]])), true);
     assert.equal(moved(costly([[3, 0], [3, 1], [3, 2]])), false);

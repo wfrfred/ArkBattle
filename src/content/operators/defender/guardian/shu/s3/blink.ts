@@ -14,7 +14,14 @@ import {
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
-import { shuBlinkImmunity } from "../../../../../common/effects/blink.js";
+
+const markImmunity: abnormal.ImmunityDefinition = {
+    id: "shu/blink-mark-immunity",
+    group: null,
+    initialize: () => ({}),
+};
+
+export const blinkImmunity = effects.composeEffect(markImmunity, [abnormal.teleportImmunity]);
 
 function blink(battle: BattleState, target: Ref<Unit>, origin: TilePosition) {
     battle = update(battle, target, setPosition(Tile.center(origin)));
@@ -40,7 +47,7 @@ export function markEnemy(
     origin: TilePosition,
     distance: number,
 ) {
-    if (abnormal.hasImmunity(battle, target, shuBlinkImmunity)) {
+    if (abnormal.hasImmunity(battle, target, markImmunity)) {
         return battle;
     }
 

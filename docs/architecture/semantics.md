@@ -78,6 +78,17 @@ P1-F 底座已提供 [Action 的选择性时间速率周期](action.md#5-capabil
 
 整理箱改格保留地穴固定成本；射击台以 SUPPORT 配对登记自身来源的 GROUND 阻挡限制，解绑只撤销该来源，不改地块允许阻挡字段。
 
+### 传送免疫
+
+原生的免黍、免黍兼免余统一用[黍的 `blinkImmunity`](../../src/content/operators/defender/guardian/shu/s3/blink.ts) 表达。它阻止黍 S3 新增回传标记，并同时提供[标准传送免疫](../../src/core/effects/abnormal/teleport-immunity.ts)。单独的 `TELEPORTED` 免疫只提供后者，允许挂标。免疫本身不清除已有标记。
+
+[黍 S3](../content/operators/defender/guardian/shu.md) 在回传时、[余 S2](../content/operators/defender/primal-protector/yu.md) 在首击后的延迟传送时、[克莱门莎 S2](../content/operators/guard/primal-guard/clementia.md) 在捕获前查询 `isTeleportImmune`。珊比 S3 后续接入时也使用这一查询。行星碎屑的单独免余留给其特殊资格处理。仅免克莱门莎尚无实际来源，暂不实现。
+
+接受以下两处潜在差异，出现实际战术反例时再按机制复核。
+
+- OR-9 的湮没之口在强制移动后赋予 1 秒免黍，保留已有标记。原生免黍只阻止新标记，项目在这一秒内也阻止旧标记回传。尚未确认敌人能在此期间再次满足回传条件。
+- 次生预案的改良巫术祭坛在空间跳跃时检查免黍和免余，跳过标准传送免疫。归一化后无法完整区分这两类资格。已调查的 15 个关卡中，130 个敌人 ID 与专属免疫持有者及动态赋予来源均无交集。
+
 ## 待完成工作的补充说明
 
 缺口可能要求调整状态或操作边界，不能一律标成以后补 Content。只有实际链路已能自然表达、且既定接口和项目选择覆盖其必要交互，才可归为单纯内容接入。解析支持、模板存在和实际可执行分别核对。

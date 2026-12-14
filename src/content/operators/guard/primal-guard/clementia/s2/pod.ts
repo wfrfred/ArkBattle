@@ -17,11 +17,6 @@ import { isPresent } from "../../../../../../core/unit/capability/presence/index
 import { shiftable } from "../../../../../../core/unit/capability/shifting/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { all, setPosition, update, type Unit } from "../../../../../../core/unit/index.js";
-import {
-    clementiaBlinkImmunity,
-    shuBlinkImmunity,
-    yuBlinkImmunity,
-} from "../../../../../common/effects/blink.js";
 import { hole } from "../../../../../terrain/definition.js";
 import type { Parameters } from "../parameters.js";
 import { createVortex } from "./vortex.js";
@@ -42,12 +37,6 @@ interface Pod {
     readonly mass: number;
 }
 
-const immunities = [
-    shuBlinkImmunity,
-    yuBlinkImmunity,
-    clementiaBlinkImmunity,
-    abnormal.isolateImmunity,
-];
 const flightTicks = secondsToTicks(1.5);
 const speed = perSecondToPerTick(2);
 
@@ -61,7 +50,7 @@ function canBoard(battle: BattleState, unit: Unit) {
         unit.definition.id !== giantBoss &&
         !abnormal.isSelfBound(battle, target) &&
         !abnormal.isTeleportImmune(battle, target) &&
-        !immunities.some((definition) => abnormal.hasImmunity(battle, target, definition))
+        !abnormal.hasImmunity(battle, target, abnormal.isolateImmunity)
     );
 }
 

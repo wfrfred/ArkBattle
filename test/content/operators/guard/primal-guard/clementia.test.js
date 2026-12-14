@@ -23,7 +23,6 @@ import { setContribution } from "../../../../../dist/core/unit/capability/vitali
 import * as hpDamage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { setHook, setPosition, update } from "../../../../../dist/core/unit/index.js";
 import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
-import { clementiaBlinkImmunity, shuBlinkImmunity, yuBlinkImmunity } from "../../../../../dist/content/common/effects/blink.js";
 import { resolve } from "../../../../../dist/content/operators/guard/primal-guard/clementia/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/primal-guard/clementia/unit.js";
 
@@ -112,7 +111,7 @@ test("S2 transports bound walkers still present, respects independent immunities
     const host = setup(1);
     let state = host.state;
     const excluded = [];
-    for (const effect of [selfBind, teleportImmunity, isolateImmunity, shuBlinkImmunity, yuBlinkImmunity, clementiaBlinkImmunity]) {
+    for (const effect of [selfBind, teleportImmunity, isolateImmunity]) {
         const unit = traveler(state, [2, 1], 1);
         excluded.push(unit.ref);
         state = install(unit.state, unit.ref, effect, effectInitial).state;

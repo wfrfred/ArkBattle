@@ -23,11 +23,11 @@ import { appear, disappear } from "../../../../../dist/core/unit/capability/pres
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveMaxHp, resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { remove, setPosition, update } from "../../../../../dist/core/unit/index.js";
-import { shuBlinkImmunity } from "../../../../../dist/content/common/effects/blink.js";
 import { baseUnit } from "../../../../../dist/content/operators/common/unit.js";
 import { resolve as resolveSaria } from "../../../../../dist/content/operators/defender/guardian/saria/parameters.js";
 import * as saria from "../../../../../dist/content/operators/defender/guardian/saria/unit.js";
 import { resolve } from "../../../../../dist/content/operators/defender/guardian/shu/parameters.js";
+import { blinkImmunity } from "../../../../../dist/content/operators/defender/guardian/shu/s3/blink.js";
 import * as shu from "../../../../../dist/content/operators/defender/guardian/shu/unit.js";
 import { battle, emptyDeployment } from "../../../../helpers/battle.js";
 import { createCardDefinition } from "../../../../helpers/deployable.js";
@@ -155,7 +155,7 @@ test("Shu S3 listens on unsowable tiles and counts blink-immune ground enemies f
     near(attack(state, neighbor.ref), 10);
     const isolated = attach(state, neighbor.ref, allyUntargetable);
     const enemy = target(isolated.state, tile);
-    state = step(attach(enemy.state, enemy.ref, shuBlinkImmunity).state, []);
+    state = step(attach(enemy.state, enemy.ref, blinkImmunity).state, []);
     near(attack(state, neighbor.ref), 12.5);
     assert.equal(resolveSpeed(host.ref.get(state)), 125);
     const other = target(state, tile);
@@ -206,7 +206,7 @@ test("Shu S3 keeps the first tile across crops, returns on diagonal distance and
 test("Shu S3 samples a fresh contact after reappearance on the same tile even if the first contact was immune", () => {
     const host = deploy(2, x3);
     const enemy = target(host.state, [2, 1]);
-    const immune = attach(enemy.state, enemy.ref, shuBlinkImmunity);
+    const immune = attach(enemy.state, enemy.ref, blinkImmunity);
     const active = start(immune.state, host.ref);
     const exposed = effects.remove(active, immune.value);
     assert.deepEqual(enemy.ref.get(move(step(exposed, []), enemy.ref, [5, 1])).position, [5, 1]);
@@ -232,14 +232,15 @@ test("Shu tests teleport immunity and exile only when a marked enemy changes roo
     }
 });
 
-test("Shu returns a marked enemy without releasing a block acquired away from its origin", () => {
+test("Shu's mark survives temporary blink immunity and the delayed return preserves blocking", () => {
     const host = deploy(2);
     const patient = ally(host.state, [3, 1]);
     const seeded = heal(patient.state, { source: host.ref, target: patient.ref, parameters: { power: 1, multiplier: 1 } }).state;
     const enemy = target(seeded, [4, 1], { blockable: { volume: 1, restrictions: [] } });
     const active = start(enemy.state, host.ref);
-    const immune = attach(active, enemy.ref, teleportImmunity);
+    const immune = attach(active, enemy.ref, blinkImmunity);
     let state = move(immune.state, enemy.ref, [2, 1]);
+    assert.deepEqual(enemy.ref.get(state).position, [2, 1]);
     state = advanceTo(state, state.tick + 7);
     assert.equal(blockerOf(state, enemy.ref), host.ref);
     state = move(effects.remove(state, immune.value), enemy.ref, [1, 1]);

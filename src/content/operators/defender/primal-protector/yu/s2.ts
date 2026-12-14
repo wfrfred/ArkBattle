@@ -28,7 +28,6 @@ import {
 } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, setPosition, update, type Unit } from "../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
-import { shuBlinkImmunity, yuBlinkImmunity } from "../../../../common/effects/blink.js";
 import { createAttack } from "./attack.js";
 import { createMode, openingTicks } from "./mode.js";
 import type { Parameters } from "./parameters.js";
@@ -59,10 +58,8 @@ function teleport(battle: BattleState, target: Ref<Unit & Vitality>, tile: TileP
         unit.locomotion.mode !== "WALK" ||
         !isPresent(unit) ||
         abnormal.isSelfBound(battle, target) ||
-        abnormal.hasImmunity(battle, target, shuBlinkImmunity) ||
-        abnormal.hasImmunity(battle, target, yuBlinkImmunity) ||
-        !reachable(battle, World.toTile(unit.position), tile) ||
-        abnormal.isTeleportImmune(battle, target)
+        abnormal.isTeleportImmune(battle, target) ||
+        !reachable(battle, World.toTile(unit.position), tile)
     ) {
         return battle;
     }
