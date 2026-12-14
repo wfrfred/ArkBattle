@@ -1,20 +1,20 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
+import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { hasElemental } from "../../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import {
-    roundHit,
     faceTarget,
-    type State,
+    roundHit,
     type ScaledAttackTiming,
+    type State,
 } from "../../../../common/actions/attack.js";
-
-import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import { selectTarget } from "../action.js";
+import { melee } from "../../../../common/targeting.js";
 import type { Caleido } from "./unit.js";
 
 export const timing: ScaledAttackTiming = {
@@ -90,15 +90,19 @@ export const slot = {
 
 export function normalBehavior() {
     return {
-        prepare: (battle: BattleState, host: Ref<Caleido>) => ({
-            state: battle,
-            value: {
-                hitType: "PHYSICAL" as const,
-                targets: selectTarget(battle, host.get(battle)!),
-                timing,
-                data: {},
-            },
-        }),
+        prepare: (battle: BattleState, host: Ref<Caleido>) => {
+            const self = host.get(battle)!;
+
+            return {
+                state: battle,
+                value: {
+                    hitType: "PHYSICAL" as const,
+                    targets: melee(battle, self, resolveRange(self), 1),
+                    timing,
+                    data: {},
+                },
+            };
+        },
         onStart: faceTarget,
         output: (battle: BattleState, host: Ref<Caleido>, self: Execution<State>) =>
             strike(battle, host, self, 1, 0),

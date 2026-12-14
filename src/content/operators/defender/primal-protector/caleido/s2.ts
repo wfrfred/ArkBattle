@@ -12,7 +12,8 @@ import * as vitality from "../../../../../core/unit/capability/vitality/index.js
 import { compose, setHook, removeHook, update, ref } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
-import { selectTargets } from "../action.js";
+import { hatred } from "../../../../common/targeting.js";
+import { selectByBlockCapacity } from "../../../common/group-attack.js";
 import { normalBehavior, slot, strike, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";
@@ -128,7 +129,7 @@ export function createS2(skill: Skill) {
                 state: battle,
                 value: {
                     hitType: "PHYSICAL",
-                    targets: selectTargets(battle, self),
+                    targets: selectByBlockCapacity(battle, self, hatred(battle)),
                     timing,
                     data: { maniaRatio: skill.maniaRatio },
                 },

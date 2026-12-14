@@ -8,7 +8,7 @@
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/defender/primal-protector/action.ts) 的 `selectTarget` 取普通单目标，`selectTargets` 取有效阻挡容量（至少 1）个目标；均阻挡优先，依普通地面范围补足，后者适用于确认具备相同群攻语义的技能（目前镜匠 S1/S2），不要求普攻也群攻。
+- 镜匠普攻用 [`melee`](../../../../../src/content/common/targeting.ts) 选取单目标，S1/S2 强化攻击用 [`selectByBlockCapacity`](../../../../../src/content/operators/common/group-attack.ts) 按当前有效阻挡容量（至少 1）选取目标。两者均优先选择自身阻挡的敌人，再从攻击范围内的地面目标中补足。
 - [通用单目标近战](../../../../../src/content/operators/common/attack.ts) 的 `createMeleeAttack` 已包含同一阻挡优先规则，适用于余的普攻和三种模式。余 S2 的开场群攻独立按技能范围选取，人数不限。
 - [trait.ts](../../../../../src/content/operators/defender/primal-protector/trait.ts) 的 `blockedElementalDamage(scale)` 在 EP 输出 Hook 按实际来源自身阻挡关系乘算，倍率为 1 时不安装；不改变 HP 伤害或 EP 接收资格。
 - 容量由普通 Blocker 配置提供；通用 EP 参数、爆发与回复使用标准 Core 机制，不需分支包装。普通攻击时序及具体元素威力由角色绑定。

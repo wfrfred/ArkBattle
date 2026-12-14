@@ -1,12 +1,11 @@
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
-import { hasMelee } from "../../../../common/targeting.js";
-import { selectTargets } from "../action.js";
+import { hasMelee, hatred } from "../../../../common/targeting.js";
+import { selectByBlockCapacity } from "../../../common/group-attack.js";
+import { normalBehavior, slot, strike, timing } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Caleido } from "./unit.js";
-
-import { normalBehavior, slot, strike, timing } from "./attack.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const selected = replacement.create<object, object, Caleido>({
@@ -19,7 +18,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 state: battle,
                 value: {
                     hitType: "PHYSICAL",
-                    targets: selectTargets(battle, host.get(battle)!),
+                    targets: selectByBlockCapacity(battle, host.get(battle)!, hatred(battle)),
                     timing,
                     data: {},
                 },
