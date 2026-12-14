@@ -20,6 +20,8 @@ import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js"
 import * as barrierDrone from "../enemies/barrier-drone/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
+import * as boilingPointParameters from "../enemies/boiling-point/parameters.js";
+import * as boilingPoint from "../enemies/boiling-point/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
 import * as boneSeaDrifter from "../enemies/bone-sea-drifter/unit.js";
 import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.js";
@@ -56,14 +58,20 @@ import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
 import * as dorReplica from "../enemies/dor-replica/unit.js";
+import * as dublinnGuardParameters from "../enemies/dublinn-guard/parameters.js";
+import * as dublinnGuard from "../enemies/dublinn-guard/unit.js";
 import * as dublinnHeavyDefenderParameters from "../enemies/dublinn-heavy-defender/parameters.js";
 import * as dublinnHeavyDefender from "../enemies/dublinn-heavy-defender/unit.js";
 import * as dublinnHoundParameters from "../enemies/dublinn-hound/parameters.js";
 import * as dublinnHound from "../enemies/dublinn-hound/unit.js";
+import * as dublinnPhalanxParameters from "../enemies/dublinn-phalanx/parameters.js";
+import * as dublinnPhalanx from "../enemies/dublinn-phalanx/unit.js";
 import * as dublinnScoutParameters from "../enemies/dublinn-scout/parameters.js";
 import * as dublinnScout from "../enemies/dublinn-scout/unit.js";
 import * as dublinnShadowCasterParameters from "../enemies/dublinn-shadow-caster/parameters.js";
 import * as dublinnShadowCaster from "../enemies/dublinn-shadow-caster/unit.js";
+import * as dublinnShadowbladeParameters from "../enemies/dublinn-shadowblade/parameters.js";
+import * as dublinnShadowblade from "../enemies/dublinn-shadowblade/unit.js";
 import * as duckLordParameters from "../enemies/duck-lord/parameters.js";
 import * as duckLord from "../enemies/duck-lord/unit.js";
 import * as enragedPossessedLeaderParameters from "../enemies/enraged-possessed-leader/parameters.js";
@@ -138,6 +146,10 @@ import * as recidivistParameters from "../enemies/recidivist/parameters.js";
 import * as recidivist from "../enemies/recidivist/unit.js";
 import * as recklessUnderlingParameters from "../enemies/reckless-underling/parameters.js";
 import * as recklessUnderling from "../enemies/reckless-underling/unit.js";
+import * as remnantDrummerParameters from "../enemies/remnant-drummer/parameters.js";
+import * as remnantDrummer from "../enemies/remnant-drummer/unit.js";
+import * as remnantHornistParameters from "../enemies/remnant-hornist/parameters.js";
+import * as remnantHornist from "../enemies/remnant-hornist/unit.js";
 import * as repairAssistantParameters from "../enemies/repair-assistant/parameters.js";
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
 import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/parameters.js";
@@ -148,6 +160,8 @@ import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsma
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
 import * as sarkazRoyalWarriorParameters from "../enemies/sarkaz-royal-warrior/parameters.js";
 import * as sarkazRoyalWarrior from "../enemies/sarkaz-royal-warrior/unit.js";
+import * as sarkazSupplyCartParameters from "../enemies/sarkaz-supply-cart/parameters.js";
+import * as sarkazSupplyCart from "../enemies/sarkaz-supply-cart/unit.js";
 import * as sarkazSwordsmanParameters from "../enemies/sarkaz-swordsman/parameters.js";
 import * as sarkazSwordsman from "../enemies/sarkaz-swordsman/unit.js";
 import * as sarkazWitheredTankParameters from "../enemies/sarkaz-withered-tank/parameters.js";
@@ -237,6 +251,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case blazingOriginiumSlugParameters.flamingId:
             return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
 
+        case boilingPointParameters.enemyId:
+            return boilingPoint.create(boilingPointParameters.resolve(data));
+
         case boneSeaDrifterParameters.enemyId:
             return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
 
@@ -299,6 +316,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dorReplicaParameters.enemyId:
             return dorReplica.create(dorReplicaParameters.resolve(data));
 
+        case dublinnGuardParameters.enemyId:
+        case dublinnGuardParameters.proId:
+            return dublinnGuard.create(dublinnGuardParameters.resolve(data));
+
         case dublinnHeavyDefenderParameters.enemyId:
         case dublinnHeavyDefenderParameters.leaderId:
             return dublinnHeavyDefender.create(dublinnHeavyDefenderParameters.resolve(data));
@@ -307,6 +328,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dublinnHoundParameters.proId:
             return dublinnHound.create(dublinnHoundParameters.resolve(data));
 
+        case dublinnPhalanxParameters.enemyId:
+        case dublinnPhalanxParameters.proId:
+            return dublinnPhalanx.create(dublinnPhalanxParameters.resolve(data));
+
         case dublinnScoutParameters.enemyId:
         case dublinnScoutParameters.leaderId:
             return dublinnScout.create(dublinnScoutParameters.resolve(data));
@@ -314,6 +339,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case dublinnShadowCasterParameters.enemyId:
         case dublinnShadowCasterParameters.leaderId:
             return dublinnShadowCaster.create(dublinnShadowCasterParameters.resolve(data));
+
+        case dublinnShadowbladeParameters.enemyId:
+            return dublinnShadowblade.create(dublinnShadowbladeParameters.resolve(data));
 
         case duckLordParameters.enemyId:
         case duckLordParameters.bandId:
@@ -428,6 +456,14 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case recklessUnderlingParameters.enemyId:
             return recklessUnderling.create(recklessUnderlingParameters.resolve(data));
 
+        case remnantDrummerParameters.enemyId:
+        case remnantDrummerParameters.proId:
+            return remnantDrummer.create(remnantDrummerParameters.resolve(data));
+
+        case remnantHornistParameters.enemyId:
+        case remnantHornistParameters.proId:
+            return remnantHornist.create(remnantHornistParameters.resolve(data));
+
         case repairAssistantParameters.enemyId:
             return repairAssistant.create(repairAssistantParameters.resolve(data));
 
@@ -444,6 +480,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazRoyalWarriorParameters.enemyId:
         case sarkazRoyalWarriorParameters.eliteId:
             return sarkazRoyalWarrior.create(sarkazRoyalWarriorParameters.resolve(data));
+
+        case sarkazSupplyCartParameters.enemyId:
+        case sarkazSupplyCartParameters.proId:
+            return sarkazSupplyCart.create(sarkazSupplyCartParameters.resolve(data));
 
         case sarkazSwordsmanParameters.enemyId:
             return sarkazSwordsman.create(sarkazSwordsmanParameters.resolve(data));
