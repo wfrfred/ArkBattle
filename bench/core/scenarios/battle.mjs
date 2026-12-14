@@ -216,6 +216,7 @@ function scheduleFor(fields, extreme) {
                 offset: [0, 0],
                 randomRange: [0, 0],
                 atTick: Math.floor(i / 4) * 180 + (i % 4) * 8,
+                order: entries.length,
                 wait: "WAVE",
                 statistics: "NORMAL",
                 lifePointLoss: 1,

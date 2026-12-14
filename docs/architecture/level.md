@@ -17,6 +17,19 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 `createLevel` 只装配关卡自身的输入，不接收或解析编队。Sources 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
 
+## 出兵随机组与 Pack
+
+出兵编译只处理显式选择的主线 SPAWN 和指定 Branch 的完整 Phase。按原数组中非空 `randomSpawnGroupKey` 首次出现的顺序建组，每组按候选的 `weight` 抽一次。无组动作即使带权重也不消耗随机数。`randomSpawnGroupPackKey` 标识关联动作，允许成员分散在候选前后。组名与 Pack 名各自独立，缺失、null 和空串均按无键处理。
+
+| 范围 | 抽取时点 | Pack 的处理 |
+| --- | --- | --- |
+| 主线单个 Fragment | 编译时 | 删除每组落选动作及与其同 Pack 的所有动作，包括其他组的中奖动作。无组动作默认保留，命中被删 Pack 时一并删除。 |
+| 单次 Branch Phase | 每次触发时 | 保留无组且无 Pack 的固定动作、中奖动作及同 Pack 的全部成员。只有 Pack 的动作随该 Pack 生效。 |
+
+主线先筛选，再解析敌人和路线并展开 `count`。未显式选择的动作只记入 `omittedActions`，不会触发关联删除。要复现整组结果，选择时须纳入全部关联动作。Branch 将每个候选及关联成员编译为一个 `WeightedEntries` 选项，整组抽取后依[同刻顺序](schedule.md#调度时间)与其他条目合并。一个 Pack 若含多个不同组的候选，独立抽取可能导致同一成员重复出生，当前 Branch 编译明确拒绝此组合。
+
+上述规则覆盖普通 SPAWN。隐藏组、非 ALWAYS 策略以及混入 EMPTY、ACTIVATE_PREDEFINED 等其他动作的完整抽取仍需具体玩法处理。原生路径和适用范围见[案例 30](../research/cases/30-scheduler-action-data-fields.md#pack-与交错随机组的实际范围)。
+
 ## 标准组合与外部调用
 
 标准组合支持[已接入敌人](../content/enemies/README.md)与阻隔工事、射击台、沼泽和深水控制器的开场预置。选中但尚未接入的身份由解析入口拒绝。其他玩法可以复用敌人解析器编译指定动作，或独立提供 resolver 与预置输入。单项出兵可用时，整关仍需满足地图、预置和模式规则的校验。

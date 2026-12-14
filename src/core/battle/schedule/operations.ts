@@ -45,6 +45,10 @@ function spawn(battle: BattleState, entry: Spawn): BattleState {
     return add(battle, created.value);
 }
 
+function compareEntries(first: Entry, second: Entry): number {
+    return first.atTick - second.atTick || first.order - second.order;
+}
+
 function advanceEntries(
     battle: BattleState,
     entries: readonly Entry[],
@@ -87,9 +91,7 @@ function enterFragment(battle: BattleState, wave: Wave, fragmentIndex: number): 
             main: {
                 type: "FRAGMENT",
                 fragmentIndex,
-                entries: [...fragment.entries].sort(
-                    (first, second) => first.atTick - second.atTick,
-                ),
+                entries: [...fragment.entries].sort(compareEntries),
                 nextEntry: 0,
             },
         },
@@ -247,7 +249,7 @@ export function triggerBranch(battle: BattleState, id: string, loop: boolean): B
         }
     }
 
-    phaseEntries.sort((first, second) => first.atTick - second.atTick);
+    phaseEntries.sort(compareEntries);
     const phase: ActivePhase = {
         phase: definition,
         startTick: battle.tick,

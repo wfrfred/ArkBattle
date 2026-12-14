@@ -55,6 +55,7 @@ export interface Compilation {
 }
 
 interface SpawnAction {
+    readonly actionIndex: number;
     readonly key: string;
     readonly count: number;
     readonly preDelay: number;
@@ -64,6 +65,7 @@ interface SpawnAction {
     readonly notCountInTotal: boolean;
     readonly isUnharmfulAndAlwaysCountAsKilled: boolean;
     readonly randomSpawnGroupKey: string | null;
+    readonly randomSpawnGroupPackKey: string | null;
     readonly weight: number;
     readonly dontBlockWave: boolean;
     readonly forceBlockWaveInBranch: boolean;
@@ -102,19 +104,22 @@ function nonnegative(value: unknown, name: string): number {
     return value;
 }
 
-function parseAction(value: unknown, name: string): SpawnAction {
+function randomKey(value: unknown, name: string): string | null {
+    return value == null || value === "" ? null : string(value, name);
+}
+
+function parseAction(value: unknown, name: string, actionIndex: number): SpawnAction {
     const action = record(value, name);
     if (action.actionType !== "SPAWN") {
         throw new RangeError(`${name} has unsupported actionType ${String(action.actionType)}`);
     }
     if (
         action.hiddenGroup !== null ||
-        action.randomSpawnGroupPackKey !== null ||
         action.randomType !== "ALWAYS" ||
         action.refreshType !== "ALWAYS"
     ) {
         throw new RangeError(
-            `${name}: spawn schedules do not support hidden groups, random packs or non-ALWAYS random policies`,
+            `${name}: spawn schedules do not support hidden groups or non-ALWAYS random policies`,
         );
     }
 
@@ -124,19 +129,11 @@ function parseAction(value: unknown, name: string): SpawnAction {
         );
     }
 
-    const randomSpawnGroupKey =
-        action.randomSpawnGroupKey === null
-            ? null
-            : string(action.randomSpawnGroupKey, `${name}.randomSpawnGroupKey`);
-    const weight = nonnegative(action.weight, `${name}.weight`);
-    if (randomSpawnGroupKey === null && weight !== 0) {
-        throw new RangeError("weighted spawns require a random group");
-    }
-
     assertPositiveSafeInteger(action.count, `${name}.count`);
     assertNonnegativeSafeInteger(action.routeIndex, `${name}.routeIndex`);
 
     return {
+        actionIndex,
         key: nonemptyString(action.key, `${name}.key`),
         count: action.count,
         preDelay: nonnegative(action.preDelay, `${name}.preDelay`),
@@ -151,8 +148,12 @@ function parseAction(value: unknown, name: string): SpawnAction {
             action.isUnharmfulAndAlwaysCountAsKilled,
             `${name}.isUnharmfulAndAlwaysCountAsKilled`,
         ),
-        randomSpawnGroupKey,
-        weight,
+        randomSpawnGroupKey: randomKey(action.randomSpawnGroupKey, `${name}.randomSpawnGroupKey`),
+        randomSpawnGroupPackKey: randomKey(
+            action.randomSpawnGroupPackKey,
+            `${name}.randomSpawnGroupPackKey`,
+        ),
+        weight: nonnegative(action.weight, `${name}.weight`),
         dontBlockWave: boolean(action.dontBlockWave, `${name}.dontBlockWave`),
         forceBlockWaveInBranch: boolean(
             action.forceBlockWaveInBranch,
@@ -213,6 +214,7 @@ function resolveActionSpawn(
         mode: route.mode,
         offset: route.spawnOffset,
         randomRange: route.spawnRandomRange,
+        order: action.actionIndex,
         wait: wait(action, fromBranch, notCountInTotal),
         statistics: statistics(action, fromBranch, notCountInTotal),
         lifePointLoss: action.isUnharmfulAndAlwaysCountAsKilled ? 0 : content.lifePointLoss,
@@ -281,18 +283,29 @@ function compileBranchEntries(
 ): BranchPhase["entries"] {
     const entries: BranchPhase["entries"][number][] = [];
     const groups = new Map<string, { weight: number; entries: readonly Spawn[] }[]>();
-    let previousGroup: string | null = null;
+    const packs = new Map<string, { group: string | null; entries: Spawn[] }>();
 
     for (const action of actions) {
-        const group = action.randomSpawnGroupKey;
-        if (group !== null && group !== previousGroup && groups.has(group)) {
-            throw new RangeError("branch random spawn group candidates must be contiguous");
+        const { randomSpawnGroupKey: group, randomSpawnGroupPackKey: packKey } = action;
+        const spawns = compileAction(level, action, preDelay, true, resolveEnemy, resolveRoute);
+        let candidate = spawns;
+        if (packKey !== null) {
+            const pack = packs.get(packKey) ?? { group: null, entries: [] };
+            if (group !== null && pack.group !== null && pack.group !== group) {
+                throw new RangeError(`branch spawn pack ${packKey} spans multiple random groups`);
+            }
+
+            pack.group ??= group;
+            pack.entries.push(...spawns);
+            packs.set(packKey, pack);
+            candidate = pack.entries;
         }
 
-        previousGroup = group;
-        const spawns = compileAction(level, action, preDelay, true, resolveEnemy, resolveRoute);
         if (group === null) {
-            entries.push(...spawns);
+            if (packKey === null) {
+                entries.push(...spawns);
+            }
+
             continue;
         }
 
@@ -303,7 +316,7 @@ function compileBranchEntries(
             entries.push({ options });
         }
 
-        options.push({ weight: action.weight, entries: spawns });
+        options.push({ weight: action.weight, entries: candidate });
     }
 
     for (const options of groups.values()) {
@@ -329,7 +342,8 @@ function selectActions(
         }
     }
 
-    const selected = new Set<SpawnAction>();
+    const excluded = new Set<SpawnAction>();
+    const excludedPacks = new Set<string>();
 
     for (const group of groups.values()) {
         const [first, ...rest] = group;
@@ -338,13 +352,27 @@ function selectActions(
             ...rest.map((action) => [action, action.weight] as const),
         ]);
         seed = choice.state;
-        selected.add(choice.value);
+
+        for (const action of group) {
+            if (action === choice.value) {
+                continue;
+            }
+
+            excluded.add(action);
+
+            if (action.randomSpawnGroupPackKey !== null) {
+                excludedPacks.add(action.randomSpawnGroupPackKey);
+            }
+        }
     }
 
     return {
         state: seed,
         value: actions.filter(
-            (action) => action.randomSpawnGroupKey === null || selected.has(action),
+            (action) =>
+                !excluded.has(action) &&
+                (action.randomSpawnGroupPackKey === null ||
+                    !excludedPacks.has(action.randomSpawnGroupPackKey)),
         ),
     };
 }
@@ -421,7 +449,7 @@ export function compileSpawnSchedule(
                     ).entries()) {
                         const path = actionPath({ waveIndex, fragmentIndex, actionIndex });
                         if (selected.has(path)) {
-                            selectedActions.push(parseAction(action, path));
+                            selectedActions.push(parseAction(action, path, actionIndex));
                         } else {
                             omittedActions.push(path);
                         }
@@ -461,7 +489,7 @@ export function compileSpawnSchedule(
                     const phase = record(value, path);
                     const preDelay = nonnegative(phase.preDelay, `${path}.preDelay`);
                     const actions = denseArray(phase.actions, `${path}.actions`).map(
-                        (action, index) => parseAction(action, `${path}.actions[${index}]`),
+                        (action, index) => parseAction(action, `${path}.actions[${index}]`, index),
                     );
 
                     return {

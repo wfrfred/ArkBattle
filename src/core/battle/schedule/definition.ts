@@ -20,6 +20,7 @@ export interface Spawn {
     readonly offset: WorldPosition;
     readonly randomRange: WorldPosition;
     readonly atTick: number;
+    readonly order: number;
     readonly wait: Wait;
     readonly statistics: Policy | null;
     readonly lifePointLoss: number;
@@ -29,6 +30,7 @@ export type Wait = "NONE" | "FINAL" | "WAVE";
 
 export interface Operation {
     readonly atTick: number;
+    readonly order: number;
     readonly execute: (battle: BattleState) => Result<boolean>;
 }
 

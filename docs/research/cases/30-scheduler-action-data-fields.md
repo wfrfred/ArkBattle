@@ -53,7 +53,9 @@ DataDriven 的 InitValidation 将 actionId 写为 `(subSchedulerI, waveI, fragI,
 
 **N：** 当前 `PhaseData.get_randomActionGroups`（32192）遍历完整 actions，按非空 key 汇入字典，同名项不要求相邻。`FetchActionsWithRandomSpawn(true)`（32193）先按组抽取并收集 Pack Key，再按原数组顺序返回已选及同 Pack 的有效动作。`enemy_2128_dysuib → Talents → SecondRelicTalent` 实际绑定的模板，会在宿主具备 `rogue_5_dyswrd_relic_b` 且 `active_relic_b=1` 时安装调用 `MoveNextLevelBranch(loop=true)` 的程序；所选关卡给 `enemy_2128_dysuib_sp` 提供该开启值并通过 `dycyue_body` 出生。[Prefab、条件与模板](../evidence/unit-audit-20261110/coordinates-numeric/content.json)、[分组及 Execute 原文](../evidence/unit-audit-20261110/coordinates-numeric/native.json)。本批未沿玩法准备层追溯该条件 Buff 的全部安装来源，也未执行客户端。
 
-同名随机组不要求相邻、Pack 可关联多项；不能以某个适配器的支持子集或卫戍默认值推导原生合法性。项目静态转换边界见 [Data](../../architecture/data.md)和[Schedule](../../architecture/schedule.md)。
+**N：** [主线预处理 #73623](../evidence/scheduler-action-fields-20261107/action-fields-bodies.json#L19348) 在读取权重前跳过空组名。每个 Wave、Fragment、组名的组合独立抽取，收集落选动作的非空 Pack，再删除本 Fragment 内所有命中这些 Pack 的剩余动作。多名候选共享 Pack 时，落选项可以连带删除中奖项。Branch 的 #32193 则只将组名和 Pack 均空的动作默认设为有效，随后按中奖动作和选中的 Pack 保留成员。两条路径上，无组动作的非零权重均不产生独立抽取。
+
+以上是对应预处理入口的静态规则，具体模式仍可能选择其他入口或先改写动作。项目转换边界见[关卡装配](../../architecture/level.md#出兵随机组与-pack)和[调度](../../architecture/schedule.md)。
 
 ## 3. 逐字段消费矩阵
 

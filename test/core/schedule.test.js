@@ -33,7 +33,7 @@ function definition(id, onEntered) {
 }
 
 function spawn(definition, atTick = 0, wait = "NONE") {
-    return { definition, plan, mode: "WALK", offset: [0, 0], randomRange: [0, 0], atTick, wait, statistics: null, lifePointLoss: 0 };
+    return { definition, plan, mode: "WALK", offset: [0, 0], randomRange: [0, 0], atTick, order: 0, wait, statistics: null, lifePointLoss: 0 };
 }
 
 function fragment(entries, preDelayTicks = 0) {
@@ -98,6 +98,7 @@ test("a scheduled operation waits for its target while another queue advances", 
     const findTarget = (state) => all(state).find((unit) => unit.definition === target);
     const withdraw = {
         atTick: 0,
+        order: 1,
         execute: (state) => {
             const self = findTarget(state);
             if (self === undefined) {
@@ -110,6 +111,7 @@ test("a scheduled operation waits for its target while another queue advances", 
     };
     const following = {
         atTick: 1,
+        order: 0,
         execute: (state) => {
             assert.equal(findTarget(state), undefined);
             log.push(["next fragment", state.tick]);
@@ -121,8 +123,8 @@ test("a scheduled operation waits for its target while another queue advances", 
             wave([
                 fragment([
                     spawn(definition("after", record), 1),
-                    spawn(definition("before", record)),
                     withdraw,
+                    spawn(definition("before", record)),
                 ]),
                 fragment([following]),
             ]),

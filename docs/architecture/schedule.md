@@ -6,9 +6,9 @@ Schedule 推进主 Wave 和 Branch 的战斗操作，管理出生 Unit 的波次
 
 Definition 包含主 Waves 与按名称查找的 Branches。Wave 提供前延迟、后延迟、可空最大等待和 Fragment 序列。Fragment 提供前延迟与 Entry 序列。Branch 的每个 Phase 提供前延迟，允许混排确定 Entry 与按权重抽选的整组 Entry。
 
-Entry 可以是 Spawn 或 Operation。Spawn 描述一次出生，包含完整 UnitDefinition、本次 Route Plan、Locomotion mode、固定 offset、随机半宽 randomRange、前延迟后的 atTick、Wait、可空统计资格 statistics 和出口扣血量 lifePointLoss。主线 count／interval 与随机组在 Content 关卡装配中预处理为确定序列，Branch 随执行抽选。
+Entry 可以是 Spawn 或 Operation。两者均需提供前延迟后的相对时刻 `atTick` 和同刻顺序 `order`。Spawn 描述一次出生，包含完整 UnitDefinition、本次 Route Plan、Locomotion mode、固定 offset、随机半宽 randomRange、Wait、可空统计资格 statistics 和出口扣血量 lifePointLoss。主线 count／interval 与随机组在 Content 关卡装配中预处理为确定序列，Branch 随执行抽选。
 
-Operation 包含相对时刻 `atTick` 和 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
+Operation 提供 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
 
 普通 Spawn 的定义必须有 Route 及其依赖 Locomotion，可选择 Facing 等其他能力；不支持 Occupancy／Deployable，因为出生不提供登记地块。创建同时提供 Route 的 Plan／offset、Locomotion 的 mode 和 Facing 的 RIGHT 初值；未声明 Facing 时按通用规则忽略额外已知输入。Plan 与实例偏移独立于共享 UnitDefinition，具体类型见 [schedule/index.ts](../../src/core/battle/schedule/index.ts)。
 
@@ -42,7 +42,9 @@ Battle 初始化登记全局 `battle.unit.removed` 反馈，任意完整 Unit �
 
 进入新阶段记录当前 Tick，推进不快进战斗时间；零延迟或已满足条件在本次调用连续处理。
 
-每个队列按 `atTick` 推进，同刻条目沿用计划顺序。条目到期后调用 execute 并接续返回的 State。操作完成时返回 `value: true`，游标推进。遇到目标尚未出现等情况时，操作可以返回 `{ state: battle, value: false }`，保留当前条目和后续条目，其他队列仍可推进。下次推进用当前 BattleState 重试，完成后接着处理同队列已到期的条目。各条目沿用最初的绝对时刻，进入下一 Fragment 或 Wave 才建立新的时基。
+进入 Fragment 或抽完本次 Phase 后，队列按 `atTick`、`order` 依次升序稳定排序。两值相同的条目沿用展开顺序。手写计划可以统一传 `order: 0` 保留同刻数组顺序。排序仅作用于当前队列，不合并不同 Branch 实例，也不重排等待重试中的条目。
+
+条目到期后调用 execute 并接续返回的 State。操作完成时返回 `value: true`，游标推进。遇到目标尚未出现等情况时，操作可以返回 `{ state: battle, value: false }`，保留当前条目和后续条目，其他队列仍可推进。下次推进用当前 BattleState 重试，完成后接着处理同队列已到期的条目。各条目沿用最初的绝对时刻，进入下一 Fragment 或 Wave 才建立新的时基。
 
 ## 从 Spawn 到 Unit
 
@@ -68,7 +70,7 @@ Operation 或 entered 钩子触发同一 Branch 时，会看到已发布的索�
 
 triggerBranch 处理新实例触发 Tick 的到期项。常规 advance 只推进 startTick 早于本 Tick 的已有实例，各一次。
 
-Content 关卡装配当前支持无 Pack 的加权组：主线先选 Action 再按原序展开，Branch 要求组候选连续。交错组与 Pack 关联明确报不支持；Core 只执行转换后的序列和整组候选。
+[出兵编译](../../src/content/level/schedule.ts)把原数组的 `actionIndex` 写入 `order`。同一动作按 `count`、`interval` 展开的所有出生共享这个序号。抽取可跨过固定动作和其他组，最终按各成员自己的时刻与序号执行。例如选中一组中间的候选后，若同 Pack 三条路线在原表依次为 82、83、84 且同刻，仍按 82、83、84 出生。主线与 Branch 对 Pack 的不同处理见[关卡装配](level.md#出兵随机组与-pack)。
 
 ## Route 的主流程时间上下文
 

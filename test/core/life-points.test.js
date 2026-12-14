@@ -23,7 +23,7 @@ test("exit losses are registered before entry and independent of ordinary statis
             locomotion: { speed: { default: 0, min: 0, max: null }, halfBodyWidth: 0, steeringParameters: { steeringFactor: 1, maxSteeringForce: 100 } },
         },
         plan: { startPosition: [1, 1], destination, checkpoints: [] },
-        mode: "WALK", offset: [0, 0], randomRange: [0, 0], atTick: 0, wait: "NONE",
+        mode: "WALK", offset: [0, 0], randomRange: [0, 0], atTick: 0, order: 0, wait: "NONE",
         statistics: policy, lifePointLoss: loss,
     });
     let state = battle([], {

@@ -241,6 +241,7 @@ export function createSandboxScenario(options?: SandboxScenarioOptions): Sandbox
         offset: [0, 0],
         randomRange: [0.06, 0.06],
         atTick: Math.round(atSeconds * TICKS_PER_SECOND),
+        order: 0,
         wait: "WAVE",
         statistics: "NORMAL",
         lifePointLoss: 1,

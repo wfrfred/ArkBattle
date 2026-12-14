@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { next } from "../../../dist/core/common/rng.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import { parseBattlefieldMap } from "../../../dist/content/level/map.js";
 import { parseRouteDefinition } from "../../../dist/content/level/route.js";
@@ -9,11 +10,10 @@ import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
 import { selectEnemyData } from "../../../dist/data/enemy-database.js";
 import { createEnemyResolver, readSpawnFacts } from "../../../dist/content/level/enemy.js";
 import { initialize, step } from "../../../dist/core/battle/index.js";
-import { emptyDeployment } from "../../helpers/battle.js";
+import { battle, emptyDeployment, get } from "../../helpers/battle.js";
 import { isCompleted, triggerBranch } from "../../../dist/core/battle/schedule/index.js";
 import { remove } from "../../../dist/core/unit/operations.js";
 import { all, ref } from "../../../dist/core/unit/query.js";
-import { get } from "../../helpers/battle.js";
 import { enemyDatabase } from "../../helpers/enemy-database.js";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8"));
@@ -122,7 +122,7 @@ test("selected enemies use database references and require synchronous births", 
     }, 123), /useDb=false/);
 });
 
-test("main random groups preserve source order and expand the selected count once", () => {
+test("main groups remove losing packs before resolving routes and expanding counts in source order", () => {
     const { level, resolve, actions } = source();
     const seed = 123;
     const selectedLevel = {
@@ -133,31 +133,34 @@ test("main random groups preserve source order and expand the selected count onc
             reference.id === "A" ? { ...reference, useDb: false } : reference
         ),
         waves: [{ ...level.waves[0], fragments: [{ preDelay: 0, actions: [
-            { ...actions[0], routeIndex: level.routes.length },
-            { ...actions[1], uiPreviewKey: "unused UI metadata" },
-            actions[2],
+            { ...actions[0], routeIndex: level.routes.length, randomSpawnGroupPackKey: "lost" },
             { actionType: "ACTIVATE_PREDEFINED" },
+            { ...actions[1], weight: 50, uiPreviewKey: "unused UI metadata" },
+            { ...actions[2], randomSpawnGroupPackKey: "kept" },
+            { ...actions[1], randomSpawnGroupPackKey: "lost" },
+            { ...actions[0], randomSpawnGroupKey: "other", weight: 1, randomSpawnGroupPackKey: "lost" },
         ] }] }],
         branches: { unused: { phases: [{ preDelay: 0, actions: [{ actionType: "STORY" }] }] } },
     };
     const compiled = compileSpawnSchedule(selectedLevel, {
-        actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
+        actions: [0, 2, 3, 4, 5].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
         branches: [],
     }, resolve, seed, (rawRoute) => parseRouteDefinition(rawRoute, "MOVE"));
     const spawns = compiled.schedule.waves[0].fragments[0].entries;
 
     assert.deepEqual(spawns.map(({ definition }) => definition.id), ["N", "B", "B"]);
-    assert.deepEqual(spawns.map(({ atTick }) => atTick), [0, 0, 3]);
+    assert.deepEqual(spawns.map(({ atTick, order }) => [atTick, order]), [[0, 2], [0, 3], [3, 3]]);
     assert.deepEqual(spawns.map(({ mode }) => mode), Array(3).fill(level.routes[0].motionMode));
     assert.deepEqual(spawns.map(({ wait }) => wait), ["FINAL", "NONE", "NONE"]);
     assert.deepEqual(spawns.map(({ statistics }) => statistics), ["NORMAL", "ALWAYS_KILLED", "ALWAYS_KILLED"]);
     assert.deepEqual(spawns.map(({ lifePointLoss }) => lifePointLoss), [2, 0, 0]);
     assert.deepEqual(spawns.map(({ plan }) => plan.destination.type), ["MOVE", "MOVE", "MOVE"]);
-    assert.notEqual(compiled.rngState, seed);
-    assert.deepEqual(compiled.omittedActions, ["waves[0].fragments[0].actions[3]"]);
+    const afterTwoGroups = next(next(seed).state).state;
+    assert.equal(compiled.rngState, afterTwoGroups);
+    assert.deepEqual(compiled.omittedActions, ["waves[0].fragments[0].actions[1]"]);
     assert.deepEqual(compiled.inactiveBranches, ["unused"]);
     assert.throws(() => compileSpawnSchedule(selectedLevel, {
-        actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 3 }], branches: [],
+        actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 1 }], branches: [],
     }, resolve, seed), /unsupported actionType/);
     assert.throws(() => compileSpawnSchedule(selectedLevel, {
         actions: [], branches: ["unused"],
@@ -165,33 +168,32 @@ test("main random groups preserve source order and expand the selected count onc
     assert.throws(() => compileSpawnSchedule({
         ...selectedLevel, waves: [{ ...selectedLevel.waves[0], advancedWaveTag: "bosswave" }],
     }, { actions: [], branches: [] }, resolve, seed), /advanced wave triggers/);
-    const packedActions = level.waves[0].fragments[0].actions.map((action) => ({
-        ...action, weight: action.randomSpawnGroupKey === null ? 0 : 1,
-        randomSpawnGroupPackKey: action.key === "A" ? "pack" : null,
-    }));
-    assert.throws(() => compileSpawnSchedule({ ...level, waves: [{ ...level.waves[0],
-        fragments: [{ preDelay: 0, actions: packedActions }],
-    }] }, { actions: [0, 1, 2].map((actionIndex) => ({ waveIndex: 0, fragmentIndex: 0, actionIndex })),
-        branches: [] }, resolve, 1), /random packs/);
-
 });
 
-test("branch groups retain whole candidates for runtime choice and preserve entry order", () => {
-    const { level, resolve, actions } = source();
-    const phase = { preDelay: 0, actions: [actions[0], actions[2], actions[1]] };
+test("a branch draws on trigger and interleaves the selected pack with fixed spawns and another group", () => {
+    const { level, resolve, actions: [a, fixed, b] } = source();
+    const phase = { preDelay: 0, actions: [
+        { ...a, randomSpawnGroupPackKey: "left", weight: 1 },
+        { ...fixed, randomSpawnGroupPackKey: "right", weight: 5 },
+        { ...a, randomSpawnGroupKey: "other", weight: 1 },
+        { ...b, randomSpawnGroupPackKey: "right", interval: 0 },
+        fixed,
+        { ...b, randomSpawnGroupKey: "other" },
+        { ...a, randomSpawnGroupKey: null, randomSpawnGroupPackKey: "right" },
+        { ...fixed, randomSpawnGroupPackKey: "left" },
+    ] };
     const compiled = compileSpawnSchedule({ ...level, waves: [], branches: { sample: { phases: [phase] } } }, {
         actions: [], branches: ["sample"],
     }, resolve, 123);
-    const entries = compiled.schedule.branches.sample.phases[0].entries;
-
-    assert.deepEqual(entries[0].options.map(({ weight, entries }) => [weight, entries.length]), [[0, 1], [1, 2]]);
-    assert.equal(entries[1].definition.id, "N");
-    assert.equal(entries[1].wait, "FINAL");
-    assert.deepEqual(entries[0].options.flatMap(({ entries }) => entries.map(({ statistics }) => statistics)), [null, null, null]);
-    assert.equal(entries[1].statistics, null);
-    assert.deepEqual(entries[0].options.flatMap(({ entries }) => entries.map(({ lifePointLoss }) => lifePointLoss)), [2, 0, 0]);
-    assert.equal(entries[1].lifePointLoss, 2);
     assert.equal(compiled.rngState, 123);
+    const map = parseBattlefieldMap(level.mapData, { mire: null, deepsea: null, tileDeploymentPrefabs: [] });
+    const initial = battle([], { map, schedule: compiled.schedule, rngState: compiled.rngState });
+    const state = triggerBranch(initial, "sample", false);
+    const births = all(state).map(unit => [unit.definition.id, state.lifePoints.pending.get(ref(unit)) ?? 0]);
+    assert.deepEqual(births.toArray(), [["N", 2], ["A", 2], ["B", 0], ["B", 0], ["N", 2], ["A", 2]]);
+    assert.equal(state.schedule.waiting.wave.length, 0);
+    assert.equal(state.schedule.waiting.final.length, 4);
+    assert.equal(state.statistics.pending.size, 0);
 });
 
 test("Action and Enemy notCountInTotal release scheduling from still-present units", () => {
