@@ -68,6 +68,8 @@ import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/paramete
 import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
+import * as festivalSaxophonistParameters from "../enemies/festival-saxophonist/parameters.js";
+import * as festivalSaxophonist from "../enemies/festival-saxophonist/unit.js";
 import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldguard/parameters.js";
 import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
 import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
@@ -144,6 +146,18 @@ import * as seabornPredatorParameters from "../enemies/seaborn-predator/paramete
 import * as seabornPredator from "../enemies/seaborn-predator/unit.js";
 import * as simulatedCorrosionParameters from "../enemies/simulated-corrosion/parameters.js";
 import * as simulatedCorrosion from "../enemies/simulated-corrosion/unit.js";
+import * as simulatedMirrorMembraneParameters from "../enemies/simulated-mirror-membrane/parameters.js";
+import * as simulatedMirrorMembrane from "../enemies/simulated-mirror-membrane/unit.js";
+import * as simulatedMirrorWaveParameters from "../enemies/simulated-mirror-wave/parameters.js";
+import * as simulatedMirrorWave from "../enemies/simulated-mirror-wave/unit.js";
+import * as simulatedParasiteParameters from "../enemies/simulated-parasite/parameters.js";
+import * as simulatedParasite from "../enemies/simulated-parasite/unit.js";
+import * as simulatedShadowParameters from "../enemies/simulated-shadow/parameters.js";
+import * as simulatedShadow from "../enemies/simulated-shadow/unit.js";
+import * as simulatedSpineParameters from "../enemies/simulated-spine/parameters.js";
+import * as simulatedSpine from "../enemies/simulated-spine/unit.js";
+import * as simulatedThicketParameters from "../enemies/simulated-thicket/parameters.js";
+import * as simulatedThicket from "../enemies/simulated-thicket/unit.js";
 import * as soulVortexParameters from "../enemies/soul-vortex/parameters.js";
 import * as soulVortex from "../enemies/soul-vortex/unit.js";
 import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
@@ -294,6 +308,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case festivalBalloonParameters.enemyId:
             return festivalBalloon.create(festivalBalloonParameters.resolve(data));
 
+        case festivalSaxophonistParameters.enemyId:
+            return festivalSaxophonist.create(festivalSaxophonistParameters.resolve(data));
+
         case fieldArmyShieldguardParameters.enemyId:
             return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
 
@@ -419,6 +436,24 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case simulatedCorrosionParameters.enemyId:
             return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
+
+        case simulatedMirrorMembraneParameters.enemyId:
+            return simulatedMirrorMembrane.create(simulatedMirrorMembraneParameters.resolve(data));
+
+        case simulatedMirrorWaveParameters.enemyId:
+            return simulatedMirrorWave.create(simulatedMirrorWaveParameters.resolve(data));
+
+        case simulatedParasiteParameters.enemyId:
+            return simulatedParasite.create(simulatedParasiteParameters.resolve(data));
+
+        case simulatedShadowParameters.enemyId:
+            return simulatedShadow.create(simulatedShadowParameters.resolve(data));
+
+        case simulatedSpineParameters.enemyId:
+            return simulatedSpine.create(simulatedSpineParameters.resolve(data));
+
+        case simulatedThicketParameters.enemyId:
+            return simulatedThicket.create(simulatedThicketParameters.resolve(data));
 
         case soulVortexParameters.enemyId:
             return soulVortex.create(soulVortexParameters.resolve(data));

@@ -8,7 +8,7 @@ import { createBlockerAttack } from "../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
-import { invisibility } from "./invisibility.js";
+import { invisibility } from "../common/festival-invisibility.js";
 import type { Parameters } from "./parameters.js";
 
 export type AmateurPerformer = Enemy &

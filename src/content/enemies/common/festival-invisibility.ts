@@ -8,7 +8,7 @@ import {
     type ImmunityDefinition,
     type InvisibleDefinition,
 } from "../../../core/effects/visibility.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { createInvisibility } from "./invisibility.js";
 
 const cloak: InvisibleDefinition = {
     id: "amateur-performer/invisibility",
