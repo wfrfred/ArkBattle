@@ -27,9 +27,13 @@ test("a directly resolved iron lampstand takes physical hits and walks through a
     ).state;
     const healed = healing.apply({
         state: hit,
-        request: { source: null, target: lamp.ref, parameters: { power: 100, multiplier: 1 } },
-        value: { initial: { type: "NORMAL", amount: 100 } },
+        request: { source: null, target: lamp.ref, parameters: { power: 1, multiplier: 1 } },
+        value: { initial: { type: "FIXED", amount: 1 } },
     }, { forbidden: new Set(["UNSPECIFIED"]), exclude: [] });
+    assert.equal(healed.value.type, "APPLIED");
+    assert.deepEqual(healed.value.received, { type: "FIXED", amount: 1 });
+    assert.equal(healed.value.application.hpGain, 0);
+    assert.equal(healed.value.application.overflow, 0);
     const passed = advanceTo(healed.state, 95);
     assert.equal(lamp.ref.get(passed).vitality.health.hp, 44);
     assert.ok(lamp.ref.get(passed).position[0] > 2);

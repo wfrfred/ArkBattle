@@ -1182,6 +1182,13 @@ test("HP Healing accepts full resources and absent patients while damage require
                 return { state: current, value: { ...pending, amount: pending.amount - 5 } };
             },
         }),
+        units.setHook(vitality.gainCommitting, {
+            id: "commit", priority: 0,
+            invoke(current, _context, health) {
+                calls.push("commit");
+                return { state: current, value: health };
+            },
+        }),
         units.compose(
             observe(hpHealing.targetApplied, "target"),
             units.compose(observe(hpHealing.sourceApplied, "source"), observe(hpHealing.completed, "completed")),
@@ -1196,7 +1203,8 @@ test("HP Healing accepts full resources and absent patients while damage require
     assert.equal(full.value.type, "APPLIED");
     assert.equal(full.value.received.amount, 40);
     assert.deepEqual(full.value.application, { before: { hp: 100.5, minusHp: 0 }, after: { hp: 100.5, minusHp: 0 }, hpGain: 0, minusHpLoss: 0, overflow: 40 });
-    assert.deepEqual(calls, ["receive", "settle", "target", "source", "completed"]);
+    assert.deepEqual(calls, ["receive", "settle", "commit", "target", "source", "completed"]);
+    assert.equal(full.state.events.find(event => event.type === "HEAL").amount, 0);
     assert.deepEqual(damageCommits, []);
 
     const hpLoss = { source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", attackHit: null, hitRecovery: true, killer: null, parameters: {

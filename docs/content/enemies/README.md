@@ -213,7 +213,7 @@
 - [派生](../../../src/content/enemies/common/summon.ts)使用子体自己的资料和新 Ref。继承主路线、游标和偏移，已通过的路点不再执行。延迟出生保存落点和路线，父体退场后仍会执行。各子体从实际入场起按配方登记等待，抵达终点按自身资料扣生命值，按[召唤物统计契约](../../research/cases/30-scheduler-action-data-fields.md#L105)不计普通出怪的完成数和击杀数。见[变异沙地兽回归](../../../test/content/enemies/mutant-sand-beast.test.js)。
 - [出餐终端](meal-terminal.md)在行动中召唤。[变异岩蛛](mutant-rock-spider.md)、[器伥](waregeist-seal.md)和[萨卡兹子裔](sarkaz-bloodline-warrior.md)各自决定死亡时能否派生。需要排除坠落的机制在移除期间查询[地穴控制器](../../../src/content/terrain/controller.ts)。有障碍外召唤配置的[寄生者](sarkaz-bloodline-parasite.md)等近似取最近的可步行八邻格。
 - [同体复生](../../../src/content/enemies/common/rebirth.ts)保留 Ref、路线和出怪登记。[逐火战士](dublinn-flamechaser.md)与[假想敌再生](simulated-regeneration.md)只在特殊形态使用[次数生命](../../../src/content/common/effects/hit-count.ts)。每笔准入的正扣血量在提交时换算为 1，接收和伤判数据保留原值。[隐德来希](../operators/guard/reaper/entelechia.md)按当前生效身份判断能否窃取生命上限。
-- 次数生命抑制自然回复，取消普通治疗和正生命调整。禁止取消的普通治疗固定为 0。若调用者同时固定了正治疗量并禁止取消，现有接收协议要求保留该值。尚未发现这样的实际生产者。
+- 次数生命抑制自然回复。普通治疗和正向调整通过接收后，在 [gainCommitting](../../architecture/vitality.md#hp-增加提交前) 保留原生命与债务。固定且禁止取消的治疗也保留接收量，实际增量和可转换溢出均为 0。退出次数形态后恢复普通结算。尚未发现这样的实际生产者。
 - [运载](../../../src/content/enemies/common/transport.ts)暂停已有乘员的路线并使其消失。卸载时[木驮兽](ilion-wooden-burdenbeast.md)转交自身路线，[越长尘](yuechangchen.md)让乘员恢复原路线。双方任一退场即释放对应座位。
 
 ## 普通步行

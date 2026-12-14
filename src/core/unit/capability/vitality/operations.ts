@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import { ref, type Ref } from "../../../common/ref.js";
 import { assert, assertNonnegativeNumber } from "../../../common/assert.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
@@ -11,6 +11,7 @@ import type { Pending } from "../../../battle/resource/receiving.js";
 import { resolveMaxHp, resolveMaxMinusHp, type Vitality } from "./capability.js";
 import { isAlive, resolveRecoverySpeed } from "./query.js";
 import {
+    gainCommitting,
     lossCommitting,
     lossCommitted,
     type LossCommittedContext,
@@ -146,11 +147,32 @@ export function commitDecrease(
 export function commitIncrease(
     battle: BattleState,
     context: increase.CommitContext,
-): Result<IncreaseApplication> {
-    return recoverHp(
+): Result<IncreaseApplication | null> {
+    const target = context.request.target;
+    const unit = target.get(battle);
+    if (unit?.lifecycle !== "ACTIVE" || !isAlive(unit)) {
+        return { state: battle, value: null };
+    }
+
+    const amount = context.received.amount;
+    const committed = dispatchHook(
         battle,
-        context.request.target,
-        context.received.amount,
+        { ...context, previous: unit.vitality.health },
+        proposeIncrease(unit, amount),
+        gainCommitting,
+        null,
+    );
+    battle = committed.state;
+    const current = target.get(battle);
+    if (current?.lifecycle !== "ACTIVE" || !isAlive(current)) {
+        return { state: battle, value: null };
+    }
+
+    return writeIncrease(
+        battle,
+        current,
+        amount,
+        committed.value,
         context.type === "HEALING" ? "HEAL" : null,
     );
 }
@@ -171,23 +193,34 @@ export function increaseHp(
     reference: Ref<Unit & Vitality>,
     amount: number,
 ): Result<IncreaseApplication> {
-    return recoverHp(battle, reference, amount, null);
-}
-
-function recoverHp(
-    battle: BattleState,
-    reference: Ref<Unit & Vitality>,
-    amount: number,
-    event: "HEAL" | null,
-): Result<IncreaseApplication> {
-    assertNonnegativeNumber(amount, "HP recovery amount");
     const unit = reference.get(battle);
     assert(unit?.lifecycle === "ACTIVE", "HP recovery target is not active", RangeError);
 
+    return writeIncrease(battle, unit, amount, proposeIncrease(unit, amount), null);
+}
+
+function proposeIncrease(unit: Unit & Vitality, amount: number): Health {
+    assertNonnegativeNumber(amount, "HP recovery amount");
+    const before = unit.vitality.health;
+
+    return change(
+        before,
+        before.hp + amount,
+        resolveMaxMinusHp(unit.definition.vitality, unit.vitality),
+    );
+}
+
+function writeIncrease(
+    battle: BattleState,
+    unit: Unit & Vitality,
+    amount: number,
+    proposed: Health,
+    event: "HEAL" | null,
+): Result<IncreaseApplication> {
     const before = unit.vitality.health;
     const maxHp = resolveMaxHp(unit.definition.vitality, unit.vitality);
     const maxMinusHp = resolveMaxMinusHp(unit.definition.vitality, unit.vitality);
-    const after = normalize(change(before, before.hp + amount, maxMinusHp), maxHp, maxMinusHp);
+    const after = normalize(proposed, maxHp, maxMinusHp);
     const hpGain = Math.max(0, after.hp - before.hp);
     const minusHpLoss = Math.max(0, before.minusHp - after.minusHp);
     const application = {
@@ -195,7 +228,7 @@ function recoverHp(
         after,
         hpGain,
         minusHpLoss,
-        overflow: Math.max(0, amount - minusHpLoss - hpGain),
+        overflow: Math.max(0, Math.min(proposed.hp - maxHp, amount - minusHpLoss - hpGain)),
     };
 
     if (after.hp !== before.hp || after.minusHp !== before.minusHp) {
@@ -206,7 +239,7 @@ function recoverHp(
         battle = appendEvents(battle, [
             {
                 type: event,
-                targetUnitId: reference.id,
+                targetUnitId: unit.ref.id,
                 amount: application.hpGain,
                 tick: battle.tick,
             },
@@ -214,7 +247,7 @@ function recoverHp(
     }
 
     if (before.hp > 0 && after.hp <= 0) {
-        battle = remove(battle, reference, { reason: "DEATH", killer: null });
+        battle = remove(battle, ref(unit), { reason: "DEATH", killer: null });
     }
 
     return { state: battle, value: application };

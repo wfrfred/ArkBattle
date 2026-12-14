@@ -106,7 +106,10 @@ export function increase(
 
     return {
         state: committed.state,
-        value: { type: "APPLIED", received, application: committed.value },
+        value:
+            committed.value === null
+                ? { type: "UNAVAILABLE", received }
+                : { type: "APPLIED", received, application: committed.value },
     };
 }
 

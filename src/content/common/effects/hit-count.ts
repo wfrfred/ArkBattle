@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import * as increase from "../../../core/battle/resource/hp/increase.js";
 import { create as modifier } from "../../../core/common/modifier.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { composeEffect, type Definition } from "../../../core/effect/index.js";
@@ -23,16 +22,10 @@ export const hitCount: HitCountDefinition = {
             compose(
                 vitality.setContribution("recoverySpeed", stopRecovery),
                 vitality.setContribution("recoveryRatio", stopRecovery),
-                setHook(increase.receiving, {
+                setHook(vitality.gainCommitting, {
                     id,
                     priority: 0,
-                    invoke: (state, { forbidden }, current) => ({
-                        state,
-                        value:
-                            current.type === "NORMAL" && forbidden.has("UNSPECIFIED")
-                                ? { ...increase.fix(current), amount: 0 }
-                                : increase.cancel(current, "UNSPECIFIED", forbidden),
-                    }),
+                    invoke: (state, { previous }) => ({ state, value: previous }),
                 }),
                 setHook(vitality.lossCommitting, {
                     id,
@@ -54,7 +47,7 @@ export const hitCount: HitCountDefinition = {
             compose(
                 vitality.removeContribution("recoverySpeed", id),
                 vitality.removeContribution("recoveryRatio", id),
-                removeHook(increase.receiving, id),
+                removeHook(vitality.gainCommitting, id),
                 removeHook(vitality.lossCommitting, id),
             ),
         );

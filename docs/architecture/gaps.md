@@ -252,7 +252,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 以下在敌人或干员侧出现但**现有 Core 原语已可合法组合**，归入共享或具体 Content，不新增 Core 编号：
 
-- [PropLike 次数生命](../content/enemies/README.md#派生复生和运载)已通过 `vitality.lossCommitting`、接收资格与 Effect 身份接入。再生的傀儡形态与发给友军的私有次数盾分别结算。
+- [PropLike 次数生命](../content/enemies/README.md#派生复生和运载)已通过 `vitality.lossCommitting`、`vitality.gainCommitting`、接收资格与 Effect 身份接入。再生的傀儡形态与发给友军的私有次数盾分别结算。
 - **动态派生 Unit / Route**（分裂、召唤伴生、血量复制、分支路线）：走现有 `unit.initialize` / `add`、`schedule.registerWait`、`route.reassign`。
 - **敌人多技能独立冷却与触发时钟**：走既有 `Action` 能力与 `#5` 已定的 `Action.Period["TIME_RATE"]`，不新建敌人专用技能 Capability。
 - **吞噬锁部署与冷却**（暴走食人花 `DEVOURED`）：精确 `CardRef` 限制 + 既有 `supply` 操作，保留手牌成员，不构成 `#1` 新需求。

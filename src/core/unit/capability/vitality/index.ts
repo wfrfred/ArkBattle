@@ -22,13 +22,15 @@ export type { Restriction } from "./restriction.js";
 
 export type { ReceivingContext as RestrictionContext } from "../../../battle/resource/hp/damage/hook.js";
 
-export { lossCommitting, lossCommitted } from "./hook.js";
+export { lossCommitting, lossCommitted, gainCommitting } from "./hook.js";
 
 export type {
     LossCommittingContext,
     LossCommittingHook,
     LossCommittedContext,
     LossCommittedHook,
+    GainCommittingContext,
+    GainCommittingHook,
 } from "./hook.js";
 
 export {

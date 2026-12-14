@@ -49,6 +49,7 @@ test("HP-07: natural recovery samples current attributes after Effects and befor
             hooks: Hooks.empty()
                 .set(hpHealing.targetFormula, { id: "formula", priority: 0, invoke: ordinaryHealing })
                 .set(hpHealing.beforeReceive, { id: "before", priority: 0, invoke: ordinaryHealing })
+                .set(vitality.gainCommitting, { id: "commit", priority: 0, invoke: ordinaryHealing })
                 .set(hpHealing.targetApplied, { id: "applied", priority: 0, invoke: ordinaryHealing })
                 .set(vitality.lossCommitting, {
                     id: "observe-damage-commit", priority: 0,
@@ -240,6 +241,23 @@ test("HP-08: Health protection commits before its consequences and preserves the
     assert.equal(applied, 1);
     assert.equal(unavailable.state.events.filter(event => event.type === "DAMAGE").length,
         protectedHit.state.events.filter(event => event.type === "DAMAGE").length);
+});
+
+test("healing loses its commit when the target leaves during gain intervention", () => {
+    const state = battle([{ definition: {
+        id: "departing",
+        vitality: defineVitality(100),
+        hooks: Hooks.empty().set(vitality.gainCommitting, {
+            id: "leave", priority: 0,
+            invoke(current, { request }, health) {
+                return { state: remove(current, request.target, { reason: "SCRIPT" }), value: health };
+            },
+        }),
+    }, hooks: Hooks.empty(), initial: {}, position: [0, 0] }]);
+    const target = units.ref(get(state, 0));
+    const healed = hpHealing.heal(state, healingRequest(null, target, 10));
+    assert.deepEqual(healed.value, { type: "UNAVAILABLE", received: { type: "NORMAL", amount: 10 } });
+    assert.equal(healed.state.events.some(event => event.type === "HEAL"), false);
 });
 
 test("HP-09: Vitality settles life debt across damage, recovery and MaxHP changes", () => {

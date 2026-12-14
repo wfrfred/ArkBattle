@@ -29,7 +29,7 @@ State 通过 health 唯一持有生命，不另存顶层 hp；maxMinusHpRatio �
 
 MaxHP 贡献只接受静态 Modifier 数组。贡献或范围改变有效上限时，以 `旧普通 HP / 旧 MaxHP × 新 MaxHP` 形成拟写值，再按新容量分配 Health；正向变化也先偿债。属性与生命在同一 Change 中发布，不派发治疗或伤害提交 Hook，零 HP 不因属性变化复活。容量耗尽时，Settlement 从最新状态确认后以 killer:null 请求 DEATH；结构与析构后继归 Unit。
 
-DEF、RES 和自然回复贡献可为静态修正或 `(battle,self)` 查询函数，按当前 Attribute 求值；查询不额外施加表中默认边界。接收限制只保存 Damage Restriction；普通 HP Healing 无独立限制数组，治疗干预使用接收 Hook。Restriction 与 Change 契约见 [Capability](capability.md)。
+DEF、RES 和自然回复贡献可为静态修正或 `(battle,self)` 查询函数，按当前 Attribute 求值，查询不额外施加表中默认边界。接收限制只保存 Damage Restriction。普通 HP Healing 无独立限制数组，改量和取消使用接收协议，实际生命变化由提交 Hook 干预。Restriction 与 Change 契约见 [Capability](capability.md)。
 
 ## 自然 HP 回复
 
@@ -49,7 +49,7 @@ increaseHp 是公开直接恢复：目标必须仍为 ACTIVE，缺失或 ENDING 
 
 ## HP 减少提交前后
 
-普通 HP Damage 的所有 Nature 与负向 Adjustment 共用 commitDecrease。Vitality 先按当前 Health 和 received.amount 分配减少量，lossCommitting 接续待写入的绝对 Health；写入并固定报告后，lossCommitted 接续 void。两者按共享方向 Context 的 type 区分 DAMAGE 与 ADJUSTMENT；正向调整、治疗、自然回复、初始化与 MaxHP Change 不派发。普通治疗与正向调整使用 commitIncrease；普通伤疗的资源写入与相应 Event 同一提交，调整不写伤疗 Event。
+普通 HP Damage 的所有 Nature 与负向 Adjustment 共用 commitDecrease。Vitality 先按当前 Health 和 received.amount 分配减少量，lossCommitting 接续待写入的绝对 Health。写入并固定报告后，lossCommitted 接续 void。两者按共享方向 Context 的 type 区分 DAMAGE 与 ADJUSTMENT。
 
 | 扩展点 | 固定事实 | 工作值与时点 |
 | --- | --- | --- |
@@ -58,11 +58,19 @@ increaseHp 是公开直接恢复：目标必须仍为 ACTIVE，缺失或 ENDING 
 
 在 `lossCommitting` 中登记只等待本笔 `lossCommitted` 的后继时，要区分同步嵌套的提交。两阶段沿用同一份 `request` 和 `received` 引用。嵌套结算可以复用请求，[余烬](../../src/content/operators/guard/arts-fighter/surtr/talent.ts)同时比较两者，排除接收结果不同的另一笔提交。若调用者连同接收结果对象一起复用，这两个引用也无法区分两次提交。
 
-例如没有债务时，100 HP 接收 150 的候选 hp 为 −50；保护程序可以同时调整普通 HP 与债务。它不改变 received 或取消原因，FIXED 接收量也进入此干预。内部两个键不继承 Apply 的 exclude、ignore 或 forbidden；排序与同步候选遵守 [Hook](hook.md)。
+例如没有债务时，100 HP 接收 150 的候选 hp 为 −50，保护程序可以同时调整普通 HP 与债务。
 
 **lossCommitting 优先级约定**：普通归零前干预使用默认 `0`，标准 `undead` 使用保留的低优先级 `-10000`，在普通干预后令有效不死的宿主 hp 至少为 1；负生命容量大于零时将债务钳制到 `max(0, maxMinusHp - 1)` 以下，容量关闭时保留休眠债务。多个有效来源独立登记，最后一个失效才撤销保护。本规则只调整普通减少提交候选（含 LOSS、负调整、FIXED 接收量），不取消伤害或改写 received，不拦显式 Unit.remove；容量与最终 Health 仍走普通规范化。Hook 候选按本次 dispatch 快照确定，中途新装不死不能回放本笔候选；需要处理同笔归零的具体程序须自行调整待提交 Health。
 
-lossCommitting 返回后，重新读取当前宿主、生命与容量。目标缺失、ENDING 或已归零时返回 null，由 Apply 形成 UNAVAILABLE，回调已完成的业务保留，不发本笔成功 Event／Applied。仍可写时只修改最新 Unit 的 Health；候选保持绝对值含义，不自动对回调后的生命再加减一次。
+## HP 增加提交前
+
+普通 HP Healing 与正向 Adjustment 共用 `commitIncrease`。`gainCommitting` 按 `type` 区分 HEALING 与 ADJUSTMENT，`previous` 保存入口 Health，工作值为按 `received.amount` 偿债后、尚未按最终容量裁切的绝对 Health。返回 `previous` 可保留原生命和债务，仍按最新容量规范化。例如[次数生命](../content/enemies/README.md#派生复生和运载)接收固定且禁止取消的 1 点治疗，成功提交零增加，输出零值 HEAL 并继续 Applied。正向调整同样可以成功提交零变化。
+
+## 两个方向的提交规则
+
+提交 Hook 不改写 received 或取消原因，FIXED 也进入干预。Vitality 各键独立于 Apply 的排除与豁免，排序与同步候选遵守 [Hook](hook.md)。自然回复、直接恢复、初始化与 MaxHP Change 均不派发这些 Hook。
+
+lossCommitting 或 gainCommitting 返回后，重新读取当前宿主、生命与容量。目标缺失、ENDING 或已归零时返回 null，由 Apply 形成 UNAVAILABLE，回调已完成的业务保留，不发本笔成功 Event／Applied。仍可写时只修改最新 Unit 的 Health，候选保持绝对值含义，不自动对回调后的生命再加减一次。
 
 Application.before 在实际写点取得，after 为最终提交值。减少提交成功包括零实际变化，均同步执行 lossCommitted；失败不执行。后继修改 MaxHP、恢复生命或结束宿主不会重写原报告、将成功改成失败或被旧候选覆盖。独立嵌套修改同一生命时，内容自行接续必要候选，公共提交不合并变化量。
 
@@ -92,9 +100,9 @@ h ≤ 1：新债务 = m + d
 | --- | --- |
 | DecreaseApplication | `hpLoss=max(0,before.hp-after.hp)`；`minusHpGain=max(0,after.minusHp-before.minusHp)` |
 | Adjustment.Application | 仅保存实际提交的 before／after，不生成普通伤疗报告。 |
-| IncreaseApplication | `hpGain=max(0,after.hp-before.hp)`；`minusHpLoss=max(0,before.minusHp-after.minusHp)`；`overflow=max(0,本次恢复量-minusHpLoss-hpGain)` |
+| IncreaseApplication | `hpGain=max(0,after.hp-before.hp)`，`minusHpLoss=max(0,before.minusHp-after.minusHp)`，`overflow=max(0,min(提交候选.hp-MaxHP,本次恢复量-minusHpLoss-hpGain))` |
 
-偿债不属于可转换溢出。UI 的 DAMAGE／HEAL amount 仍只使用 hpLoss／hpGain，债务信息从报告读取。过量转屏障可在 Applied 消费 overflow；屏障额度属于 Effect 私有状态，Core 不增加 ES 或 maxEsRatio 中转。实际 ES 来源和债务交互见[案例29](../research/cases/29-hp-and-ep-healing-settlement.md#7-溢出治疗es与屏障的真实交接)，项目按上述资源报告与 Effect 组合表达。
+可转换溢出只计干预后超过当前 MaxHP 的部分，且不超过本笔恢复扣除偿债和实际增血后的余额。提交时阻止的恢复不产生溢出。UI 的 DAMAGE／HEAL amount 仍只使用 hpLoss／hpGain，债务信息从报告读取。过量转屏障可在 Applied 消费 overflow，屏障额度属于 Effect 私有状态。实际 ES 来源和债务交互见[案例29](../research/cases/29-hp-and-ep-healing-settlement.md#7-溢出治疗es与屏障的真实交接)。
 
 ## 特殊 HP Application 的支持边界
 

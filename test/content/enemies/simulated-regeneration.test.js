@@ -72,17 +72,17 @@ test("Even an untouched puppet comes back at half HP and can transform again", (
     assert.equal(enemy.ref.get(lethal(ordinary)).vitality.health.hp, 15);
 });
 
-test("A wounded puppet rejects recovery until it returns to ordinary HP", () => {
+test("positive adjustments leave hit counts intact and restore HP after rebirth", () => {
     const enemy = spawnEnemy(battle(), "enemy_9010_acpupp", "WALK", { destination: null });
     let state = advanceTo(strike(enemy.state, enemy.ref, "TRUE", 15000).state, 2);
     for (let n = 0; n < 8; n++) {
         state = strike(state, enemy.ref).state;
     }
-    const heal = (battle) =>
-        applyAdjustment(battle, { source: null, target: enemy.ref, killer: null, delta: 400 })
-            .state;
-    const denied = heal(state);
-    assert.equal(enemy.ref.get(denied).vitality.health.hp, 7);
-    const recovered = heal(advanceTo(denied, 451));
-    assert.equal(enemy.ref.get(recovered).vitality.health.hp, 6400);
+    const request = { source: null, target: enemy.ref, killer: null, delta: 400 };
+    const puppet = applyAdjustment(state, request);
+    assert.equal(puppet.value.type, "APPLIED");
+    assert.equal(puppet.value.received.amount, 400);
+    assert.equal(enemy.ref.get(puppet.state).vitality.health.hp, 7);
+    const recovered = applyAdjustment(advanceTo(puppet.state, 451), request);
+    assert.equal(enemy.ref.get(recovered.state).vitality.health.hp, 6400);
 });

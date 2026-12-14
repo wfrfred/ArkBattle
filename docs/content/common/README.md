@@ -45,7 +45,7 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 | [变异体分裂](../../../src/content/enemies/common/infestation.ts) | 读取黑板中的分裂子体配置，在非坠落死亡时检查沉默。 | [变异沙地兽](../enemies/mutant-sand-beast.md)、[变异岩蛛](../enemies/mutant-rock-spider.md) |
 | [同体复生](../../../src/content/enemies/common/rebirth.ts) | 先保留致命一击后的原实例，再按过渡期恢复生命。次数形态可在复生前被击破。 | [守墓石像](../enemies/gravekeeper-gargoyle.md)、[假想敌再生](../enemies/simulated-regeneration.md) |
 | [余烬](../../../src/content/enemies/common/ember.ts) | 逐火者转入次数生命时缴械、隐匿，受阻后重新计时。 | [逐火战士](../enemies/dublinn-flamechaser.md)、[逐火护卫](../enemies/dublinn-flamechaser-guard.md) |
-| [次数生命](../../../src/content/common/effects/hit-count.ts) | 正扣血量按每笔 1 点提交。有效身份供上限窃取资格查询。 | [铁灯盘](../enemies/iron-lampstand.md)、[余音](../enemies/reverberation.md)、[隐德来希](../operators/guard/reaper/entelechia.md) |
+| [次数生命](../../../src/content/common/effects/hit-count.ts) | 每笔正扣血量提交 1 点，普通治疗和正向调整保留接收量且不回血。有效身份供上限窃取资格查询。 | [铁灯盘](../enemies/iron-lampstand.md)、[余音](../enemies/reverberation.md)、[隐德来希](../operators/guard/reaper/entelechia.md) |
 | [器伥](../../../src/content/enemies/common/waregeist.ts) | 按母体资料匹配伴生物，逐只抽取落点和延迟。 | [磨砻](../enemies/waregeist-seal.md)、[沉沙](../enemies/waregeist-spear.md) |
 | [子裔派生](../../../src/content/enemies/common/bloodline.ts) | 按各自黑板选择子体和死亡派生数量。 | [子裔战士](../enemies/sarkaz-bloodline-warrior.md)、[新生血裔](../enemies/newborn-bloodline.md) |
 | [运载](../../../src/content/enemies/common/transport.ts) | 装载既有乘员，暂停路线并独立登记座位和减速，卸载时处理路线交接和现身。 | [木驮兽](../enemies/ilion-wooden-burdenbeast.md)、[越长尘](../enemies/yuechangchen.md) |
