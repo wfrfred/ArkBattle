@@ -161,6 +161,8 @@ import * as invisibleCasterParameters from "../enemies/invisible-caster/paramete
 import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
 import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowman/parameters.js";
 import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
+import * as ironLampstandParameters from "../enemies/iron-lampstand/parameters.js";
+import * as ironLampstand from "../enemies/iron-lampstand/unit.js";
 import * as jetCanisterParameters from "../enemies/jet-canister/parameters.js";
 import * as jetCanister from "../enemies/jet-canister/unit.js";
 import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
@@ -311,6 +313,18 @@ import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
 import * as ursusRaider from "../enemies/ursus-raider/unit.js";
 import * as villainParameters from "../enemies/villain/parameters.js";
 import * as villain from "../enemies/villain/unit.js";
+import * as waregeistLanternParameters from "../enemies/waregeist-lantern/parameters.js";
+import * as waregeistLantern from "../enemies/waregeist-lantern/unit.js";
+import * as waregeistMirrorParameters from "../enemies/waregeist-mirror/parameters.js";
+import * as waregeistMirror from "../enemies/waregeist-mirror/unit.js";
+import * as waregeistScrollParameters from "../enemies/waregeist-scroll/parameters.js";
+import * as waregeistScroll from "../enemies/waregeist-scroll/unit.js";
+import * as waregeistSealParameters from "../enemies/waregeist-seal/parameters.js";
+import * as waregeistSeal from "../enemies/waregeist-seal/unit.js";
+import * as waregeistSpearParameters from "../enemies/waregeist-spear/parameters.js";
+import * as waregeistSpear from "../enemies/waregeist-spear/unit.js";
+import * as waregeistTeapotParameters from "../enemies/waregeist-teapot/parameters.js";
+import * as waregeistTeapot from "../enemies/waregeist-teapot/unit.js";
 import * as waterNinjaParameters from "../enemies/water-ninja/parameters.js";
 import * as waterNinja from "../enemies/water-ninja/unit.js";
 import * as weepingBoyParameters from "../enemies/weeping-boy/parameters.js";
@@ -616,6 +630,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case invisibleCrossbowmanParameters.leaderId:
             return invisibleCrossbowman.create(invisibleCrossbowmanParameters.resolve(data));
 
+        case ironLampstandParameters.enemyId:
+            return ironLampstand.create(ironLampstandParameters.resolve(data));
+
         case jetCanisterParameters.enemyId:
         case jetCanisterParameters.advancedId:
             return jetCanister.create(jetCanisterParameters.resolve(data));
@@ -865,6 +882,29 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case villainParameters.enemyId:
             return villain.create(villainParameters.resolve(data));
+
+        case waregeistLanternParameters.enemyId:
+        case waregeistLanternParameters.advancedId:
+            return waregeistLantern.create(waregeistLanternParameters.resolve(data, lookup));
+
+        case waregeistMirrorParameters.enemyId:
+            return waregeistMirror.create(waregeistMirrorParameters.resolve(data, lookup));
+
+        case waregeistScrollParameters.enemyId:
+        case waregeistScrollParameters.advancedId:
+            return waregeistScroll.create(waregeistScrollParameters.resolve(data, lookup));
+
+        case waregeistSealParameters.enemyId:
+        case waregeistSealParameters.advancedId:
+            return waregeistSeal.create(waregeistSealParameters.resolve(data, lookup));
+
+        case waregeistSpearParameters.enemyId:
+        case waregeistSpearParameters.advancedId:
+            return waregeistSpear.create(waregeistSpearParameters.resolve(data, lookup));
+
+        case waregeistTeapotParameters.enemyId:
+        case waregeistTeapotParameters.advancedId:
+            return waregeistTeapot.create(waregeistTeapotParameters.resolve(data, lookup));
 
         case waterNinjaParameters.enemyId:
             return waterNinja.create(waterNinjaParameters.resolve(data));
