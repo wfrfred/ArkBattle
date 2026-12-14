@@ -22,6 +22,8 @@ import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-sl
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boilingPointParameters from "../enemies/boiling-point/parameters.js";
 import * as boilingPoint from "../enemies/boiling-point/unit.js";
+import * as bombtailParameters from "../enemies/bombtail/parameters.js";
+import * as bombtail from "../enemies/bombtail/unit.js";
 import * as boneSeaDrifterParameters from "../enemies/bone-sea-drifter/parameters.js";
 import * as boneSeaDrifter from "../enemies/bone-sea-drifter/unit.js";
 import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.js";
@@ -88,8 +90,12 @@ import * as festivalBalloonParameters from "../enemies/festival-balloon/paramete
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
 import * as festivalSaxophonistParameters from "../enemies/festival-saxophonist/parameters.js";
 import * as festivalSaxophonist from "../enemies/festival-saxophonist/unit.js";
+import * as fieldArmyHeavyArtilleryParameters from "../enemies/field-army-heavy-artillery/parameters.js";
+import * as fieldArmyHeavyArtillery from "../enemies/field-army-heavy-artillery/unit.js";
 import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldguard/parameters.js";
 import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
+import * as flyingToasterParameters from "../enemies/flying-toaster/parameters.js";
+import * as flyingToaster from "../enemies/flying-toaster/unit.js";
 import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
 import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
@@ -146,6 +152,8 @@ import * as netherseaSwarmcallerParameters from "../enemies/nethersea-swarmcalle
 import * as netherseaSwarmcaller from "../enemies/nethersea-swarmcaller/unit.js";
 import * as nucleusBroodlingParameters from "../enemies/nucleus-broodling/parameters.js";
 import * as nucleusBroodling from "../enemies/nucleus-broodling/unit.js";
+import * as nucleusDrifterParameters from "../enemies/nucleus-drifter/parameters.js";
+import * as nucleusDrifter from "../enemies/nucleus-drifter/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
 import * as slug from "../enemies/originium-slug/unit.js";
 import * as pathfinderBreakerParameters from "../enemies/pathfinder-breaker/parameters.js";
@@ -176,6 +184,8 @@ import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/p
 import * as rhineDefenseMember from "../enemies/rhine-defense-member/unit.js";
 import * as sanktaEyeParameters from "../enemies/sankta-eye/parameters.js";
 import * as sanktaEye from "../enemies/sankta-eye/unit.js";
+import * as sanktaLeviathanParameters from "../enemies/sankta-leviathan/parameters.js";
+import * as sanktaLeviathan from "../enemies/sankta-leviathan/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
@@ -210,6 +220,8 @@ import * as simulatedSpineParameters from "../enemies/simulated-spine/parameters
 import * as simulatedSpine from "../enemies/simulated-spine/unit.js";
 import * as simulatedThicketParameters from "../enemies/simulated-thicket/parameters.js";
 import * as simulatedThicket from "../enemies/simulated-thicket/unit.js";
+import * as sodaBottleParameters from "../enemies/soda-bottle/parameters.js";
+import * as sodaBottle from "../enemies/soda-bottle/unit.js";
 import * as soulVortexParameters from "../enemies/soul-vortex/parameters.js";
 import * as soulVortex from "../enemies/soul-vortex/unit.js";
 import * as taintedOriginiumSlugParameters from "../enemies/tainted-originium-slug/parameters.js";
@@ -283,6 +295,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case boilingPointParameters.enemyId:
             return boilingPoint.create(boilingPointParameters.resolve(data));
+
+        case bombtailParameters.enemyId:
+            return bombtail.create(bombtailParameters.resolve(data));
 
         case boneSeaDrifterParameters.enemyId:
             return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
@@ -400,8 +415,14 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case festivalSaxophonistParameters.enemyId:
             return festivalSaxophonist.create(festivalSaxophonistParameters.resolve(data));
 
+        case fieldArmyHeavyArtilleryParameters.enemyId:
+            return fieldArmyHeavyArtillery.create(fieldArmyHeavyArtilleryParameters.resolve(data));
+
         case fieldArmyShieldguardParameters.enemyId:
             return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
+
+        case flyingToasterParameters.enemyId:
+            return flyingToaster.create(flyingToasterParameters.resolve(data));
 
         case frontlinePusherParameters.enemyId:
             return frontlinePusher.create(frontlinePusherParameters.resolve(data));
@@ -536,6 +557,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sanktaEyeParameters.enemyId:
             return sanktaEye.create(sanktaEyeParameters.resolve(data));
 
+        case sanktaLeviathanParameters.enemyId:
+            return sanktaLeviathan.create(sanktaLeviathanParameters.resolve(data));
+
         case sanktaWingParameters.enemyId:
             return sanktaWing.create(sanktaWingParameters.resolve(data));
 
@@ -580,6 +604,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case nucleusBroodlingParameters.proId:
             return nucleusBroodling.create(nucleusBroodlingParameters.resolve(data));
 
+        case nucleusDrifterParameters.enemyId:
+            return nucleusDrifter.create(nucleusDrifterParameters.resolve(data));
+
         case slugParameters.enemyId:
             return slug.create(slugParameters.resolve(data));
 
@@ -603,6 +630,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case simulatedThicketParameters.enemyId:
             return simulatedThicket.create(simulatedThicketParameters.resolve(data));
+
+        case sodaBottleParameters.enemyId:
+            return sodaBottle.create(sodaBottleParameters.resolve(data));
 
         case soulVortexParameters.enemyId:
             return soulVortex.create(soulVortexParameters.resolve(data));
