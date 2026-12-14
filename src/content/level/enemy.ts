@@ -28,6 +28,8 @@ import * as boxerPrisonerParameters from "../enemies/boxer-prisoner/parameters.j
 import * as boxerPrisoner from "../enemies/boxer-prisoner/unit.js";
 import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.js";
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
+import * as brinePeddlerParameters from "../enemies/brine-peddler/parameters.js";
+import * as brinePeddler from "../enemies/brine-peddler/unit.js";
 import * as carrionHoundParameters from "../enemies/carrion-hound/parameters.js";
 import * as carrionHound from "../enemies/carrion-hound/unit.js";
 import * as catapultParameters from "../enemies/catapult/parameters.js";
@@ -108,6 +110,8 @@ import * as heavyScoutParameters from "../enemies/heavy-scout/parameters.js";
 import * as heavyScout from "../enemies/heavy-scout/unit.js";
 import * as houndParameters from "../enemies/hound/parameters.js";
 import * as hound from "../enemies/hound/unit.js";
+import * as imperialArmorParameters from "../enemies/imperial-armor/parameters.js";
+import * as imperialArmor from "../enemies/imperial-armor/unit.js";
 import * as imperialArtilleryParameters from "../enemies/imperial-artillery/parameters.js";
 import * as imperialArtillery from "../enemies/imperial-artillery/unit.js";
 import * as infantryParameters from "../enemies/infantry/parameters.js";
@@ -122,10 +126,14 @@ import * as jetCanisterParameters from "../enemies/jet-canister/parameters.js";
 import * as jetCanister from "../enemies/jet-canister/unit.js";
 import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
 import * as laughingSpectator from "../enemies/laughing-spectator/unit.js";
+import * as londiniumArtilleryParameters from "../enemies/londinium-artillery/parameters.js";
+import * as londiniumArtillery from "../enemies/londinium-artillery/unit.js";
 import * as lookoutParameters from "../enemies/lookout/parameters.js";
 import * as lookout from "../enemies/lookout/unit.js";
 import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
+import * as makeshiftCatapultParameters from "../enemies/makeshift-catapult/parameters.js";
+import * as makeshiftCatapult from "../enemies/makeshift-catapult/unit.js";
 import * as mateoGuardParameters from "../enemies/mateo-guard/parameters.js";
 import * as mateoGuard from "../enemies/mateo-guard/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
@@ -172,6 +180,8 @@ import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as sarkazParadoxBruteParameters from "../enemies/sarkaz-paradox-brute/parameters.js";
+import * as sarkazParadoxBrute from "../enemies/sarkaz-paradox-brute/unit.js";
 import * as sarkazRoyalCasterParameters from "../enemies/sarkaz-royal-caster/parameters.js";
 import * as sarkazRoyalCaster from "../enemies/sarkaz-royal-caster/unit.js";
 import * as sarkazRoyalWarriorParameters from "../enemies/sarkaz-royal-warrior/parameters.js";
@@ -210,6 +220,10 @@ import * as testPowerArmorParameters from "../enemies/test-power-armor/parameter
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
 import * as tideCasterParameters from "../enemies/tide-caster/parameters.js";
 import * as tideCaster from "../enemies/tide-caster/unit.js";
+import * as unicycleToyParameters from "../enemies/unicycle-toy/parameters.js";
+import * as unicycleToy from "../enemies/unicycle-toy/unit.js";
+import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
+import * as ursusRaider from "../enemies/ursus-raider/unit.js";
 import * as windInstrumentalistParameters from "../enemies/wind-instrumentalist/parameters.js";
 import * as windInstrumentalist from "../enemies/wind-instrumentalist/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
@@ -279,6 +293,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case bridgeBoatmanParameters.enemyId:
         case bridgeBoatmanParameters.veteranId:
             return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
+
+        case brinePeddlerParameters.enemyId:
+            return brinePeddler.create(brinePeddlerParameters.resolve(data));
 
         case carrionHoundParameters.enemyId:
         case carrionHoundParameters.proId:
@@ -420,6 +437,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case houndParameters.proId:
             return hound.create(houndParameters.resolve(data));
 
+        case imperialArmorParameters.enemyId:
+            return imperialArmor.create(imperialArmorParameters.resolve(data));
+
         case imperialArtilleryParameters.enemyId:
         case imperialArtilleryParameters.advancedId:
             return imperialArtillery.create(imperialArtilleryParameters.resolve(data));
@@ -444,11 +464,17 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case laughingSpectatorParameters.enemyId:
             return laughingSpectator.create(laughingSpectatorParameters.resolve(data));
 
+        case londiniumArtilleryParameters.enemyId:
+            return londiniumArtillery.create(londiniumArtilleryParameters.resolve(data));
+
         case lookoutParameters.enemyId:
             return lookout.create(lookoutParameters.resolve(data));
 
         case lurkerParameters.enemyId:
             return lurker.create(lurkerParameters.resolve(data));
+
+        case makeshiftCatapultParameters.enemyId:
+            return makeshiftCatapult.create(makeshiftCatapultParameters.resolve(data));
 
         case mateoGuardParameters.enemyId:
             return mateoGuard.create(mateoGuardParameters.resolve(data));
@@ -516,6 +542,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
+
+        case sarkazParadoxBruteParameters.enemyId:
+            return sarkazParadoxBrute.create(sarkazParadoxBruteParameters.resolve(data));
 
         case sarkazRoyalCasterParameters.enemyId:
             return sarkazRoyalCaster.create(sarkazRoyalCasterParameters.resolve(data));
@@ -590,6 +619,12 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case tideCasterParameters.enemyId:
         case tideCasterParameters.proId:
             return tideCaster.create(tideCasterParameters.resolve(data));
+
+        case unicycleToyParameters.enemyId:
+            return unicycleToy.create(unicycleToyParameters.resolve(data));
+
+        case ursusRaiderParameters.enemyId:
+            return ursusRaider.create(ursusRaiderParameters.resolve(data));
 
         case windInstrumentalistParameters.enemyId:
         case windInstrumentalistParameters.witchKingId:
