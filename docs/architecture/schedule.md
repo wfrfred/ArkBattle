@@ -86,9 +86,17 @@ Branch 出生也使用实际出生时的主线时基，不用 Phase 时间。Rou
 
 超时只清 wave；releaseFromWave 只解除指定 Unit 的 wave；完整离场同步解除 wave 与 final 两个集合。进入 POST_DELAY 后不回退已完成等待，下一 Wave 清旧 wave，final 始终保留。等待政策不决定击杀、漏怪、扣血或计数资格。
 
-项目简化：原生普通路径启用 `useRecycleToFinishScheduler` 时，死亡销毁释放波次等待，对象池回收才释放终局等待，已核主线 0-1 普通敌人默认回收预算为 1 秒，因此终局等待可能晚于死亡解除。项目不模拟这段回收等待；完整离场同步解除两种等待，无需另存待回收实例或延迟 Branch。终局表现时序由外部决定。[原生证据](../research/evidence/scheduler-recycle-config-20261122/README.md)
+原生普通路径启用 `useRecycleToFinishScheduler` 时，死亡销毁释放波次等待，对象池回收才释放终局等待。[主线 0-1 的普通敌人](../research/evidence/scheduler-recycle-config-20261122/README.md)默认回收预算为 1 秒。项目在完整离场时同步解除两种等待，调度器不保留待回收实例。
 
 Content 关卡装配合并 Action／Enemy 的 notCountInTotal 后，按以下优先级转换：不计数或不受 Scheduler 管理为 NONE；否则 dontBlockWave 或 Branch 默认豁免为 FINAL；其余 WAVE。forceBlockWaveInBranch 只取消 Branch 默认豁免，不能压过前述 NONE 或 dontBlockWave。Core 不再从出生位置猜默认政策。
+
+## 外部清场判胜
+
+`isCompleted` 表示当前调度状态，后续可以从 true 变回 false。例如[变异沙地兽](../content/enemies/mutant-sand-beast.md#三种变异母体的共同规则)死亡后，子体延迟 0.2 秒入场，届时才登记等待。
+
+以清场为胜利条件时，外部调用者用 **1 秒战斗时间** 近似原生回收延迟。每次 `step` 返回后检查 `isCompleted` 及模式要求的其他胜利条件。首次全部满足时记下 `battle.tick`，继续正常推进。期间任一条件失效就清除起点，下次满足时重新计时。
+
+计满 [`TICKS_PER_SECOND`](../../src/core/tick.ts)（30 Tick）的那一拍也要先推进再检查。若从 Tick 3 开始满足，最早在 Tick 33 返回后确认。若[大君造物](../content/enemies/sarkaz-bloodline-warrior.md#大君造物)恰在这一拍入场并登记等待，本次判胜取消。该延迟只用于外部清场判胜，换波、Branch 调度和失败判定沿用各自规则。
 
 ## 领域边界
 
