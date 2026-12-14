@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[自惧](../../../src/content/enemies/sankta-wing/self-fear.ts)逐 Tick 检查存活单位的生命比例。[开关](../../research/evidence/enemy-e3-a-20261211/config.json#L4474)设定上限 0.5、`_useLTForMax=0`、`_toggleOnce=1`。首次处于半血或以下时触发，回血不撤销，之后再次降至半血也不重触发。
+[自惧](../../../src/content/enemies/common/self-fear.ts)逐 Tick 检查存活单位的生命比例。[开关](../../research/evidence/enemy-e3-a-20261211/config.json#L4474)设定上限 0.5、`_useLTForMax=0`、`_toggleOnce=1`。首次处于半血或以下时触发，回血不撤销，之后再次降至半血也不重触发。
 
 [被动](../../research/evidence/enemy-e3-a-20261211/config.json#L2814)开启时按[模板](../../research/evidence/enemy-e3-a-20261211/config.json#L15064)依次对自身施加两项独立效果，分别读取[天赋黑板](../../research/evidence/enemy-e3-a-20261211/tables.json#L2089)。
 

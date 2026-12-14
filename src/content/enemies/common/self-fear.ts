@@ -1,4 +1,6 @@
 import { get } from "../../../core/battlefield/map/map.js";
+import { assertNonnegativeNumber } from "../../../core/common/assert.js";
+import { secondsToTicks } from "../../../core/tick.js";
 import { create as modifier } from "../../../core/common/modifier.js";
 import { duration, install, type Definition } from "../../../core/effect/index.js";
 import { createFear } from "../../../core/effects/abnormal/index.js";
@@ -8,7 +10,7 @@ import { hasRoute } from "../../../core/unit/capability/route/index.js";
 import { hpRatio, living } from "../../../core/unit/capability/vitality/index.js";
 import { ref, removeHook, tick, update, type Unit } from "../../../core/unit/index.js";
 import { hole } from "../../terrain/definition.js";
-import type { Parameters } from "./parameters.js";
+import { value, type Blackboard } from "../../../data/blackboard.js";
 
 const fear = createFear(
     (battle, position) => get(battle.battlefield.map, position, hole) !== undefined,
@@ -32,7 +34,26 @@ function speedUp(scale: number): Definition<object, Unit & locomotion.Locomotion
     };
 }
 
-export function selfFear({ fearTicks, speedTicks, speedScale }: Parameters["selfFear"]): Hooks {
+export function readSelfFear(board: Blackboard) {
+    const fearDuration = value(board, "SelfFear.fear");
+    const speedDuration = value(board, "SelfFear.speed_duration");
+    const speedScale = value(board, "SelfFear.move_speed");
+    assertNonnegativeNumber(fearDuration, "SelfFear.fear");
+    assertNonnegativeNumber(speedDuration, "SelfFear.speed_duration");
+    assertNonnegativeNumber(speedScale, "SelfFear.move_speed");
+
+    return {
+        fearTicks: secondsToTicks(fearDuration),
+        speedTicks: secondsToTicks(speedDuration),
+        speedScale,
+    };
+}
+
+export function selfFear({
+    fearTicks,
+    speedTicks,
+    speedScale,
+}: ReturnType<typeof readSelfFear>): Hooks {
     const id = "sankta-wing/self-fear";
     const speed = speedUp(speedScale);
 

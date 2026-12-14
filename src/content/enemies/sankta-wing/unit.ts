@@ -6,7 +6,7 @@ import { faceRouteOnEntry, innateImmunities } from "../common/hook.js";
 import { kinematicShiftable, standardLocomotion } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
 import type { Parameters } from "./parameters.js";
-import { selfFear } from "./self-fear.js";
+import { selfFear } from "../common/self-fear.js";
 
 export type SanktaWing = Enemy & Blockable & Shiftable & Route & Presence;
 

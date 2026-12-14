@@ -30,8 +30,12 @@ import * as bridgeBoatmanParameters from "../enemies/bridge-boatman/parameters.j
 import * as bridgeBoatman from "../enemies/bridge-boatman/unit.js";
 import * as carrionHoundParameters from "../enemies/carrion-hound/parameters.js";
 import * as carrionHound from "../enemies/carrion-hound/unit.js";
+import * as catapultParameters from "../enemies/catapult/parameters.js";
+import * as catapult from "../enemies/catapult/unit.js";
 import * as chillOriginiumSlugParameters from "../enemies/chill-originium-slug/parameters.js";
 import * as chillOriginiumSlug from "../enemies/chill-originium-slug/unit.js";
+import * as cityBreakerParameters from "../enemies/city-breaker/parameters.js";
+import * as cityBreaker from "../enemies/city-breaker/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
@@ -96,6 +100,8 @@ import * as guerrillaShieldguardParameters from "../enemies/guerrilla-shieldguar
 import * as guerrillaShieldguard from "../enemies/guerrilla-shieldguard/unit.js";
 import * as hardenedPrisonerParameters from "../enemies/hardened-prisoner/parameters.js";
 import * as hardenedPrisoner from "../enemies/hardened-prisoner/unit.js";
+import * as heavyCrossbowRaiderParameters from "../enemies/heavy-crossbow-raider/parameters.js";
+import * as heavyCrossbowRaider from "../enemies/heavy-crossbow-raider/unit.js";
 import * as heavyDefenderParameters from "../enemies/heavy-defender/parameters.js";
 import * as heavyDefender from "../enemies/heavy-defender/unit.js";
 import * as heavyScoutParameters from "../enemies/heavy-scout/parameters.js";
@@ -112,12 +118,16 @@ import * as invisibleCasterParameters from "../enemies/invisible-caster/paramete
 import * as invisibleCaster from "../enemies/invisible-caster/unit.js";
 import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowman/parameters.js";
 import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
+import * as jetCanisterParameters from "../enemies/jet-canister/parameters.js";
+import * as jetCanister from "../enemies/jet-canister/unit.js";
 import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
 import * as laughingSpectator from "../enemies/laughing-spectator/unit.js";
 import * as lookoutParameters from "../enemies/lookout/parameters.js";
 import * as lookout from "../enemies/lookout/unit.js";
 import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
+import * as mateoGuardParameters from "../enemies/mateo-guard/parameters.js";
+import * as mateoGuard from "../enemies/mateo-guard/unit.js";
 import * as militaryHoundParameters from "../enemies/military-hound/parameters.js";
 import * as militaryHound from "../enemies/military-hound/unit.js";
 import * as mirrorEyeParameters from "../enemies/mirror-eye/parameters.js";
@@ -142,6 +152,8 @@ import * as possessedSoldierParameters from "../enemies/possessed-soldier/parame
 import * as possessedSoldier from "../enemies/possessed-soldier/unit.js";
 import * as prisonerParameters from "../enemies/prisoner/parameters.js";
 import * as prisoner from "../enemies/prisoner/unit.js";
+import * as rapidCrossbowmanParameters from "../enemies/rapid-crossbowman/parameters.js";
+import * as rapidCrossbowman from "../enemies/rapid-crossbowman/unit.js";
 import * as recidivistParameters from "../enemies/recidivist/parameters.js";
 import * as recidivist from "../enemies/recidivist/unit.js";
 import * as recklessUnderlingParameters from "../enemies/reckless-underling/parameters.js";
@@ -154,10 +166,14 @@ import * as repairAssistantParameters from "../enemies/repair-assistant/paramete
 import * as repairAssistant from "../enemies/repair-assistant/unit.js";
 import * as rhineDefenseMemberParameters from "../enemies/rhine-defense-member/parameters.js";
 import * as rhineDefenseMember from "../enemies/rhine-defense-member/unit.js";
+import * as sanktaEyeParameters from "../enemies/sankta-eye/parameters.js";
+import * as sanktaEye from "../enemies/sankta-eye/unit.js";
 import * as sanktaWingParameters from "../enemies/sankta-wing/parameters.js";
 import * as sanktaWing from "../enemies/sankta-wing/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
 import * as sarkazGreatswordsman from "../enemies/sarkaz-greatswordsman/unit.js";
+import * as sarkazRoyalCasterParameters from "../enemies/sarkaz-royal-caster/parameters.js";
+import * as sarkazRoyalCaster from "../enemies/sarkaz-royal-caster/unit.js";
 import * as sarkazRoyalWarriorParameters from "../enemies/sarkaz-royal-warrior/parameters.js";
 import * as sarkazRoyalWarrior from "../enemies/sarkaz-royal-warrior/unit.js";
 import * as sarkazSupplyCartParameters from "../enemies/sarkaz-supply-cart/parameters.js";
@@ -268,9 +284,16 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case carrionHoundParameters.proId:
             return carrionHound.create(carrionHoundParameters.resolve(data));
 
+        case catapultParameters.enemyId:
+        case catapultParameters.advancedId:
+            return catapult.create(catapultParameters.resolve(data));
+
         case chillOriginiumSlugParameters.enemyId:
         case chillOriginiumSlugParameters.alphaId:
             return chillOriginiumSlug.create(chillOriginiumSlugParameters.resolve(data));
+
+        case cityBreakerParameters.enemyId:
+            return cityBreaker.create(cityBreakerParameters.resolve(data));
 
         case coalitionHoundParameters.enemyId:
             return coalitionHound.create(coalitionHoundParameters.resolve(data));
@@ -382,6 +405,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case hardenedPrisonerParameters.enemyId:
             return hardenedPrisoner.create(hardenedPrisonerParameters.resolve(data));
 
+        case heavyCrossbowRaiderParameters.enemyId:
+            return heavyCrossbowRaider.create(heavyCrossbowRaiderParameters.resolve(data));
+
         case heavyDefenderParameters.enemyId:
         case heavyDefenderParameters.leaderId:
         case heavyDefenderParameters.centurionId:
@@ -411,6 +437,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case invisibleCrossbowmanParameters.leaderId:
             return invisibleCrossbowman.create(invisibleCrossbowmanParameters.resolve(data));
 
+        case jetCanisterParameters.enemyId:
+        case jetCanisterParameters.advancedId:
+            return jetCanister.create(jetCanisterParameters.resolve(data));
+
         case laughingSpectatorParameters.enemyId:
             return laughingSpectator.create(laughingSpectatorParameters.resolve(data));
 
@@ -419,6 +449,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case lurkerParameters.enemyId:
             return lurker.create(lurkerParameters.resolve(data));
+
+        case mateoGuardParameters.enemyId:
+            return mateoGuard.create(mateoGuardParameters.resolve(data));
 
         case militaryHoundParameters.enemyId:
         case militaryHoundParameters.advancedId:
@@ -449,6 +482,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case prisonerParameters.experiencedId:
             return prisoner.create(prisonerParameters.resolve(data));
 
+        case rapidCrossbowmanParameters.enemyId:
+        case rapidCrossbowmanParameters.advancedId:
+            return rapidCrossbowman.create(rapidCrossbowmanParameters.resolve(data));
+
         case recidivistParameters.enemyId:
         case recidivistParameters.legendaryId:
             return recidivist.create(recidivistParameters.resolve(data));
@@ -470,12 +507,18 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case rhineDefenseMemberParameters.enemyId:
             return rhineDefenseMember.create(rhineDefenseMemberParameters.resolve(data));
 
+        case sanktaEyeParameters.enemyId:
+            return sanktaEye.create(sanktaEyeParameters.resolve(data));
+
         case sanktaWingParameters.enemyId:
             return sanktaWing.create(sanktaWingParameters.resolve(data));
 
         case sarkazGreatswordsmanParameters.enemyId:
         case sarkazGreatswordsmanParameters.leaderId:
             return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
+
+        case sarkazRoyalCasterParameters.enemyId:
+            return sarkazRoyalCaster.create(sarkazRoyalCasterParameters.resolve(data));
 
         case sarkazRoyalWarriorParameters.enemyId:
         case sarkazRoyalWarriorParameters.eliteId:
