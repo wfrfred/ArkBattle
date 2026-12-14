@@ -30,7 +30,7 @@ export function baseUnit(parameters: BaseParameters & { readonly id: string }) {
         rank: { value: parameters.rank },
         tags: { groups: [], filters: parameters.filterTags },
         targetable: targetable("DEFAULT", "ROUTE_DISTANCE", parameters.taunt),
-        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.2 } },
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
         facing: { restrictions: [] },
         vitality: vitality(parameters),
         offense: offense(parameters.attack),

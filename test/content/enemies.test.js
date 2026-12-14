@@ -2,6 +2,8 @@
 import { attribute, vitality } from "../helpers/attribute.js";
 import { blocker } from "../../dist/core/unit/capability/blocking/index.js";
 import { World } from "../../dist/core/geometry/coordinate.js";
+import { fromTiles } from "../../dist/core/geometry/range.js";
+import { inRange } from "../../dist/core/battle/targeting/index.js";
 import { Hooks } from "../../dist/core/hook.js";
 import { normal as normalSite } from "../../dist/content/terrain/condition.js";
 import { advance as advanceBlocking, calculateOffset } from "../../dist/core/battle/blocking/index.js";
@@ -86,6 +88,23 @@ function routeInitial(position, destination = null) {
     checkpoints: [],
   }, offset: [0, 0] } };
 }
+
+test('tile targeting reaches the edge of a Heavy Defender Leader or Soul Vortex outside the tile', () => {
+  const resolve = createEnemyResolver(database);
+  const reaches = inRange([1, 2], fromTiles([[1, 0]], 'RIGHT'));
+
+  function overlaps(id, gap) {
+    const { definition } = resolve({ id, level: 0, overwrittenData: null });
+    const position = [2.5 + gap, 2];
+    const enemy = spawn(emptyBattle(), definition, position, routeInitial(position));
+    return reaches(enemy.ref.get(enemy.state));
+  }
+
+  assert.equal(overlaps('enemy_1006_shield_2', 0.09), true);
+  assert.equal(overlaps('enemy_1006_shield_2', 0.11), false);
+  assert.equal(overlaps('enemy_1428_lrsoul', 0.24), true);
+  assert.equal(overlaps('enemy_1428_lrsoul', 0.26), false);
+});
 
 test('stage overrides can grant and remove innate sleep immunity across enemy families', () => {
   const resolve = createEnemyResolver(database);

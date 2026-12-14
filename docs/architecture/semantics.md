@@ -74,7 +74,9 @@ P1-F 底座已提供 [Action 的选择性时间速率周期](action.md#5-capabil
 
 当前泥岩 S2 取代普攻时显式取消及清理旧行动冷却，按[根动画时序证据](../research/cases/07-action-timing-and-animation.md#真实资源参数)使用攻速周期及占用预算（原长48帧、释放20帧，最小缩放0.1、无最大缩放限制）。发动支付 SP，根动作结束前阻回；结束不追加普攻冷却。释放时按 UID 升序绑定范围全量名单，先自疗后按绑定名单逐项伤害，即使名单为空也自疗；项目将根释放与零前摇子程序输出在同一 Tick 表达，子程序等待恢复的实际逻辑帧仍未实机验证；仅复验身份、ACTIVE 和正生命，不重跑范围、Layer 或隐匿等普通选择资格。其护盾只接受 DAMAGE 类型且 nature 非 LOSS 的生命减少，不响应 Adjustment，成功 BLOCKED 后才耗盾、自疗和额外回 SP；耗尽不移除充能机制。NORMAL 的萨卡兹／实际阻挡减伤与 FIXED 保值分别遵守接收协议。护盾满层暂停充能，首次破盾后重新开始完整周期，未满层消耗不重置余量；停用期间暂停并续接计时。见[原生充能补证](../research/evidence/effect-recharge-and-contact-20261206/README.md#泥岩)。S2 对实际结算目标独立抽样及现有受击回复时点为明确项目政策。相关依据见[技能状态切换](../research/cases/08-action-eligibility-and-interruption.md)、[抵挡研究](../research/cases/38-damage-classification-and-permissions.md#抵挡及屏障)、[同步结算](../research/cases/03-dispatch-and-nested-settlement.md)；公开玩法与原生运行证据不能互相冒充。
 
-已接入普通敌人的命中圆半径 0.2 是项目近似，不是从原生避让宽度推导；原生运动配置及弩箭的弹速与停止延迟依据见[路点策略](../research/cases/13-route-and-movement-timing.md)、[弩箭运动配置](../research/evidence/projectile-boundaries-20261021/examples/REPORT.md#1-actual-ordinary-crossbowman---locked-projectile)及[停止延迟](../research/evidence/projectile-stop-20261021/delay/REPORT.md#crossbow-control)。
+敌人命中圆取自 Prefab 根节点启用的圆形触发碰撞体，中心偏移为零。默认半径为 0.1 格，见[重装防御组长](../research/evidence/enemy-e5-a-20261211/config.json#L14138)。[魂灵涡流](../research/evidence/enemy-e4-c-20261211/config.json#L7272)单独使用 0.25 格。范围索敌和弹道扫掠使用命中圆。阻挡触发距离、阻挡站位、避障半宽和位移碰撞形状独立配置。
+
+原生运动配置及弩箭的弹速与停止延迟依据见[路点策略](../research/cases/13-route-and-movement-timing.md)、[弩箭运动配置](../research/evidence/projectile-boundaries-20261021/examples/REPORT.md#1-actual-ordinary-crossbowman---locked-projectile)及[停止延迟](../research/evidence/projectile-stop-20261021/delay/REPORT.md#crossbow-control)。
 
 整理箱改格保留地穴固定成本；射击台以 SUPPORT 配对登记自身来源的 GROUND 阻挡限制，解绑只撤销该来源，不改地块允许阻挡字段。
 

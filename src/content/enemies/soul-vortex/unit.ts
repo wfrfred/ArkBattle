@@ -29,6 +29,7 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

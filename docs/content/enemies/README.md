@@ -201,6 +201,7 @@
 
 - [资料分层](../../architecture/data.md#敌人静态资料)后，家族用 [readEnemyId 和 assertPrefab](../../../src/content/enemies/common/parameters.ts) 校验完整 ID 及预期 Prefab。鸭爵、高普尼克、流泪小子和圆仔的乐队变体使用各自基础型 Prefab，保留出兵时的完整 ID。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
 - [baseUnit](../../../src/content/enemies/common/unit.ts)装配基础属性、分类与受选等共同能力。各家族显式选择空地层、路线、空间存在、阻挡、行动与特性。攻击力属于 Offense，无攻击单位也能保留该属性，无需提供攻击间隔。
+- 敌人[命中圆](../../architecture/semantics.md#已确认的项目政策)的默认半径为 0.1 格，[魂灵涡流](soul-vortex.md)为 0.25 格。目标圆心在射程外时，命中圆与范围相交仍满足[射程判定](../../../test/content/enemies.test.js)。
 
 ## 特殊攻击与技能
 
@@ -218,7 +219,7 @@
 
 ## 普通步行
 
-- [步行运动和标准受力体](../../../src/content/enemies/common/movement.ts)各自独立。当前步行敌人采用[项目命中圆近似](../../architecture/semantics.md#已确认的项目政策)，半径 0.2。[入场 Hook](../../../src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长无需行动停步。
+- [步行运动和标准受力体](../../../src/content/enemies/common/movement.ts)各自独立。[入场 Hook](../../../src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长无需行动停步。
 - [攻击阻挡者](../../../src/content/enemies/common/attack.ts)的近战行动只选择当前阻挡者，行动占用期间暂停行进，释放时复验目标能否受伤。各攻击声明自己的伤害类型、占用时长、释放偏移和缩放上限（`null` 表示无上限），按[攻击时序](../../research/cases/07-action-timing-and-animation.md)缩放。
 - [接战与范围选敌](../../../src/content/enemies/common/targeting.ts)分别处理阻挡者直选、圆形范围内地面目标的仇恨排序。弩手、隐形弩手和隐形术师受阻切换近战，Dor-β号复制体和家族灭迹人受阻仍使用原远程攻击。
 - 各家族按合并后的免疫配置在入场时安装耐久的标准免疫。支持沉默、沉睡、眩晕、冻结、浮空、恐惧、诱导、麻痹和战栗免疫，关卡覆写可增减这些资格。其他开启的免疫配置在参数入口拒绝。
@@ -227,7 +228,7 @@
 
 - 出兵动作按[路线](../../architecture/level.md)提供 FLY 运动模式。本体以 AIR 参与受选和阻挡，允许空中阻挡者接战，通常的地面阻挡者无法拦截。受阻后的攻击由实际模式决定。[妖怪](yokai.md)沿用攻击周期改为直取阻挡者，[遮天面包机](flying-toaster.md)停用下投并切换接战。
 - [转向参数](../../../src/content/enemies/common/movement.ts)取自实际 MoveController。妖怪三型、法术大师两型、先兆者两型、御4 和寒霜使用 20 和 100。萨科塔之翼、节日气球、护障两型和远眺使用与普通步行相同的 8 和 10。转向参数不决定运动模式。
-- 飞行和受力分别装配。运动学刚体仍可查询、修正重量，受力限制阻止进入失衡。[纤核漂游者](nucleus-drifter.md)使用动态刚体，另有失衡免疫。沿用项目二维命中圆近似，未模拟飞行高度。
+- 飞行和受力分别装配。运动学刚体仍可查询、修正重量，受力限制阻止进入失衡。[纤核漂游者](nucleus-drifter.md)使用动态刚体，另有失衡免疫。飞行敌人同样使用二维命中圆，未模拟飞行高度。
 - [MKII 验收](../../../test/content/enemies/yokai.test.js)区分远程单位身份和直接近战伤害途径。[先兆者验收](../../../test/content/enemies/imperial-artillery.test.js)覆盖定点延迟群伤，[萨科塔之翼验收](../../../test/content/enemies/sankta-wing.test.js)覆盖一次性半血自惧。
 
 ## 已验证的出兵入口
