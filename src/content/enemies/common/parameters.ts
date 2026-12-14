@@ -11,7 +11,13 @@ import {
     type BlackboardEntry,
 } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { boolean, nonemptyString, type JsonObject } from "../../../data/json.js";
+import {
+    boolean,
+    denseArray,
+    nonemptyString,
+    record,
+    type JsonObject,
+} from "../../../data/json.js";
 import { parseTags } from "../../common/tags.js";
 
 export function numeric(source: JsonObject, key: string, fallback?: number): number {
@@ -47,7 +53,16 @@ export function assertPrefab(fields: JsonObject, expected: string): void {
     }
 }
 
-export type Immunity = "SILENCE" | "SLEEP" | "STUN" | "FROZEN" | "LEVITATE";
+export type Immunity =
+    | "SILENCE"
+    | "SLEEP"
+    | "STUN"
+    | "FROZEN"
+    | "LEVITATE"
+    | "FEAR"
+    | "ATTRACT"
+    | "PARALYSIS"
+    | "TREMBLE";
 
 function readImmunities(attributes: JsonObject): readonly Immunity[] {
     const immunities: Immunity[] = [];
@@ -76,6 +91,22 @@ function readImmunities(attributes: JsonObject): readonly Immunity[] {
 
             case "levitateImmune":
                 immunities.push("LEVITATE");
+                break;
+
+            case "fearedImmune":
+                immunities.push("FEAR");
+                break;
+
+            case "attractImmune":
+                immunities.push("ATTRACT");
+                break;
+
+            case "palsyImmune":
+                immunities.push("PARALYSIS");
+                break;
+
+            case "disarmedCombatImmune":
+                immunities.push("TREMBLE");
                 break;
 
             default:
@@ -123,6 +154,30 @@ export function readFlyingSpeed({ fields, attributes }: EnemyData): number {
     }
 
     return numeric(attributes, "moveSpeed");
+}
+
+export function readSingleSkill({ layers }: EnemyData, key: string): JsonObject {
+    const layer = [...layers].reverse().find((entry) => entry.skills != null);
+    const skills = denseArray(layer?.skills, "enemy skills");
+    const skill = record(skills[0], "enemy skill");
+    if (skills.length !== 1 || skill.prefabKey !== key) {
+        throw new TypeError(`expected a single ${key} skill`);
+    }
+
+    return skill;
+}
+
+export function readSpData({ layers }: EnemyData): JsonObject {
+    const layer = [...layers].reverse().find((entry) => entry.spData != null);
+
+    return record(layer?.spData, "enemy spData");
+}
+
+export function readSkillBlackboard(skill: JsonObject): Blackboard {
+    return parseBlackboard(skill.blackboard, "enemy skill blackboard", {
+        allowEmptyKeys: false,
+        allowMissingValueStr: true,
+    });
 }
 
 export function readTalentBlackboard({ layers }: EnemyData): Blackboard {

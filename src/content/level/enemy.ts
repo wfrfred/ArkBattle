@@ -10,6 +10,8 @@ import * as arcGuardParameters from "../enemies/arc-guard/parameters.js";
 import * as arcGuard from "../enemies/arc-guard/unit.js";
 import * as arcMirrorGuardParameters from "../enemies/arc-mirror-guard/parameters.js";
 import * as arcMirrorGuard from "../enemies/arc-mirror-guard/unit.js";
+import * as armorlessUnionCleanupSquadParameters from "../enemies/armorless-union-cleanup-squad/parameters.js";
+import * as armorlessUnionCleanupSquad from "../enemies/armorless-union-cleanup-squad/unit.js";
 import * as artsMasterParameters from "../enemies/arts-master/parameters.js";
 import * as artsMaster from "../enemies/arts-master/unit.js";
 import * as avengerParameters from "../enemies/avenger/parameters.js";
@@ -32,6 +34,8 @@ import * as dazzlingChefParameters from "../enemies/dazzling-chef/parameters.js"
 import * as dazzlingChef from "../enemies/dazzling-chef/unit.js";
 import * as deepSeaSliderParameters from "../enemies/deep-sea-slider/parameters.js";
 import * as deepSeaSlider from "../enemies/deep-sea-slider/unit.js";
+import * as defenseCrusherParameters from "../enemies/defense-crusher/parameters.js";
+import * as defenseCrusher from "../enemies/defense-crusher/unit.js";
 import * as defenseDroneParameters from "../enemies/defense-drone/parameters.js";
 import * as defenseDrone from "../enemies/defense-drone/unit.js";
 import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
@@ -40,6 +44,8 @@ import * as delegationShieldbearerParameters from "../enemies/delegation-shieldb
 import * as delegationShieldbearer from "../enemies/delegation-shieldbearer/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
+import * as dockSailorParameters from "../enemies/dock-sailor/parameters.js";
+import * as dockSailor from "../enemies/dock-sailor/unit.js";
 import * as dorFailureParameters from "../enemies/dor-failure/parameters.js";
 import * as dorFailure from "../enemies/dor-failure/unit.js";
 import * as dorReplicaParameters from "../enemies/dor-replica/parameters.js";
@@ -62,6 +68,8 @@ import * as festivalBalloonParameters from "../enemies/festival-balloon/paramete
 import * as festivalBalloon from "../enemies/festival-balloon/unit.js";
 import * as fieldArmyShieldguardParameters from "../enemies/field-army-shieldguard/parameters.js";
 import * as fieldArmyShieldguard from "../enemies/field-army-shieldguard/unit.js";
+import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
+import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
 import * as frostDrone from "../enemies/frost-drone/unit.js";
 import * as ghostLeaderParameters from "../enemies/ghost-leader/parameters.js";
@@ -100,6 +108,12 @@ import * as mudrockColossusParameters from "../enemies/mudrock-colossus/paramete
 import * as mudrockColossus from "../enemies/mudrock-colossus/unit.js";
 import * as slugParameters from "../enemies/originium-slug/parameters.js";
 import * as slug from "../enemies/originium-slug/unit.js";
+import * as pathfinderBreakerParameters from "../enemies/pathfinder-breaker/parameters.js";
+import * as pathfinderBreaker from "../enemies/pathfinder-breaker/unit.js";
+import * as pathfinderMessengerParameters from "../enemies/pathfinder-messenger/parameters.js";
+import * as pathfinderMessenger from "../enemies/pathfinder-messenger/unit.js";
+import * as pathfinderSniperParameters from "../enemies/pathfinder-sniper/parameters.js";
+import * as pathfinderSniper from "../enemies/pathfinder-sniper/unit.js";
 import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-defender/parameters.js";
 import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
 import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
@@ -167,6 +181,11 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case arcMirrorGuardParameters.leaderId:
             return arcMirrorGuard.create(arcMirrorGuardParameters.resolve(data));
 
+        case armorlessUnionCleanupSquadParameters.enemyId:
+            return armorlessUnionCleanupSquad.create(
+                armorlessUnionCleanupSquadParameters.resolve(data),
+            );
+
         case artsMasterParameters.enemyId:
         case artsMasterParameters.advancedId:
             return artsMaster.create(artsMasterParameters.resolve(data));
@@ -206,6 +225,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case deepSeaSliderParameters.enrichedId:
             return deepSeaSlider.create(deepSeaSliderParameters.resolve(data));
 
+        case defenseCrusherParameters.enemyId:
+        case defenseCrusherParameters.advancedId:
+            return defenseCrusher.create(defenseCrusherParameters.resolve(data));
+
         case defenseDroneParameters.enemyId:
             return defenseDrone.create(defenseDroneParameters.resolve(data));
 
@@ -218,6 +241,10 @@ function createDefinition(data: EnemyData): UnitDefinition {
         case delegationSoldierParameters.enemyId:
         case delegationSoldierParameters.veteranId:
             return delegationSoldier.create(delegationSoldierParameters.resolve(data));
+
+        case dockSailorParameters.enemyId:
+        case dockSailorParameters.advancedId:
+            return dockSailor.create(dockSailorParameters.resolve(data));
 
         case dorFailureParameters.enemyId:
         case dorFailureParameters.alphaId:
@@ -258,6 +285,9 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case fieldArmyShieldguardParameters.enemyId:
             return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
+
+        case frontlinePusherParameters.enemyId:
+            return frontlinePusher.create(frontlinePusherParameters.resolve(data));
 
         case frostDroneParameters.enemyId:
             return frostDrone.create(frostDroneParameters.resolve(data));
@@ -319,6 +349,15 @@ function createDefinition(data: EnemyData): UnitDefinition {
 
         case mudrockColossusParameters.enemyId:
             return mudrockColossus.create(mudrockColossusParameters.resolve(data));
+
+        case pathfinderBreakerParameters.enemyId:
+            return pathfinderBreaker.create(pathfinderBreakerParameters.resolve(data));
+
+        case pathfinderMessengerParameters.enemyId:
+            return pathfinderMessenger.create(pathfinderMessengerParameters.resolve(data));
+
+        case pathfinderSniperParameters.enemyId:
+            return pathfinderSniper.create(pathfinderSniperParameters.resolve(data));
 
         case possessedHeavyDefenderParameters.enemyId:
             return possessedHeavyDefender.create(possessedHeavyDefenderParameters.resolve(data));

@@ -76,7 +76,6 @@ test('walking enemy content binds configured combat attributes without interpret
   assert.equal(regenerating.elemental.elementResistance.default, 30);
   assert.equal(regenerating.elemental.damageResistance.default, 45);
   assert.equal(regenerating.blockable.volume, 1);
-  assert.throws(() => houndParameters(0, { attributes: { fearedImmune: { m_defined: true, m_value: true } } }), /unsupported enemy immunity fearedImmune/);
   assert.throws(() => houndParameters(0, { prefabKey: { m_defined: true, m_value: 'enemy_1000_gopro_variant' } }), /unsupported enemy prefab/);
   assert.throws(() => houndParameters(0, { motion: { m_defined: true, m_value: 'FLY' } }), /unsupported enemy motion/);
 });

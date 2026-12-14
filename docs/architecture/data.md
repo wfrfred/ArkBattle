@@ -71,9 +71,10 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 [selectEnemyData(raw, level, overwrittenData)](../../src/data/enemy-database.ts) 按等级 0、指定等级、关卡覆写的顺序选择资料。返回的 `EnemyData` 保留实际 ID、等级和原始 `layers`，并将 `m_defined` 生效的普通字段和属性分别合并到 `fields` 与 `attributes`。技能、天赋黑板与 SP 资料仍由相关内容按需读取原始层。
 
 - [家族解析器](../content/enemies/README.md)的 `resolve(data)` 只产出本体 `create(parameters)` 所需参数。家族声明支持的完整 ID 及其对应的 Prefab，保留实际 ID 作为本体身份。基础属性读取与这层映射独立。只有选用攻击时钟的家族才读取攻速并要求正的基础攻击间隔。按本体运动方式读取步行或飞行速度，受力重量单独读取。需要天赋参数的家族通过 [readTalentBlackboard](../../src/content/enemies/common/parameters.ts) 从原始层按键合并，后层只替换给出的键。
+- [技能资料](../../src/content/enemies/common/parameters.ts)按实际绑定读取。`readSingleSkill` 取最后一个提供 `skills` 的资料层，要求仅有一项且 `prefabKey` 匹配。`readSkillBlackboard` 解析已选技能的黑板。`readSpData` 独立取最后一个提供 `spData` 的资料层。多技能绑定由家族决定，同名技能可能出现在不同模式中。
 - [关卡解析器](../../src/content/level/enemy.ts)复用同一份 `EnemyData`，用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 与 `lifePointLoss`。这两项随 Definition 交给出兵编译，直接构造 Unit 无需提供。普通出怪同步出生，非零旧出生延迟仍拒绝。原始敌人引用的 `useDb` 必须为 true，规范化引用无需保留它。
 
-[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。运动方式未定义时按步行处理，飞行需显式声明。合并后的 `silenceImmune`、`sleepImmune`、`stunImmune`、`frozenImmune`、`levitateImmune` 分别控制沉默、沉睡、眩晕、冻结、浮空免疫。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
+[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。运动方式未定义时按步行处理，飞行需显式声明。合并后的 `silenceImmune`、`sleepImmune`、`stunImmune`、`frozenImmune`、`levitateImmune` 分别控制沉默、沉睡、眩晕、冻结、浮空免疫。`fearedImmune`、`attractImmune`、`palsyImmune`、`disarmedCombatImmune` 分别控制恐惧、诱导、麻痹、战栗免疫。麻痹免疫与震颤免疫各自独立。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
 
 ## 路线静态资料
 

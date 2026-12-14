@@ -1,16 +1,24 @@
 import { Vec2 } from "../../../core/common/vector.js";
 import { install } from "../../../core/effect/index.js";
 import {
+    attractImmunity,
+    fearImmunity,
     frozenImmunity,
     levitateImmunity,
+    paralysisImmunity,
     silenceImmunity,
     sleepImmunity,
     stunImmunity,
+    trembleImmunity,
     type ImmunityDefinition,
 } from "../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../core/hook.js";
 import { entered, ref, update } from "../../../core/unit/index.js";
-import { hasAction, hasExecution } from "../../../core/unit/capability/action/index.js";
+import {
+    hasAction,
+    hasExecution,
+    setCooldown,
+} from "../../../core/unit/capability/action/index.js";
 import { fromVector, hasFacing, turn } from "../../../core/unit/capability/facing/index.js";
 import {
     hasLocomotion,
@@ -26,6 +34,10 @@ const immunityEffects: Record<Immunity, ImmunityDefinition> = {
     STUN: stunImmunity,
     FROZEN: frozenImmunity,
     LEVITATE: levitateImmunity,
+    FEAR: fearImmunity,
+    ATTRACT: attractImmunity,
+    PARALYSIS: paralysisImmunity,
+    TREMBLE: trembleImmunity,
 };
 
 export function innateImmunities(immunities: readonly Immunity[]) {
@@ -53,6 +65,24 @@ export function innateImmunities(immunities: readonly Immunity[]) {
     }
 
     return hooks;
+}
+
+export function initialCooldown(actionId: string, ticks: number): Hooks {
+    return Hooks.empty().set(entered, {
+        id: `enemy/initial-cooldown/${actionId}`,
+        priority: 0,
+        invoke(battle, self) {
+            if (hasAction(self)) {
+                const action = self.action.actions.get(actionId)!;
+                battle = setCooldown(battle, ref(action), {
+                    periodTicks: ticks,
+                    readyAtTick: battle.tick + ticks,
+                });
+            }
+
+            return { state: battle, value: undefined };
+        },
+    });
 }
 
 const castingRestriction: Restriction = {
