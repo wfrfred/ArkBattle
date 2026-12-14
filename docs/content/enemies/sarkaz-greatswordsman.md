@@ -8,7 +8,7 @@
 
 两型均保留精英阶级与 `sarkaz` 标签。基础型支持数据库等级 0、1，组长支持等级 0。
 
-[攻击程序](../../../src/content/enemies/sarkaz-greatswordsman/action.ts)按[阻挡关系身份](../../architecture/blocking.md#状态与关系身份)识别接战。新关系建立后若能立即起手，使用 45 帧的 Attack，在第 27 帧命中。续击或接战时尚在冷却的延后起手使用 33 帧的 Attack_NoPre，在第 15 帧命中。两种动作均为单目标物理近战，基础周期 60 Tick，缩放上限 1。[原生绑定与取舍](../../research/cases/07-action-timing-and-animation.md#萨卡兹大剑手的接战首击) · [连续接战验收](../../../test/content/enemies/sarkaz-greatswordsman.test.js)
+[攻击程序](../../../src/content/enemies/sarkaz-greatswordsman/action.ts)按[阻挡关系身份](../../architecture/blocking.md#状态与关系身份)识别接战。新关系建立后若能立即起手，使用 45 帧的 Attack，在第 27 帧命中。续击或接战时尚在冷却的延后起手使用 33 帧的 Attack_NoPre，在第 15 帧命中。两种动作均为单目标物理近战，基础周期 60 Tick，缩放上限 1。[原生绑定与取舍](../../research/cases/07-action-timing-and-animation.md#萨卡兹大剑手的接战首击) · [持续受阻与冷却中重新接战验收](../../../test/content/enemies/sarkaz-greatswordsman.test.js)
 
 ## 卫戍协议入口
 

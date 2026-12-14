@@ -8,7 +8,7 @@
 
 [客户端配置](../../research/evidence/enemy-e5-a-20261211/config.json)中，Default 模式的 `_combat` 对阻挡者发动单目标物理近战。客户端 26-11-27 的 Attack 动画占用 30 帧，OnAttack 在第 14 帧，映射速度 1，缩放上限 1.1。
 
-数据库 0 级的 `hpRecoveryPerSec` 为 200。Vitality 按合并后的属性[自然回复并在满血时封顶](../../../test/content/enemies/possessed-heavy-defender.test.js)。本体没有复生能力。
+数据库 0 级的 `hpRecoveryPerSec` 为 200。[验收用例](../../../test/content/enemies/possessed-heavy-defender.test.js)通过关卡解析器按 ID 构造本体，验证受伤后一秒自然回复 200 HP。本体没有复生能力。
 
 ## 入口边界
 

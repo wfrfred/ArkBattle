@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
-import { calculateOffset } from "../../../dist/core/battle/blocking/index.js";
+import { acquire, calculateOffset, relations, release } from "../../../dist/core/battle/blocking/index.js";
 import { step } from "../../../dist/core/battle/index.js";
 import { hasExecution } from "../../../dist/core/unit/capability/action/index.js";
 import { blocker } from "../../../dist/core/unit/capability/blocking/index.js";
@@ -11,7 +11,7 @@ import { enemyDatabase } from "../../helpers/enemy-database.js";
 import { advanceTo, advanceUntil, target } from "../../helpers/scenario.js";
 import { spawn } from "../../helpers/unit.js";
 
-test("the Sarkaz Greatswordsman drops its opening windup on consecutive attacks", () => {
+test("the Sarkaz Greatswordsman skips its opening windup on follow-ups and re-engagement during cooldown", () => {
     const { definition } = createEnemyResolver(enemyDatabase)({
         id: "enemy_1010_demon", level: 0, overwrittenData: null,
     });
@@ -31,7 +31,12 @@ test("the Sarkaz Greatswordsman drops its opening windup on consecutive attacks"
     const opening = step(beforeOpening, []);
     assert.equal(guard.ref.get(opening).vitality.health.hp, 9400);
 
-    const beforeFollowUp = advanceTo(opening, started.tick + 60 + 14);
-    assert.equal(guard.ref.get(beforeFollowUp).vitality.health.hp, 9400);
-    assert.equal(guard.ref.get(step(beforeFollowUp, [])).vitality.health.hp, 8800);
+    const cooling = advanceTo(opening, started.tick + 45);
+    const released = release(cooling, relations(cooling, enemy.ref));
+    const reengaged = acquire(released, guard.ref, enemy.ref);
+    for (const state of [cooling, reengaged]) {
+        const beforeFollowUp = advanceTo(state, started.tick + 60 + 14);
+        assert.equal(guard.ref.get(beforeFollowUp).vitality.health.hp, 9400);
+        assert.equal(guard.ref.get(step(beforeFollowUp, [])).vitality.health.hp, 8800);
+    }
 });

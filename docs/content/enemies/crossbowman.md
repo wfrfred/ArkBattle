@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-按[实际能力绑定](../../research/cases/07-action-timing-and-animation.md#8-弩手恢复移动与取消后摇)，受阻时使用近战，未受阻时使用[远程攻击](../../../src/content/enemies/crossbowman/action.ts)。两者各自计时，占用均为 30 帧，近战第 15 帧命中，远程第 16 帧发射[箭矢](../../../src/content/enemies/crossbowman/projectile.ts)。
+按[实际能力绑定](../../research/cases/07-action-timing-and-animation.md#8-弩手恢复移动与取消后摇)，受阻时近战直击阻挡者，未受阻时使用[远程攻击](../../../src/content/enemies/crossbowman/action.ts)选取范围内可选的普通地面目标。两者各自计时，0 级基础周期均为 72 Tick，动作占用均为 30 帧，近战第 15 帧命中，远程第 16 帧发射[箭矢](../../../src/content/enemies/crossbowman/projectile.ts)。
 
 ## 取舍与未核实项
 
