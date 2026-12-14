@@ -22,7 +22,7 @@ import {
     type Unit,
 } from "../../../../../core/unit/index.js";
 import { contactAura } from "../../../../common/aura.js";
-import { createInjurySpeed } from "../module.js";
+import { createInjurySpeed } from "./injury-speed.js";
 import type { Parameters } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 

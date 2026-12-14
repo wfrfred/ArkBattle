@@ -4,7 +4,7 @@
 
 - 基础（`wandermedic`）：同次治疗同时承担 HP 与 EP 恢复，EP 基数为攻击力×0.5，满血但缺 EP 的合格友方亦可入选（已实现；`char_4041_chnut` 的 `ep_heal_ratio`）。EP 不是按本次实际 HP 恢复量派生。
 - **WDM-X**：EP 比例增至0.6，已实现褐果、哈洛德和纯烬艾雅法拉（`uniequip_002_chnut` / `uniequip_002_harold` / `uniequip_002_agoat2`）；桑葚另有同值隐藏天赋 `10`，实际附件顺序不同。
-- **WDM-Y**：治疗范围存在累计元素损伤的友军时攻速+8，保留基础 EP 比例（`uniequip_003_agoat2`）。[module.ts](../../../../../src/content/operators/medic/wandering-medic/module.ts) 每 Tick 检查固定范围或全场内 DEFAULT 地面行动层友方。EP 受损或爆发恢复均可触发，人数不叠加，部署格高度不影响行动层。范围模式由干员决定，见 [Case 87](../../../../research/cases/87-eyjafjalla-elemental-healing-and-shared-barrier.md)。
+- **WDM-Y**：治疗范围存在累计元素损伤的友军时攻速+8，保留基础 EP 比例（`uniequip_003_agoat2`）。每 Tick 检查范围内 DEFAULT 地面行动层友方。EP 受损或爆发恢复均可触发，人数不叠加，部署格高度不影响行动层。局部与全场范围的切换由[纯烬艾雅法拉](eyjafjalla-the-hvit-aska.md)处理，见 [Case 87](../../../../research/cases/87-eyjafjalla-elemental-healing-and-shared-barrier.md)。
 
 ## 共享程序与边界
 
