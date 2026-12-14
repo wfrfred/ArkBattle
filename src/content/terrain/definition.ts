@@ -15,6 +15,11 @@ export interface InfectionParams {
     readonly durationTicks: number;
 }
 
+export interface SpeedupParams {
+    readonly attackSpeedBonus: number;
+    readonly moveSpeedMultiplier: number;
+}
+
 export interface MireParams {
     readonly stackIntervalTicks: number;
     readonly massThreshold: number;
@@ -47,6 +52,13 @@ export const normal = define<EmptyParams>("normal", () => undefined);
 export const hole = define<EmptyParams>("hole", () => undefined);
 
 export const smog = define<EmptyParams>("smog", () => undefined);
+
+export const grassland = define<EmptyParams>("grassland", () => undefined);
+
+export const speedup = define<SpeedupParams>("speedup", (params) => {
+    assertFiniteNumber(params.attackSpeedBonus, "speedup attack speed bonus");
+    assertNonnegativeNumber(params.moveSpeedMultiplier, "speedup movement multiplier");
+});
 
 export const infection = define<InfectionParams>("infection", (params) => {
     assertNonnegativeNumber(params.damage, "infection damage");

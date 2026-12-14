@@ -88,11 +88,10 @@ function terrainKind(terrain: Terrain): TerrainKind {
     if (terrain.definition === terrains.smog) {
         return "SMOG";
     }
-
-    if ("grassland" in terrains && terrain.definition === terrains.grassland) {
+    if (terrain.definition === terrains.grassland) {
         return "GRASSLAND";
     }
-    if ("speedup" in terrains && terrain.definition === terrains.speedup) {
+    if (terrain.definition === terrains.speedup) {
         return "SPEEDUP";
     }
 

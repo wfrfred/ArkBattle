@@ -17,6 +17,8 @@ import {
     normal,
     hole,
     infection,
+    grassland,
+    speedup,
     mire,
     deepsea,
     smog,
@@ -249,15 +251,26 @@ function parseTile(
         };
     }
 
+    function parameter(key: string): number {
+        const result = blackboardValue(blackboard, key);
+        consumed.add(key);
+
+        return result;
+    }
+
     switch (tileKey) {
-        case "tile_infection": {
-            function parameter(key: string): number {
-                const result = blackboardValue(blackboard, key);
-                consumed.add(key);
+        case "tile_duel_grassland":
+            return finish(grassland.create({}));
 
-                return result;
-            }
+        case "tile_speedup":
+            return finish(
+                speedup.create({
+                    attackSpeedBonus: parameter("attack_speed"),
+                    moveSpeedMultiplier: parameter("move_speed"),
+                }),
+            );
 
+        case "tile_infection":
             return finish(
                 infection.create({
                     damage: parameter("damage"),
@@ -266,7 +279,6 @@ function parseTile(
                     durationTicks: secondsToTicks(parameter("duration"), "infection duration"),
                 }),
             );
-        }
 
         case "tile_mire":
             if (options.mire === null) {

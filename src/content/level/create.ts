@@ -14,7 +14,7 @@ import { secondsToTicks } from "../../core/tick.js";
 import { boolean, denseArray, record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
 import { createTerrainEffect } from "../terrain/controller.js";
-import { infection, hole, smog } from "../terrain/definition.js";
+import { infection, hole, smog, grassland, speedup } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
 import { parsePredefined } from "./predefined.js";
 import { createEnemyResolver } from "./enemy.js";
@@ -144,7 +144,7 @@ export function createLevel(
         tileDeploymentPrefabs: sources.tileDeploymentPrefabs,
     });
 
-    for (const terrain of [infection, smog, hole]) {
+    for (const terrain of [infection, smog, grassland, speedup, hole]) {
         if (map.tiles.values().some((tile) => tile.definition.terrain.definition === terrain)) {
             initialEffects.push(
                 initialEffect({

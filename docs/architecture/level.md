@@ -17,6 +17,8 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 `createLevel` 只装配关卡自身的输入，不接收或解析编队。Sources 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
 
+地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
+
 ## 出兵随机组与 Pack
 
 出兵编译只处理显式选择的主线 SPAWN 和指定 Branch 的完整 Phase。按原数组中非空 `randomSpawnGroupKey` 首次出现的顺序建组，每组按候选的 `weight` 抽一次。无组动作即使带权重也不消耗随机数。`randomSpawnGroupPackKey` 标识关联动作，允许成员分散在候选前后。组名与 Pack 名各自独立，缺失、null 和空串均按无键处理。

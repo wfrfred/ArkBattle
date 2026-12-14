@@ -6,9 +6,7 @@ import { createEnemyResolver } from "arkbattle/content/level/enemy.js";
 const mode = "mode_multi_abyss";
 const notes = {
     m05: ["未模拟风机效果"],
-    m09: ["草地按普通地板处理"],
     m10: ["未模拟炮击和符文效果"],
-    m12: ["加速地块按普通道路处理"],
 };
 const skipped = new Set(["trap_1112_acblzd", "trap_013_blower", "trap_196_cnnon"]);
 
@@ -19,13 +17,7 @@ function crop({ stageId, weight }, raw, source, tables) {
     const tiles = [];
     const map = mapData.map.slice(0, 5).map((row) => {
         assert.equal(row.length, 20, id);
-        return row.slice(2, 11).map((index) => {
-            let tile = mapData.tiles[index];
-            if (tile.tileKey === "tile_duel_grassland") tile = { ...tile, tileKey: "tile_floor" };
-            if (tile.tileKey === "tile_speedup")
-                tile = { ...tile, tileKey: "tile_road", blackboard: [] };
-            return tiles.push(tile) - 1;
-        });
+        return row.slice(2, 11).map((index) => tiles.push(mapData.tiles[index]) - 1);
     });
     const tokenInsts = [];
     assert(

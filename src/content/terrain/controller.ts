@@ -12,10 +12,19 @@ import type { Definition as EffectDefinition, Effect } from "../../core/effect/i
 
 import { hasLayer, resolveType } from "../../core/unit/capability/layer/capability.js";
 import * as presence from "../../core/unit/capability/presence/index.js";
-import { side } from "../../core/unit/capability/classification/index.js";
+import { hasLocomotion } from "../../core/unit/capability/locomotion/index.js";
+import { hasTargetable } from "../../core/unit/capability/targetable/capability.js";
+import { living } from "../../core/unit/capability/vitality/index.js";
+import { hasProfession, side } from "../../core/unit/capability/classification/index.js";
 import { invisible } from "../../core/effects/visibility.js";
 import * as terrain from "./definition.js";
-import { createDeepseaEffect, createInfectionEffect, createMireEffect } from "./effects.js";
+import {
+    createDeepseaEffect,
+    createInfectionEffect,
+    createMireEffect,
+    createSpeedupContact,
+} from "./effects.js";
+import { grasslandContact } from "./grassland.js";
 
 const enemySide = side("ENEMY");
 const allySide = side("ALLY");
@@ -40,6 +49,31 @@ function selectGroundUnit(unit: Unit): Unit | undefined {
 
 function selectGroundEnemy(unit: Unit): Unit | undefined {
     return enemySide(unit) ? selectGroundUnit(unit) : undefined;
+}
+
+function selectGrasslandUnit(unit: Unit) {
+    if (!hasTargetable(unit) || (!allySide(unit) && !enemySide(unit))) {
+        return undefined;
+    }
+
+    const walking = hasLocomotion(unit)
+        ? unit.locomotion.mode === "WALK"
+        : selectGroundUnit(unit) !== undefined;
+
+    return walking ? unit : undefined;
+}
+
+function selectSpeedupUnit(unit: Unit): Unit | undefined {
+    if (!living(unit) || selectGroundUnit(unit) === undefined) {
+        return undefined;
+    }
+    if (enemySide(unit)) {
+        return unit;
+    }
+
+    return allySide(unit) && hasProfession(unit) && unit.definition.profession.base !== "TRAP"
+        ? unit
+        : undefined;
 }
 
 function scan<P extends object, H extends Unit>(
@@ -366,6 +400,24 @@ export function createTerrainEffect(
 ): TerrainControllerDefinition {
     if (definition === terrain.infection) {
         return createInfectionController(indices);
+    }
+    if (definition === terrain.speedup) {
+        return createContinuousController(
+            "terrain/speedup/controller",
+            indices,
+            terrain.speedup,
+            selectSpeedupUnit,
+            createSpeedupContact,
+        );
+    }
+    if (definition === terrain.grassland) {
+        return createContinuousController(
+            "terrain/grassland/controller",
+            indices,
+            terrain.grassland,
+            selectGrasslandUnit,
+            () => grasslandContact,
+        );
     }
     if (definition === terrain.mire) {
         return createContinuousController(

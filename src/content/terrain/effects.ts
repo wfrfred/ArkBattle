@@ -19,7 +19,7 @@ import { hasVitality } from "../../core/unit/capability/vitality/index.js";
 import { side } from "../../core/unit/capability/classification/index.js";
 import * as modifier from "../../core/common/modifier.js";
 import { TICKS_PER_SECOND } from "../../core/tick.js";
-import type { DeepseaParams, InfectionParams, MireParams } from "./definition.js";
+import type { DeepseaParams, InfectionParams, MireParams, SpeedupParams } from "./definition.js";
 
 const enemySide = side("ENEMY");
 
@@ -28,6 +28,10 @@ interface Modifiers {
     readonly attackSpeed: modifier.Modifier | null;
     readonly movementSpeed: modifier.Modifier | null;
 }
+
+export type SpeedupEffect = Effect<object, Unit>;
+
+export type SpeedupDefinition = Definition<object, Unit>;
 
 export type InfectionState = timer.PeriodicTimer;
 
@@ -113,6 +117,51 @@ function damage(battle: BattleState, host: Ref<Unit>, amount: number, nature: Na
     });
 
     return deal(battle, request).state;
+}
+
+export function createSpeedupContact(params: SpeedupParams): SpeedupDefinition {
+    const bonus = createSpeedupEffect(params);
+
+    return {
+        id: "terrain/speedup/contact",
+        group: null,
+        initialize: () => ({}),
+        onEnable(battle, self) {
+            return effects.install(battle, self.ref.host, bonus, {
+                source: null,
+                scopes: [],
+                expiration: { type: "INFINITE" },
+                enabled: true,
+                resistable: false,
+                durable: false,
+            }).state;
+        },
+    };
+}
+
+function createSpeedupEffect(params: SpeedupParams): SpeedupDefinition {
+    return {
+        id: "terrain/speedup",
+        group: { type: "UNIQUE", id: "terrain/speedup" },
+        initialize: () => ({}),
+        onEnable(battle, self) {
+            const enemy = enemySide(self.ref.host.get(battle)!);
+
+            return changeModifiers(battle, self.ref.host, `terrain/${self.id}`, {
+                attack: null,
+                attackSpeed: enemy ? null : modifier.create({ addition: params.attackSpeedBonus }),
+                movementSpeed: enemy
+                    ? modifier.create({ finalScaler: params.moveSpeedMultiplier })
+                    : null,
+            });
+        },
+        onDisable: (battle, self) =>
+            changeModifiers(battle, self.ref.host, `terrain/${self.id}`, {
+                attack: null,
+                attackSpeed: null,
+                movementSpeed: null,
+            }),
+    };
 }
 
 export function createInfectionEffect(params: InfectionParams): InfectionDefinition {

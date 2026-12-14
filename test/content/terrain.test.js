@@ -21,6 +21,7 @@ import { initialize, initialUnit, initialEffect, step } from "../../dist/core/ba
 import { updateTile } from "../../dist/core/battle/battlefield.js";
 import { actionCapability } from "../helpers/actions.js";
 import { ref as executionRef, finish } from "../../dist/core/unit/capability/action/index.js";
+import { resolve } from "../../dist/core/unit/attribute.js";
 import { resolveAttack } from "../../dist/core/unit/capability/offense/index.js";
 import { resolveSpeed } from "../../dist/core/unit/capability/action/timing.js";
 import { damage } from "../../dist/core/battle/targeting/index.js";
@@ -396,6 +397,58 @@ test("smog keeps allied ground and airborne units invisible through blocking unt
     battle = step(move(battle, 0, 1), []);
     assert.equal(visible(battle), true);
     assert.equal(visible(battle, 2), false);
+});
+
+test("grassland reveals only the blocked enemy and restores stealth on release until exit", () => {
+    const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0, -2, 2), restrictions: [] };
+    const actor = { vitality: combat.vitality, targetable, tags: { groups: [], filters: [] } };
+    const { battle: initial } = setup([terrain.grassland.create({}), terrain.normal.create({})], [
+        unit(1, { ...actor, side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] },
+            blocker: { calculateOffset, capacity: 1, rule: { ...blocker.ground, radius: 0.7 }, restrictions: [] } }),
+        unit(0, { ...actor, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, layer: { type: "GROUND" },
+            blockable: { volume: 1, restrictions: [] } }),
+    ], [terrain.grassland]);
+    const visible = (state, id) => damage(current(state, 1 - id))(state)(current(state, id));
+    let battle = step(initial, []);
+    assert.equal(visible(battle, 1), false);
+    battle = step(move(battle, 0, 0), []);
+    assert.equal(visible(battle, 0), false);
+    assert.equal(visible(battle, 1), true);
+    battle = step(move(battle, 0, 1), []);
+    assert.equal(visible(battle, 1), false);
+    assert.equal(visible(battle, 0), true);
+    battle = step(move(battle, 1, 1), []);
+    assert.equal(visible(battle, 1), true);
+});
+
+test("speedup survives exit and re-entry without stacking, then renews after a clear", () => {
+    const speedup = terrain.speedup.create({ attackSpeedBonus: 25, moveSpeedMultiplier: 1.5 });
+    const enemy = {
+        ...combat, side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
+        locomotion: { speed: attribute(1), halfBodyWidth: 0.1,
+            steeringParameters: { steeringFactor: 1, maxSteeringForce: 1 } },
+    };
+    const { battle: initial } = setup([speedup, terrain.normal.create({})], [
+        unit(0, { ...combat, side: { value: "ALLY" }, tags: { groups: [], filters: [] },
+            profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] } }),
+        unit(0, { ...enemy, layer: { type: "GROUND" } }),
+        unit(0, { ...enemy, layer: { type: "AIR" } }),
+    ], [terrain.speedup]);
+    function speed(battle, id) {
+        const self = current(battle, id);
+        return resolve(self.definition.locomotion.speed, self.locomotion.speed, battle, self);
+    }
+    let battle = step(initial, []);
+    assert.equal(attackSpeed(battle, 1), 100);
+    assert.equal(speed(battle, 2), 1);
+    for (const col of [1, 0]) {
+        battle = step(move(move(battle, 0, col), 1, col), []);
+        assert.equal(attackSpeed(battle), 125);
+        assert.equal(speed(battle, 1), 1.5);
+    }
+    battle = effects.clear(battle, units.ref(current(battle, 1)));
+    assert.equal(speed(battle, 1), 1);
+    assert.equal(speed(step(battle, []), 1), 1.5);
 });
 
 test("terrain contact is detected from the actual route position", () => {
