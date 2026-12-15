@@ -1,5 +1,6 @@
 import { isContentEvent, type State as BattleState } from "arkbattle/core/battle/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
@@ -10,7 +11,7 @@ import {
     skillStartupEnded,
 } from "arkbattle/content/common/actions/event.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "../spine/frame.js";
-import { unitKeyForId } from "./battle.js";
+import { projectileKeyForId, unitKeyForId } from "./battle.js";
 
 export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => number | null;
 
@@ -135,6 +136,7 @@ export class SpineProjection {
     private current: BattleState;
     private units: readonly SpineUnitFrame[];
     private cues: SpineCue[] = [];
+    private launchTimes: Record<string, number> = {};
     private revision = 0;
 
     constructor(
@@ -149,6 +151,7 @@ export class SpineProjection {
         this.current = state;
         this.units = projectSpineUnits(state, state, this.resolveSkillSlot);
         this.cues = [];
+        this.launchTimes = {};
         this.revision += 1;
     }
 
@@ -157,6 +160,14 @@ export class SpineProjection {
             return;
         }
         this.cues.push(...extractSpineCues(this.current, state));
+        if (state.execution.nextProjectileId !== this.current.execution.nextProjectileId) {
+            for (const shot of allProjectiles(state)) {
+                if (!shot.ref.get(this.current)) {
+                    this.launchTimes[projectileKeyForId(shot.id)] =
+                        this.current.tick / TICKS_PER_SECOND;
+                }
+            }
+        }
         this.units = projectSpineUnits(this.current, state, this.resolveSkillSlot);
         this.current = state;
     }
@@ -174,8 +185,10 @@ export class SpineProjection {
             revision: this.revision,
             units: this.units,
             cues: this.cues,
+            launchTimes: this.launchTimes,
         };
         this.cues = [];
+        this.launchTimes = {};
 
         return result;
     }

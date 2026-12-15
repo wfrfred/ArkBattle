@@ -266,8 +266,12 @@ function unitRole(unit: Unit): UnitRole {
     return base === "TRAP" ? "DEVICE" : "OPERATOR";
 }
 
-export function projectUnitAnchor(unit: Unit): UnitAnchor {
+export function projectUnitAnchor(unit: Unit): Required<UnitAnchor> {
     return {
+        key: unitKeyForId(unit.ref.id),
+        definitionId: unit.definition.id,
+        deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
+        horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
         position: unit.position,
         layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
         role: unitRole(unit),
@@ -279,6 +283,10 @@ export function projectUnitAnchor(unit: Unit): UnitAnchor {
 
 export function unitKeyForId(id: number): string {
     return `unit:${id}`;
+}
+
+export function projectileKeyForId(id: number): string {
+    return `proj:${id}`;
 }
 
 /**
@@ -297,10 +305,8 @@ export function projectBattleSnapshot(
             continue;
         }
 
-        const key = unitKeyForId(unit.ref.id);
-        unitKeys.set(unit.ref, key);
-
         const anchor = projectUnitAnchor(unit);
+        unitKeys.set(unit.ref, anchor.key);
 
         const hp = hasVitality(unit)
             ? {
@@ -372,9 +378,7 @@ export function projectBattleSnapshot(
         }
 
         units.push({
-            key,
             id: unit.ref.id,
-            definitionId: unit.definition.id,
             label: resolveLabel(unit.definition.id),
             ...anchor,
             rank: hasRank(unit) ? unit.definition.rank.value : null,
@@ -383,8 +387,6 @@ export function projectBattleSnapshot(
                 anchor.role === "OPERATOR" && hasProfession(unit)
                     ? unit.definition.profession.base
                     : null,
-            deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
-            horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
             present: isPresent(unit),
             radius: unitRadius(unit),
             hp,
@@ -404,10 +406,11 @@ export function projectBattleSnapshot(
 
         // Content owns projectile state. Only references identical to live units are anchors.
         const { state } = projectile;
-        const sourceKey = "source" in state ? unitKeys.get(state.source) : undefined;
+        const source = "source" in state ? state.source : "host" in state ? state.host : undefined;
+        const sourceKey = unitKeys.get(source);
         const targetKey = "target" in state ? unitKeys.get(state.target) : undefined;
         projectiles.push({
-            key: `proj:${projectile.id}`,
+            key: projectileKeyForId(projectile.id),
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,

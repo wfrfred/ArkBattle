@@ -1,11 +1,17 @@
 import * as THREE from "three";
-import type { UnitView, WorldCoord } from "../scene/index.js";
+import type { ProjectileView, UnitAnchor, UnitView, WorldCoord } from "../scene/index.js";
+import { worldToThree } from "../stage/space.js";
 import { TacticalUnitRenderer, unitOpacity, type UnitRenderer } from "../stage/unit-renderer.js";
 import { ActorAnimation } from "./animation.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "./frame.js";
 import { createAueSpineRuntime } from "./aue-runtime.js";
 import type { SpineActor, SpineRuntime } from "./runtime.js";
-import { loadSpineResources, type SpineResource, type SpineResources } from "./resources.js";
+import {
+    loadSpineResources,
+    type SpineMount,
+    type SpineResource,
+    type SpineResources,
+} from "./resources.js";
 
 export interface SpineRendererOptions {
     /** Caller-hosted normalized manifest and assets; nothing is bundled by ArkBattle. */
@@ -30,6 +36,44 @@ interface DepartingActor {
     readonly animation: ActorAnimation;
 }
 
+function modelFor(resources: SpineResources, unit: UnitAnchor): SpineResource | undefined {
+    const variants = unit.definitionId && resources.resolve(unit.definitionId);
+    if (!variants) {
+        return undefined;
+    }
+    return unit.deployDirection === "UP" ? (variants.back ?? variants.front) : variants.front;
+}
+
+function mountPosition(
+    unit: UnitAnchor,
+    baseY: number,
+    resource: SpineResource,
+    point: SpineMount,
+    actor: SpineActor | null | undefined,
+    pose: "current" | "strike",
+): THREE.Vector3 {
+    if (point.bone && actor?.bonePosition) {
+        const position = actor.bonePosition(point.bone, pose);
+        if (position) {
+            return position;
+        }
+    }
+    const [x, y, z] = point.offset;
+    const left = (unit.horizontalFacing ?? unit.deployDirection) === "LEFT";
+    return worldToThree(unit.position, baseY).addScaledVector(
+        new THREE.Vector3(left ? -x : x, y, z),
+        resource.modelScale ?? 1,
+    );
+}
+
+function mountSeed(key: string, attack: number): number {
+    let hash = 2166136261;
+    for (const character of `${key}/${attack}`) {
+        hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+    }
+    return (hash ^ (hash >>> 16)) >>> 0;
+}
+
 /** Optional body renderer. Tactical shell, positioning, selection and fallback remain shared. */
 export class SpineUnitRenderer implements UnitRenderer {
     readonly group = new THREE.Group();
@@ -42,6 +86,7 @@ export class SpineUnitRenderer implements UnitRenderer {
     private resources: SpineResources | null = null;
     private runtime: SpineRuntime | null = null;
     private frame: SpineFrame | null = null;
+    private launchTimes: SpineFrame["launchTimes"];
     private revision: number | null = null;
     private lastTime: number | null = null;
     private disposed = false;
@@ -86,6 +131,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         camera?: THREE.Camera,
     ): void {
         const frame = this.frame;
+        this.launchTimes = frame?.launchTimes;
         this.frame = null;
         const time = frame?.timeSeconds ?? (this.lastTime ?? 0) + Math.max(0, dtSeconds);
         const reset = frame !== null && frame.revision !== this.revision;
@@ -111,11 +157,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             frame?.units.map((unit) => [unit.unitKey, unit]),
         );
         for (const unit of present.values()) {
-            const variants = this.resources!.resolve(unit.definitionId);
-            const resource =
-                unit.deployDirection === "UP"
-                    ? (variants?.back ?? variants?.front)
-                    : variants?.front;
+            const resource = modelFor(this.resources!, unit);
             const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);
             if (entry !== undefined && (entry.resource !== resource || entry.preview !== preview)) {
@@ -217,6 +259,37 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     headHeightOffset(unit: UnitView): number {
         return this.shell.headHeightOffset(unit);
+    }
+
+    launchAnchor(unit: UnitView, shot: ProjectileView, baseY: number): THREE.Vector3 | null {
+        const entry = this.actors.get(unit.key);
+        const mounts = entry?.resource.mounts;
+        if (!entry || !mounts) {
+            return null;
+        }
+        const groups = mounts.projectiles;
+        const group = groups && Object.hasOwn(groups, shot.kind) ? groups[shot.kind] : undefined;
+        let point = mounts.muzzle;
+        if (group?.points.length) {
+            const index = entry.animation?.attackIndex ?? 0;
+            const choice = group.random ? mountSeed(unit.key, index) : index;
+            point = group.points[choice % group.points.length];
+        }
+        if (!point) {
+            return null;
+        }
+        const time = this.launchTimes?.[shot.key] ?? this.lastTime ?? 0;
+        const pose = entry.animation?.launchPose(time) ?? "current";
+        return mountPosition(unit, baseY, entry.resource, point, entry.actor, pose);
+    }
+
+    hitAnchor(unit: UnitAnchor, baseY: number): THREE.Vector3 | null {
+        const entry = unit.key === undefined ? undefined : this.actors.get(unit.key);
+        const resource = entry?.resource ?? (this.resources && modelFor(this.resources, unit));
+        const point = resource?.mounts?.hit;
+        return resource && point
+            ? mountPosition(unit, baseY, resource, point, entry?.actor, "current")
+            : null;
     }
 
     headAnchor(unit: UnitView, camera: THREE.Camera): THREE.Vector3 | null {

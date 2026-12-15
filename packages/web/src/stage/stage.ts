@@ -6,7 +6,7 @@ import { HudLayer } from "./hud-layer.js";
 import { OverlayRenderer } from "./overlay-mesh.js";
 import { PointerController } from "./pointer.js";
 import { ProjectileLayout, type ProjectilePose } from "./projectiles.js";
-import { TacticalUnitRenderer, type UnitRenderer } from "./unit-renderer.js";
+import { TacticalUnitRenderer, type UnitMounts, type UnitRenderer } from "./unit-renderer.js";
 
 export interface EffectRenderer {
     readonly group: THREE.Group;
@@ -16,6 +16,7 @@ export interface EffectRenderer {
         shots: readonly ProjectilePose[],
         surfaceHeightAt: (world: WorldCoord) => number,
         camera: THREE.Camera,
+        mounts?: UnitMounts,
     ): ReadonlySet<string>;
     dispose(): void;
 }
@@ -140,9 +141,16 @@ export class BoardStage {
 
         this.surface.sync(scene.map);
         const surfaceHeightAt = (world: WorldCoord) => this.surface.surfaceHeightAt(world);
-        const shots = this.projectiles.place(scene, surfaceHeightAt, this.camera.camera);
-        this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, this.camera.camera);
-        const rendered = this.effects?.sync(scene, shots, surfaceHeightAt, this.camera.camera);
+        const camera = this.camera.camera;
+        this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, camera);
+        const shots = this.projectiles.place(scene, surfaceHeightAt, camera, this.unitRenderer);
+        const rendered = this.effects?.sync(
+            scene,
+            shots,
+            surfaceHeightAt,
+            camera,
+            this.unitRenderer,
+        );
         this.overlays.sync(
             scene.overlay,
             scene.units,

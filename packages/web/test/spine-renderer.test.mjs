@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as THREE from "three";
-import { SpineUnitRenderer } from "arkbattle-web/spine";
+import { SpineUnitRenderer, loadSpineResources } from "arkbattle-web/spine";
 
 const resource = {
     skeleton: "model.skel",
@@ -104,10 +104,11 @@ function unit(key = "u:1", definitionId = "model", overrides = {}) {
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const surface = () => 0;
-function frame(renderer, units, timeSeconds, cues = [], revision = 1) {
+function frame(renderer, units, timeSeconds, cues = [], revision = 1, launchTimes) {
     renderer.setFrame({
         timeSeconds,
         revision,
+        launchTimes,
         units: units.map((u) => ({
             unitKey: u.key,
             attackIntervalSeconds: 0.25,
@@ -153,6 +154,37 @@ test("optional Spine renderer retains tactical picking with missing art or faile
     assert.equal(runtime.actors.length, 0);
     renderer.dispose();
     assert.equal(runtime.disposed, true);
+});
+
+test("a volley samples the strike together, delayed shots follow the pose and missing bones use mirrored offsets", async t => {
+    const runtime = fakeRuntime();
+    const mounts = {
+        muzzle: { bone: "Muzzle", offset: [1, 0, 0] },
+        hit: { bone: "absent", offset: [0.5, 0.25, -0.5] },
+        projectiles: { special: { points: [{ offset: [0, 1, 0] }, { offset: [0, 2, 0] }] } },
+    };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "https://example.test/",
+        loadResources: base => loadSpineResources(base, async () =>
+            Response.json({ units: { model: { front: { ...resource, mounts } } } })),
+        loadRuntime: () => runtime,
+    });
+    t.after(() => renderer.dispose());
+    await flush();
+    const source = unit();
+    const launch = (key, kind = "normal") => renderer.launchAnchor(source, { key, kind }, 0).toArray();
+    frame(renderer, [source], 0);
+    await flush();
+    runtime.actors[0].bonePosition = (bone, pose) =>
+        bone === "Muzzle" ? new THREE.Vector3(pose === "strike" ? -2 : -3, 1, 0) : null;
+    frame(renderer, [source], 1.2, [{ type: "ATTACK_STARTED", timeSeconds: 1 }], 1,
+        { a: 1.1, b: 1.1, c: 1.2 });
+    assert.deepEqual([launch("a"), launch("b")], [[-2, 1, 0], [-2, 1, 0]]);
+    assert.deepEqual(launch("c"), [-3, 1, 0]);
+    assert.deepEqual(launch("d", "special"), [0, 1, 0]);
+    frame(renderer, [source], 2, [{ type: "ATTACK_STARTED" }]);
+    assert.deepEqual(launch("e", "special"), [0, 2, 0]);
+    assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
 });
 
 test("Spine uses ordered cues, simulation time, fallback shell and timeline reset", async () => {

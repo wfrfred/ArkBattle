@@ -31,4 +31,6 @@ export interface SpineFrame {
     readonly revision: number;
     readonly units: readonly SpineUnitFrame[];
     readonly cues: readonly SpineCue[];
+    /** Launch seconds by projectile key, including ticks batched into one display frame. */
+    readonly launchTimes?: Readonly<Record<string, number>>;
 }

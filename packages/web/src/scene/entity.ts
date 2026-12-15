@@ -123,7 +123,8 @@ export type FloatingEventTone =
 export type UnitAnchor = Pick<
     UnitSnapshot,
     "position" | "layer" | "role" | "side" | "tile" | "occupancySlot"
->;
+> &
+    Partial<Pick<UnitSnapshot, "key" | "definitionId" | "deployDirection" | "horizontalFacing">>;
 
 export interface ImpactEvent {
     readonly type: "IMPACT";

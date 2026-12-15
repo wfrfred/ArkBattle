@@ -2,18 +2,26 @@ import * as THREE from "three";
 import type {
     FacingDirection,
     OccupancySlot,
+    ProjectileView,
+    UnitAnchor,
     UnitView,
     UnitVisualKind,
     WorldCoord,
 } from "../scene/index.js";
 import { GRAPHIC, SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
 
+/** World-space points on the bodies drawn by the most recent sync. */
+export interface UnitMounts {
+    launchAnchor?(unit: UnitView, shot: ProjectileView, baseY: number): THREE.Vector3 | null;
+    hitAnchor?(unit: UnitAnchor, baseY: number): THREE.Vector3 | null;
+}
+
 /**
  * Pluggable renderer boundary for battlefield units.
  * Phase 1 uses stylized 3D tactical figures; Phase 2 swaps in a Spine 3.8
  * renderer implementing this exact interface with zero stage/mode changes.
  */
-export interface UnitRenderer {
+export interface UnitRenderer extends UnitMounts {
     readonly group: THREE.Group;
     sync(
         units: readonly UnitView[],

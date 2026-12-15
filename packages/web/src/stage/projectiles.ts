@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { BoardScene, UnitSide, UnitView, WorldCoord } from "../scene/index.js";
-import { chestAt, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
+import { chestAt, supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "./space.js";
+import type { UnitMounts } from "./unit-renderer.js";
 
 export interface ProjectilePose {
     readonly key: string;
@@ -12,8 +13,9 @@ export interface ProjectilePose {
 
 interface Flight {
     readonly origin: WorldCoord;
-    readonly launchY: number;
-    height: number;
+    readonly targetKey: string | undefined;
+    readonly launchOffset: THREE.Vector3;
+    readonly offset: THREE.Vector3;
     heading: number;
 }
 
@@ -30,6 +32,7 @@ export class ProjectileLayout {
         scene: BoardScene,
         surfaceHeightAt: (world: WorldCoord) => number,
         camera: THREE.Camera,
+        mounts?: UnitMounts,
     ): ProjectilePose[] {
         const revision = scene.revision ?? 0;
         if (revision !== this.revision || scene.tick < this.tick) {
@@ -56,7 +59,24 @@ export class ProjectileLayout {
                 const source = shot.sourceKey === undefined ? undefined : units.get(shot.sourceKey);
                 const origin = source?.position ?? shot.previousPosition;
                 const launchY = source ? baseY(source) : surfaceHeightAt(origin);
-                flight = { origin, launchY, height: launchY, heading: 0 };
+                const muzzle = source && mounts?.launchAnchor?.(source, shot, launchY);
+                const launchOffset = (muzzle ?? chestAt(origin, launchY, camera))
+                    .clone()
+                    .sub(worldToThree(origin));
+                flight = {
+                    origin,
+                    targetKey: shot.targetKey,
+                    launchOffset,
+                    offset: launchOffset.clone(),
+                    heading: 0,
+                };
+            } else if (target && target.key !== flight.targetKey) {
+                flight = {
+                    ...flight,
+                    origin: shot.previousPosition,
+                    targetKey: target.key,
+                    launchOffset: flight.offset.clone(),
+                };
             }
             active.set(shot.key, flight);
 
@@ -64,8 +84,13 @@ export class ProjectileLayout {
                 const traveled = distance(flight.origin, shot.position);
                 const total = traveled + distance(shot.position, target.position);
                 if (total > 0) {
-                    flight.height =
-                        flight.launchY + (baseY(target) - flight.launchY) * (traveled / total);
+                    const targetY = baseY(target);
+                    const hit =
+                        mounts?.hitAnchor?.(target, targetY) ??
+                        chestAt(target.position, targetY, camera);
+                    const hitOffset = hit.clone().sub(worldToThree(target.position));
+                    // Blend only the visual offsets so turns and stalls keep the simulated path.
+                    flight.offset.lerpVectors(flight.launchOffset, hitOffset, traveled / total);
                 }
             }
             const [from, to] =
@@ -79,7 +104,7 @@ export class ProjectileLayout {
                 key: shot.key,
                 kind: shot.kind,
                 side: shot.side,
-                position: chestAt(shot.position, flight.height, camera),
+                position: worldToThree(shot.position).add(flight.offset),
                 heading: flight.heading,
             };
         });

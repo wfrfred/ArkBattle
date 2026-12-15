@@ -19,6 +19,8 @@ export class ActorAnimation {
     private skill: SpineAnimationSequence = {};
     private down = false;
     private attackInterval: number | null = null;
+    private attacks = 0;
+    private firstLaunch: number | null = null;
 
     constructor(
         private readonly actor: SpineActor,
@@ -54,6 +56,8 @@ export class ActorAnimation {
     }
 
     reset(skillActive: boolean, skillStartup = false): void {
+        this.attacks = 0;
+        this.firstLaunch = null;
         this.skillActive = skillActive;
         this.skillStartup = skillStartup;
         this.moving = false;
@@ -138,6 +142,19 @@ export class ActorAnimation {
         return this.mode === "die" && this.remaining <= 0;
     }
 
+    get attackIndex(): number {
+        return Math.max(0, this.attacks - 1);
+    }
+
+    launchPose(time: number): "current" | "strike" {
+        if (this.mode !== "attack") {
+            return "current";
+        }
+        // Simultaneous shots share one strike pose. Delayed shots leave the moving muzzle.
+        this.firstLaunch ??= time;
+        return time === this.firstLaunch ? "strike" : "current";
+    }
+
     private attack(): void {
         if (this.stunned || this.skillStartup) {
             return;
@@ -149,6 +166,8 @@ export class ActorAnimation {
             this.skillActive && this.skill.loop !== undefined
                 ? this.skill.loop
                 : (normal.loop ?? normal.begin);
+        this.attacks++;
+        this.firstLaunch = null;
         this.play(attack, "attack", this.attackInterval);
     }
 

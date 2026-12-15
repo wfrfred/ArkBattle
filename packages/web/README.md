@@ -50,7 +50,11 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 ## 弹道与可选特效
 
-`BoardStage` 始终沿场景投影给出的水平轨迹插值。投影只将能匹配到实际 Unit Ref 的来源和目标写入 `ProjectileSnapshot.sourceKey`、`targetKey`。发射高度取首次观察的站立面，包含射击台和飞行高度。胸口位于图形脚点沿相机上方 0.4 格。按发射点到当前位置和当前位置到目标的距离比例过渡高度，途中不采样脚下地形。缺少目标时维持上次高度。中途回放若已失去来源，只能按首次可见位置估计发射高度。
+`BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。投影只将匹配到实际 Unit Ref 的来源（`source` 或 `host`）和目标写入 `ProjectileSnapshot.sourceKey`、`targetKey`。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。
+
+- 单位渲染器可通过 `UnitMounts.launchAnchor` 和 `hitAnchor` 返回世界坐标。Spine 优先读取对应姿态的骨骼，骨骼不可用时使用静态挂点。缺少挂点时沿用图形脚点沿相机上方 0.4 格的胸口位置。站立面包括射击台和飞行高度。
+- 正背面模型各自的 `SpineResource.mounts` 可提供 `muzzle`、`hit` 和按弹道 ID 索引的 `projectiles`。每个挂点的 `offset` 是相对单位根节点的 Three.js 偏移，按向右、向上、向南排列，尚未镜像或应用模型缩放。`bone` 可选。弹道指定的挂点组优先于默认发射点，按攻击次数轮换或根据单位和攻击序号确定伪随机位置。
+- 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`SpineProjection` 在 `SpineFrame.launchTimes` 中保留各弹道的发射时间，区分同一显示帧内的多次发射。未提供时按显示时间区分。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
 
 ```ts
 import { BoardStage } from "arkbattle-web";
@@ -64,7 +68,7 @@ const stage = new BoardStage({
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
 - 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。外部网格、动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
-- `extractSceneEvents` 对正值 HP 伤害和治疗生成 `IMPACT`，保存目标当时的阵营、位置和高度信息，包含同 Tick 离场的目标。`BoardPresentation.composeScene` 每帧取走待播通知。弹道消失只停止发射粒子并允许尾迹消散。专属命中特效、技能和状态特效尚未接入。
+- `extractSceneEvents` 对正值 HP 伤害和治疗生成 `IMPACT`，保存目标身份、朝向、阵营、位置和高度信息。通用伤疗特效与弹道共用受击挂点。同 Tick 离场的目标仍可按模型身份读取静态挂点。`BoardPresentation.composeScene` 每帧取走待播通知。弹道消失只停止发射粒子并允许尾迹消散。专属命中特效、技能和状态特效尚未接入。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
 
 ## 视觉参数基准

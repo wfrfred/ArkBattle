@@ -332,6 +332,31 @@ test("a tracking shot flies chest to chest across a pit without following the in
     assert.ok(at(2).distanceTo(chest.clone().add(new THREE.Vector3(2, 0.92, -0.8))) < 1e-6);
 });
 
+test("a shot keeps its original muzzle and converges on the moving hit point along the simulated path", async () => {
+    const { ProjectileLayout } = await server.ssrLoadModule("/src/stage/projectiles.ts");
+    const layout = new ProjectileLayout();
+    const camera = new THREE.PerspectiveCamera();
+    const shooter = { key: "s", position: [0, 0], present: true };
+    const target = { key: "t", position: [4, 0], present: true };
+    const mounts = {
+        launchAnchor: unit => new THREE.Vector3(unit.position[0] + 1, 2, 0),
+        hitAnchor: unit => new THREE.Vector3(unit.position[0], 1, -0.5),
+    };
+    const at = (position, previousPosition = [0, 0]) => layout.place({
+        tick: 1, units: [shooter, target],
+        projectiles: [{ key: "p", sourceKey: "s", targetKey: target.key, position, previousPosition }],
+    }, () => 0, camera, mounts)[0].position.toArray();
+
+    assert.deepEqual(at([0, 0]), [1, 2, 0]);
+    shooter.position = [-1, 0];
+    target.position = [6, 0];
+    assert.deepEqual(at([3, 1]), [3.5, 1.5, -1.25]);
+    assert.deepEqual(at([6, 0]), [6, 1, -0.5]);
+    target.key = "next";
+    target.position = [9, 0];
+    assert.deepEqual(at([6, 0], [6, 0]), [6, 1, -0.5], "a bounce leaves the prior hit point");
+});
+
 test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");

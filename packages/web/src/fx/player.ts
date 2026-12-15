@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { FxInstance, rootAlong, rootAt, type Root } from "@aue/fx";
 import type { BoardScene, WorldCoord } from "../scene/index.js";
-import type { EffectRenderer, ProjectilePose } from "../stage/index.js";
+import type { EffectRenderer, ProjectilePose, UnitMounts } from "../stage/index.js";
 import {
     chestAt,
     supportLift,
@@ -71,6 +71,7 @@ export class FxRenderer implements EffectRenderer {
         shots: readonly ProjectilePose[],
         surfaceHeightAt: (world: WorldCoord) => number,
         camera: THREE.Camera,
+        mounts?: UnitMounts,
     ): ReadonlySet<string> {
         const revision = scene.revision ?? 0;
         const time = (scene.tick + scene.alpha) / this.options.ticksPerSecond;
@@ -118,7 +119,7 @@ export class FxRenderer implements EffectRenderer {
             }
         }
         this.attached = next;
-        this.hits(scene, surfaceHeightAt, camera, time);
+        this.hits(scene, surfaceHeightAt, camera, time, mounts);
 
         const axes = cameraAxes(camera);
         const cameraMoved = !this.cameraMatrix.equals(camera.matrixWorld);
@@ -163,6 +164,7 @@ export class FxRenderer implements EffectRenderer {
         surfaceHeightAt: (world: WorldCoord) => number,
         camera: THREE.Camera,
         time: number,
+        mounts?: UnitMounts,
     ): void {
         if (scene.impacts?.length && scene.impacts !== this.lastImpacts) {
             const supports = supportTileKeys(scene.units);
@@ -171,7 +173,9 @@ export class FxRenderer implements EffectRenderer {
                 const baseY =
                     unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
                     supportLift(unit, supports);
-                const root = rootAt(chestAt(unit.position, baseY, camera).toArray(), 1);
+                const point =
+                    mounts?.hitAnchor?.(unit, baseY) ?? chestAt(unit.position, baseY, camera);
+                const root = rootAt(point.toArray(), 1);
                 const kind =
                     impact.kind === "HEAL" || impact.kind === "ARTS"
                         ? impact.kind

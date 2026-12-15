@@ -29,6 +29,23 @@ export interface SpineBounds {
     readonly height: number;
 }
 
+export interface SpineMount {
+    /** Static offset from the unit root, in Three.js world units before mirroring. */
+    readonly offset: readonly [number, number, number];
+    readonly bone?: string;
+}
+
+export interface SpineMountGroup {
+    readonly points: readonly SpineMount[];
+    readonly random?: boolean;
+}
+
+export interface SpineMounts {
+    readonly muzzle?: SpineMount;
+    readonly hit?: SpineMount;
+    readonly projectiles?: Readonly<Record<string, SpineMountGroup>>;
+}
+
 export interface SpineResource {
     readonly skeleton: string;
     readonly atlas: string;
@@ -36,6 +53,7 @@ export interface SpineResource {
     readonly premultipliedAlpha: boolean;
     readonly animations: SpineAnimations;
     readonly bounds?: SpineBounds;
+    readonly mounts?: SpineMounts;
     /** Authored overall model scale relative to the standard Spine tile scale. */
     readonly modelScale?: number;
     /** Authored vertical-to-horizontal model scale ratio. */
@@ -135,6 +153,40 @@ export function normalizeSpineScale(value: unknown, axis: "base" | "vertical"): 
         : undefined;
 }
 
+function mount(value: unknown): SpineMount | undefined {
+    const point = record(value);
+    const offset = point?.offset;
+    if (!Array.isArray(offset) || offset.length !== 3 || !offset.every(Number.isFinite)) {
+        return undefined;
+    }
+    const bone = point?.bone;
+    return {
+        offset: [offset[0], offset[1], offset[2]],
+        ...(typeof bone === "string" && bone ? { bone } : {}),
+    };
+}
+
+function mounts(value: unknown): SpineMounts | undefined {
+    const source = record(value);
+    if (!source) {
+        return undefined;
+    }
+    const muzzle = mount(source.muzzle);
+    const hit = mount(source.hit);
+    const groups = Object.entries(record(source.projectiles) ?? {}).flatMap(([key, value]) => {
+        const group = record(value);
+        const points = Array.isArray(group?.points)
+            ? group.points.map(mount).filter((point) => point !== undefined)
+            : [];
+        return points.length ? [[key, { points, random: group?.random === true }] as const] : [];
+    });
+    return {
+        ...(muzzle && { muzzle }),
+        ...(hit && { hit }),
+        ...(groups.length && { projectiles: Object.fromEntries(groups) }),
+    };
+}
+
 function resource(base: URL, value: unknown): SpineResource | undefined {
     const source = record(value);
     if (source === undefined) {
@@ -157,6 +209,7 @@ function resource(base: URL, value: unknown): SpineResource | undefined {
         return undefined;
     }
     const size = bounds(source.bounds);
+    const points = mounts(source.mounts);
     const modelScale = normalizeSpineScale(source.modelScale, "base");
     const modelScaleY = normalizeSpineScale(source.modelScaleY, "vertical");
     return {
@@ -165,6 +218,7 @@ function resource(base: URL, value: unknown): SpineResource | undefined {
         textures,
         premultipliedAlpha: source.premultipliedAlpha === true,
         animations: animations(source.animations),
+        ...(points && { mounts: points }),
         ...(size === undefined ? {} : { bounds: size }),
         ...(modelScale === undefined ? {} : { modelScale }),
         ...(modelScaleY === undefined ? {} : { modelScaleY }),
