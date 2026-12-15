@@ -5,6 +5,8 @@ export interface SpineActor {
     readonly object: THREE.Object3D;
     /** Stable idle-pose top in camera-facing world units, measured from the feet. */
     readonly headHeight: number;
+    /** World-space bone origin after render(camera), at playback time or the clip's first hit. */
+    bonePosition?(name: string, pose: "current" | "strike"): THREE.Vector3 | null;
     animationDuration(name: string): number | undefined;
     play(name: string, loop: boolean, timeScale?: number, startAtSeconds?: number): boolean;
     advance(deltaSeconds: number): void;

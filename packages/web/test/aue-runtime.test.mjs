@@ -8,19 +8,21 @@ const skeletonScale = 0.0027;
 
 // Real Spine 3.8 binary input, with a single rectangular region and two clips.
 // Nothing is copied from any game/model asset.
-function modelBytes(height = 500, version = "3.8.99") {
+function modelBytes(height = 500, version = "3.8.99", hits = []) {
     return skeleton((w) => {
         w.varint(1).string("root").floats([0, 0, 0, 1, 1, 0, 0, 0]).varint(0).bool(false);
         w.varint(1).string("body").varint(0).int32(-1).int32(-1).ref("body").varint(0);
         w.varint(0).varint(0).varint(0); // IK, transform, and path constraints.
         w.varint(1).varint(0).varint(1); // Default skin, slot 0, one attachment.
         w.ref("body").ref(null).byte(0).ref("body").floats([0, 0, height / 2, 1, 1, 200, height]).int32(-1);
-        w.varint(0).varint(0); // Named skins and events.
+        w.varint(0); // Named skins.
+        w.varint(1).ref("OnAttack").varint(0).float(0).string(null).string(null);
         w.varint(2);
         w.string("idle").varint(0).varint(0).varint(0).varint(0).varint(0).varint(0).varint(0).varint(0);
         w.string("attack").varint(0).varint(1).varint(0).varint(1).byte(1).varint(2);
         w.floats([0, 0, 0]).byte(0).floats([1, 50, 100]); // Linear root translation.
-        w.varint(0).varint(0).varint(0).varint(0).varint(0).varint(0);
+        w.varint(0).varint(0).varint(0).varint(0).varint(0).varint(hits.length);
+        for (const time of hits) w.float(time).varint(0).varint(0).float(0).bool(false);
     }, { version });
 }
 
@@ -125,8 +127,9 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
             });
         }
         if (url.endsWith("small.skel")) return new Response(modelBytes(165));
+        if (url.endsWith("instant.skel")) return new Response(modelBytes(500, "3.8.99", [0]));
         if (url.endsWith("wrong.skel")) return new Response(modelBytes(500, "4.1.0"));
-        if (url.endsWith(".skel")) return new Response(modelBytes());
+        if (url.endsWith(".skel")) return new Response(modelBytes(500, "3.8.99", [0.25, 0.75]));
         if (url.endsWith("missing.atlas")) return new Response(atlas.replace("page.png", "unlisted.png"));
         if (url.endsWith("invalid.atlas")) return new Response(atlas.replace("100, 100", "NaN, 100"));
         if (url.endsWith(".atlas")) return new Response(atlas);
@@ -200,11 +203,29 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         near(first.headHeight, 500 * skeletonScale, "HUD anchor remains stable through the attack");
         near(range(secondMesh, 0)[0], left, "actor poses are independent despite the shared model");
         assertFootBounds(mesh);
+        assert.equal(first.bonePosition("missing", "current"), null);
+        const version = mesh.geometry.attributes.position.version;
+        const current = first.bonePosition("root", "current");
+        const strike = first.bonePosition("root", "strike");
+        near(current.distanceTo(mesh.localToWorld(new THREE.Vector3(25, 50, 0).multiplyScalar(skeletonScale))), 0);
+        near(strike.distanceTo(current.clone().multiplyScalar(0.5)), 0);
+        assert.notEqual(current, first.bonePosition("root", "current"));
+        near(first.bonePosition("root", "current").distanceTo(current), 0);
+        assert.equal(mesh.geometry.attributes.position.version, version);
+        near(range(mesh, 1)[0], 50 * skeletonScale);
+
+        scaled.object.position.set(2, 3, -1);
+        scaled.setFacing(true);
+        scaled.play("attack", true, 2, 0.75);
+        scaled.advance(0.5); // Wrap to 0.75 seconds.
         first.setFacing(true);
         first.setOpacity(0.42);
         const unmirroredRight = range(mesh, 0)[1];
         runtime.render(camera);
         near(range(mesh, 0)[0], -unmirroredRight);
+        const expected = new THREE.Vector3(-37.5 * 0.5, 75 * 0.5 * 1.25, 0).multiplyScalar(skeletonScale);
+        near(scaled.bonePosition("root", "current").distanceTo(scaledMesh.localToWorld(expected)), 0);
+        near(first.bonePosition("root", "current").x, -current.x);
         assert.equal(mesh.material[0].uniforms.arkbattleOpacity.value, 0.42);
         assert.match(mesh.material[0].fragmentShader, /gl_FragColor\.rgb \*= arkbattleOpacity/);
         assert.equal(secondMesh.material[0].uniforms.arkbattleOpacity.value, 1);
@@ -223,7 +244,15 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
 
         const small = await runtime.create({ ...resource, skeleton: root + "small.skel" });
         near(small.headHeight, 165 * skeletonScale);
+        small.play("attack", false);
+        runtime.render(camera);
+        near(small.bonePosition("root", "strike").length(), Math.hypot(25, 50) * skeletonScale);
         small.dispose();
+        const instant = await runtime.create({ ...resource, skeleton: root + "instant.skel" });
+        instant.play("attack", true, 1, 0.75);
+        runtime.render(camera);
+        near(instant.bonePosition("root", "strike").length(), 0);
+        instant.dispose();
         const straight = await runtime.create({ ...resource, premultipliedAlpha: false, modelScale: NaN, modelScaleY: 0 });
         near(straight.headHeight, 500 * skeletonScale);
         const straightMaterial = straight.object.children[0].material[0];

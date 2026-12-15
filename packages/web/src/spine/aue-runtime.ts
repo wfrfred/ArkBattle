@@ -1,5 +1,17 @@
 import * as THREE from "three";
-import { readAtlas } from "@aue/spine";
+import {
+    animationTimes,
+    applyAnimation,
+    newPose,
+    readAtlas,
+    setupPose,
+    updateOrder,
+    updateWorld,
+    type Animation,
+    type Order,
+    type Pose,
+    type Skeleton,
+} from "@aue/spine";
 import { createFigure, SKELETON_SCALE, spineModel, type Figure, type Model } from "@aue/figure";
 import { normalizeSpineScale, type SpineResource } from "./resources.js";
 import type { SpineActor, SpineRuntime } from "./runtime.js";
@@ -147,11 +159,23 @@ function opacityUniform(material: THREE.ShaderMaterial): THREE.IUniform<number> 
     return uniform;
 }
 
+interface BoneSample {
+    readonly pose: Pose;
+    clip: string;
+    time: number;
+    loop: boolean;
+}
+
 class AueActor implements SpineActor {
     readonly object = new THREE.Group();
     readonly headHeight: number;
     private readonly figure: Figure;
-    private readonly names: ReadonlySet<string>;
+    private readonly skeleton: Skeleton;
+    private readonly animations: ReadonlyMap<string, Animation>;
+    private readonly boneScale: THREE.Vector2;
+    private order?: Order;
+    private times?: ReturnType<typeof animationTimes>;
+    private readonly samples: Partial<Record<"current" | "strike", BoneSample>> = {};
     private readonly uniforms = new Map<THREE.ShaderMaterial, THREE.IUniform<number>>();
     private readonly rotation = new THREE.Quaternion();
     private clip = "";
@@ -171,13 +195,17 @@ class AueActor implements SpineActor {
         const scaleX = normalizeSpineScale(resource.modelScale, "base") ?? 1;
         const scaleY = scaleX * (normalizeSpineScale(resource.modelScaleY, "vertical") ?? 1);
         this.figure = createFigure({ ...model, scale: [scaleX, scaleY] });
-        this.names = new Set(this.figure.animations);
+        this.skeleton = model.skeleton;
+        this.animations = new Map(
+            this.skeleton.animations.map((animation) => [animation.name, animation]),
+        );
+        this.boneScale = new THREE.Vector2(scaleX, scaleY).multiplyScalar(SKELETON_SCALE);
 
         try {
             const idle = resource.animations.idle;
             const name =
                 typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin);
-            if (name !== undefined && this.names.has(name)) {
+            if (name !== undefined && this.animations.has(name)) {
                 this.clip = name;
             }
             const top = this.updatePose();
@@ -191,12 +219,62 @@ class AueActor implements SpineActor {
         }
     }
 
+    bonePosition(name: string, pose: "current" | "strike"): THREE.Vector3 | null {
+        if (this.disposed) {
+            return null;
+        }
+        const index = this.skeleton.bones.findIndex((bone) => bone.name === name);
+        if (index < 0) {
+            return null;
+        }
+        const order = (this.order ??= updateOrder(this.skeleton));
+        if (!order.active[index]) {
+            return null;
+        }
+
+        let time = this.clock;
+        const loop = pose === "current" && this.loop;
+        if (pose === "strike") {
+            // Figure.hit also returns zero for a missing event. A hit at zero is valid.
+            this.times ??= animationTimes(this.skeleton);
+            const timing = this.times[this.clip];
+            time = timing === undefined ? 0 : (timing.hits[0] ?? timing.duration / 2);
+        }
+
+        let sample = this.samples[pose];
+        if (sample?.clip !== this.clip || sample.time !== time || sample.loop !== loop) {
+            const bones = sample?.pose ?? newPose(this.skeleton);
+            if (sample !== undefined) {
+                setupPose(this.skeleton, bones);
+            }
+            const animation = this.animations.get(this.clip);
+            if (animation !== undefined) {
+                applyAnimation(bones, this.skeleton, animation, time, { loop, order });
+            }
+            updateWorld(bones, this.skeleton, order);
+            sample = { pose: bones, clip: this.clip, time, loop };
+            this.samples[pose] = sample;
+        }
+
+        const bone = sample.pose.bones[index];
+        if (bone === undefined) {
+            return null;
+        }
+        return this.figure.object.localToWorld(
+            new THREE.Vector3(
+                bone.worldX * this.boneScale.x * (this.mirror ? -1 : 1),
+                bone.worldY * this.boneScale.y,
+                0,
+            ),
+        );
+    }
+
     animationDuration(name: string): number | undefined {
-        return this.names.has(name) ? this.figure.duration(name) : undefined;
+        return this.animations.has(name) ? this.figure.duration(name) : undefined;
     }
 
     play(name: string, loop: boolean, timeScale = 1, startAtSeconds = 0): boolean {
-        if (this.disposed || !this.names.has(name)) {
+        if (this.disposed || !this.animations.has(name)) {
             return false;
         }
         this.clip = name;
