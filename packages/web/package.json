@@ -28,11 +28,12 @@
     "scripts": {
         "build": "vite build && tsc -p tsconfig.json",
         "prepack": "npm run build",
-        "pretest": "npm run build",
-        "test": "node --test test/*.test.mjs",
+        "pretest": "npm --prefix ../.. run build:libs",
+        "test": "npm run test:only --",
+        "test:only": "node --test test/*.test.mjs",
         "lint": "eslint src --max-warnings=0",
         "typecheck": "tsc -p tsconfig.json --noEmit",
-        "check": "npm run lint && npm run typecheck && npm test"
+        "check": "npm test && npm run lint"
     },
     "peerDependencies": {
         "arkbattle": "0.1.0",

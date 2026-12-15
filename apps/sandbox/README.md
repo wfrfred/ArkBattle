@@ -12,7 +12,9 @@ npm ci
 npm run dev
 ```
 
-根命令先构建两个库。应用源码支持 Vite 热更新，修改库源码后需重新构建相应的库。已有库产物时可直接执行 `npm run dev -w arkbattle-sandbox` 或 `npm test -w arkbattle-sandbox`。完整静态构建和预览使用根目录的 `npm run build` 和 `npm run preview`。
+根命令先构建两个库。应用源码支持 Vite 热更新，修改库源码后需重新构建相应的库。已有库产物时可直接执行 `npm run dev -w arkbattle-sandbox`。完整静态构建和预览使用根目录的 `npm run build` 和 `npm run preview`。
+
+`npm test -w arkbattle-sandbox` 会先构建两个库，再通过 Vite 加载沙盒源码运行测试。复用已有库产物时可运行 `npm run test:only -w arkbattle-sandbox`。
 
 ## 单场战斗沙盒
 

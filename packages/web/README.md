@@ -22,7 +22,7 @@ npm ci
 npm run build:libs
 ```
 
-Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，无需安装其工作区。引擎已构建时可单独运行 `npm run build -w arkbattle-web`。库的完整测试需初始化 `assets/arknights-game-data` 后运行 `npm test -w arkbattle-web`，覆盖公共包消费、渲染与集成。
+Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，无需安装其工作区。引擎已构建时可单独运行 `npm run build -w arkbattle-web`。完整测试还需初始化 `assets/arknights-game-data`。`npm test -w arkbattle-web` 会先构建引擎和表现库，再验证公共包消费、渲染与集成。
 
 [单场沙盒](../../apps/sandbox/README.md) 是独立应用。它消费本库的三个入口，自行负责 Preact、选人、自动战斗及开发服务器的资源插件。
 
