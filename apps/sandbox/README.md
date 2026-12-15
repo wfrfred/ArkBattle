@@ -53,6 +53,8 @@ assets/spine/                  # 被 Git 忽略
 
 沙盒通过独立的 `artwork.json` 索引按需加载本地清单中的头像、立绘和图标。缺图时保留职业图标或文字。站位与拖动预览共用战斗模型，预览只播放待机动画。界面图片均不写入公共 Spine 模型接口和构建产物。
 
+[Spine 插件](spine-assets-plugin.mjs)可从 `assets/local/fx/index.json` v3 提取各模型的发射点、受击点和弹道指定的特殊挂点。挂点随模型清单加载，程序化弹道也可以使用。缺少索引时保留原有模型和胸口定位。
+
 [特效插件](fx-assets-plugin.mjs)在开发和预览时提供 `/__arkbattle-fx/manifest.json`。感染地块、泥地、草地、通用伤疗和弹道主体按需读取本地资源。模型和特效可以分别缺省，缺失时保留棋盘、程序化弹道与原有战斗反馈。支持范围见[弹道与可选特效](../../packages/web/README.md#弹道与可选特效)。
 
 只提供本地清单内登记且实际存在的资源。开发与预览服务器通过 [Vite 插件](spine-assets-plugin.mjs) 生成索引，静态构建不复制本地素材。自托管清单和模型格式见 [Spine 渲染](../../packages/web/README.md#可选-spine-38-显示)。

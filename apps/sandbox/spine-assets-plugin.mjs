@@ -1,5 +1,12 @@
 import path from "node:path";
-import { assetMiddleware, directory, localAsset, readJson, record } from "./local-assets.mjs";
+import {
+    assetMiddleware,
+    directory,
+    fileWithin,
+    localAsset,
+    readJson,
+    record,
+} from "./local-assets.mjs";
 
 export const SPINE_ASSET_PREFIX = "/__arkbattle-spine/";
 
@@ -116,8 +123,84 @@ function localModel(root, value, localGroups, files) {
     );
 }
 
+function modelMounts(points, modes, face) {
+    function point(...names) {
+        for (const side of [face, "all", "front", "back"]) {
+            for (const name of names) {
+                const { pos, bone } = record(points[name]?.[side]);
+                if (!Array.isArray(pos) || pos.length !== 3 || !pos.every(Number.isFinite)) {
+                    continue;
+                }
+                // Stronghold stores root offsets as right, north, down. Three uses right, up, south.
+                const [x, y, z] = pos;
+                return {
+                    offset: [x, -z || 0, -y || 0],
+                    ...(typeof bone === "string" && bone ? { bone } : {}),
+                };
+            }
+        }
+    }
+
+    function specialMount(name) {
+        if (name === "GROUND") {
+            return { offset: [0, 0, 0] };
+        }
+        const index = typeof name === "string" && /^SPECIAL_(\d+)$/.exec(name)?.[1];
+        if (index) {
+            return point(
+                `Special${index}`,
+                `SpecialPoint${index}`,
+                `Special_${index}`,
+                `SecialPoint${index}`,
+            );
+        }
+    }
+
+    const muzzle = point("Muzzle", "MuzzlePoint", "muzzle");
+    const hit = point("HitPoint", "Hit", "hitPoint");
+    const projectiles = [];
+    for (const mode of Array.isArray(modes) ? modes : []) {
+        const { projectileKey, mount, mountGroup } = record(mode?.attack);
+        if (typeof projectileKey !== "string" || !projectileKey) {
+            continue;
+        }
+        const group = Array.isArray(mountGroup?.mounts) ? mountGroup : undefined;
+        const resolved = (group?.mounts ?? [mount]).map(specialMount).filter(Boolean);
+        if (resolved.length) {
+            projectiles.push([
+                projectileKey,
+                { points: resolved, ...(group?.loop === "RANDOM" ? { random: true } : {}) },
+            ]);
+        }
+    }
+    if (muzzle || hit || projectiles.length) {
+        return {
+            ...(muzzle ? { muzzle } : {}),
+            ...(hit ? { hit } : {}),
+            ...(projectiles.length ? { projectiles: Object.fromEntries(projectiles) } : {}),
+        };
+    }
+}
+
+function attachMounts(units, fx) {
+    if (fx?.version !== 3) {
+        return;
+    }
+    const skins = record(fx.skins);
+    for (const [id, views] of units) {
+        const unit = record(fx.units?.[id]);
+        const points = record(skins[unit.skin]?.points ?? skins[id]?.points);
+        for (const [face, view] of Object.entries(views)) {
+            const mounts = modelMounts(points, unit.modes, face);
+            if (mounts) {
+                view.mounts = mounts;
+            }
+        }
+    }
+}
+
 /**
- * Normalize only skeleton, atlas, texture, animation and model-scale metadata from the
+ * Normalize only skeleton, atlas, texture, animation, mount and model-scale metadata from the
  * supplied local manifests. No resource is copied and unrelated data is excluded.
  */
 export function createLocalSpineAssets(spineRoot, includeArtwork = false) {
@@ -166,6 +249,7 @@ export function createLocalSpineAssets(spineRoot, includeArtwork = false) {
             }
         }
     }
+    attachMounts(units, readJson(fileWithin(root, "local/fx/index.json")));
     return {
         artwork: includeArtwork ? artwork(source, root, files) : undefined,
         manifest: {

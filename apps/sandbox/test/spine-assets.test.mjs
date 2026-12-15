@@ -264,3 +264,70 @@ test("local Spine scaling uses exact enemy IDs and ignores missing or malformed 
         rmSync(root, { recursive: true, force: true });
     }
 });
+
+test("FX v3 mounts use face-specific root offsets and only declared projectile overrides", () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "ark-spine-fixture-"));
+    try {
+        const front = model(root, "spine/op/front");
+        const back = model(root, "spine/op/back");
+        put(
+            root,
+            "manifest.json",
+            JSON.stringify({
+                chars: { op: { spine: { front, back } } },
+                enemies: { enemy: { spine: front } },
+                tokens: { token: { spine: front } },
+            }),
+        );
+        const modes = [
+            { projectileKey: "basic", mount: "MUZZLE" },
+            { projectileKey: "missing", mount: "SPECIAL_1" },
+            { projectileKey: "single", mount: "SPECIAL_0" },
+            {
+                projectileKey: "burst",
+                mount: "MUZZLE",
+                mountGroup: { loop: "RANDOM", mounts: ["SPECIAL_0", "SPECIAL_1", "GROUND"] },
+            },
+        ].map((attack) => ({ attack }));
+        put(
+            root,
+            "assets/local/fx/index.json",
+            JSON.stringify({
+                version: 3,
+                units: { op: { skin: "alt", modes }, enemy: { skin: "missing" } },
+                skins: {
+                    alt: {
+                        points: {
+                            MuzzlePoint: {
+                                front: { pos: [1, 2, -3], bone: "F" },
+                                all: { pos: [-4, 5, 6] },
+                            },
+                            Hit: { back: { pos: [7, -8, 9] } },
+                            SpecialPoint0: { front: { pos: [3, 2, 1] } },
+                            Special1: { all: { pos: [1, null, 2] } },
+                        },
+                    },
+                    enemy: { points: { hitPoint: { all: { pos: [0, 1, 0] } } } },
+                },
+            }),
+        );
+        const { op, enemy, token } = createLocalSpineAssets(root).manifest.units;
+        const special = { offset: [3, -1, -2] };
+        assert.deepEqual(op.front.mounts, {
+            muzzle: { offset: [1, 3, -2], bone: "F" },
+            hit: { offset: [7, -9, 8] },
+            projectiles: {
+                single: { points: [special] },
+                burst: { points: [special, { offset: [0, 0, 0] }], random: true },
+            },
+        });
+        assert.deepEqual(op.back.mounts, {
+            ...op.front.mounts,
+            muzzle: { offset: [-4, -6, -5] },
+        });
+        assert.deepEqual(enemy.front.mounts, { hit: { offset: [0, 0, -1] } });
+        assert.equal("mounts" in token.front, false);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
