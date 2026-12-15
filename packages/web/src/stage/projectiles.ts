@@ -1,11 +1,11 @@
 import type * as THREE from "three";
-import type { BoardScene, UnitView, WorldCoord } from "../scene/index.js";
+import type { BoardScene, UnitSide, UnitView, WorldCoord } from "../scene/index.js";
 import { chestAt, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
 
 export interface ProjectilePose {
     readonly key: string;
     readonly kind: string;
-    readonly side: UnitView["side"];
+    readonly side: UnitSide;
     readonly position: THREE.Vector3;
     readonly heading: number;
 }

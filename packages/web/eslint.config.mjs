@@ -119,7 +119,7 @@ export default defineConfig(
         },
     },
     {
-        files: ["src/spine.ts", "src/spine/**/*.ts"],
+        files: ["src/spine.ts", "src/spine/**/*.ts", "src/fx.ts", "src/fx/**/*.ts"],
         rules: {
             "no-restricted-imports": [
                 "error",
@@ -128,11 +128,11 @@ export default defineConfig(
                         engineImport,
                         {
                             regex: "^preact(?:/|$)",
-                            message: "Spine compatibility must remain UI-framework-agnostic.",
+                            message: "Optional renderers must remain UI-framework-agnostic.",
                         },
                         {
                             regex: "(?:^|/)(?:projection|runtime|sandbox)(?:/|$)",
-                            message: "Spine consumes presentation contracts, not the simulation.",
+                            message: "Optional renderers consume presentation contracts.",
                         },
                     ],
                 },

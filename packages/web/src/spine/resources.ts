@@ -1,3 +1,5 @@
+import { resourceBase, resourceUrl } from "../resource-url.js";
+
 export interface SpineAnimationSequence {
     readonly begin?: string;
     readonly loop?: string;
@@ -105,21 +107,6 @@ function animations(value: unknown): SpineAnimations {
 }
 
 /** A manifest's paths are relative to the supplied resource root, not the page. */
-function resourceUrl(base: URL, value: unknown): string | undefined {
-    if (typeof value !== "string" || value.length === 0) {
-        return undefined;
-    }
-    try {
-        const url = new URL(value, base);
-
-        return url.origin === base.origin && url.pathname.startsWith(base.pathname)
-            ? url.href
-            : undefined;
-    } catch {
-        return undefined;
-    }
-}
-
 function bounds(value: unknown): SpineBounds | undefined {
     const source = record(value);
     if (source === undefined) {
@@ -195,15 +182,7 @@ export async function loadSpineResources(
     fetcher: typeof fetch = fetch,
 ): Promise<SpineResources> {
     try {
-        const base = new URL(
-            baseUrl,
-            typeof window === "undefined" ? undefined : window.location.href,
-        );
-        if (!base.pathname.endsWith("/")) {
-            base.pathname += "/";
-        }
-        base.hash = "";
-        base.search = "";
+        const base = resourceBase(baseUrl);
         const response = await fetcher(new URL("manifest.json", base).href);
         if (!response.ok) {
             return emptyResources;

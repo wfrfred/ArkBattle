@@ -1,7 +1,7 @@
 import type { Event as BattleEvent, State as BattleState } from "arkbattle/core/battle/index.js";
-import { all as allUnits } from "arkbattle/core/unit/index.js";
-import type { SceneEvent, WorldCoord } from "../scene/index.js";
-import { unitKeyForId } from "./battle.js";
+import { all as allUnits, type Unit } from "arkbattle/core/unit/index.js";
+import type { SceneEvent } from "../scene/index.js";
+import { projectUnitAnchor, unitKeyForId } from "./battle.js";
 
 /**
  * Pure per-tick translation from ArkBattle's transient Battle.Event list
@@ -13,22 +13,22 @@ export function extractSceneEvents(battle: BattleState): readonly SceneEvent[] {
         return [];
     }
 
-    const positions = new Map<number, WorldCoord>();
+    const units = new Map<number, Unit>();
 
     for (const unit of allUnits(battle)) {
-        positions.set(unit.ref.id, unit.position);
+        units.set(unit.ref.id, unit);
     }
 
     for (const event of battle.events) {
-        if (event.type === "UNIT_REMOVED" && !positions.has(event.unitId)) {
-            positions.set(event.unitId, event.unit.position);
+        if (event.type === "UNIT_REMOVED" && !units.has(event.unitId)) {
+            units.set(event.unitId, event.unit);
         }
     }
 
     const result: SceneEvent[] = [];
 
     for (const event of battle.events) {
-        appendEvent(event, positions, result);
+        appendEvent(event, units, result);
     }
 
     return result;
@@ -36,43 +36,36 @@ export function extractSceneEvents(battle: BattleState): readonly SceneEvent[] {
 
 function appendEvent(
     event: BattleEvent,
-    positions: ReadonlyMap<number, WorldCoord>,
+    units: ReadonlyMap<number, Unit>,
     output: SceneEvent[],
 ): void {
     switch (event.type) {
-        case "DAMAGE": {
-            output.push({ type: "UNIT_HIT", unitKey: unitKeyForId(event.targetUnitId) });
-            const position = positions.get(event.targetUnitId);
-            if (position !== undefined) {
-                const amount = Math.round(event.amount);
-                output.push({
-                    type: "FLOATING_TEXT",
-                    position,
-                    // Event.DAMAGE only carries actual HP loss, not cancel reason (MISS vs BLOCKED).
-                    text: amount === 0 ? "0" : `-${amount}`,
-                    tone: event.damageType,
-                });
-            }
-
-            break;
-        }
-
+        case "DAMAGE":
         case "HEAL": {
-            const position = positions.get(event.targetUnitId);
-            if (position !== undefined && event.amount > 0) {
-                output.push({
-                    type: "FLOATING_TEXT",
-                    position,
-                    text: `+${Math.round(event.amount)}`,
-                    tone: "HEAL",
-                });
+            const damage = event.type === "DAMAGE";
+            if (damage) {
+                output.push({ type: "UNIT_HIT", unitKey: unitKeyForId(event.targetUnitId) });
             }
-
+            const target = units.get(event.targetUnitId);
+            if (!target || (!damage && event.amount <= 0)) {
+                break;
+            }
+            const kind = damage ? event.damageType : "HEAL";
+            if (event.amount > 0) {
+                output.push({ type: "IMPACT", target: projectUnitAnchor(target), kind });
+            }
+            const amount = Math.round(event.amount);
+            output.push({
+                type: "FLOATING_TEXT",
+                position: target.position,
+                text: damage ? (amount === 0 ? "0" : `-${amount}`) : `+${amount}`,
+                tone: kind,
+            });
             break;
         }
 
         case "ELEMENTAL_INJURY": {
-            const position = positions.get(event.targetUnitId);
+            const position = units.get(event.targetUnitId)?.position;
             if (position !== undefined && event.amount > 0) {
                 output.push({
                     type: "FLOATING_TEXT",
@@ -86,7 +79,7 @@ function appendEvent(
         }
 
         case "ELEMENTAL_INJURY_HEALED": {
-            const position = positions.get(event.targetUnitId);
+            const position = units.get(event.targetUnitId)?.position;
             if (position !== undefined && event.amount > 0) {
                 output.push({
                     type: "FLOATING_TEXT",
@@ -116,7 +109,7 @@ function appendEvent(
             break;
 
         case "SKILL_ACTIVATED": {
-            const position = positions.get(event.unitId);
+            const position = units.get(event.unitId)?.position;
             if (position !== undefined) {
                 output.push({
                     type: "FLOATING_TEXT",

@@ -1,6 +1,7 @@
 import type { BoardMapView, FacingDirection, TileCoord, WorldCoord } from "./board.js";
 import type {
     FloatingEventView,
+    ImpactEvent,
     ProjectileSnapshot,
     ProjectileView,
     UnitSide,
@@ -27,6 +28,8 @@ export interface BoardScene {
     readonly units: readonly UnitView[];
     readonly projectiles: readonly ProjectileView[];
     readonly floatingEvents: readonly FloatingEventView[];
+    /** One-shot cues collected since the previous frame. */
+    readonly impacts?: readonly ImpactEvent[];
     readonly overlay: BoardOverlay;
 }
 

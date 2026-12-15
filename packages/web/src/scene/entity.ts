@@ -120,8 +120,20 @@ export interface ProjectileView extends ProjectileSnapshot {
 export type FloatingEventTone =
     "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL" | "SKILL" | "BURST";
 
+export type UnitAnchor = Pick<
+    UnitSnapshot,
+    "position" | "layer" | "role" | "side" | "tile" | "occupancySlot"
+>;
+
+export interface ImpactEvent {
+    readonly type: "IMPACT";
+    readonly target: UnitAnchor;
+    readonly kind: "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL";
+}
+
 /** Discrete presentation event emitted by a single simulation tick. */
 export type SceneEvent =
+    | ImpactEvent
     | {
           readonly type: "FLOATING_TEXT";
           readonly position: WorldCoord;

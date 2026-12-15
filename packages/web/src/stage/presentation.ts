@@ -4,6 +4,7 @@ import type {
     BoardSnapshot,
     FloatingEventTone,
     FloatingEventView,
+    ImpactEvent,
     ProjectileView,
     SceneEvent,
     UnitView,
@@ -34,6 +35,7 @@ function lerpCoord(from: WorldCoord, to: WorldCoord, alpha: number): WorldCoord 
  * Explicitly resets on any timeline jump (seek/restart).
  */
 export class BoardPresentation {
+    private impacts: ImpactEvent[] = [];
     private floats: ActiveFloat[] = [];
     private attackPulses = new Map<string, number>();
     private hitFlashes = new Map<string, number>();
@@ -42,6 +44,7 @@ export class BoardPresentation {
 
     reset(): void {
         this.revision++;
+        this.impacts = [];
         this.floats = [];
         this.attackPulses.clear();
         this.hitFlashes.clear();
@@ -50,6 +53,9 @@ export class BoardPresentation {
     ingestEvents(events: readonly SceneEvent[]): void {
         for (const event of events) {
             switch (event.type) {
+                case "IMPACT":
+                    this.impacts.push(event);
+                    break;
                 case "FLOATING_TEXT": {
                     const jitterX = (((this.nextFloatId * 37) % 11) - 5) * 0.035;
                     this.floats.push({
@@ -171,6 +177,7 @@ export class BoardPresentation {
             map: current.map,
             units,
             projectiles,
+            impacts: this.impacts.splice(0),
             floatingEvents,
             overlay,
         };

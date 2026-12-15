@@ -12,6 +12,7 @@ export default defineConfig({
                 index: path.resolve(import.meta.dirname, "src/index.ts"),
                 integration: path.resolve(import.meta.dirname, "src/integration.ts"),
                 spine: path.resolve(import.meta.dirname, "src/spine.ts"),
+                fx: path.resolve(import.meta.dirname, "src/fx.ts"),
             },
             formats: ["es"],
             fileName: (_format, entryName) => `${entryName}.js`,

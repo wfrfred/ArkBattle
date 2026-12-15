@@ -59,13 +59,12 @@ import type {
     ActivationView,
     BoardMapView,
     BoardSnapshot,
-    OccupancySlot,
     ProjectileSnapshot,
     SkillView,
     TerrainKind,
     TileView,
+    UnitAnchor,
     UnitRole,
-    UnitSide,
     UnitSnapshot,
     UnitStatus,
     UnitVisualKind,
@@ -256,6 +255,28 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
     return statuses;
 }
 
+function unitRole(unit: Unit): UnitRole {
+    if (!hasProfession(unit)) {
+        return hasRank(unit) ? "ENEMY" : "OTHER";
+    }
+    const { base } = unit.definition.profession;
+    if (base === "TOKEN") {
+        return "SUMMON";
+    }
+    return base === "TRAP" ? "DEVICE" : "OPERATOR";
+}
+
+export function projectUnitAnchor(unit: Unit): UnitAnchor {
+    return {
+        position: unit.position,
+        layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
+        role: unitRole(unit),
+        side: hasSide(unit) ? unit.side.value : "NEUTRAL",
+        tile: hasOccupancy(unit) ? unit.occupancy.tile : null,
+        occupancySlot: hasOccupancy(unit) ? unit.definition.occupancy.slot : null,
+    };
+}
+
 export function unitKeyForId(id: number): string {
     return `unit:${id}`;
 }
@@ -279,24 +300,7 @@ export function projectBattleSnapshot(
         const key = unitKeyForId(unit.ref.id);
         unitKeys.set(unit.ref, key);
 
-        const side: UnitSide = hasSide(unit) ? unit.side.value : "NEUTRAL";
-        const base = hasProfession(unit) ? unit.definition.profession.base : null;
-        const rank = hasRank(unit) ? unit.definition.rank.value : null;
-        let role: UnitRole;
-        if (base === "TOKEN") {
-            role = "SUMMON";
-        } else if (base === "TRAP") {
-            role = "DEVICE";
-        } else if (base !== null) {
-            role = "OPERATOR";
-        } else {
-            role = rank === null ? "OTHER" : "ENEMY";
-        }
-        const profession = role === "OPERATOR" ? base : null;
-
-        const occupancySlot: OccupancySlot | null = hasOccupancy(unit)
-            ? unit.definition.occupancy.slot
-            : null;
+        const anchor = projectUnitAnchor(unit);
 
         const hp = hasVitality(unit)
             ? {
@@ -372,15 +376,13 @@ export function projectBattleSnapshot(
             id: unit.ref.id,
             definitionId: unit.definition.id,
             label: resolveLabel(unit.definition.id),
-            side,
-            role,
-            rank,
-            visualKind: resolveVisualKind(unit, role),
-            occupancySlot,
-            profession,
-            layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
-            position: unit.position,
-            tile: hasOccupancy(unit) ? [unit.occupancy.tile[0], unit.occupancy.tile[1]] : null,
+            ...anchor,
+            rank: hasRank(unit) ? unit.definition.rank.value : null,
+            visualKind: resolveVisualKind(unit, anchor.role),
+            profession:
+                anchor.role === "OPERATOR" && hasProfession(unit)
+                    ? unit.definition.profession.base
+                    : null,
             deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
             horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
             present: isPresent(unit),

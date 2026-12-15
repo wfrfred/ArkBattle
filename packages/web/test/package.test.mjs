@@ -145,6 +145,7 @@ test("standalone and integrated consumers resolve actual public package exports 
             import { Group } from "three";
             import { BoardStage, type BoardSurface, type UnitRenderer } from "arkbattle-web";
             import { SpineUnitRenderer } from "arkbattle-web/spine";
+            import { FxRenderer } from "arkbattle-web/fx";
             export function createStage(container: HTMLElement): BoardStage {
                 const surface: BoardSurface = {
                     group: new Group(), sync() {}, surfaceHeightAt: () => 0,
@@ -158,13 +159,15 @@ test("standalone and integrated consumers resolve actual public package exports 
             }
             export function createSpineStage(container: HTMLElement): BoardStage {
                 const unitRenderer: UnitRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
-                return new BoardStage({ container, unitRenderer });
+                const effectRenderer = new FxRenderer({ resourceBaseUrl: "/fx/", ticksPerSecond: 30 });
+                return new BoardStage({ container, unitRenderer, effectRenderer });
             }
         `);
         run(consumer, `
             import assert from "node:assert/strict";
             import * as stage from "arkbattle-web";
             import * as spine from "arkbattle-web/spine";
+            import * as fx from "arkbattle-web/fx";
             assert.equal(typeof stage.BoardStage, "function");
             assert.equal(typeof stage.BoardPresentation, "function");
             assert.equal("BattleRunner" in stage, false);
@@ -172,6 +175,7 @@ test("standalone and integrated consumers resolve actual public package exports 
             assert.equal("App" in stage, false);
             assert.equal("SpineUnitRenderer" in stage, false);
             assert.equal(typeof spine.SpineUnitRenderer, "function");
+            assert.equal(typeof fx.FxRenderer, "function");
         `);
 
         // Only Integration consumers need Core, installed once by the caller.

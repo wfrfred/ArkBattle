@@ -5,6 +5,7 @@
 - `arkbattle-web`：受控 `BoardStage`、Scene 类型、表现与拾取接口；不依赖 ArkBattle。
 - `arkbattle-web/integration`：从 ArkBattle State 和 Event 投影 Scene，并提供历史记录 Runner。使用此入口的调用者同时安装 ArkBattle。
 - `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，复用 AUE 的骨骼计算和 Three.js 网格绘制。读取调用者提供的资源，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
+- `arkbattle-web/fx` 提供可选的 `FxRenderer`，复用 AUE 粒子播放器，读取调用者托管的 FX 清单和素材。
 
 Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer 共享同一个 Three.js 实例。`@types/three` 随库声明提供；Preact 仅用于 Sandbox。
 
@@ -24,7 +25,7 @@ npm run build:libs
 
 Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，无需安装其工作区。引擎已构建时可单独运行 `npm run build -w arkbattle-web`。完整测试还需初始化 `assets/arknights-game-data`。`npm test -w arkbattle-web` 会先构建引擎和表现库，再验证公共包消费、渲染与集成。
 
-[单场沙盒](../../apps/sandbox/README.md) 是独立应用。它消费本库的三个入口，自行负责 Preact、选人、自动战斗及开发服务器的资源插件。
+[单场沙盒](../../apps/sandbox/README.md) 是独立应用。它消费本库的四个入口，自行负责 Preact、选人、自动战斗及开发服务器的资源插件。
 
 ## 可选 Spine 3.8 显示
 
@@ -43,9 +44,28 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 // 在每次 stage.render 前调用 renderer.setFrame(frame)，提供可选动画语义帧。
 ```
 
-使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
+
+## 弹道与可选特效
+
+`BoardStage` 始终沿场景投影给出的水平轨迹插值。投影只将能匹配到实际 Unit Ref 的来源和目标写入 `ProjectileSnapshot.sourceKey`、`targetKey`。发射高度取首次观察的站立面，包含射击台和飞行高度。胸口位于图形脚点沿相机上方 0.4 格。按发射点到当前位置和当前位置到目标的距离比例过渡高度，途中不采样脚下地形。缺少目标时维持上次高度。中途回放若已失去来源，只能按首次可见位置估计发射高度。
+
+```ts
+import { BoardStage } from "arkbattle-web";
+import { FxRenderer } from "arkbattle-web/fx";
+
+const stage = new BoardStage({
+    container,
+    effectRenderer: new FxRenderer({ resourceBaseUrl: "/user-fx/", ticksPerSecond: 30 }),
+});
+```
+
+- `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
+- 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。外部网格、动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
+- `extractSceneEvents` 对正值 HP 伤害和治疗生成 `IMPACT`，保存目标当时的阵营、位置和高度信息，包含同 Tick 离场的目标。`BoardPresentation.composeScene` 每帧取走待播通知。弹道消失只停止发射粒子并允许尾迹消散。专属命中特效、技能和状态特效尚未接入。
+- 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
 
 ## 视觉参数基准
 

@@ -16,7 +16,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 - **确定性模拟**：固定 30 Hz 逻辑步进，显式管理随机状态，不依赖现实时间、网络或渲染帧率。
 - **不可变状态**：每次推进通过结构共享返回新状态而不修改旧状态，调用者可低开销地按需保留历史快照，实现回溯、重放与从任意状态分叉。
 - **领域化战斗机制**：覆盖部署、资源结算、技能与行动、效果、索敌、阻挡、运动、弹道和出兵调度等基础领域；具体角色、装置与关卡由内容层装配。
-- **独立表现层**：Core 无外部 I/O 依赖。可选的 Web 棋盘提供交互、状态可视化和历史记录，支持无美术资源运行及可选 Spine 3.8 动画。
+- **独立表现层**：Core 无外部 I/O 依赖。可选的 Web 棋盘提供交互、状态可视化和历史记录，支持无美术资源运行及可选 Spine 3.8 动画和粒子特效。
 - **证据驱动开发**：以原生配置、客户端及实际机制为依据，明确区分已核实行为、项目取舍与尚未实现的需求，通过语义测试和性能基准持续验证。
 
 ## 开发进度
@@ -25,7 +25,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 
 - **战斗内核（Core）**：已实现部署、HP/EP 资源与元素爆发、属性与效果、技能与行动、索敌、阻挡、寻路与推拉位移、弹道、出兵调度、统计及关卡生命等基础领域，已覆盖行为均配有语义测试。
 - **内容与数据（Content / Data）**：支持原始游戏数据表读取与转换、关卡及预置单位装配；已接入多职业分支的部分干员（含召唤物与模组）、典型敌人、常用地形效果及箱子／射击台等装置。
-- **表现与调试（Web Sandbox）**：提供独立的 Three.js 3D 棋盘表现库与交互式 Sandbox，支持默认战术示意模型（零美术资源）、可选 Spine 3.8 动画、暂停／倍速及历史状态回溯与分叉。
+- **表现与调试（Web Sandbox）**：提供独立的 Three.js 3D 棋盘表现库与交互式 Sandbox，支持默认战术示意模型（零美术资源）、可选 Spine 3.8 动画、粒子特效、暂停／倍速及历史状态回溯与分叉。
 - **性能基准（Bench）**：提供整局实战、极限压力、历史快照内存及持久化集合基准工具。
 
 ### 仍在完善与范围边界
@@ -41,7 +41,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 | 目录 | 职责 |
 | --- | --- |
 | [`packages/battle/`](packages/battle/) | `arkbattle` 战斗引擎及其[语义测试](packages/battle/test/)与[性能基准](packages/battle/bench/) |
-| [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine 渲染 |
+| [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine、FX 渲染 |
 | [`apps/sandbox/`](apps/sandbox/) | 通过两个库的公开入口组合单场演示、选人布阵与调试 |
 | [`assets/`](assets/) | 固定的游戏数据子模块与可选本地素材目录 |
 | [`docs/`](docs/) | 架构、原生机制研究、内容备忘与性能报告 |
@@ -128,7 +128,7 @@ npm test -w arkbattle
 ## 参考与致谢
 
 - [Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol)：卫戍协议模拟及棋盘表现、交互设计的参考。
-- [Arknights Universal Engine (AUE)](https://github.com/ArknightsDevs/Arknights-Universal-Engine)：机制研究及界面、渲染实现的参考；Web 的可选 Spine 层复用其固定版本的骨骼计算与 Three.js 网格绘制代码。
+- [Arknights Universal Engine (AUE)](https://github.com/ArknightsDevs/Arknights-Universal-Engine)：机制研究及界面、渲染实现的参考；Web 的可选 Spine 和 FX 层复用其固定版本的骨骼计算、粒子播放与 Three.js 网格绘制代码。
 - [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData)：原始游戏数据表镜像。
 - [PRTS](https://prts.wiki/)：游戏机制与内容资料。
 

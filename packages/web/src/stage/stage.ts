@@ -5,14 +5,27 @@ import { ProceduralBoardSurface, type BoardSurface } from "./board-mesh.js";
 import { HudLayer } from "./hud-layer.js";
 import { OverlayRenderer } from "./overlay-mesh.js";
 import { PointerController } from "./pointer.js";
-import { ProjectileLayout } from "./projectiles.js";
+import { ProjectileLayout, type ProjectilePose } from "./projectiles.js";
 import { TacticalUnitRenderer, type UnitRenderer } from "./unit-renderer.js";
+
+export interface EffectRenderer {
+    readonly group: THREE.Group;
+    /** Return the keys of projectiles drawn this frame to suppress their fallback meshes. */
+    sync(
+        scene: BoardScene,
+        shots: readonly ProjectilePose[],
+        surfaceHeightAt: (world: WorldCoord) => number,
+        camera: THREE.Camera,
+    ): ReadonlySet<string>;
+    dispose(): void;
+}
 
 export interface BoardStageOptions {
     readonly container: HTMLElement;
     readonly handlers?: BoardInteractionHandlers;
     readonly surface?: BoardSurface;
     readonly unitRenderer?: UnitRenderer;
+    readonly effectRenderer?: EffectRenderer;
 }
 
 /**
@@ -29,6 +42,7 @@ export class BoardStage {
     private readonly camera: BoardCamera;
     private readonly surface: BoardSurface;
     private readonly unitRenderer: UnitRenderer;
+    private readonly effects: EffectRenderer | undefined;
     private readonly overlays: OverlayRenderer;
     private readonly projectiles = new ProjectileLayout();
     private readonly hudLayer: HudLayer;
@@ -71,6 +85,10 @@ export class BoardStage {
         this.unitRenderer = options.unitRenderer ?? new TacticalUnitRenderer();
         this.overlays = new OverlayRenderer();
         this.threeScene.add(this.surface.group, this.unitRenderer.group, this.overlays.group);
+        this.effects = options.effectRenderer;
+        if (this.effects) {
+            this.threeScene.add(this.effects.group);
+        }
 
         this.setupLighting();
 
@@ -124,10 +142,11 @@ export class BoardStage {
         const surfaceHeightAt = (world: WorldCoord) => this.surface.surfaceHeightAt(world);
         const shots = this.projectiles.place(scene, surfaceHeightAt, this.camera.camera);
         this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, this.camera.camera);
+        const rendered = this.effects?.sync(scene, shots, surfaceHeightAt, this.camera.camera);
         this.overlays.sync(
             scene.overlay,
             scene.units,
-            shots,
+            rendered?.size ? shots.filter((shot) => !rendered.has(shot.key)) : shots,
             (tile) => this.surface.tileTopHeight(tile),
             surfaceHeightAt,
             dtSeconds,
@@ -151,6 +170,7 @@ export class BoardStage {
         this.resizeObserver.disconnect();
         this.pointer.dispose();
         this.hudLayer.dispose();
+        this.effects?.dispose();
         this.overlays.dispose();
         this.unitRenderer.dispose();
         this.surface.dispose();
