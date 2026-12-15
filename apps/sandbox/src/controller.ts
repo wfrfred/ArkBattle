@@ -36,6 +36,7 @@ import {
     type PlaybackSpeed,
 } from "arkbattle-web/integration";
 import { SpineUnitRenderer } from "arkbattle-web/spine";
+import { FxRenderer } from "arkbattle-web/fx";
 import type { SandboxScenario } from "./scenario.js";
 import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
@@ -251,6 +252,10 @@ export class SandboxController {
             container,
             handlers: this.buildInteractionHandlers(),
             unitRenderer: spineRenderer,
+            effectRenderer: new FxRenderer({
+                resourceBaseUrl: "/__arkbattle-fx/",
+                ticksPerSecond: TICKS_PER_SECOND,
+            }),
         });
         this.stage = stage;
 
@@ -383,6 +388,7 @@ export class SandboxController {
             try {
                 const initial = deployFormation(this.currentState(), this.formation);
                 this.runner.reset(initial);
+                this.presentation.reset();
                 this.lastRevision = this.runner.timelineRevision();
                 this.spineProjection.reset(initial);
                 this.snapshotCache = null;
