@@ -32,7 +32,35 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
         "index.json",
         JSON.stringify({
             generic: { tile: { duelGrass: "grass" }, hit: { phys: "impact", fire: "unused" } },
-            projectiles: { arrow: { main: "trail", end: "unused" }, empty: { end: "unused" } },
+            projectiles: {
+                arrow: { main: "trail", end: "unused" },
+                burst: { main: "impact" },
+                empty: { end: "unused" },
+            },
+            units: {
+                char_a: {
+                    projectiles: ["arrow", "empty"],
+                    skills: {
+                        skchr_a_1: {
+                            abilities: [{ projectileKey: "arrow", additionalProjectile: "burst" }],
+                        },
+                        skchr_a_2: { uses: [{ extraProjectileKeys: ["burst"] }] },
+                    },
+                },
+                char_b: {
+                    projectiles: ["arrow", "burst"],
+                    modes: [
+                        { name: "Default", attack: { projectileKey: "arrow" } },
+                        { name: "S2", attack: { projectileKey: "burst" } },
+                        { name: "S3" },
+                    ],
+                    skills: { skchr_b_2: { mode: 1 }, skchr_b_3: { mode: 2 } },
+                    abilities: [{ modes: ["S3[Down]"], projectiles: ["burst"] }],
+                },
+                enemy_a: { skills: { fire: { projectiles: ["arrow"] } } },
+                enemy_a_2: { skills: { fire: { projectiles: ["burst"] } } },
+            },
+            skills: { skchr_a_1: { projectiles: ["arrow"] } },
             prefabs,
         }),
     );
@@ -49,7 +77,12 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
     assert.deepEqual(JSON.parse(response.body), {
         tiles: { GRASSLAND: "grass" },
         hits: { PHYSICAL: "impact" },
-        projectiles: { arrow: "trail" },
+        projectiles: { arrow: "trail", burst: "impact" },
+        unitProjectiles: { char_a: ["arrow"], char_b: ["arrow"], enemy_a: ["arrow"], enemy_a_2: ["burst"] },
+        skillProjectiles: {
+            skchr_a_1: ["arrow", "burst"], skchr_a_2: ["burst"],
+            skchr_b_2: ["burst"], skchr_b_3: ["burst"],
+        },
         prefabs: {
             grass: "prefabs/grass.json",
             impact: "prefabs/impact.json",

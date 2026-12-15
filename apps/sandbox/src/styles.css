@@ -620,6 +620,22 @@ select:disabled {
     overflow: auto;
 }
 
+.ark-loading {
+    width: min(390px, 94vw);
+    white-space: normal;
+}
+
+.ark-loading progress {
+    display: block;
+    width: 100%;
+    margin: 16px 0 10px;
+    accent-color: #c3f575;
+}
+
+.ark-loading footer {
+    justify-content: space-between;
+}
+
 .ark-setup footer span {
     margin-right: auto;
 }

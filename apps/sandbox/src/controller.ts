@@ -35,7 +35,7 @@ import {
     unitKeyForId,
     type PlaybackSpeed,
 } from "arkbattle-web/integration";
-import { SpineUnitRenderer } from "arkbattle-web/spine";
+import { SpineUnitRenderer, type SpinePreload } from "arkbattle-web/spine";
 import { FxRenderer } from "arkbattle-web/fx";
 import type { SandboxScenario } from "./scenario.js";
 import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
@@ -111,6 +111,8 @@ export class SandboxController {
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
     private stage: BoardStage | null = null;
+    private renderers: { spine: SpineUnitRenderer; fx: FxRenderer } | null = null;
+    private loading: Promise<unknown> | null = null;
     private rafId = 0;
     private lastRevision: number;
     private snapshotCache: {
@@ -200,6 +202,7 @@ export class SandboxController {
             this.clearPlacement();
             this.formation = this.arrange();
             this.issue = "";
+            this.preload();
             this.emitUi();
         }
     }
@@ -209,6 +212,7 @@ export class SandboxController {
             this.clearPlacement();
             this.formation = this.formation.filter((entry) => entry.id !== id);
             this.issue = "";
+            this.preload();
             this.emitUi();
         }
     }
@@ -223,6 +227,52 @@ export class SandboxController {
 
     hasStarted(): boolean {
         return this.started;
+    }
+
+    isPreloading(): boolean {
+        return this.loading !== null;
+    }
+
+    private preload(): void {
+        if (!this.renderers) {
+            return;
+        }
+        const { squad, entries } = this.scenario.plan;
+        const battle = this.currentState();
+        const { curr } = this.getSnapshots(battle, battle);
+        const units: SpinePreload[] = [...curr.units];
+        const skillIds: string[] = [];
+        for (const operator of squad) {
+            const placement = this.formation.find((entry) => entry.id === operator.id);
+            if (!placement && !this.scenario.options.manual) {
+                continue;
+            }
+            units.push(
+                placement
+                    ? { definitionId: operator.id, deployDirection: placement.direction }
+                    : { definitionId: operator.id },
+            );
+            skillIds.push(operator.skillId);
+            for (const definitionId of Object.keys(operator.extraLabels ?? {})) {
+                units.push({ definitionId });
+            }
+        }
+        for (const definitionId of new Set(entries.map((entry) => entry.definition.id))) {
+            units.push({ definitionId, deployDirection: null });
+        }
+        const unitIds = [...new Set(units.map((unit) => unit.definitionId))];
+        const terrains = [...new Set(curr.map.tiles.map((tile) => tile.terrain))];
+        const pending = Promise.allSettled([
+            this.renderers.fx.preload({ unitIds, skillIds, terrains }),
+            this.renderers.spine.preload(units),
+        ]);
+        this.loading = pending;
+        void pending.then(() => {
+            if (this.loading === pending) {
+                this.loading = null;
+                this.emitUi();
+            }
+        });
     }
 
     previewRoute(tiles: readonly TileCoord[]): void {
@@ -247,17 +297,21 @@ export class SandboxController {
 
     mount(container: HTMLElement): () => void {
         const spineRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/__arkbattle-spine/" });
+        const fxRenderer = new FxRenderer({
+            resourceBaseUrl: "/__arkbattle-fx/",
+            ticksPerSecond: TICKS_PER_SECOND,
+        });
         this.spineProjection.reset(this.runner.currentState());
         const stage = new BoardStage({
             container,
             handlers: this.buildInteractionHandlers(),
             unitRenderer: spineRenderer,
-            effectRenderer: new FxRenderer({
-                resourceBaseUrl: "/__arkbattle-fx/",
-                ticksPerSecond: TICKS_PER_SECOND,
-            }),
+            effectRenderer: fxRenderer,
         });
         this.stage = stage;
+        this.renderers = { spine: spineRenderer, fx: fxRenderer };
+        this.preload();
+        this.emitUi();
 
         let lastTime = performance.now();
         let lastUiSync = lastTime;
@@ -314,6 +368,8 @@ export class SandboxController {
 
         return () => {
             window.cancelAnimationFrame(this.rafId);
+            this.loading = null;
+            this.renderers = null;
             stage.dispose();
             this.stage = null;
         };
@@ -455,6 +511,7 @@ export class SandboxController {
         this.lastRevision = this.runner.timelineRevision();
         this.snapshotCache = null;
         this.prepareBoard(keep);
+        this.preload();
         this.emitUi();
     }
 
@@ -531,6 +588,7 @@ export class SandboxController {
             if (retained.length === proposed.length) {
                 this.formation = retained;
                 this.issue = "";
+                this.preload();
             } else {
                 this.issue = "站位冲突，已恢复原布阵";
             }

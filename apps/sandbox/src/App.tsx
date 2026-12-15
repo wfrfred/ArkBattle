@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Roster } from "./Roster.js";
 import { Artwork } from "./Artwork.js";
 import type { OperatorEntry } from "./operators.js";
@@ -12,6 +12,56 @@ import { Briefing, Setup, type SetupPage } from "./Setup.js";
 import { SandboxController } from "./controller.js";
 import { formatTime, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
 
+function StartBattle({ controller }: { controller: SandboxController }) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const loading = controller.isPreloading();
+
+    useEffect(() => {
+        if (!loading && dialog.current?.open) {
+            dialog.current.close();
+            controller.togglePause();
+        }
+    }, [controller, loading]);
+
+    return (
+        <>
+            <button
+                class="ark-btn ark-btn-primary"
+                onClick={() => {
+                    if (loading) {
+                        dialog.current?.showModal();
+                    } else {
+                        controller.togglePause();
+                    }
+                }}
+            >
+                开始战斗 ▶
+            </button>
+            <dialog class="ark-setup ark-loading" ref={dialog} aria-labelledby="loading-title">
+                <div class="ark-setup-body">
+                    <strong id="loading-title">正在加载本局模型和特效</strong>
+                    <progress aria-label="战斗资源预加载" />
+                    <small>加载完成后自动开战。跳过等待可能会错过首轮特效。</small>
+                </div>
+                <footer>
+                    <button class="ark-btn" onClick={() => dialog.current?.close()}>
+                        返回布阵
+                    </button>
+                    <button
+                        class="ark-btn ark-btn-primary"
+                        onClick={() => {
+                            dialog.current?.close();
+                            controller.togglePause();
+                        }}
+                    >
+                        跳过等待 ▶
+                    </button>
+                </footer>
+            </dialog>
+        </>
+    );
+}
+
 export function App({ initial }: { initial: SandboxScenario }) {
     const [rosterOpen, setRosterOpen] = useState(false);
     const [setup, setSetup] = useState<{ page: SetupPage; resume: boolean } | null>(null);
@@ -21,8 +71,7 @@ export function App({ initial }: { initial: SandboxScenario }) {
     const controller = useMemo(() => new SandboxController(initial, setUi), [initial]);
     const scenario = controller.currentScenario();
 
-    useEffect(() => {
-        setUi(controller.readUiSnapshot());
+    useLayoutEffect(() => {
         const host = stageHostRef.current;
         if (host === null) {
             return;
@@ -63,7 +112,13 @@ export function App({ initial }: { initial: SandboxScenario }) {
                     <strong>ArkBattle</strong>
                     <span>{scenario.subtitle}</span>
                     <span class="ark-mode">
-                        {manual ? "手动调试" : preview ? "战前布阵" : "自动战斗"}
+                        {preview && controller.isPreloading()
+                            ? "资源加载中…"
+                            : manual
+                              ? "手动调试"
+                              : preview
+                                ? "战前布阵"
+                                : "自动战斗"}
                     </span>
                 </div>
                 {preview ? (
@@ -91,14 +146,7 @@ export function App({ initial }: { initial: SandboxScenario }) {
                                 </button>
                             </>
                         )}
-                        <button
-                            class="ark-btn ark-btn-primary"
-                            onClick={() => {
-                                controller.togglePause();
-                            }}
-                        >
-                            开始战斗 ▶
-                        </button>
+                        <StartBattle controller={controller} />
                     </div>
                 ) : (
                     <>

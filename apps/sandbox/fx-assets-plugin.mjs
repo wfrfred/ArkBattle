@@ -10,6 +10,89 @@ import {
 
 export const FX_ASSET_PREFIX = "/__arkbattle-fx/";
 
+function list(value) {
+    return Array.isArray(value) ? value : [];
+}
+
+function projectileKeys(entry) {
+    return [
+        ...list(entry?.projectiles),
+        entry?.projectileKey,
+        ...list(entry?.extraProjectileKeys),
+        entry?.additionalProjectile,
+        ...list(entry?.additionalProjectiles),
+    ].filter((key) => typeof key === "string");
+}
+
+function skillProjectiles(skill) {
+    return [skill, ...list(skill?.abilities), ...list(skill?.uses)].flatMap(projectileKeys);
+}
+
+function projectileGroups(index, projectiles) {
+    const units = new Map();
+    const skills = new Map();
+    function add(groups, id, keys) {
+        const selected = new Set(groups.get(id));
+        for (const key of keys) {
+            if (Object.hasOwn(projectiles, key)) {
+                selected.add(key);
+            }
+        }
+        if (selected.size) groups.set(id, [...selected]);
+    }
+
+    for (const [id, skill] of Object.entries(record(index.skills))) {
+        add(skills, id, skillProjectiles(skill));
+    }
+    for (const [id, unit] of Object.entries(record(index.units))) {
+        const modes = list(unit?.modes);
+        const modeSkills = new Map();
+        for (const [skillId, skill] of Object.entries(record(unit?.skills))) {
+            // Enemy skill names such as "crossattack" are local to the variant.
+            if (unit.kind === "enemy" || id.startsWith("enemy_")) {
+                add(units, id, skillProjectiles(skill));
+            } else {
+                add(skills, skillId, skillProjectiles(skill));
+                const mode = skill?.mode > 0 && modes[skill.mode];
+                if (mode?.name) {
+                    modeSkills.set(mode.name, [...(modeSkills.get(mode.name) ?? []), skillId]);
+                }
+            }
+        }
+
+        function addForMode(name, keys) {
+            // A directional variant such as S2[Down] shares the skill's S2 mode.
+            const owners = modeSkills.get(name) ?? modeSkills.get(name?.split("[")[0]);
+            if (owners) {
+                for (const skillId of owners) add(skills, skillId, keys);
+            } else {
+                add(units, id, keys);
+            }
+        }
+
+        const unassigned = new Set(projectileKeys(unit));
+        for (const mode of modes) {
+            const keys = projectileKeys(mode?.attack);
+            for (const key of keys) unassigned.delete(key);
+            addForMode(mode?.name, keys);
+        }
+        for (const ability of list(unit?.abilities)) {
+            const keys = projectileKeys(ability);
+            const names = list(ability?.modes);
+            if (!names.length) add(units, id, keys);
+            for (const name of names) addForMode(name, keys);
+        }
+        for (const talent of Object.values(record(unit?.talents))) {
+            add(units, id, projectileKeys(talent));
+        }
+        add(units, id, unassigned);
+    }
+    return {
+        ...(units.size && { unitProjectiles: Object.fromEntries(units) }),
+        ...(skills.size && { skillProjectiles: Object.fromEntries(skills) }),
+    };
+}
+
 export function createLocalFxAssets(spineRoot) {
     const assets = directory(path.join(spineRoot, "assets"));
     const root = assets && directory(assets, "local/fx");
@@ -82,6 +165,7 @@ export function createLocalFxAssets(spineRoot) {
             tiles,
             hits,
             projectiles,
+            ...projectileGroups(index, projectiles),
             prefabs: Object.fromEntries(prefabs),
             textures: Object.fromEntries(textures),
         },
