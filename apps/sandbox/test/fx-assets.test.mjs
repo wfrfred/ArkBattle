@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { createFxAssetMiddleware, FX_ASSET_PREFIX } from "../fx-assets-plugin.mjs";
+import { put, request } from "./asset-fixture.mjs";
+
+function fixture(t) {
+    const root = mkdtempSync(path.join(os.tmpdir(), "ark-fx-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    return { root, fx: path.join(root, "assets/local/fx") };
+}
+
+const texture = {
+    file: "tex/a b.webp",
+    wrapU: "repeat",
+    wrapV: "clamp",
+    filter: "point",
+    srgb: false,
+};
+
+test("FX serves selected prefabs and original textures with relative URLs", async (t) => {
+    const { root, fx } = fixture(t);
+    const prefabs = {};
+    for (const id of ["grass", "impact", "trail", "unused"]) {
+        prefabs[id] = { file: `prefabs/${id}.json` };
+        put(fx, prefabs[id].file, "{}");
+    }
+    put(
+        fx,
+        "index.json",
+        JSON.stringify({
+            generic: { tile: { duelGrass: "grass" }, hit: { phys: "impact", fire: "unused" } },
+            projectiles: { arrow: { main: "trail", end: "unused" }, empty: { end: "unused" } },
+            prefabs,
+        }),
+    );
+    put(
+        fx,
+        "textures.json",
+        JSON.stringify({ textures: { a: { ...texture, half: "tex/half/a.webp" } } }),
+    );
+    put(fx, texture.file);
+    put(fx, "tex/half/a.webp");
+    const middleware = createFxAssetMiddleware(root);
+    const get = (url, method) => request(middleware, FX_ASSET_PREFIX + url, method);
+    const response = await get("manifest.json");
+    assert.deepEqual(JSON.parse(response.body), {
+        tiles: { GRASSLAND: "grass" },
+        hits: { PHYSICAL: "impact" },
+        projectiles: { arrow: "trail" },
+        prefabs: {
+            grass: "prefabs/grass.json",
+            impact: "prefabs/impact.json",
+            trail: "prefabs/trail.json",
+        },
+        textures: { a: { ...texture, file: "tex/a%20b.webp" } },
+    });
+    const image = await get("tex/a%20b.webp?v=1");
+    assert.equal(image.headers["Content-Type"], "image/webp");
+    assert.equal(image.body, "fixture");
+    const prefab = await get("prefabs/trail.json", "HEAD");
+    assert.equal(prefab.headers["Content-Type"], "application/json; charset=utf-8");
+    assert.equal(prefab.body, "");
+    for (const url of [
+        "index.json",
+        "artwork.json",
+        "prefabs/unused.json",
+        "tex/half/a.webp",
+        "tex/../index.json",
+    ]) {
+        assert.equal((await get(url)).status, 404);
+    }
+    unlinkSync(path.join(fx, texture.file));
+    symlinkSync(path.join(fx, "../secret.webp"), path.join(fx, texture.file));
+    put(root, "assets/local/secret.webp");
+    assert.equal((await get("tex/a%20b.webp")).status, 404);
+});
+
+test("FX omits missing and unsafe references and rejects an escaped index", async (t) => {
+    const { root, fx } = fixture(t);
+    const manifest = () =>
+        request(createFxAssetMiddleware(root), FX_ASSET_PREFIX + "manifest.json");
+    assert.equal((await manifest()).status, 404);
+    put(root, "assets/local/secret.json", "{}");
+    put(
+        fx,
+        "index.json",
+        JSON.stringify({
+            generic: { tile: { mire: "missing", infection: "outside" } },
+            prefabs: {
+                missing: { file: "prefabs/missing.json" },
+                outside: { file: "prefabs/../../secret.json" },
+            },
+        }),
+    );
+    assert.deepEqual(JSON.parse((await manifest()).body), {
+        tiles: {},
+        hits: {},
+        projectiles: {},
+        prefabs: {},
+        textures: {},
+    });
+    unlinkSync(path.join(fx, "index.json"));
+    symlinkSync("../secret.json", path.join(fx, "index.json"));
+    assert.equal((await manifest()).status, 404);
+});

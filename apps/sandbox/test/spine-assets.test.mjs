@@ -1,20 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { PassThrough } from "node:stream";
+import { put, request } from "./asset-fixture.mjs";
 import { test } from "node:test";
 import {
     createLocalSpineAssets,
     createSpineAssetMiddleware,
     SPINE_ASSET_PREFIX,
 } from "../spine-assets-plugin.mjs";
-
-function put(root, relative, text = "fixture") {
-    const file = path.join(root, relative);
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, text);
-}
 
 function model(root, relative, options = {}) {
     const skel = `${relative}/skeleton.skel`;
@@ -29,28 +23,6 @@ function model(root, relative, options = {}) {
         textures: textures.map((file) => `/assets/${file}`),
         ...options,
     };
-}
-
-function request(middleware, url, method = "GET") {
-    return new Promise((resolve, reject) => {
-        const response = new PassThrough();
-        const chunks = [];
-        const headers = {};
-        response.statusCode = 200;
-        response.setHeader = (name, value) => {
-            headers[name] = value;
-        };
-        response.on("data", (chunk) => chunks.push(chunk));
-        response.on("error", reject);
-        response.on("end", () =>
-            resolve({
-                status: response.statusCode,
-                headers,
-                body: Buffer.concat(chunks).toString("utf8"),
-            }),
-        );
-        middleware({ url, method }, response, () => resolve({ next: true }));
-    });
 }
 
 test("missing and partial local Spine resources leave the optional manifest unavailable or empty", async () => {

@@ -1,5 +1,5 @@
-import { createReadStream, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
+import { assetMiddleware, directory, localAsset, readJson, record } from "./local-assets.mjs";
 
 export const SPINE_ASSET_PREFIX = "/__arkbattle-spine/";
 
@@ -10,65 +10,15 @@ const types = {
     ".png": "image/png",
 };
 
-function record(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
-}
-
-function readJson(file) {
-    try {
-        return JSON.parse(readFileSync(file, "utf8"));
-    } catch {
-        return undefined;
-    }
-}
-
-function directory(file) {
-    try {
-        const root = realpathSync(file);
-        return statSync(root).isDirectory() ? root : undefined;
-    } catch {
-        return undefined;
-    }
-}
-
-// The explicitly linked asset directory is the boundary; child links may not escape it.
-function fileWithin(root, relative) {
-    try {
-        const file = realpathSync(path.join(root, relative));
-        const actual = path.relative(root, file);
-        if (actual === ".." || actual.startsWith(`..${path.sep}`) || path.isAbsolute(actual)) {
-            return undefined;
-        }
-        return statSync(file).isFile() ? file : undefined;
-    } catch {
-        return undefined;
-    }
-}
-
 function asset(root, url, extension, directories = ["spine", "local/spine"]) {
     if (
         typeof url !== "string" ||
         !directories.some((dir) => url.startsWith(`/assets/${dir}/`)) ||
-        path.posix.extname(url) !== extension ||
-        url.includes("\\") ||
-        url.includes("\0")
+        path.posix.extname(url) !== extension
     ) {
         return undefined;
     }
-    const parts = url.slice("/assets/".length).split("/");
-    if (parts.some((part) => part === "" || part === "." || part === "..")) {
-        return undefined;
-    }
-    const relative = parts.join("/");
-    if (fileWithin(root, relative) === undefined) {
-        return undefined;
-    }
-    return {
-        url: parts.map(encodeURIComponent).join("/"),
-        root,
-        relative,
-        contentType: types[extension],
-    };
+    return localAsset(root, url.slice("/assets/".length), types[extension]);
 }
 
 function animation(value) {
@@ -270,52 +220,14 @@ function artwork(source, root, files) {
 
 export function createSpineAssetMiddleware(spineRoot) {
     const source = createLocalSpineAssets(spineRoot, true);
-    return (request, response, next) => {
-        const url = request.url?.split("?")[0];
-        if (!url?.startsWith(SPINE_ASSET_PREFIX)) {
-            next();
-            return;
-        }
-        if (request.method !== "GET" && request.method !== "HEAD") {
-            response.statusCode = 405;
-            response.end();
-            return;
-        }
-        const relative = url.slice(SPINE_ASSET_PREFIX.length);
-        response.setHeader("Cache-Control", "no-store");
-        if (relative === "manifest.json" && source) {
-            response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(request.method === "HEAD" ? undefined : JSON.stringify(source.manifest));
-            return;
-        }
-        if (relative === "artwork.json") {
-            response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(
-                request.method === "HEAD" ? undefined : JSON.stringify(source?.artwork ?? {}),
-            );
-            return;
-        }
-        const file = source?.files.get(relative);
-        const resolved = file && fileWithin(file.root, file.relative);
-        if (!resolved) {
-            response.statusCode = 404;
-            response.end();
-            return;
-        }
-        response.setHeader("Content-Type", file.contentType);
-        if (request.method === "HEAD") {
-            response.end();
-            return;
-        }
-        const stream = createReadStream(resolved);
-        stream.on("error", () => {
-            if (!response.headersSent) {
-                response.statusCode = 404;
-            }
-            response.end();
-        });
-        stream.pipe(response);
-    };
+    return assetMiddleware(
+        SPINE_ASSET_PREFIX,
+        source?.files,
+        new Map([
+            ["manifest.json", source?.manifest],
+            ["artwork.json", source?.artwork ?? {}],
+        ]),
+    );
 }
 
 /** Local development/preview only; build and public packages contain no linked assets. */
