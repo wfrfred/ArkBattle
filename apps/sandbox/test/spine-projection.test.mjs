@@ -28,9 +28,11 @@ function unitFor(state, definitionId) {
 }
 
 test("Spine projection maps the equipped native skill slot without ID heuristics and drains tick cues once", async () => {
+    const { catalog } = await loadSandbox("operators.ts");
+    const mudrock = catalog.find((operator) => operator.id === "char_311_mudrok").initial;
     const scenario = await createSandboxScenario({
         ...sandboxOptions,
-        squad: ["char_208_melan", "char_311_mudrok", "char_180_amgoat"],
+        squad: ["char_208_melan", { ...mudrock, skillIndex: 1 }, "char_180_amgoat"],
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const initial = runner.currentState();

@@ -64,7 +64,7 @@ function prepareOperator({ operatorId: id, resolve }, tables) {
     const character = tables.characters[id];
     const maxLevels = character.phases.map((phase) => phase.maxLevel);
     const skills = character.skills.map((slot) => skillOption(character, slot, tables));
-    const skillIndex = id === "char_311_mudrok" ? 1 : skills.length - 1;
+    const skillIndex = skills.length - 1;
     const initial = {
         id,
         elite: maxLevels.length - 1,

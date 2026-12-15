@@ -77,17 +77,15 @@ test("automatic blockers split between incoming lanes and face upstream", () => 
 });
 
 test("automatic battles assign both ground lanes and replay a manual skill at its first ready tick", async () => {
-    const { catalog } = await loadSandbox("operators.ts");
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
     const { SandboxController } = await loadSandbox("controller.ts");
-    const initial = catalog.find((operator) => operator.id === mudrock).initial;
     const scenario = await createSandboxScenario({
         ...sandboxOptions,
         mapId: "m09",
         templateId: "04",
         groupId: "enemy_1195_sfyin_2",
         manual: false,
-        squad: [melantha, { ...initial, skillIndex: 2 }],
+        squad: [melantha, mudrock],
     });
     const controller = new SandboxController(scenario, () => {});
     const plan = controller.placements();
