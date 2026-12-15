@@ -154,6 +154,10 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         boardCamera.fitMap(9, 9, 1200, 800);
         const { camera } = boardCamera;
         runtime = createAueSpineRuntime();
+        const previous = runtime.preload([resource, { ...resource, skeleton: root + "slow.skel" }]);
+        await runtime.preload([{ ...resource, modelScale: 0.5 }]);
+        await previous;
+        assert.equal(calls.bitmaps.length, 1);
         const [first, second, scaled] = await Promise.all([
             runtime.create(resource),
             runtime.create(resource),
@@ -232,6 +236,7 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         first.setVisible(false);
         assert.equal(first.object.visible, false);
         first.setVisible(true);
+        await runtime.preload([]);
         first.dispose();
         first.dispose();
         assert.equal(geometryDisposals, 1);
@@ -267,7 +272,10 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.ok(!calls.fetch.includes(root + "unlisted.png"));
         await assert.rejects(runtime.create({ ...resource, atlas: root + "invalid.atlas" }), /Invalid Spine atlas page size/);
         assert.equal(calls.bitmaps.length, beforeInvalid);
-        await assert.rejects(runtime.create({ ...resource, skeleton: root + "wrong.skel" }), /not 3\.8/);
+        const wrong = { ...resource, skeleton: root + "wrong.skel" };
+        await runtime.preload([wrong]);
+        await assert.rejects(runtime.create(wrong), /not 3\.8/);
+        assert.equal(calls.fetch.filter((url) => url === wrong.skeleton).length, 2);
         assert.equal(calls.bitmaps.at(-1).closed, 1, "invalid binary frees decoded images");
 
         // No preallocated actor atlas and no actor-count ceiling.

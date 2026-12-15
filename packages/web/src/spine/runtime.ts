@@ -17,6 +17,8 @@ export interface SpineActor {
 }
 
 export interface SpineRuntime {
+    /** Replace the models held for future actors. Missing assets are optional. */
+    preload?(resources: readonly SpineResource[]): Promise<void>;
     create(resource: SpineResource): Promise<SpineActor>;
     render(camera?: THREE.Camera): void;
     dispose(): void;

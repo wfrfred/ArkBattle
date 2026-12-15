@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { resourceBase, resourceUrl } from "../resource-url.js";
+import type { TerrainKind } from "../scene/index.js";
 import { convertPrefab } from "./convert.js";
+
+export interface FxPreload {
+    readonly unitIds: readonly string[];
+    readonly skillIds: readonly string[];
+    readonly terrains: readonly TerrainKind[];
+}
 
 interface TextureEntry {
     readonly file: string;
@@ -12,6 +19,8 @@ interface TextureEntry {
 interface Manifest {
     readonly tiles: Readonly<Record<string, string>>;
     readonly projectiles: Readonly<Record<string, string>>;
+    readonly unitProjectiles: Readonly<Record<string, readonly string[]>>;
+    readonly skillProjectiles: Readonly<Record<string, readonly string[]>>;
     readonly hits: Readonly<Record<string, string>>;
     readonly prefabs: Readonly<Record<string, string>>;
     readonly textures: Readonly<Record<string, TextureEntry>>;
@@ -38,12 +47,15 @@ export class FxAssets {
     private readonly controller = new AbortController();
     private readonly loader = new THREE.TextureLoader();
     private readonly images = new Map<string, Promise<THREE.Texture>>();
-    private readonly prepared = new Map<string, Prefab | null | undefined>();
+    private readonly ready: Promise<void>;
+    private readonly prepared = new Map<string, Prefab | null>();
+    private readonly pending = new Map<string, Promise<void>>();
+    private batch = 0;
     private manifest: Partial<Manifest> | undefined;
 
     constructor(baseUrl: string) {
         this.base = resourceBase(baseUrl);
-        void this.loadManifest();
+        this.ready = this.loadManifest();
     }
 
     private async loadManifest(): Promise<void> {
@@ -60,15 +72,70 @@ export class FxAssets {
         return this.manifest?.[group]?.[key];
     }
 
+    async preload({ unitIds, skillIds, terrains }: FxPreload): Promise<void> {
+        const batch = ++this.batch;
+        await this.ready;
+        const manifest = this.manifest;
+        if (!manifest) {
+            return;
+        }
+        const ids = new Set(Object.values(manifest.hits ?? {}));
+        for (const terrain of terrains) {
+            const id = this.lookup("tiles", terrain);
+            if (id) {
+                ids.add(id);
+            }
+        }
+        const projectiles = [
+            ...unitIds.flatMap((id) => manifest.unitProjectiles?.[id] ?? []),
+            ...skillIds.flatMap((id) => manifest.skillProjectiles?.[id] ?? []),
+        ];
+        for (const key of projectiles) {
+            const id = this.lookup("projectiles", key);
+            if (id) {
+                ids.add(id);
+            }
+        }
+
+        const queue = ids.values();
+        const warm = async () => {
+            for (const id of queue) {
+                if (this.controller.signal.aborted || batch !== this.batch) {
+                    return;
+                }
+                if (this.prepared.get(id) === null) {
+                    this.prepared.delete(id);
+                }
+                await this.prepare(id);
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(6, ids.size) }, warm));
+    }
+
     get(id: string): Prefab | null | undefined {
         if (!this.prepared.has(id)) {
-            this.prepared.set(id, undefined);
-            void this.load(id).then(
-                (prefab) => this.prepared.set(id, prefab),
-                () => this.prepared.set(id, null),
-            );
+            void this.prepare(id);
         }
         return this.prepared.get(id);
+    }
+
+    private prepare(id: string): Promise<void> {
+        if (this.prepared.has(id)) {
+            return Promise.resolve();
+        }
+        let pending = this.pending.get(id);
+        if (!pending) {
+            pending = this.load(id)
+                .catch(() => null)
+                .then((prefab) => {
+                    this.pending.delete(id);
+                    if (!this.controller.signal.aborted) {
+                        this.prepared.set(id, prefab);
+                    }
+                });
+            this.pending.set(id, pending);
+        }
+        return pending;
     }
 
     private async load(id: string): Promise<Prefab | null> {
@@ -89,7 +156,10 @@ export class FxAssets {
             prefab.textures.map(async (key) => {
                 let pending = this.images.get(key);
                 if (!pending) {
-                    pending = this.loadTexture(key);
+                    pending = this.loadTexture(key).catch((error: unknown) => {
+                        this.images.delete(key);
+                        throw error;
+                    });
                     this.images.set(key, pending);
                 }
                 textures.set(key, await pending);
@@ -125,6 +195,7 @@ export class FxAssets {
             );
         }
         this.images.clear();
+        this.pending.clear();
         this.prepared.clear();
     }
 }

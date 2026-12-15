@@ -1,5 +1,9 @@
 // Optional AUE-backed Spine compatibility entry, independent of Core.
-export { SpineUnitRenderer, type SpineRendererOptions } from "./spine/unit-renderer.js";
+export {
+    SpineUnitRenderer,
+    type SpineRendererOptions,
+    type SpinePreload,
+} from "./spine/unit-renderer.js";
 export {
     loadSpineResources,
     type SpineResources,

@@ -21,6 +21,11 @@ interface ModelAsset {
     dispose(): void;
 }
 
+interface AssetLease {
+    readonly promise: Promise<ModelAsset>;
+    release(): void;
+}
+
 interface AssetEntry {
     readonly abort: AbortController;
     references: number;
@@ -362,6 +367,8 @@ class AueActor implements SpineActor {
 class AueRuntime implements SpineRuntime {
     private readonly actors = new Set<AueActor>();
     private readonly assets = new Map<string, AssetEntry>();
+    private readonly preloaded = new Map<string, AssetLease>();
+    private batch = 0;
     private readonly cameraRotation = new THREE.Quaternion();
     private disposed = false;
 
@@ -371,10 +378,7 @@ class AueRuntime implements SpineRuntime {
         }
     }
 
-    private acquire(resource: SpineResource): {
-        readonly promise: Promise<ModelAsset>;
-        release(): void;
-    } {
+    private acquire(resource: SpineResource): AssetLease {
         const key = assetKey(resource);
         let entry = this.assets.get(key);
         if (entry === undefined) {
@@ -419,6 +423,38 @@ class AueRuntime implements SpineRuntime {
         };
     }
 
+    async preload(resources: readonly SpineResource[]): Promise<void> {
+        const batch = ++this.batch;
+        const wanted = new Map(resources.map((resource) => [assetKey(resource), resource]));
+        for (const [key, lease] of this.preloaded) {
+            if (!wanted.has(key)) {
+                this.preloaded.delete(key);
+                lease.release();
+            }
+        }
+
+        // Retained downloads share the concurrency limit with new models.
+        const queue = new Set([...this.preloaded.keys(), ...wanted.keys()]).values();
+        const warm = async () => {
+            for (const key of queue) {
+                if (this.disposed || batch !== this.batch) {
+                    return;
+                }
+                const lease = this.preloaded.get(key) ?? this.acquire(wanted.get(key)!);
+                this.preloaded.set(key, lease);
+                try {
+                    await lease.promise;
+                } catch {
+                    if (this.preloaded.get(key) === lease) {
+                        this.preloaded.delete(key);
+                        lease.release();
+                    }
+                }
+            }
+        };
+        await Promise.all(Array.from({ length: Math.min(4, wanted.size) }, warm));
+    }
+
     async create(resource: SpineResource): Promise<SpineActor> {
         this.requireActive();
         const lease = this.acquire(resource);
@@ -455,6 +491,10 @@ class AueRuntime implements SpineRuntime {
         for (const actor of this.actors) {
             actor.dispose();
         }
+        for (const lease of this.preloaded.values()) {
+            lease.release();
+        }
+        this.preloaded.clear();
         for (const entry of this.assets.values()) {
             entry.abort.abort();
             entry.asset?.dispose();

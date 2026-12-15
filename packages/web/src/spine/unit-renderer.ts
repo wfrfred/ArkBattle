@@ -1,5 +1,11 @@
 import * as THREE from "three";
-import type { ProjectileView, UnitAnchor, UnitView, WorldCoord } from "../scene/index.js";
+import type {
+    FacingDirection,
+    ProjectileView,
+    UnitAnchor,
+    UnitView,
+    WorldCoord,
+} from "../scene/index.js";
 import { worldToThree } from "../stage/space.js";
 import { TacticalUnitRenderer, unitOpacity, type UnitRenderer } from "../stage/unit-renderer.js";
 import { ActorAnimation } from "./animation.js";
@@ -21,6 +27,12 @@ export interface SpineRendererOptions {
     readonly loadResources?: typeof loadSpineResources;
 }
 
+export interface SpinePreload {
+    readonly definitionId: string;
+    /** Omit while the placement is undecided to prepare both views. */
+    readonly deployDirection?: FacingDirection | null;
+}
+
 interface ActorEntry {
     readonly resource: SpineResource;
     readonly pending: SpineCue[];
@@ -36,7 +48,10 @@ interface DepartingActor {
     readonly animation: ActorAnimation;
 }
 
-function modelFor(resources: SpineResources, unit: UnitAnchor): SpineResource | undefined {
+function modelFor(
+    resources: SpineResources,
+    unit: Pick<UnitAnchor, "definitionId" | "deployDirection">,
+): SpineResource | undefined {
     const variants = unit.definitionId && resources.resolve(unit.definitionId);
     if (!variants) {
         return undefined;
@@ -83,6 +98,7 @@ export class SpineUnitRenderer implements UnitRenderer {
     private readonly departing = new THREE.Group();
     private readonly actors = new Map<string, ActorEntry>();
     private readonly ghosts: DepartingActor[] = [];
+    private readonly ready: Promise<void>;
     private resources: SpineResources | null = null;
     private runtime: SpineRuntime | null = null;
     private frame: SpineFrame | null = null;
@@ -93,7 +109,32 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     constructor(options: SpineRendererOptions) {
         this.group.add(this.shell.group, this.departing);
-        void this.initialize(options);
+        this.ready = this.initialize(options);
+    }
+
+    async preload(units: readonly SpinePreload[]): Promise<void> {
+        await this.ready;
+        if (!this.runtime?.preload || !this.resources) {
+            return;
+        }
+        try {
+            const models = new Set<SpineResource>();
+            for (const unit of units) {
+                const model = modelFor(this.resources, unit);
+                if (model) {
+                    models.add(model);
+                }
+                if (unit.deployDirection === undefined) {
+                    const back = this.resources.resolve(unit.definitionId)?.back;
+                    if (back) {
+                        models.add(back);
+                    }
+                }
+            }
+            await this.runtime.preload([...models]);
+        } catch {
+            // A custom backend may still be able to create individual actors.
+        }
     }
 
     /** The composition root supplies one frame immediately before stage.render(). */

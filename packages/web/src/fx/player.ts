@@ -9,7 +9,7 @@ import {
     unitVisualBaseY,
     worldToThree,
 } from "../stage/space.js";
-import { FxAssets } from "./assets.js";
+import { FxAssets, type FxPreload } from "./assets.js";
 
 export interface FxRendererOptions {
     readonly resourceBaseUrl: string;
@@ -64,6 +64,10 @@ export class FxRenderer implements EffectRenderer {
             throw new RangeError("ticksPerSecond must be positive and finite");
         }
         this.assets = new FxAssets(options.resourceBaseUrl);
+    }
+
+    preload(options: FxPreload): Promise<void> {
+        return this.assets.preload(options);
     }
 
     sync(

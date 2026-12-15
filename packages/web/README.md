@@ -44,6 +44,8 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 // 在每次 stage.render 前调用 renderer.setFrame(frame)，提供可选动画语义帧。
 ```
 
+已知参战单位时，可提前调用 `await renderer.preload([{ definitionId, deployDirection }])`。按部署朝向准备模型，尚未选定朝向时省略 `deployDirection` 可准备正反两面。内置运行时会保留解码结果，创建角色时复用。再次调用会替换预加载名单，仍在场的角色继续持有自己的模型。自定义 `SpineRuntime` 可以实现可选的 `preload(resources)`。
+
 使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
@@ -60,13 +62,13 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 import { BoardStage } from "arkbattle-web";
 import { FxRenderer } from "arkbattle-web/fx";
 
-const stage = new BoardStage({
-    container,
-    effectRenderer: new FxRenderer({ resourceBaseUrl: "/user-fx/", ticksPerSecond: 30 }),
-});
+const effectRenderer = new FxRenderer({ resourceBaseUrl: "/user-fx/", ticksPerSecond: 30 });
+const stage = new BoardStage({ container, effectRenderer });
+await effectRenderer.preload({ unitIds, skillIds, terrains });
 ```
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
+- 可选的 `unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。`preload` 等待清单、通用伤疗、本局地块和关联弹道的预制体转换及纹理加载。预加载和按需绘制共用在途请求。未列出的弹道仍在首次出现时加载。
 - 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。外部网格、动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
 - `extractSceneEvents` 对正值 HP 伤害和治疗生成 `IMPACT`，保存目标身份、朝向、阵营、位置和高度信息。通用伤疗特效与弹道共用受击挂点。同 Tick 离场的目标仍可按模型身份读取静态挂点。`BoardPresentation.composeScene` 每帧取走待播通知。弹道消失只停止发射粒子并允许尾迹消散。专属命中特效、技能和状态特效尚未接入。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。

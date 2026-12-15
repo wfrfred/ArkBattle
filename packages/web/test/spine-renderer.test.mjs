@@ -124,6 +124,30 @@ function ray(x = 0) {
     return new THREE.Raycaster(new THREE.Vector3(x, 3, 0), new THREE.Vector3(0, -1, 0));
 }
 
+test("Spine preloads the planned view or both if facing is undecided, without creating actors", async () => {
+    const runtime = fakeRuntime();
+    const batches = [];
+    runtime.preload = async (models) => {
+        batches.push(models);
+        throw new Error("missing model");
+    };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({
+            resolve: (id) => id === "model" ? { front: resource, back: otherResource } : undefined,
+        }),
+        loadRuntime: () => runtime,
+    });
+    const unit = { definitionId: "model" };
+    await renderer.preload([unit, { definitionId: "unknown" }, unit]);
+    await renderer.preload([{ ...unit, deployDirection: "UP" }]);
+    await renderer.preload([{ ...unit, deployDirection: "RIGHT" }]);
+    await renderer.preload([]);
+    assert.deepEqual(batches, [[resource, otherResource], [otherResource], [resource], []]);
+    assert.equal(runtime.actors.length, 0);
+    renderer.dispose();
+});
+
 test("optional Spine renderer retains tactical picking with missing art or failed model", async () => {
     const emptyRuntime = fakeRuntime();
     const fallback = new SpineUnitRenderer({
@@ -131,7 +155,7 @@ test("optional Spine renderer retains tactical picking with missing art or faile
         loadResources: async () => ({ resolve: () => undefined }),
         loadRuntime: () => emptyRuntime,
     });
-    await flush();
+    await fallback.preload(["model"]);
     frame(fallback, [unit()], 0);
     assert.equal(emptyRuntime.actors.length, 0);
     assert.equal(fallback.pickUnit(ray()), "u:1");
