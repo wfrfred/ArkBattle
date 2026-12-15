@@ -4,6 +4,8 @@ import * as THREE from "three";
 import { skeleton } from "../vendor/aue/packages/spine/test/writer.js";
 import { createWebServer } from "./web-server.mjs";
 
+const skeletonScale = 0.0027;
+
 // Real Spine 3.8 binary input, with a single rectangular region and two clips.
 // Nothing is copied from any game/model asset.
 function modelBytes(height = 500, version = "3.8.99") {
@@ -75,20 +77,19 @@ function assertProjection(mesh, camera) {
     near(up.distanceTo(cameraUp), 0);
     for (const row of [0, 4, 8]) {
         // Image scale is computed at the feet, not from an upright plane in the world.
-        const foot = new THREE.Vector3(2, 0.42, -row);
+        const foot = new THREE.Vector3(2, 0.42 + 0.06, -row + 0.2);
         const pixelScale = 600 * (foot.clone().add(right).project(camera).x - foot.clone().project(camera).x);
-        const head = foot.clone().addScaledVector(up, 400 / 320);
+        const head = foot.clone().addScaledVector(up, 400 * skeletonScale);
         const headScreen = head.clone().project(camera);
         const footScreen = foot.clone().project(camera);
         near(headScreen.x, footScreen.x);
-        near((headScreen.y - footScreen.y) * 400, pixelScale * 400 / 320);
+        near((headScreen.y - footScreen.y) * 400, pixelScale * 400 * skeletonScale);
     }
 
-    // Same rear-highland case as the former billboard depth regression, now
-    // with AUE's own upright pole rather than the offscreen-canvas shader.
-    const foot = new THREE.Vector3(4, 0.02, -4);
+    // A moving enemy near the north edge can still overlap the highland behind it.
+    const foot = new THREE.Vector3(4, 0.06, -4.25 + 0.2);
     const rearTile = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 1), new THREE.MeshBasicMaterial());
-    rearTile.position.set(foot.x, 0.42 - 0.4, foot.z - 1);
+    rearTile.position.set(foot.x, 0.42 - 0.4, -5);
     rearTile.updateMatrixWorld();
     const imagePoint = foot.clone().addScaledVector(up, 0.7);
     const polePoint = foot.clone().add(new THREE.Vector3(0, 0.7, 0));
@@ -174,8 +175,8 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         texture.addEventListener("dispose", () => { textureDisposals += 1; });
         mesh.geometry.addEventListener("dispose", () => { geometryDisposals += 1; });
         const [left, right] = range(mesh, 0);
-        near(right - left, 200 / 320);
-        near(first.headHeight, 500 / 320);
+        near(right - left, 200 * skeletonScale);
+        near(first.headHeight, 500 * skeletonScale);
         near(range(mesh, 1)[0], 0);
         near(range(mesh, 1)[1], first.headHeight);
         near(scaled.headHeight, first.headHeight * 0.5 * 1.25);
@@ -194,9 +195,9 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.equal(first.play("attack", false, 2, 0.25), true);
         first.advance(0.125); // 0.5 seconds into the one-second clip.
         runtime.render(camera);
-        near(range(mesh, 0)[0], left + 25 / 320);
-        near(range(mesh, 1)[0], 50 / 320);
-        near(first.headHeight, 500 / 320, "HUD anchor remains stable through the attack");
+        near(range(mesh, 0)[0], left + 25 * skeletonScale);
+        near(range(mesh, 1)[0], 50 * skeletonScale);
+        near(first.headHeight, 500 * skeletonScale, "HUD anchor remains stable through the attack");
         near(range(secondMesh, 0)[0], left, "actor poses are independent despite the shared model");
         assertFootBounds(mesh);
         first.setFacing(true);
@@ -221,10 +222,10 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.equal(calls.bitmaps[0].closed, 1);
 
         const small = await runtime.create({ ...resource, skeleton: root + "small.skel" });
-        near(small.headHeight, 165 / 320);
+        near(small.headHeight, 165 * skeletonScale);
         small.dispose();
         const straight = await runtime.create({ ...resource, premultipliedAlpha: false, modelScale: NaN, modelScaleY: 0 });
-        near(straight.headHeight, 500 / 320);
+        near(straight.headHeight, 500 * skeletonScale);
         const straightMaterial = straight.object.children[0].material[0];
         straight.setOpacity(0.6);
         assert.equal(straightMaterial.uniforms.arkbattleOpacity.value, 0.6);

@@ -238,7 +238,7 @@ export class HudLayer {
             nodes.head.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px) translate(-50%, -100%)`;
             nodes.bars.style.display = footScreen.visible && scale.y > 0 ? "flex" : "none";
             nodes.bars.style.transform = `translate(${footScreen.x.toFixed(1)}px, ${(footScreen.y + BAR.below * scale.y).toFixed(1)}px) translateX(-50%)`;
-            nodes.bars.style.gap = `${Math.max(1, BAR.gap * scale.y).toFixed(1)}px`;
+            nodes.bars.style.gap = `${(BAR.gap * scale.y).toFixed(1)}px`;
             const barWidth = `${Math.max(1, BAR.width * scale.x).toFixed(1)}px`;
             nodes.hpBar.style.width = barWidth;
             nodes.hpBar.style.height = `${Math.max(1, BAR.hp * scale.y).toFixed(1)}px`;

@@ -181,6 +181,7 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     camera.lookAt(4, 0, -3);
     camera.updateMatrixWorld(true);
     const foot = actor.object.getWorldPosition(new THREE.Vector3());
+    assert.ok(foot.distanceTo(new THREE.Vector3(0, 0.06, 0.2)) < 1e-6);
     const head = renderer.headAnchor(units[0], camera);
     assert.ok(head);
     assert.ok(
@@ -199,6 +200,8 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     const root = actor.object.parent.parent;
     const baseRing = root.children.find((child) => child.geometry?.type === "RingGeometry");
     assert.ok(baseRing);
+    const center = baseRing.getWorldPosition(new THREE.Vector3());
+    assert.equal(Math.hypot(center.x, center.z), 0, "the ground marker stays on the tile center");
     assert.equal(baseRing.material.depthWrite, false);
     assert.ok(baseRing.renderOrder < 0, "ground marker renders before the Spine body");
     assert.equal(actor.mirror, true);

@@ -118,6 +118,10 @@ function isStaticDeviceKind(kind: UnitVisualKind): boolean {
     return kind === "PLATFORM" || kind === "CRATE" || kind === "DEVICE";
 }
 
+const SHELL_LIFT_Y = 0.02;
+// AUE's GRAPHIC offset is measured from the surface, including the shell's lift.
+const FIGURE_OFFSET = new THREE.Vector3(0, 0.06 - SHELL_LIFT_Y, 0.2);
+
 // Device geometry follows the supplied Stronghold visual dimensions.
 const CRATE_SIZE = 0.84;
 const CRATE_HEIGHT = 0.74;
@@ -211,15 +215,22 @@ export class TacticalUnitRenderer implements UnitRenderer {
 
             visual.root.position.set(
                 unit.position[0] + Math.cos(facingAngle) * lunge,
-                baseY + 0.02,
+                baseY + SHELL_LIFT_Y,
                 -unit.position[1] - Math.sin(facingAngle) * lunge,
             );
 
-            const bob =
-                alternate !== null || isStaticDeviceKind(unit.visualKind)
-                    ? 0
-                    : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
-            visual.bodyGroup.position.y = bob;
+            if (
+                alternate !== null &&
+                (unit.visualKind === "OPERATOR" || unit.visualKind === "ENEMY")
+            ) {
+                visual.bodyGroup.position.copy(FIGURE_OFFSET);
+            } else {
+                const bob =
+                    alternate !== null || isStaticDeviceKind(unit.visualKind)
+                        ? 0
+                        : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
+                visual.bodyGroup.position.set(0, bob, 0);
+            }
             visual.chevron.rotation.y = facingAngle;
 
             visual.root.visible = unit.present;

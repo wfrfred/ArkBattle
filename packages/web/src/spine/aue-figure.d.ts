@@ -12,6 +12,8 @@ declare module "@aue/spine" {
 declare module "@aue/figure" {
     import type { BufferGeometry, Mesh, ShaderMaterial, Texture } from "three";
 
+    export const SKELETON_SCALE: number;
+
     export interface Model {
         readonly skeleton: object;
         readonly atlas: object;

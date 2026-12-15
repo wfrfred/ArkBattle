@@ -83,11 +83,16 @@ test("unit bars follow stable feet, support elevation, flight height and camera 
     const host = new Element();
     const hud = new HudLayer(host);
     const camera = new BoardCamera();
-    const width = 1200,
-        height = 800;
+    const width = 720,
+        height = 480;
     camera.fitMap(8, 12, width, height);
     const near = unit("near", [5, 0]);
-    const far = unit("far", [5, 7]);
+    const far = unit("far", [5, 7], {
+        skill: {
+            sp: { current: 10, max: 20, requirement: 20, cost: 20 },
+            activation: null, startup: false, canActivate: false, trigger: "MANUAL",
+        },
+    });
     const support = unit("support", [3, 3], {
         occupancySlot: "SUPPORT",
         role: "DEVICE",
@@ -136,6 +141,13 @@ test("unit bars follow stable feet, support elevation, flight height and camera 
         };
         assertAnchor(0, HIGHLAND_Y);
         assertAnchor(1, HIGHLAND_Y);
+        const farScale = camera.screenScale(new THREE.Vector3(5, HIGHLAND_Y, -7), width, height);
+        const hp = get(1, "ark-bar ark-bar-hp");
+        const gap = get(1, "ark-unit-hud-bars").style.gap;
+        assert.ok(
+            Math.abs(parseFloat(hp.style.height) + parseFloat(gap) - 0.075 * farScale.y) < 0.1,
+            "SP starts 0.075 tiles below the HP bar's top edge even at small scales",
+        );
         assertAnchor(2, HIGHLAND_Y);
         assertAnchor(3, HIGHLAND_Y + SUPPORT_LIFT_Y);
         assertAnchor(4, AIR_HOVER_Y);

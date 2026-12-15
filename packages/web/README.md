@@ -49,7 +49,7 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 ## 视觉参数基准
 
-默认几何和相机光学参照 Stronghold-Protocol v0.4.0 的表现约定（外部参考，非 Core 战斗规则）：
+棋盘几何和相机光学参照 Stronghold-Protocol v0.4.0，Spine 模型参照 AUE v0.1.4。
 
 | 参数 | 默认值（以格为单位） | 参考源码 |
 | --- | --- | --- |
@@ -59,7 +59,10 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 | 射击台宽度 / 高度 | 0.94 / 0.465 | `render/tiles.js` 的 `DEVICE_BOX` |
 | 箱子宽度 / 高度 | 0.84 / 0.74 | `render/tiles.js` 的 `DEVICE_BOX` |
 | 飞行悬浮高度 | 1.3 | `render/units.js` 的 `FLY_HOVER`（参考项目的视觉校准值） |
-| Spine 模型坐标比例 | 1/320 | `render/style.js` 的 `UNIT.modelScale` |
+| Spine 骨骼单位比例 | 0.0027，另乘模型自身缩放 | AUE `render/src/spine.js` 的 `SKELETON_SCALE` |
+| 干员和敌人的 Spine 图形偏移 | 从站立面向南 0.2、向上 0.06 | AUE `render/src/units.js` 的 `GRAPHIC` |
+
+战前布阵、拖动预览和战斗共用模型偏移。底座、朝向标记、拾取和脚下单位条保持在逻辑位置，头顶信息跟随模型。战术示意体、装置和召唤物保留原有定位。
 
 通用棋盘自动取景、Sandbox 地图布局及默认示意体的风格仍由 ArkBattle 决定。Stronghold 的禁止格、分隔墙、备战格属于不同的视觉分类，不能用 ArkBattle 的动态部署许可推断高度；凹陷式地洞没有对应参考参数，保留现有示意。飞行敌人以道路平面为悬浮基准，其他飞行单位以所在地面为基准；这只影响显示，不改变战斗层高度、移动或阻挡规则。射击台保持独立装置，其网格、拾取代理及乘员脚点使用同一高度。
 

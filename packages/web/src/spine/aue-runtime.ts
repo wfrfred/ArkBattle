@@ -1,11 +1,8 @@
 import * as THREE from "three";
 import { readAtlas } from "@aue/spine";
-import { createFigure, spineModel, type Figure, type Model } from "@aue/figure";
+import { createFigure, SKELETON_SCALE, spineModel, type Figure, type Model } from "@aue/figure";
 import { normalizeSpineScale, type SpineResource } from "./resources.js";
 import type { SpineActor, SpineRuntime } from "./runtime.js";
-
-// Keep the current visual baseline independent from AUE's default model scale.
-const TILE_SCALE = 1 / 320;
 
 interface ModelAsset {
     readonly model: Model;
@@ -173,7 +170,7 @@ class AueActor implements SpineActor {
     ) {
         const scaleX = normalizeSpineScale(resource.modelScale, "base") ?? 1;
         const scaleY = scaleX * (normalizeSpineScale(resource.modelScaleY, "vertical") ?? 1);
-        this.figure = createFigure({ ...model, scale: [scaleX, scaleY] }, TILE_SCALE);
+        this.figure = createFigure({ ...model, scale: [scaleX, scaleY] });
         this.names = new Set(this.figure.animations);
 
         try {
@@ -186,7 +183,7 @@ class AueActor implements SpineActor {
             const top = this.updatePose();
             const fallback =
                 resource.bounds === undefined ? 380 : resource.bounds.y + resource.bounds.height;
-            this.headHeight = top ?? Math.max(0, fallback * TILE_SCALE * scaleY);
+            this.headHeight = top ?? Math.max(0, fallback * SKELETON_SCALE * scaleY);
             this.object.add(this.figure.object);
         } catch (error) {
             this.figure.dispose();
