@@ -4,7 +4,11 @@ import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
-import { attackStarted, skillStartupStarted, skillStartupEnded } from "arkbattle/content/common/actions/event.js";
+import {
+    attackStarted,
+    skillStartupStarted,
+    skillStartupEnded,
+} from "arkbattle/content/common/actions/event.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "../spine/frame.js";
 import { unitKeyForId } from "./battle.js";
 

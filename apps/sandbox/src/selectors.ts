@@ -26,7 +26,12 @@ import { usedCapacity } from "arkbattle/core/battle/blocking/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
 import type { FacingDirection, SkillView, TileCoord } from "arkbattle-web";
-import { projectSkillTrigger, unitKeyForId, type BattleRunner, type PlaybackSpeed } from "arkbattle-web/integration";
+import {
+    projectSkillTrigger,
+    unitKeyForId,
+    type BattleRunner,
+    type PlaybackSpeed,
+} from "arkbattle-web/integration";
 import type { SandboxScenario } from "./scenario.js";
 
 export interface DeckCardSummary {

@@ -60,7 +60,14 @@ export function previewScene(
         const position = drag.tile ?? drag.worldPosition;
         if (position !== null) {
             units.push(
-                previewUnit(ghost.id, labels(ghost.id), ghost.direction, drag.tile, position, "GHOST"),
+                previewUnit(
+                    ghost.id,
+                    labels(ghost.id),
+                    ghost.direction,
+                    drag.tile,
+                    position,
+                    "GHOST",
+                ),
             );
         }
     }

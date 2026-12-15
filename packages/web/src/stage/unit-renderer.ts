@@ -70,9 +70,7 @@ export function unitOpacity(unit: UnitView): number {
     if (unit.preview === "GHOST") {
         return 0.55;
     }
-    return unit.statuses.some((s) => s.kind === "INVISIBLE" || s.kind === "CAMOUFLAGE")
-        ? 0.42
-        : 1;
+    return unit.statuses.some((s) => s.kind === "INVISIBLE" || s.kind === "CAMOUFLAGE") ? 0.42 : 1;
 }
 
 function unitPalette(unit: UnitView): { readonly body: number; readonly accent: number } {

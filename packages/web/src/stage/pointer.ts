@@ -197,7 +197,10 @@ export class PointerController {
         window.removeEventListener("keydown", this.handleKeyDown);
     }
 
-    private pick(clientX: number, clientY: number): {
+    private pick(
+        clientX: number,
+        clientY: number,
+    ): {
         readonly tile: TileCoord | null;
         readonly unitKey: string | null;
         readonly world: WorldCoord | null;
@@ -217,7 +220,10 @@ export class PointerController {
         const ray = this.camera.rayFromClient(clientX, clientY, rect);
         const unitKey = this.unitRenderer.pickUnit(ray);
         const tile = this.surface.pickTile(ray);
-        const world = this.camera.raycastPlane(ray, tile === null ? 0 : this.surface.tileTopHeight(tile));
+        const world = this.camera.raycastPlane(
+            ray,
+            tile === null ? 0 : this.surface.tileTopHeight(tile),
+        );
 
         return { tile, unitKey, world };
     }
@@ -225,7 +231,8 @@ export class PointerController {
     private projectDirectionWheel(tile: TileCoord): ProjectedDirectionWheel {
         const rect = this.canvas.getBoundingClientRect();
         const supports = supportTileKeys(this.latestScene?.units ?? []);
-        const y = this.surface.tileTopHeight(tile) + supportLiftAt(tile, supports) + PICKER_Y_OFFSET;
+        const y =
+            this.surface.tileTopHeight(tile) + supportLiftAt(tile, supports) + PICKER_Y_OFFSET;
         const project = (world: WorldCoord) => {
             const p = this.camera.worldToScreen(world, y, rect.width, rect.height);
 
@@ -249,7 +256,11 @@ export class PointerController {
         picker: DirectionPickerOverlay,
     ): DirectionHitResult {
         // Keep unavailable sectors empty instead of snapping to the nearest legal arrow.
-        const hit = resolveDirectionFromProjection(clientX, clientY, this.projectDirectionWheel(picker.tile));
+        const hit = resolveDirectionFromProjection(
+            clientX,
+            clientY,
+            this.projectDirectionWheel(picker.tile),
+        );
         if (hit.direction !== null && !picker.allowedDirections.includes(hit.direction)) {
             return { direction: null, insideWheel: hit.insideWheel };
         }
@@ -431,7 +442,10 @@ export class PointerController {
             return;
         }
 
-        const moved = Math.hypot(event.clientX - this.downClientX, event.clientY - this.downClientY);
+        const moved = Math.hypot(
+            event.clientX - this.downClientX,
+            event.clientY - this.downClientY,
+        );
         if (moved < DRAG_THRESHOLD_PX) {
             const { tile, unitKey } = this.pick(event.clientX, event.clientY);
             if (unitKey !== null) {

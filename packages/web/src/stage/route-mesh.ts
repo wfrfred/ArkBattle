@@ -86,7 +86,14 @@ export class RouteMesh {
                     );
                 }
             } else {
-                lines.stroke(x - ux * 0.036, z - uz * 0.036, x + ux * 0.036, z + uz * 0.036, 0.026, y);
+                lines.stroke(
+                    x - ux * 0.036,
+                    z - uz * 0.036,
+                    x + ux * 0.036,
+                    z + uz * 0.036,
+                    0.026,
+                    y,
+                );
             }
         }
     }

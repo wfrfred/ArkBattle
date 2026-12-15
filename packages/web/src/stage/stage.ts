@@ -100,7 +100,10 @@ export class BoardStage {
         this.pointer.cancel();
     }
 
-    projectWorldToScreen(world: WorldCoord, yOffset = 0.6): { readonly x: number; readonly y: number; readonly visible: boolean } {
+    projectWorldToScreen(
+        world: WorldCoord,
+        yOffset = 0.6,
+    ): { readonly x: number; readonly y: number; readonly visible: boolean } {
         const y = this.surface.surfaceHeightAt(world) + yOffset;
 
         return this.camera.worldToScreen(world, y, this.width, this.height);

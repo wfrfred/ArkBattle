@@ -11,7 +11,13 @@ import type {
     WorldCoord,
 } from "../scene/index.js";
 import { RouteMesh } from "./route-mesh.js";
-import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, SUPPORT_LIFT_Y, supportLiftAt, supportTileKeys } from "./space.js";
+import {
+    PICKER_ARM_OFFSET,
+    PICKER_Y_OFFSET,
+    SUPPORT_LIFT_Y,
+    supportLiftAt,
+    supportTileKeys,
+} from "./space.js";
 
 const HIGHLIGHT_STYLES: Readonly<
     Record<
@@ -207,8 +213,7 @@ export class OverlayRenderer {
         this.elapsed += dtSeconds;
 
         const supports = supportTileKeys(units);
-        const topHeight = (tile: TileCoord) =>
-            tileTopHeight(tile) + supportLiftAt(tile, supports);
+        const topHeight = (tile: TileCoord) => tileTopHeight(tile) + supportLiftAt(tile, supports);
 
         this.routes.sync(overlay.routes, topHeight);
         this.syncHighlights(overlay, topHeight);

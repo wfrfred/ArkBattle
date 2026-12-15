@@ -167,7 +167,8 @@ export class SandboxController {
             this.formation = [];
         } else if (keep) {
             const retained = retainFormation(battle, this.formation);
-            this.formation = this.formation.length > 0 && retained.length === 0 ? this.arrange() : retained;
+            this.formation =
+                this.formation.length > 0 && retained.length === 0 ? this.arrange() : retained;
         } else {
             this.formation = this.arrange();
         }

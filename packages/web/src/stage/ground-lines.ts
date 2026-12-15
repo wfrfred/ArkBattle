@@ -11,12 +11,24 @@ export class GroundLines {
         const ox = -dz * scale;
         const oz = dx * scale;
         this.vertices.push(
-            x - ox, y, z - oz,
-            x + ox, y, z + oz,
-            endX + ox, y, endZ + oz,
-            x - ox, y, z - oz,
-            endX + ox, y, endZ + oz,
-            endX - ox, y, endZ - oz,
+            x - ox,
+            y,
+            z - oz,
+            x + ox,
+            y,
+            z + oz,
+            endX + ox,
+            y,
+            endZ + oz,
+            x - ox,
+            y,
+            z - oz,
+            endX + ox,
+            y,
+            endZ + oz,
+            endX - ox,
+            y,
+            endZ - oz,
         );
     }
 

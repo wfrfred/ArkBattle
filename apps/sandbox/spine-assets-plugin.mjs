@@ -235,15 +235,14 @@ function artwork(source, root, files) {
     }
 
     function index(entries, directory) {
-        return Object.fromEntries(Object.entries(record(entries)).map(
-            ([id, url]) => [id, image(url, directory)],
-        ));
+        return Object.fromEntries(
+            Object.entries(record(entries)).map(([id, url]) => [id, image(url, directory)]),
+        );
     }
 
     const chars = Object.entries(record(source.chars));
-    const portraits = (key, directory) => Object.fromEntries(chars.map(
-        ([id, item]) => [id, image(record(item)[key], directory)],
-    ));
+    const portraits = (key, directory) =>
+        Object.fromEntries(chars.map(([id, item]) => [id, image(record(item)[key], directory)]));
     const skills = record(source.skills);
     const prof = record(source.prof);
     return {
@@ -251,15 +250,21 @@ function artwork(source, root, files) {
         avatarE2: portraits("avatarE2", "char/avatar"),
         portrait: portraits("portrait", "char/portrait"),
         portraitE2: portraits("portraitE2", "char/portrait"),
-        skill: Object.fromEntries(Object.entries(record(source.skillsById)).map(
-            ([id, icon]) => [id, image(skills[icon], "skill")],
-        )),
+        skill: Object.fromEntries(
+            Object.entries(record(source.skillsById)).map(([id, icon]) => [
+                id,
+                image(skills[icon], "skill"),
+            ]),
+        ),
         module: index(source.modules, "module"),
         profession: index(prof.battlecard, "prof"),
         branch: index(prof.sub, "prof/sub"),
-        enemy: Object.fromEntries(Object.entries(record(source.enemies)).map(
-            ([id, item]) => [id, image(record(item).icon, "enemy")],
-        )),
+        enemy: Object.fromEntries(
+            Object.entries(record(source.enemies)).map(([id, item]) => [
+                id,
+                image(record(item).icon, "enemy"),
+            ]),
+        ),
     };
 }
 
@@ -285,7 +290,9 @@ export function createSpineAssetMiddleware(spineRoot) {
         }
         if (relative === "artwork.json") {
             response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(request.method === "HEAD" ? undefined : JSON.stringify(source?.artwork ?? {}));
+            response.end(
+                request.method === "HEAD" ? undefined : JSON.stringify(source?.artwork ?? {}),
+            );
             return;
         }
         const file = source?.files.get(relative);

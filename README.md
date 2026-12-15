@@ -91,6 +91,7 @@ npm run dev
 | `npm run build` | 构建两个库及沙盒，分别写入所属工作区的 `dist/` |
 | `npm run build:libs` | 构建两个库，无需游戏数据 |
 | `npm run check` | 构建两个库，检查三个工作区的类型、Lint 及项目格式约定 |
+| `npm run format` / `npm run format:check` | 格式化或检查三个工作区的源码、构建脚本及配置和根目录共享配置，不含测试与基准脚本 |
 | `npm test` | 两个库各构建一次，再运行三个工作区的测试 |
 | `npm test -w <包名>` | 自动构建该工作区测试所需的库，再运行该工作区的测试 |
 | `npm run preview` | 本地预览已构建的沙盒 |

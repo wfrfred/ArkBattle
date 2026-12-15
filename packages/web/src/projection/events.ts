@@ -109,7 +109,10 @@ function appendEvent(
             break;
 
         case "ACTION_RELEASED":
-            output.push({ type: "UNIT_ACTION_RELEASED", unitKey: unitKeyForId(event.sourceUnitId) });
+            output.push({
+                type: "UNIT_ACTION_RELEASED",
+                unitKey: unitKeyForId(event.sourceUnitId),
+            });
             break;
 
         case "SKILL_ACTIVATED": {

@@ -147,7 +147,8 @@ export class SpineUnitRenderer implements UnitRenderer {
                     const firstStartupCue = cues.find(
                         (cue) =>
                             cue.unitKey === unit.key &&
-                            (cue.type === "SKILL_STARTUP_STARTED" || cue.type === "SKILL_STARTUP_ENDED"),
+                            (cue.type === "SKILL_STARTUP_STARTED" ||
+                                cue.type === "SKILL_STARTUP_ENDED"),
                     );
                     entry.animation?.reset(
                         firstSkillCue === undefined

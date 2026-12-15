@@ -1,7 +1,11 @@
 /** Minimal declarations for the pinned AUE v0.1.4 source modules. */
 declare module "@aue/spine" {
     export function readAtlas(text: string): {
-        readonly pages: readonly { readonly name: string; readonly width: number; readonly height: number }[];
+        readonly pages: readonly {
+            readonly name: string;
+            readonly width: number;
+            readonly height: number;
+        }[];
     };
 }
 

@@ -210,7 +210,10 @@ export class ProceduralBoardSurface implements BoardSurface {
         }
 
         const nextMarkerSig = map.markers
-            .map((m) => `${m.type}@${m.position[0]},${m.position[1]}:${this.tileTopHeight(m.position)}`)
+            .map(
+                (m) =>
+                    `${m.type}@${m.position[0]},${m.position[1]}:${this.tileTopHeight(m.position)}`,
+            )
             .join(";");
         if (nextMarkerSig !== this.markerSignature) {
             this.rebuildMarkers(map.markers);
@@ -279,7 +282,11 @@ export class ProceduralBoardSurface implements BoardSurface {
         const borderGeom = new THREE.EdgesGeometry(
             new THREE.BoxGeometry(columns + 0.92, slabHeight + 0.01, rows + 0.92),
         );
-        const borderMat = new THREE.LineBasicMaterial({ color: 0x263245, transparent: true, opacity: 0.8 });
+        const borderMat = new THREE.LineBasicMaterial({
+            color: 0x263245,
+            transparent: true,
+            opacity: 0.8,
+        });
         const border = new THREE.LineSegments(borderGeom, borderMat);
         border.position.copy(slab.position);
         this.baseGroup.add(border);

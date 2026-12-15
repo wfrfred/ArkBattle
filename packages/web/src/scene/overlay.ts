@@ -1,12 +1,7 @@
 import type { FacingDirection, TileCoord, WorldCoord } from "./board.js";
 import type { UnitSide } from "./entity.js";
 
-export type TileHighlightKind =
-    | "DEPLOY_VALID"
-    | "RANGE"
-    | "RANGE_SKILL"
-    | "HOVER"
-    | "SWAP_TARGET";
+export type TileHighlightKind = "DEPLOY_VALID" | "RANGE" | "RANGE_SKILL" | "HOVER" | "SWAP_TARGET";
 
 export interface TileHighlight {
     readonly position: TileCoord;

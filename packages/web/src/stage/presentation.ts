@@ -108,7 +108,10 @@ export class BoardPresentation {
     ): BoardScene {
         const clampedAlpha = Math.max(0, Math.min(1, alpha));
 
-        const prevUnits = new Map<string, { readonly position: WorldCoord; readonly present: boolean }>();
+        const prevUnits = new Map<
+            string,
+            { readonly position: WorldCoord; readonly present: boolean }
+        >();
 
         for (const unit of previous.units) {
             prevUnits.set(unit.key, { position: unit.position, present: unit.present });
@@ -134,7 +137,10 @@ export class BoardPresentation {
                     1,
                     (this.attackPulses.get(unit.key) ?? 0) / PULSE_DURATION_SECONDS,
                 ),
-                hitFlash: Math.min(1, (this.hitFlashes.get(unit.key) ?? 0) / FLASH_DURATION_SECONDS),
+                hitFlash: Math.min(
+                    1,
+                    (this.hitFlashes.get(unit.key) ?? 0) / FLASH_DURATION_SECONDS,
+                ),
             };
         });
 

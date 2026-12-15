@@ -2,7 +2,11 @@ import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
-import { hasSide, hasProfession, hasRank } from "arkbattle/core/unit/capability/classification/index.js";
+import {
+    hasSide,
+    hasProfession,
+    hasRank,
+} from "arkbattle/core/unit/capability/classification/index.js";
 import { hasVitality, resolveMaxHp } from "arkbattle/core/unit/capability/vitality/index.js";
 import {
     canActivate,
@@ -37,7 +41,12 @@ import {
     hasImmunity,
 } from "arkbattle/core/effects/abnormal/index.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import { BARRIER, healFree, invincible, isBarrier } from "arkbattle/core/effects/protection/index.js";
+import {
+    BARRIER,
+    healFree,
+    invincible,
+    isBarrier,
+} from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import {
@@ -134,7 +143,8 @@ export function projectMap(map: BattlefieldMap): BoardMapView {
                 placement: tile.state.placement,
                 terrain: terrainKind(tile.definition.terrain),
                 allowsBlocking: tile.state.allowsBlocking,
-                walkable: tile.state.passability === "ALL" || tile.state.passability === "WALK_ONLY",
+                walkable:
+                    tile.state.passability === "ALL" || tile.state.passability === "WALK_ONLY",
                 walkCost: tile.state.walkCost,
             });
         }

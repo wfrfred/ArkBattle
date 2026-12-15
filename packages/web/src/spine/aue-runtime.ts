@@ -44,7 +44,10 @@ async function loadModel(resource: SpineResource, signal: AbortSignal): Promise<
     ]);
     signal.throwIfAborted();
 
-    const atlasUrl = new URL(resource.atlas, typeof document === "undefined" ? undefined : document.baseURI);
+    const atlasUrl = new URL(
+        resource.atlas,
+        typeof document === "undefined" ? undefined : document.baseURI,
+    );
     const allowed = new Set(resource.textures.map((url) => new URL(url, atlasUrl).href));
     const atlas = readAtlas(atlasText);
     const pageUrls = new Map<string, string>();
@@ -53,7 +56,12 @@ async function loadModel(resource: SpineResource, signal: AbortSignal): Promise<
         if (!allowed.has(url)) {
             throw new Error(`Unlisted Spine atlas page: ${page.name}`);
         }
-        if (!Number.isFinite(page.width) || !Number.isFinite(page.height) || page.width <= 0 || page.height <= 0) {
+        if (
+            !Number.isFinite(page.width) ||
+            !Number.isFinite(page.height) ||
+            page.width <= 0 ||
+            page.height <= 0
+        ) {
             throw new Error(`Invalid Spine atlas page size: ${page.name}`);
         }
         pageUrls.set(page.name, url);
@@ -88,7 +96,12 @@ async function loadModel(resource: SpineResource, signal: AbortSignal): Promise<
             signal.throwIfAborted();
             textures.set(name, new THREE.Texture(bitmap));
         }
-        const model = spineModel(new Uint8Array(bytes), atlasText, textures, resource.premultipliedAlpha);
+        const model = spineModel(
+            new Uint8Array(bytes),
+            atlasText,
+            textures,
+            resource.premultipliedAlpha,
+        );
         return { model, dispose };
     } catch (error) {
         dispose();
@@ -126,10 +139,12 @@ function opacityUniform(material: THREE.ShaderMaterial): THREE.IUniform<number> 
     material.uniforms.arkbattleOpacity = uniform;
     // Straight-alpha blend modes already multiply by alpha. Premultiplied,
     // multiply and screen modes also need the RGB source contribution faded.
-    const rgb = material.blendSrc === THREE.SrcAlphaFactor ? "" : "gl_FragColor.rgb *= arkbattleOpacity;";
+    const rgb =
+        material.blendSrc === THREE.SrcAlphaFactor ? "" : "gl_FragColor.rgb *= arkbattleOpacity;";
     const end = material.fragmentShader.lastIndexOf("}");
     material.fragmentShader =
-        "uniform float arkbattleOpacity;\n" + material.fragmentShader.slice(0, end) +
+        "uniform float arkbattleOpacity;\n" +
+        material.fragmentShader.slice(0, end) +
         `\n  gl_FragColor.a *= arkbattleOpacity;\n  ${rgb}\n}`;
     material.needsUpdate = true;
     return uniform;
@@ -163,12 +178,14 @@ class AueActor implements SpineActor {
 
         try {
             const idle = resource.animations.idle;
-            const name = typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin);
+            const name =
+                typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin);
             if (name !== undefined && this.names.has(name)) {
                 this.clip = name;
             }
             const top = this.updatePose();
-            const fallback = resource.bounds === undefined ? 380 : resource.bounds.y + resource.bounds.height;
+            const fallback =
+                resource.bounds === undefined ? 380 : resource.bounds.y + resource.bounds.height;
             this.headHeight = top ?? Math.max(0, fallback * TILE_SCALE * scaleY);
             this.object.add(this.figure.object);
         } catch (error) {

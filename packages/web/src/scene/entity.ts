@@ -9,13 +9,7 @@ export type UnitLayer = "GROUND" | "AIR";
 export type OccupancySlot = "OCCUPANT" | "SUPPORT";
 
 export type UnitVisualKind =
-    | "OPERATOR"
-    | "ENEMY"
-    | "SUMMON"
-    | "PLATFORM"
-    | "CRATE"
-    | "DEVICE"
-    | "OTHER";
+    "OPERATOR" | "ENEMY" | "SUMMON" | "PLATFORM" | "CRATE" | "DEVICE" | "OTHER";
 
 export type UnitStatus =
     | { readonly kind: "STUN" }
@@ -122,13 +116,7 @@ export interface ProjectileView extends ProjectileSnapshot {
 }
 
 export type FloatingEventTone =
-    | "PHYSICAL"
-    | "ARTS"
-    | "TRUE"
-    | "ELEMENTAL"
-    | "HEAL"
-    | "SKILL"
-    | "BURST";
+    "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL" | "SKILL" | "BURST";
 
 /** Discrete presentation event emitted by a single simulation tick. */
 export type SceneEvent =
