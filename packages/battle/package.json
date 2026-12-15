@@ -39,7 +39,6 @@
     "devDependencies": {
         "@stylistic/eslint-plugin": "5.10.0",
         "@types/node": "^26.6.4",
-        "eslint-config-prettier": "10.1.8",
-        "typescript": "npm:@typescript/typescript6@^6.0.2"
+        "eslint-config-prettier": "10.1.8"
     }
 }
