@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4009_irene` 的全部合法养成与潜能，S1–S3 各 1–10 级。支持 SWO-Y（`uniequip_002_irene`）、SWO-X（`uniequip_003_irene`）、ISW-α（`uniequip_004_irene`）各 1–3 阶及无模组。ISW-α 在普通战斗只应用面板。
-- [剑豪共性](README.md) · [个人验收](../../../../../test/content/operators/guard/swordmaster/irene.test.js) · [配置与入口](../../../../../src/content/operators/guard/swordmaster/irene/unit.ts)
+- [剑豪共性](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/guard/swordmaster/irene.test.js) · [配置与入口](../../../../../packages/battle/src/content/operators/guard/swordmaster/irene/unit.ts)
 
 ## 关键机制与依据
 

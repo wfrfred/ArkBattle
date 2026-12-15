@@ -1,6 +1,6 @@
 # Navigation 设计
 
-Navigation 提供确定的格图查询，Route 解释路线并构造连续运动目标，Locomotion 执行自主移动；三者不共享执行状态。公共入口见 Navigation 的 [State 与更新](../../src/core/battlefield/navigation/state.ts)、[只读查询](../../src/core/battlefield/navigation/query.ts)，以及 [Route](../../src/core/unit/capability/route/index.ts)与 [Locomotion](../../src/core/unit/capability/locomotion/index.ts)。
+Navigation 提供确定的格图查询，Route 解释路线并构造连续运动目标，Locomotion 执行自主移动；三者不共享执行状态。公共入口见 Navigation 的 [State 与更新](../../packages/battle/src/core/battlefield/navigation/state.ts)、[只读查询](../../packages/battle/src/core/battlefield/navigation/query.ts)，以及 [Route](../../packages/battle/src/core/unit/capability/route/index.ts)与 [Locomotion](../../packages/battle/src/core/unit/capability/locomotion/index.ts)。
 
 ## 职责与状态归属
 
@@ -10,7 +10,7 @@ Navigation 仅接收格坐标并返回格图信息；Field 按显式目标格构
 
 ### Navigation 的关键语义
 
-通行、WALK／FLY 代价与有向出口共同决定结果。高阻代价阈值 `HIGH_COST_THRESHOLD = 1000` 由 [navigation/map.ts](../../src/core/battlefield/navigation/map.ts) 统一定义，供路线平滑、局部避障及诱导路径资格查询使用；具体比较的代价范围由各消费者决定。Overlay 只增加限制；撤销一项仍保留其他限制。查询使用传入版本，不污染旧状态；不可达返回 null，抵达和实际位移由消费方判断。
+通行、WALK／FLY 代价与有向出口共同决定结果。高阻代价阈值 `HIGH_COST_THRESHOLD = 1000` 由 [navigation/map.ts](../../packages/battle/src/core/battlefield/navigation/map.ts) 统一定义，供路线平滑、局部避障及诱导路径资格查询使用；具体比较的代价范围由各消费者决定。Overlay 只增加限制；撤销一项仍保留其他限制。查询使用传入版本，不污染旧状态；不可达返回 null，抵达和实际位移由消费方判断。
 
 ## State 与公共操作
 
@@ -22,7 +22,7 @@ Navigation 不依赖 BattleState 或战场地块类型。具体类型和签名�
 
 ### Overlay 登记
 
-运行时由 Battle 创建、更新和移除覆盖。创建时提供运动方式和规则，由 Battle 分配并返回稳定 Ref，Ref 持有不可变的 mode。`ref.get(battle)` 在指定版本的对应运动方式集合中按 Ref 对象身份读取覆盖。更新在原运动方式的集合中整份替换规则并保留顺序，cost 为一表示不增加代价。更新缺失的 Ref 会抛出 RangeError，重复移除返回原状态。 [覆盖操作](../../src/core/battle/battlefield.ts)
+运行时由 Battle 创建、更新和移除覆盖。创建时提供运动方式和规则，由 Battle 分配并返回稳定 Ref，Ref 持有不可变的 mode。`ref.get(battle)` 在指定版本的对应运动方式集合中按 Ref 对象身份读取覆盖。更新在原运动方式的集合中整份替换规则并保留顺序，cost 为一表示不增加代价。更新缺失的 Ref 会抛出 RangeError，重复移除返回原状态。 [覆盖操作](../../packages/battle/src/core/battle/battlefield.ts)
 
 Navigation 按运动方式保存覆盖，校验代价并投影到有效图。cost 必须为正安全整数，FLY 代价必须为一。覆盖的创建和撤销时机由业务所有者决定。
 
@@ -154,7 +154,7 @@ Locomotion 保存历史 velocity、当前 mode（WALK／FLY）、target（`Movem
 
 ## 强制位移
 
-[Shifting](../../src/core/unit/capability/shifting/index.ts) 提供推击、牵引和失衡。`Shifter` 持有施力方 `baseForceLevel`，`Shiftable` 依赖 `Locomotion`，持有受力限制、物理体、`massLevel` 和失衡段。力度与重量各为可贡献、可覆写范围的 [Attribute](attribute.md)，读取有效等级时舍入到最近整数，恰在中点时取偶数。装配 `Shiftable` 时须声明 `massLevel` 和 `body`，物理体配置给出形状、质量和摩擦倍率底值。
+[Shifting](../../packages/battle/src/core/unit/capability/shifting/index.ts) 提供推击、牵引和失衡。`Shifter` 持有施力方 `baseForceLevel`，`Shiftable` 依赖 `Locomotion`，持有受力限制、物理体、`massLevel` 和失衡段。力度与重量各为可贡献、可覆写范围的 [Attribute](attribute.md)，读取有效等级时舍入到最近整数，恰在中点时取偶数。装配 `Shiftable` 时须声明 `massLevel` 和 `body`，物理体配置给出形状、质量和摩擦倍率底值。
 
 ### 施力入口
 

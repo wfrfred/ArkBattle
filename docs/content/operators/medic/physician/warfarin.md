@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗的华法琳（`char_171_bldsk`），全部精英、等级、潜能、信赖与两技能合法等级，含无模组及 PHY-X「应急储备」三级。[医师契约](README.md) · [个人验收](../../../../../test/content/operators/medic/physician/warfarin.test.js) · [Case 83](../../../../research/cases/83-warfarin-healing-and-blood-sample.md)
+普通战斗的华法琳（`char_171_bldsk`），全部精英、等级、潜能、信赖与两技能合法等级，含无模组及 PHY-X「应急储备」三级。[医师契约](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/medic/physician/warfarin.test.js) · [Case 83](../../../../research/cases/83-warfarin-healing-and-blood-sample.md)
 
 ## 关键机制与依据
 

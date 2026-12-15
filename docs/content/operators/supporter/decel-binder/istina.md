@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_195_glassb`，两个技能、探知者及 DEC-Y（`uniequip_002_glassb`）全阶段；凝滞师普通攻击及特性停顿沿用[分支验收](../../../../../test/content/operators/supporter/decel-binder/decel-binder.test.js)。DEC-Y 一级将特性停顿由 0.8 秒覆写为 1.2 秒，直接消费原表 trait，不另建模组效果。
-- 验收：[真理测试](../../../../../test/content/operators/supporter/decel-binder/istina.test.js)。
+- `char_195_glassb`，两个技能、探知者及 DEC-Y（`uniequip_002_glassb`）全阶段；凝滞师普通攻击及特性停顿沿用[分支验收](../../../../../packages/battle/test/content/operators/supporter/decel-binder/decel-binder.test.js)。DEC-Y 一级将特性停顿由 0.8 秒覆写为 1.2 秒，直接消费原表 trait，不另建模组效果。
+- 验收：[真理测试](../../../../../packages/battle/test/content/operators/supporter/decel-binder/istina.test.js)。
 
 ## 关键机制与依据
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_1038_whitw2` 的普通战斗养成、全部潜能、双天赋、三技能各十级及 FUN-X「狼时」`uniequip_002_whitw2` 一至三级。狼群使用[驭械术师](README.md)浮游槽，无额外部署卡。
-- [个人验收](../../../../../test/content/operators/caster/mech-accord-caster/lappland-the-decadenza.test.js)与[分支验收](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
+- [个人验收](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/lappland-the-decadenza.test.js)与[分支验收](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
 
 ## 关键机制与依据
 

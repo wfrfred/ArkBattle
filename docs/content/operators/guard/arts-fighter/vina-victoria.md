@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_1019_siege2` 的合法养成、潜能、S1–S3 各等级、无模组及 `uniequip_002_siege2`（AFT-X）、`uniequip_003_siege2`（AFT-Y）各阶。S3 直接生成黄金盟誓，无独立玩家卡。
-- [个人 L4](../../../../../test/content/operators/guard/arts-fighter/vina-victoria.test.js) 覆盖光环与回复门槛、首击资格、战栗时长与屏障后的增伤、三种技能和盟誓去留。[术战者](README.md) 维护共用攻击及模组规则。
+- [个人 L4](../../../../../packages/battle/test/content/operators/guard/arts-fighter/vina-victoria.test.js) 覆盖光环与回复门槛、首击资格、战栗时长与屏障后的增伤、三种技能和盟誓去留。[术战者](README.md) 维护共用攻击及模组规则。
 
 ## 关键机制与依据
 

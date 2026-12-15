@@ -9,7 +9,7 @@
 
 ## 共享程序与边界
 
-[attack.ts](../../../../../src/content/operators/caster/mystic-caster/attack.ts) 提供基础候选和缩放时序。[charge.ts](../../../../../src/content/operators/caster/mystic-caster/charge.ts) 以持久 Action 保存库存，按当前选敌资格决定能否蓄能。`selectPair` 让未完执行或剩余冷却同时阻止下一次攻击与蓄能。`modePair` 和 `resetPair` 用于独立攻击形态与共用蓄能动作的切换。深靛沿用原有的单攻击形态切换。专用槽转换、召唤预算、转置、逐弹叠层、免耗和弹跳均留在各自干员。
+[attack.ts](../../../../../packages/battle/src/content/operators/caster/mystic-caster/attack.ts) 提供基础候选和缩放时序。[charge.ts](../../../../../packages/battle/src/content/operators/caster/mystic-caster/charge.ts) 以持久 Action 保存库存，按当前选敌资格决定能否蓄能。`selectPair` 让未完执行或剩余冷却同时阻止下一次攻击与蓄能。`modePair` 和 `resetPair` 用于独立攻击形态与共用蓄能动作的切换。深靛沿用原有的单攻击形态切换。专用槽转换、召唤预算、转置、逐弹叠层、免耗和弹跳均留在各自干员。
 
 ## 已接入干员
 
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-[储能测试](../../../../../test/content/operators/caster/mystic-caster/mystic-caster.test.js) 验收蓄能被打断时保留既存库存、未完成的一份不入库，以及取消后仍需等待共用攻击间隔。
+[储能测试](../../../../../packages/battle/test/content/operators/caster/mystic-caster/mystic-caster.test.js) 验收蓄能被打断时保留既存库存、未完成的一份不入库，以及取消后仍需等待共用攻击间隔。

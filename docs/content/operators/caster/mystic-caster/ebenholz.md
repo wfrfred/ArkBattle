@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗全部合法养成、潜能、三技能 1–10 级、强弱法、倚音、MSC-X／Y／Δ 各三阶与旧日残影。见[个人验收](../../../../../test/content/operators/caster/mystic-caster/ebenholz.test.js)、[分支契约](README.md)、[原表](../../../../research/evidence/b5-mystic-caster-20261211/tables.json)。
+普通战斗全部合法养成、潜能、三技能 1–10 级、强弱法、倚音、MSC-X／Y／Δ 各三阶与旧日残影。见[个人验收](../../../../../packages/battle/test/content/operators/caster/mystic-caster/ebenholz.test.js)、[分支契约](README.md)、[原表](../../../../research/evidence/b5-mystic-caster-20261211/tables.json)。
 
 ## 关键机制与依据
 

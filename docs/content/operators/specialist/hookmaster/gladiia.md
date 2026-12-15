@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗的全部合法精英、等级、潜能、信赖和三技能等级，支持无模组、HOK-X（`uniequip_002_glady`）与 HOK-Y（`uniequip_003_glady`）各三级。无专属召唤物。[养成与黑板](../../../../research/evidence/b7-hookmaster-20261211/tables.json) · [分支契约](README.md) · [个人验收](../../../../../test/content/operators/specialist/hookmaster/gladiia.test.js)
+普通战斗的全部合法精英、等级、潜能、信赖和三技能等级，支持无模组、HOK-X（`uniequip_002_glady`）与 HOK-Y（`uniequip_003_glady`）各三级。无专属召唤物。[养成与黑板](../../../../research/evidence/b7-hookmaster-20261211/tables.json) · [分支契约](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/specialist/hookmaster/gladiia.test.js)
 
 ## 关键机制与依据
 

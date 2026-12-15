@@ -10,8 +10,10 @@ table=json.loads(table_path.read_text())
 base=Path.home()/'.local/share/Steam/steamapps/compatdata/3974169379/pfx/drive_c/Program Files/Hypergryph Launcher/games/Arknights/Arknights_Data/StreamingAssets/AB/Windows/charpack'
 out=Path(sys.argv[1])
 rows=[]
-for p in sorted((ROOT/'src/content/operators').rglob('parameters.ts')):
- id=re.search(r'export const operatorId = "(char_[^"]+)";',p.read_text()).group(1)
+for p in sorted((ROOT/'packages/battle/src/content/operators').rglob('parameters.ts')):
+ match=re.search(r'export const operatorId = "(char_[^"]+)";',p.read_text())
+ if not match:continue
+ id=match.group(1)
  row=dict(id=id,rawPosition=table[id]['position'],source=str(p.relative_to(ROOT)),status='U')
  try:
   paths=list(base.glob(id+'.*.ab'))

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4203_kichi`，S1／S2、天赋与 RPR-X（`uniequip_002_kichi`）三个阶段，复用散射手全范围攻击及正前横排倍率。
-- 验收：[散射手分支](../../../../../test/content/operators/sniper/spreadshooter/spreadshooter.test.js) · [吉星](../../../../../test/content/operators/sniper/spreadshooter/kichisei.test.js)。
+- 验收：[散射手分支](../../../../../packages/battle/test/content/operators/sniper/spreadshooter/spreadshooter.test.js) · [吉星](../../../../../packages/battle/test/content/operators/sniper/spreadshooter/kichisei.test.js)。
 
 ## 关键机制与依据
 

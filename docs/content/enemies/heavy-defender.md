@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/heavy-defender/parameters.ts)与[本体](../../../src/content/enemies/heavy-defender/unit.ts)保留重装防御者 `enemy_1006_shield`、重装防御组长 `enemy_1006_shield_2`、重装五十夫长 `enemy_1006_shield_3` 各自的身份。三型只接受同名步行 Prefab，属性以数据库等级和关卡覆写合并后的结果为准。
+[参数](../../../packages/battle/src/content/enemies/heavy-defender/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/heavy-defender/unit.ts)保留重装防御者 `enemy_1006_shield`、重装防御组长 `enemy_1006_shield_2`、重装五十夫长 `enemy_1006_shield_3` 各自的身份。三型只接受同名步行 Prefab，属性以数据库等级和关卡覆写合并后的结果为准。
 
 ## 关键机制与依据
 

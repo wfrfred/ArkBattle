@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_143_ghost`，群攻近卫；普通战斗 E0–E2、各合法养成组合、两技能、CEN-X（`uniequip_002_ghost`）全部阶段；不含卫戍专用政策。S1 及原天赋为常规属性增益（攻击、MaxHP、百分比自然回复），共享攻击及 X1 的阻挡对象倍率由群攻近卫分支承担。
-- 验收：[幽灵鲨测试](../../../../../test/content/operators/guard/centurion/specter.test.js)、[群攻近卫分支](../../../../../test/content/operators/guard/centurion/centurion.test.js)。
+- 验收：[幽灵鲨测试](../../../../../packages/battle/test/content/operators/guard/centurion/specter.test.js)、[群攻近卫分支](../../../../../packages/battle/test/content/operators/guard/centurion/centurion.test.js)。
 
 ## 关键机制与依据
 

@@ -1,6 +1,6 @@
 # 萨卡兹枯朽前锋 / 萨卡兹枯朽辟路前锋
 
-[参数](../../../src/content/enemies/sarkaz-decayed-vanguard/parameters.ts)和[本体](../../../src/content/enemies/sarkaz-decayed-vanguard/unit.ts)支持卫戍协议 V3_1_1 非教学等级 0。[基础型](../../research/evidence/enemy-e4-c-20261211/tables.json#L2886) `enemy_1422_lrsldr` 有[波次和分支出兵](../../research/evidence/enemy-e4-c-20261211/tables.json#L4829)。[辟路型](../../research/evidence/enemy-e4-c-20261211/tables.json#L3086) `enemy_1422_lrsldr_2` 见[随队配置](../../research/evidence/enemy-e4-c-20261211/tables.json#L4482)，动态抽选归模式层。池名 INVISIBLE 不赋予隐匿。
+[参数](../../../packages/battle/src/content/enemies/sarkaz-decayed-vanguard/parameters.ts)和[本体](../../../packages/battle/src/content/enemies/sarkaz-decayed-vanguard/unit.ts)支持卫戍协议 V3_1_1 非教学等级 0。[基础型](../../research/evidence/enemy-e4-c-20261211/tables.json#L2886) `enemy_1422_lrsldr` 有[波次和分支出兵](../../research/evidence/enemy-e4-c-20261211/tables.json#L4829)。[辟路型](../../research/evidence/enemy-e4-c-20261211/tables.json#L3086) `enemy_1422_lrsldr_2` 见[随队配置](../../research/evidence/enemy-e4-c-20261211/tables.json#L4482)，动态抽选归模式层。池名 INVISIBLE 不赋予隐匿。
 
 ## 普攻与污染条件
 

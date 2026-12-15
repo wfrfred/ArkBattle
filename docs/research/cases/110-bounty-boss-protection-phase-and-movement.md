@@ -6,7 +6,7 @@
 
 鼠王 `enemy_1509_mousek` 实际 PassiveBuffAbility 9033263578420503865 依次安装 `mousek_shield[a,b,c]`，Holder270/271、MAGICAL、dynamic=true。三份各有额度，**最后一份耗尽**才切 NoShield 模式而丧失初态防御。泥岩 `enemy_1511_mdrock` 实际 Shield PassiveBuff3170722441417348749、Holder173 event0 按刷新移除、重建三份 Holder175/174，仅末份结束关联 MaxHP/ASPD 效果；17/15s（相应 DB 级）另有刷新 EnemySkill。自在 `enemy_1517_xi` 亦有三份物理/法术容量盾。实际配置与 Case86、Case109 同一按最终 HP damage type 的筛选契约，不额外增 Core 盾机制。
 
-接收类型须在扣额度前筛选；三份各有独立 Effect Ref、优先顺序、额度耗空和结束后继。现 `src/core/effects/protection/barrier.ts` 的独立额度及生命周期、属性回复/HP 比例政策负责其余部分。例：第一份耗完而末份仍在，不撤父盾属性；物伤命中鼠王不消耗其法术盾，不能先扣后恢复。泥岩储层每次攻击前的 Holder effect 与实损后计数也不等价。
+接收类型须在扣额度前筛选；三份各有独立 Effect Ref、优先顺序、额度耗空和结束后继。现 `packages/battle/src/core/effects/protection/barrier.ts` 的独立额度及生命周期、属性回复/HP 比例政策负责其余部分。例：第一份耗完而末份仍在，不撤父盾属性；物伤命中鼠王不消耗其法术盾，不能先扣后恢复。泥岩储层每次攻击前的 Holder effect 与实损后计数也不等价。
 
 ## 2. 获取/维持阻挡、特殊身份及显式解除（#9）
 

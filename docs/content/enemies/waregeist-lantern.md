@@ -10,13 +10,13 @@
 
 堂皇两处时长均为 3 秒。清明的技能黑板为 5 秒，天赋黑板为 3 秒。动画动作触发 Talent/InvisibleShield 下的 ActiveAbilityWrapper，按持有光环的天赋取 3 秒，尚未证实原生黑板覆盖顺序。
 
-[死亡派生](../../../src/content/enemies/common/waregeist.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../src/content/terrain/controller.ts)在移除期间标记。
+[死亡派生](../../../packages/battle/src/content/enemies/common/waregeist.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
 
 [次数生命](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L17)按每笔准入负量实扣 1，不能恢复。伴生在地面步行，无普攻，也不会被普通阻挡。物理、法术和真实伤害均可扣除次数。
 
 ## 支持范围与依据
 
-[参数](../../../src/content/enemies/waregeist-lantern/parameters.ts)与[本体](../../../src/content/enemies/waregeist-lantern/unit.ts)支持卫戍协议 V3_1_1 [等级 0 资料](../../research/evidence/enemy-e6-c-20261211/tables.json#L2793)的 `enemy_1209_sfden`、`enemy_1209_sfden_2`。清明见 11_6 追加，堂皇见 h07_03 及其 _s 关的 SPAWN。验证按 ID 构造和入场，模式投放另计。
+[参数](../../../packages/battle/src/content/enemies/waregeist-lantern/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/waregeist-lantern/unit.ts)支持卫戍协议 V3_1_1 [等级 0 资料](../../research/evidence/enemy-e6-c-20261211/tables.json#L2793)的 `enemy_1209_sfden`、`enemy_1209_sfden_2`。清明见 11_6 追加，堂皇见 h07_03 及其 _s 关的 SPAWN。验证按 ID 构造和入场，模式投放另计。
 
 [调查](../../research/evidence/enemy-e6-c-20261211/README.md)与 26-11-27 的 `enm_art_9.a8a7f4.ab` Spine 绑定如下。普攻缩放上限为 1，表中为 30 帧每秒的原始帧数。子体只有 Default、Idle、Move。
 
@@ -25,4 +25,4 @@
 | `enemy_1209_sfden` | 6594531466679470668 | 30 / 16 | `enemy_1210_msfden` | -8708373731550593558 |
 | `enemy_1209_sfden_2` | -2603175588669992461 | 30 / 16 | `enemy_1210_msfden_2` | 1417723506505197673 |
 
-[玩法回归](../../../test/content/enemies/waregeist-lantern.test.js)
+[玩法回归](../../../packages/battle/test/content/enemies/waregeist-lantern.test.js)

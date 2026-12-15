@@ -4,7 +4,7 @@
 
 ## 1. 隐匿附带同阵营禁选与条件 immunity（#9 关联）
 
-业余竞演者 `enemy_10031_cnvsld`、节日爵士乐手 `enemy_10034_cnvsax` 真实共用 `enemy_act38side_invisible` Holder1779：实际 ALLY_TARGET_FREE raw15，INVISIBLE 免疫时相应派生 ALLY_TARGET_FREE immunity。隐匿、迷彩与同阵营禁选的读侧不是同一名字，派生免疫应由真实起止效果参与，不推出全员的隐匿免疫都自动免 ally 禁选。现 `src/core/effects/visibility.ts` 的 allyUntargetable 及 Effect enable restriction 足够组合。例：隐匿来源被抵抗，伴随禁选不能继续阻止同阵营选择；未开启这种伴随机制的普通隐匿不附该行为。归已有 #9 的真实生产关联，非新独立 Core。
+业余竞演者 `enemy_10031_cnvsld`、节日爵士乐手 `enemy_10034_cnvsax` 真实共用 `enemy_act38side_invisible` Holder1779：实际 ALLY_TARGET_FREE raw15，INVISIBLE 免疫时相应派生 ALLY_TARGET_FREE immunity。隐匿、迷彩与同阵营禁选的读侧不是同一名字，派生免疫应由真实起止效果参与，不推出全员的隐匿免疫都自动免 ally 禁选。现 `packages/battle/src/core/effects/visibility.ts` 的 allyUntargetable 及 Effect enable restriction 足够组合。例：隐匿来源被抵抗，伴随禁选不能继续阻止同阵营选择；未开启这种伴随机制的普通隐匿不附该行为。归已有 #9 的真实生产关联，非新独立 Core。
 
 守墓石像 `enemy_1172_dugago` 两型 Stone Passive（基础 -4961426696699949555）raw `[3,22,8]`，BLOCK_FREE、UNMOVABLE_PRIVATE、UNBALANCE_IMMUNE，LEVITATE immunity 独立；RebornTalent 选择石像 mode，经过自身定时后切飞行 mode，实际保留折射。石像无 combat，并非一概飞行。按 Case11/109 的复生生命提交、双端关系及标准 #9 子身份；不能把过渡禁挡用硬写阻挡数0或改阵营代替。现有移动限制、层次和寻路组合已足够，不增新号。
 

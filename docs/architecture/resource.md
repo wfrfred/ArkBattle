@@ -1,6 +1,6 @@
 # Damage 与 Healing 结算
 
-本页规定 HP／EP Damage、Healing 与有符号 HP Adjustment 的结算契约。HP 状态、债务和提交干预见 [Vitality](vitality.md)，EP 状态与爆发见 [Elemental](elemental.md)；登记、优先级与同步候选见 [Hook](hook.md)，结束偏序见 [Lifetime](lifetime.md)。具体公开类型由 [resource/index.ts](../../src/core/battle/resource/index.ts) 提供。普通 Damage／Healing 保留各自的 Request、计算与业务通知；HP 按减少、增加方向共享目标接收和来源结算协议。
+本页规定 HP／EP Damage、Healing 与有符号 HP Adjustment 的结算契约。HP 状态、债务和提交干预见 [Vitality](vitality.md)，EP 状态与爆发见 [Elemental](elemental.md)；登记、优先级与同步候选见 [Hook](hook.md)，结束偏序见 [Lifetime](lifetime.md)。具体公开类型由 [resource/index.ts](../../packages/battle/src/core/battle/resource/index.ts) 提供。普通 Damage／Healing 保留各自的 Request、计算与业务通知；HP 按减少、增加方向共享目标接收和来源结算协议。
 
 原生依据集中在[公式与概率](../research/cases/10-weak-damage-and-critical.md)、[生命应用](../research/cases/11-damage-apply-and-hp-application.md)、[接收阶段](../research/cases/28-damage-hooks-and-event-granularity.md)、[治疗](../research/cases/29-hp-and-ep-healing-settlement.md)、[分类与权限](../research/cases/38-damage-classification-and-permissions.md)及[死亡归属](../research/cases/39-death-attribution-and-attribute-ranges.md)。公式、输出与应用的划分及下述明确标出的规则是项目选择，不要求逐步复刻原生 Modifier。
 

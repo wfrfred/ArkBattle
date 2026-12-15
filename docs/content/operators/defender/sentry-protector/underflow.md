@@ -4,7 +4,7 @@
 
 - `char_4137_udflow`，哨戒铁卫（SENTRY_PROTECTOR）；两个常规技能、天赋、SPT-X（`uniequip_002_udflow`）全阶段，普通近战部署与返费。
 - 分支普通攻击统一使用远程单目标追踪弹道，自身阻挡优先（包含范围外的阻挡对象），其余按普通仇恨从当前范围内地空普通受选目标中补取；不是近／远双攻击模式。
-- 验收：[哨戒铁卫与 SPT-X](../../../../../test/content/operators/defender/sentry-protector/sentry-protector.test.js)、[深巡](../../../../../test/content/operators/defender/sentry-protector/underflow.test.js)。
+- 验收：[哨戒铁卫与 SPT-X](../../../../../packages/battle/test/content/operators/defender/sentry-protector/sentry-protector.test.js)、[深巡](../../../../../packages/battle/test/content/operators/defender/sentry-protector/underflow.test.js)。
 
 ## 关键机制与依据
 

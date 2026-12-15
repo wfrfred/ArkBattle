@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_400_weedy`，普通战斗全精英阶段、等级、信赖、潜能，三个技能各级，PUS-X（`uniequip_002_weedy`）与 PUS-Y（`uniequip_003_weedy`）各三阶。
-- 专属装置 `token_10009_weedy_cannon` 及远控技能 `sktok_weedy_token`。[个人验收](../../../../../test/content/operators/specialist/push-stroker/weedy.test.js)覆盖技能、供牌、装置、接触增益、调炮和移动创伤，分支语义见[推击手](README.md)。
+- 专属装置 `token_10009_weedy_cannon` 及远控技能 `sktok_weedy_token`。[个人验收](../../../../../packages/battle/test/content/operators/specialist/push-stroker/weedy.test.js)覆盖技能、供牌、装置、接触增益、调炮和移动创伤，分支语义见[推击手](README.md)。
 
 ## 关键机制与依据
 
@@ -17,5 +17,5 @@
 
 ## 取舍与未核实项
 
-- 按[项目裁决 #23](../../../../architecture/gaps.md#23-移动创伤的跨干员续期)，本体和炮共用私有 `weedy/rupture` 的 EXTEND 组，续期不缩短，保留首源、威力、基线和采样相位。夜魔独立结算。按[距离采样](../../../../../src/content/common/effects/distance.ts)取实际位移，结束再采一次，每格 1200 真伤。
+- 按[项目裁决 #23](../../../../architecture/gaps.md#23-移动创伤的跨干员续期)，本体和炮共用私有 `weedy/rupture` 的 EXTEND 组，续期不缩短，保留首源、威力、基线和采样相位。夜魔独立结算。按[距离采样](../../../../../packages/battle/src/content/common/effects/distance.ts)取实际位移，结束再采一次，每格 1200 真伤。
 - 已发弹体独立飞行。攻击力提供者注销后回退发射样本，施力者离场后不再推击。调炮只允许主人触发。

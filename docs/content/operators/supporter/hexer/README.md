@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/supporter/hexer/attack.ts) 提供普通选敌、未封装普攻、追踪弹和直击。每轮保留命中样本，按已锁名单逐项检查执行和接收资格，附件先于法伤。弹道使用 `tracking.standard`，可由替代攻击跟踪在途身份；注销来源用发射时攻击力。
-- [aura.ts](../../../../../src/content/operators/supporter/hexer/aura.ts) 的 `enemyAura` 复用普通范围接触，具体资格与附着由消费者指定。[trait.ts](../../../../../src/content/operators/supporter/hexer/trait.ts) 提供 UMD-X 的 `moduleHit`、`moduleOutput` 和 UMD-Y 的 `recoveryField`。
+- [attack.ts](../../../../../packages/battle/src/content/operators/supporter/hexer/attack.ts) 提供普通选敌、未封装普攻、追踪弹和直击。每轮保留命中样本，按已锁名单逐项检查执行和接收资格，附件先于法伤。弹道使用 `tracking.standard`，可由替代攻击跟踪在途身份；注销来源用发射时攻击力。
+- [aura.ts](../../../../../packages/battle/src/content/operators/supporter/hexer/aura.ts) 的 `enemyAura` 复用普通范围接触，具体资格与附着由消费者指定。[trait.ts](../../../../../packages/battle/src/content/operators/supporter/hexer/trait.ts) 提供 UMD-X 的 `moduleHit`、`moduleOutput` 和 UMD-Y 的 `recoveryField`。
 - 初雪的技能模式、血线判断、概率寒冷，灵知的额外索敌优先级、冷冻交互及终结时序均由个人程序负责。
 
 ## 已接入干员
@@ -20,4 +20,4 @@
 
 ## 分支验收
 
-[L3 削弱者](../../../../../test/content/operators/supporter/hexer/hexer.test.js) 验证 UMD-X 实际命中的限时虚弱及 UMD-Y 多目标覆盖与退出。个人名单和技能接续分别见各自备忘。
+[L3 削弱者](../../../../../packages/battle/test/content/operators/supporter/hexer/hexer.test.js) 验证 UMD-X 实际命中的限时虚弱及 UMD-Y 多目标覆盖与退出。个人名单和技能接续分别见各自备忘。

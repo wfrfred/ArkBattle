@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4065_judge`，不屈者。支持普通战斗的各精英阶段、潜能、信赖、双天赋、S1–S3 各级，以及 UNY-X（`uniequip_002_judge`）、UNY-Y（`uniequip_003_judge`）各阶段。绝食、阻挡来源减伤与邻格条件见[分支契约](README.md)。
-- 验收见[斥罪测试](../../../../../test/content/operators/defender/juggernaut/penance.test.js)及[分支测试](../../../../../test/content/operators/defender/juggernaut/trait.test.js)。
+- 验收见[斥罪测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/penance.test.js)及[分支测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/trait.test.js)。
 
 ## 关键机制与依据
 

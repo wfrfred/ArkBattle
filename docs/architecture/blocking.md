@@ -1,6 +1,6 @@
 # Blocking 设计
 
-Blocking 拥有双端关系、取得／解除、资格维护、容量裁撤与阻挡偏移。Blockable 拥有自身的阻挡偏移状态。关系操作见 [battle/blocking](../../src/core/battle/blocking/index.ts)，能力公共入口见 [capability/blocking](../../src/core/unit/capability/blocking/index.ts)。
+Blocking 拥有双端关系、取得／解除、资格维护、容量裁撤与阻挡偏移。Blockable 拥有自身的阻挡偏移状态。关系操作见 [battle/blocking](../../packages/battle/src/core/battle/blocking/index.ts)，能力公共入口见 [capability/blocking](../../packages/battle/src/core/unit/capability/blocking/index.ts)。
 
 能力按两端划分：`blocker/` 与 `blockable/` 各自以同名文件定义 Definition／State、初始化、守卫、通知 Key 和 Change，以 `operations.ts` 实现完整业务与推进，并由各自 `index.ts` 显式导出。双端共享 `contract.ts`（Relation、Context、Hook）和 `restriction.ts`（Restriction、RestrictionContext、sides）。总入口公开 `blocker`／`blockable` 命名空间，以及 Blocker、Blockable、BlockOffset 类型与共享契约；双方各有 `setRestriction`／`removeRestriction` 和 `acquired`／`released`，无需在总入口合并或重命名。跨双方取得、批量解除与复核仍归 battle/blocking。
 
@@ -117,7 +117,7 @@ Movement 先推进所有已有 Blockable 阻挡偏移，再推进 Route 和所�
 
 ## 阻挡偏移
 
-阻挡偏移涵盖取得阻挡时确定偏移终点到随后逐 Tick 推进真实位置的过程。`blocker.Definition` 必须配置 `calculateOffset(battle, blocker, target): Result<BlockOffset>`。计算函数只读取当前战场事实，可消耗 RNG 并返回相应 Battle State，不得执行关系变更、通知或其他业务性重入操作。普通阻挡使用 [battle/blocking](../../src/core/battle/blocking/index.ts) 导出的 `calculateOffset`；特殊内容可配置自己的计算函数，共享取得及后续推进协议。
+阻挡偏移涵盖取得阻挡时确定偏移终点到随后逐 Tick 推进真实位置的过程。`blocker.Definition` 必须配置 `calculateOffset(battle, blocker, target): Result<BlockOffset>`。计算函数只读取当前战场事实，可消耗 RNG 并返回相应 Battle State，不得执行关系变更、通知或其他业务性重入操作。普通阻挡使用 [battle/blocking](../../packages/battle/src/core/battle/blocking/index.ts) 导出的 `calculateOffset`；特殊内容可配置自己的计算函数，共享取得及后续推进协议。
 
 普通阻挡先以目标与 Blocker 的真实位置计算径向间距：不足 0.5 时推至最小间距，近零向量不制造方向。0.5 是站位间距，不是接敌半径或 Hitbox 尺寸。
 

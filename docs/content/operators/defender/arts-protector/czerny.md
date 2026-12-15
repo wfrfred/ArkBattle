@@ -4,7 +4,7 @@
 
 - `char_4047_pianst`，S1/S2、常驻天赋及 AST-X（`uniequip_002_pianst`）全部阶段。
 - 驭法铁卫分支：普通物理近战、技能期间法术近战；AST-X 仅技能生效期间在普通攻击输出及来自敌方的受击接收阶段产生独立法伤。
-- 验收：[驭法铁卫分支](../../../../../test/content/operators/defender/arts-protector/arts-protector.test.js)、[车尔尼](../../../../../test/content/operators/defender/arts-protector/czerny.test.js)。
+- 验收：[驭法铁卫分支](../../../../../packages/battle/test/content/operators/defender/arts-protector/arts-protector.test.js)、[车尔尼](../../../../../packages/battle/test/content/operators/defender/arts-protector/czerny.test.js)。
 
 ## 关键机制与依据
 

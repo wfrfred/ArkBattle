@@ -7,9 +7,9 @@ Node.js v24.18.0、Intel Core i9-12900F，与 [Core 基线](baseline.md) 为同�
 复跑示例（每种候选独立进程，逐个运行）：
 
 ```sh
-for candidate in $(node bench/collections/micro.mjs --list); do
-    node --expose-gc bench/collections/micro.mjs --candidates "$candidate"
-    node --expose-gc bench/collections/micro.mjs --candidates "$candidate" --sizes 100,600 --ticks 300 --workloads churn
+for candidate in $(node packages/battle/bench/collections/micro.mjs --list); do
+    node --expose-gc packages/battle/bench/collections/micro.mjs --candidates "$candidate"
+    node --expose-gc packages/battle/bench/collections/micro.mjs --candidates "$candidate" --sizes 100,600 --ticks 300 --workloads churn
 done
 ```
 

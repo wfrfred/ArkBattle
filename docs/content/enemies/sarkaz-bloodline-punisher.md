@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/sarkaz-bloodline-punisher/parameters.ts)与[本体](../../../src/content/enemies/sarkaz-bloodline-punisher/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1362_dfat`](../../research/evidence/enemy-e5-c-20261211/tables.json#L424)、[`enemy_1362_dfat_2`](../../research/evidence/enemy-e5-c-20261211/tables.json#L456)，等级 0，步行。来自 REBORN 主题池，候选抽选与投放归模式层。
+[参数](../../../packages/battle/src/content/enemies/sarkaz-bloodline-punisher/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/sarkaz-bloodline-punisher/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1362_dfat`](../../research/evidence/enemy-e5-c-20261211/tables.json#L424)、[`enemy_1362_dfat_2`](../../research/evidence/enemy-e5-c-20261211/tables.json#L456)，等级 0，步行。来自 REBORN 主题池，候选抽选与投放归模式层。
 
 ## 战斗行为
 
@@ -12,4 +12,4 @@
 
 [Holder 2970](../../research/evidence/enemy-e5-c-20261211/config.json#L24476) 与轰击者共用。两型均未配置 `Attack.delay`，采用模板默认 0，非坠落死亡后立即沿原路线派生大君之赐或慷慨之赐。阻挡与减伤见[大君造物](sarkaz-bloodline-warrior.md#大君造物)。
 
-[玩法回归](../../../test/content/enemies/sarkaz-bloodline-punisher.test.js)
+[玩法回归](../../../packages/battle/test/content/enemies/sarkaz-bloodline-punisher.test.js)

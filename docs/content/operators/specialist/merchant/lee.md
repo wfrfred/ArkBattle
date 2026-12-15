@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗全合法养成、全潜能、三技能各十档、MER-X `uniequip_002_lmlee` 与 MER-Y `uniequip_003_lmlee` 各三级。无专属召唤物。见[个人验收](../../../../../test/content/operators/specialist/merchant/lee.test.js)和[行商契约](README.md)。
+普通战斗全合法养成、全潜能、三技能各十档、MER-X `uniequip_002_lmlee` 与 MER-Y `uniequip_003_lmlee` 各三级。无专属召唤物。见[个人验收](../../../../../packages/battle/test/content/operators/specialist/merchant/lee.test.js)和[行商契约](README.md)。
 
 ## 关键机制与依据
 

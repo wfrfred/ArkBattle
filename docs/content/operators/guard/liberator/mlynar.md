@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4064_mlynar`，普通低地部署。支持全部合法养成、潜能、三技能各十级和 LIB-X（`uniequip_002_mlynar`）各三级。部署初始蓄势和阻挡见[解放者](README.md)。
-- [能力实现](../../../../../src/content/operators/guard/liberator/mlynar/) · [分支验收](../../../../../test/content/operators/guard/liberator/liberator.test.js) · [个人验收](../../../../../test/content/operators/guard/liberator/mlynar.test.js)
+- [能力实现](../../../../../packages/battle/src/content/operators/guard/liberator/mlynar/) · [分支验收](../../../../../packages/battle/test/content/operators/guard/liberator/liberator.test.js) · [个人验收](../../../../../packages/battle/test/content/operators/guard/liberator/mlynar.test.js)
 
 ## 关键机制与依据
 

@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { deepEqual } from "node:assert/strict";
-import * as battlefield from "../../../../dist/core/battlefield/state.js";
-import * as navigation from "../../../../dist/core/battlefield/navigation/query.js";
-import { Tile, World } from "../../../../dist/core/geometry/coordinate.js";
-import { parseBattlefieldMap } from "../../../../dist/data/level/map.js";
+import * as battlefield from "../../../../packages/battle/dist/core/battlefield/state.js";
+import * as navigation from "../../../../packages/battle/dist/core/battlefield/navigation/query.js";
+import { Tile, World } from "../../../../packages/battle/dist/core/geometry/coordinate.js";
+import { parseBattlefieldMap } from "../../../../packages/battle/dist/content/level/map.js";
 
 const raw = await readFile(
     "assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_05-02.json",

@@ -4,7 +4,7 @@
 
 - `char_488_buildr`，S1/S2、驻场天赋与 SOL-X（`uniequip_002_buildr`）全部阶段。
 - 尖兵基础阻挡数由属性配置提供，普攻优先自身阻挡目标；SOL-X 阻挡至少一个敌人时攻防倍率增加，不按阻挡数叠加。
-- 验收：[尖兵分支](../../../../../test/content/operators/vanguard/pioneer/pioneer.test.js)、[青枳](../../../../../test/content/operators/vanguard/pioneer/poncirus.test.js)。
+- 验收：[尖兵分支](../../../../../packages/battle/test/content/operators/vanguard/pioneer/pioneer.test.js)、[青枳](../../../../../packages/battle/test/content/operators/vanguard/pioneer/poncirus.test.js)。
 
 ## 关键机制与依据
 

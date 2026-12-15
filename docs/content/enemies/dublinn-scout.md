@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/dublinn-scout/parameters.ts)与[本体](../../../src/content/enemies/dublinn-scout/unit.ts)支持等级 0 的 [`enemy_1166_dusbr`](../../research/evidence/enemy-e4-a-20261211/tables.json#L3976) 和 [`enemy_1166_dusbr_2`](../../research/evidence/enemy-e4-a-20261211/tables.json#L4180)。卫戍协议 V3_1_1 非教学配置中，两型均可作为[折射池候选](../../research/evidence/enemy-e4-a-20261211/tables.json#L6335)或[随队成员](../../research/evidence/enemy-e4-a-20261211/tables.json#L6122)。随队关系由模式层处理。
+[参数](../../../packages/battle/src/content/enemies/dublinn-scout/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/dublinn-scout/unit.ts)支持等级 0 的 [`enemy_1166_dusbr`](../../research/evidence/enemy-e4-a-20261211/tables.json#L3976) 和 [`enemy_1166_dusbr_2`](../../research/evidence/enemy-e4-a-20261211/tables.json#L4180)。卫戍协议 V3_1_1 非教学配置中，两型均可作为[折射池候选](../../research/evidence/enemy-e4-a-20261211/tables.json#L6335)或[随队成员](../../research/evidence/enemy-e4-a-20261211/tables.json#L6122)。随队关系由模式层处理。
 
 ## 折射与接战
 

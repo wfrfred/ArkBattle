@@ -21,7 +21,7 @@ elementResistance 只用于 EP 损伤，damageResistance 只用于 HP 元素伤�
 
 ## 2. Burst Effect 与标准规则
 
-标准库在 `core/effects/elemental/` 提供十种实际 Effect：神经眩晕／麻痹、物理／元素侵蚀、法术／元素灼燃、消耗 SP／恢复攻击力的凋亡，以及按行动／时间累加伤害的狂躁。[`core/effects/elemental/index.ts`](../../src/core/effects/elemental/index.ts) 统一导出 `presets.ts` 中的 `allyBursts` 与 `enemyBursts` 两套五型标准爆发表，以及五个爆发模块的参数化工厂。两套预设以通常适用的接收者命名。原生标准配置仍区分我方 Character 与其他接收者，不能以阵营或干员／敌人的分类直接替代（见[案例25第6节](../research/cases/25-elemental-burst-recovery-timing.md#6-五型配置接收者分流及实际来源)）。Content 显式绑定适用爆发表；Core 按元素类型读取已配置的爆发，不自行推断接收者。标准爆发 HP 输出均为 nature=DAMAGE；我方预设的狂躁周期允许 HIT 回复，其余标准输出不允许，不因 Effect 或周期身份变为 ENVIRONMENT，也不以全局阻回替代本笔许可。 我方凋亡的控制子项分别为 blockSkillActivation（静默）和 blockSpRecovery；不附加 SILENCED 沉默，不抑制可沉默天赋。
+标准库在 `core/effects/elemental/` 提供十种实际 Effect：神经眩晕／麻痹、物理／元素侵蚀、法术／元素灼燃、消耗 SP／恢复攻击力的凋亡，以及按行动／时间累加伤害的狂躁。[`core/effects/elemental/index.ts`](../../packages/battle/src/core/effects/elemental/index.ts) 统一导出 `presets.ts` 中的 `allyBursts` 与 `enemyBursts` 两套五型标准爆发表，以及五个爆发模块的参数化工厂。两套预设以通常适用的接收者命名。原生标准配置仍区分我方 Character 与其他接收者，不能以阵营或干员／敌人的分类直接替代（见[案例25第6节](../research/cases/25-elemental-burst-recovery-timing.md#6-五型配置接收者分流及实际来源)）。Content 显式绑定适用爆发表；Core 按元素类型读取已配置的爆发，不自行推断接收者。标准爆发 HP 输出均为 nature=DAMAGE；我方预设的狂躁周期允许 HIT 回复，其余标准输出不允许，不因 Effect 或周期身份变为 ENVIRONMENT，也不以全局阻回替代本笔许可。 我方凋亡的控制子项分别为 blockSkillActivation（静默）和 blockSpRecovery；不附加 SILENCED 沉默，不抑制可沉默天赋。
 
 Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 durationTicks（根初始寿命与恢复初始预算），group 固定为 null。具体爆发通过 `burst.create(input)` 装配 Definition，Input 提供 id、durationTicks、initialize 和可选的 onInstall／onEnable／onDisable／onTick，不提供分组或结束程序。工厂统一处理爆发根的入场与结束通知，并按该根 Effect Ref 登记／撤销宿主扣时 RateRule；具体回调只实现爆发特有业务。EP 恢复由 Elemental 单独推进。Definition／Burst 的泛型保留具体私有 State 与回调配对，实例 Definition 和异构爆发表统一使用公共 `EraseCallbacks`；安装时恢复已经配对的程序。安装时提供普通 DURATION，`duration = remaining = durationTicks`，无需本地时钟覆盖。每个根使用自己的 Effect Ref；当前 Recovery 追踪本轮加入的实际根，不以 Effect 是否存活推断恢复资格；结束的根留下的失效 Ref 不再参与缩时。
 
@@ -29,7 +29,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 ### 麻痹层与独立震颤
 
-[标准麻痹](../../src/core/effects/abnormal/paralysis.ts) 由异常效果领域管理。神经爆发、技能和光环可以共用下列操作与通知。
+[标准麻痹](../../packages/battle/src/core/effects/abnormal/paralysis.ts) 由异常效果领域管理。神经爆发、技能和光环可以共用下列操作与通知。
 
 - `applyParalysis(battle, host, count)` 逐层施加，所有来源在同一宿主上共享一份无限期 STACK。每层都经过 Effect 准入。标准神经爆发先检查 `paralysisImmunity`，未免疫时施加三次一层，免疫时仍结算元素 HP 伤害。直接施加者自行决定是否检查这项普通免疫。`paralysisAnti` 清除已有层并拒绝新层。
 - `paralysisStacks` 读取实际持有层数。`isParalyzed` 只承认有效且未被普通麻痹免疫屏蔽的层。免疫期间保留层与掉层时钟。无 Action 能力的宿主也可持有麻痹层。
@@ -76,7 +76,7 @@ Burst 是普通 Effect：state 至少保存元素类型，Definition 增加 dura
 
 ## 3. 查询、结算与资源提交
 
-公开入口为 [elemental/index.ts](../../src/core/unit/capability/elemental/index.ts)。available 只判断已知 Elemental 宿主的 ACTIVE 与生命资格，不含空间存在。实际接收还检查 Recovery 是否建立及相应 Restriction；当前中立阵营默认拒绝损伤。恢复期间拒收 EP 损伤与显式恢复，安装中的根和恢复结束后仍存活的根本身不构成拒收。公开 `getRecovery(self)` 与 `isRecovering(self)` 查询当前恢复；恢复型别读取 Recovery.type，`currentType` 仍只查询损伤最深的 EP 型别。根身份查询使用实际 Effect Ref。
+公开入口为 [elemental/index.ts](../../packages/battle/src/core/unit/capability/elemental/index.ts)。available 只判断已知 Elemental 宿主的 ACTIVE 与生命资格，不含空间存在。实际接收还检查 Recovery 是否建立及相应 Restriction；当前中立阵营默认拒绝损伤。恢复期间拒收 EP 损伤与显式恢复，安装中的根和恢复结束后仍存活的根本身不构成拒收。公开 `getRecovery(self)` 与 `isRecovering(self)` 查询当前恢复；恢复型别读取 Recovery.type，`currentType` 仍只查询损伤最深的 EP 型别。根身份查询使用实际 Effect Ref。
 
 损伤规则读取 `{self,request,type}`，type 来自本次 `basis.type`；恢复规则读取 `{self,request}`。两者分别登记，不借用 HP 接收规则。无敌和 Presence 通过 EP 损伤限制表达；Presence 不直接限制明确恢复、自然回复或已有 Burst。Targeting 的 EP 谓词另检查目标侧限制、阵营与需要恢复的资源，不为候选查询伪造完整计算结果；HP 行动附加 EP 输出也不自动套用 EP 索敌条件。
 

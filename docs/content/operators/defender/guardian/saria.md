@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_202_demkni`，三技能、双天赋、GUA-X 和 GUA-Y 全阶段。普通攻击和急救 35 帧，第 17 帧释放，最大缩放 1。
-- [守护者共性](README.md)与[个体验收](../../../../../test/content/operators/defender/guardian/saria.test.js)。
+- [守护者共性](README.md)与[个体验收](../../../../../packages/battle/test/content/operators/defender/guardian/saria.test.js)。
 
 ## 关键机制与依据
 

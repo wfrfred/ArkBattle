@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_416_zumama`，三技能、双天赋、HES-X、HES-Y 和 RA-α 各阶段的普通战斗效果。各模式均为阻挡优先的单目标物理近战。
-- [决战者共性](README.md)及[个体验收](../../../../../test/content/operators/defender/duelist/eunectes.test.js)。
+- [决战者共性](README.md)及[个体验收](../../../../../packages/battle/test/content/operators/defender/duelist/eunectes.test.js)。
 
 ## 关键机制与依据
 

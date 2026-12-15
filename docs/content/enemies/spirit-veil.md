@@ -1,10 +1,10 @@
 # “灵幛”
 
-[参数](../../../src/content/enemies/spirit-veil/parameters.ts)与[本体](../../../src/content/enemies/spirit-veil/unit.ts)支持卫戍协议 V3_1_1 非教学的 [`enemy_1427_lrnazg` 等级 0](../../research/evidence/enemy-e6-c-20261211/tables.json#L5129)。见[实际波次](../../research/evidence/enemy-e6-c-20261211/tables.json#L10977)，无技能覆写。
+[参数](../../../packages/battle/src/content/enemies/spirit-veil/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/spirit-veil/unit.ts)支持卫戍协议 V3_1_1 非教学的 [`enemy_1427_lrnazg` 等级 0](../../research/evidence/enemy-e6-c-20261211/tables.json#L5129)。见[实际波次](../../research/evidence/enemy-e6-c-20261211/tables.json#L10977)，无技能覆写。
 
 ## 范围齐射
 
-[Default](../../research/evidence/enemy-e6-c-20261211/config.json#L13823) 的主动与接战攻击共用[同一能力](../../research/evidence/enemy-e6-c-20261211/config.json#L14319)。[普攻](../../../src/content/enemies/spirit-veil/action.ts)基础间隔 5 秒，起手锁定半径 1.3 内[全部可选地面普通目标](../../research/evidence/enemy-e6-c-20261211/config.json#L15502)，受阻时也保留多目标。客户端 26-11-27 的 Attack 原长 43 帧，第 13 帧向每个目标各发一枚[物理追踪弹](../../research/evidence/enemy-e6-c-20261211/config.json#L26288)，速度和缩放上限均为 1。各弹共享本轮命中样本，弹速 18 格每秒，寿命 10 秒，来源已离场时回退到发射时的攻击力。见[齐射回归](../../../test/content/enemies/spirit-veil.test.js)。
+[Default](../../research/evidence/enemy-e6-c-20261211/config.json#L13823) 的主动与接战攻击共用[同一能力](../../research/evidence/enemy-e6-c-20261211/config.json#L14319)。[普攻](../../../packages/battle/src/content/enemies/spirit-veil/action.ts)基础间隔 5 秒，起手锁定半径 1.3 内[全部可选地面普通目标](../../research/evidence/enemy-e6-c-20261211/config.json#L15502)，受阻时也保留多目标。客户端 26-11-27 的 Attack 原长 43 帧，第 13 帧向每个目标各发一枚[物理追踪弹](../../research/evidence/enemy-e6-c-20261211/config.json#L26288)，速度和缩放上限均为 1。各弹共享本轮命中样本，弹速 18 格每秒，寿命 10 秒，来源已离场时回退到发射时的攻击力。见[齐射回归](../../../packages/battle/test/content/enemies/spirit-veil.test.js)。
 
 ## 污染条件
 

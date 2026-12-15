@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4204_mantra` 普通战斗合法养成、潜能、三技能全部等级、两项天赋及 PRI-X（`uniequip_002_mantra`）三级。模组一级复用[本源术师](README.md)的爆发期增伤，二、三级按天赋候选更新伤害与保层概率。
-- [个人验收](../../../../../test/content/operators/caster/primal-caster/mantra.test.js) 覆盖多来源触发、红门、逐击损伤与附伤、弹射、反隐、赋层次数和溢出队列。
+- [个人验收](../../../../../packages/battle/test/content/operators/caster/primal-caster/mantra.test.js) 覆盖多来源触发、红门、逐击损伤与附伤、弹射、反隐、赋层次数和溢出队列。
 
 ## 关键机制与依据
 

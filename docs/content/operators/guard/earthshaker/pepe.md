@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[实现](../../../../../src/content/operators/guard/earthshaker/pepe/)支持 `char_4058_pepe` 普通战斗的合法养成、潜能、三技能各档、无模组、HMR-X（`uniequip_002_pepe`）和 RA-α（`uniequip_003_pepe`）各三级。使用标准部署卡，无编队效果和专属召唤物。见[分支契约](README.md)与 [L4 验收](../../../../../test/content/operators/guard/earthshaker/pepe.test.js)。
+[实现](../../../../../packages/battle/src/content/operators/guard/earthshaker/pepe/)支持 `char_4058_pepe` 普通战斗的合法养成、潜能、三技能各档、无模组、HMR-X（`uniequip_002_pepe`）和 RA-α（`uniequip_003_pepe`）各三级。使用标准部署卡，无编队效果和专属召唤物。见[分支契约](README.md)与 [L4 验收](../../../../../packages/battle/test/content/operators/guard/earthshaker/pepe.test.js)。
 
 ## 关键机制与依据
 

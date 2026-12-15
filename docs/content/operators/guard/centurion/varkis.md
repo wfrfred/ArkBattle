@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4166_varkis`，群攻近卫；两项技能、天赋及 Y 模组 `uniequip_002_varkis` 全部阶段、标准编队。普通攻击及 Y 高血物理减伤沿用分支机制。
-- 验收：[摆渡人测试](../../../../../test/content/operators/guard/centurion/varkis.test.js)、[群攻近卫分支](../../../../../test/content/operators/guard/centurion/centurion.test.js)。
+- 验收：[摆渡人测试](../../../../../packages/battle/test/content/operators/guard/centurion/varkis.test.js)、[群攻近卫分支](../../../../../packages/battle/test/content/operators/guard/centurion/centurion.test.js)。
 
 ## 关键机制与依据
 

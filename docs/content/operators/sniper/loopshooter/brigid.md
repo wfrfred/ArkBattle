@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 接入标准干员部署、普攻、S1/S2、天赋及 LPS-X（`uniequip_002_brigid`）全部三个阶段。回环特性及一级模组倍率由回环射手分支提供；技能特有的弹跳、停留及切割由个体实现。
-- 验收：[回环射手分支](../../../../../test/content/operators/sniper/loopshooter/loopshooter.test.js)、[水灯心](../../../../../test/content/operators/sniper/loopshooter/brigid.test.js)。
+- 验收：[回环射手分支](../../../../../packages/battle/test/content/operators/sniper/loopshooter/loopshooter.test.js)、[水灯心](../../../../../packages/battle/test/content/operators/sniper/loopshooter/brigid.test.js)。
 
 ## 关键机制与依据
 

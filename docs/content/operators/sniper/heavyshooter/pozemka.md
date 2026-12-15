@@ -4,7 +4,7 @@
 
 [重射手](README.md) `char_4055_bgsnow` 及专属 `token_10026_bgsnow_subbow`。支持普通战斗合法养成、三技能各 1–10 级及对应隐藏技能、无模组与 ARC-Y（`uniequip_002_bgsnow`）、ARC-X（`uniequip_003_bgsnow`）各三级。基础证章没有战斗效果。
 
-[个人验收](../../../../../test/content/operators/sniper/heavyshooter/pozemka.test.js) · [分支验收](../../../../../test/content/operators/sniper/heavyshooter/heavyshooter.test.js) · [原表](../../../../research/evidence/b4-heavyshooter-20261211/tables.json)
+[个人验收](../../../../../packages/battle/test/content/operators/sniper/heavyshooter/pozemka.test.js) · [分支验收](../../../../../packages/battle/test/content/operators/sniper/heavyshooter/heavyshooter.test.js) · [原表](../../../../research/evidence/b4-heavyshooter-20261211/tables.json)
 
 ## 关键机制与依据
 

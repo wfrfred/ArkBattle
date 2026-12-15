@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-- `char_258_podego`，两技能、园丁及 DEC-X（`uniequip_002_podego`）全阶段；普通凝滞师攻击附停顿及模组回技归[分支](../../../../../test/content/operators/supporter/decel-binder/decel-binder.test.js)。
+- `char_258_podego`，两技能、园丁及 DEC-X（`uniequip_002_podego`）全阶段；普通凝滞师攻击附停顿及模组回技归[分支](../../../../../packages/battle/test/content/operators/supporter/decel-binder/decel-binder.test.js)。
 - DEC-X 按独立 range_id 固定格子区域，每 Effect Tick 检查存活、有空间存在、敌方阵营、具有 Ranked 能力的对象（presentEnemy）；不要求 Targetable、Layer、Hitbox，不因隐匿、迷彩或受选类别排除。普通攻击/治疗/S2 用当前 Range，不改 DEC-X 固定范围。依据 [CheckHasEnemyInRange 补核](../../../../research/evidence/enemy-in-range-20261206/README.md)。
-- 验收：[波登可测试](../../../../../test/content/operators/supporter/decel-binder/podenco.test.js)。
+- 验收：[波登可测试](../../../../../packages/battle/test/content/operators/supporter/decel-binder/podenco.test.js)。
 
 ## 关键机制与依据
 

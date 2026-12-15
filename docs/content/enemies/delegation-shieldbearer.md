@@ -2,11 +2,11 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/delegation-shieldbearer/parameters.ts)与[本体](../../../src/content/enemies/delegation-shieldbearer/unit.ts)支持卫戍协议 V3_1_1 非教学配置的 `enemy_1387_winshd`。见[后半程特殊敌人配置](../../research/evidence/enemy-e5-c-20261211/tables.json#L5339)，未验证动态投放。
+[参数](../../../packages/battle/src/content/enemies/delegation-shieldbearer/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/delegation-shieldbearer/unit.ts)支持卫戍协议 V3_1_1 非教学配置的 `enemy_1387_winshd`。见[后半程特殊敌人配置](../../research/evidence/enemy-e5-c-20261211/tables.json#L5339)，未验证动态投放。
 
 ## 关键机制与依据
 
-[冷盾](../../../src/content/enemies/delegation-shieldbearer/talent.ts)按 [Default 的 ColdShield](../../research/evidence/enemy-e5-c-20261211/config.json#L13394) 等待首个完整周期。[黑板](../../research/evidence/enemy-e5-c-20261211/tables.json#L3451)给出间隔 3 秒，入场无层数，每 90 个生效 Tick 加一层，最多 10 层。[Holder 3421](../../research/evidence/enemy-e5-c-20261211/config.json#L25256) 每层增加 10% 防御和 5 法抗。等级 0 从 1200 防御、20 法抗升至 2400 防御、70 法抗。见[首层与封顶回归](../../../test/content/enemies/delegation-shieldbearer.test.js)。
+[冷盾](../../../packages/battle/src/content/enemies/delegation-shieldbearer/talent.ts)按 [Default 的 ColdShield](../../research/evidence/enemy-e5-c-20261211/config.json#L13394) 等待首个完整周期。[黑板](../../research/evidence/enemy-e5-c-20261211/tables.json#L3451)给出间隔 3 秒，入场无层数，每 90 个生效 Tick 加一层，最多 10 层。[Holder 3421](../../research/evidence/enemy-e5-c-20261211/config.json#L25256) 每层增加 10% 防御和 5 法抗。等级 0 从 1200 防御、20 法抗升至 2400 防御、70 法抗。见[首层与封顶回归](../../../packages/battle/test/content/enemies/delegation-shieldbearer.test.js)。
 
 周期被动和已叠护盾分别存续，均不响应沉默。停用周期被动暂停计时，已有层数保留。护盾停用时撤销双抗，恢复时按现有层数重新计算。
 

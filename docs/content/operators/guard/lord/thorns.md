@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_293_thorns`。普通卡、各合法精英阶段与等级、潜能、信赖、三技能全等级、两天赋、X（`uniequip_002_thorns`）与 Δ（`uniequip_003_thorns`）各三阶。无编队效果和专属召唤物。[六表资料](../../../../research/evidence/lord-20261211/tables.json)。
-- 验收见[棘刺 L4](../../../../../test/content/operators/guard/lord/thorns.test.js)和[领主 L3](../../../../../test/content/operators/guard/lord/lord.test.js)。
+- 验收见[棘刺 L4](../../../../../packages/battle/test/content/operators/guard/lord/thorns.test.js)和[领主 L3](../../../../../packages/battle/test/content/operators/guard/lord/lord.test.js)。
 
 ## 关键机制与依据
 

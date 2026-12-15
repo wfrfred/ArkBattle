@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_1036_fang2`，E0–E2 合法养成、S1、S2、CHG-X（`uniequip_002_fang2`）三阶段；普通编队的一张同身份卡。击杀和返费特性归[冲锋手分支](../../../../../test/content/operators/vanguard/charger/charger.test.js)。
-- 验收：[历阵锐枪芬测试](../../../../../test/content/operators/vanguard/charger/fang-the-fire-sharpened.test.js)。
+- `char_1036_fang2`，E0–E2 合法养成、S1、S2、CHG-X（`uniequip_002_fang2`）三阶段；普通编队的一张同身份卡。击杀和返费特性归[冲锋手分支](../../../../../packages/battle/test/content/operators/vanguard/charger/charger.test.js)。
+- 验收：[历阵锐枪芬测试](../../../../../packages/battle/test/content/operators/vanguard/charger/fang-the-fire-sharpened.test.js)。
 
 ## 关键机制与依据
 

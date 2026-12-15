@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_4165_ctrail`，普通攻击、特性、低空乱流、S1、S2；当前无可选战斗模组。普通地空选敌、起落底座归[巡空者分支](../../../../../test/content/operators/specialist/skyranger/skyranger.test.js)。
-- 验收：[云迹测试](../../../../../test/content/operators/specialist/skyranger/cloudtrail.test.js)。
+- `char_4165_ctrail`，普通攻击、特性、低空乱流、S1、S2；当前无可选战斗模组。普通地空选敌、起落底座归[巡空者分支](../../../../../packages/battle/test/content/operators/specialist/skyranger/skyranger.test.js)。
+- 验收：[云迹测试](../../../../../packages/battle/test/content/operators/specialist/skyranger/cloudtrail.test.js)。
 
 ## 关键机制与依据
 

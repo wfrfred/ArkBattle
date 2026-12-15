@@ -9,10 +9,10 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/caster/primal-caster/attack.ts) 组织普通选敌、显式目标名额、法术弹道及可选命中前业务；前置元素 HP 伤害可由技能显式绑定，而非普攻统一施加。
-- [trait.ts](../../../../../src/content/operators/caster/primal-caster/trait.ts) 的 `epFromArtsDamage` 按成功接收的法伤工作值转 EP，供折光、Miss.Christine 和妮芙 S1 使用。`dealWithInjury` 先结算本次 HP 伤害，再按实际扣血量乘指定比例转 EP，适用于妮芙 S2、真言和烛煌的实变换算。受锁血或剩余 HP 限制时，两种基数可以不同。
-- [module.ts](../../../../../src/content/operators/caster/primal-caster/module.ts) 提供 PRI-X 输出倍率与 PRI-Y 自然技力回复。项目在读取回复速度时按当前范围与恢复状态求值。原生在光环接触与恢复通知中维护资格，同 Tick 内跨越范围边界时可能出现刷新先后差异。
-- [skill.ts](../../../../../src/content/operators/caster/primal-caster/skill.ts) 组织折光、Miss.Christine 和妮芙的 S1 持续攻击形态。起止切换时取消旧攻击、清目的行动冷却，期间施加固定攻击力增益和法伤转 EP Hook，激活结束时撤销两者（包括宿主已进入 ENDING 的清理）。具体技能选择攻击形态、目标名额、元素种类及前置命中业务；折光 S2 攻速强化与 Miss.Christine S2 独立驻留弹道不使用该程序。
+- [attack.ts](../../../../../packages/battle/src/content/operators/caster/primal-caster/attack.ts) 组织普通选敌、显式目标名额、法术弹道及可选命中前业务；前置元素 HP 伤害可由技能显式绑定，而非普攻统一施加。
+- [trait.ts](../../../../../packages/battle/src/content/operators/caster/primal-caster/trait.ts) 的 `epFromArtsDamage` 按成功接收的法伤工作值转 EP，供折光、Miss.Christine 和妮芙 S1 使用。`dealWithInjury` 先结算本次 HP 伤害，再按实际扣血量乘指定比例转 EP，适用于妮芙 S2、真言和烛煌的实变换算。受锁血或剩余 HP 限制时，两种基数可以不同。
+- [module.ts](../../../../../packages/battle/src/content/operators/caster/primal-caster/module.ts) 提供 PRI-X 输出倍率与 PRI-Y 自然技力回复。项目在读取回复速度时按当前范围与恢复状态求值。原生在光环接触与恢复通知中维护资格，同 Tick 内跨越范围边界时可能出现刷新先后差异。
+- [skill.ts](../../../../../packages/battle/src/content/operators/caster/primal-caster/skill.ts) 组织折光、Miss.Christine 和妮芙的 S1 持续攻击形态。起止切换时取消旧攻击、清目的行动冷却，期间施加固定攻击力增益和法伤转 EP Hook，激活结束时撤销两者（包括宿主已进入 ENDING 的清理）。具体技能选择攻击形态、目标名额、元素种类及前置命中业务；折光 S2 攻速强化与 Miss.Christine S2 独立驻留弹道不使用该程序。
 - 折光天赋只关注凋亡和存在性，PRI-Y 要求可选且允许任意元素。两者分别判定。
 
 ## 已接入干员
@@ -25,5 +25,5 @@
 
 ## 分支验收
 
-- [primal-caster.test.js](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js) 覆盖异种爆发下的 PRI-X、多个爆发目标进出时的 PRI-Y、工作值换算及技能形态结束后的普通法术攻击。
-- [妮芙 S1／S2 对照](../../../../../test/content/operators/caster/primal-caster/nymph.test.js) 在相同锁血条件下验收工作值与实扣量两种损伤换算。
+- [primal-caster.test.js](../../../../../packages/battle/test/content/operators/caster/primal-caster/primal-caster.test.js) 覆盖异种爆发下的 PRI-X、多个爆发目标进出时的 PRI-Y、工作值换算及技能形态结束后的普通法术攻击。
+- [妮芙 S1／S2 对照](../../../../../packages/battle/test/content/operators/caster/primal-caster/nymph.test.js) 在相同锁血条件下验收工作值与实扣量两种损伤换算。

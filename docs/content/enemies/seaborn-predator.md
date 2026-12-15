@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/seaborn-predator/parameters.ts)与[本体](../../../src/content/enemies/seaborn-predator/unit.ts)支持 `enemy_1433_dsbasi`、`enemy_1433_dsbasi_2` 的同名地面步行配置。
+[参数](../../../packages/battle/src/content/enemies/seaborn-predator/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/seaborn-predator/unit.ts)支持 `enemy_1433_dsbasi`、`enemy_1433_dsbasi_2` 的同名地面步行配置。
 
 ## 关键机制与依据
 

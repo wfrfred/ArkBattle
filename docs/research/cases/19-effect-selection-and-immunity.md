@@ -159,7 +159,7 @@ R_b = max(0, 各 raw flag 的 S_f)
 项目 resistance(ratio) 已支持同组最高普通抗性、独立 DURATION 的动态 rate，撤销后不改原始剩余量。当前没有按 raw 异常身份匹配的专属抗性；简单增加 1/(1−R_b) 的 RateContribution 会把两个乘区分别保底（结果错误），也无法表达同 flag 累加、多 flag 取最高。建议未来用同一状态抗性领域结算提供者集合与具体独立 Effect 的稳定 raw 机制身份，计算单个复合倒数并在一起保底；现成 rate 接口仍承载结果。非可抵抗、无 raw flag、多个来源、同/异 flag、抵抗提供者结束后剩余期限以及 0.001 整体下限都应成为用例。不因原生专用计数/缓存字段就在 Core 引入通用异常引擎。
 ### 补核后的项目接入
 
-以上项目差距描述针对补核前的实现。后续已按两套模板区分真实 Definition、c2e Cold 的独立父期限与冻结 Holder、普通免疫和 Anti、独立可抵抗状态净化、普通／专属抗性统一求值。详细现行契约见 [Effect](../../architecture/effect.md)，回归见 [control](../../../test/core/effects/control.test.js)、[interventions](../../../test/core/effects/interventions.test.js)、[cold-resistance](../../../test/core/effects/cold-resistance.test.js) 与 [resistance](../../../test/core/effects/resistance.test.js)。单独 flag30 逐帧清除、Frozen Anti 清除 Holder 后的攻速恢复仍保留取证边界。
+以上项目差距描述针对补核前的实现。后续已按两套模板区分真实 Definition、c2e Cold 的独立父期限与冻结 Holder、普通免疫和 Anti、独立可抵抗状态净化、普通／专属抗性统一求值。详细现行契约见 [Effect](../../architecture/effect.md)，回归见 [control](../../../packages/battle/test/core/effects/control.test.js)、[interventions](../../../packages/battle/test/core/effects/interventions.test.js)、[cold-resistance](../../../packages/battle/test/core/effects/cold-resistance.test.js) 与 [resistance](../../../packages/battle/test/core/effects/resistance.test.js)。单独 flag30 逐帧清除、Frozen Anti 清除 Holder 后的攻速恢复仍保留取证边界。
 
 ## 9. 标准异常身份与免疫范围（2026-12-05 补核）
 
@@ -199,7 +199,7 @@ R_b = max(0, 各 raw flag 的 S_f)
 
 2026-12-08 补核（D，固定镜像原表）。Miss.Christine 的天赋附着程序 `christ_t_1[damage]`（`gamedata/battle/buff_template_data.json`）在 `ON_ABNORMAL_FLAG_DIRTY` 读取宿主的 PALSYING，将当前值记录在 `isPalsyingCur`，仅当前为 1 且 `isPalsyingBef` 为 0 时结算 ELEMENT / NORMAL / NONE 伤害，最后将当前值写回旧值。因此订阅的是有效震颤的上升沿，并非 PALSY 层数消费、行动中断事件或每份震颤实例。重叠有效实例不形成新的边沿；免疫导致的抑制及重新生效按有效旗标理解。无需为该问题追查客户端反编译。
 
-项目在标准 [PALSYING 实现](../../../src/core/effects/abnormal/paralysis.ts) 发布宿主级同步 Hook，伤害及天赋附着仍归具体内容。此处不扩大原生独立延迟程序的已支持范围。
+项目在标准 [PALSYING 实现](../../../packages/battle/src/core/effects/abnormal/paralysis.ts) 发布宿主级同步 Hook，伤害及天赋附着仍归具体内容。此处不扩大原生独立延迟程序的已支持范围。
 
 [Miss.Christine T1 实际角色绑定与模板事件补证](../evidence/arrival-fields-20261208/README.md#misschristine-麻痹震颤附着补证)：绑定的天赋子项及 ON_ABNORMAL_FLAG_DIRTY 与上述震颤有效边沿一致。
 

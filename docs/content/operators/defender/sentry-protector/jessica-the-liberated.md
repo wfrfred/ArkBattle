@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- [干员装配](../../../../../src/content/operators/defender/sentry-protector/jessica-the-liberated/unit.ts)支持普通战斗下 `char_1034_jesca2` 全部合法养成、天赋潜能档、三个技能 1–10 级、无模组及 SPT-X/Y 各三级。机动盾牌随主人入场供牌，无独立编队效果。
-- [个体验收](../../../../../test/content/operators/defender/sentry-protector/jessica-the-liberated.test.js)覆盖盾牌部署与回收、转向与防御、蓄能释放、技能射程和炮弹。普攻与模组共性见[哨戒铁卫](README.md)。
+- [干员装配](../../../../../packages/battle/src/content/operators/defender/sentry-protector/jessica-the-liberated/unit.ts)支持普通战斗下 `char_1034_jesca2` 全部合法养成、天赋潜能档、三个技能 1–10 级、无模组及 SPT-X/Y 各三级。机动盾牌随主人入场供牌，无独立编队效果。
+- [个体验收](../../../../../packages/battle/test/content/operators/defender/sentry-protector/jessica-the-liberated.test.js)覆盖盾牌部署与回收、转向与防御、蓄能释放、技能射程和炮弹。普攻与模组共性见[哨戒铁卫](README.md)。
 
 ## 关键机制与依据
 

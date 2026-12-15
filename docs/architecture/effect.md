@@ -1,6 +1,6 @@
 # Effect
 
-Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞争、重复施加、时间与结束。具体 Definition 组合各领域操作实现属性效果、护盾、周期输出和光环。公共类型与操作见 [effect](../../src/core/effect/index.ts)；通用协议见[接口约定](api-conventions.md)、[Hook](hook.md)、[Lifetime](lifetime.md)和[状态接续](functional-core.md)。
+Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞争、重复施加、时间与结束。具体 Definition 组合各领域操作实现属性效果、护盾、周期输出和光环。公共类型与操作见 [effect](../../packages/battle/src/core/effect/index.ts)；通用协议见[接口约定](api-conventions.md)、[Hook](hook.md)、[Lifetime](lifetime.md)和[状态接续](functional-core.md)。
 
 普通 HP 与负生命债务由 [Vitality](vitality.md) 持有，Effect 只提供启用条件与专属行为。屏障／独立吸收额度可以放在 Effect 私有状态，通过资源 Hook 响应；过量治疗转换读取固定的 overflow，不重复维护生命债务或临时 ES。具体保护和转换内容仍见[支持缺口](semantics.md)。
 
@@ -53,7 +53,7 @@ Action 与 Skill 的依赖分别绑定本轮 Execution 和 Activation 的 Ref，
 
 ### 同宿主开始通知
 
-[started](../../src/core/effect/hook.ts) 是 Effect 内部的宿主级通知键，公开监听接口为 `StartedHook = Hook<Ref<Effect>, void>`。新建独立实例经过登记、Lifetime 注册和自身 `onInstall` 后，仍处于 INSTALLING 且可用时，同步派发一次。监听者直接从传入的 Ref 读取最新实例，用 `accepts` 筛选来源、`resistable` 和机制身份。
+[started](../../packages/battle/src/core/effect/hook.ts) 是 Effect 内部的宿主级通知键，公开监听接口为 `StartedHook = Hook<Ref<Effect>, void>`。新建独立实例经过登记、Lifetime 注册和自身 `onInstall` 后，仍处于 INSTALLING 且可用时，同步派发一次。监听者直接从传入的 Ref 读取最新实例，用 `accepts` 筛选来源、`resistable` 和机制身份。
 
 - 普通实例、零期限输入、DEFAULT 候补和通过 `install + scopes` 独立派生的实例均可通知。拒装、STACK 合并、EXTEND／EXTEND_TIME 续期、旧实例重新启用或调强均不派发。自身 `onInstall` 已结束的实例跳过通知。
 - 复合根的通知早于组件安装。用 `containsDefinition` 匹配根及静态组件声明。组件自身不另发通知。只关心主机制的监听者直接检查根的 `definition.id`。
@@ -135,7 +135,7 @@ onInstall 是新实例登记后的一次性程序，早于生效协调；onEnabl
 
 ### 公开 API
 
-具体声明见[公共入口](../../src/core/effect/index.ts)。`install(battle, host, definition, initial)` 的四个参数均必填；新建或合并成功返回所保留实例的 Ref，拒绝返回 null。回调结束该实例不撤销创建／合并事实。普通与叠层安装各有一个签名，返回 Ref 一律擦除私有状态类型，保留宿主类型及实际可证明的实例类型。具体私有类型由 `effects.get(battle, reference, definition)` 按原 Definition 身份恢复。
+具体声明见[公共入口](../../packages/battle/src/core/effect/index.ts)。`install(battle, host, definition, initial)` 的四个参数均必填；新建或合并成功返回所保留实例的 Ref，拒绝返回 null。回调结束该实例不撤销创建／合并事实。普通与叠层安装各有一个签名，返回 Ref 一律擦除私有状态类型，保留宿主类型及实际可证明的实例类型。具体私有类型由 `effects.get(battle, reference, definition)` 按原 Definition 身份恢复。
 
 setState 仅改私有数据，各 lifecycle 均可写入，不恢复实例或刷新静态输出；需要更新贡献的内容显式调用所属领域操作。setEnabled 完整结算启停；reconcile 重新求值实际生效资格。setExpiration 只替换合法时间状态，不立即推进、到期或改 Lifetime；remaining 写零仍由既定检查点结算。时间写回保留 Ref 已明确的时间类型（例如 Burst 的 DURATION），并在运行时拒绝 DECAY 叠层或 resistable 实例的 DEADLINE。不会修改本次施加的 resistable 或 durable。
 
@@ -165,11 +165,11 @@ ACTIVE 和 INACTIVE 都先扣减并发布 DURATION，只有 ACTIVE 执行一次 
 
 ### 周期与世界时间
 
-[Timer](../../src/core/common/timer.ts) 是由业务持有的不可变值。`periodic(interval, initial = interval)` 接受正周期及非负首等，单位为 Tick，可用小数。普通周期在 onTick 中用 `advance(timer, resolveRate(battle, self))` 扣去完整步长，包括期限余量已归零的末帧。DURATION 和 Timer 都按余量 ≤ 1e-8 Tick 判定到期。Timer 每次推进最多触发一次，只加回一个周期，保留超期量和变速前的进度。返回的新 timer 及 triggered 由业务接续，计数、暂停、重置和同帧输出顺序由消费者决定。
+[Timer](../../packages/battle/src/core/common/timer.ts) 是由业务持有的不可变值。`periodic(interval, initial = interval)` 接受正周期及非负首等，单位为 Tick，可用小数。普通周期在 onTick 中用 `advance(timer, resolveRate(battle, self))` 扣去完整步长，包括期限余量已归零的末帧。DURATION 和 Timer 都按余量 ≤ 1e-8 Tick 判定到期。Timer 每次推进最多触发一次，只加回一个周期，保留超期量和变速前的进度。返回的新 timer 及 triggered 由业务接续，计数、暂停、重置和同帧输出顺序由消费者决定。
 
-固定步长的周期使用 `advance(timer, 1)`，例如[凋亡与狂躁](elemental.md#凋亡的独立周期与减攻)与[活性源石](terrain.md)。它们只累计 ACTIVE 回调次数，停用时暂停，重新启用后接续。EXTEND 续期保留已有计时进度。若业务从安装后的下一帧才开始计时，且可能在当帧 Effect 推进前安装，须跳过安装帧的扣时，见[共享毒伤](../../src/content/common/effects/poison.ts)。
+固定步长的周期使用 `advance(timer, 1)`，例如[凋亡与狂躁](elemental.md#凋亡的独立周期与减攻)与[活性源石](terrain.md)。它们只累计 ACTIVE 回调次数，停用时暂停，重新启用后接续。EXTEND 续期保留已有计时进度。若业务从安装后的下一帧才开始计时，且可能在当帧 Effect 推进前安装，须跳过安装帧的扣时，见[共享毒伤](../../packages/battle/src/content/common/effects/poison.ts)。
 
-绝对截止时间用 `battle.tick`。需要跳过错过的输出并保留原相位时用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`，返回严格晚于当前 Tick 的最近原相位期限。例如[弹道驻留窗](../../src/content/common/projectiles/arrival-pulse.ts)在抵达时立即首击，之后以抵达时刻为周期起点，期满优先于命中。
+绝对截止时间用 `battle.tick`。需要跳过错过的输出并保留原相位时用 `nextPeriodicTick(dueTick, currentTick, intervalTicks)`，返回严格晚于当前 Tick 的最近原相位期限。例如[弹道驻留窗](../../packages/battle/src/content/common/projectiles/arrival-pulse.ts)在抵达时立即首击，之后以抵达时刻为周期起点，期满优先于命中。
 
 普通周期与期限共同变速的依据见[普通 Buff 隔离执行](../research/evidence/buff-slowdown-20261212/README.md#普通-buff-周期的离线执行)，未覆盖运行时热更。
 
@@ -220,7 +220,7 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 复合效果由父 Effect 管理持续时间和重应用，组件执行各自完整 Definition。单个异常免疫匹配实际机制 ID，停用对应输出；普通异常 Anti 匹配整份独立 Definition 的自身或静态组件，拒绝安装或结束该整份实例。不会拆掉内部组件，独立派生实例仍有自身施加身份。具体规则不在通用 Effect 层使用原生异常枚举或标签。
 
-标准异常按主题组织在 [`core/effects/abnormal/`](../../src/core/effects/abnormal/index.ts)，统一公开入口为 `abnormal/index.ts`；共用宿主干预规则及控制辅助分别放在内部 rules、restrictions 模块。按实际原生支持面提供：
+标准异常按主题组织在 [`core/effects/abnormal/`](../../packages/battle/src/core/effects/abnormal/index.ts)，统一公开入口为 `abnormal/index.ts`；共用宿主干预规则及控制辅助分别放在内部 rules、restrictions 模块。按实际原生支持面提供：
 
 | 机制 | Immune | Anti |
 | --- | --- | --- |
@@ -239,17 +239,17 @@ self 是回调输入版本，跨 Tick 进度归实例 state，不是异步句柄
 
 Anti 登记 admission 限制并清除匹配的独立实例（包括未生效候补），组内从弱到强清理，逐项重读当前资格。`stunPurification` 与 `resistablePurification` 仅在安装时分别清除匹配异常的整份独立实例、所有可抵抗独立实例，不要求进入 ACTIVE；不盲铺各异常即时净化。`resistableAnti` 持续拒绝新的可抵抗施加；独立净化程序由有该行为的 Content 显式组合，单独 flag30 的逐帧清除仍无当前客户端普通分支直接证据，不默认附加清除。对应依据见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md) 及各具体异常案例。
 
-[resistance](../../src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立实例的时间倍率乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 仍无到期时间，其普通周期同样接受抵抗。
+[resistance](../../packages/battle/src/core/effects/abnormal/resistance.ts) 提供普通 `resistance(ratio)` 与专属 `abnormalResistance(mechanism, ratio)`，均保存原始比例。普通抵抗 DEFAULT 同组取最高，存在有效零比例提供者与没有提供者不同；专属抵抗接受一个实际 Definition 身份或由同一标准机制的实际变体构成的身份列表。有效提供者登记同组宿主 rate 规则，统一由 `resolveResistance(battle, host, definition)` 按根 Definition 及静态组件机制 ID 计算普通比例（null 表示没有有效普通提供者）与专属比例（同一身份各来源加和（STACK 提供者乘实际层数），匹配多身份取最大）。不从当前组件 ACTIVE 状态推导配置身份，也不把独立派生项的身份算入父项。对可抵抗独立实例的时间倍率乘 `1 / max(0.001, (1 - ordinary) * (1 - abnormal))`；`remainingResistance` 统一计算该分母，不能分别钳制两个倒数再相乘。撤销提供者后按当前有效贡献计算下次扣量，不重算原始剩余预算，INACTIVE 目标仍按原期限扣时。INFINITE 仍无到期时间，其普通周期同样接受抵抗。
 
 [麻痹与震颤](elemental.md#麻痹层与独立震颤) 各自独立。麻痹用宿主共享 STACK，`applyParalysis` 逐层施加。`paralysisLimit` 的临时限额与 `paralysisRetention` 的保层率可分别绑定作用域。溢出逐层发 `paralysisOverflow`，麻痹成功引发震颤发 `paralysisTriggered`，震颤首次有效发 `palsyingStarted`。后两项可以独立发生。释放尝试由麻痹直接拒绝，震颤沿用标准控制限制与行动中断。
 
 标准抗性模块保留独立的 Unit `acquired` Hook。普通抵抗在自身 `onInstall` 内通知 `ORDINARY_START`，早于通用 `started`。抵抗实际启用时再通知 `ENABLED`，包括旧实例重新生效。麻痹使用该通知与统一比例查询维护自己的离散采样时钟，见 [Elemental](elemental.md)。原生公式与实际专属抗性证人见 [Case 19 §8](../research/cases/19-effect-selection-and-immunity.md#8-专属异常抗性2026-12-04-补核)。
 
-[visibility](../../src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制。标准 `invisibleAnti` 只拒绝和清除 raw `invisible`，不匹配 `camouflage`；其与同时压制两者的反隐免疫不同。普通缴械免疫／Anti 与 raw 隐匿 Anti 配置证据见 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
+[visibility](../../packages/battle/src/core/effects/visibility.ts) 提供标准 `invisibleImmunity`，以宿主 enable 限制同时压制 `invisible` 与 `camouflage` 的输出，不拒绝安装或净化原实例；原实例按自身期限继续扣时，最后一项有效免疫结束才恢复仍具生效资格的效果。不影响独立受选限制。标准 `invisibleAnti` 只拒绝和清除 raw `invisible`，不匹配 `camouflage`；其与同时压制两者的反隐免疫不同。普通缴械免疫／Anti 与 raw 隐匿 Anti 配置证据见 [Case 19](../research/cases/19-effect-selection-and-immunity.md)。依据见 [Case 33 §9](../research/cases/33-targeting-and-targetable-pipeline.md#9-反隐阻挡开关与实际多目标选择2026-12-09)。
 
 ### 目录与职责
 
-标准成品位于 [core/effects](../../src/core/effects)。[abnormal](../../src/core/effects/abnormal/index.ts) 按控制机制及其免疫、Anti 内聚，寒冷／冻结与恐惧／诱导各有独立子域；[protection](../../src/core/effects/protection/index.ts) 分为屏障、减免、保护状态，[damage](../../src/core/effects/damage.ts) 提供受击脆弱及来源伤害增幅。两者共用内部 HP 伤害接收程序 [damage-receiving.ts](../../src/core/effects/damage-receiving.ts)，该内部辅助不作为公开 Effect 工厂。其他领域为 visibility、liftoff、attribute、skill、berserk 和 elemental。多文件领域通过其 index 显式公开类型及成品；Core 内部精准依赖实际实现模块。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
+标准成品位于 [core/effects](../../packages/battle/src/core/effects)。[abnormal](../../packages/battle/src/core/effects/abnormal/index.ts) 按控制机制及其免疫、Anti 内聚，寒冷／冻结与恐惧／诱导各有独立子域；[protection](../../packages/battle/src/core/effects/protection/index.ts) 分为屏障、减免、保护状态，[damage](../../packages/battle/src/core/effects/damage.ts) 提供受击脆弱及来源伤害增幅。两者共用内部 HP 伤害接收程序 [damage-receiving.ts](../../packages/battle/src/core/effects/damage-receiving.ts)，该内部辅助不作为公开 Effect 工厂。其他领域为 visibility、liftoff、attribute、skill、berserk 和 elemental。多文件领域通过其 index 显式公开类型及成品；Core 内部精准依赖实际实现模块。通用 Effect 引擎不认识具体角色；Content 决定成品的对象、时点、参数与额外业务。Content 可为已有工厂绑定静态数值，运行程序归实际所属领域。
 
 **标准效果归属判据**：凡跨干员、敌人、装置等来源必须共享唯一竞争组或标准机制身份，否则会发生错误叠加、反制或识别失效的效果，必须由 `core/effects/` 提供统一契约；发现新增或变更该标准效果的需求，先暂停受影响部分并进行架构评审。仅提供可选实现复用、并不承担全局竞争或身份契约的程序，归 Content 公共配方，具体施加对象、参数和生命周期仍由各消费者决定。
 
@@ -267,7 +267,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 #### 迟钝
 
-[slowDown](../../src/core/effects/abnormal/slow-down.ts) 接受 `{ key, ratioPerStack, maxStacks }`。所有标准迟钝共享机制身份 `control/slow-down`。`isSlowedDown(battle, host)` 在宿主有任一有效迟钝实例时返回 true。应用名 `key` 必须非空，与来源共同区分 STACK 组，有卡牌按 Card 分区，否则按 Unit 分区，无来源归 null。同名同源每次加一层，满层仍刷新期限，保留较长余量，到期整组结束。合并沿用原 Definition 的参数。具体施加者决定命中、目标、期限、依赖和可抵抗性。
+[slowDown](../../packages/battle/src/core/effects/abnormal/slow-down.ts) 接受 `{ key, ratioPerStack, maxStacks }`。所有标准迟钝共享机制身份 `control/slow-down`。`isSlowedDown(battle, host)` 在宿主有任一有效迟钝实例时返回 true。应用名 `key` 必须非空，与来源共同区分 STACK 组，有卡牌按 Card 分区，否则按 Unit 分区，无来源归 null。同名同源每次加一层，满层仍刷新期限，保留较长余量，到期整组结束。合并沿用原 Definition 的参数。具体施加者决定命中、目标、期限、依赖和可抵抗性。
 
 不同应用名或来源独立保留层数和期限。每项 ACTIVE 实例按单层比例乘当前层数计算强度，向四处登记同优先级的组贡献，各处都只采用最强值。变层更新原贡献，停用或结束撤销，仍生效的弱来源立即接替。此处直接按数值竞争，不额外建立可独立清除的原生内部子项。
 
@@ -278,7 +278,7 @@ bind 独立计时，仅登记 Locomotion 限制，自主移动禁止，其他能
 
 #### 寒冷与冻结
 
-[cold](../../src/core/effects/abnormal/cold/index.ts) 提供 `applyColdForEnemy(battle, target, source, durationTicks)` 和 `applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口，零时长及已离场宿主不处理。ForEnemy／ForAlly 由施加者选择，不按当前阵营或来源切换模板。寒冷的 ASPD −30 同组贡献不叠加。
+[cold](../../packages/battle/src/core/effects/abnormal/cold/index.ts) 提供 `applyColdForEnemy(battle, target, source, durationTicks)` 和 `applyColdForAlly(...)` 两个标准可抵抗 DURATION 施加入口，零时长及已离场宿主不处理。ForEnemy／ForAlly 由施加者选择，不按当前阵营或来源切换模板。寒冷的 ASPD −30 同组贡献不叠加。
 
 | 冻结身份 | 来源与作用域 | 法抗贡献 |
 | --- | --- | --- |
@@ -305,9 +305,9 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 `tremble`（战栗）仅在宿主具有 Blockable 且当前存在阻挡关系时限制`normalAttack` 为 true 的新 Action，包括替代普攻。解除阻挡即恢复该启动资格；重叠来源独立登记及撤销，不中断已开始的执行，也不改变移动、面对、阻挡或独立 Skill 启动。原生 disarmed_combat Buff 的施加时中断属于具体内容程序（按被阻挡、免疫及宿主 `engagementAttack` 绑定判断），由 Content 显式组合，不放进基础异常限制。普通战栗免疫匹配 `tremble` 的实际机制 ID；标准 disarmed_combat 不可抵抗，折桠开场使用其独立固定期限。其他反制按实际需要接入。依据[战栗补核](../research/cases/08-action-eligibility-and-interruption.md#9-战栗的启动门槛与-buff-中断2026-12-04-补核)。
 
-[sleep](../../src/core/effects/abnormal/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 查询有效的标准无敌、沉睡或放逐，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
+[sleep](../../packages/battle/src/core/effects/abnormal/sleep.ts) 表达 SLEEPING（沉睡组合，非 DOZE 小睡）。共享硬控制程序限制行动、技能发动、主动转向、自主移动及阻挡他人，另限制被阻挡并同步解除当前关系、已有行动中断。沉睡专属受选、HP／EP 伤害接收 Restriction 与普通无敌分别登记：对方普通选择及 HP／EP 伤害拒绝，HP LOSS 仍可结算，SP 回复、治疗、强制位移与普通资源调整按各自政策。实际内容可按 sleepTargetRestriction、sleepHpDamageRestriction、sleepEpDamageRestriction 身份分别豁免，不连带独立无敌或其他限制。isInvincible 查询有效的标准无敌、沉睡或放逐，因此沉睡同样暂停普通缴械；最后一项有效无敌解除才恢复尚在期限内的缴械。各来源独立计时及清理。原生睡眠选择／接收的额外内容条件见[沉睡补核](../research/cases/19-effect-selection-and-immunity.md#5-沉睡组合与局部豁免2026-12-04-补核)。
 
-[levitate](../../src/core/effects/abnormal/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 保留既有资格：ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及仍有非 ENDING 的同名 raw 浮空实例；本次有效重量大于 3 则期限减半（保留小数 Tick）。需要绑定本次浮空的后继程序调用 `installLevitate`，取得相同规则下的安装结果。拒绝时返回空引用，重入结束时原 Ref 可已失效，后继仅绑定该 Ref。`applyLevitate` 仍只返回 BattleState。底层 levitate 与 [groundBound](../../src/core/effects/abnormal/ground-bound.ts) 是独立标准 Definition，ID 为 `control/levitate`、`control/ground-bound`，允许多个 raw 来源各自计时。普通地缚要求 Layer，不额外假定 Shiftable、普适缴械或 BLOCK_FREE。两者各有同名普通免疫和 Anti，免疫停用、Anti 拒装／清除不互相混同。
+[levitate](../../packages/battle/src/core/effects/abnormal/levitate.ts) 是普通浮空而非起飞。标准入口 `applyLevitate(battle, target, source, durationTicks)` 保留既有资格：ACTIVE 地面目标具备 Layer 与 Shiftable，拒绝零时长、已飞行及仍有非 ENDING 的同名 raw 浮空实例；本次有效重量大于 3 则期限减半（保留小数 Tick）。需要绑定本次浮空的后继程序调用 `installLevitate`，取得相同规则下的安装结果。拒绝时返回空引用，重入结束时原 Ref 可已失效，后继仅绑定该 Ref。`applyLevitate` 仍只返回 BattleState。底层 levitate 与 [groundBound](../../packages/battle/src/core/effects/abnormal/ground-bound.ts) 是独立标准 Definition，ID 为 `control/levitate`、`control/ground-bound`，允许多个 raw 来源各自计时。普通地缚要求 Layer，不额外假定 Shiftable、普适缴械或 BLOCK_FREE。两者各有同名普通免疫和 Anti，免疫停用、Anti 拒装／清除不互相混同。
 
 - 每种有效旗标在 Layer 中只登记一项同名 Contribution，共用 `layer` 组。首次 ACTIVE 生效边沿取当前最大优先级 +1；重叠有效来源不重排；最后 ACTIVE 实例停用时撤销。被普通免疫停用的实例保留 Ref 及独立时钟，恢复有效时重新参与竞争。当前胜出项决定 AIR 或 GROUND；两类贡献均无时回退其余普通层贡献或 Definition.type。长期身份变化也用有明确来源的普通贡献表达，不另设 base。
 - raw levitate 的每个有效实例独立禁止自主移动，不改 Locomotion.mode；只有实际胜出的浮空状态才登记共享的 Action／技能发动／转向／双向阻挡／受力限制。进入该状态时释放关系与偏移、终止 Unbalance 及依赖牵引，并按实际胜出身份中断现有 Action；失去胜出即撤销共享限制，不解除仍有效 raw 浮空的自主移动限制。
@@ -315,7 +315,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 浮空与地缚竞争不改变独立 `liftoff`。依据 [Case 15](../research/cases/15-locomotion-native-semantics.md) 与 [Case 19](../research/cases/19-effect-selection-and-immunity.md#12-地缚与浮空的有效旗标存在期2026-12-10)。
 
-[induced-movement](../../src/core/effects/abnormal/induced-movement/index.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
+[induced-movement](../../packages/battle/src/core/effects/abnormal/induced-movement/index.ts) 提供 `createFear(excluded)`（恐惧）和 `createAttract(target)`（诱导固定格）。两类均在实际生效时限制阻挡与被阻挡、解除旧关系和站位插值，沿用动作及移动领域的其余许可，不自动全体缴械或取消技能。Effect 持有 Route Override Ref；各宿主每类仅一个控制 Context，恐惧取第一有效登记，诱导取最新有效登记（社区顺序），恐惧路线优先。来源切换转移 Context，结束最后来源撤销；主路线、Trace 的原进度及等待时基不重建。恐惧在安装时采样来源／宿主位置的候选格，确定性随机选择、剔除不可用格，来源消失不重算；无候选以当前格内随机点回退。Content 用必填 excluded 谓词排除实际陷坑等地块；诱导使用固定格、加权路径判定和回退。越界保留已有路线与恢复目标，无旧目标时待坐标有效后选路；按现有 Effect／Route 阶段推进及重选。具体来源依赖与抵抗资格由相应施加入口声明；原生可抵抗的恐惧及诱导使用 DURATION，非可抵抗变体按实际内容选择。详见[恐惧与诱导补核](../research/cases/13-route-and-movement-timing.md#11-恐惧与诱导的普通路线控制2026-12-04-补核)。
 
 `silence` 阻止普通干员 Skill 发动、按 `silenceableAction(definition, response)` 声明的响应政策限制 Action 启动（BLOCK_START）、中断已有执行（INTERRUPT）或兼具两者（BLOCK_START_AND_INTERRUPT）。未包装的 Action 不受这两项限制。组合器作用于最终行动 Definition，保留其精确类型，由沉默模块独立识别。具体持续技能是否停止由内容程序决定；不统一取消 Activation。 `isSilenced` 同时考虑 ACTIVE 沉默与免疫；免疫仅抑制生效，不拒装或结束沉默。重叠来源各自计时，限制查询读取当前有效状态。`suppressWhile(definition, controls)` 是可选控制抑制组合器，接受 SILENCE／STUN／FROZEN／LEVITATE／GROUND_BOUND（FROZEN 识别 `frozenDefinitions` 中的全部冻结身份，LEVITATE／GROUND_BOUND 检查实际胜出的层控制而非 raw 来源或 AIR／GROUND 层值）；`silenceable(definition)` 为 SILENCE 简写。任一所选控制实际有效时停止整个实例生效，保留既有 canEnable 条件、标准 Definition.id 和回调类型。应在构造时包装一次，不允许直接抑制自身控制（包含已声明组件），也不构建相互抑制的循环依赖；在输出启停回调中管理实际贡献和子项。对应控制的启停同步 reconcile 宿主 Effect；被抑制实例保持 Ref、私有 state 与独立到期时钟，暂停 onTick，不重跑安装。普通干员技能的发动资格与既有能力的中断资格独立，见[普通发动补核](../research/evidence/skill-silence-activation-20261129/README.md)和[天赋暂停研究](../research/cases/06-talent-lifecycle-and-model.md)。静默 blockSkillActivation 只登记自身的技能发动限制，不抑制其他 Effect，也不是沉默免疫的对象。
 
@@ -332,11 +332,11 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 ### 标准不死
 
-[protection](../../src/core/effects/protection/index.ts) 提供 `undead`（`protection/undead`），无覆盖组、各来源独立，`isUndead(battle, host)` 按标准机制 ID 和有效生命周期查询。实际启停独立登记／撤销 `vitality.lossCommitting`；普通归零前干预优先级为 `0`，持续不死保底使用 `-10000`，遵守 [Vitality 生命提交](vitality.md#hp-减少提交前后) 的 HP 与负生命容量余量政策。这是减少提交干预而不是 receiving 取消，无敌、免死消耗和显式离场仍各自独立。具体来源、期限、作用域和耐久由调用者声明。
+[protection](../../packages/battle/src/core/effects/protection/index.ts) 提供 `undead`（`protection/undead`），无覆盖组、各来源独立，`isUndead(battle, host)` 按标准机制 ID 和有效生命周期查询。实际启停独立登记／撤销 `vitality.lossCommitting`；普通归零前干预优先级为 `0`，持续不死保底使用 `-10000`，遵守 [Vitality 生命提交](vitality.md#hp-减少提交前后) 的 HP 与负生命容量余量政策。这是减少提交干预而不是 receiving 取消，无敌、免死消耗和显式离场仍各自独立。具体来源、期限、作用域和耐久由调用者声明。
 
 ### 标准伤判效果
 
-[protection](../../src/core/effects/protection/index.ts) 提供下列成品。它们与 Damage 的受击脆弱共享 HP decrease 的 receiving Hook 封装，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
+[protection](../../packages/battle/src/core/effects/protection/index.ts) 提供下列成品。它们与 Damage 的受击脆弱共享 HP decrease 的 receiving Hook 封装，不响应 Adjustment、LOSS 或已取消的工作值。在 onInstall 稳定登记、onEnd 撤销，读取当前实例 ACTIVE 才运行，以保留重新生效前的伤判顺序。priority 由具体配置提供。
 
 - `dodge(chance, damageTypes, priority)` 对符合类型的伤害独立抽样并尝试 MISS 取消，不合并多来源的概率。已进入 Receiving 的未取消工作值即使被前置伤判归零，仍可抽样；禁止 MISS 只阻止取消，不阻止抽样。零计算输出仍由 Apply 拒绝。依据[零工作值补核](../research/evidence/evade-zero-20261206/README.md)。
 - `damageBlockOnce(priority)` 是跨来源共用的单次抵挡（`protection/damage-block-once` DEFAULT 等优先级先登记者胜出）。对符合普通 HP Receiving 的正工作值（包括 FIXED、HP 元素伤害）尝试 BLOCKED，实际成功才结束本实例；禁止 BLOCKED 不消耗，候补独立保留并在赢家结束后补位。正值门槛沿项目标准护盾政策；原生共组及 BlockDamage→FinishBuff 配置见 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
@@ -348,7 +348,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 ### 标准伤害增幅
 
-[damage](../../src/core/effects/damage.ts) 提供受击脆弱与来源法术增幅。
+[damage](../../packages/battle/src/core/effects/damage.ts) 提供受击脆弱与来源法术增幅。
 
 - `fragile(type, ratio, priority)` 表达标准脆弱，在正数 NORMAL HP Receiving 工作值上乘 `1 + ratio`（比例有限且非负）。`FragileType` 包含 GENERAL（物理／法术／真实）、PHYSICAL、ARTS、ELEMENTAL（各匹配对应 HP 类型，不含 EP）。四者各自独立 DEFAULT 竞争组，键分别为 `damage/fragile`、`damage/physical-fragile`、`damage/arts-fragile`、`damage/elemental-fragile`，同组取最高比例。各组与其他接收效果按登记优先级及顺序正常结算，不响应 LOSS、FIXED、Adjustment 或已取消工作值，不另区分攻击方式、环境来源。依据[标准脆弱补核](../research/cases/38-damage-classification-and-permissions.md#12-标准脆弱2026-12-04-补核)、[接收阶段资料](../research/evidence/reception-stages-20261115/content/resource-search.json)及 [Case 38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)。
 
@@ -356,7 +356,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 ### 标准属性效果
 
-[attribute](../../src/core/effects/attribute.ts) 提供 `weaken(ratio)`：正减益比例必须在 `[0, 1]`，所有来源的标准虚弱共享 `attribute/weaken` DEFAULT 组，取最高比例，各候补独立保留寿命；生效时攻击力最终倍率为 `1 - ratio`，与非虚弱的普通攻击属性修正独立结算。具体施加时机、期限、来源及依赖由消费者声明。依据[虚弱竞争组补核](../research/evidence/weaken-20261209/README.md)。
+[attribute](../../packages/battle/src/core/effects/attribute.ts) 提供 `weaken(ratio)`：正减益比例必须在 `[0, 1]`，所有来源的标准虚弱共享 `attribute/weaken` DEFAULT 组，取最高比例，各候补独立保留寿命；生效时攻击力最终倍率为 `1 - ratio`，与非虚弱的普通攻击属性修正独立结算。具体施加时机、期限、来源及依赖由消费者声明。依据[虚弱竞争组补核](../research/evidence/weaken-20261209/README.md)。
 
 其余标准属性竞争组（[Case 01 公共属性型竞争键](../research/cases/01-buff-installation-and-parent-scope.md#2026-12-09-补核公共属性型竞争键)）：
 
@@ -369,7 +369,7 @@ abnormal 公开共享的 stunRestriction、bindRestriction、frozenRestriction�
 
 ### 标准弹药免耗
 
-[spareAmmo(probability)](../../src/core/effects/skill.ts)（`skill/spare-ammo`）使用唯一共享 DEFAULT 竞争组，初始优先级取配置概率 `[0, 1]`。`resolveSpareAmmoProbability(battle, host)` 按当前 `groupPriority` 选胜，返回胜者定义中的配置概率，无宿主或没有有效胜者时返回 0；最高竞争者被停用时遵循 DEFAULT 既有规则，不改选弱者。效果自身不写 Skill State、扣弹或抽样；有明确免耗资格的程序在本轮 Action 的同步启动时取得一次样本，后续实际计数仍调用统一 `consume`。名义量／实扣量及取消契约见 [Skill](skill.md) 和 [Action](action.md)，不为所有 AMMO 或直接消耗节点自动加免耗。依据 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md) 及[免耗证据](../research/evidence/p1g-spare-shot-20261210/README.md)。
+[spareAmmo(probability)](../../packages/battle/src/core/effects/skill.ts)（`skill/spare-ammo`）使用唯一共享 DEFAULT 竞争组，初始优先级取配置概率 `[0, 1]`。`resolveSpareAmmoProbability(battle, host)` 按当前 `groupPriority` 选胜，返回胜者定义中的配置概率，无宿主或没有有效胜者时返回 0；最高竞争者被停用时遵循 DEFAULT 既有规则，不改选弱者。效果自身不写 Skill State、扣弹或抽样；有明确免耗资格的程序在本轮 Action 的同步启动时取得一次样本，后续实际计数仍调用统一 `consume`。名义量／实扣量及取消契约见 [Skill](skill.md) 和 [Action](action.md)，不为所有 AMMO 或直接消耗节点自动加免耗。依据 [Case 09](../research/cases/09-skill-mechanisms-and-requirements.md) 及[免耗证据](../research/evidence/p1g-spare-shot-20261210/README.md)。
 
 ### 起飞与坚忍
 

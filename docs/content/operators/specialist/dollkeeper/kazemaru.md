@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4016_kazema`，傀儡师；S1/S2、全精英天赋与特性、PUM-X（`uniequip_002_kazema`）全部阶段。S2 专属召唤物 `token_10022_kazema_shadow` 独立数值、可治疗与手撤，不占全局部署位、不返费；没有召唤物 Card。
-- 验收：[傀儡师分支](../../../../../test/content/operators/specialist/dollkeeper/dollkeeper.test.js)、[风丸](../../../../../test/content/operators/specialist/dollkeeper/kazemaru.test.js)。
+- 验收：[傀儡师分支](../../../../../packages/battle/test/content/operators/specialist/dollkeeper/dollkeeper.test.js)、[风丸](../../../../../packages/battle/test/content/operators/specialist/dollkeeper/kazemaru.test.js)。
 
 ## 关键机制与依据
 

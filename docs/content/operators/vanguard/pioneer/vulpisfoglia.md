@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 尖兵 `char_4026_vulpis`（Vulpisfoglia）：S1／S2／S3、两天赋、SOL-X（`uniequip_002_vulpis`）与 SOL-Y（`uniequip_003_vulpis`）各三级，数值随固定原表。无专属召唤物、地雷或装置。
-- 验收：[忍冬](../../../../../test/content/operators/vanguard/pioneer/vulpisfoglia.test.js)、[尖兵分支](README.md)。
+- 验收：[忍冬](../../../../../packages/battle/test/content/operators/vanguard/pioneer/vulpisfoglia.test.js)、[尖兵分支](README.md)。
 
 ## 关键机制与依据
 

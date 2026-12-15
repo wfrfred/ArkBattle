@@ -34,25 +34,23 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 - **暂不支持**：生息演算、保全派驻等特殊模式及船运寻路。
 - **不在本仓库范围**：局外经营（Meta，如商店、招募与回合流程）、胜负裁决及外层玩法由单向依赖 ArkBattle 的外部项目实现。
 
-具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](web/UI.md)。
+具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](packages/web/UI.md)。
 
 ## 项目结构
 
 | 目录 | 职责 |
 | --- | --- |
-| [`src/core/`](src/core/) | 战斗状态、基础领域规则及逻辑推进 |
-| [`src/content/`](src/content/) | 干员、敌人、装置、地形、关卡等具体内容与机制 |
-| [`src/data/`](src/data/) | 原始资料读取、校验与通用格式转换 |
-| [`web/`](web/) | 可选 Three.js 棋盘表现库、Core 集成层、Spine 渲染及 Sandbox 演示应用 |
-| [`test/`](test/) | 领域语义、公共契约与内容行为测试 |
-| [`bench/`](bench/) | Core 性能、内存与持久化集合基准 |
+| [`packages/battle/`](packages/battle/) | `arkbattle` 战斗引擎及其[语义测试](packages/battle/test/)与[性能基准](packages/battle/bench/) |
+| [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine 渲染 |
+| [`apps/sandbox/`](apps/sandbox/) | 通过两个库的公开入口组合单场演示、选人布阵与调试 |
+| [`assets/`](assets/) | 固定的游戏数据子模块与可选本地素材目录 |
 | [`docs/`](docs/) | 架构、原生机制研究、内容备忘与性能报告 |
 
 Core 只负责推进战斗状态；驱动循环、胜负裁决与外层玩法（含 Meta）由单向依赖 ArkBattle 的外部调用者负责。详见[总体架构](docs/architecture/ARCHITECTURE.md)。
 
 ## 使用方式
 
-项目尚未发布到 npm（当前 `package.json` 标记为 `private: true`）。构建后可通过本地包或工作区依赖引入，对外暴露 `./core/*`、`./content/*`、`./data/*` 子路径导出。
+仓库使用 npm workspaces，在根目录维护一份锁文件。两个库均为本地私有包。外部项目可安装两个包的[打包产物](packages/web/README.md#打包)。引擎公开 `arkbattle/core/*`、`arkbattle/content/*` 和 `arkbattle/data/*`，包名和子路径保持稳定。
 
 Core 接收由 Content 或调用者装配的战斗输入，通过 `initialize` 构造初态，再由 `step` 推进单个 30 Hz 逻辑 Tick：
 
@@ -70,55 +68,58 @@ const branchA = step(next, commandsA);
 const branchB = step(next, commandsB);
 ```
 
-可选 3D 棋盘表现层（`arkbattle-web`）的外部集成与资源配置方式见 [Web 文档](web/README.md)。
+可选 3D 棋盘表现层（`arkbattle-web`）的外部集成与资源配置方式见 [Web 文档](packages/web/README.md)。
 
 ## 本地开发
 
 需要 Node.js 22.13 及以上的 22.x 版本，或 Node.js 24 及以上版本，以及 npm。
 
-### Core 与 Content
+### 初始化与运行
 
-在仓库根目录执行：
-
-```sh
-git submodule update --init assets/arknights-game-data
-npm ci
-npm run build   # 编译 TypeScript 到 dist/
-npm test        # 运行领域语义、公共契约与内容测试
-npm run check   # ESLint、Prettier 格式检查与类型检查
-```
-
-Core 与 Content 可独立编译、测试和使用，不需要 Web 依赖、游戏美术或运行官方客户端。完整 `npm test` 以及通过 `data/load` 默认路径加载数据需要初始化 `assets/arknights-game-data`；仅编译、静态检查或运行纯 Core 测试可省去该子模块。
-
-### Web Sandbox
-
-如需使用浏览器中的演示应用，在仓库根目录执行：
+从仓库根目录执行一次依赖安装。工作区按战斗引擎、表现库、沙盒的顺序构建。
 
 ```sh
-git submodule update --init assets/arknights-game-data web/vendor/aue
-npm ci
-npm run build
-cd web
+git submodule update --init assets/arknights-game-data packages/web/vendor/aue
 npm ci
 npm run dev
 ```
 
-通过 Vite 输出的本地地址访问 Sandbox。Web 的完整检查使用 `npm run check`（在 `web/` 目录执行）。
+`npm run dev` 先构建两个库，再启动 [Sandbox](apps/sandbox/README.md)。默认使用战术示意模型，可按需配置[本地资源](apps/sandbox/README.md#可选本地素材)。仓库不提供游戏美术和音频。
 
-默认使用战术示意模型，无需额外美术资源。调用者可自行准备兼容的 Spine 资源并配置本地资源目录；资源接入、公共库使用及打包方式见 [Web 文档](web/README.md)。本项目不附带或分发游戏美术与音频资源。
+| 根目录命令 | 用途 |
+| --- | --- |
+| `npm run build` | 构建两个库及沙盒，分别写入所属工作区的 `dist/` |
+| `npm run build:libs` | 构建两个库，无需游戏数据 |
+| `npm run check` | 构建两个库，检查三个工作区的类型、Lint 及项目格式约定 |
+| `npm test` | 按依赖顺序构建库并运行三个工作区的测试 |
+| `npm run preview` | 本地预览已构建的沙盒 |
+
+### 仅开发战斗引擎
+
+单独构建和检查引擎无需 AUE 或游戏数据。完整引擎测试和 Data 默认加载路径使用根目录的游戏数据子模块。
+
+```sh
+npm ci
+npm run build -w arkbattle
+npm run check -w arkbattle
+git submodule update --init assets/arknights-game-data
+npm test -w arkbattle
+```
+
+从旧布局更新时，重新初始化上述子模块并在根目录运行 `npm ci`。原先指向仓库根和 `web/` 的本地包依赖分别改为 `packages/battle/` 和 `packages/web/`。
 
 ### 性能基准
 
-在完成上方 `assets/arknights-game-data` 初始化与依赖安装后，在仓库根目录执行 `npm run bench` 即可运行 Core 性能基准。场景、内存测量和集合实验说明见 [Benchmark 文档](bench/README.md)。
+在完成上方 `assets/arknights-game-data` 初始化与依赖安装后，在仓库根目录执行 `npm run bench` 即可运行 Core 性能基准。场景、内存测量和集合实验说明见 [Benchmark 文档](packages/battle/bench/README.md)。
 
 ## 文档
 
 - [文档入口](docs/README.md)
 - [架构总览](docs/architecture/ARCHITECTURE.md)与[领域架构](docs/architecture/README.md)
 - [原生机制研究](docs/research/00-INDEX.md)
-- [语义验收](docs/architecture/verification.md)与[测试说明](test/README.md)
+- [语义验收](docs/architecture/verification.md)与[测试说明](packages/battle/test/README.md)
 - [性能报告](docs/performance/README.md)
-- [Web 文档](web/README.md)与[UI 实现清单](web/UI.md)
+- [Web 文档](packages/web/README.md)与[UI 实现清单](packages/web/UI.md)
 
 ## 参考与致谢
 
@@ -133,6 +134,6 @@ npm run dev
 
 ## 许可证
 
-本项目自己编写的代码以 [GPL-3.0-or-later](LICENSE) 发布。第三方依赖及引用的外部子模块（如 `web/vendor/aue`）各自遵循其原许可证。
+本项目自己编写的代码以 [GPL-3.0-or-later](LICENSE) 发布。第三方依赖及引用的外部子模块（如 `packages/web/vendor/aue`）各自遵循其原许可证。
 
 ArkBattle 是非官方社区项目，与《明日方舟》官方无关。游戏名称、角色、美术、音频以及研究资料与原始游戏数据中的原作内容，其权利归各自权利人所有，不适用本项目的 GPL 代码许可证。

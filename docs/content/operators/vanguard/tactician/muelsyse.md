@@ -3,14 +3,14 @@
 ## 支持范围
 
 - [战术家](README.md) `char_249_mlyss` 与[流形](https://prts.wiki/index.php?oldid=406214) `token_10030_mlyss_wtrman`。覆盖原表合法养成、潜能、所选 S1／S2／S3 等级、无模组及 TAC-X／Y／D 各 1～3 级。
-- [编队入口](../../../../../src/content/operators/vanguard/tactician/muelsyse/talent.ts)提供开源节流。[个人验收](../../../../../test/content/operators/vanguard/tactician/muelsyse.test.js)覆盖首人减费、投放与供体身份、主副体生命周期、三技能形态及侵蚀。
+- [编队入口](../../../../../packages/battle/src/content/operators/vanguard/tactician/muelsyse/talent.ts)提供开源节流。[个人验收](../../../../../packages/battle/test/content/operators/vanguard/tactician/muelsyse.test.js)覆盖首人减费、投放与供体身份、主副体生命周期、三技能形态及侵蚀。
 
 ## 关键机制与依据
 
 - [缪尔赛思](https://prts.wiki/index.php?oldid=457319)携带开源节流时，莱茵生命干员基础费用减 2。首名实际部署者再减 1，潜能 5 起再减 2。按[部署结算](../../../../research/cases/24-deployment-cost-and-supply.md)在支付后、初始化前撤去全队首次优惠。
 - [Case 55](../../../../research/cases/55-tactician-support-and-copy.md)和[原生选段](../../../../research/evidence/tactician-support-and-copy-20261211/README.md)记录了两级复制。主流形可投放在主人范围内的合法高低地，初始阻挡 1、对地法伤。95／100 SP，开启 20 秒窗口。将手中普通干员卡指向主流形当前格并指定方向即可确认，允许冷却中或费用不足。手动结束、超时、归点或主人开技均关闭窗口。
-- 确认时通过 [Card 查询](../../../../architecture/deployment.md)一次读取有效面板。生命上限、攻击、防御、法抗依精英阶段取 50%／70%／90%，阻挡与基础攻击间隔取原值。由 [phaseRange](../../../../../src/content/operators/common/unit.ts) 读取供体精英阶段原始范围并加中心，排除天赋、模组和作战模式的范围覆写，可对空，优先攻击自身阻挡目标。确认后回满生命、清偷取与分裂计数，供体库存、冷却、费用与部署历史不变。
-- 部署位兼容近战即为近战形态。物法独立按 `excel/gamedata_const.json:1944` 的 `subProfessionDamageTypePairs` 投影到[本地分支](../../../../../src/content/operators/vanguard/tactician/muelsyse/summons/imprint.ts)，含工匠对应的 ARTIFICER 等物理项，其余按法术。近战复制体在 `hp.decrease.settling` 认领本次攻击中尚未取消的请求，各偷 10 攻防，各上限 250。
+- 确认时通过 [Card 查询](../../../../architecture/deployment.md)一次读取有效面板。生命上限、攻击、防御、法抗依精英阶段取 50%／70%／90%，阻挡与基础攻击间隔取原值。由 [phaseRange](../../../../../packages/battle/src/content/operators/common/unit.ts) 读取供体精英阶段原始范围并加中心，排除天赋、模组和作战模式的范围覆写，可对空，优先攻击自身阻挡目标。确认后回满生命、清偷取与分裂计数，供体库存、冷却、费用与部署历史不变。
+- 部署位兼容近战即为近战形态。物法独立按 `excel/gamedata_const.json:1944` 的 `subProfessionDamageTypePairs` 投影到[本地分支](../../../../../packages/battle/src/content/operators/vanguard/tactician/muelsyse/summons/imprint.ts)，含工匠对应的 ARTIFICER 等物理项，其余按法术。近战复制体在 `hp.decrease.settling` 认领本次攻击中尚未取消的请求，各偷 10 攻防，各上限 250。
 - 远程主流形每对目标施法 10 次清计数并尝试分裂，失败也清零。正交邻格优先空位，其次最早入场的活流形，同帧按前、后、左、右。新副体取主流形保存的六项原值、物法、朝向和范围，独立接受主人技能。刷新保留旧实例及其原属性，回复满血，仅副体续期 25 秒。副体无法复制或分裂，死亡、手撤、到期均离场。
 - 主流形归点停回技并清 SP，保留复制、偷取和计数，30／28／25 秒后原位恢复并加入主人当时的技能。主人离场清理所属流形。供其他机制借用的基础范围保留流形出厂值。
 - 渐进性润化同步加攻和攻速，按黑板间隔累计产费，专三 15 秒共 13 点。生态耦合和浅层非熵适应开场回费并同步加攻，专三均回 15 点。生态耦合近战按生命上限回复并获得庇护，远程每轮两次独立随机选敌，各计一次施法。

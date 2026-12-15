@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4162_cathy`，S1、S2、天赋及 CRA-X（`uniequip_002_cathy`）三阶段；专属防护单元 `token_10041_cathy_catsld`。普攻与 S1 均为普通近战物理攻击，45F／释放 15F，按攻速缩放、最大时长不超过原动画。
-- 验收：[工匠共享供给](../../../../../test/content/operators/supporter/artificer/artificer.test.js)、[凯瑟琳](../../../../../test/content/operators/supporter/artificer/catherine.test.js)。
+- 验收：[工匠共享供给](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js)、[凯瑟琳](../../../../../packages/battle/test/content/operators/supporter/artificer/catherine.test.js)。
 
 ## 关键机制与依据
 

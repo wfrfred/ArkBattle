@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/sarkaz-bloodline-bombardier/parameters.ts)与[本体](../../../src/content/enemies/sarkaz-bloodline-bombardier/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1361_dthrow`](../../research/evidence/enemy-e5-c-20261211/tables.json#L360)、[`enemy_1361_dthrow_2`](../../research/evidence/enemy-e5-c-20261211/tables.json#L392)，等级 0，步行。随同级责罚者入场，候选抽选与投放归模式层。
+[参数](../../../packages/battle/src/content/enemies/sarkaz-bloodline-bombardier/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/sarkaz-bloodline-bombardier/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1361_dthrow`](../../research/evidence/enemy-e5-c-20261211/tables.json#L360)、[`enemy_1361_dthrow_2`](../../research/evidence/enemy-e5-c-20261211/tables.json#L392)，等级 0，步行。随同级责罚者入场，候选抽选与投放归模式层。
 
 ## 战斗行为
 
@@ -12,4 +12,4 @@
 
 [Holder 2970](../../research/evidence/enemy-e5-c-20261211/config.json#L24476) 读取 `Attack.delay`，非坠落死亡 1 秒后沿原路线派生大君之触或仁慈之触。阻挡与减伤见[大君造物](sarkaz-bloodline-warrior.md#大君造物)。
 
-[玩法回归](../../../test/content/enemies/sarkaz-bloodline-bombardier.test.js)
+[玩法回归](../../../packages/battle/test/content/enemies/sarkaz-bloodline-bombardier.test.js)

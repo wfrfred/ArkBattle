@@ -4,7 +4,7 @@
 
 - `char_194_leto`，领主；两项技能、天赋、Y 模组 `uniequip_002_leto` 全部阶段。S1 为普通攻速、攻击力强化；普通远近输出及 Y 一级敌人数格判定为领主分支机制。
 - LOR-Y 隐藏天赋键 `10` 独立于技能期间天赋，`leto_e_002_tr` 查询固定范围 `3-12`、以格子判定达成敌人数 `cnt`（2）时增加攻速（12）；与 DEC-X 共用 `presentEnemy` 资格。原生检查 Enemy 类，项目统计存活、在场、敌方且有 Rank 的单位，不要求 Targetable、Layer 或 Hitbox；见[范围敌人补核](../../../../research/evidence/enemy-in-range-20261206/README.md)。
-- 验收：[烈夏测试](../../../../../test/content/operators/guard/lord/leto.test.js)、[领主分支](../../../../../test/content/operators/guard/lord/lord.test.js)。
+- 验收：[烈夏测试](../../../../../packages/battle/test/content/operators/guard/lord/leto.test.js)、[领主分支](../../../../../packages/battle/test/content/operators/guard/lord/lord.test.js)。
 
 ## 关键机制与依据
 

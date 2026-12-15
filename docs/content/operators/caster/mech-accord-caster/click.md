@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_328_cammou`：普攻、攻击力强化·β（S1）、同步索敌攻击（S2）、攻速天赋及 `uniequip_002_cammou` 模组。普通攻击与 S1 使用驭械分支的本体和浮游弹道；浮游单元按连续发射同一 Target Ref 累加倍率、换敌归零，非按命中次数，S1 ATK 独立于浮游倍率。依据原表 `init_atk_scale`、`delta_atk_scale`、`max_stack_cnt`、`max_atk_scale`。
-- 验收：[卡达测试](../../../../../test/content/operators/caster/mech-accord-caster/click.test.js)、[驭械共享叠层与锁定](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
+- 验收：[卡达测试](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/click.test.js)、[驭械共享叠层与锁定](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
 
 ## 关键机制与依据
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_113_cqbw`，普通战斗全部合法养成、潜能、三技能各 1–10 级、双天赋，ART-X `uniequip_002_cqbw` 与 ART-Y `uniequip_003_cqbw` 各三级。S2 包含专属 TOKEN「此面向敌」及其隐藏技能。
-- [炮手契约与 L3](README.md) · [W 的 L4 场景](../../../../../test/content/operators/sniper/artilleryman/w.test.js) · [原表与资源](../../../../research/evidence/b4-artilleryman-20261211/README.md)
+- [炮手契约与 L3](README.md) · [W 的 L4 场景](../../../../../packages/battle/test/content/operators/sniper/artilleryman/w.test.js) · [原表与资源](../../../../research/evidence/b4-artilleryman-20261211/README.md)
 
 ## 关键机制与依据
 

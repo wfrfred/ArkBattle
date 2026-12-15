@@ -3,8 +3,8 @@
 ## 支持范围
 
 - `char_1023_ghost2`，普通战斗全部合法养成、潜能和天赋，S1～S3 各十档。PUM-X、PUM-Y、ISW-α 对应 `uniequip_002_ghost2`、`uniequip_003_ghost2`、`uniequip_004_ghost2`，均支持三级。ISW-α 保留面板和普通天赋，不启用集成战略限定效果。
-- 替身沿用[傀儡师](README.md)同一 Unit 和 Card，没有独立召唤物。组队时须加入 [createRosterEffects](../../../../../src/content/operators/specialist/dollkeeper/specter-the-unchained/talent.ts) 的开场效果。
-- [分支验收](../../../../../test/content/operators/specialist/dollkeeper/dollkeeper.test.js) · [个人验收](../../../../../test/content/operators/specialist/dollkeeper/specter-the-unchained.test.js)
+- 替身沿用[傀儡师](README.md)同一 Unit 和 Card，没有独立召唤物。组队时须加入 [createRosterEffects](../../../../../packages/battle/src/content/operators/specialist/dollkeeper/specter-the-unchained/talent.ts) 的开场效果。
+- [分支验收](../../../../../packages/battle/test/content/operators/specialist/dollkeeper/dollkeeper.test.js) · [个人验收](../../../../../packages/battle/test/content/operators/specialist/dollkeeper/specter-the-unchained.test.js)
 
 ## 关键机制与依据
 

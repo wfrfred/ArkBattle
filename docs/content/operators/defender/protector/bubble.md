@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_381_bubble`：普攻、尖刺盾、S1 防御力强化·β型、S2 挨打及 X 模组 `uniequip_002_bubble` 各级，拒绝其他模组或不满足解锁条件。S1 普通 DEF 增益，PRO-X 实际阻挡至少一目标时加 DEF，直接乘算贡献相加。
-- 验收：[泡泡测试](../../../../../test/content/operators/defender/protector/bubble.test.js)、[铁卫共享机制](../../../../../test/content/operators/defender/protector/trait.test.js)。
+- 验收：[泡泡测试](../../../../../packages/battle/test/content/operators/defender/protector/bubble.test.js)、[铁卫共享机制](../../../../../packages/battle/test/content/operators/defender/protector/trait.test.js)。
 
 ## 关键机制与依据
 

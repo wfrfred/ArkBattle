@@ -1,6 +1,6 @@
 # Action 设计
 
-Action 管理行动程序的启动、冷却、执行进度与终止；Content 决定目标、输出和与 Skill／Effect 的组合。[公共入口](../../src/core/unit/capability/action/index.ts)提供具体类型与操作。通用变更、状态接续、Hook 和析构分别遵守[接口约定](api-conventions.md)、[Functional Core](functional-core.md)、[Hook](hook.md)和[Lifetime](lifetime.md)。
+Action 管理行动程序的启动、冷却、执行进度与终止；Content 决定目标、输出和与 Skill／Effect 的组合。[公共入口](../../packages/battle/src/core/unit/capability/action/index.ts)提供具体类型与操作。通用变更、状态接续、Hook 和析构分别遵守[接口约定](api-conventions.md)、[Functional Core](functional-core.md)、[Hook](hook.md)和[Lifetime](lifetime.md)。
 
 ## 关键语义
 
@@ -89,17 +89,17 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 ## 8. 普通攻击、释放 Hook 与移动
 
-[时间轴](../../src/content/common/actions/timeline.ts)只管理触发点、缩放采样和结束时刻；[定时行动组合器](../../src/content/common/actions/timed.ts)将其与 Action 组合，prepare 返回时序和本轮数据，Execution 保存 clock 与 round。首次时间轴推进先发布 started，再执行组合器的 onStart（不同于 Core 登记后的同步入口）；每段发布游标后调用 onTrigger，并重读宿主与同一执行。它不解释触发类型、不派发攻击释放通知、不补偿攻击冷却。
+[时间轴](../../packages/battle/src/content/common/actions/timeline.ts)只管理触发点、缩放采样和结束时刻；[定时行动组合器](../../packages/battle/src/content/common/actions/timed.ts)将其与 Action 组合，prepare 返回时序和本轮数据，Execution 保存 clock 与 round。首次时间轴推进先发布 started，再执行组合器的 onStart（不同于 Core 登记后的同步入口）；每段发布游标后调用 onTrigger，并重读宿主与同一执行。它不解释触发类型、不派发攻击释放通知、不补偿攻击冷却。
 
 定时行动在全部触发点处理完且已采样结束时刻到期后可正常完成。可声明纯查询 `canFinish`，仅此时基于最新的同一 Execution 和宿主额外判断；返回 false 保留该轮占位，不延长或重新采样时间轴，仍可取消。攻击模板转交该查询，替代型攻击组合器按本轮选定行为查询。具体 Content 自行持有相关身份和清理政策，组合器不读取 Projectile 或 Skill。
 
-[攻击模板](../../src/content/common/actions/attack.ts)组合定时行动与攻击释放协议：`createRelease` 只提供攻击释放协议，`createPrepared` 增加目标绑定，`create` 是无私有状态的 select／timing 便捷入口。折桠 S2 的开场行动使用 createRelease，不发出有目标的攻击开始事件。目标绑定在一次 prepare 内确定，空目标拒绝启动，已发生的状态变化保留；成功执行的 round.targets 非空，Ref 保留选择阶段证明的目标能力（默认 Vitality），不保证目标在后续仍存活。
+[攻击模板](../../packages/battle/src/content/common/actions/attack.ts)组合定时行动与攻击释放协议：`createRelease` 只提供攻击释放协议，`createPrepared` 增加目标绑定，`create` 是无私有状态的 select／timing 便捷入口。折桠 S2 的开场行动使用 createRelease，不发出有目标的攻击开始事件。目标绑定在一次 prepare 内确定，空目标拒绝启动，已发生的状态变化保留；成功执行的 round.targets 非空，Ref 保留选择阶段证明的目标能力（默认 Vitality），不保证目标在后续仍存活。
 
 攻击轮必须明确主类型 `hitType: "PHYSICAL" | "ARTS" | null`：便捷 create 由定义声明，createPrepared／createRelease 的 prepare 结果确定本轮类型，替代型与弹药工厂转交该结果。攻击模板在 Core 成功登记 Execution 后的同步 onStart（非首次时间轴推进）按 [Offense 命中率](capability.md) 抽样并发布本轮 attackHit；未登记不抽样，null 主类型不抽样并记 HIT。回调通过 roundHit 读取已发布样本，同一轮所有相关输出／发射使用该样本，不根据最终伤害类型重抽。具体治疗、纯资源和无物法主攻击使用 null 主类型。
 
 攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先为按世界 Tick 表达周期的冷却补偿不足一 Tick 的余量。DELTA 的周期以本地 Tick 表达，跳过此补偿。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
-[替代型攻击组合器](../../src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
+[替代型攻击组合器](../../packages/battle/src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
 
 单位自身持续的格状攻击范围由 [Range Capability](capability.md#range) 保存基础格及前向扩展属性，具体程序在模式切换时写入基础格，并在普通连续选择中读取有效几何 `resolveRange`；单次行动的特殊选取或作用范围仍由内容单独提供。当前范围并非所有 Action 范围的并集，不随执行占位、攻击许可或技能槽位自动生灭，Action 不拥有该单位事实。
 
@@ -129,7 +129,7 @@ Trigger 是时间轴中带类型的有序触发点。攻击额外要求首先 RE
 
 afterOutput 只在对应执行仍 ACTIVE 时进入，不是无条件清理回调；它自身也可取消执行或结束技能。回调后重新读取同一身份，避免重复完成。已经发生的输出、耗弹与后继责任由具体内容的消费时序决定。
 
-[弹药行动组合器](../../src/content/common/actions/ammo.ts)仅接收单释放点 SingleAttackTiming，在准备时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。必填 spareable 声明本行动是否享受标准免耗；有资格时在 Core 同步启动回调中完成命中采样后，复查宿主、精确 Execution 和原 AMMO Activation 均 ACTIVE，再采样当前有效概率（0 和 1 不抽随机数）。决定绑定本轮，不随提供者变化重新采样，不传播到下一轮；已决定免耗的消费仍发名义计数通知，实际扣减为 0。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，另按必填 checkAt 选择 AFTER_OUTPUT（正常 afterOutput 清除待检查事实后检查）或 ACTION_END（留待 onEnd 检查）。本轮先结束时均由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
+[弹药行动组合器](../../packages/battle/src/content/common/actions/ammo.ts)仅接收单释放点 SingleAttackTiming，在准备时采样 AMMO Activation Ref，按必填 consumeAt 选择 RELEASE（onRelease 内，通知前）或 AFTER_OUTPUT（具体 afterOutput 后）消费。必填 spareable 声明本行动是否享受标准免耗；有资格时在 Core 同步启动回调中完成命中采样后，复查宿主、精确 Execution 和原 AMMO Activation 均 ACTIVE，再采样当前有效概率（0 和 1 不抽随机数）。决定绑定本轮，不随提供者变化重新采样，不传播到下一轮；已决定免耗的消费仍发名义计数通知，实际扣减为 0。消费和耗尽检查分离：末弹可正常完成本次输出；消费通知前登记待检查事实，另按必填 checkAt 选择 AFTER_OUTPUT（正常 afterOutput 清除待检查事实后检查）或 ACTION_END（留待 onEnd 检查）。本轮先结束时均由 onEnd 完成尚待进行的检查。检查针对原 Activation，不扣后来激活的弹药；未消费不补账，已提交消费不因取消返还。不消费弹药的具体行动自行保存需要的激活身份。跨轮起手、连续会话和模式事实由具体内容持有，失败启动不消费。
 
 Locomotion 的移动许可独立判断当前状态；敌人可登记 casting 限制。Action 字段发布不自动维护 Blocking，改变阻挡资格的内容须显式复核关系。
 

@@ -44,7 +44,7 @@ uv run "$skill/scripts/assets.py" "$game/Arknights_Data/StreamingAssets/AB/Windo
   --file CAB-e823e0670b65e98534ed3163b750596a --object -757161233930424615 --out "$out/aurora-counter"
 # 动画数值：使用仓库 pinned AUE Spine reader，字节指纹与历史外部 reader 一致（见 timing.json）
 python -B "$batch/replay-timing.py" --game "$game" \
-  --spine-reader "web/vendor/aue/packages/spine/src/skeleton.js"
+  --spine-reader "packages/web/vendor/aue/packages/spine/src/skeleton.js"
 
 # 原生先核客户端指纹，再复核方法身份；replay 也检查表内的 Bundle 指纹。
 uv run --locked "$skill/scripts/native.py" --game "$game" --out "$out/probe.json" probe

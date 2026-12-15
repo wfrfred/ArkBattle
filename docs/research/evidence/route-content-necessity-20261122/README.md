@@ -12,7 +12,7 @@
 
 ```sh
 batch=docs/research/evidence/route-content-necessity-20261122
-npm run build
+npm run build -w arkbattle
 python3 "$batch/scan.py" > /tmp/arkbattle-route-config-scan.json
 node "$batch/compare-navigation.mjs" /tmp/arkbattle-route-config-scan.json
 ```

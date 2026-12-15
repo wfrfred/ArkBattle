@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_1042_phatm2` 普通战斗合法精英、等级、潜能、信赖、三技能 1–10 级、无模组及 `uniequip_002_phatm2`（RIT-X）三级。包含本能的召唤和迷狂牢笼。
-- [个人验收](../../../../../test/content/operators/supporter/ritualist/tragodia.test.js)与[巫役契约](README.md)。数据来自角色、技能和模组原表，行为见 [Case 101](../../../../research/cases/101-ritualist-neural-pulse-and-cage.md) 和[静态证据](../../../../research/evidence/b6-ritualist-20261211/README.md)。
+- [个人验收](../../../../../packages/battle/test/content/operators/supporter/ritualist/tragodia.test.js)与[巫役契约](README.md)。数据来自角色、技能和模组原表，行为见 [Case 101](../../../../research/cases/101-ritualist-neural-pulse-and-cage.md) 和[静态证据](../../../../research/evidence/b6-ritualist-20261211/README.md)。
 
 ## 关键机制与依据
 

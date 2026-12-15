@@ -80,12 +80,12 @@ Core 版本 `a23a070c`，Node.js v24.18.0，Intel Core i9-12900F。沿用 [Core 
 复跑命令：
 
 ```sh
-node --expose-gc bench/collections/trace/replay.mjs --trace .cache/perf-traces/extreme-18.jsonl --kind Unit,Effect,Projectile,Lifetime,Action --candidates all --repeats 3 --json
+node --expose-gc packages/battle/bench/collections/trace/replay.mjs --trace .cache/perf-traces/extreme-18.jsonl --kind Unit,Effect,Projectile,Lifetime,Action --candidates all --repeats 3 --json
 ```
 
 ### 平行数组的扩展性复核
 
-将 `small-array` 放回[同一套合成集合微基准](../../bench/collections/README.md)，单独进程复测，避免仅凭实际战斗的有限规模认定它是全局最优。每合成 Tick 密集替换所有值，无历史，单位 ms；Radix 的对照值来自第一轮独立进程报告。
+将 `small-array` 放回[同一套合成集合微基准](../../packages/battle/bench/collections/README.md)，单独进程复测，避免仅凭实际战斗的有限规模认定它是全局最优。每合成 Tick 密集替换所有值，无历史，单位 ms；Radix 的对照值来自第一轮独立进程报告。
 
 | 项数 | small-array | radix-32 |
 | ---: | ---: | ---: |

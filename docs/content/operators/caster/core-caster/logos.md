@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4133_logos` 普通战斗，全合法养成与潜能、三技能各十级、CCR-Δ（`uniequip_002_logos`）和 CCR-Y（`uniequip_003_logos`）各三级。无专属部署物。
-- [中坚术师契约](README.md) · [代码](../../../../../src/content/operators/caster/core-caster/logos/unit.ts) · [个人验收](../../../../../test/content/operators/caster/core-caster/logos.test.js)。
+- [中坚术师契约](README.md) · [代码](../../../../../packages/battle/src/content/operators/caster/core-caster/logos/unit.ts) · [个人验收](../../../../../packages/battle/test/content/operators/caster/core-caster/logos.test.js)。
 
 ## 关键机制与依据
 

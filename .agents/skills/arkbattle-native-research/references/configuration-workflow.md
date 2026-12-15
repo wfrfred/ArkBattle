@@ -14,10 +14,10 @@
 skill=.agents/skills/arkbattle-native-research
 work=.cache/native-research/configuration
 export UV_CACHE_DIR="$PWD/.cache/uv"
-uv run "$skill/scripts/config.py" test/fixtures/arknights/level_act1autochess_01.json --out "$work/phase.json" select /branches/dragon/phases/0
-uv run "$skill/scripts/config.py" test/fixtures/arknights --glob 'level_*.json' --out "$work/actions.json" select '/waves/*/fragments/*/actions/*' --where /count 2 --field /key
-uv run "$skill/scripts/config.py" test/fixtures/arknights/level_act1autochess_h07_02.json --out "$work/counts.json" stats '/waves/*/fragments/*/actions/*' --by /key --sum /count
-uv run "$skill/scripts/config.py" test/fixtures/arknights/prefab_enemy_9012_acloon.json --out "$work/field.json" find --key _alwaysCheckCurrentPoint
+uv run "$skill/scripts/config.py" packages/battle/test/fixtures/arknights/level_act1autochess_01.json --out "$work/phase.json" select /branches/dragon/phases/0
+uv run "$skill/scripts/config.py" packages/battle/test/fixtures/arknights --glob 'level_*.json' --out "$work/actions.json" select '/waves/*/fragments/*/actions/*' --where /count 2 --field /key
+uv run "$skill/scripts/config.py" packages/battle/test/fixtures/arknights/level_act1autochess_h07_02.json --out "$work/counts.json" stats '/waves/*/fragments/*/actions/*' --by /key --sum /count
+uv run "$skill/scripts/config.py" packages/battle/test/fixtures/arknights/prefab_enemy_9012_acloon.json --out "$work/field.json" find --key _alwaysCheckCurrentPoint
 ```
 
 `config.py` 只需标准库；完整结果写入 `--out`，终端返回摘要。按问题选命令，无需逐项执行：

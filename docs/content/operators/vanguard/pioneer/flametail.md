@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 尖兵 `char_420_flamtl`（Flametail）：S1／S2／S3、两天赋、SOL-X（`uniequip_003_flamtl`）与 SOL-Y（`uniequip_002_flamtl`）各三级，参数随固定原表；无专属召唤物或装置。
-- 验收：[焰尾](../../../../../test/content/operators/vanguard/pioneer/flametail.test.js)、[尖兵分支](README.md)。
+- 验收：[焰尾](../../../../../packages/battle/test/content/operators/vanguard/pioneer/flametail.test.js)、[尖兵分支](README.md)。
 
 ## 关键机制与依据
 

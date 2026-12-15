@@ -8,7 +8,7 @@
 
 - 乘员须可选、存活、地面行走，捕获名单和重量有各自的限额。每次捕获前比较当前人数 <15、累计重量 ≤8−本次重量，随后将人数和实际重量记入本次舱。免传送标记 `immune_shu_blink`、`immune_yu_blink`、`immune_clemnt_blink` 任一存在，或已消失、私有自缚、放逐组合免疫、巨型领袖、被传送 flag 免疫，均排除此候选。
 - 装上 `ISOLATE` 组合（无法行动、无敌、不可阻挡）后身体仍在场。每次跟随先检查消失与到舱格的实际可达性，不可达便提前解除。本体落后时才用弹道坐标写目标位置。#100989 先调 #100990，再读 `get_mapPosition`、调 `SetPosition`。原生没有给乘员施加推力或设立牵引。停止撤掉派生乘员效果并在实际停止位置生成敌方地空均可受影响的半径 1.5 漩涡。三个对象均为弹道，无专属 Unit/Card。[模板](../evidence/b3-primal-guard-20261211/holder.json) · [碰撞体](../evidence/b3-primal-guard-20261211/colliders.json)
-- `FORCE_DISARMED` 和普通 `DISARMED` 有独立异常身份。后者在无敌时失效，其普通免疫和 Anti 均不得误移除前者。实际镜像还包含放置陷阱、流形和异葬送葬人的强制缴械。放逐组合有独立免疫，不与沉睡互相识别。舱的捕获门槛还要分别查询自缚 UNMOVABLE_PRIVATE 和被传送免疫 TELEPORTED；普通束缚与拒绝失衡分别属于其他身份。前者在35种镜像动作模板出现，后者在8种出现，含黍的传送标记与 vampir；作用范围只以各自实际节点为准。已有[组合免疫研究](19-effect-selection-and-immunity.md)和[当前普通缴械](../../../src/core/effects/abnormal/disarm.ts)给出边界。
+- `FORCE_DISARMED` 和普通 `DISARMED` 有独立异常身份。后者在无敌时失效，其普通免疫和 Anti 均不得误移除前者。实际镜像还包含放置陷阱、流形和异葬送葬人的强制缴械。放逐组合有独立免疫，不与沉睡互相识别。舱的捕获门槛还要分别查询自缚 UNMOVABLE_PRIVATE 和被传送免疫 TELEPORTED；普通束缚与拒绝失衡分别属于其他身份。前者在35种镜像动作模板出现，后者在8种出现，含黍的传送标记与 vampir；作用范围只以各自实际节点为准。已有[组合免疫研究](19-effect-selection-and-immunity.md)和[当前普通缴械](../../../packages/battle/src/core/effects/abnormal/disarm.ts)给出边界。
 - S2 主目标由一般阻挡优先择敌给出，主目标周围半径 1.1 的地面副目标与主目标合计最多五人。两侧 S2 形态均为 MeleeAttackWithSplashDmg，主倍率读 `aoe_atk_scale`，副倍率键 `splash_atk_scale` 未配置，组件缺省 1。当前普通路径在有攻击黑板时以 MergeScale 将副系数乘实际主倍率，故专三分别为 2.5 和 2.5，伤害分类分别为 NORMAL 和 SPLASH，同轮共用物理命中样本。PRTS 备注写副目标恒为 100%，此处依实际绑定和 #93351 的黑板分支；未做实机伤害测量。[同一组件的已证公式](66-earthshaker-splash-and-highland.md) · [社区资料](https://prts.wiki/w/克莱门莎)
 
 ## 塔露拉的反击与庇护
@@ -20,7 +20,7 @@ S2 的常驻 guard manager 在受击时先排除 BUFF、环境、己方普通来
 这两项各有可区分的跨来源结果。
 
 1. 反击分别读取本笔普通来源和当前弹道的发射者。先前假设“两发弹道的普通来源和击杀归属都为空”缺少实际绑定。下面以同一份盾反伤的两种触发方式区分这三个值。
-2. 项目已支持通过 `setShelterRatio` 更新原庇护实例的 `groupPriority`，同步改变减伤倍率并重新决定 DEFAULT 组赢家。先装衰减庇护，后装常量庇护，二者同强时仍由先安装者生效；衰减至更弱时才换赢家。整个过程保留 Ref、期限和接收 Hook 登记顺序。[标准庇护](../../../src/core/effects/protection/mitigation.ts) · [组选胜](../../../src/core/effect/query.ts)
+2. 项目已支持通过 `setShelterRatio` 更新原庇护实例的 `groupPriority`，同步改变减伤倍率并重新决定 DEFAULT 组赢家。先装衰减庇护，后装常量庇护，二者同强时仍由先安装者生效；衰减至更弱时才换赢家。整个过程保留 Ref、期限和接收 Hook 登记顺序。[标准庇护](../../../packages/battle/src/core/effects/protection/mitigation.ts) · [组选胜](../../../packages/battle/src/core/effect/query.ts)
 
 ### 2026-12-12 补核 · 回退目标与击杀归属
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_2015_dusk` 普通战斗全部合法养成、潜能，三技能 1–10 级、两天赋、小自在、SPC-X/Y 和 ISW-α（`uniequip_002_dusk` 至 `uniequip_004_dusk`）三级面板。
-- [分支契约](README.md) · [夕验收](../../../../../test/content/operators/caster/splash-caster/dusk.test.js) · [Case 91](../../../../research/cases/91-dusk-freeling-and-santalla-ice.md)
+- [分支契约](README.md) · [夕验收](../../../../../packages/battle/test/content/operators/caster/splash-caster/dusk.test.js) · [Case 91](../../../../research/cases/91-dusk-freeling-and-santalla-ice.md)
 
 ## 关键机制与依据
 

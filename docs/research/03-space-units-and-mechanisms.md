@@ -51,7 +51,7 @@
 
 **证实**：深水的部署限制不能从 ALL 或 DEEPSEA 名称直接决定。当前 MonoScript 绑定已在 2026-11-10 的[控制／地形批次](evidence/unit-audit-20261110/control-terrain/README.md)闭合为 `DynamicBuffTileWithExtraOptions`；全部动态豁免和模式切换生命周期仍未穷举。
 
-稳定证据见 [deepsea prefab fixture](../../test/fixtures/arknights/prefab_tile_deepsea.json)及本节保留的对象／native 调用摘录；当时部署审计报告全文没有归档，来源范围见[初始客户端批次](evidence/client-excerpts-20261007/README.md)。
+稳定证据见 [deepsea prefab fixture](../../packages/battle/test/fixtures/arknights/prefab_tile_deepsea.json)及本节保留的对象／native 调用摘录；当时部署审计报告全文没有归档，来源范围见[初始客户端批次](evidence/client-excerpts-20261007/README.md)。
 
 ### 红蓝门与传送门是位置角色
 
@@ -306,8 +306,8 @@ Route 描述路线脚本，Navigation 回答当前移动意图如何经过有效
 
 ## 11. 可复查证据入口
 
-- 真实场景：[m01](../../test/fixtures/arknights/level_act1autochess_m01.json)、[m02](../../test/fixtures/arknights/level_act1autochess_m02.json)、[act2 m02](../../test/fixtures/arknights/level_act2autochess_m02.json)、[act2 m04](../../test/fixtures/arknights/level_act2autochess_m04.json)。当时读取的原始全表没有完整归档；这些 fixture 仅代表所选样本。
-- 引用绑定：[工事 prefab](../../test/fixtures/arknights/prefab_trap_1105_accrate.json)、[平台 prefab](../../test/fixtures/arknights/prefab_trap_1106_achplat.json)、[地形 skill fixtures](../../test/fixtures/arknights/prefab_sktok_mire.json)与[sktok_tidectrl_3](../../test/fixtures/arknights/prefab_sktok_tidectrl_3.json)。
+- 真实场景：[m01](../../packages/battle/test/fixtures/arknights/level_act1autochess_m01.json)、[m02](../../packages/battle/test/fixtures/arknights/level_act1autochess_m02.json)、[act2 m02](../../packages/battle/test/fixtures/arknights/level_act2autochess_m02.json)、[act2 m04](../../packages/battle/test/fixtures/arknights/level_act2autochess_m04.json)。当时读取的原始全表没有完整归档；这些 fixture 仅代表所选样本。
+- 引用绑定：[工事 prefab](../../packages/battle/test/fixtures/arknights/prefab_trap_1105_accrate.json)、[平台 prefab](../../packages/battle/test/fixtures/arknights/prefab_trap_1106_achplat.json)、[地形 skill fixtures](../../packages/battle/test/fixtures/arknights/prefab_sktok_mire.json)与[sktok_tidectrl_3](../../packages/battle/test/fixtures/arknights/prefab_sktok_tidectrl_3.json)。
 - 创建与控制器：本文及[初始客户端批次](evidence/client-excerpts-20261007/README.md)保存所选 prefab／调用摘录；当时预置、部署与深水报告的完整文本未归档。
 - 原生几何与资格：本文保留方法／字段及 Unity overlap 摘录；原始完整转储未归档。后续所选资格分支见[Blocking 批次](evidence/blocking-native-20261023/README.md)和[Effect 选择／免疫批次](evidence/effect-immunity-20261021/README.md)，不代表穷尽原来的几何调查。
 - 路线、导航和运动：[导航算法](cases/12-navigation-native-algorithm.md)、[路线时序](cases/13-route-and-movement-timing.md)、[Locomotion](cases/15-locomotion-native-semantics.md)各自链接对应取证批次；旧地图／运动／路线报告全文未归档，船运／WORD 等历史范围不纳入本文。

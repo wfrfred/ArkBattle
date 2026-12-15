@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/hound/parameters.ts)与[本体](../../../src/content/enemies/hound/unit.ts)分别保留猎狗 `enemy_1000_gopro`、猎狗pro `enemy_1000_gopro_2` 的数据库身份。两者只接受各自的步行 Prefab。见[基础型属性与覆盖](../../../test/content/enemies/parameters.test.js)和[接战与变体出兵](../../../test/content/enemies.test.js)。
+[参数](../../../packages/battle/src/content/enemies/hound/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/hound/unit.ts)分别保留猎狗 `enemy_1000_gopro`、猎狗pro `enemy_1000_gopro_2` 的数据库身份。两者只接受各自的步行 Prefab。见[基础型属性与覆盖](../../../packages/battle/test/content/enemies/parameters.test.js)和[接战与变体出兵](../../../packages/battle/test/content/enemies.test.js)。
 
 ## 关键机制与依据
 

@@ -38,7 +38,7 @@ done
 uv run --locked "$skill/scripts/native.py" --game "$game" --out "$work/speed.json" read 0x1871b7be0 --format '<f'
 ```
 
-配置按 [config.json](config.json) 的 Bundle／SerializedFile／PathID 通过 `assets.py` 重提；Prefab 字段通过其类型树解码并投影。动画来源是 TextAsset 的 byte payload，由项目固定 AUE `web/vendor/aue`（revision 见 config）中 `packages/spine/src/index.js` 的 `readSkeleton`、`animationTimes` 提取所列 `animationName` 的 duration 与 OnAttack hit 时间，不使用渲染输出估计。全部为静态资源及非 XLua 替换分支的推导，未运行客户端进行逐帧观测，也不推广至唱咏、额外技能开始行为或其他特殊 Ability。
+配置按 [config.json](config.json) 的 Bundle／SerializedFile／PathID 通过 `assets.py` 重提；Prefab 字段通过其类型树解码并投影。动画来源是 TextAsset 的 byte payload，由项目固定 AUE `packages/web/vendor/aue`（revision 见 config）中 `packages/spine/src/index.js` 的 `readSkeleton`、`animationTimes` 提取所列 `animationName` 的 duration 与 OnAttack hit 时间，不使用渲染输出估计。全部为静态资源及非 XLua 替换分支的推导，未运行客户端进行逐帧观测，也不推广至唱咏、额外技能开始行为或其他特殊 Ability。
 
 ## 2026-12-08 S-1 补核：普通 CastSkill 的开场与实际支付
 

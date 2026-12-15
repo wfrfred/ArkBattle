@@ -4,7 +4,7 @@
 
 普通战斗使用 `char_patch_table.patchChars.char_1037_amiya3`。支持精零至精二、合法等级与潜能、信赖、两个技能各 1–10 级和 INC-X「带有灼痕的裙子」三级。按[模板身份](../../../../architecture/data.md#干员静态资料)选择 `uniequip_002_amiya3`。术师与医疗分别构造，本入口不提供战斗中切换职业或卫戍规程专属规则。
 
-[咒愈师特性](README.md) · [参数入口](../../../../../src/content/operators/medic/incantation-medic/amiya/parameters.ts) · [个人验收](../../../../../test/content/operators/medic/incantation-medic/amiya.test.js)
+[咒愈师特性](README.md) · [参数入口](../../../../../packages/battle/src/content/operators/medic/incantation-medic/amiya/parameters.ts) · [个人验收](../../../../../packages/battle/test/content/operators/medic/incantation-medic/amiya.test.js)
 
 ## 关键机制与依据
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4066_highmo`，S1/S2、战术天赋及 REA-X（`uniequip_002_highmo`）全部阶段；模式专属天赋不参与普通编队。
-- 验收：[收割者分支](../../../../../test/content/operators/guard/reaper/reaper.test.js)、[海沫](../../../../../test/content/operators/guard/reaper/highmore.test.js)。
+- 验收：[收割者分支](../../../../../packages/battle/test/content/operators/guard/reaper/reaper.test.js)、[海沫](../../../../../packages/battle/test/content/operators/guard/reaper/highmore.test.js)。
 
 ## 关键机制与依据
 

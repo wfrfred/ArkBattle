@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4114_harold` 支持普通治疗、S1/S2、天赋及 `uniequip_002_harold`（WDM-X）三个阶段。分支特性与褐果共用 HP/EP 回复管线，模组通过原表更新 EP 回复比例。S1 使用[治疗强化·γ型](../../../common/README.md#干员公共技能)的 `createHealUp`，保留普通治疗。
-- 验收：[哈洛德测试](../../../../../test/content/operators/medic/wandering-medic/harold.test.js)、[行医分支](../../../../../test/content/operators/medic/wandering-medic/wandering-medic.test.js)。
+- 验收：[哈洛德测试](../../../../../packages/battle/test/content/operators/medic/wandering-medic/harold.test.js)、[行医分支](../../../../../packages/battle/test/content/operators/medic/wandering-medic/wandering-medic.test.js)。
 
 ## 关键机制与依据
 

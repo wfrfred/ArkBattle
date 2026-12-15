@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 普通战斗的 `char_4179_monstr`、普通重构体与路标（`token_10050_monstr_prosts`）。支持合法养成、潜能、三技能各等级及「记忆存档」XAH-X（`uniequip_002_monstr`）三级。
-- [干员验收](../../../../../test/content/operators/medic/chain-medic/mon3tr.test.js)覆盖重构体、光环、治疗、技能及去返程。[分支验收](../../../../../test/content/operators/medic/chain-medic/chain-medic.test.js)覆盖通用选链与附件资格。
+- [干员验收](../../../../../packages/battle/test/content/operators/medic/chain-medic/mon3tr.test.js)覆盖重构体、光环、治疗、技能及去返程。[分支验收](../../../../../packages/battle/test/content/operators/medic/chain-medic/chain-medic.test.js)覆盖通用选链与附件资格。
 
 ## 关键机制与依据
 

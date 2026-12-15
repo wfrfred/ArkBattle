@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/protagonist/parameters.ts)和[本体](../../../src/content/enemies/protagonist/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_10098_crhro`](../../research/evidence/enemy-e6-a-20261211/tables.json#L5587)，等级 0，步行入场。来自 E18_6 候选。验证按 ID 构造和入场，投放归模式层。
+[参数](../../../packages/battle/src/content/enemies/protagonist/parameters.ts)和[本体](../../../packages/battle/src/content/enemies/protagonist/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_10098_crhro`](../../research/evidence/enemy-e6-a-20261211/tables.json#L5587)，等级 0，步行入场。来自 E18_6 候选。验证按 ID 构造和入场，投放归模式层。
 
 ## 战斗行为
 
@@ -12,4 +12,4 @@
 
 [摄影区检查](../../research/evidence/enemy-e6-a-20261211/config.json#L34348)依赖外部 shooting 标记，read 绑定 NeverTrigger，卫戍未见该环境和反派标记生产者。此处只装配可达的默认模式，不自行触发读剧本、射程延长、反派优先与五倍伤害。
 
-[同体复生](../../../src/content/enemies/common/rebirth.ts) · [玩法回归](../../../test/content/enemies/protagonist.test.js)
+[同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/protagonist.test.js)

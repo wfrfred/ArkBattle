@@ -8,9 +8,9 @@
 
 ## 共享程序与边界
 
-- 镜匠普攻用 [`melee`](../../../../../src/content/common/targeting.ts) 选取单目标，S1/S2 强化攻击用 [`selectByBlockCapacity`](../../../../../src/content/operators/common/group-attack.ts) 按当前有效阻挡容量（至少 1）选取目标。两者均优先选择自身阻挡的敌人，再从攻击范围内的地面目标中补足。
-- [通用单目标近战](../../../../../src/content/operators/common/attack.ts) 的 `createMeleeAttack` 已包含同一阻挡优先规则，适用于余的普攻和三种模式。余 S2 的开场群攻独立按技能范围选取，人数不限。
-- [trait.ts](../../../../../src/content/operators/defender/primal-protector/trait.ts) 的 `blockedElementalDamage(scale)` 在 EP 输出 Hook 按实际来源自身阻挡关系乘算，倍率为 1 时不安装；不改变 HP 伤害或 EP 接收资格。
+- 镜匠普攻用 [`melee`](../../../../../packages/battle/src/content/common/targeting.ts) 选取单目标，S1/S2 强化攻击用 [`selectByBlockCapacity`](../../../../../packages/battle/src/content/operators/common/group-attack.ts) 按当前有效阻挡容量（至少 1）选取目标。两者均优先选择自身阻挡的敌人，再从攻击范围内的地面目标中补足。
+- [通用单目标近战](../../../../../packages/battle/src/content/operators/common/attack.ts) 的 `createMeleeAttack` 已包含同一阻挡优先规则，适用于余的普攻和三种模式。余 S2 的开场群攻独立按技能范围选取，人数不限。
+- [trait.ts](../../../../../packages/battle/src/content/operators/defender/primal-protector/trait.ts) 的 `blockedElementalDamage(scale)` 在 EP 输出 Hook 按实际来源自身阻挡关系乘算，倍率为 1 时不安装；不改变 HP 伤害或 EP 接收资格。
 - 容量由普通 Blocker 配置提供；通用 EP 参数、爆发与回复使用标准 Core 机制，不需分支包装。普通攻击时序及具体元素威力由角色绑定。
 
 ## 已接入干员
@@ -20,4 +20,4 @@
 
 ## 分支验收
 
-- [PRP-X 分支测试](../../../../../test/content/operators/defender/primal-protector/trait.test.js) 用异侧友方命中远敌的场景，验证实际 EP 来源的阻挡决定倍率。[镜匠机制测试](../../../../../test/content/operators/defender/primal-protector/caleido.test.js) 含 PRP-X 在阻挡其它敌方时放大 S2 自身损伤的实际场景。
+- [PRP-X 分支测试](../../../../../packages/battle/test/content/operators/defender/primal-protector/trait.test.js) 用异侧友方命中远敌的场景，验证实际 EP 来源的阻挡决定倍率。[镜匠机制测试](../../../../../packages/battle/test/content/operators/defender/primal-protector/caleido.test.js) 含 PRP-X 在阻挡其它敌方时放大 S2 自身损伤的实际场景。

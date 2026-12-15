@@ -18,4 +18,4 @@ Definition.default 是配置输入，先按 Definition 的默认边界规范化�
 
 原生枚举、公式、范围入口与实际内容依据见 [Case39](../research/cases/39-death-attribution-and-attribute-ranges.md#4-属性求值与范围)。单槽恢复属于保留原生语义；Definition／State 的纯值组织与无查询缓存属于项目组织方式。
 
-[数值修正测试](../../test/common/modifier.test.js)保障四项公式与连续值；[属性测试](../../test/core/attribute.test.js)保障底值与最终范围、整区间覆写／恢复、Contribution 与范围独立，以及只求值竞争后的有效输入。各领域只补自己的资源或计时后继。
+[数值修正测试](../../packages/battle/test/common/modifier.test.js)保障四项公式与连续值；[属性测试](../../packages/battle/test/core/attribute.test.js)保障底值与最终范围、整区间覆写／恢复、Contribution 与范围独立，以及只求值竞争后的有效输入。各领域只补自己的资源或计时后继。

@@ -23,6 +23,6 @@ uv run --offline --with 'capstone==5.0.7' python \
   --fields 'Torappu.RouteData' 'Torappu.RouteData/CheckpointData' 'Torappu.Battle.Enemy/States/Blackboard' \
   'Torappu.Battle.BObject' 'Torappu.Battle.BasicCursor/Checkpoint' 'Torappu.Battle.BasicCursor/MoveCheckpoint'
 python3 "$batch/select-native.py" "$work/full.json" --out "$work/native.json"
-npm run build
+npm run build -w arkbattle
 node "$batch/compare.mjs" > "$work/project-compare.json"
 ```

@@ -4,7 +4,7 @@
 
 - `char_4054_malist`：普攻、忽有所悟、迅捷打击·γ型（S1）、神工意匠（S2）、`uniequip_002_malist` FUN-Y 1～3 级；未接入其他模组。
 - 普通攻击与 S1 复用驭械分支本体和浮游弹道、单槽连续发射叠层；依据原表 `init_atk_scale`、`delta_atk_scale`、`max_stack_cnt`、`max_atk_scale`。S1 仅提供持续攻强、攻速，不更换攻击行动。
-- 验收：[至简测试](../../../../../test/content/operators/caster/mech-accord-caster/minimalist.test.js)、[驭械共享叠层](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
+- 验收：[至简测试](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/minimalist.test.js)、[驭械共享叠层](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
 
 ## 关键机制与依据
 

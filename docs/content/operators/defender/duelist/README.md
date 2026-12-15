@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- [trait.ts](../../../../../src/content/operators/defender/duelist/trait.ts) 的 `hooks(nonblockingRecovery)` 在入场时登记 SP 规则，`null` 表示未阻挡时禁止普通回复，数值表示未阻挡时对自然回复倍率的加算贡献。Y 另用 `blockingBonus` 按实际阻挡关系提供攻防。
-- 普攻沿用[公共单体近战攻击](../../../../../src/content/operators/common/attack.ts)。各自的攻击模式、阻挡控制及天赋独立装配。
+- [trait.ts](../../../../../packages/battle/src/content/operators/defender/duelist/trait.ts) 的 `hooks(nonblockingRecovery)` 在入场时登记 SP 规则，`null` 表示未阻挡时禁止普通回复，数值表示未阻挡时对自然回复倍率的加算贡献。Y 另用 `blockingBonus` 按实际阻挡关系提供攻防。
+- 普攻沿用[公共单体近战攻击](../../../../../packages/battle/src/content/operators/common/attack.ts)。各自的攻击模式、阻挡控制及天赋独立装配。
 
 ## 已接入干员
 
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-- [决战者 L3](../../../../../test/content/operators/defender/duelist/duelist.test.js)覆盖阻挡与外部回技、X 的同区加算、Y 的空挡倍率与条件攻防。RA-α 的普通关边界由[森蚺 L4](../../../../../test/content/operators/defender/duelist/eunectes.test.js)覆盖。
+- [决战者 L3](../../../../../packages/battle/test/content/operators/defender/duelist/duelist.test.js)覆盖阻挡与外部回技、X 的同区加算、Y 的空挡倍率与条件攻防。RA-α 的普通关边界由[森蚺 L4](../../../../../packages/battle/test/content/operators/defender/duelist/eunectes.test.js)覆盖。

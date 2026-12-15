@@ -55,27 +55,27 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 ### 第 1 档：纯接入 / 零 Core 架构改动
 
 #### #13 共享 Content 链式选择与倍率（非 Core，已落地）
-- **位置**：[chain.ts](../../src/content/common/chain.ts)
+- **位置**：[chain.ts](../../packages/battle/src/content/common/chain.ts)
 - **实现**：`selectUnvisited` / `selectPreferUnvisited` 仅选择下一目标；普通 `path` 按固定访问预算构建有序 Ref 路径，链愈师分支自行维护免费名额；`attenuate` 独立生成倍率计划，明确后续免衰减次数。链术师、链愈师逐段直接结算，水灯心实际弹跳只复用单步择敌。删除原 `Segment.free` / `execute` 耦合；不统一固定名单与在途重选的执行时序。
 - **消费者**：干员 2（Mon3tr、溯光星源）；异客为普通付费段回归对照。
 - **依据**：[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 93](../research/cases/93-passenger-storm-and-chain.md)。
 
 #### #24 Geometry 静态凸区域 / 任意方向平端矩形与命中体相交（已落地）
-- **位置**：[geometry.md](geometry.md#静态凸区域)、[convex.ts](../../src/core/geometry/convex.ts)、[Targeting](../../src/core/battle/targeting/query.ts)
+- **位置**：[geometry.md](geometry.md#静态凸区域)、[convex.ts](../../packages/battle/src/core/geometry/convex.ts)、[Targeting](../../packages/battle/src/core/battle/targeting/query.ts)
 - **目标与现态**：当前 `Shape` 仅支持 `CIRCLE`、`BOX` 与轴向 `CAPSULE`。需表达固定点、线段、凸多边形与任意方向平端矩形，并与实际目标命中圆/矩形执行静态相交。2026-12-12 补证：引星棘刺按凸包边外偏端点构成 bevel 切角区域（非 miter）；激光全宽0.5/2.9、端点不延长（非 capsule）；假想敌：管真实 BOX 属 hitColliders，不能仅按圆近似。点选、端点锚、脉冲与生命周期归 Content；现已由独立数学函数与 Targeting 静态谓词表达，不扩展扫掠/移动碰撞。
 - **消费者**：干员 1（引星棘刺 S3）；敌人 2（假想敌：铳强化 `9017_2`、冲击之械 `9027`）。
 - **依据**：[Case 107](../research/cases/107-alchemist-moving-fields-and-polygon.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[2026-12-12 几何补核](../research/evidence/convex-region-laser-20261212/README.md)。
-- **裁决（2026-12-12）**：Geometry 提供纯静态凸边界计算（凸包、bevel 外偏、凸区域与既有 Shape 静态相交）；有序顶点集合表达空、点、线及凸多边形，两个不同端点外偏可构造平端矩形。现有圆、盒、胶囊按点/矩形/线段的凸核心及扩张半径理解；以凸集合最短距离的数学边界支持相交。不新增 Shape 变体，不改变 Range、Sweep 或移动碰撞。Targeting 提供薄 `inConvexRegion` 查询适配，读取真实命中形状及位置/offset，不混入资格筛选或具体 Content。点选、锚点维护、外偏量、端点、脉冲归具体内容；闭集相切规则沿 geometry.md，单点粗选原生 U 与零长度激光不伪称实机精确。**已落地**：Geometry 的 `convexHull`、`bevelExpand`、`overlapsConvex` 与 Targeting 的 `inConvexRegion`；[L1 代表场景](../../test/core/geometry/convex.test.js)。
+- **裁决（2026-12-12）**：Geometry 提供纯静态凸边界计算（凸包、bevel 外偏、凸区域与既有 Shape 静态相交）；有序顶点集合表达空、点、线及凸多边形，两个不同端点外偏可构造平端矩形。现有圆、盒、胶囊按点/矩形/线段的凸核心及扩张半径理解；以凸集合最短距离的数学边界支持相交。不新增 Shape 变体，不改变 Range、Sweep 或移动碰撞。Targeting 提供薄 `inConvexRegion` 查询适配，读取真实命中形状及位置/offset，不混入资格筛选或具体 Content。点选、锚点维护、外偏量、端点、脉冲归具体内容；闭集相切规则沿 geometry.md，单点粗选原生 U 与零长度激光不伪称实机精确。**已落地**：Geometry 的 `convexHull`、`bevelExpand`、`overlapsConvex` 与 Targeting 的 `inConvexRegion`；[L1 代表场景](../../packages/battle/test/core/geometry/convex.test.js)。
 
 #### #14 标准额度盾按最终 HP 伤害类型准入（已落地）
-- **位置**：[effect.md](effect.md#标准伤判效果)、[barrier.ts](../../src/core/effects/protection/barrier.ts)、[L1 代表场景](../../test/core/effects/protection.test.js)。
+- **位置**：[effect.md](effect.md#标准伤判效果)、[barrier.ts](../../packages/battle/src/core/effects/protection/barrier.ts)、[L1 代表场景](../../packages/battle/test/core/effects/protection.test.js)。
 - **实现**：`barrier` 增加可省略的 `damageTypes` 参数，默认不限。指定列表则按最终 HP 伤害类型先筛后扣；`LOSS` / `FIXED` / 取消权限及独立额度、耗尽政策不变。
 - **既定边界（12-12 复核）**：沿 [effect.md](effect.md#标准伤判效果) 与 [Case38 §15](../research/cases/38-damage-classification-and-permissions.md#15-标准伤判竞争组快扫2026-12-09)，标准 `damageBlockOnce` 仅实际公共 DEFAULT 组（星源、年，无类型筛选）。9010 五次物法盾为其独有 DEFAULT key `enemy_acpupp[aura][interval]`；1249_2 一次物法盾为独立私有 `lysdb[damage_block_once]`（disableOverride=1）。两者复用现 HP receiving、实际类型判断与 `BLOCKED` 取消协议、各自私有计数及结束后继，不新增标准次数盾工厂，也不计本号直接缺口。泥岩干员、罗比菈塔的既定私有库存策略不变。PropLike 次数生命也仍在提交层。
 - **消费者**：干员 3（夜莺 ARTS、烛煌与冻河物法真）；敌人 4（碎铳之簧 `9018`、鼠王 `1509`、敌方泥岩 `1511` 为法术额度盾，自在 `1517` 为物法额度盾）。砾为普通无类型筛选额度盾回归对照；异质裂兽·α `10127_2` 的来源条件尚无本模式真实生产者。
 - **依据**：[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 102](../research/cases/102-tocka-trigger-effects.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)、[Case 110](../research/cases/110-bounty-boss-protection-phase-and-movement.md)、[Case 113](../research/cases/113-enemy-rebirth-typed-count-shields-and-inheritance.md)、[12-12 类型准入补核](../research/evidence/protection-type-admission-20261212/README.md)。
 
 #### #18 标准鼓舞竞争倍率与采样加值分离（已落地）
-- 鼓舞工厂接收 `{ ratio, sampledAmount }`。各属性分别以倍率千分档竞争，胜出者贡献采样加值。取样与刷新由 Content 管理，免鼓舞由选择器查询。[attribute.ts](../../src/core/effects/attribute.ts) · [L1 代表场景](../../test/core/effects/attribute.test.js)
+- 鼓舞工厂接收 `{ ratio, sampledAmount }`。各属性分别以倍率千分档竞争，胜出者贡献采样加值。取样与刷新由 Content 管理，免鼓舞由选择器查询。[attribute.ts](../../packages/battle/src/core/effects/attribute.ts) · [L1 代表场景](../../packages/battle/test/core/effects/attribute.test.js)
 - **消费者**：干员 2（浊心斯卡蒂、魔王）+ 名单外 1（空）。
 - **依据**：[Case 19](../research/cases/19-effect-selection-and-immunity.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)。
 
@@ -87,31 +87,31 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 #### #23 移动创伤的跨干员续期
 - **裁决（2026-12-12）**　接受差异，不实现。移出 Core 待办，不新增标准 `rupture` 工厂或全局竞争键。
 - **原生配置**　[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md) 记载温蒂 S3、工程蓄水炮和夜魔 S2 共用 `rupture` 覆盖键，后施加者仅补足首项剩余时间。配置本身无法确认该跨干员联动是否出于设计意图。
-- **项目选择**　[温蒂和工程蓄水炮](../content/operators/specialist/push-stroker/weedy.md)共用私有 `EXTEND` 组，保留首源、威力、采样基线和相位。夜魔的移动创伤和减速独立于该组。两组可同时结算距离伤害，互不续期。[距离采样](../../src/content/common/effects/distance.ts)与无源公式沿用 [Navigation](navigation.md#强制位移) 和 [Resource](resource.md#固定-request-与当前工作值)。
+- **项目选择**　[温蒂和工程蓄水炮](../content/operators/specialist/push-stroker/weedy.md)共用私有 `EXTEND` 组，保留首源、威力、采样基线和相位。夜魔的移动创伤和减速独立于该组。两组可同时结算距离伤害，互不续期。[距离采样](../../packages/battle/src/content/common/effects/distance.ts)与无源公式沿用 [Navigation](navigation.md#强制位移) 和 [Resource](resource.md#固定-request-与当前工作值)。
 
 ---
 
 ### 第 2 档：单 Capability 窄口原语与局部状态机
 
 #### #12 更新已有 Unit 的世界坐标（已落地）
-- `Unit.position` 保存世界坐标，`unit.update` 发布位置变更。[Unit 定义](../../src/core/unit/unit.ts) · [Unit 操作](../../src/core/unit/operations.ts)
-- `unit.setPosition(position): Change<Unit>` 通过 `unit.update` 给 ACTIVE 单位发布有限的世界坐标。调用方负责在场资格和落点判断，移动阶段继续推进原挡位偏移。`presence.appear` 自行恢复空间参与资格并处理其阻挡后继。[战场契约](battlefield.md#unit-存储与-occupancy) · [L1 代表场景](../../test/core/blocking.test.js)
+- `Unit.position` 保存世界坐标，`unit.update` 发布位置变更。[Unit 定义](../../packages/battle/src/core/unit/unit.ts) · [Unit 操作](../../packages/battle/src/core/unit/operations.ts)
+- `unit.setPosition(position): Change<Unit>` 通过 `unit.update` 给 ACTIVE 单位发布有限的世界坐标。调用方负责在场资格和落点判断，移动阶段继续推进原挡位偏移。`presence.appear` 自行恢复空间参与资格并处理其阻挡后继。[战场契约](battlefield.md#unit-存储与-occupancy) · [L1 代表场景](../../packages/battle/test/core/blocking.test.js)
 - 黍的回传先写坐标，再禁止当时的牵引来源续拉。这一步归技能后继，现有 `pull.remove` 作为近似会提前终结实例。
 - **消费者**：干员 3（[黍](../content/operators/defender/guardian/shu.md)、[余](../content/operators/defender/primal-protector/yu.md)、[克莱门莎](../content/operators/guard/primal-guard/clementia.md)）；敌人 1（冲击之械 `9027` 实损退行）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 75](../research/cases/75-guardian-healing-and-sown-tiles.md)、[Case 78](../research/cases/78-yu-firewall-and-teleport.md)、[Case 109](../research/cases/109-stronghold-enemy-mechanism-contracts.md)。
 
 #### #17 `Skill.ammo.consume` 部分免耗与合法 `0/0` 计数（已落地）
-- `consume` 按正整数直接扣弹，或通过对象重载提交名义量与实扣量。对象形式覆盖 `3/2` 和真实计数节点的 `0/0`，每次先提交余额再通知一次。抽样、累计和消费时点归 Content。[Skill 契约](skill.md#3-duration-与弹药) · [公共入口](../../src/core/unit/capability/skill/ammo.ts) · [L1 代表场景](../../test/core/skill.test.js)
+- `consume` 按正整数直接扣弹，或通过对象重载提交名义量与实扣量。对象形式覆盖 `3/2` 和真实计数节点的 `0/0`，每次先提交余额再通知一次。抽样、累计和消费时点归 Content。[Skill 契约](skill.md#3-duration-与弹药) · [公共入口](../../packages/battle/src/core/unit/capability/skill/ammo.ts) · [L1 代表场景](../../packages/battle/test/core/skill.test.js)
 - **消费者**：干员 1（维伊）+ 名单外佐证 2（假日威龙陈、新约能天使）。
 - **依据**：[Case 92](../research/cases/92-mystic-charge-and-ammunition.md)、[Case 09](../research/cases/09-skill-mechanisms-and-requirements.md)。
 
 #### #7 新 Unit 静默恢复已生效技能活动期（已落地）
-- `Skill.resume` 用保存的已过与剩余 Tick、私有状态重建 TIME 激活。新实例依赖当前宿主，发布后运行 `onResume`。记录的保存与消费、跨移动对象和正常返程由具体 Content 管理。[Skill 契约](skill.md#接续-time-激活) · [Core 实现](../../src/core/unit/capability/skill/operations.ts) · [L1 代表场景](../../test/core/skill-resume.test.js)
+- `Skill.resume` 用保存的已过与剩余 Tick、私有状态重建 TIME 激活。新实例依赖当前宿主，发布后运行 `onResume`。记录的保存与消费、跨移动对象和正常返程由具体 Content 管理。[Skill 契约](skill.md#接续-time-激活) · [Core 实现](../../packages/battle/src/core/unit/capability/skill/operations.ts) · [L1 代表场景](../../packages/battle/test/core/skill-resume.test.js)
 - **消费者**：干员 3（[贝洛内](../content/operators/guard/fighter/bellone.md)、[乌尔比安](../content/operators/guard/crusher/ulpianus.md)、Mon3tr）+ 名单外 1（凯尔希·思衡托）。
 - **依据**：[Case 64](../research/cases/64-fighter-threshold-and-bellone.md)、[Case 65](../research/cases/65-crusher-hit-healing-and-net.md)、[Case 80](../research/cases/80-monstr-healing-and-return.md)、[Case 24](../research/cases/24-deployment-cost-and-supply.md)。
 
 #### #20 对敌直接冻结与派生冻结（简化方案已落地）
-- **位置**　[寒冷与冻结](effect.md#寒冷与冻结)、[cold/frozen.ts](../../src/core/effects/abnormal/cold/frozen.ts)
+- **位置**　[寒冷与冻结](effect.md#寒冷与冻结)、[cold/frozen.ts](../../packages/battle/src/core/effects/abnormal/cold/frozen.ts)
 - `frozenForEnemy` 保留对敌直冻身份。寒冷配对改为每根各自创建一份 `frozenHolder`，提前清除不返还配对资格。普通冻结状态、免疫、Anti、抑制和专属抗性统一识别两者及 `frozenForAlly`。
 - 灵知 S3 后续可将维持冻结的 Holder 绑定到光环接触 Effect，收尾时用 `removeMatching` 跨来源清除全部 Holder。直冻和寒冷根保留。本次未接入灵知。
 - **接受的精度差异**　两类对敌冻结共用非叠加的 −15 法抗贡献。原生清除减抗子项与重新安装之间是否存在空窗尚未验证，期间若有法术伤害结算，数值可能不同。项目不拆出独立减抗 Effect，清除 Holder 后仍有效的直冻持续提供减抗。
@@ -127,7 +127,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 - **依据**：[Case 89](../research/cases/89-primal-caster-paralysis-and-damage-bases.md)、[Case 101](../research/cases/101-ritualist-neural-pulse-and-cage.md)。
 
 #### #21 `Action` 预释放观察 → 最终释放接纳两阶段（已落地）
-- **位置**：[action.md](action.md)、[action/release.ts](../../src/core/unit/capability/action/release.ts)
+- **位置**：[action.md](action.md)、[action/release.ts](../../packages/battle/src/core/unit/capability/action/release.ts)
 - 每次 RELEASE 分别固定 `beforeRelease` 和 `releaseAttempt` 的候选。前者新施加的麻痹可在后者拒绝本次释放。各阶段逐项复查宿主和原 Execution，接纳后才调用 onRelease、记录事件并派发 `released`。
 - 战斗行动在启动时派发 `combatStarted`。四个时点均使用普通 void Hook，拦截者直接取消执行。移除 `Directive` 和额外恢复时间。仅震颤免疫也无法绕过有效麻痹的释放门禁，见 [Case 19 §9](../research/cases/19-effect-selection-and-immunity.md)。
 - **消费者**：干员 1（酒神 T2 本击神经爆发可拦截本击）；与 **#16** 成对设计。
@@ -137,7 +137,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 ### 第 3 档：`HP Damage` 管线整体收口
 
-本组共同涉及 `Request → Formulated → Prepared → ReceivingContext`。领域契约见 [Resource](resource.md)，实现归 [contract.ts](../../src/core/battle/resource/hp/damage/contract.ts)、[operations.ts](../../src/core/battle/resource/hp/damage/operations.ts) 和 [apply.ts](../../src/core/battle/resource/hp/damage/apply.ts)。
+本组共同涉及 `Request → Formulated → Prepared → ReceivingContext`。领域契约见 [Resource](resource.md)，实现归 [contract.ts](../../packages/battle/src/core/battle/resource/hp/damage/contract.ts)、[operations.ts](../../packages/battle/src/core/battle/resource/hp/damage/operations.ts) 和 [apply.ts](../../packages/battle/src/core/battle/resource/hp/damage/apply.ts)。
 
 #### #8 初始 `FIXED` 接收权限（已落地）
 - `Prepared.initial` 保存 `NORMAL` 或 `FIXED` 的初始接收工作值，首个 `beforeReceive` 直接读取它。具体取消权限由 Apply 的 `forbidden` 决定。[接收契约](resource.md#接收工作值数值固定与取消)
@@ -156,7 +156,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 - **依据**：[Case 96](../research/cases/96-decel-binder-chain-and-link.md)、[Case 90](../research/cases/90-core-caster-winds-and-spells.md)。
 
 #### #22 公式来源选择与真实伤害来源分离（已落地）
-- `formula(battle, request, null)` 跳过来源公式和来源 `Offense` 穿透，保留逐笔穿透与目标公式。`output` 和 `apply` 仍使用原始 Request 的真实来源与击杀归属。仅排除 `sourceFormula` 时仍读取公式来源穿透。[L1 代表场景](../../test/core/resource/calculation.test.js)
+- `formula(battle, request, null)` 跳过来源公式和来源 `Offense` 穿透，保留逐笔穿透与目标公式。`output` 和 `apply` 仍使用原始 Request 的真实来源与击杀归属。仅排除 `sourceFormula` 时仍读取公式来源穿透。[L1 代表场景](../../packages/battle/test/core/resource/calculation.test.js)
 - **消费者**：干员 2（歌蕾蒂娅 X 距离伤、温蒂 `rupture`）+ 名单外 2（暗索 X、夜魔 S2）。
 - **依据**：[Case 105](../research/cases/105-hookmaster-harpoon-and-vortex.md)、[Case 106](../research/cases/106-pusher-weedy-cannon-and-rupture.md)。
 
@@ -164,7 +164,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 ### 第 4 档：`Effect` 引擎内核与时钟（3 项整块审视）
 
-直接触碰 [effect.md](effect.md) 与 `src/core/effect/` 内核（[effect/operations.ts](../../src/core/effect/operations.ts)）：
+直接触碰 [effect.md](effect.md) 与 `packages/battle/src/core/effect/` 内核（[effect/operations.ts](../../packages/battle/src/core/effect/operations.ts)）：
 
 #### #5 标准 `slow_down` 与选择性时钟（已落地）
 
@@ -175,7 +175,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 #### #11 标准庇护原位调强与 `DEFAULT` 动态重新竞争（已落地）
 - `effect.setGroupPriority` 原位更新 ACTIVE 或 INACTIVE 实例的有限优先级，立即在同宿主、同组、同 partition 内重新选胜。平手保留原 ID 顺序，清洗按当前优先级先弱后强。
-- `protection.setShelterRatio` 将 `[0, 1]` 内的减伤比例写入同一实例字段。Receiving 保留原登记位置，Content 决定衰减曲线与更新时机。详见 [Effect 生效状态与覆写](effect.md#4-生效状态与覆写) 和 [庇护回归](../../test/core/effects/protection.test.js)。
+- `protection.setShelterRatio` 将 `[0, 1]` 内的减伤比例写入同一实例字段。Receiving 保留原登记位置，Content 决定衰减曲线与更新时机。详见 [Effect 生效状态与覆写](effect.md#4-生效状态与覆写) 和 [庇护回归](../../packages/battle/test/core/effects/protection.test.js)。
 - **消费者**：干员 1（[塔露拉](../content/operators/guard/primal-guard/talulah.md)）。
 - **依据**：[Case 72](../research/cases/72-primguard-transport-and-retaliation.md)、[Case 97](../research/cases/97-abjurer-sanctuary-and-bubbles.md)。
 
@@ -188,7 +188,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 ### 第 5 档：`Deck / Card / Commands`（已落地 4 项）
 
-全部落于 [deployment.md](deployment.md)、[deck.ts](../../src/core/battle/deployment/deck/deck.ts)、[card.ts](../../src/core/battle/deployment/deck/card/card.ts) 与 [step.ts](../../src/core/battle/step.ts)：
+全部落于 [deployment.md](deployment.md)、[deck.ts](../../packages/battle/src/core/battle/deployment/deck/deck.ts)、[card.ts](../../packages/battle/src/core/battle/deployment/deck/card/card.ts) 与 [step.ts](../../packages/battle/src/core/battle/step.ts)：
 
 #### #3 可回放的技能窗口选卡与朝向（已落地）
 
@@ -222,8 +222,8 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 ### 已落地项留档
 
 #### #4 标准属性偷取目标端竞争（已落地 `7b256416`）
-- **位置**：[attribute.ts](../../src/core/effects/attribute.ts)（`stealAttackTarget`、`stealDefenseTarget`、`stealMaxHpTarget`、`stealAttackSpeedTarget`）。
-- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。[伺夜](../content/operators/vanguard/tactician/vigil.md)、[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md)、[薇薇安娜](../content/operators/guard/arts-fighter/viviana.md)和[隐德来希](../content/operators/guard/reaper/entelechia.md)共用[固定量偷取](../../src/content/common/effects/steal.ts)。
+- **位置**：[attribute.ts](../../packages/battle/src/core/effects/attribute.ts)（`stealAttackTarget`、`stealDefenseTarget`、`stealMaxHpTarget`、`stealAttackSpeedTarget`）。
+- **说明**：目标端四属性独立 `DEFAULT` 取强已完成；源端累计、份数、上限与期限归具体 Content。[伺夜](../content/operators/vanguard/tactician/vigil.md)、[缪尔赛思](../content/operators/vanguard/tactician/muelsyse.md)、[薇薇安娜](../content/operators/guard/arts-fighter/viviana.md)和[隐德来希](../content/operators/guard/reaper/entelechia.md)共用[固定量偷取](../../packages/battle/src/content/common/effects/steal.ts)。
 
 ---
 
@@ -246,7 +246,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 1. `setStartedHook` 与 `removeStartedHook` 按监听 Effect 的 Ref 管理同宿主登记。`accepts` 可筛可抵抗性（流明）、同源主停顿（溯光星源）、根及静态组件的异常身份（老鲤），也可观察任意其他输入（霍尔海雅 ISW）。
 2. 仅独立新实例派发一次，包括零期限和落选候补。拒装、合并、续期、旧实例重新启用、静态组件和自身安装时已结束的输入均不派发。
 3. 固定候选后逐项复查登记和监听者资格。输入在通知中被 `remove` 终止后跳过后续监听、组件和启用。老鲤反制眩晕时，原行动与阻挡关系保持不变。
-4. 区分登记、输入自身 `onInstall`、同宿主 `started` 与覆盖组启用。普通抵抗保留独立的 `acquired` 契约。见[内核验收](../../test/core/effect-started.test.js)、[控制场景](../../test/core/effects/control.test.js)与[抵抗时序](../../test/core/effects/resistance.test.js)。
+4. 区分登记、输入自身 `onInstall`、同宿主 `started` 与覆盖组启用。普通抵抗保留独立的 `acquired` 契约。见[内核验收](../../packages/battle/test/core/effect-started.test.js)、[控制场景](../../packages/battle/test/core/effects/control.test.js)与[抵抗时序](../../packages/battle/test/core/effects/resistance.test.js)。
 
 ## 6. 明确不列为 Core 缺口的收敛边界
 

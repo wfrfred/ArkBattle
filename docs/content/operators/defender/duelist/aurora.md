@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_422_aurora`，决战者；S1/S2、天赋及 HES-X 模组 `uniequip_002_aurora` 全阶段。
-- 验收：[决战者分支](../../../../../test/content/operators/defender/duelist/duelist.test.js)、[极光](../../../../../test/content/operators/defender/duelist/aurora.test.js)。
+- 验收：[决战者分支](../../../../../packages/battle/test/content/operators/defender/duelist/duelist.test.js)、[极光](../../../../../packages/battle/test/content/operators/defender/duelist/aurora.test.js)。
 
 ## 关键机制与依据
 

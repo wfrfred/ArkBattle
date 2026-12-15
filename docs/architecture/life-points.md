@@ -1,6 +1,6 @@
 # 关卡生命值
 
-[Life Points](../../src/core/battle/life-points.ts) 管理本场普通生命与临时生命，不从出口地块、Unit HP、Schedule Wait 或 Statistics 推导生命值，也不裁决胜负。
+[Life Points](../../packages/battle/src/core/battle/life-points.ts) 管理本场普通生命与临时生命，不从出口地块、Unit HP、Schedule Wait 或 Statistics 推导生命值，也不裁决胜负。
 
 ## 资源与修改
 

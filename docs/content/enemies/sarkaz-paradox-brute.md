@@ -6,4 +6,4 @@
 
 Holder 2898 在首笔输出取消原单体伤害并清旗。这里直接构造替代输出，在释放时以主目标当时位置为中心，按 x-5 十字五格重查地面普通目标，各受 1.5 倍近战物伤。主目标仅结算范围内的一笔，失去原目标不改选中心。后续普通攻击只对阻挡者造成单体物伤。
 
-[原表](../../research/evidence/enemy-e5-b-20261211/tables.json#L7321) · [Prefab](../../research/evidence/enemy-e5-b-20261211/config.json#L23193) · [效果](../../research/evidence/enemy-e5-b-20261211/config.json#L23278) · [范围表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json) · [装配](../../../src/content/enemies/sarkaz-paradox-brute/unit.ts) · [回归](../../../test/content/enemies/sarkaz-paradox-brute.test.js)
+[原表](../../research/evidence/enemy-e5-b-20261211/tables.json#L7321) · [Prefab](../../research/evidence/enemy-e5-b-20261211/config.json#L23193) · [效果](../../research/evidence/enemy-e5-b-20261211/config.json#L23278) · [范围表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/range_table.json) · [装配](../../../packages/battle/src/content/enemies/sarkaz-paradox-brute/unit.ts) · [回归](../../../packages/battle/test/content/enemies/sarkaz-paradox-brute.test.js)

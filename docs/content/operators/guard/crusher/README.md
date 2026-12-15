@@ -8,8 +8,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/guard/crusher/attack.ts) 组合[群攻程序](../../../../../src/content/operators/common/group-attack.ts)与普通仇恨排序。技能可单独复用启动名单和逐目标物理输出，伤前附件、每轮治疗和专属弹道按绑定装配。
-- [module.ts](../../../../../src/content/operators/guard/crusher/module.ts) 从生效特性黑板读取 X/Y 一级效果，二、三阶的天赋替换由各自的参数解析和天赋程序处理。
+- [attack.ts](../../../../../packages/battle/src/content/operators/guard/crusher/attack.ts) 组合[群攻程序](../../../../../packages/battle/src/content/operators/common/group-attack.ts)与普通仇恨排序。技能可单独复用启动名单和逐目标物理输出，伤前附件、每轮治疗和专属弹道按绑定装配。
+- [module.ts](../../../../../packages/battle/src/content/operators/guard/crusher/module.ts) 从生效特性黑板读取 X/Y 一级效果，二、三阶的天赋替换由各自的参数解析和天赋程序处理。
 
 ## 已接入干员
 
@@ -17,4 +17,4 @@
 
 ## 分支验收
 
-- [L3 · crusher.test.js](../../../../../test/content/operators/guard/crusher/crusher.test.js) 覆盖容量、仇恨补选与 Y 的防后逐目标倍率。X 的实际自疗由[乌尔比安](../../../../../test/content/operators/guard/crusher/ulpianus.test.js)覆盖。
+- [L3 · crusher.test.js](../../../../../packages/battle/test/content/operators/guard/crusher/crusher.test.js) 覆盖容量、仇恨补选与 Y 的防后逐目标倍率。X 的实际自疗由[乌尔比安](../../../../../packages/battle/test/content/operators/guard/crusher/ulpianus.test.js)覆盖。

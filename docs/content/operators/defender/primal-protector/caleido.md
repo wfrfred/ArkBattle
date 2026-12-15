@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 本源铁卫 `char_4169_caledo`：S1／S2、天赋及 PRP-X（`uniequip_002_caledo`）三阶段，养成随固定原表；普通攻击与元素爆发沿用共享机制。
-- 验收：[镜匠测试](../../../../../test/content/operators/defender/primal-protector/caleido.test.js)。
+- 验收：[镜匠测试](../../../../../packages/battle/test/content/operators/defender/primal-protector/caleido.test.js)。
 
 ## 关键机制与依据
 

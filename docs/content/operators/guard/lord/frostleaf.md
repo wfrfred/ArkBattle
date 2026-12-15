@@ -4,7 +4,7 @@
 
 - `char_193_frostl`，领主；两项技能、天赋、X 模组 `uniequip_002_frostl` 全部阶段。基础天赋键 `1` 用 `rangeOverride` 增大作战范围并延长基础攻击间隔，保留原表精英阶段范围。精二的 0.15 秒已计入 Unit 定义，场下直接读取 43.5 Tick。普通远近攻击及一级模组附伤为分支共享机制。
 - 一级模组独立附伤在主伤害接收前结算；附伤来源公式事件整体排除，目标公式及接收仍有效，`frostl_e_002_tr` 无 NORMAL 过滤，见[附加伤害研究](../../../../research/evidence/resource-mechanisms-20261114/damage/addition-reception/README.md)。
-- 验收：[霜叶测试](../../../../../test/content/operators/guard/lord/frostleaf.test.js)、[领主分支](../../../../../test/content/operators/guard/lord/lord.test.js)。
+- 验收：[霜叶测试](../../../../../packages/battle/test/content/operators/guard/lord/frostleaf.test.js)、[领主分支](../../../../../packages/battle/test/content/operators/guard/lord/lord.test.js)。
 
 ## 关键机制与依据
 

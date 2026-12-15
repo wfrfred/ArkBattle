@@ -10,7 +10,7 @@ Entry 可以是 Spawn 或 Operation。两者均需提供前延迟后的相对时
 
 Operation 提供 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
 
-普通 Spawn 的定义必须有 Route 及其依赖 Locomotion，可选择 Facing 等其他能力；不支持 Occupancy／Deployable，因为出生不提供登记地块。创建同时提供 Route 的 Plan／offset、Locomotion 的 mode 和 Facing 的 RIGHT 初值；未声明 Facing 时按通用规则忽略额外已知输入。Plan 与实例偏移独立于共享 UnitDefinition，具体类型见 [schedule/index.ts](../../src/core/battle/schedule/index.ts)。
+普通 Spawn 的定义必须有 Route 及其依赖 Locomotion，可选择 Facing 等其他能力；不支持 Occupancy／Deployable，因为出生不提供登记地块。创建同时提供 Route 的 Plan／offset、Locomotion 的 mode 和 Facing 的 RIGHT 初值；未声明 Facing 时按通用规则忽略额外已知输入。Plan 与实例偏移独立于共享 UnitDefinition，具体类型见 [schedule/index.ts](../../packages/battle/src/core/battle/schedule/index.ts)。
 
 出生 offset 为固定量加各轴范围内随机扰动，同一次样本用于出生位置和 Route.Initial.offset。MOVE 的进入随机偏移是另一项语义，见 [Route](navigation.md#checkpoint-与进入)。
 
@@ -70,7 +70,7 @@ Operation 或 entered 钩子触发同一 Branch 时，会看到已发布的索�
 
 triggerBranch 处理新实例触发 Tick 的到期项。常规 advance 只推进 startTick 早于本 Tick 的已有实例，各一次。
 
-[出兵编译](../../src/content/level/schedule.ts)把原数组的 `actionIndex` 写入 `order`。同一动作按 `count`、`interval` 展开的所有出生共享这个序号。抽取可跨过固定动作和其他组，最终按各成员自己的时刻与序号执行。例如选中一组中间的候选后，若同 Pack 三条路线在原表依次为 82、83、84 且同刻，仍按 82、83、84 出生。主线与 Branch 对 Pack 的不同处理见[关卡装配](level.md#出兵随机组与-pack)。
+[出兵编译](../../packages/battle/src/content/level/schedule.ts)把原数组的 `actionIndex` 写入 `order`。同一动作按 `count`、`interval` 展开的所有出生共享这个序号。抽取可跨过固定动作和其他组，最终按各成员自己的时刻与序号执行。例如选中一组中间的候选后，若同 Pack 三条路线在原表依次为 82、83、84 且同刻，仍按 82、83、84 出生。主线与 Branch 对 Pack 的不同处理见[关卡装配](level.md#出兵随机组与-pack)。
 
 ## Route 的主流程时间上下文
 
@@ -98,7 +98,7 @@ Content 关卡装配合并 Action／Enemy 的 notCountInTotal 后，按以下优
 
 以清场为胜利条件时，外部调用者用 **1 秒战斗时间** 近似原生回收延迟。每次 `step` 返回后检查 `isCompleted` 及模式要求的其他胜利条件。首次全部满足时记下 `battle.tick`，继续正常推进。期间任一条件失效就清除起点，下次满足时重新计时。
 
-计满 [`TICKS_PER_SECOND`](../../src/core/tick.ts)（30 Tick）的那一拍也要先推进再检查。若从 Tick 3 开始满足，最早在 Tick 33 返回后确认。若[大君造物](../content/enemies/sarkaz-bloodline-warrior.md#大君造物)恰在这一拍入场并登记等待，本次判胜取消。该延迟只用于外部清场判胜，换波、Branch 调度和失败判定沿用各自规则。
+计满 [`TICKS_PER_SECOND`](../../packages/battle/src/core/tick.ts)（30 Tick）的那一拍也要先推进再检查。若从 Tick 3 开始满足，最早在 Tick 33 返回后确认。若[大君造物](../content/enemies/sarkaz-bloodline-warrior.md#大君造物)恰在这一拍入场并登记等待，本次判胜取消。该延迟只用于外部清场判胜，换波、Branch 调度和失败判定沿用各自规则。
 
 ## 领域边界
 

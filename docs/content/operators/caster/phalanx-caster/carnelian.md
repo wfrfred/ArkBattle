@@ -3,7 +3,7 @@
 ## 支持范围
 
 实现 `char_426_billro` 全部合法精英、等级、潜能、信赖，三个技能 1–10 级以及 `uniequip_002_billro`（PLX-X）、`uniequip_003_billro`（PLX-Y）各三级。
-[分支契约](README.md) · [个人验收](../../../../../test/content/operators/caster/phalanx-caster/carnelian.test.js) · [Case 95](../../../../research/cases/95-phalanx-charge-and-snow.md#卡涅利安)
+[分支契约](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/caster/phalanx-caster/carnelian.test.js) · [Case 95](../../../../research/cases/95-phalanx-charge-and-snow.md#卡涅利安)
 
 ## 关键机制与依据
 

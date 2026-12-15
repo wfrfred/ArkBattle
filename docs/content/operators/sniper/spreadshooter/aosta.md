@@ -3,7 +3,7 @@
 ## 支持范围
 
 - S1、S2、精英天赋及 RPR-X（`uniequip_002_aosta`）全阶段；普通高台部署、返费。
-- 验收：[散射手分支](../../../../../test/content/operators/sniper/spreadshooter/spreadshooter.test.js)、[奥斯塔](../../../../../test/content/operators/sniper/spreadshooter/aosta.test.js)。
+- 验收：[散射手分支](../../../../../packages/battle/test/content/operators/sniper/spreadshooter/spreadshooter.test.js)、[奥斯塔](../../../../../packages/battle/test/content/operators/sniper/spreadshooter/aosta.test.js)。
 
 ## 关键机制与依据
 

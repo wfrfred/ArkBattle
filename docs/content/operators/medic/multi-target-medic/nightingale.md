@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 普通战斗的夜莺（`char_179_cgbird`）全部合法精英、等级、潜能、信赖与三技能等级，含无模组、RIN-X（`uniequip_002_cgbird`）和 RIN-Y（`uniequip_003_cgbird`）各三阶段，精二开放幻影（`token_10003_cgbird_bird`）。
-- [分支契约](README.md) · [群愈师验收](../../../../../test/content/operators/medic/multi-target-medic/multi-target-medic.test.js) · [夜莺与幻影验收](../../../../../test/content/operators/medic/multi-target-medic/nightingale.test.js)
+- [分支契约](README.md) · [群愈师验收](../../../../../packages/battle/test/content/operators/medic/multi-target-medic/multi-target-medic.test.js) · [夜莺与幻影验收](../../../../../packages/battle/test/content/operators/medic/multi-target-medic/nightingale.test.js)
 
 ## 关键机制与依据
 

@@ -11,7 +11,7 @@
 ## 2. 标准限制身份与免疫（已有 #9）
 
 - `9007` 淤困、`9013` 胄（含 _2）、`9014/15` 剑锤、`9021` 管两形、`9022` 弦、`9024` 不眠雪山、`9027` 冲击之械、`9029` 械等实际模板使用 raw flag22 UNMOVABLE_PRIVATE，不能将其与普通不可阻挡或晕眩等同。精确模板/PathID见 A/B/C。
-- 茧 `9035` 两形及 `9036` 淤困之茧实证 Holder4381 给束缚目标 flags `[3,18,24]`（BLOCK_FREE、FORCE_DISARMED、SKILL_NOT_ACTIVATABLE）。**BLOCK_FREE** 是 #9 内新增真实子身份：同时拒取得及维护出/入阻挡关系，与禁技能/缴械正交，不能只写阻挡数0。现 `src/core/battle/blocking/operations.ts` 已有双端资格/维护；`src/core/effects/abnormal` 尚无统一该身份，沿既定解除政策和 restriction 组合即可，不重做阻挡域。其他真实子身份及 TELEPORTED 按明示安装，不从图鉴推未绑定的异常。
+- 茧 `9035` 两形及 `9036` 淤困之茧实证 Holder4381 给束缚目标 flags `[3,18,24]`（BLOCK_FREE、FORCE_DISARMED、SKILL_NOT_ACTIVATABLE）。**BLOCK_FREE** 是 #9 内新增真实子身份：同时拒取得及维护出/入阻挡关系，与禁技能/缴械正交，不能只写阻挡数0。现 `packages/battle/src/core/battle/blocking/operations.ts` 已有双端资格/维护；`packages/battle/src/core/effects/abnormal` 尚无统一该身份，沿既定解除政策和 restriction 组合即可，不重做阻挡域。其他真实子身份及 TELEPORTED 按明示安装，不从图鉴推未绑定的异常。
 - 炎佑 `9012` enable raw flag15、模拟宝藏 `9038` 是 ALLY_TARGET_FREE 实际生产关联；现 `allyUntargetable` 已表达同阵营禁选，不增加直接缺口。HEAL_FREE 沿项目已经批准的选择资格政策，不借原生普通接收差异重新立项。
 
 区分例：被茧缚目标现有关系与新阻挡候选须各自失去资格，解除后恢复合法资格；同一目标只禁输出技能不应被误判为禁挡。未闭合茧图鉴迷彩到实际 Holder 的绑定，不据此增加标准状态。

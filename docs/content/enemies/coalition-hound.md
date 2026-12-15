@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/coalition-hound/parameters.ts)与[本体](../../../src/content/enemies/coalition-hound/unit.ts)支持 `enemy_1401_pogpro_2` 的同名地面步行配置。
+[参数](../../../packages/battle/src/content/enemies/coalition-hound/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/coalition-hound/unit.ts)支持 `enemy_1401_pogpro_2` 的同名地面步行配置。
 
 ## 关键机制与依据
 

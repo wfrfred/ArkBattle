@@ -3,7 +3,7 @@
 ## 支持范围
 
 - [策士](README.md) `char_1045_svash2` 的合法养成与潜能，`skchr_svash2_1/2/3` 全等级，无模组和 CSR-X「邀约」`uniequip_002_svash2` 1–3 级。按技能装配 `token_10057_svash2_eagle1/2/3`，不单独编队。
-- [个体验收](../../../../../test/content/operators/vanguard/strategist/silverash-the-reignfrost.test.js) 覆盖部署增益、谢拉格光环、技能转交、换费与风雪之眼。CSR-X 首次减费见分支验收。
+- [个体验收](../../../../../packages/battle/test/content/operators/vanguard/strategist/silverash-the-reignfrost.test.js) 覆盖部署增益、谢拉格光环、技能转交、换费与风雪之眼。CSR-X 首次减费见分支验收。
 
 ## 关键机制与依据
 

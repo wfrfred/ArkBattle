@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-`char_1047_halo2`，普通战斗全部合法精英、等级、信赖和潜能，三个技能各 1–10 级。支持无模组、DEC-Y「探索者的收藏」`uniequip_002_halo2`、DEC-X「远方问候」`uniequip_003_halo2` 各三级。[个人验收](../../../../../test/content/operators/supporter/decel-binder/astgenne-the-lightchaser.test.js) · [凝滞师共性](README.md)
+`char_1047_halo2`，普通战斗全部合法精英、等级、信赖和潜能，三个技能各 1–10 级。支持无模组、DEC-Y「探索者的收藏」`uniequip_002_halo2`、DEC-X「远方问候」`uniequip_003_halo2` 各三级。[个人验收](../../../../../packages/battle/test/content/operators/supporter/decel-binder/astgenne-the-lightchaser.test.js) · [凝滞师共性](README.md)
 
 ## 关键机制与依据
 

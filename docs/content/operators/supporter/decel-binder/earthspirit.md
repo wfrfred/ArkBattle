@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-- 两个技能、天赋及 模组（`uniequip_002_skgoat`）三阶段；普通攻击与模组共性归[凝滞师分支](../../../../../test/content/operators/supporter/decel-binder/decel-binder.test.js)。
+- 两个技能、天赋及 模组（`uniequip_002_skgoat`）三阶段；普通攻击与模组共性归[凝滞师分支](../../../../../packages/battle/test/content/operators/supporter/decel-binder/decel-binder.test.js)。
 - S1 仅强化攻击力，普通法术追踪弹命中和停止保底沿用 [Case 02](../../../../research/cases/02-action-and-projectile-phases.md)。普通攻击的缩放前摇与 S2 范围绑定见[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/earthspirit.md)。
-- 验收：[地灵测试](../../../../../test/content/operators/supporter/decel-binder/earthspirit.test.js)。
+- 验收：[地灵测试](../../../../../packages/battle/test/content/operators/supporter/decel-binder/earthspirit.test.js)。
 
 ## 关键机制与依据
 

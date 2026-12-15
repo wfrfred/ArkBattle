@@ -4,7 +4,7 @@ Lifetime 统一结束请求、依赖传播与拓扑析构。领域负责创建�
 
 ## 身份、依赖与公共入口
 
-[公共入口](../../src/core/lifetime/index.ts)提供 `end`、`available`、`bind`、`unbind` 和 `defer`。领域实例继承 `Lifetime<I>`，由 Identified 提供稳定 Ref，并保存实际领域类型的 `config: Config<T, E>`。同一领域的实例共享一份静态配置，配置常量使用实例的 `T["config"]` 标注。每个已登记的实例都在图中有自己的节点。
+[公共入口](../../packages/battle/src/core/lifetime/index.ts)提供 `end`、`available`、`bind`、`unbind` 和 `defer`。领域实例继承 `Lifetime<I>`，由 Identified 提供稳定 Ref，并保存实际领域类型的 `config: Config<T, E>`。同一领域的实例共享一份静态配置，配置常量使用实例的 `T["config"]` 标注。每个已登记的实例都在图中有自己的节点。
 
 DAG 直接使用 `Ref<Lifetime>` 对象作键，直接依赖亦保存该类型。只有具备 Lifetime 能力的 Ref 才能声明依赖。
 

@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/sarkaz-bloodline-hatred/parameters.ts)与[本体](../../../src/content/enemies/sarkaz-bloodline-hatred/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1226_dklord`](../../research/evidence/enemy-e5-b-20261211/tables.json#L725)、[`enemy_1226_dklord_2`](../../research/evidence/enemy-e5-b-20261211/tables.json#L757)，等级 0，步行。来自主题池，候选抽选与投放归模式层。
+[参数](../../../packages/battle/src/content/enemies/sarkaz-bloodline-hatred/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/sarkaz-bloodline-hatred/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_1226_dklord`](../../research/evidence/enemy-e5-b-20261211/tables.json#L725)、[`enemy_1226_dklord_2`](../../research/evidence/enemy-e5-b-20261211/tables.json#L757)，等级 0，步行。来自主题池，候选抽选与投放归模式层。
 
 ## 战斗行为
 
@@ -12,4 +12,4 @@
 
 [非坠落死亡](../../research/evidence/enemy-e5-b-20261211/config.json#L26452)后延迟 1 秒沿原路线派生一只同级[大君造物](sarkaz-bloodline-warrior.md#大君造物)，分别为大君之赐、慷慨之赐。
 
-[玩法回归](../../../test/content/enemies/sarkaz-bloodline-hatred.test.js)
+[玩法回归](../../../packages/battle/test/content/enemies/sarkaz-bloodline-hatred.test.js)

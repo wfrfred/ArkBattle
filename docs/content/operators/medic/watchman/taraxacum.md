@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4222_taraxa`，守望者分支（`WATCHMAN`）、普通治疗、天赋「定风絮」、S1「何处着」、S2「扶风起」，无模组。
-- 分支验收：[Watchman](../../../../../test/content/operators/medic/watchman/watchman.test.js)；具体行为：[风絮](../../../../../test/content/operators/medic/watchman/taraxacum.test.js)。
+- 分支验收：[Watchman](../../../../../packages/battle/test/content/operators/medic/watchman/watchman.test.js)；具体行为：[风絮](../../../../../packages/battle/test/content/operators/medic/watchman/taraxacum.test.js)。
 
 ## 关键机制与依据
 

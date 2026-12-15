@@ -8,8 +8,8 @@
 
 ## 共享程序与边界
 
-- [targeting.ts](../../../../../src/content/operators/sniper/deadeye/targeting.ts) 的 `eligible`、`candidates`、`compare` 分离地空受选资格、当前范围与低防排序，个体技能可再筛选或指定目标数；不把低防排序作用到已经发出的锁定弹。
-- [module.ts](../../../../../src/content/operators/sniper/deadeye/module.ts) 的 `distanceDamage` 按实际 `DistanceBonus` 参数提供 X 伤害输出 Hook，要求有效在场来源，排除 LOSS；来源离场后不会仅凭缓存 ATK 延续 X。`recoverOnSurvival` 只供已应用伤害触发的 Y 模组使用。
+- [targeting.ts](../../../../../packages/battle/src/content/operators/sniper/deadeye/targeting.ts) 的 `eligible`、`candidates`、`compare` 分离地空受选资格、当前范围与低防排序，个体技能可再筛选或指定目标数；不把低防排序作用到已经发出的锁定弹。
+- [module.ts](../../../../../packages/battle/src/content/operators/sniper/deadeye/module.ts) 的 `distanceDamage` 按实际 `DistanceBonus` 参数提供 X 伤害输出 Hook，要求有效在场来源，排除 LOSS；来源离场后不会仅凭缓存 ATK 延续 X。`recoverOnSurvival` 只供已应用伤害触发的 Y 模组使用。
 
 ## 已接入干员
 
@@ -17,4 +17,4 @@
 
 ## 分支验收
 
-- [L3 · deadeye.test.js](../../../../../test/content/operators/sniper/deadeye/deadeye.test.js)：低 DEF 优先及 X 距离对伤害的影响。
+- [L3 · deadeye.test.js](../../../../../packages/battle/test/content/operators/sniper/deadeye/deadeye.test.js)：低 DEF 优先及 X 距离对伤害的影响。

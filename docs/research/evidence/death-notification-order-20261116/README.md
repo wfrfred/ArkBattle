@@ -35,7 +35,7 @@ FC-8的 `waves[0].fragments[1].actions[4]` 出生 `enemy_1536_ncrmcr`；其 Chai
 
 ## 复跑
 
-在仓库根目录构建后执行：
+两个 Node 探针使用当时的 Unit Effect 和 Skill 接口。复跑时请在历史提交 `4bb8480a` 的仓库根目录执行。
 
 ```sh
 npm run build

@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- 当前无额外分支工厂。部署费用、再部署时长及普通 Card 由[干员标准 Card](../../../../../src/content/operators/common/card.ts) 配置；普通近战选择复用[公共 targeting](../../../../../src/content/common/targeting.ts)，实际攻击时序及砾的两段输出不升级为分支统一行为。
-- EXE-X 直接选择标准 `Deployable.refund` 的 `rate` 和 `DEPLOYMENT_COST` 上限政策，结算在 [Deployable](../../../../../src/core/unit/capability/deployable/query.ts)；无模组时沿用[标准干员基型](../../../../../src/content/operators/common/unit.ts)的普通返费。砾 X 的高阶冷却减免是个人天赋，不混入分支返费。
+- 当前无额外分支工厂。部署费用、再部署时长及普通 Card 由[干员标准 Card](../../../../../packages/battle/src/content/operators/common/card.ts) 配置；普通近战选择复用[公共 targeting](../../../../../packages/battle/src/content/common/targeting.ts)，实际攻击时序及砾的两段输出不升级为分支统一行为。
+- EXE-X 直接选择标准 `Deployable.refund` 的 `rate` 和 `DEPLOYMENT_COST` 上限政策，结算在 [Deployable](../../../../../packages/battle/src/core/unit/capability/deployable/query.ts)；无模组时沿用[标准干员基型](../../../../../packages/battle/src/content/operators/common/unit.ts)的普通返费。砾 X 的高阶冷却减免是个人天赋，不混入分支返费。
 - 后续 Y 的空间条件、机械部署额度例外和其他个体的再部署时长变化按实际资料接入，不预设表面相同的入场技能公共程序。
 
 ## 已接入干员
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-- [executor.test.js](../../../../../test/content/operators/specialist/executor/executor.test.js)：EXE-X 以本次实际支付额返还 80%，不以基础费用代替。
+- [executor.test.js](../../../../../packages/battle/test/content/operators/specialist/executor/executor.test.js)：EXE-X 以本次实际支付额返还 80%，不以基础费用代替。

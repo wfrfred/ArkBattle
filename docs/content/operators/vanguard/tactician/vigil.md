@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_427_vigil` 与专属援军 `token_10028_vigil_wolf`，支持合法精英、等级、潜能、信赖、S1～S3 各级、无模组及 TAC-X（`uniequip_002_vigil`）和 TAC-Y（`uniequip_003_vigil`）各三级。狼群按主人精英与等级读取自己的属性，S3 同步主人技能等级。
-- [个体验收](../../../../../test/content/operators/vanguard/tactician/vigil.test.js)覆盖狼影、两种模组升级和三个技能。[分支验收](../../../../../test/content/operators/vanguard/tactician/tactician.test.js)覆盖选点、召回和一级模组。
+- [个体验收](../../../../../packages/battle/test/content/operators/vanguard/tactician/vigil.test.js)覆盖狼影、两种模组升级和三个技能。[分支验收](../../../../../packages/battle/test/content/operators/vanguard/tactician/tactician.test.js)覆盖选点、召回和一级模组。
 
 ## 关键机制与依据
 

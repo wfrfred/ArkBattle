@@ -14,7 +14,7 @@
 
 **D/I** S2 每个受益者各持自己的盾，弹药属于机械师。受击耗尽且技能有效时，先置局部 cancel_all，围绕破盾者按中点半径 1.5 向合格地空敌人结算法术伤害与战栗，清标记后读余弹、触发手工计数，再给破盾者新盾，并结束原盾。反击的源为机械师，威力取其 ATK，普通法伤，独立输出 attackHit=null。在整批同步群体结算期间，打回当前破盾者的嵌套伤害由旧盾的同一标记尝试 BLOCKED；另一个受益者使用自己的标记。消耗前后都遵从该笔取消权限。技能外遗留的无限期盾可继续挡伤，耗尽后无反击、耗弹或重装。 [模板 #6385、6391–6393](../evidence/b3-sentry-protector-20261211/holder.json) · [PRTS 机械师](https://prts.wiki/w/机械师)
 
-**项目表达。** 用 barrier(amount,false,p) 保留实际标准余额。内容在同一安装步骤紧随该盾登记相同优先级的 receiving 后继，绑定确切盾 Ref；已武装的正额度耗尽后，后继仍取本笔 Pending 和 forbidden。屏障写零不结束、没有嵌套通知；同优先级稳定派发使这两个程序连续执行。以 forHost、isBarrier、来源 Ref 与实际主从配对查询同来源有效盾额。先处理超额，再执行专属回击／重装；重入期间保留旧控制器及零余额盾直至外层完成。新盾与新后继成对登记，按嵌套派发的独立候选工作。正常耗尽、许可禁止、显式撤销分别处理。单独监听 onEnd 无法读原 Pending；另建独立计次盾则会丢失可查询的连续数额。无须改变标准 Effect 或 Request 接口。 [标准屏障](../../../src/core/effects/protection/barrier.ts) · [同优先级顺序及重入](../../architecture/hook.md) · [Receiving 入口](../../../src/core/unit/capability/vitality/operations.ts)
+**项目表达。** 用 barrier(amount,false,p) 保留实际标准余额。内容在同一安装步骤紧随该盾登记相同优先级的 receiving 后继，绑定确切盾 Ref；已武装的正额度耗尽后，后继仍取本笔 Pending 和 forbidden。屏障写零不结束、没有嵌套通知；同优先级稳定派发使这两个程序连续执行。以 forHost、isBarrier、来源 Ref 与实际主从配对查询同来源有效盾额。先处理超额，再执行专属回击／重装；重入期间保留旧控制器及零余额盾直至外层完成。新盾与新后继成对登记，按嵌套派发的独立候选工作。正常耗尽、许可禁止、显式撤销分别处理。单独监听 onEnd 无法读原 Pending；另建独立计次盾则会丢失可查询的连续数额。无须改变标准 Effect 或 Request 接口。 [标准屏障](../../../packages/battle/src/core/effects/protection/barrier.ts) · [同优先级顺序及重入](../../architecture/hook.md) · [Receiving 入口](../../../packages/battle/src/core/unit/capability/vitality/operations.ts)
 
 可区分的验收：同源余额 30 和 50，普通伤害 100 先后耗尽两池，最后 20 尝试取消；若 50 属无关来源，30 破时即尝试取消余下 70，后者保留 50（假设前者先登记）。若 BLOCKED 被禁止则两池均不消费。再给 S2 反击目标设置同步反伤，检查只触发一次爆炸与消费，没有把反伤扣在重装的新盾上。
 

@@ -25,7 +25,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | 单卡库存、费用阶段、时钟、投放行为覆盖、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
 | 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
-各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../src/core/battle/deployment/index.ts)。
+各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../packages/battle/src/core/battle/deployment/index.ts)。
 
 `Deployment.State` 聚合 `deck`、`dp`、`slot` 与部署历史。初始化配置由三个子域的 Definition 组合，`Deployment.Definition.dp` 和 `Deployment.Definition.slot` 分别提供账户和部署位的基础配置。`Deployment.Definition.costCeiling` 必填，是 Card 费用计算的截断上限，DP 的有效上限约束账户余额。Battle Input 的 deployment 必须显式提供完整的 Deployment.Definition，即使本场手牌为空也不例外。底层 `createBattleState` 也要求提供已构造的 Deployment.State，不隐式补部署配置。
 
@@ -41,17 +41,17 @@ Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格�
 
 `Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例的 Definition 通过 `EraseCallbacks` 擦除私有回调输入，保留 `acceptsUnitPlacement` 的请求签名。精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
-`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡限制，初始化时检查 ID 唯一。实例持有选卡与[动态部署限制](../../src/core/battle/deployment/deck/card/restriction.ts)，部署限制和投放行为覆盖初始为空。
+`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡限制，初始化时检查 ID 唯一。实例持有选卡与[动态部署限制](../../packages/battle/src/core/battle/deployment/deck/card/restriction.ts)，部署限制和投放行为覆盖初始为空。
 
-Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 [card.advance](../../src/core/battle/deployment/deck/card/operations.ts) 依次推进 Supply、派发 `card.tick`、执行 `Definition.onTick`。
+Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 [card.advance](../../packages/battle/src/core/battle/deployment/deck/card/operations.ts) 依次推进 Supply、派发 `card.tick`、执行 `Definition.onTick`。
 
-Supply 的库存、计时和 Contribution 操作保留 `Card<S, P>` 的私有状态和策略类型。调用者可以组合多项修改，再通过 `deck.replace(battle, card)` 按 Ref 写回。如果中途有其他操作更新了同一张卡，从最新 BattleState 重新取卡后再修改。[Supply 操作](../../src/core/battle/deployment/deck/card/supply/operations.ts) · [Deck 写回](../../src/core/battle/deployment/deck/operations.ts)
+Supply 的库存、计时和 Contribution 操作保留 `Card<S, P>` 的私有状态和策略类型。调用者可以组合多项修改，再通过 `deck.replace(battle, card)` 按 Ref 写回。如果中途有其他操作更新了同一张卡，从最新 BattleState 重新取卡后再修改。[Supply 操作](../../packages/battle/src/core/battle/deployment/deck/card/supply/operations.ts) · [Deck 写回](../../packages/battle/src/core/battle/deployment/deck/operations.ts)
 
 Card 从 Definition 装配自身的 Hooks，也可作为 Effect 的宿主。`card.beforeDeploy` 处理正式部署的构造输入和机会消费，`card.unitInitHooks` 为场下查询与正式部署共享的 Unit 初始化程序。两者均由 Card 登记和派发，Unit 不保存 Card 的登记。
 
 ### 新牌登记
 
-[`card.add`](../../src/core/battle/deployment/deck/card/index.ts) 是公开登记入口，实现在 [`deck/operations.ts`](../../src/core/battle/deployment/deck/operations.ts)。完成 Store、牌序和 Lifetime 登记后，Deck 同步派发一次 [`deck.cardAdded`](../../src/core/battle/deployment/deck/hook.ts)，返回所有监听执行后的 BattleState。
+[`card.add`](../../packages/battle/src/core/battle/deployment/deck/card/index.ts) 是公开登记入口，实现在 [`deck/operations.ts`](../../packages/battle/src/core/battle/deployment/deck/operations.ts)。完成 Store、牌序和 Lifetime 登记后，Deck 同步派发一次 [`deck.cardAdded`](../../packages/battle/src/core/battle/deployment/deck/hook.ts)，返回所有监听执行后的 BattleState。
 
 `deck.setHook` 和 `deck.removeHook` 操作 Deck 自己的 Hooks。`CardAddedHook = Hook<Card, void>` 固定新牌载荷，每项从最新 Deck 复查登记。读取前项写入的新牌状态时，通过 Ref 重读。嵌套加牌独立派发。重复 Ref 仍拒绝，单独构造、写回、库存或资格变化都不触发通知。
 
@@ -59,7 +59,7 @@ Card 从 Definition 装配自身的 Hooks，也可作为 Effect 的宿主。`car
 
 ## 场下有效属性
 
-[`card.queryUnit<R>(battle, cardRef, query)`](../../src/core/battle/deployment/deck/card/unit.ts) 从真实战斗取最新已登记的 Card，按需在独立空战斗构造其 `unitDefinition`。登记 Unit 和 Lifetime 后执行本次初始化快照。此时 Unit 仅占用临时战场的 `[0, 0]` 格，真实战场的占格不变。随后将临时 Battle 与最新 ACTIVE Unit 交给只读回调一次，原样返回 `R`。找不到牌或 Unit 在初始化中结束，返回 `undefined` 并跳过回调。非法配置按正常构造规则报错。
+[`card.queryUnit<R>(battle, cardRef, query)`](../../packages/battle/src/core/battle/deployment/deck/card/unit.ts) 从真实战斗取最新已登记的 Card，按需在独立空战斗构造其 `unitDefinition`。登记 Unit 和 Lifetime 后执行本次初始化快照。此时 Unit 仅占用临时战场的 `[0, 0]` 格，真实战场的占格不变。随后将临时 Battle 与最新 ACTIVE Unit 交给只读回调一次，原样返回 `R`。找不到牌或 Unit 在初始化中结束，返回 `undefined` 并跳过回调。非法配置按正常构造规则报错。
 
 - 查询独立于库存、冷却、在场和手牌资格。消费者检查能力并组合所需结果，区分缺失与有效零值。例如[主流形](../research/cases/55-tactician-support-and-copy.md)可一次读取生命上限、攻击、防御、法抗、有效阻挡容量与未计攻速的基础间隔，保留小数 Tick。[夕](../research/cases/91-dusk-freeling-and-santalla-ice.md)的在场优先与回退由内容选择。
 - 采样战斗使用自己的地图、Tick、ID、随机数和事件。没有来源 Card、部署历史或编队监听，`deployable.card` 和 `cardForUnit` 均为空。采样入口不登记牌、不支付或消费、不执行 `beforeDeploy`、两级 `entered`、Support 配对或战斗推进。读完即丢弃，无撤退结算。
@@ -82,7 +82,7 @@ Card 的 `dp.parameters` 必须提供数值费用。`card.dp.create` 补齐参�
 
 只有 `UNIQUE` 的 DP Definition 和 State 声明 `increase`。其基础值与所有生效的布尔贡献都为 true 时，回收允许累加。内容通过 `card.dp.setIncreaseContribution` 和 `card.dp.removeIncreaseContribution` 更新 `UNIQUE` Card 后写回 Deck。
 
-`card.dp.resolveCost(battle, card)` 根据当前 Deck 的费用上限计算牌价。牌价的基数取费用覆写或定义费用加基础增量。先用 `min(1 + stage × step, max(1, maxMultiplier))` 乘基数并向下取整，再乘 `costScale` 并向下取整，最后加 `finalAddition` 并按 Deck 的费用上限截断。部署时从 Card 采样两笔金额，基础费用取定义费用加基础增量，本次 COST 取牌价。 [算价查询](../../src/core/battle/deployment/deck/card/dp/query.ts) · [原生参数修改](../research/cases/24-deployment-cost-and-supply.md#各费用参数的修改时点)
+`card.dp.resolveCost(battle, card)` 根据当前 Deck 的费用上限计算牌价。牌价的基数取费用覆写或定义费用加基础增量。先用 `min(1 + stage × step, max(1, maxMultiplier))` 乘基数并向下取整，再乘 `costScale` 并向下取整，最后加 `finalAddition` 并按 Deck 的费用上限截断。部署时从 Card 采样两笔金额，基础费用取定义费用加基础增量，本次 COST 取牌价。 [算价查询](../../packages/battle/src/core/battle/deployment/deck/card/dp/query.ts) · [原生参数修改](../research/cases/24-deployment-cost-and-supply.md#各费用参数的修改时点)
 
 ## 待部署区顺序
 
@@ -92,7 +92,7 @@ Deck 每 Tick 推进所有 Card 后调用一次 `deck.sort(battle)`。有排序�
 
 ## 选卡资格
 
-调用[选卡查询](../../src/core/battle/deployment/deck/card/query.ts)时传入当前 BattleState 和该版本的 Card。三种目的独立求值，都要求 `supply.hasSupply(self)`、未使用中以及相应的选卡限制允许。供给资格取 `stock > 0 || definition.supply.consumption === 0`，只看可用库存和默认消费，忽略待恢复份数、冷却、库存上限及单次报价。使用中仅指 UNIQUE 仍有关联 Unit，免费创建和 SELF／EXTERNAL 特殊移动成功后同样适用。DEFAULT 和 QUEUED 有在场关联时仍可参与选卡。
+调用[选卡查询](../../packages/battle/src/core/battle/deployment/deck/card/query.ts)时传入当前 BattleState 和该版本的 Card。三种目的独立求值，都要求 `supply.hasSupply(self)`、未使用中以及相应的选卡限制允许。供给资格取 `stock > 0 || definition.supply.consumption === 0`，只看可用库存和默认消费，忽略待恢复份数、冷却、库存上限及单次报价。使用中仅指 UNIQUE 仍有关联 Unit，免费创建和 SELF／EXTERNAL 特殊移动成功后同样适用。DEFAULT 和 QUEUED 有在场关联时仍可参与选卡。
 
 | 查询 | SelectionContext.purpose | 内容示例 |
 | --- | --- | --- |
@@ -112,9 +112,9 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 ## 请求与统一资格
 
-[`DeployRequest`](../../src/core/battle/deployment/deck/card/request.ts) 只含来源 `card`、落点 `tilePosition`、方向 `direction` 和本次报价 `quote`。四项必填。方向为 `null` 表示本次请求无方向，不作通配符。玩家的 `DEPLOY_UNIT` 命令使用默认报价 `null`。需要特殊报价的程序直接构造请求。
+[`DeployRequest`](../../packages/battle/src/core/battle/deployment/deck/card/request.ts) 只含来源 `card`、落点 `tilePosition`、方向 `direction` 和本次报价 `quote`。四项必填。方向为 `null` 表示本次请求无方向，不作通配符。玩家的 `DEPLOY_UNIT` 命令使用默认报价 `null`。需要特殊报价的程序直接构造请求。
 
-[公共门禁](../../src/core/battle/deployment/deck/card/query.ts) 由手动投放、显式创建和特殊移动共享，每次请求按下列顺序检查一次。
+[公共门禁](../../packages/battle/src/core/battle/deployment/deck/card/query.ts) 由手动投放、显式创建和特殊移动共享，每次请求按下列顺序检查一次。
 
 1. 校验显式报价。非空的 `dp` 必须为非负有限数，`stock` 与 `slots` 必须为非负安全整数。即使缺卡或具体行为不收费，非法报价仍抛错。
 2. 确认地图上存在落点、牌已登记。缺格时不求值任何限制或行为。
@@ -125,7 +125,7 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 ## 卡牌投放行为
 
-[Card Definition](../../src/core/battle/deployment/deck/card/definition.ts) 必填 `deployment`。一个 `Deployment` 将只读的 `canDeploy` 和提交状态的 `deploy` 配成一对。卡牌始终绑定 `unitDefinition` 供身份、职业与场下查询使用。是否创建 Unit 由投放行为决定，与供给策略相互独立。
+[Card Definition](../../packages/battle/src/core/battle/deployment/deck/card/definition.ts) 必填 `deployment`。一个 `Deployment` 将只读的 `canDeploy` 和提交状态的 `deploy` 配成一对。卡牌始终绑定 `unitDefinition` 供身份、职业与场下查询使用。是否创建 Unit 由投放行为决定，与供给策略相互独立。
 
 - `card.setDeploymentContribution(battle, ref, id, priority, value)` 重读卡牌并写回整对行为，同 ID 原位替换。所有来源在唯一的覆盖组中竞争，优先级必须有限，数值大者优先，平手取 ID 字典序较小者。Effect 在启用时登记，停用或结束时用 `card.removeDeploymentContribution(battle, ref, id)` 撤销自身来源。
 - `card.resolveDeployment(self)` 取当前胜者。没有覆盖时才取默认行为。撤销胜者会让余下来源重新参与选择。胜者拒绝或执行失败均不再尝试其他行为。
@@ -133,7 +133,7 @@ Unit 注销后保留记录，`cardForUnit` 仍可反查它来自哪张 Card；�
 
 ### 命令与预览
 
-[`step`](../../src/core/battle/step.ts) 在本 Tick 的部署资源推进之后、技能推进之前处理部署命令。每条命令使用前一条产生的状态。回放只需重新绑定来源 Card 并保留落点和方向。目标换人、窗口关闭等变化都按执行时的牌和格内状态处理。预览的目标 Ref、行为、价格和属性样本均不随命令保存。
+[`step`](../../packages/battle/src/core/battle/step.ts) 在本 Tick 的部署资源推进之后、技能推进之前处理部署命令。每条命令使用前一条产生的状态。回放只需重新绑定来源 Card 并保留落点和方向。目标换人、窗口关闭等变化都按执行时的牌和格内状态处理。预览的目标 Ref、行为、价格和属性样本均不随命令保存。
 
 `card.positions(battle, ref)` 按行扫描地图。每格依次尝试无方向、上、右、下、左，任一方向通过即收录并转到下一格。`card.directions(battle, ref, tile)` 按相同顺序返回该格全部合法方向。两者都走默认报价的 `card.canDeploy`，特殊报价需逐请求查询。
 
@@ -141,7 +141,7 @@ Web 按 `isInHand` 显示手牌和真实资源，只在拖牌时扫描该牌落�
 
 ### 单位创建与消费
 
-[`card.unitDeployment`](../../src/core/battle/deployment/deck/card/operations.ts) 提供通过公共门禁后可组合的单位创建行为。默认报价取当前牌价、`supply.consumption` 和 `slot`。显式报价整份替代默认值，`dp: null` 跳过验资和付款，`dp: 0` 仍按零额判定。检查库存、支付后余额下限、部署位、同卡在场上限、地格许可、`definition.acceptsUnitPlacement` 和对应的空槽。地格的 `placement` 必须满足 `placement !== "NONE"`，OCCUPANT 和 SUPPORT 分槽检查。固定谓词读取当前 Battle，可组合方向、职业地形、特殊场地或主人范围等条件。
+[`card.unitDeployment`](../../packages/battle/src/core/battle/deployment/deck/card/operations.ts) 提供通过公共门禁后可组合的单位创建行为。默认报价取当前牌价、`supply.consumption` 和 `slot`。显式报价整份替代默认值，`dp: null` 跳过验资和付款，`dp: 0` 仍按零额判定。检查库存、支付后余额下限、部署位、同卡在场上限、地格许可、`definition.acceptsUnitPlacement` 和对应的空槽。地格的 `placement` 必须满足 `placement !== "NONE"`，OCCUPANT 和 SUPPORT 分槽检查。固定谓词读取当前 Battle，可组合方向、职业地形、特殊场地或主人范围等条件。
 
 | 入口 | 冷却检查 | 手动覆盖 | 结果 |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Content 可在手动行为中组合自己的可用条件与 `unitDeployment`，�
 
 Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本次 Unit.Input.hooks。Unit 构造从调整后的 Unit.Input 装配输入 Hook、Capability 和 Unit Definition 的程序。公共 priority 可调整同一集合，默认同级保持装配顺序。两级 `entered` 各自在派发前重读最新 ACTIVE Unit。
 
-[`register`](../../src/core/unit/operations.ts) 调用 [`battlefield.add`](../../src/core/battlefield/unit.ts) 同步写入 `battlefield.units` 和 `battlefield.occupancy`，因此初始化程序已能查询占格。Unit 本地 `entered` 中的 [`@occupancy/enter`](../../src/core/unit/capability/occupancy/operations.ts) 读取该索引，尝试为同格的 Support 与 Occupant 建立配对。
+[`register`](../../packages/battle/src/core/unit/operations.ts) 调用 [`battlefield.add`](../../packages/battle/src/core/battlefield/unit.ts) 同步写入 `battlefield.units` 和 `battlefield.occupancy`，因此初始化程序已能查询占格。Unit 本地 `entered` 中的 [`@occupancy/enter`](../../packages/battle/src/core/unit/capability/occupancy/operations.ts) 读取该索引，尝试为同格的 Support 与 Occupant 建立配对。
 
 ## 开场 Unit
 
@@ -182,9 +182,9 @@ Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本
 
 Deployable 单向依赖 Occupancy，与 Locomotion 互斥。初始来源为空，COST 与额度为零。尚未登记时由 `setDeployment` 构造本次部署事实。运行中的撤退限制经 Change 更新，Context 使用当前 self。
 
-`Deployable.Definition.refund` 声明默认返费倍率和上限规则，`null` 表示禁止返费。`setDeployment` 接收采样的基础费用与本次 COST，根据 Unit 的规则计算实例上限。`BASE_COST` 取基础费用，`DEPLOYMENT_COST` 取基础费用与本次 COST 的较大值。`Deployable.State.refund` 保存本次返费倍率和数值上限，未配置部署事实时为 `null`。 [Deployable 部署操作](../../src/core/unit/capability/deployable/operations.ts)
+`Deployable.Definition.refund` 声明默认返费倍率和上限规则，`null` 表示禁止返费。`setDeployment` 接收采样的基础费用与本次 COST，根据 Unit 的规则计算实例上限。`BASE_COST` 取基础费用，`DEPLOYMENT_COST` 取基础费用与本次 COST 的较大值。`Deployable.State.refund` 保存本次返费倍率和数值上限，未配置部署事实时为 `null`。 [Deployable 部署操作](../../packages/battle/src/core/unit/capability/deployable/operations.ts)
 
-[Placement](../../src/core/placement.ts) 是 Tile、Deployable 与 Content Card 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
+[Placement](../../packages/battle/src/core/placement.ts) 是 Tile、Deployable 与 Content Card 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
 
 预置单位也可装配 Deployable，并通过撤退限制禁止手撤；Deployable.card 只是来源关系，不是 Lifetime 依赖。
 
@@ -230,7 +230,7 @@ removing 和依赖收尾期间的 removed 登记变化进入注销前快照；�
 
 调度器每 Tick 通过 Deck 逐张调用 `card.advance`。Supply 暂停时保留余时。QUEUED 中一段到期时，将一份从 `pending` 移到 `stock`，必要时用有效时长开始下一段。每次推进最多恢复一份，包括零时长。`setCooldown`、`reduceCooldown` 只改当前余时，设置为零后由下一次正常推进结算队列。时长 Contribution 作用于未来段。
 
-Supply 写回后，当前牌派发一次 [`card.tick`](../../src/core/battle/deployment/deck/card/hook.ts)。暂停或库存、冷却未变化时也派发。载荷固定为此时的 Card，监听者通过 `card.setHook` 和 `card.removeHook` 登记与撤销。要接续上一项的修改，从最新 BattleState 按 Ref 重读。派发结束后，`Definition.onTick` 取得最新 Card。直接写回 Card 或回收库存不会额外派发 Tick。
+Supply 写回后，当前牌派发一次 [`card.tick`](../../packages/battle/src/core/battle/deployment/deck/card/hook.ts)。暂停或库存、冷却未变化时也派发。载荷固定为此时的 Card，监听者通过 `card.setHook` 和 `card.removeHook` 登记与撤销。要接续上一项的修改，从最新 BattleState 按 Ref 重读。派发结束后，`Definition.onTick` 取得最新 Card。直接写回 Card 或回收库存不会额外派发 Tick。
 
 持有上限和在场上限使用各自的 Contribution。有效上限取非负整数，`null` 表示不限。`supply.total(card)` 返回总持有量，`supply.remaining(card)` 返回还能增加的份数，不限量时返回 `null`。持有上限降低时同步裁剪总持有量，优先保留待恢复份数。若裁掉最后一份待恢复库存，则清除当前计时与暂停状态。在场上限用于后续部署资格，已部署单位由内容决定是否召回。
 

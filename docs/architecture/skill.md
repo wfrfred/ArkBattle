@@ -1,6 +1,6 @@
 # Skill 设计
 
-Skill 管理 SP、发动、持续预算、主动操作与完整终止。Action 管理行动程序，Effect 管理附着影响；具体内容组合它们，不由 Skill 推断攻击内容。领域入口见 [unit/capability/skill](../../src/core/unit/capability/skill/index.ts)。
+Skill 管理 SP、发动、持续预算、主动操作与完整终止。Action 管理行动程序，Effect 管理附着影响；具体内容组合它们，不由 Skill 推断攻击内容。领域入口见 [unit/capability/skill](../../packages/battle/src/core/unit/capability/skill/index.ts)。
 
 ## 关键语义
 

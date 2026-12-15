@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/dublinn-heavy-defender/parameters.ts)与[本体](../../../src/content/enemies/dublinn-heavy-defender/unit.ts)支持等级 0 的 [`enemy_1170_dushld`](../../research/evidence/enemy-e4-a-20261211/tables.json#L5210) 和 [`enemy_1170_dushld_2`](../../research/evidence/enemy-e4-a-20261211/tables.json#L5414)。卫戍协议 V3_1_1 非教学配置中，两型均在[折射池](../../research/evidence/enemy-e4-a-20261211/tables.json#L6339)，队长另见[词条 15_7](../../research/evidence/enemy-e4-a-20261211/tables.json#L6407)。[特殊敌人随队配置](../../research/evidence/enemy-e4-a-20261211/tables.json#L6122)由模式层投放，本体不召唤随员。
+[参数](../../../packages/battle/src/content/enemies/dublinn-heavy-defender/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/dublinn-heavy-defender/unit.ts)支持等级 0 的 [`enemy_1170_dushld`](../../research/evidence/enemy-e4-a-20261211/tables.json#L5210) 和 [`enemy_1170_dushld_2`](../../research/evidence/enemy-e4-a-20261211/tables.json#L5414)。卫戍协议 V3_1_1 非教学配置中，两型均在[折射池](../../research/evidence/enemy-e4-a-20261211/tables.json#L6339)，队长另见[词条 15_7](../../research/evidence/enemy-e4-a-20261211/tables.json#L6407)。[特殊敌人随队配置](../../research/evidence/enemy-e4-a-20261211/tables.json#L6122)由模式层投放，本体不召唤随员。
 
 ## 折射与接战
 

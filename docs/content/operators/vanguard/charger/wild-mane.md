@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-- `char_496_wildmn`，E0–E2 合法养成、S1、S2、CHG-X（`uniequip_002_wildmn`）三阶段；卫戍经济及额外羁绊不接入。冲锋手击杀/返费归[分支](../../../../../test/content/operators/vanguard/charger/charger.test.js)。
+- `char_496_wildmn`，E0–E2 合法养成、S1、S2、CHG-X（`uniequip_002_wildmn`）三阶段；卫戍经济及额外羁绊不接入。冲锋手击杀/返费归[分支](../../../../../packages/battle/test/content/operators/vanguard/charger/charger.test.js)。
 - S1 入场一次 PASSIVE 攻速时限增益。冲锋手普通击杀1 DP、X 为2；撤退常规返费于初始费用上限以内，X 返回本次实付。
-- 验收：[野鬃测试](../../../../../test/content/operators/vanguard/charger/wild-mane.test.js)。
+- 验收：[野鬃测试](../../../../../packages/battle/test/content/operators/vanguard/charger/wild-mane.test.js)。
 
 ## 关键机制与依据
 

@@ -8,8 +8,8 @@
 
 ## 共享程序与边界
 
-- 基础容量由标准属性解析、普通攻击及青枳同义技能攻击模式直接使用[公共单体近战攻击](../../../../../src/content/operators/common/attack.ts)，无需分支包装。
-- [trait.ts](../../../../../src/content/operators/vanguard/pioneer/trait.ts) 的 `blockedAttributes` 在登场安装动态属性贡献，依据当前阻挡关系决定 SOL-X 攻防状态；不存储另外一份阻挡数量。SOL-Y 直接复用 [firstDeploymentAdjustment](../../../../../src/content/operators/common/card.ts)，无需再包装一层分支费用程序。具体攻击时序、技能产费周期与个体模组升级仍归实际机制，不定义统一产费技能。
+- 基础容量由标准属性解析、普通攻击及青枳同义技能攻击模式直接使用[公共单体近战攻击](../../../../../packages/battle/src/content/operators/common/attack.ts)，无需分支包装。
+- [trait.ts](../../../../../packages/battle/src/content/operators/vanguard/pioneer/trait.ts) 的 `blockedAttributes` 在登场安装动态属性贡献，依据当前阻挡关系决定 SOL-X 攻防状态；不存储另外一份阻挡数量。SOL-Y 直接复用 [firstDeploymentAdjustment](../../../../../packages/battle/src/content/operators/common/card.ts)，无需再包装一层分支费用程序。具体攻击时序、技能产费周期与个体模组升级仍归实际机制，不定义统一产费技能。
 
 ## 已接入干员
 
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-- [pioneer.test.js](../../../../../test/content/operators/vanguard/pioneer/pioneer.test.js)：SOL-X 阻挡一人／多人时只增加一次攻防，最后一个关系解除即失效。
+- [pioneer.test.js](../../../../../packages/battle/test/content/operators/vanguard/pioneer/pioneer.test.js)：SOL-X 阻挡一人／多人时只增加一次攻防，最后一个关系解除即失效。

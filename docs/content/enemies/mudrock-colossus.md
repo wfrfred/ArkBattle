@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/mudrock-colossus/parameters.ts)与[本体](../../../src/content/enemies/mudrock-colossus/unit.ts)支持 `enemy_1092_mdgint` 的同名地面步行配置。
+[参数](../../../packages/battle/src/content/enemies/mudrock-colossus/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/mudrock-colossus/unit.ts)支持 `enemy_1092_mdgint` 的同名地面步行配置。
 
 ## 关键机制与依据
 

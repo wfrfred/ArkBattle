@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_4088_hodrer`，重剑手。支持普通战斗全部合法养成、潜能、三技能各等级、无模组及 `uniequip_002_hodrer`（X）、`uniequip_003_hodrer`（Y）各三阶。属性和天赋候选由[当前表解析](../../../../../src/content/operators/guard/crusher/hoederer/parameters.ts)。
-- 普攻和技能共用[分支群攻](../../../../../src/content/operators/guard/crusher/attack.ts)，一级模组沿用[分支受疗与阻挡倍率](../../../../../src/content/operators/guard/crusher/module.ts)。[个人 L4](../../../../../test/content/operators/guard/crusher/hoederer.test.js) 验收自疗、双向切换、光环、首次标记、技能附件与两种周期伤害。
+- `char_4088_hodrer`，重剑手。支持普通战斗全部合法养成、潜能、三技能各等级、无模组及 `uniequip_002_hodrer`（X）、`uniequip_003_hodrer`（Y）各三阶。属性和天赋候选由[当前表解析](../../../../../packages/battle/src/content/operators/guard/crusher/hoederer/parameters.ts)。
+- 普攻和技能共用[分支群攻](../../../../../packages/battle/src/content/operators/guard/crusher/attack.ts)，一级模组沿用[分支受疗与阻挡倍率](../../../../../packages/battle/src/content/operators/guard/crusher/module.ts)。[个人 L4](../../../../../packages/battle/test/content/operators/guard/crusher/hoederer.test.js) 验收自疗、双向切换、光环、首次标记、技能附件与两种周期伤害。
 
 ## 关键机制与依据
 

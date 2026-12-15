@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4116_blkkgt` 的全部合法养成与潜能，S1–S3 各 1–10 级。支持无模组、SWO-X（`uniequip_002_blkkgt`）和 SWO-Y（`uniequip_003_blkkgt`）各 1–3 阶。
-- [剑豪共性](README.md) · [个人验收](../../../../../test/content/operators/guard/swordmaster/degenbrecher.test.js) · [配置与入口](../../../../../src/content/operators/guard/swordmaster/degenbrecher/unit.ts)
+- [剑豪共性](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/guard/swordmaster/degenbrecher.test.js) · [配置与入口](../../../../../packages/battle/src/content/operators/guard/swordmaster/degenbrecher/unit.ts)
 
 ## 关键机制与依据
 

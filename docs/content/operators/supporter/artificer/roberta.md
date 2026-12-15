@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-- `char_484_robrta`，S1、S2、天赋及 CRA-X（`uniequip_002_robrta`）三阶段；专属造型仪 `token_10018_robrta_mach`，独立部署卡。工匠装置供给及模组归[分支](../../../../../test/content/operators/supporter/artificer/artificer.test.js)。
+- `char_484_robrta`，S1、S2、天赋及 CRA-X（`uniequip_002_robrta`）三阶段；专属造型仪 `token_10018_robrta_mach`，独立部署卡。工匠装置供给及模组归[分支](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js)。
 - CRA-X 按所选阶段的装置 ID 对应 tokenAttributeBlackboard 提升库存上限、降低费用，不重复使用特性 cnt；不增加初始库存/在场限额。二/三级替换原表 isToken 召唤物天赋。依据原表及[资源绑定摘录](../../../../research/evidence/operator-memo-bindings-20261208/roberta.md)。
-- 验收：[罗比菈塔测试](../../../../../test/content/operators/supporter/artificer/roberta.test.js)。
+- 验收：[罗比菈塔测试](../../../../../packages/battle/test/content/operators/supporter/artificer/roberta.test.js)。
 
 ## 关键机制与依据
 

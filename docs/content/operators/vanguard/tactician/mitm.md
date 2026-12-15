@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4147_mitm`（战术家），S1／S2、天赋及 TAC-Y（`uniequip_002_mitm`）三个阶段；专属 `token_10037_mitm_trshrb` 使用独立养成属性，同主人精英、等级，不继承主人战斗时属性。主车与残骸分别构造 Unit Definition，均为 TOKEN；TAC-Y 的实际增益应用于所属援军（含残骸）的阻挡目标。
-- 选中的原表等级读取攻击、技能、刷新时间、残骸属性及模组数值。验收：[战术家](../../../../../test/content/operators/vanguard/tactician/tactician.test.js)、[渡桥](../../../../../test/content/operators/vanguard/tactician/mitm.test.js)。
+- 选中的原表等级读取攻击、技能、刷新时间、残骸属性及模组数值。验收：[战术家](../../../../../packages/battle/test/content/operators/vanguard/tactician/tactician.test.js)、[渡桥](../../../../../packages/battle/test/content/operators/vanguard/tactician/mitm.test.js)。
 
 ## 关键机制与依据
 

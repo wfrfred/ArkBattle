@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-支持 `char_4134_cetsyr` 常规养成、全潜能、三技能 1–10 级及 BAR-X（`uniequip_002_cetsyr`）三级。微尘使用四种实际投射物，不产生召唤牌。共性见[吟游者](README.md)，个体验收见[魔王测试](../../../../../test/content/operators/supporter/bard/civilight-eterna.test.js)。
+支持 `char_4134_cetsyr` 常规养成、全潜能、三技能 1–10 级及 BAR-X（`uniequip_002_cetsyr`）三级。微尘使用四种实际投射物，不产生召唤牌。共性见[吟游者](README.md)，个体验收见[魔王测试](../../../../../packages/battle/test/content/operators/supporter/bard/civilight-eterna.test.js)。
 
 ## 关键机制与依据
 

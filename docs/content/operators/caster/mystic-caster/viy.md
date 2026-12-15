@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗全部合法养成、潜能、三技能 1–10 级、在挥刀之前、战争技艺和 MSC-Y 三阶。见[个人验收](../../../../../test/content/operators/caster/mystic-caster/viy.test.js)、[分支契约](README.md)、[原表](../../../../research/evidence/b5-mystic-caster-20261211/tables.json)。
+普通战斗全部合法养成、潜能、三技能 1–10 级、在挥刀之前、战争技艺和 MSC-Y 三阶。见[个人验收](../../../../../packages/battle/test/content/operators/caster/mystic-caster/viy.test.js)、[分支契约](README.md)、[原表](../../../../research/evidence/b5-mystic-caster-20261211/tables.json)。
 
 ## 关键机制与依据
 

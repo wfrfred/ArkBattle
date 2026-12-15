@@ -7,9 +7,9 @@
 - [公共内容配方](content/common/README.md)：共享工厂入口、适用范围与配方特殊语义。
 - [原生研究](research/00-INDEX.md)：机制结论、实际使用例、证据与未决问题。
 - [内容备忘](content/)：具体内容的支持范围、非显而易见的机制依据与项目取舍。
-- [测试说明](../test/README.md)：测试组织和运行方式。
-- [性能报告](performance/README.md)：性能基线、算法优化、集合选型和生产验收；可执行工具见 [bench](../bench/README.md)。
-- [Web UI 实现清单](../web/UI.md)：界面表现约定、自定义与回退方案、当前缺口和验收项。
+- [测试说明](../packages/battle/test/README.md)：测试组织和运行方式。
+- [性能报告](performance/README.md)：性能基线、算法优化、集合选型和生产验收；可执行工具见 [bench](../packages/battle/bench/README.md)。
+- [Web UI 实现清单](../packages/web/UI.md)：界面表现约定、自定义与回退方案、当前缺口和验收项。
 
 架构描述当前设计，不保存讨论过程或废弃方案；原生研究描述证据，不另维护一套项目架构。公共协议集中说明，领域文档只补充自身差异。接口的完整声明以源码为准，文档解释职责、约束和可观察结果。
 
@@ -17,7 +17,7 @@
 
 ## 内容备忘
 
-在 `docs/content/` 按 `src/content/` 的具体内容归属组织备忘。跨类别共享程序的目录入口和配方见 [common/README.md](content/common/README.md)。
+在 `docs/content/` 按 `packages/battle/src/content/` 的具体内容归属组织备忘。跨类别共享程序的目录入口和配方见 [common/README.md](content/common/README.md)。
 
 ### 子职业备忘
 
@@ -25,7 +25,7 @@
 
 ### 单内容备忘
 
-每项独立内容对应一篇 Markdown。例如 `src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
+每项独立内容对应一篇 Markdown。例如 `packages/battle/src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
 
 每篇建议 20～40 行，机制简单时可以更短。统一使用以下三个二级标题（没有额外取舍时简短说明，不为凑篇幅补造结论）：
 
@@ -33,4 +33,4 @@
 - **关键机制与依据**：按核心特殊语义组织，干员按天赋、技能及独有模组机制列项，每条给出最短可追溯出处（原表键、模板名、PRTS 或 Research）。公共规则引用其所属文档，不重复说明。
 - **取舍与未核实项**：说明影响战术建模的项目选择、证据边界及待补证点。
 
-内容备忘复用架构和研究文档的通用结论，保留具体内容的绑定依据；唯一的技术取证摘录归 Research，不因压缩备忘丢失。核心语义对应[代表场景](../test/README.md#content-四层验收)，不把全部已核实事实转换成测试清单，不链接具体测试行号。数值随原表解析，避免重复抄录成长表、源码或重型证据。复审先读对应备忘，遇到具体反证、相关配置版本变化或实现与记录冲突时再核查相应机制。
+内容备忘复用架构和研究文档的通用结论，保留具体内容的绑定依据；唯一的技术取证摘录归 Research，不因压缩备忘丢失。核心语义对应[代表场景](../packages/battle/test/README.md#content-四层验收)，不把全部已核实事实转换成测试清单，不链接具体测试行号。数值随原表解析，避免重复抄录成长表、源码或重型证据。复审先读对应备忘，遇到具体反证、相关配置版本变化或实现与记录冲突时再核查相应机制。

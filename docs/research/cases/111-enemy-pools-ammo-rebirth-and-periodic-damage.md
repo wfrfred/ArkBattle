@@ -4,7 +4,7 @@
 
 ## 1. 夺弹不等于静默扣弹（#17 反例）
 
-`enemy_10084_hlegle` 萨科塔之眼实际 Holder1911 `AmmoSkillCountModifier` `_consumeEventCount=true`、`_triggerConsumeEvent=false`。不能由第二个布尔推断真正扣弹不发布事件：当前 #102101 0x1811dc75e 传 true 给 ConsumeEventCount；false 只在 0x1811dc777 DiscardRemainingCount 分支读取，而本动作 `_discardRemainingCount=false`。#75096 取当前 counter；#97533 0x18106384f 写 m_eventCount，true 且正增量调用 OnEventCountConsumed，再同步持久黑板/耗尽。普通活动弹药的正额扣量及报告现 `src/core/unit/capability/skill/ammo.ts` 的 `consume(1)`/`check` 足够；不能把此样本加入 #17 的名义/实扣差异。选定的方法/常量及实际模板见 A 证据。
+`enemy_10084_hlegle` 萨科塔之眼实际 Holder1911 `AmmoSkillCountModifier` `_consumeEventCount=true`、`_triggerConsumeEvent=false`。不能由第二个布尔推断真正扣弹不发布事件：当前 #102101 0x1811dc75e 传 true 给 ConsumeEventCount；false 只在 0x1811dc777 DiscardRemainingCount 分支读取，而本动作 `_discardRemainingCount=false`。#75096 取当前 counter；#97533 0x18106384f 写 m_eventCount，true 且正增量调用 OnEventCountConsumed，再同步持久黑板/耗尽。普通活动弹药的正额扣量及报告现 `packages/battle/src/core/unit/capability/skill/ammo.ts` 的 `consume(1)`/`check` 足够；不能把此样本加入 #17 的名义/实扣差异。选定的方法/常量及实际模板见 A 证据。
 
 区分例：固定扣1的一笔需要实际后续报告，不能因配置上的 false 静默；丢弃全部未耗弹是不同入口。原生 RemainingCount getter 不主动判断 isAffecting，但非活动技能是否保有正余量需特定实例初始化/重置，尚未证明，不据此扩 Core。
 

@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[游击手](README.md) `char_4244_tocka`，普通战斗全部合法精英、等级、潜能、信赖，S1～S3 各 1～10 级。当前[原表](../../../../research/evidence/b6-skirmisher-20261211/tables.json)无上线模组、无专属召唤物。T2 的 mx 名称源于本体模板。见[实现](../../../../../src/content/operators/supporter/supportive-ranger/toska/unit.ts)及[个体验收](../../../../../test/content/operators/supporter/supportive-ranger/toska.test.js)。
+[游击手](README.md) `char_4244_tocka`，普通战斗全部合法精英、等级、潜能、信赖，S1～S3 各 1～10 级。当前[原表](../../../../research/evidence/b6-skirmisher-20261211/tables.json)无上线模组、无专属召唤物。T2 的 mx 名称源于本体模板。见[实现](../../../../../packages/battle/src/content/operators/supporter/supportive-ranger/toska/unit.ts)及[个体验收](../../../../../packages/battle/test/content/operators/supporter/supportive-ranger/toska.test.js)。
 
 ## 关键机制与依据
 

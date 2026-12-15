@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_423_blemsh`，普通战斗全养成、双天赋、三技能，GUA-Y（`uniequip_002_blemsh`）和 GUA-X（`uniequip_003_blemsh`）各三级。普攻范围为 1-1。一级模组遵循[守护者契约](README.md)，X 的加成要求输出治疗时目标生命比例严格低于一半。
-- [个人实现](../../../../../src/content/operators/defender/guardian/blemishine/unit.ts) · [个体验收](../../../../../test/content/operators/defender/guardian/blemishine.test.js) · [原表与默认装扮绑定](../../../../research/evidence/b3-guardian-20261211/README.md)。
+- [个人实现](../../../../../packages/battle/src/content/operators/defender/guardian/blemishine/unit.ts) · [个体验收](../../../../../packages/battle/test/content/operators/defender/guardian/blemishine.test.js) · [原表与默认装扮绑定](../../../../research/evidence/b3-guardian-20261211/README.md)。
 
 ## 关键机制与依据
 

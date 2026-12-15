@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/sarkaz-bloodline-parasite/parameters.ts)与[本体](../../../src/content/enemies/sarkaz-bloodline-parasite/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_9030_acpara`](../../research/evidence/enemy-e1-c-20261211/tables.json#L304)，等级 0，步行。来自 REBORN 主题池，候选抽选与投放归模式层。
+[参数](../../../packages/battle/src/content/enemies/sarkaz-bloodline-parasite/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/sarkaz-bloodline-parasite/unit.ts)支持卫戍协议 `V3_1_1` 非教学模式的 [`enemy_9030_acpara`](../../research/evidence/enemy-e1-c-20261211/tables.json#L304)，等级 0，步行。来自 REBORN 主题池，候选抽选与投放归模式层。
 
 ## 战斗行为
 
@@ -12,6 +12,6 @@
 
 死亡过滤与派生共用黑板 `Aura.enemy_key`，实际为 `enemy_1221_dzomg`，避免大君之赐递归派生。宿主有可继承路线时，在死亡位置立即生成[大君之赐](sarkaz-bloodline-warrior.md#大君造物)，无随机偏移。子体沿宿主路线继续，只登记最终等待，不阻塞波次。
 
-[召唤节点](../../research/evidence/enemy-e1-c-20261211/holder.json#L2983)启用障碍外召唤，通行掩码为 `WALK_ONLY`。死亡格不可步行时，项目从八邻格中选择距死亡位置最近的可步行格中心，同距按[避障函数](../../../src/core/unit/capability/locomotion/avoidance.ts#L28)的固定顺序取首个。没有可步行邻格则不生成。[原生召唤记录](../../research/evidence/managed-summons-20261122/README.md)未确定搜索范围和同距次序，八邻格选择是项目近似。
+[召唤节点](../../research/evidence/enemy-e1-c-20261211/holder.json#L2983)启用障碍外召唤，通行掩码为 `WALK_ONLY`。死亡格不可步行时，项目从八邻格中选择距死亡位置最近的可步行格中心，同距按[避障函数](../../../packages/battle/src/core/unit/capability/locomotion/avoidance.ts#L28)的固定顺序取首个。没有可步行邻格则不生成。[原生召唤记录](../../research/evidence/managed-summons-20261122/README.md)未确定搜索范围和同距次序，八邻格选择是项目近似。
 
-[玩法回归](../../../test/content/enemies/sarkaz-bloodline-parasite.test.js)
+[玩法回归](../../../packages/battle/test/content/enemies/sarkaz-bloodline-parasite.test.js)

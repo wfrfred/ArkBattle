@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 已接入两个技能、天赋及 HUN-X（`uniequip_002_snhunt`）三个阶段，标准编队装配。常驻弹匣由猎手分支持久的装填 Action 保存，不属于技能 AMMO；部署时满弹，退场结束宿主库存。
-- 验收：[猎手分支](../../../../../test/content/operators/sniper/hunter/hunter.test.js)、[雪猎测试](../../../../../test/content/operators/sniper/hunter/snow-hunter.test.js)。
+- 验收：[猎手分支](../../../../../packages/battle/test/content/operators/sniper/hunter/hunter.test.js)、[雪猎测试](../../../../../packages/battle/test/content/operators/sniper/hunter/snow-hunter.test.js)。
 
 ## 关键机制与依据
 

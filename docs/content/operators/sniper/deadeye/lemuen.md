@@ -4,7 +4,7 @@
 
 普通战斗支持 `char_4193_lemuen` 全部合法养成、三个技能各级、全潜能及 DEA-Y（`uniequip_002_lemuen`）、DEA-X（`uniequip_003_lemuen`）各三级。三个技能均可主动弃弹。瞄点、调度与轰炸使用弹道，无额外部署物。
 
-[分支契约](README.md) · [个人验收](../../../../../test/content/operators/sniper/deadeye/lemuen.test.js) · [原表与配置](../../../../research/evidence/b4-deadeye-20261211/tables.json)
+[分支契约](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/sniper/deadeye/lemuen.test.js) · [原表与配置](../../../../research/evidence/b4-deadeye-20261211/tables.json)
 
 ## 关键机制与依据
 

@@ -4,7 +4,7 @@
 
 - `char_337_utage`，武者；S1/S2、全精英天赋／特性及 SBL-X（`uniequip_002_utage`）全部阶段。分支普通禁疗和伤害输出回血、X 低血庇护按武者共享机制，原坚忍沿用标准坚忍。
 - 武者输出回血检查敌方，发生于 ON_OUTPUT_DAMAGE，早于目标接收（之后即使闪避、抵挡仍可回血）；见 [Case 28](../../../../research/cases/28-damage-hooks-and-event-granularity.md)。原坚忍每次 Effect Tick 按当前损失 HP 比例刷新。模组键 `10` 是共享庇护，个人冷血键 `11` 严格低血时提高攻防，达到门槛撤销，独立于原坚忍及庇护；原生为两份定期判定程序，依据[组件定位](../../../../research/evidence/operator-memo-bindings-20261208/utage.md)。
-- 验收：[宴测试](../../../../../test/content/operators/guard/soloblade/utage.test.js)、[武者分支](../../../../../test/content/operators/guard/soloblade/soloblade.test.js)。
+- 验收：[宴测试](../../../../../packages/battle/test/content/operators/guard/soloblade/utage.test.js)、[武者分支](../../../../../packages/battle/test/content/operators/guard/soloblade/soloblade.test.js)。
 
 ## 关键机制与依据
 

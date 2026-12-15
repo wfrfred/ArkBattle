@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_618_acrbot`，不屈者。支持普通战斗的各合法养成、双天赋、唯一技能 S1 各级和 UNY-X（`uniequip_002_acrbot`）各阶段。绝食和阻挡来源减伤见[分支契约](README.md)。原表没有 S2、S3 或专属召唤物。
-- 验收见[暴躁铁皮测试](../../../../../test/content/operators/defender/juggernaut/rage-ironhide.test.js)与[分支测试](../../../../../test/content/operators/defender/juggernaut/trait.test.js)。
+- 验收见[暴躁铁皮测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/rage-ironhide.test.js)与[分支测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/trait.test.js)。
 
 ## 关键机制与依据
 

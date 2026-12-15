@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/guard/lord/action.ts) 的 `hasTarget`、`selectTargets` 调用[公共近战选择](../../../../../src/content/common/targeting.ts)，地空选项仅用于范围补选。`prepare`、`definition`、`normalDefinition`、`impact` 组织锁定、整轮途径、命中与追踪弹。近战附件可检查原执行，独立弹道抵达时传空执行。仇白两剑、问雪和棘刺反击各自选敌。
-- [module.ts](../../../../../src/content/operators/guard/lord/module.ts) 的 `artsDamage` 和仇白延迟天赋共用 `artsAddition`，各自指定命中上下文。烈夏的 `rangeSpeed` 逐 Tick 统计根格，只保存是否达标。[仇白的个人模组](../../../../../src/content/operators/guard/lord/qiubai/module.ts)用 [contactAura](../../../../../src/content/common/aura.ts) 跟踪接触，S2、S3 切换形态时重新采样。`neuralDamage` 使用 [fromDamage](../../../../../src/content/common/effects/injury.ts)。
+- [action.ts](../../../../../packages/battle/src/content/operators/guard/lord/action.ts) 的 `hasTarget`、`selectTargets` 调用[公共近战选择](../../../../../packages/battle/src/content/common/targeting.ts)，地空选项仅用于范围补选。`prepare`、`definition`、`normalDefinition`、`impact` 组织锁定、整轮途径、命中与追踪弹。近战附件可检查原执行，独立弹道抵达时传空执行。仇白两剑、问雪和棘刺反击各自选敌。
+- [module.ts](../../../../../packages/battle/src/content/operators/guard/lord/module.ts) 的 `artsDamage` 和仇白延迟天赋共用 `artsAddition`，各自指定命中上下文。烈夏的 `rangeSpeed` 逐 Tick 统计根格，只保存是否达标。[仇白的个人模组](../../../../../packages/battle/src/content/operators/guard/lord/qiubai/module.ts)用 [contactAura](../../../../../packages/battle/src/content/common/aura.ts) 跟踪接触，S2、S3 切换形态时重新采样。`neuralDamage` 使用 [fromDamage](../../../../../packages/battle/src/content/common/effects/injury.ts)。
 
 ## 已接入干员
 
@@ -18,4 +18,4 @@
 
 ## 分支验收
 
-[L3 · lord.test.js](../../../../../test/content/operators/guard/lord/lord.test.js) 覆盖阻挡优先、远程衰减、X 同轮独立附伤、烈夏 Y 的固定格统计、Δ 的伤害基数和请求分类。仇白 Y 的地空接触和模式切换见[个人测试](../../../../../test/content/operators/guard/lord/qiubai.test.js)。
+[L3 · lord.test.js](../../../../../packages/battle/test/content/operators/guard/lord/lord.test.js) 覆盖阻挡优先、远程衰减、X 同轮独立附伤、烈夏 Y 的固定格统计、Δ 的伤害基数和请求分类。仇白 Y 的地空接触和模式切换见[个人测试](../../../../../packages/battle/test/content/operators/guard/lord/qiubai.test.js)。

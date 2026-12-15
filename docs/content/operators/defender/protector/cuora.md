@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_150_snakek`：普攻、防御专精、S1 防御力强化·β型、S2 壳状防御及 X 模组 `uniequip_002_snakek` 各级。天赋/S1 均 DEF 直接乘算，PRO-X 在当前实际阻挡至少一目标时追加 DEF，普通贡献相加。
-- 验收：[蛇屠箱测试](../../../../../test/content/operators/defender/protector/cuora.test.js)、[铁卫共享机制](../../../../../test/content/operators/defender/protector/trait.test.js)。
+- 验收：[蛇屠箱测试](../../../../../packages/battle/test/content/operators/defender/protector/cuora.test.js)、[铁卫共享机制](../../../../../packages/battle/test/content/operators/defender/protector/trait.test.js)。
 
 ## 关键机制与依据
 

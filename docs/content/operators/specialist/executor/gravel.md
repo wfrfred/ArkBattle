@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_237_gravel`，双段普攻、精英天赋、S1、S2 及 EXE-X（`uniequip_002_gravel`）三阶段。返费归[分支](../../../../../test/content/operators/specialist/executor/executor.test.js)。
-- 验收：[砾测试](../../../../../test/content/operators/specialist/executor/gravel.test.js)。
+- `char_237_gravel`，双段普攻、精英天赋、S1、S2 及 EXE-X（`uniequip_002_gravel`）三阶段。返费归[分支](../../../../../packages/battle/test/content/operators/specialist/executor/executor.test.js)。
+- 验收：[砾测试](../../../../../packages/battle/test/content/operators/specialist/executor/gravel.test.js)。
 
 ## 关键机制与依据
 

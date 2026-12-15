@@ -6,4 +6,4 @@
 
 普通弹速度 8，寿命 10 秒。每枚抵达时独立重查半径 0.5 的地空目标，忽略迷彩，造成物理溅射。Special 的 `Attack_2` 和随机偏移弹要求 `trap_pirene_func[enemy][real]`，本模式未见喷泉供给。
 
-[原表](../../research/evidence/enemy-e6-b-20261211/tables.json#L2930) · [Prefab](../../research/evidence/enemy-e6-b-20261211/config.json#L9541) · [弹道](../../research/evidence/enemy-e6-b-20261211/config.json#L22291) · [装配](../../../src/content/enemies/makeshift-catapult/unit.ts) · [回归](../../../test/content/enemies/makeshift-catapult.test.js)
+[原表](../../research/evidence/enemy-e6-b-20261211/tables.json#L2930) · [Prefab](../../research/evidence/enemy-e6-b-20261211/config.json#L9541) · [弹道](../../research/evidence/enemy-e6-b-20261211/config.json#L22291) · [装配](../../../packages/battle/src/content/enemies/makeshift-catapult/unit.ts) · [回归](../../../packages/battle/test/content/enemies/makeshift-catapult.test.js)

@@ -4,7 +4,7 @@
 
 普通战斗 `char_4042_lumen`，支持合法精英、等级、潜能、信赖、三个技能各 1–10 级，以及 WAH-X（`uniequip_002_lumen`）、WAH-Y（`uniequip_003_lumen`）各三级。无专属部署单位。
 
-[疗养师分支与一级模组](README.md) · [个人验收](../../../../../test/content/operators/medic/therapist/lumen.test.js) · [参数入口](../../../../../src/content/operators/medic/therapist/lumen/parameters.ts)
+[疗养师分支与一级模组](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/medic/therapist/lumen.test.js) · [参数入口](../../../../../packages/battle/src/content/operators/medic/therapist/lumen/parameters.ts)
 
 ## 关键机制与依据
 

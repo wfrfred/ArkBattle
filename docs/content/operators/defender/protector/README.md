@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- [公共单体近战攻击](../../../../../src/content/operators/common/attack.ts) 的 `createMeleeAttack` 为受支持的普通物理单目标近战构造器，采用公共阻挡优先选择、攻速周期及角色提供的动画时序；专属群攻、停止攻击与攻击替换由具体技能处理。
-- [trait.ts](../../../../../src/content/operators/defender/protector/trait.ts) 的 `blockedDefense(id, amount)` 在入场登记按当前实际阻挡关系动态取值的 DEF 贡献，增量为 0 时不安装。PRO-Y 直接解析标准属性，无额外共享 Hook。
+- [公共单体近战攻击](../../../../../packages/battle/src/content/operators/common/attack.ts) 的 `createMeleeAttack` 为受支持的普通物理单目标近战构造器，采用公共阻挡优先选择、攻速周期及角色提供的动画时序；专属群攻、停止攻击与攻击替换由具体技能处理。
+- [trait.ts](../../../../../packages/battle/src/content/operators/defender/protector/trait.ts) 的 `blockedDefense(id, amount)` 在入场登记按当前实际阻挡关系动态取值的 DEF 贡献，增量为 0 时不安装。PRO-Y 直接解析标准属性，无额外共享 Hook。
 - 后续支援机械部署额度、不同角色技能改变容量／范围及普通攻击时序，按实际内容核实，不在共享普通攻击内推断其特化。
 
 ## 已接入干员
@@ -20,4 +20,4 @@
 
 ## 分支验收
 
-- [铁卫 L3](../../../../../test/content/operators/defender/protector/trait.test.js)：X 的实际阻挡条件与单次 DEF 增益；Y 为标准属性配置，参见角峰备忘的接入和参数验收，无独立 Y 机制测试。
+- [铁卫 L3](../../../../../packages/battle/test/content/operators/defender/protector/trait.test.js)：X 的实际阻挡条件与单次 DEF 增益；Y 为标准属性配置，参见角峰备忘的接入和参数验收，无独立 Y 机制测试。

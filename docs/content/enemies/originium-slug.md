@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/originium-slug/parameters.ts)与[本体](../../../src/content/enemies/originium-slug/unit.ts)支持 `enemy_1007_slime` 的普通步行配置。[出兵与接战验收](../../../test/content/enemies.test.js)选取 `level_act3autochess_01` 首波首动作的两只等级 0 源石虫，验证受阻攻击与解除后的行进。
+[参数](../../../packages/battle/src/content/enemies/originium-slug/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/originium-slug/unit.ts)支持 `enemy_1007_slime` 的普通步行配置。[出兵与接战验收](../../../packages/battle/test/content/enemies.test.js)选取 `level_act3autochess_01` 首波首动作的两只等级 0 源石虫，验证受阻攻击与解除后的行进。
 
 ## 关键机制与依据
 

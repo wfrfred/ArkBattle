@@ -12,6 +12,8 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 
 ## 项目分层
 
+[战斗包](../../packages/battle/)包含 Data、Content 和 Core。[表现包](../../packages/web/)通过 `arkbattle-web/integration` 读取引擎的公开状态和事件，棋盘和可选 Spine 入口可单独使用。[单场沙盒](../../apps/sandbox/)依赖两个包，负责场景装配、输入策略和交互。两库均可由仓库外的玩法项目独立消费。
+
 | 层次 | 输入 | 输出与职责 |
 | --- | --- | --- |
 | Data | 原始资料 | 原表读取、通用格式校验、选择、覆写和转换 |

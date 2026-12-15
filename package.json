@@ -1,47 +1,41 @@
 {
-    "name": "arkbattle",
+    "name": "arkbattle-workspace",
     "version": "0.1.0",
     "private": true,
-    "description": "A deterministic Arknights battle simulation engine.",
     "license": "GPL-3.0-or-later",
     "type": "module",
-    "exports": {
-        "./core/*": "./dist/core/*",
-        "./content/*": "./dist/content/*",
-        "./data/*": "./dist/data/*"
-    },
-    "files": [
-        "dist"
+    "workspaces": [
+        "packages/battle",
+        "packages/web",
+        "apps/sandbox"
     ],
     "scripts": {
-        "build": "tsc -p tsconfig.json",
-        "prepack": "npm run build",
-        "pretest": "npm run build",
-        "test": "node --test --test-concurrency=4 \"test/**/*.test.js\"",
-        "prebench": "npm run build",
-        "bench": "node --expose-gc bench/core/run.mjs",
-        "bench:check": "npm run build && node --expose-gc --test bench/core/core.test.mjs",
-        "bench:collections": "node --expose-gc bench/collections/micro.mjs",
-        "bench:collections:check": "node --test bench/collections/candidates/*.test.mjs",
-        "bench:collections:record": "npm run build && node bench/collections/trace/record.mjs",
-        "bench:collections:replay": "node --expose-gc bench/collections/trace/replay.mjs",
-        "bench:collections:trace:check": "npm run build && node --test bench/collections/trace/*.test.mjs",
-        "typecheck": "tsc -p tsconfig.json --noEmit",
-        "lint": "eslint src --max-warnings=0",
-        "lint:fix": "eslint src --fix --max-warnings=0",
-        "format": "prettier --write \"src/**/*.ts\" eslint.config.mjs .prettierrc.json package.json tsconfig.json",
-        "format:check": "prettier --check \"src/**/*.ts\" eslint.config.mjs .prettierrc.json package.json tsconfig.json",
-        "check": "npm run lint && npm run format:check && npm run typecheck"
+        "build": "npm run build --workspaces",
+        "build:libs": "npm run build -w arkbattle -w arkbattle-web",
+        "predev": "npm run build:libs",
+        "dev": "npm run dev -w arkbattle-sandbox --",
+        "preview": "npm run preview -w arkbattle-sandbox --",
+        "test": "npm test --workspaces",
+        "lint": "npm run lint --workspaces",
+        "lint:fix": "npm run lint --workspaces -- --fix",
+        "typecheck": "npm run build:libs && npm run typecheck -w arkbattle-sandbox",
+        "format": "npm run format -w arkbattle && prettier --write package.json tsconfig.base.json .prettierrc.json",
+        "format:check": "npm run format:check -w arkbattle && prettier --check package.json tsconfig.base.json .prettierrc.json",
+        "check": "npm run typecheck && npm run lint && npm run format:check",
+        "bench": "npm run bench -w arkbattle --",
+        "bench:check": "npm run bench:check -w arkbattle --",
+        "bench:collections": "npm run bench:collections -w arkbattle --",
+        "bench:collections:check": "npm run bench:collections:check -w arkbattle --",
+        "bench:collections:record": "npm run bench:collections:record -w arkbattle --",
+        "bench:collections:replay": "npm run bench:collections:replay -w arkbattle --",
+        "bench:collections:trace:check": "npm run bench:collections:trace:check -w arkbattle --"
     },
     "engines": {
         "node": "^22.13.0 || >=24.0.0"
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
-        "@stylistic/eslint-plugin": "5.10.0",
-        "@types/node": "^26.6.4",
         "eslint": "10.12.0",
-        "eslint-config-prettier": "10.1.8",
         "prettier": "3.9.9",
         "typescript": "npm:@typescript/typescript6@^6.0.2",
         "typescript-eslint": "8.71.1"

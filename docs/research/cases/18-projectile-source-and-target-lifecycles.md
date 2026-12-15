@@ -94,7 +94,7 @@ SetDisappeared 自身还会同步派发事件和 Buff 回调。具体 Content �
 需要区分底层字段覆盖范围和实际机制需求，不能按敌人种类给消失能力列固定名单。
 
 - **底层声明：** `isDisappeared` 的 backing field 定义在 BObject，见 [BObject.json](../evidence/blocking-native-20261023/competition/BObject.json)；Character 和 Enemy 分别声明自己的 `OnDisappearChanged` 覆盖，见同批次的 [Character.json](../evidence/blocking-native-20261023/modes/Character.json) 和 [Enemy.json](../evidence/blocking-native-20261023/modes/Enemy.json)。字段和响应入口广泛存在，不证明每个继承者都有实际切换场景，也不能把 Enemy 的 DisappearState 行为推广到 Character。
-- **实际使用：** 普通敌人可以因关卡路线的 DISAPPEAR 指令使用消失，不要求该敌人具有专属消失技能。仓库六份关卡 fixture 中，[level_act1autochess_h07_02.json](../../../test/fixtures/arknights/level_act1autochess_h07_02.json) 的普通波次明确引用六条带 DISAPPEAR 的路线，涉及 `enemy_1427_lrnazg`、`enemy_1430_lrrook`、`enemy_1042_frostd` 三种配置、七个计划出生实例。其中五条还有 APPEAR_AT_POS，route 4 没有，不将全部六条概括为完整消失／出现对。
+- **实际使用：** 普通敌人可以因关卡路线的 DISAPPEAR 指令使用消失，不要求该敌人具有专属消失技能。仓库六份关卡 fixture 中，[level_act1autochess_h07_02.json](../../../packages/battle/test/fixtures/arknights/level_act1autochess_h07_02.json) 的普通波次明确引用六条带 DISAPPEAR 的路线，涉及 `enemy_1427_lrnazg`、`enemy_1430_lrrook`、`enemy_1042_frostd` 三种配置、七个计划出生实例。其中五条还有 APPEAR_AT_POS，route 4 没有，不将全部六条概括为完整消失／出现对。
 - **关卡机制也可施加：** PRTS 社区资料 [TO-6 最难坦诚](https://prts.wiki/w/TO-6_最难坦诚) 的兔子洞说明，进入入口的地面敌方单位在延迟后进入消失状态，再经出口及其预设路线出现。这进一步说明使用需求可以由外部机制决定，而非单位固有种类决定。查阅日期：2026-11-05。
 - **非路线触发的正例：** “越长尘”（SH16，`enemy_1302_ymtro_2`）装载乘客时令其消失，卸载时设置位置并取消消失。社区资料提供线索，本机配置及直接 native 调用已在下节闭合。该例不证明乘客没有路线，而是证明消失切换可由路线之外的业务控制。
 

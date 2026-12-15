@@ -14,7 +14,7 @@ siteCondition 是单个条件身份或 null，null 不等于普通场地条件�
 
 ## 地形控制器
 
-控制器使用 `Definition<TerrainControllerState, null>` 表达独立的全场效果，开场通过 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `initialEffects`，由 Battle 安装；运行中通过 `effect.install(battle, null, definition, initial)` 安装，此时显式提供完整 Initial。Content 的 [地形控制器工厂](../../src/content/terrain/controller.ts) 提供具体程序；indices 为 null 时扫描全部对应地形，数组时仅扫描指定地块。宿主修正中无对应修正的字段为 null。控制器沿用 [Effect](effect.md) 的登记、状态修改、启停、推进和移除，并可作为其他 Effect 的 Lifetime 依赖，不另建生命周期协议。控制器使用独立的 `terrain/<kind>/controller` 机制 ID，不与宿主 Effect 共用 ID，也不以关卡原始配置的标识覆写机制 ID。
+控制器使用 `Definition<TerrainControllerState, null>` 表达独立的全场效果，开场通过 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `initialEffects`，由 Battle 安装；运行中通过 `effect.install(battle, null, definition, initial)` 安装，此时显式提供完整 Initial。Content 的 [地形控制器工厂](../../packages/battle/src/content/terrain/controller.ts) 提供具体程序；indices 为 null 时扫描全部对应地形，数组时仅扫描指定地块。宿主修正中无对应修正的字段为 null。控制器沿用 [Effect](effect.md) 的登记、状态修改、启停、推进和移除，并可作为其他 Effect 的 Lifetime 依赖，不另建生命周期协议。控制器使用独立的 `terrain/<kind>/controller` 机制 ID，不与宿主 Effect 共用 ID，也不以关卡原始配置的标识覆写机制 ID。
 
 ## 地形接触与调度
 
@@ -39,6 +39,6 @@ walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定
 - 活性源石 HP 周期伤害为 ENVIRONMENT，敌方深水为 DAMAGE；均禁本笔 HIT 而保留正常接收／Applied，不把地形、无来源或周期一概等同流失，见 [Resource](resource.md)。
 - 子 Effect 因 `CLEARED` 结束时，控制器只撤销指向该实例的接触记录；下次 Tick 若仍满足地形接触资格便重新安装，重置实例状态、计时。普通净化（PURIFIED／Anti）、自然到期及其他结束原因不自动撤销接触记录，连续的同参数接触不重新施加已经结束的子项；新的实际接触仍按地形原规则处理。不重播 Unit 入场或新增 Core 通知。
 - 停用控制器时，`onDisable` 清除接触记录并撤销烟雾、隐匿模块、优化模块、沼泽与深水的接触 Effect。接触 Effect 还绑定控制器 Lifetime，控制器移除时仍存续的依赖在依赖结算阶段结束。活性源石的 Effect 与优化模块发放的加速不绑定控制器 Lifetime，离格、控制器停用或移除后保留，按自身期限结束。
-- 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。控制器只在同步移除期间登记当前坠落者的接触。死亡派生在 removing 中用 [isFalling](../../src/content/terrain/controller.ts) 区分坠落与同格的其他死亡，不按击杀者推断。
+- 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。控制器只在同步移除期间登记当前坠落者的接触。死亡派生在 removing 中用 [isFalling](../../packages/battle/src/content/terrain/controller.ts) 区分坠落与同格的其他死亡，不按击杀者推断。
 
 各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](semantics.md)，独立结果的集中验收见 [Verification](verification.md)。

@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗全部合法养成、潜能、三技能及 BLS-X／Y 三级，含 S2 夜灯。共性见[护佑者](README.md)，个人验收见 [L4](../../../../../test/content/operators/supporter/abjurer/silence-the-paradigmatic.test.js)。
+普通战斗全部合法养成、潜能、三技能及 BLS-X／Y 三级，含 S2 夜灯。共性见[护佑者](README.md)，个人验收见 [L4](../../../../../packages/battle/test/content/operators/supporter/abjurer/silence-the-paradigmatic.test.js)。
 
 ## 关键机制与依据
 

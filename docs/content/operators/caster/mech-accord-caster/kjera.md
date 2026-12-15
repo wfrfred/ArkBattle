@@ -4,7 +4,7 @@
 
 - `char_4013_kjera`：普攻、低眉、攻击力强化·γ（S1）、心随意动（S2）及 FUN-Y `uniequip_002_kjera` 一至三级。普通攻击与 S1 使用驭械分支的本体和单浮游弹道；S1 仅增加 ATK，不切换或重置攻击。
 - 沿用驭械分支的发射叠层、目标选择和弹道运输；FUN-Y 增加叠层上限及浮游最大倍率，按原表 cap 截断而非只取叠层数。
-- 验收：[耶拉测试](../../../../../test/content/operators/caster/mech-accord-caster/kjera.test.js)、[驭械共享测试](../../../../../test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
+- 验收：[耶拉测试](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/kjera.test.js)、[驭械共享测试](../../../../../packages/battle/test/content/operators/caster/mech-accord-caster/mech-accord-caster.test.js)。
 
 ## 关键机制与依据
 

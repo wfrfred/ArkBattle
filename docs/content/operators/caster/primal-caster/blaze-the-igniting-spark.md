@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗的 `char_1040_blaze2`，覆盖各精英阶段、潜能、信赖、三个技能的全部合法等级，以及 PRI-X / PRI-Y 各三级。没有独立召唤物。见[原表](../../../../research/evidence/b5-primal-caster-20261211/tables.json)、[分支契约](README.md)与[个人验收](../../../../../test/content/operators/caster/primal-caster/blaze-the-igniting-spark.test.js)。
+普通战斗的 `char_1040_blaze2`，覆盖各精英阶段、潜能、信赖、三个技能的全部合法等级，以及 PRI-X / PRI-Y 各三级。没有独立召唤物。见[原表](../../../../research/evidence/b5-primal-caster-20261211/tables.json)、[分支契约](README.md)与[个人验收](../../../../../packages/battle/test/content/operators/caster/primal-caster/blaze-the-igniting-spark.test.js)。
 
 ## 关键机制与依据
 

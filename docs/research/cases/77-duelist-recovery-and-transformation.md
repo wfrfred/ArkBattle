@@ -35,6 +35,6 @@ SwitchMode 加时限 Buff 后切 mode 2、重启 FSM。表定时长为此模式�
 
 ## 项目落点与可区分验收
 
-- 非阻挡时将现有决战者共享程序中对 recoveryMultiplier 的贡献改为 addition。若再加同一属性的 addition +0.5，X 的正确倍率为 0.7；原实现的乘区会得到 0.3。保持独立速度贡献、许可、技能期间阻回、换速绝对已过时长及清除零倍率计时器由既有 Core 负责。Y 的条件 ATK、DEF 使用相同阻挡谓词，普通门禁与倍率任选装配。[分支现状](../../../src/content/operators/defender/duelist/trait.ts) · [Core 四段属性](../../../src/core/common/modifier.ts) · [SP 操作](../../../src/core/unit/capability/skill/sp.ts)
+- 非阻挡时将现有决战者共享程序中对 recoveryMultiplier 的贡献改为 addition。若再加同一属性的 addition +0.5，X 的正确倍率为 0.7；原实现的乘区会得到 0.3。保持独立速度贡献、许可、技能期间阻回、换速绝对已过时长及清除零倍率计时器由既有 Core 负责。Y 的条件 ATK、DEF 使用相同阻挡谓词，普通门禁与倍率任选装配。[分支现状](../../../packages/battle/src/content/operators/defender/duelist/trait.ts) · [Core 四段属性](../../../packages/battle/src/core/common/modifier.ts) · [SP 操作](../../../packages/battle/src/core/unit/capability/skill/sp.ts)
 - S2 用外部增挡令森蚺同时挡住两敌，先对第一敌施加他人有限晕，再开技。两敌立刻均受森蚺控制；解除第一敌只撤森蚺的来源，第二敌维持；第一敌重入后获得新 Ref。令某敌免疫或让森蚺自己眩晕，分别验证效力和阻挡关系。普通挥斧仍只产生一次物理输出。
 - S3 按钮被受理后即可观测增挡、HP 自然回复及短免疫；45F 后检查第一斧的动作模式，远早于技能期满时的控制不能享受变身免疫。计时期满，检查普通模式、独立晕眩和属性源清理。变身中撤退、重部署后不得承接旧增益。以上为研究验收设计，未运行模拟器。

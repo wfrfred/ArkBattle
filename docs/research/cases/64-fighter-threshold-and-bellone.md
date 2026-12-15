@@ -31,4 +31,4 @@
 
 [Deployment](../../architecture/deployment.md#特殊移动) 已能生成新身份、同卡关联及 entered。HP 比例可由 Content 在新宿主做调整；[Occupancy](../../architecture/occupancy.md) 的 OCCUPANT 足以排他占原格并与 SUPPORT 共存。平台消费属于平台自身的回调，Content 可在移动前向该平台的业务状态登记本次离场 Ref，消费时按该实例排除、随后清标记；这一组合不要求新增 Core 平台事件。
 
-[Skill.resume](../../architecture/skill.md#接续-time-激活) 为新宿主建立已付费技能的 TIME 激活，取保存的已过时间、剩余时间和本轮状态。普通 `activate({requirement:0,cost:0})` 仍会写 SKILL_ACTIVATED、派 activationStarted、若存在 SP 再派 spPaid(0) 并调 onStart，因此接续使用专门的 onResume。跨多次移动沿用各次保存的同一轮业务记录，持续程序绑定到当前宿主所持的新 Activation Ref，牵绊的生命周期由角色记录管理。[当前操作](../../../src/core/unit/capability/skill/operations.ts)
+[Skill.resume](../../architecture/skill.md#接续-time-激活) 为新宿主建立已付费技能的 TIME 激活，取保存的已过时间、剩余时间和本轮状态。普通 `activate({requirement:0,cost:0})` 仍会写 SKILL_ACTIVATED、派 activationStarted、若存在 SP 再派 spPaid(0) 并调 onStart，因此接续使用专门的 onResume。跨多次移动沿用各次保存的同一轮业务记录，持续程序绑定到当前宿主所持的新 Activation Ref，牵绊的生命周期由角色记录管理。[当前操作](../../../packages/battle/src/core/unit/capability/skill/operations.ts)

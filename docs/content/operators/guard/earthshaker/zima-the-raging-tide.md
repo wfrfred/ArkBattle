@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[实现](../../../../../src/content/operators/guard/earthshaker/zima-the-raging-tide/)支持 `char_1051_headb2` 普通战斗的合法养成、潜能、三技能各档、无模组及 HMR-X（`uniequip_002_headb2`）三级。使用标准部署卡，无编队效果。高台冲击为延迟效果，无专属召唤物。见[分支契约](README.md)与 [L4 验收](../../../../../test/content/operators/guard/earthshaker/zima-the-raging-tide.test.js)。
+[实现](../../../../../packages/battle/src/content/operators/guard/earthshaker/zima-the-raging-tide/)支持 `char_1051_headb2` 普通战斗的合法养成、潜能、三技能各档、无模组及 HMR-X（`uniequip_002_headb2`）三级。使用标准部署卡，无编队效果。高台冲击为延迟效果，无专属召唤物。见[分支契约](README.md)与 [L4 验收](../../../../../packages/battle/test/content/operators/guard/earthshaker/zima-the-raging-tide.test.js)。
 
 ## 关键机制与依据
 

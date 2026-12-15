@@ -12,16 +12,16 @@
 
 | 需要哪类机制 | 从这里找 |
 | --- | --- |
-| 控制异常、抵抗、免疫、Anti | [abnormal/index.ts](../../../../src/core/effects/abnormal/index.ts) |
-| 保护、无敌、不死、禁疗选择等 | [protection/index.ts](../../../../src/core/effects/protection/index.ts) |
-| 来源伤害增幅、受击脆弱 | [damage.ts](../../../../src/core/effects/damage.ts) |
-| 标准属性竞争效果 | [attribute.ts](../../../../src/core/effects/attribute.ts) |
-| 隐匿、迷彩与受选限制 | [visibility.ts](../../../../src/core/effects/visibility.ts) |
-| 元素损伤与爆发相关标准效果 | [elemental/](../../../../src/core/effects/elemental/) |
-| 起飞 | [liftoff.ts](../../../../src/core/effects/liftoff.ts) |
-| 依生命比例计算的属性增益 | [berserk.ts](../../../../src/core/effects/berserk.ts) |
+| 控制异常、抵抗、免疫、Anti | [abnormal/index.ts](../../../../packages/battle/src/core/effects/abnormal/index.ts) |
+| 保护、无敌、不死、禁疗选择等 | [protection/index.ts](../../../../packages/battle/src/core/effects/protection/index.ts) |
+| 来源伤害增幅、受击脆弱 | [damage.ts](../../../../packages/battle/src/core/effects/damage.ts) |
+| 标准属性竞争效果 | [attribute.ts](../../../../packages/battle/src/core/effects/attribute.ts) |
+| 隐匿、迷彩与受选限制 | [visibility.ts](../../../../packages/battle/src/core/effects/visibility.ts) |
+| 元素损伤与爆发相关标准效果 | [elemental/](../../../../packages/battle/src/core/effects/elemental/) |
+| 起飞 | [liftoff.ts](../../../../packages/battle/src/core/effects/liftoff.ts) |
+| 依生命比例计算的属性增益 | [berserk.ts](../../../../packages/battle/src/core/effects/berserk.ts) |
 
-**范例**：[极光 talent.ts](../../../../src/content/operators/defender/duelist/aurora/talent.ts) 组合标准异常 `disarm` 与个体恢复效果，展示标准身份和个体机制的分工。
+**范例**：[极光 talent.ts](../../../../packages/battle/src/content/operators/defender/duelist/aurora/talent.ts) 组合标准异常 `disarm` 与个体恢复效果，展示标准身份和个体机制的分工。
 
 高频误区：重建同名私有标准效果；用一个字符串代替机制身份、竞争组和实例身份。
 
@@ -45,7 +45,7 @@ battle = installed.state;
 
 `enabled` 表达启用意图。`resistable` 由施加机制指定，表示本次施加能否被抵抗，安装后固定，与目标当前有无抵抗无关。`durable` 决定普通清洗时是否保留。无来源、依赖或期限时分别传 `null`、空数组或无限期限。
 
-**范例**：[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的完整周期 Effect、精确宿主、初始相位、独立来源和六字段安装。
+**范例**：[深巡 talent.ts](../../../../packages/battle/src/content/operators/defender/sentry-protector/underflow/talent.ts) 的完整周期 Effect、精确宿主、初始相位、独立来源和六字段安装。
 
 高频误区：已知首采样仍先写无效 null/0 再补写；把无限期或光环子项一律标耐久，或者把来源自动当作依赖。
 
@@ -55,7 +55,7 @@ battle = installed.state;
 2. 对 EXTEND，先确定实际机制保留哪些事实：首采样保留型让 Definition/initializer 捕获完整事实；重施刷新型通过合法的精确实例读取和写回更新必要字段，保留规定的周期与来源。
 3. 使用精确 Definition 对象恢复私有类型：`effects.get(battle, reference, definition)`；需要刷新的旧实例应使用已配对的稳定定义或机制声明方提供的合法类型守卫。详见 [Effect 类型恢复](../../../../docs/architecture/effect.md#2-definition实例与泛型)。
 
-**范例**：[公共 poison.ts](../../../../src/content/common/effects/poison.ts) 展示首采样、EXTEND 与周期相位；与[奥斯塔备忘](../../../../docs/content/operators/sniper/spreadshooter/aosta.md) 的重施刷新语义对照，按机制选择不同写法。
+**范例**：[公共 poison.ts](../../../../packages/battle/src/content/common/effects/poison.ts) 展示首采样、EXTEND 与周期相位；与[奥斯塔备忘](../../../../docs/content/operators/sniper/spreadshooter/aosta.md) 的重施刷新语义对照，按机制选择不同写法。
 
 高频误区：用 ID 排序决定业务优先级；把 EXTEND 首采样当作所有周期效果规则；合并返回旧实例时用新创建的同 ID Definition 断言其私有状态。
 
@@ -65,7 +65,7 @@ battle = installed.state;
 2. `onTick` 维护期限之外的业务（如周期相位），依据机制选择首击、周期、期满顺序及缩放；先提交已消费/阶段事实，再发可能同步重入的后继。依赖最新资格时按精确 Ref 重读战斗事实。
 3. 光环按入场采样、空间接触、动态资格或独立残留选择配方。接触记忆、普通净化和全量清洗重连按公共目录及 Effect 契约；区域场依据自己的时钟和所属关系。
 
-**范例**：[收割者 recovery.ts](../../../../src/content/operators/guard/reaper/recovery.ts) 展示精确 Effect Ref、实例 Hook ID、启停对称撤销与同步重入；[凯瑟琳装置 effect.ts](../../../../src/content/operators/supporter/artificer/catherine/summons/shield/effect.ts) 可进一步看子屏障依赖的建立与清理。
+**范例**：[收割者 recovery.ts](../../../../packages/battle/src/content/operators/guard/reaper/recovery.ts) 展示精确 Effect Ref、实例 Hook ID、启停对称撤销与同步重入；[凯瑟琳装置 effect.ts](../../../../packages/battle/src/content/operators/supporter/artificer/catherine/summons/shield/effect.ts) 可进一步看子屏障依赖的建立与清理。
 
 高频误区：派生 Hook 启停 ID 不一致；按旧对象继续可能已取消的后继；在普通净化后自动重装或借 Unit 入场重播模拟清洗重连。
 
@@ -74,6 +74,6 @@ battle = installed.state;
 1. 标准竞争/免疫归 L1，公共附着配方归 L2，分支共有行为归 L3，实际个体资格、采样或结束差异归 L4。
 2. 每项独立的重要语义选一个最小代表场景。清理或恢复属于该语义时，在同一场景中验证结果。同步更新对应公共设施文档、分支 README 或个体备忘。
 
-**范例**：[公共 aura 测试](../../../../test/content/common/aura.test.js)、[深巡 L4](../../../../test/content/operators/defender/sentry-protector/underflow.test.js)，观察共有附着契约与个体输出的不同验收职责。
+**范例**：[公共 aura 测试](../../../../packages/battle/test/content/common/aura.test.js)、[深巡 L4](../../../../packages/battle/test/content/operators/defender/sentry-protector/underflow.test.js)，观察共有附着契约与个体输出的不同验收职责。
 
 高频误区：为字段和竞争组配置逐项加静态矩阵；每增加一种内容配方就扩充 Skill 清单。

@@ -99,7 +99,7 @@ Hitbox Definition 保存单个静态 Shape，State 为空，不复制几何或�
 
 ## Range
 
-[Range](../../src/core/unit/capability/range/index.ts) 表示单位自身持续的格状攻击范围。Definition.tiles 为本次配置的默认基础范围，State.tiles 为当前模式的**基础**范围，两者均为朝 RIGHT 的相对格坐标序列。初始化取 Definition 的值，无独立 Initial；另初始化 `forwardExtend` Attribute，底值 0、范围无上下限，不新增必填 Definition 字段。通过 `setForwardExtendContribution`／`removeForwardExtendContribution`、`setForwardExtendRange`／`clearForwardExtendRange` 及 `resolveForwardExtend` 操作与查询；采用静态 Modifier。每个单位独立保存基础范围与扩展贡献，没有此 Capability 便没有这一范围事实；空数组是显式空范围。初始化和写入均校验格坐标为安全整数对。
+[Range](../../packages/battle/src/core/unit/capability/range/index.ts) 表示单位自身持续的格状攻击范围。Definition.tiles 为本次配置的默认基础范围，State.tiles 为当前模式的**基础**范围，两者均为朝 RIGHT 的相对格坐标序列。初始化取 Definition 的值，无独立 Initial；另初始化 `forwardExtend` Attribute，底值 0、范围无上下限，不新增必填 Definition 字段。通过 `setForwardExtendContribution`／`removeForwardExtendContribution`、`setForwardExtendRange`／`clearForwardExtendRange` 及 `resolveForwardExtend` 操作与查询；采用静态 Modifier。每个单位独立保存基础范围与扩展贡献，没有此 Capability 便没有这一范围事实；空数组是显式空范围。初始化和写入均校验格坐标为安全整数对。
 
 `setTiles` 返回普通 Change，只替换当前基础格，不修改 Definition 或 forwardExtend。恢复默认基础范围由具体程序显式以 `unit.definition.range.tiles` 写回；不依据技能开启、Action 启动／取消、冷却或控制状态自动改变范围，不保存覆盖历史，也不派发 UI Event。已确认的持续模式切换由 Content 在实际切换时发布，单次施法、溅射或弹道范围则由相应程序直接提供，不占用单位 Range。`hasRangeDefinition` 可在尚未构造单位时收窄实际 Definition，`hasRange` 收窄已装配的单位。
 

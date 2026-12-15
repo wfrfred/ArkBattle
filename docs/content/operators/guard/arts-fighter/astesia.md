@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_274_astesi`，术战者；S1/S2，天赋及 Y 模组 `uniequip_002_astesi` 全部阶段。S1 为普通时限攻防增益。
-- 验收：[星极测试](../../../../../test/content/operators/guard/arts-fighter/astesia.test.js)、[术战者分支](../../../../../test/content/operators/guard/arts-fighter/arts-fighter.test.js)。
+- 验收：[星极测试](../../../../../packages/battle/test/content/operators/guard/arts-fighter/astesia.test.js)、[术战者分支](../../../../../packages/battle/test/content/operators/guard/arts-fighter/arts-fighter.test.js)。
 
 ## 关键机制与依据
 

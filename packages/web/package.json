@@ -1,0 +1,55 @@
+{
+    "name": "arkbattle-web",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Controlled 3D battlefield, ArkBattle integration and optional Spine rendering.",
+    "license": "GPL-3.0-or-later",
+    "type": "module",
+    "main": "./dist/lib/index.js",
+    "module": "./dist/lib/index.js",
+    "types": "./dist/lib/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/lib/index.d.ts",
+            "import": "./dist/lib/index.js"
+        },
+        "./integration": {
+            "types": "./dist/lib/integration.d.ts",
+            "import": "./dist/lib/integration.js"
+        },
+        "./spine": {
+            "types": "./dist/lib/spine.d.ts",
+            "import": "./dist/lib/spine.js"
+        }
+    },
+    "files": [
+        "dist/lib"
+    ],
+    "scripts": {
+        "build": "vite build && tsc -p tsconfig.json",
+        "prepack": "npm run build",
+        "pretest": "npm run build",
+        "test": "node --test test/*.test.mjs",
+        "lint": "eslint src --max-warnings=0",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "check": "npm run lint && npm run typecheck && npm test"
+    },
+    "peerDependencies": {
+        "arkbattle": "0.1.0",
+        "three": "^0.175.0"
+    },
+    "peerDependenciesMeta": {
+        "arkbattle": {
+            "optional": true
+        }
+    },
+    "dependencies": {
+        "@types/three": "^0.175.0"
+    },
+    "devDependencies": {
+        "arkbattle": "0.1.0",
+        "three": "^0.175.0",
+        "typescript": "^5.8.2",
+        "vite": "^6.2.5"
+    }
+}

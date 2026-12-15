@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-[参数](../../../src/content/enemies/ghost-leader/parameters.ts)与[本体](../../../src/content/enemies/ghost-leader/unit.ts)支持 `enemy_1026_aghost` 的普通步行配置。本体保留攻击力，不读取攻击时钟。[验收](../../../test/content/enemies/ghost-leader.test.js)移除资料中的攻速与攻击间隔，验证仍能出生、通过有空余阻挡容量的友方且不攻击。
+[参数](../../../packages/battle/src/content/enemies/ghost-leader/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/ghost-leader/unit.ts)支持 `enemy_1026_aghost` 的普通步行配置。本体保留攻击力，不读取攻击时钟。[验收](../../../packages/battle/test/content/enemies/ghost-leader.test.js)移除资料中的攻速与攻击间隔，验证仍能出生、通过有空余阻挡容量的友方且不攻击。
 
 ## 关键机制与依据
 

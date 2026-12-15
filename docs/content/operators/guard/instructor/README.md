@@ -8,10 +8,10 @@
 
 ## 共享程序与边界
 
-- [trait.ts](../../../../../src/content/operators/guard/instructor/trait.ts) 的 `unblockedAttack` 在来源公式阶段按当前自身阻挡关系判定非 LOSS 伤害的攻击力倍率；数值随实际特性配置，具体攻击、选择和技能模式仍归个体。
-- [mode-aura.ts](../../../../../src/content/operators/guard/instructor/mode-aura.ts) 的 `createModeAura` 在宿主入场时安装普通接触光环及所配置的强化光环（默认仅启用普通光环），由技能切换时按 Definition 身份先停用旧模式，再启用新模式。具体接触范围、接收资格、竞争分组与动态采样归各自天赋，接触生命周期仍由公共 `contactAura` 管理；奥尔佳 S1 不配置强化光环。帕拉斯 S3 的受益者转移与同源压制归[技能自身](pallas.md)，沿用公共接触生命周期。
-- [placement.ts](../../../../../src/content/operators/guard/instructor/placement.ts) 的 `resolvePlacement` 按 `buildable_type` 追加部署类型，Unit 与 Card 使用同一有效许可。其他隐藏天赋也可用键 10，例如诗怀雅的回技。
-- 诗怀雅普通攻击及同义技能攻击模式、帕拉斯选用 S2 或 S3 时的普攻使用[公共单体近战攻击](../../../../../src/content/operators/common/attack.ts)；奥尔佳精英／领袖优先是个人选敌，沿用 [targeting.ts](../../../../../src/content/common/targeting.ts) 的 `melee` 作为后备。帕拉斯 S1 在同一近战普攻槽选普通或连击行为，S2 的眩晕和 S3 的多目标由各技能处理。
+- [trait.ts](../../../../../packages/battle/src/content/operators/guard/instructor/trait.ts) 的 `unblockedAttack` 在来源公式阶段按当前自身阻挡关系判定非 LOSS 伤害的攻击力倍率；数值随实际特性配置，具体攻击、选择和技能模式仍归个体。
+- [mode-aura.ts](../../../../../packages/battle/src/content/operators/guard/instructor/mode-aura.ts) 的 `createModeAura` 在宿主入场时安装普通接触光环及所配置的强化光环（默认仅启用普通光环），由技能切换时按 Definition 身份先停用旧模式，再启用新模式。具体接触范围、接收资格、竞争分组与动态采样归各自天赋，接触生命周期仍由公共 `contactAura` 管理；奥尔佳 S1 不配置强化光环。帕拉斯 S3 的受益者转移与同源压制归[技能自身](pallas.md)，沿用公共接触生命周期。
+- [placement.ts](../../../../../packages/battle/src/content/operators/guard/instructor/placement.ts) 的 `resolvePlacement` 按 `buildable_type` 追加部署类型，Unit 与 Card 使用同一有效许可。其他隐藏天赋也可用键 10，例如诗怀雅的回技。
+- 诗怀雅普通攻击及同义技能攻击模式、帕拉斯选用 S2 或 S3 时的普攻使用[公共单体近战攻击](../../../../../packages/battle/src/content/operators/common/attack.ts)；奥尔佳精英／领袖优先是个人选敌，沿用 [targeting.ts](../../../../../packages/battle/src/content/common/targeting.ts) 的 `melee` 作为后备。帕拉斯 S1 在同一近战普攻槽选普通或连击行为，S2 的眩晕和 S3 的多目标由各技能处理。
 
 ## 已接入干员
 
@@ -19,4 +19,4 @@
 
 ## 分支验收
 
-- [L3 · instructor.test.js](../../../../../test/content/operators/guard/instructor/instructor.test.js)：自身阻挡关系与其他单位阻挡的区别、X 替换倍率、Y 保留低地并追加高台部署。
+- [L3 · instructor.test.js](../../../../../packages/battle/test/content/operators/guard/instructor/instructor.test.js)：自身阻挡关系与其他单位阻挡的区别、X 替换倍率、Y 保留低地并追加高台部署。

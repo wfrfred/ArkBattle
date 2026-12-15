@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_437_mizuki` 普通战斗全部合法养成、潜能、三技能各十级、两项天赋和三级 AMB-X、AMB-Y、ISW-α。ISW-α 只保留面板与常规天赋。
-- [伏击客共性](README.md)涵盖地面群攻、双闪避、嘲讽及 X 减速。个人验收见 [mizuki.test.js](../../../../../test/content/operators/specialist/ambusher/mizuki.test.js)。
+- [伏击客共性](README.md)涵盖地面群攻、双闪避、嘲讽及 X 减速。个人验收见 [mizuki.test.js](../../../../../packages/battle/test/content/operators/specialist/ambusher/mizuki.test.js)。
 
 ## 关键机制与依据
 

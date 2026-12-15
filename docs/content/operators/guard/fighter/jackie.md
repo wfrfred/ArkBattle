@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_347_jaksel`，斗士；单体近战物理普攻、闪避天赋、S1/S2 及 X 模组 `uniequip_002_jaksel` 全部阶段。S1 走普通攻击机会驱动的强力击 Activation：先激活再选最终目标，本轮结束／中断时收尾，不获本轮攻击 SP；不是慕斯的特殊无 Activation 强力击。FGT-X 一级物理闪避沿用标准 dodge。
-- 验收：[杰克测试](../../../../../test/content/operators/guard/fighter/jackie.test.js)、[强力击公共代表](../../../../../test/content/actions/replacement.test.js)。
+- 验收：[杰克测试](../../../../../packages/battle/test/content/operators/guard/fighter/jackie.test.js)、[强力击公共代表](../../../../../packages/battle/test/content/actions/replacement.test.js)。
 
 ## 关键机制与依据
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 投掷手 `char_1027_greyy2`：S1／S2、天赋及 BOM-X（`uniequip_002_greyy2`）三级，数值随固定原表；仅地面普通目标，高台部署。
-- 验收：[投掷手测试](../../../../../test/content/operators/sniper/flinger/flinger.test.js)、[承曦格雷伊测试](../../../../../test/content/operators/sniper/flinger/greyy-the-lightningbearer.test.js)。
+- 验收：[投掷手测试](../../../../../packages/battle/test/content/operators/sniper/flinger/flinger.test.js)、[承曦格雷伊测试](../../../../../packages/battle/test/content/operators/sniper/flinger/greyy-the-lightningbearer.test.js)。
 
 ## 关键机制与依据
 

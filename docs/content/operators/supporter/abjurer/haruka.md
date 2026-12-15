@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-普通战斗全部合法养成、潜能、三技能和 BLS-Y 三级。共性见[护佑者](README.md)，个人验收见 [L4](../../../../../test/content/operators/supporter/abjurer/haruka.test.js)。
+普通战斗全部合法养成、潜能、三技能和 BLS-Y 三级。共性见[护佑者](README.md)，个人验收见 [L4](../../../../../packages/battle/test/content/operators/supporter/abjurer/haruka.test.js)。
 
 ## 关键机制与依据
 

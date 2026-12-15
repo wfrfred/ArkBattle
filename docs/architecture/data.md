@@ -52,11 +52,11 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 `loadTables()` 将 `character_table.json` 和 `char_patch_table.json` 的 `patchChars` 按各自的战斗身份合入 `Tables.characters`。多职业干员用所选形态的模板 ID 读取属性、天赋、特性与技能。模组按 `tmplId ?? charId` 核对所属形态，主表与模板各自装配。例如医疗阿米娅用 `char_1037_amiya3`，中坚术师用 `char_002_amiya`。
 
-完整原表来自 `assets/arknights-game-data` 子模块固定的数据版本。使用完整表时先运行 `git submodule update --init --depth 1 assets/arknights-game-data`，再用 `data/load.ts` 的 `loadTables()` 读取 `zh_CN/gamedata/excel` 并把结果交给干员的 `resolve(configuration, tables)`。解析结果可分别交给 `create(parameters)` 和 `createCard(parameters)`，后者复用已解析的部署费用和再部署时间。同一份加载结果可用于多个干员。已持有合法原表对象的调用者（包括测试夹具）直接组合 `Tables`。[原表加载](../../src/data/load.ts) · [原表关联](../research/cases/06-talent-lifecycle-and-model.md#干员跨表绑定2026-11-21)
+完整原表来自 `assets/arknights-game-data` 子模块固定的数据版本。使用完整表时先运行 `git submodule update --init --depth 1 assets/arknights-game-data`，再用 `data/load.ts` 的 `loadTables()` 读取 `zh_CN/gamedata/excel` 并把结果交给干员的 `resolve(configuration, tables)`。解析结果可分别交给 `create(parameters)` 和 `createCard(parameters)`，后者复用已解析的部署费用和再部署时间。同一份加载结果可用于多个干员。已持有合法原表对象的调用者（包括测试夹具）直接组合 `Tables`。[原表加载](../../packages/battle/src/data/load.ts) · [原表关联](../research/cases/06-talent-lifecycle-and-model.md#干员跨表绑定2026-11-21)
 
 干员通用的 `Configuration` 表达精英阶段、等级、潜能、信赖和模组；`SkillSelection` 独立表达技能序号及等级，有技能的干员接受两者的组合。它们是调用者可持久化的轻量配置，结合固定版本的原表重新解析。各干员的 Parameters 则是 resolve 到 create／createCard 的版本内纯数据中间值，按实际消费者设计，不包含原表引用或行为回调。同版本的构建流程可据此传递预解析值（如 Web Sandbox），但不承诺跨版本协议、不要求逐干员编写反序列化器。Data 的原始资料及索引仍按自身读取职责组织，不要求全部转为可传输结构。
 
-`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载时校验各表根对象和职业模板索引 `patchChars`，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [面板属性](../../src/content/operators/common/parameters/attributes.ts)、[阶段范围](../../src/content/operators/common/parameters/range.ts)、[技能读取](../../src/content/operators/common/parameters/skill.ts)、[模组](../../src/content/operators/common/parameters/module.ts) 和 [天赋](../../src/content/operators/common/parameters/talent.ts) 与[特性](../../src/content/operators/common/parameters/trait.ts)，也可以直接读专属机制需要的字段。[信赖](../../src/content/operators/common/parameters/trust.ts) 从同一数据版本的 `favor_table.json` 选择。[原表类型](../../src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
+`json.ts` 以 `JsonObject` 表达未解释的原始对象，`tables.ts` 的 `Tables` 组合各原表。加载时校验各表根对象和职业模板索引 `patchChars`，保留完整记录，包括 `uniequip_table.json` 的装备索引和其他字段。具体干员通过 `resolve(configuration, tables)` 选择记录和字段。Content 可以复用 [面板属性](../../packages/battle/src/content/operators/common/parameters/attributes.ts)、[阶段范围](../../packages/battle/src/content/operators/common/parameters/range.ts)、[技能读取](../../packages/battle/src/content/operators/common/parameters/skill.ts)、[模组](../../packages/battle/src/content/operators/common/parameters/module.ts) 和 [天赋](../../packages/battle/src/content/operators/common/parameters/talent.ts) 与[特性](../../packages/battle/src/content/operators/common/parameters/trait.ts)，也可以直接读专属机制需要的字段。[信赖](../../packages/battle/src/content/operators/common/parameters/trust.ts) 从同一数据版本的 `favor_table.json` 选择。[原表类型](../../packages/battle/src/data/tables.ts) · [攻击时序](../research/cases/07-action-timing-and-animation.md)
 
 原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SelectedSkill` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
@@ -70,22 +70,22 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 ## 敌人静态资料
 
-[selectEnemyData(raw, level, overwrittenData)](../../src/data/enemy-database.ts) 按等级 0、指定等级、关卡覆写的顺序选择资料。返回的 `EnemyData` 保留实际 ID、等级和原始 `layers`，并将 `m_defined` 生效的普通字段和属性分别合并到 `fields` 与 `attributes`。技能、天赋黑板与 SP 资料仍由相关内容按需读取原始层。
+[selectEnemyData(raw, level, overwrittenData)](../../packages/battle/src/data/enemy-database.ts) 按等级 0、指定等级、关卡覆写的顺序选择资料。返回的 `EnemyData` 保留实际 ID、等级和原始 `layers`，并将 `m_defined` 生效的普通字段和属性分别合并到 `fields` 与 `attributes`。技能、天赋黑板与 SP 资料仍由相关内容按需读取原始层。
 
-- [家族解析器](../content/enemies/README.md)的 `resolve(data)` 只产出本体 `create(parameters)` 所需参数。家族声明支持的完整 ID 及其对应的 Prefab，保留实际 ID 作为本体身份。基础属性读取与这层映射独立。只有选用攻击时钟的家族才读取攻速并要求正的基础攻击间隔。按本体运动方式读取步行或飞行速度，受力重量单独读取。需要天赋参数的家族通过 [readTalentBlackboard](../../src/content/enemies/common/parameters.ts) 从原始层按键合并，后层只替换给出的键。
-- 有派生能力的家族使用 `resolve(data, lookup)`。构造时通过 [Lookup](../../src/content/enemies/common/summon.ts) 按子体完整 ID 取数据库等级 0 资料，母体的等级与关卡覆写只作用于自身。召唤物与普通出怪共用 [readLifePointLoss](../../src/content/enemies/common/parameters.ts)，缺省扣 1。召唤物的等待和统计见[派生契约](../content/enemies/README.md#派生复生和运载)。
-- [技能资料](../../src/content/enemies/common/parameters.ts)按实际绑定读取。`readSingleSkill` 取最后一个提供 `skills` 的资料层，要求仅有一项且 `prefabKey` 匹配。`readSkillBlackboard` 解析已选技能的黑板。`readSpData` 独立取最后一个提供 `spData` 的资料层。多技能绑定由家族决定，同名技能可能出现在不同模式中。
-- [关卡解析器](../../src/content/level/enemy.ts)复用同一份 `EnemyData`，用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 与 `lifePointLoss`。这两项随 Definition 交给出兵编译，直接构造 Unit 无需提供。普通出怪同步出生，非零旧出生延迟仍拒绝。原始敌人引用的 `useDb` 必须为 true，规范化引用无需保留它。
+- [家族解析器](../content/enemies/README.md)的 `resolve(data)` 只产出本体 `create(parameters)` 所需参数。家族声明支持的完整 ID 及其对应的 Prefab，保留实际 ID 作为本体身份。基础属性读取与这层映射独立。只有选用攻击时钟的家族才读取攻速并要求正的基础攻击间隔。按本体运动方式读取步行或飞行速度，受力重量单独读取。需要天赋参数的家族通过 [readTalentBlackboard](../../packages/battle/src/content/enemies/common/parameters.ts) 从原始层按键合并，后层只替换给出的键。
+- 有派生能力的家族使用 `resolve(data, lookup)`。构造时通过 [Lookup](../../packages/battle/src/content/enemies/common/summon.ts) 按子体完整 ID 取数据库等级 0 资料，母体的等级与关卡覆写只作用于自身。召唤物与普通出怪共用 [readLifePointLoss](../../packages/battle/src/content/enemies/common/parameters.ts)，缺省扣 1。召唤物的等待和统计见[派生契约](../content/enemies/README.md#派生复生和运载)。
+- [技能资料](../../packages/battle/src/content/enemies/common/parameters.ts)按实际绑定读取。`readSingleSkill` 取最后一个提供 `skills` 的资料层，要求仅有一项且 `prefabKey` 匹配。`readSkillBlackboard` 解析已选技能的黑板。`readSpData` 独立取最后一个提供 `spData` 的资料层。多技能绑定由家族决定，同名技能可能出现在不同模式中。
+- [关卡解析器](../../packages/battle/src/content/level/enemy.ts)复用同一份 `EnemyData`，用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 与 `lifePointLoss`。这两项随 Definition 交给出兵编译，直接构造 Unit 无需提供。普通出怪同步出生，非零旧出生延迟仍拒绝。原始敌人引用的 `useDb` 必须为 true，规范化引用无需保留它。
 
-[基础参数](../../src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。运动方式未定义时按步行处理，飞行需显式声明。合并后的 `silenceImmune`、`sleepImmune`、`stunImmune`、`frozenImmune`、`levitateImmune` 分别控制沉默、沉睡、眩晕、冻结、浮空免疫。`fearedImmune`、`attractImmune`、`palsyImmune`、`disarmedCombatImmune` 分别控制恐惧、诱导、麻痹、战栗免疫。麻痹免疫与震颤免疫各自独立。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
+[基础参数](../../packages/battle/src/content/enemies/common/parameters.ts)按 `epResistance` 和 `epDamageResistance` 分别绑定 EP 损伤抗性与 HP 元素伤害抗性。家族校验已实现的 Prefab 与运动方式，显式提供被阻挡体积。运动方式未定义时按步行处理，飞行需显式声明。合并后的 `silenceImmune`、`sleepImmune`、`stunImmune`、`frozenImmune`、`levitateImmune` 分别控制沉默、沉睡、眩晕、冻结、浮空免疫。`fearedImmune`、`attractImmune`、`palsyImmune`、`disarmedCombatImmune` 分别控制恐惧、诱导、麻痹、战栗免疫。麻痹免疫与震颤免疫各自独立。显式定义的免疫字段必须为布尔值，尚未支持的免疫开启时拒绝该配置。原表 `blockCnt` 表示阻挡容量。固定模型配置、命中体和运动政策由具体 Content 确定。[具体项目近似](semantics.md#已确认的项目政策)
 
 ## 路线静态资料
 
 原始资料中的 `{ row, col }` 在 Data 转换边界映射为 Core 格坐标 `[col, row]`（即 `[x, y]`）。原始地图矩阵的行列组织、行序转换和连续世界偏移的 x/y 含义不变。
 
-原始路线的 motionMode 解析为 Content Route.mode，出怪编译将 mode 交给 Schedule.Spawn.mode，实际出生时用作 Locomotion Initial 的 mode，不进入 Route Plan。普通原始路线由 [parseRouteDefinition](../../src/content/level/route.ts) 默认转换为 `Plan.destination` 的 EXIT 分支，保留原终点位置与是否必须完成全部路点的配置（requireFinish）。不根据通用关卡 END Marker 推导退出资格；具体 Content／Meta 按本次单位和玩法的实际路线语义选择 MOVE 或 EXIT，MOVE 保留终点而不自然退出。无固定目标以 null 表达，详见 [Route](navigation.md#类型与身份)。
+原始路线的 motionMode 解析为 Content Route.mode，出怪编译将 mode 交给 Schedule.Spawn.mode，实际出生时用作 Locomotion Initial 的 mode，不进入 Route Plan。普通原始路线由 [parseRouteDefinition](../../packages/battle/src/content/level/route.ts) 默认转换为 `Plan.destination` 的 EXIT 分支，保留原终点位置与是否必须完成全部路点的配置（requireFinish）。不根据通用关卡 END Marker 推导退出资格；具体 Content／Meta 按本次单位和玩法的实际路线语义选择 MOVE 或 EXIT，MOVE 保留终点而不自然退出。无固定目标以 null 表达，详见 [Route](navigation.md#类型与身份)。
 
-[compileSpawnSchedule](../../src/content/level/schedule.ts) 独立转换 Wait 与 `Spawn.statistics`：Action／Enemy 的 notCountInTotal 任一成立则不计数，普通 Branch 默认不计数；主波其余按普通或 alwaysCountAsKilled 资格登记。非管理、只阻终局等 Wait 政策不影响统计资格。主波经过选择和数量展开后已具备完整 Spawn 资格；Battle 初始化从该计划推导 `statistics.total`，关卡装配不另行返回重复总数。 [Statistics](statistics.md)
+[compileSpawnSchedule](../../packages/battle/src/content/level/schedule.ts) 独立转换 Wait 与 `Spawn.statistics`：Action／Enemy 的 notCountInTotal 任一成立则不计数，普通 Branch 默认不计数；主波其余按普通或 alwaysCountAsKilled 资格登记。非管理、只阻终局等 Wait 政策不影响统计资格。主波经过选择和数量展开后已具备完整 Spawn 资格；Battle 初始化从该计划推导 `statistics.total`，关卡装配不另行返回重复总数。 [Statistics](statistics.md)
 
 敌人解析结果的 `lifePointLoss` 取等级继承与关卡覆写后的 `lifePointReduce`；没有任何定义值时使用原生计算默认值 1。出怪编译对 `isUnharmfulAndAlwaysCountAsKilled` 的 Action 将本次扣血量设为零，其余保留敌人解析值，不由 Wait、Branch 或统计资格推断。关卡装配用 `options.maxLifePoint` 提供 `Battle.Input.lifePoints.balance`，普通关卡的 `temporary` 初值为零；玩法层可传入其本场实际初值。[Life Points](life-points.md)
 
@@ -93,7 +93,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 `m_defined`、潜能的零基 rank、原表天赋候选和模组数据槽等原始表示不进入 Core。标签、免疫和关联资源应有明确的转换结果。原始敌人资料的 `applyWay` 随记录保留，查询以实际登记的 [Action](action.md#攻击方式) 为准。
 
-Content 明确 [Classification](capability.md#classification) 的阵营、职业／子职业及所需资料能力，并从资料读取可配置的组织与战斗筛选标签。角色的 mainPower／subPower 合并为 `groupTags`，以首次出现顺序去重；敌人的 enemyTags／levelType 规范为 filterTags／rank。标签必须是非空字符串，转换保留大小写；跨类别通用标签读取归 [content/common/tags.ts](../../src/content/common/tags.ts)。
+Content 明确 [Classification](capability.md#classification) 的阵营、职业／子职业及所需资料能力，并从资料读取可配置的组织与战斗筛选标签。角色的 mainPower／subPower 合并为 `groupTags`，以首次出现顺序去重；敌人的 enemyTags／levelType 规范为 filterTags／rank。标签必须是非空字符串，转换保留大小写；跨类别通用标签读取归 [content/common/tags.ts](../../packages/battle/src/content/common/tags.ts)。
 
 预置单位从角色资料读取所需属性、组织标签，具体分类、受选类别及改格规则由其 Content 声明。原表的 `alias` 和 `hidden` 留在关卡配置里，由关卡接入处选择开场创建项与后续触发逻辑，见[关卡装配](level.md#关卡装配)。资料中的 TOKEN／TRAP 属于 BaseProfession，不进入八职业，职业与子职业均按 [Classification](capability.md#classification) 的命名规则声明，不按原始字符串直接透传；Rune／模组提供的额外职业与组织标签预处理尚未接入。
 

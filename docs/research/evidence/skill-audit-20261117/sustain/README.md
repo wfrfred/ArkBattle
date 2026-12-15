@@ -8,6 +8,8 @@
 - [content.json](content.json)：安装资源中所有 Fever 命名技能 Behaviour、图耶 S2 与通用攻击强化的 25 个组件；逐项保留 PPtr、同对象组件、脚本与输入指纹。角色／技能表来自既有固定镜像 `Kengxxiao/ArknightsGameData@63c7cec73c3858d0ae913f85cc89af3cef4d744f`，与安装资源分别版本化。
 - [result.json](result.json)：原生事实、当前接口表达能力、实际问题和范围限制；社区资料链接分别记录，未将其当作客户端运行观测。
 
+下方 Node 探针依赖历史版的技能接口和数据路径。复跑该探针时使用 `fe6c7b69` 对应的源码、构建产物与探针版本。
+
 ```sh
 UV_CACHE_DIR="$PWD/.cache/uv" uv run --offline \
   docs/research/evidence/skill-audit-20261117/sustain/extract.py \

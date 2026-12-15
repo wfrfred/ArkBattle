@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4139_papyrs`：链式治疗、S1（充能替代普通治疗）、S2（手动开启，锁定治疗主目标）、天赋与 `uniequip_002_papyrs`（XAH-X）三阶段。参数来自调用者提供的角色、技能、模组表；模组一级特性由隐藏天赋 `10_root` 提供，二、三级按实际天赋等级解析。
-- 验收：[链愈师分支](../../../../../test/content/operators/medic/chain-medic/chain-medic.test.js)、[莎草](../../../../../test/content/operators/medic/chain-medic/papyrus.test.js)。
+- 验收：[链愈师分支](../../../../../packages/battle/test/content/operators/medic/chain-medic/chain-medic.test.js)、[莎草](../../../../../packages/battle/test/content/operators/medic/chain-medic/papyrus.test.js)。
 
 ## 关键机制与依据
 

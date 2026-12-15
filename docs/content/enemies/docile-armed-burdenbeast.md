@@ -1,6 +1,6 @@
 # 温顺的武装大驮兽
 
-[参数](../../../src/content/enemies/docile-armed-burdenbeast/parameters.ts)和[本体](../../../src/content/enemies/docile-armed-burdenbeast/unit.ts)支持 [`enemy_1415_mmkabi_2`](../../research/evidence/enemy-e6-c-20261211/tables.json#L15) 等级 0。卫戍协议 V3_1_1 非教学入口为悬赏 `enemyeffect_16_4`，限 `_2`。
+[参数](../../../packages/battle/src/content/enemies/docile-armed-burdenbeast/parameters.ts)和[本体](../../../packages/battle/src/content/enemies/docile-armed-burdenbeast/unit.ts)支持 [`enemy_1415_mmkabi_2`](../../research/evidence/enemy-e6-c-20261211/tables.json#L15) 等级 0。卫戍协议 V3_1_1 非教学入口为悬赏 `enemyeffect_16_4`，限 `_2`。
 
 默认步行，占用 1 阻挡数，免疫沉默。Default 只对阻挡者进行单目标物理近战。Stun 模式的 Combat 为空。
 

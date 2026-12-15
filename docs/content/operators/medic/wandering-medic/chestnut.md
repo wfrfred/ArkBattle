@@ -4,7 +4,7 @@
 
 - `char_4041_chnut`：普通治疗、S1、S2、地面元素损伤回复天赋及 `uniequip_002_chnut` 模组。
 - 行医共享选敌是合格 HP 治疗或 EP 回复候选的并集，EP 也排除禁疗者；满 HP 缺 EP 可选中，缺 HP 但处于元素爆发恢复仍可因 HP 入选。普通与 S2 先比较 HP 比例、再比较有效 EP 绝对剩余量，S1 主次相反；同值不追加嘲讽，按 UID（项目 Ref ID）升序。项目有效 EP 为各类型当前 EP 中最小者，爆发恢复按 maxEP，非 Elemental 单位按无穷大。依据 [Case 33 §5.3](../../../../research/cases/33-targeting-and-targetable-pipeline.md#53-混合-hpep-治疗)与[选择器定位](../../../../research/evidence/operator-memo-bindings-20261208/chestnut.md)。
-- 验收：[褐果测试](../../../../../test/content/operators/medic/wandering-medic/chestnut.test.js)、[行医共享联合选敌](../../../../../test/content/operators/medic/wandering-medic/wandering-medic.test.js)。
+- 验收：[褐果测试](../../../../../packages/battle/test/content/operators/medic/wandering-medic/chestnut.test.js)、[行医共享联合选敌](../../../../../packages/battle/test/content/operators/medic/wandering-medic/wandering-medic.test.js)。
 
 ## 关键机制与依据
 

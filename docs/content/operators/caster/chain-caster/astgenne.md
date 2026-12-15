@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 普攻、S1、S2、天赋和 CHA-Y（`uniequip_002_halo`）三个阶段；标准编队入口。
-- 验收：[链术师分支](../../../../../test/content/operators/caster/chain-caster/chain-caster.test.js)、[星源](../../../../../test/content/operators/caster/chain-caster/astgenne.test.js)。
+- 验收：[链术师分支](../../../../../packages/battle/test/content/operators/caster/chain-caster/chain-caster.test.js)、[星源](../../../../../packages/battle/test/content/operators/caster/chain-caster/astgenne.test.js)。
 
 ## 关键机制与依据
 

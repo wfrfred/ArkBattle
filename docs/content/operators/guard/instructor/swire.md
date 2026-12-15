@@ -4,7 +4,7 @@
 
 - `char_308_swire`，两项技能、天赋及 INS-X（`uniequip_002_swire`）全部阶段。
 - 教官共享特性：攻击自身未阻挡的目标时，伤害计算的攻击力倍率为 1.2，INS-X 一级起为 1.3；其他单位阻挡该目标不影响倍率。计算阶段不按攻击类别或攻击途径过滤。
-- 验收：[教官分支](../../../../../test/content/operators/guard/instructor/instructor.test.js)、[诗怀雅](../../../../../test/content/operators/guard/instructor/swire.test.js)。
+- 验收：[教官分支](../../../../../packages/battle/test/content/operators/guard/instructor/instructor.test.js)、[诗怀雅](../../../../../packages/battle/test/content/operators/guard/instructor/swire.test.js)。
 
 ## 关键机制与依据
 

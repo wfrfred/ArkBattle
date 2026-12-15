@@ -9,7 +9,7 @@
 
 ## 共享程序与边界
 
-- [action.ts](../../../../../src/content/operators/supporter/abjurer/action.ts) 的 `createNormal` 和 `createRestore` 各自按名额锁定，按名单逐人发弹。同一攻击轮共用命中样本。弹道命中取当前攻击力，来源已离场时回退发射样本。夏栎用同一 `selectHealTargets(1)` 和[单目标治疗配方](../../../common/README.md)保留 S2 命中回技。
+- [action.ts](../../../../../packages/battle/src/content/operators/supporter/abjurer/action.ts) 的 `createNormal` 和 `createRestore` 各自按名额锁定，按名单逐人发弹。同一攻击轮共用命中样本。弹道命中取当前攻击力，来源已离场时回退发射样本。夏栎用同一 `selectHealTargets(1)` 和[单目标治疗配方](../../../common/README.md)保留 S2 命中回技。
 - 角色负责开场、模式切换、冷却、攻击时序及伴随输出。庇护统一用标准 `shelter` 竞争，触发、重挂和残留由各自天赋维护。遥的浮泡另选受益者，普通治疗上限不会改变给泡数。
 
 ## 已接入干员
@@ -20,4 +20,4 @@
 
 ## 分支验收
 
-[L3 护佑者](../../../../../test/content/operators/supporter/abjurer/abjurer.test.js)覆盖模式切换、X 治疗倍率、Y 双攻双疗和低血比优先。
+[L3 护佑者](../../../../../packages/battle/test/content/operators/supporter/abjurer/abjurer.test.js)覆盖模式切换、X 治疗倍率、Y 双攻双疗和低血比优先。

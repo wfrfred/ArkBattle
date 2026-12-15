@@ -1,6 +1,6 @@
 # Vitality
 
-Vitality 拥有普通 HP、负生命债务、容量、防御、抗性、自然回复和 HP 接收许可。Damage／Healing／Adjustment 的请求、接收、排除和死亡通知由 [Resource](resource.md) 统一定义；本页只规定 HP 的资源规则与提交扩展点。公开入口为 [vitality/index.ts](../../src/core/unit/capability/vitality/index.ts)。
+Vitality 拥有普通 HP、负生命债务、容量、防御、抗性、自然回复和 HP 接收许可。Damage／Healing／Adjustment 的请求、接收、排除和死亡通知由 [Resource](resource.md) 统一定义；本页只规定 HP 的资源规则与提交扩展点。公开入口为 [vitality/index.ts](../../packages/battle/src/core/unit/capability/vitality/index.ts)。
 
 原生资源与保护依据见[案例11](../research/cases/11-damage-apply-and-hp-application.md)，恢复见[案例29](../research/cases/29-hp-and-ep-healing-settlement.md)，属性范围与 MaxHP 变更见[案例39](../research/cases/39-death-attribution-and-attribute-ranges.md)。已提供的资源能力、具体内容尚未接入、尚未闭合的表达需求分别判断，不以一份 Hook 或调查记录代替完整内容支持。
 
@@ -56,7 +56,7 @@ increaseHp 是公开直接恢复：目标必须仍为 ACTIVE，缺失或 ENDING 
 | lossCommitting | 方向事实、入口 previous:Health | 待写 Health；尚未截到最终资源范围 |
 | lossCommitted | 方向事实、固定 application | void。资源及普通伤害的 DAMAGE Event 已发布；随后普通伤害执行 Applied，负向调整直接确认死亡。 |
 
-在 `lossCommitting` 中登记只等待本笔 `lossCommitted` 的后继时，要区分同步嵌套的提交。两阶段沿用同一份 `request` 和 `received` 引用。嵌套结算可以复用请求，[余烬](../../src/content/operators/guard/arts-fighter/surtr/talent.ts)同时比较两者，排除接收结果不同的另一笔提交。若调用者连同接收结果对象一起复用，这两个引用也无法区分两次提交。
+在 `lossCommitting` 中登记只等待本笔 `lossCommitted` 的后继时，要区分同步嵌套的提交。两阶段沿用同一份 `request` 和 `received` 引用。嵌套结算可以复用请求，[余烬](../../packages/battle/src/content/operators/guard/arts-fighter/surtr/talent.ts)同时比较两者，排除接收结果不同的另一笔提交。若调用者连同接收结果对象一起复用，这两个引用也无法区分两次提交。
 
 例如没有债务时，100 HP 接收 150 的候选 hp 为 −50，保护程序可以同时调整普通 HP 与债务。
 

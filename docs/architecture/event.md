@@ -29,13 +29,13 @@ Core 领域定义自己的 `Event`，Battle 在 `battle/state.ts` 通过类型�
 
 ### Content Event
 
-Content 可以声明自身的瞬时表现事实，无须在 Core 的领域事件联合类型中增加专属枚举。[Battle Event](../../src/core/battle/event.ts) 提供 `defineEvent`、`emitEvent` 和 `isContentEvent`。Key 和 Content Event 具有必填的不透明类型标记；声明 Key 时确定载荷类型，`emitEvent` 的类型签名按该 Key 校验载荷。汇总到 BattleState 后载荷擦除为 `unknown`，消费者以 `isContentEvent` 匹配所声明的 Key 后恢复对应的载荷类型。
+Content 可以声明自身的瞬时表现事实，无须在 Core 的领域事件联合类型中增加专属枚举。[Battle Event](../../packages/battle/src/core/battle/event.ts) 提供 `defineEvent`、`emitEvent` 和 `isContentEvent`。Key 和 Content Event 具有必填的不透明类型标记；声明 Key 时确定载荷类型，`emitEvent` 的类型签名按该 Key 校验载荷。汇总到 BattleState 后载荷擦除为 `unknown`，消费者以 `isContentEvent` 匹配所声明的 Key 后恢复对应的载荷类型。
 
 Key 以对象身份匹配，`id` 仅供诊断，不参与匹配。同名的不同 Key 彼此独立。Content Event 在 `emitEvent` 时取得当前 Tick，通过与 Core Event 相同的追加操作进入同一队列，保留发生顺序。该扩展不引入注册、订阅或派发机制，仍只用于 UI；业务响应继续通过各领域的 Hook 和操作完成。
 
 对象身份只在同一运行环境内有效。需要跨序列化边界传输表现数据时，由理解 Content 的 Projection 先匹配 Key，再输出独立的表现数据，不以字符串 ID 代替类型收窄。
 
-例如，[普通攻击模板的事件声明](../../src/content/common/actions/event.ts)提供 `attackStarted` Key，载荷为 `sourceUnitId`、`targetUnitId`，在攻击模板首次推进时输出有目标的攻击开始事实。通用 Action 不认识该内容事件。
+例如，[普通攻击模板的事件声明](../../packages/battle/src/content/common/actions/event.ts)提供 `attackStarted` Key，载荷为 `sourceUnitId`、`targetUnitId`，在攻击模板首次推进时输出有目标的攻击开始事实。通用 Action 不认识该内容事件。
 
 ## 输出时点与业务独立
 

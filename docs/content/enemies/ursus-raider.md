@@ -6,4 +6,4 @@
 
 `Attack_01` 映射的 `Attack` 是另一条远程分支，要求 `mark_neutral[effect]`。本模式未见该标记的生产者，未受阻时不会对一般单位远程攻击。
 
-[原表](../../research/evidence/enemy-e6-c-20261211/tables.json#L1089) · [Prefab](../../research/evidence/enemy-e6-c-20261211/config.json#L332) · [标记](../../research/evidence/enemy-e6-c-20261211/config.json#L667) · [装配](../../../src/content/enemies/ursus-raider/unit.ts)
+[原表](../../research/evidence/enemy-e6-c-20261211/tables.json#L1089) · [Prefab](../../research/evidence/enemy-e6-c-20261211/config.json#L332) · [标记](../../research/evidence/enemy-e6-c-20261211/config.json#L667) · [装配](../../../packages/battle/src/content/enemies/ursus-raider/unit.ts)

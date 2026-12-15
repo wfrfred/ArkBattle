@@ -1,0 +1,76 @@
+# ArkBattle Web
+
+`arkbattle-web` 是可选的 Three.js 棋盘表现层，不参与 ArkBattle 的战斗规则。
+
+- `arkbattle-web`：受控 `BoardStage`、Scene 类型、表现与拾取接口；不依赖 ArkBattle。
+- `arkbattle-web/integration`：从 ArkBattle State 和 Event 投影 Scene，并提供历史记录 Runner。使用此入口的调用者同时安装 ArkBattle。
+- `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，复用 AUE 的骨骼计算和 Three.js 网格绘制。读取调用者提供的资源，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
+
+Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer 共享同一个 Three.js 实例。`@types/three` 随库声明提供；Preact 仅用于 Sandbox。
+
+[Web UI 实现清单](UI.md) 记录单位 HUD、战斗反馈、交互和全局界面的已确定语义、参考依据、自定义与回退方案以及待实现／待验收项。
+
+传入朝向选择器时，调用者须在 `DirectionPickerOverlay.allowedDirections` 中提供当前允许的实际朝向。棋盘只绘制并响应这些箭头。列表变化时同步清除失效的悬停朝向，列表为空时将 `directionPicker` 设为 `null`。Sandbox 的无方向投放直接使用现有 `DEPLOY_UNIT` 命令。
+
+## 本地开发与验收
+
+在仓库根目录安装依赖并构建两个库。
+
+```sh
+git submodule update --init packages/web/vendor/aue
+npm ci
+npm run build:libs
+```
+
+Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，无需安装其工作区。引擎已构建时可单独运行 `npm run build -w arkbattle-web`。库的完整测试需初始化 `assets/arknights-game-data` 后运行 `npm test -w arkbattle-web`，覆盖公共包消费、渲染与集成。
+
+[单场沙盒](../../apps/sandbox/README.md) 是独立应用。它消费本库的三个入口，自行负责 Preact、选人、自动战斗及开发服务器的资源插件。
+
+## 可选 Spine 3.8 显示
+
+本项目**不提供或分发任何游戏美术资源**。Spine 计算及网格代码来自固定版本的 [Arknights Universal Engine](https://github.com/ArknightsDevs/Arknights-Universal-Engine)（GPL-3.0-or-later），随可选表现库构建；不再需要调用者提供 Pixi 或 Spine 运行时脚本。没有资源、模型缺失、不兼容或加载失败时，仍使用默认战术示意模型。当前支持 Spine 3.8 二进制 `.skel`、文本 `.atlas` 和纹理页。
+
+[沙盒本地资源](../../apps/sandbox/README.md#可选本地素材)按 `definitionId` 精确匹配。外部调用者自行托管规范化清单及资源。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
+
+外部调用示例：
+
+```ts
+import { BoardStage } from "arkbattle-web";
+import { SpineUnitRenderer } from "arkbattle-web/spine";
+
+const renderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
+const stage = new BoardStage({ container, unitRenderer: renderer });
+// 在每次 stage.render 前调用 renderer.setFrame(frame)，提供可选动画语义帧。
+```
+
+使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致；弹道和特效仍走原有战术表现层。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+
+Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
+
+## 视觉参数基准
+
+默认几何和相机光学参照 Stronghold-Protocol v0.4.0 的表现约定（外部参考，非 Core 战斗规则）：
+
+| 参数 | 默认值（以格为单位） | 参考源码 |
+| --- | --- | --- |
+| 格子及顶部宽度 | 1 | `render/board3d/layout.js` 单格范围 |
+| 摄像机俯角 / 垂直 FOV | 60° / 40° | `render/projection.js` 的 `OFFICIAL` |
+| 普通高地高度 | 0.42 | `render/style.js` 的 `TILE_H.wall` |
+| 射击台宽度 / 高度 | 0.94 / 0.465 | `render/tiles.js` 的 `DEVICE_BOX` |
+| 箱子宽度 / 高度 | 0.84 / 0.74 | `render/tiles.js` 的 `DEVICE_BOX` |
+| 飞行悬浮高度 | 1.3 | `render/units.js` 的 `FLY_HOVER`（参考项目的视觉校准值） |
+| Spine 模型坐标比例 | 1/320 | `render/style.js` 的 `UNIT.modelScale` |
+
+通用棋盘自动取景、Sandbox 地图布局及默认示意体的风格仍由 ArkBattle 决定。Stronghold 的禁止格、分隔墙、备战格属于不同的视觉分类，不能用 ArkBattle 的动态部署许可推断高度；凹陷式地洞没有对应参考参数，保留现有示意。飞行敌人以道路平面为悬浮基准，其他飞行单位以所在地面为基准；这只影响显示，不改变战斗层高度、移动或阻挡规则。射击台保持独立装置，其网格、拾取代理及乘员脚点使用同一高度。
+
+## 打包
+
+在仓库根目录运行以下命令，为外部项目生成两个本地安装包。
+
+```sh
+npm pack -w arkbattle -w arkbattle-web
+```
+
+在外部项目一起安装两个生成的 `.tgz` 和兼容的 Three.js。仅使用棋盘和 Spine 时可省去引擎。Web 包仅分发公共库、类型声明及包文档。沙盒、游戏数据和本地动画资源不进入产物。
+
+本地联调可同时链接 `packages/battle` 与 `packages/web`。确保应用和表现库解析到同一份 `arkbattle` 与 `three`，例如在 Vite 中配置 `resolve.dedupe: ["arkbattle", "three"]`。混用仓库软链接和独立安装的引擎会产生不同的模块实例，导致地形身份和 Hook 键无法匹配。

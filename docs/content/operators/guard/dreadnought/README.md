@@ -8,9 +8,9 @@
 
 ## 共享程序与边界
 
-- 基础阻挡使用标准 Blocker；普通近战沿用 [melee / hasMelee](../../../../../src/content/common/targeting.ts)。
-- [近战攻击会话](../../../../../src/content/operators/guard/dreadnought/session.ts) 为玫兰莎和斯卡蒂组合单目标近战物伤、转向及[连续攻击起手](../../../../../src/content/common/actions/session.ts)。两人分别提供自己的 ThreePart 时序，斯卡蒂切换形态时额外重置对应攻击。耀骑士临光直接使用普通近战工厂。[Case 07](../../../../research/cases/07-action-timing-and-animation.md)
-- [module.ts](../../../../../src/content/operators/guard/dreadnought/module.ts) 提供 X 的 `blockedAttack` 与 Y 的 `resolveRebirth`、`rebirth`。Y 的优先级和恢复后的专属行为由干员装配，二、三级天赋升级留在各自内容中。
+- 基础阻挡使用标准 Blocker；普通近战沿用 [melee / hasMelee](../../../../../packages/battle/src/content/common/targeting.ts)。
+- [近战攻击会话](../../../../../packages/battle/src/content/operators/guard/dreadnought/session.ts) 为玫兰莎和斯卡蒂组合单目标近战物伤、转向及[连续攻击起手](../../../../../packages/battle/src/content/common/actions/session.ts)。两人分别提供自己的 ThreePart 时序，斯卡蒂切换形态时额外重置对应攻击。耀骑士临光直接使用普通近战工厂。[Case 07](../../../../research/cases/07-action-timing-and-animation.md)
+- [module.ts](../../../../../packages/battle/src/content/operators/guard/dreadnought/module.ts) 提供 X 的 `blockedAttack` 与 Y 的 `resolveRebirth`、`rebirth`。Y 的优先级和恢复后的专属行为由干员装配，二、三级天赋升级留在各自内容中。
 
 ## 已接入干员
 
@@ -20,5 +20,5 @@
 
 ## 分支验收
 
-- [无畏者 L3](../../../../../test/content/operators/guard/dreadnought/dreadnought.test.js) 验证双向阻挡资格随关系变化、免死竞争、实损与恢复、再次致命和重新部署。
-- [攻击会话代表](../../../../../test/content/actions/session.test.js) 验证首轮、续轮、失去目标和取消重入。[Roster](../../../../../test/content/operators/roster.test.js) 负责接入冒烟。
+- [无畏者 L3](../../../../../packages/battle/test/content/operators/guard/dreadnought/dreadnought.test.js) 验证双向阻挡资格随关系变化、免死竞争、实损与恢复、再次致命和重新部署。
+- [攻击会话代表](../../../../../packages/battle/test/content/actions/session.test.js) 验证首轮、续轮、失去目标和取消重入。[Roster](../../../../../packages/battle/test/content/operators/roster.test.js) 负责接入冒烟。

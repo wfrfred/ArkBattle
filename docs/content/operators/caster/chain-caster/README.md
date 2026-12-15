@@ -9,8 +9,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/caster/chain-caster/attack.ts) 按根数、动作时序及等待配置准备普通或技能轮。每条追踪弹继承该轮命中样本。等待弹道的行动取消时只停止本轮仍在场的弹道。
-- [projectile.ts](../../../../../src/content/operators/caster/chain-caster/projectile.ts) 从抵达位置重选最近首段。由已定首段出发，每跳在上一人位置 1.7 格半径内选最近剩余目标，等距按仇恨和 UID。多条链可相互重复。复用 [chain.ts](../../../../../src/content/common/chain.ts) 固定单链去重名单及倍率计划，每段均占名额，离场不补位、不改变后续倍率。
+- [attack.ts](../../../../../packages/battle/src/content/operators/caster/chain-caster/attack.ts) 按根数、动作时序及等待配置准备普通或技能轮。每条追踪弹继承该轮命中样本。等待弹道的行动取消时只停止本轮仍在场的弹道。
+- [projectile.ts](../../../../../packages/battle/src/content/operators/caster/chain-caster/projectile.ts) 从抵达位置重选最近首段。由已定首段出发，每跳在上一人位置 1.7 格半径内选最近剩余目标，等距按仇恨和 UID。多条链可相互重复。复用 [chain.ts](../../../../../packages/battle/src/content/common/chain.ts) 固定单链去重名单及倍率计划，每段均占名额，离场不补位、不改变后续倍率。
 - 追踪弹寿命 10 秒。星源速度 8，强停或超时只尝试原目标，异客速度 15，强停或超时不补伤。被消除均无输出。普通追踪弹按段读取实时攻击力，来源注销后回退到发射快照。
 - 异客定格雷暴自行管理施放轮、缓存攻击、区域时钟与随机首段，复用分支后继路径和公共倍率计划。个人天赋由角色装配至随击附件。
 
@@ -21,4 +21,4 @@
 
 ## 分支验收
 
-[chain-caster.test.js](../../../../../test/content/operators/caster/chain-caster/chain-caster.test.js) 覆盖抵达重选、中段离场保留段位、弹速及强停差异、CHA-X 逐跳衰减与停顿、CHA-Y 普通和技能链取消衰减。
+[chain-caster.test.js](../../../../../packages/battle/test/content/operators/caster/chain-caster/chain-caster.test.js) 覆盖抵达重选、中段离场保留段位、弹速及强停差异、CHA-X 逐跳衰减与停顿、CHA-Y 普通和技能链取消衰减。

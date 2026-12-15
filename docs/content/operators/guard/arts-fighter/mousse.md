@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_185_frncat`，术战者；单体近战法术普攻、连击天赋、S1/S2 及 X 模组 `uniequip_002_frncat` 全部阶段。S2 为普通时限攻防增益；X 模组的未阻挡攻速依据实际阻挡关系而非阻挡容量，沿用术战者[共享机制](../../../../../src/content/operators/guard/arts-fighter/module.ts)。
-- 验收：[慕斯测试](../../../../../test/content/operators/guard/arts-fighter/mousse.test.js)、[术战者分支](../../../../../test/content/operators/guard/arts-fighter/arts-fighter.test.js)。
+- `char_185_frncat`，术战者；单体近战法术普攻、连击天赋、S1/S2 及 X 模组 `uniequip_002_frncat` 全部阶段。S2 为普通时限攻防增益；X 模组的未阻挡攻速依据实际阻挡关系而非阻挡容量，沿用术战者[共享机制](../../../../../packages/battle/src/content/operators/guard/arts-fighter/module.ts)。
+- 验收：[慕斯测试](../../../../../packages/battle/test/content/operators/guard/arts-fighter/mousse.test.js)、[术战者分支](../../../../../packages/battle/test/content/operators/guard/arts-fighter/arts-fighter.test.js)。
 
 ## 关键机制与依据
 

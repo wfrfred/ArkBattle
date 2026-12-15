@@ -6,4 +6,4 @@ Default 的接战与远程均绑定 DuoRangedAttack，映射到 `Attack1`（49 �
 
 `projectile_enemy_sgrobh_1` 按每秒 30 格追踪，飞行上限 1.5 秒。抵达结算法伤，保持连接 0.2 秒，行动等待两条索链结束。Holder 1716 要求结晶环境，当前模式无相应生产者，不切换 Global 或使用 `Attack2`。
 
-[原表](../../research/evidence/enemy-e6-a-20261211/tables.json#L1258) · [Prefab](../../research/evidence/enemy-e6-a-20261211/config.json#L414) · [弹道](../../research/evidence/enemy-e6-a-20261211/config.json#L29095) · [效果](../../research/evidence/enemy-e6-a-20261211/config.json#L8201) · [装配](../../../src/content/enemies/unicycle-toy/unit.ts) · [回归](../../../test/content/enemies/unicycle-toy.test.js)
+[原表](../../research/evidence/enemy-e6-a-20261211/tables.json#L1258) · [Prefab](../../research/evidence/enemy-e6-a-20261211/config.json#L414) · [弹道](../../research/evidence/enemy-e6-a-20261211/config.json#L29095) · [效果](../../research/evidence/enemy-e6-a-20261211/config.json#L8201) · [装配](../../../packages/battle/src/content/enemies/unicycle-toy/unit.ts) · [回归](../../../packages/battle/test/content/enemies/unicycle-toy.test.js)

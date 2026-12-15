@@ -7,8 +7,8 @@
 
 ## 共享程序与边界
 
-- [attack.ts](../../../../../src/content/operators/supporter/ritualist/attack.ts) 提供普通选敌、直击法伤和普通攻击装配。附带效果由干员在命中时提供。
-- [module.ts](../../../../../src/content/operators/supporter/ritualist/module.ts) 在 Core EP 输出阶段应用 RIT-X。爆发与恢复交给标准元素管线。
+- [attack.ts](../../../../../packages/battle/src/content/operators/supporter/ritualist/attack.ts) 提供普通选敌、直击法伤和普通攻击装配。附带效果由干员在命中时提供。
+- [module.ts](../../../../../packages/battle/src/content/operators/supporter/ritualist/module.ts) 在 Core EP 输出阶段应用 RIT-X。爆发与恢复交给标准元素管线。
 
 ## 已接入干员
 
@@ -16,4 +16,4 @@
 
 ## 分支验收
 
-[分支测试](../../../../../test/content/operators/supporter/ritualist/ritualist.test.js) 覆盖地空单体攻击和 RIT-X。
+[分支测试](../../../../../packages/battle/test/content/operators/supporter/ritualist/ritualist.test.js) 覆盖地空单体攻击和 RIT-X。

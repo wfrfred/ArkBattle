@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 已接入两个技能、天赋及 `uniequip_002_indigo` 的三个阶段，标准编队装配。秘术师储能上限来自特性 `times`，已存能量与当前蓄能动作分开，切招中断本次动作保留库存；蓄能与攻击共用攻击间隔及冷却余量补偿。
-- 验收：[深靛测试](../../../../../test/content/operators/caster/mystic-caster/indigo.test.js)、[秘术师储能](../../../../../test/content/operators/caster/mystic-caster/mystic-caster.test.js)。
+- 验收：[深靛测试](../../../../../packages/battle/test/content/operators/caster/mystic-caster/indigo.test.js)、[秘术师储能](../../../../../packages/battle/test/content/operators/caster/mystic-caster/mystic-caster.test.js)。
 
 ## 关键机制与依据
 

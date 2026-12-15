@@ -2,8 +2,8 @@
 
 ## 支持范围
 
-- `char_4072_ironmn`，普通战斗各合法养成、潜能、三项技能 1–10 级、两项天赋及 CRA-X/Y 各三级。[参数](../../../../../src/content/operators/supporter/artificer/stainless/parameters.ts) 读取所选技能的 `overrideTokenKey`，按同槽同等级解析装置技能。[构造入口](../../../../../src/content/operators/supporter/artificer/stainless/unit.ts) 导出 `create`、`createCard`，以及实际发牌使用的 `createFirepower`、`createSupply`、`createPrototype`，后者各接收主人身份与对应 `skill.device`。
-- [工匠供给验收](../../../../../test/content/operators/supporter/artificer/artificer.test.js) · [个人验收](../../../../../test/content/operators/supporter/artificer/stainless.test.js) · [Case 99](../../../../research/cases/99-stainless-devices-and-host-attack.md) · [原表、Prefab、模板和原生路径](../../../../research/evidence/b6-artificer-20261211/README.md)。
+- `char_4072_ironmn`，普通战斗各合法养成、潜能、三项技能 1–10 级、两项天赋及 CRA-X/Y 各三级。[参数](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/parameters.ts) 读取所选技能的 `overrideTokenKey`，按同槽同等级解析装置技能。[构造入口](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/unit.ts) 导出 `create`、`createCard`，以及实际发牌使用的 `createFirepower`、`createSupply`、`createPrototype`，后者各接收主人身份与对应 `skill.device`。
+- [工匠供给验收](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js) · [个人验收](../../../../../packages/battle/test/content/operators/supporter/artificer/stainless.test.js) · [Case 99](../../../../research/cases/99-stainless-devices-and-host-attack.md) · [原表、Prefab、模板和原生路径](../../../../research/evidence/b6-artificer-20261211/README.md)。
 
 ## 关键机制与依据
 
@@ -13,7 +13,7 @@
 - **极致火力**（`token_10027_ironmn_pile1`）开启补一件，专三本人单体倍率 2。每台给前方友方 DEFAULT 干员 +12% ATK，技能内改为 +48%，不放大 Y 的攻速。技能中部署也直接获得强化，结束销毁自己的所有在场件。
 - **高效补给**（`token_10027_ironmn_pile2`）专三本人攻防 +60%，按当前阻挡容量先取实际阻挡目标，再以近战范围补足，结束补一件。装置每 3.5 秒给前方干员 1 点普通外部技力，专三技能内每 2 秒一次。接触和换模式后等足首周期，满槽或阻回不补发。装置即使无人受益也每秒流失生命上限的 0.4%，强化时 0.8%。前两种白铁™多功能平台均为友方 DEVICE、全部位、无敌禁疗。
 - **铁钳号·原型机**（`token_10027_ironmn_pile3`）开启补一件，专三本人攻击 +55%、攻速 +55。原型机限近战位，敌方 DEFAULT、嘲讽 −2、同阵营禁选、禁疗禁挡。背后干员受到的物理伤害每台乘 0.8。正常受击先由 HIT 回复 1 技力，再在接收阶段以 UNHURTABLE 取消；维修独立检查该笔来源，任意工匠均按原型机当前生命上限直接治疗 1%。前置命中失败不能回技，已进入接收的工匠攻击仍能维修。生命流失跳过两者。依据 [Case 38](../../../../research/cases/38-damage-classification-and-permissions.md) 和[维修路径](../../../../research/evidence/b6-artificer-20261211/native.json)。
-- **独立炮击**不要求主人开技。5 点技力且有合法目标才施放，自损生命上限 2.5%。同侧地空选敌时只豁免同阵营禁选，排自身、无敌、隐匿和不可选。第 2 帧发射、第 10 帧结束，追踪速度 10。先结算落点半径 1.1 内除主目标外的旁伤，再结算锁定主目标。专三依次取每笔结算时白铁 ATK 的 1.5 倍和 3 倍，各算受者防御。两笔均由原型机造成远程普通物理伤害，保留目标闪避，不沿用供能攻击的命中结果。见[炮击实现](../../../../../src/content/operators/supporter/artificer/stainless/summons/prototype/artillery.ts)、[借攻与来源](../../../../research/cases/61-dreadnought-block-and-sword.md)。
+- **独立炮击**不要求主人开技。5 点技力且有合法目标才施放，自损生命上限 2.5%。同侧地空选敌时只豁免同阵营禁选，排自身、无敌、隐匿和不可选。第 2 帧发射、第 10 帧结束，追踪速度 10。先结算落点半径 1.1 内除主目标外的旁伤，再结算锁定主目标。专三依次取每笔结算时白铁 ATK 的 1.5 倍和 3 倍，各算受者防御。两笔均由原型机造成远程普通物理伤害，保留目标闪避，不沿用供能攻击的命中结果。见[炮击实现](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/summons/prototype/artillery.ts)、[借攻与来源](../../../../research/cases/61-dreadnought-block-and-sword.md)。
 
 ## 取舍与未核实项
 

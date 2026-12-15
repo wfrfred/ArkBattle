@@ -4,7 +4,7 @@
 
 - `char_485_pallas`，全部合法精英、等级、潜能、信赖、三技能及专精，INS-X（`uniequip_002_pallas`）、INS-Y（`uniequip_003_pallas`）各 1～3 阶。无专属召唤物、编队效果或其他战斗模组。
 - [教官共性与部署](README.md)沿用普通近战阻挡优先。X 将特性倍率从 1.2 替换为 1.3，Y 追加高台许可，保留地面近战攻击。
-- 验收见[教官分支](../../../../../test/content/operators/guard/instructor/instructor.test.js)及[帕拉斯场景](../../../../../test/content/operators/guard/instructor/pallas.test.js)。[当前配置与组件](../../../../research/evidence/instructor-20261211/README.md)及 [Case 69](../../../../research/cases/69-instructor-pallas.md)给出绑定和行为依据。
+- 验收见[教官分支](../../../../../packages/battle/test/content/operators/guard/instructor/instructor.test.js)及[帕拉斯场景](../../../../../packages/battle/test/content/operators/guard/instructor/pallas.test.js)。[当前配置与组件](../../../../research/evidence/instructor-20261211/README.md)及 [Case 69](../../../../research/cases/69-instructor-pallas.md)给出绑定和行为依据。
 
 ## 关键机制与依据
 

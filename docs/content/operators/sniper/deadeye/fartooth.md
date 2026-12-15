@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_430_fartth` 的普通战斗部署牌、普攻、双天赋、三个技能及 DEA-X／Y（`uniequip_002_fartth`、`uniequip_003_fartth`）各三级。按[原表](../../../../research/evidence/b4-deadeye-20261211/tables.json)解析合法培养、潜能和技能等级，无专属召唤物。
-- [个人验收](../../../../../test/content/operators/sniper/deadeye/fartooth.test.js)覆盖凝神重计时、屏息的物理权限、普攻与技能续射、模组联动、阻挡与范围切换。低防优先和距离公式见[神射手](README.md)。
+- [个人验收](../../../../../packages/battle/test/content/operators/sniper/deadeye/fartooth.test.js)覆盖凝神重计时、屏息的物理权限、普攻与技能续射、模组联动、阻挡与范围切换。低防优先和距离公式见[神射手](README.md)。
 
 ## 关键机制与依据
 

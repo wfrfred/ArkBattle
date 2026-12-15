@@ -4,10 +4,10 @@ import { pathToFileURL } from "node:url";
 const root = pathToFileURL(resolve(".")).href;
 const [game, navState, nav, coords] = await Promise.all(
     [
-        "/dist/data/level/map.js",
-        "/dist/core/battlefield/state.js",
-        "/dist/core/battlefield/navigation/query.js",
-        "/dist/core/geometry/coordinate.js",
+        "/packages/battle/dist/content/level/map.js",
+        "/packages/battle/dist/core/battlefield/state.js",
+        "/packages/battle/dist/core/battlefield/navigation/query.js",
+        "/packages/battle/dist/core/geometry/coordinate.js",
     ].map((path) => import(root + path)),
 );
 const scan = JSON.parse(await readFile(process.argv[2], "utf8"));

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_4145_ulpia`，重剑手。支持普通战斗各合法养成、潜能、三技能各等级、无模组和 `uniequip_002_ulpia`（X）、`uniequip_003_ulpia`（Y）各三阶。S3 需关联本人部署卡，包含标志物「从不混淆的方向」。
-- [个人 L4](../../../../../test/content/operators/guard/crusher/ulpianus.test.js) 覆盖伤前治疗、队友叠层、捕网和船锚往返。群攻与一级模组分别使用[分支攻击](../../../../../src/content/operators/guard/crusher/attack.ts)和[分支模组](../../../../../src/content/operators/guard/crusher/module.ts)。
+- [个人 L4](../../../../../packages/battle/test/content/operators/guard/crusher/ulpianus.test.js) 覆盖伤前治疗、队友叠层、捕网和船锚往返。群攻与一级模组分别使用[分支攻击](../../../../../packages/battle/src/content/operators/guard/crusher/attack.ts)和[分支模组](../../../../../packages/battle/src/content/operators/guard/crusher/module.ts)。
 
 ## 关键机制与依据
 
@@ -13,7 +13,7 @@
 - **S2 必须维系的界限**自动开场 5 帧后进入无限模式，提高生命、攻击和阻挡。两档固定治疗量先按技能放大，再受 X1 受疗倍率影响。普攻、S2、S3 各形态的普攻原长均为 75 帧，依次在第 16、21、19 帧释放。见[实际组件](../../../../research/evidence/crusher-20261211/prefabs.json)与[动作映射](../../../../research/evidence/crusher-20261211/animations.json)。
 - **S3 必须开辟的通路**发动即提高生命和攻击，25 秒包含投锚。自己有阻挡时取本格，否则取直线范围最近有敌人的格，无敌人取最远格。固定第 13 帧投锚，速度 15，抵达格中心才在半径 1.8 内选地面目标，先施加 6 秒眩晕，再用当下攻击力逐目标结算物伤。飞行中手停保留已发射船锚，落地时原激活仍有效才移动。见 [Case 65 的两种船锚](../../../../research/cases/65-crusher-hit-healing-and-net.md#两种船锚)。
 - 去程依次尝试落格、朝原格退一格、原格。原地也以同卡重建实例，只有异格才在原格生成 `token_10039_ulpia_block`。该 TOKEN 为 DEVICE，占正文格，零费、零部署位、无攻击和阻挡，无敌、同阵营禁选，免疫眩晕、冻结、寒冷、睡眠。它关联部署卡和新激活，主人离场按本次标志物引用清理。见[标志物组件和技能绑定](../../../../research/evidence/crusher-20261211/README.md)。
-- 每次自身移动只接续正生命比例和第二天赋层数，清空 SP。去程另以 [Skill.resume](../../../../architecture/skill.md#接续-time-激活) 接续原截止时间与手停资格，不重复支付或发动。手停或到期后，10 帧收尾期间无敌、禁挡、阻回、禁开技，并免疫和反制眩晕与冻结。异格返回须核对原格标志物，撤标后仍须能落地，否则击倒。原格可放宽黑夜、深水、临时步道等站点限制。[平台保护](../../../../../src/content/common/effects/platform.ts)只排除指定离场者。见 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
+- 每次自身移动只接续正生命比例和第二天赋层数，清空 SP。去程另以 [Skill.resume](../../../../architecture/skill.md#接续-time-激活) 接续原截止时间与手停资格，不重复支付或发动。手停或到期后，10 帧收尾期间无敌、禁挡、阻回、禁开技，并免疫和反制眩晕与冻结。异格返回须核对原格标志物，撤标后仍须能落地，否则击倒。原格可放宽黑夜、深水、临时步道等站点限制。[平台保护](../../../../../packages/battle/src/content/common/effects/platform.ts)只排除指定离场者。见 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
 
 ## 取舍与未核实项
 

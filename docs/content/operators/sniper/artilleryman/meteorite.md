@@ -3,8 +3,8 @@
 ## 支持范围
 
 - 两个常规技能、精英天赋及 ART-Y（`uniequip_002_meteo`）全阶段；普通高台部署、返费。
-- ART-Y 的 `def_penetrate_fixed` 是固定穿防，不改目标 DEF；普通弹道来源注销后使用缓存攻击力，不再携带来源穿防，依据 [Case 18](../../../../research/cases/18-projectile-source-and-target-lifecycles.md)。分支验收：[炮手测试](../../../../../test/content/operators/sniper/artilleryman/artilleryman.test.js)。
-- 验收：[陨星测试](../../../../../test/content/operators/sniper/artilleryman/meteorite.test.js)。
+- ART-Y 的 `def_penetrate_fixed` 是固定穿防，不改目标 DEF；普通弹道来源注销后使用缓存攻击力，不再携带来源穿防，依据 [Case 18](../../../../research/cases/18-projectile-source-and-target-lifecycles.md)。分支验收：[炮手测试](../../../../../packages/battle/test/content/operators/sniper/artilleryman/artilleryman.test.js)。
+- 验收：[陨星测试](../../../../../packages/battle/test/content/operators/sniper/artilleryman/meteorite.test.js)。
 
 ## 关键机制与依据
 

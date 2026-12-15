@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_332_archet` 普通战斗全部合法养成、潜能、三技能各十级、双天赋，以及 MAR-Y、MAR-X、ISW-α（`uniequip_002_archet`、`003`、`004`）各三级。ISW-α 取面板与常规天赋，集成战略限定的扩距、跨职业回技、释放回技和技能期加攻不启用。无专属召唤物。
-- [个人验收](../../../../../test/content/operators/sniper/marksman/archetto.test.js)覆盖散射、弹射、三段锁定和两项天赋。[速射手契约](README.md)及[分支验收](../../../../../test/content/operators/sniper/marksman/marksman.test.js)覆盖空优选敌、X 对空倍率和 Y 条件攻速。
+- [个人验收](../../../../../packages/battle/test/content/operators/sniper/marksman/archetto.test.js)覆盖散射、弹射、三段锁定和两项天赋。[速射手契约](README.md)及[分支验收](../../../../../packages/battle/test/content/operators/sniper/marksman/marksman.test.js)覆盖空优选敌、X 对空倍率和 Y 条件攻速。
 
 ## 关键机制与依据
 

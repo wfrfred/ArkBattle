@@ -9,9 +9,9 @@
 
 ## 共享程序与边界
 
-- [targeting.ts](../../../../../src/content/operators/specialist/ambusher/targeting.ts) 的 `targets` 负责群攻名单，`enemiesInRange` 只提供接触光环的空间候选。光环另行判定初次接触资格。
-- [attack.ts](../../../../../src/content/operators/specialist/ambusher/attack.ts) 的 `timing` 和 `strike` 提供单次释放的动画缩放与逐目标物理主伤。各角色声明动作帧数及附件次序，伊桑在主伤前附毒、抽样束缚，水月在主伤后处理附伤和控制。
-- [trait.ts](../../../../../src/content/operators/specialist/ambusher/trait.ts) 的 `evasion` 和 `auraHooks` 负责标准双闪避及接触光环入场。[module.ts](../../../../../src/content/operators/specialist/ambusher/module.ts) 的 `resolveSlowScale`、`moduleHooks` 解析与安装 X 减速，调用者提供实际竞争组。X 初次接触忽略迷彩，已建立的接触按[公共接触规则](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)维持和清理。水月反移情独立判断地空和禁选资格。
+- [targeting.ts](../../../../../packages/battle/src/content/operators/specialist/ambusher/targeting.ts) 的 `targets` 负责群攻名单，`enemiesInRange` 只提供接触光环的空间候选。光环另行判定初次接触资格。
+- [attack.ts](../../../../../packages/battle/src/content/operators/specialist/ambusher/attack.ts) 的 `timing` 和 `strike` 提供单次释放的动画缩放与逐目标物理主伤。各角色声明动作帧数及附件次序，伊桑在主伤前附毒、抽样束缚，水月在主伤后处理附伤和控制。
+- [trait.ts](../../../../../packages/battle/src/content/operators/specialist/ambusher/trait.ts) 的 `evasion` 和 `auraHooks` 负责标准双闪避及接触光环入场。[module.ts](../../../../../packages/battle/src/content/operators/specialist/ambusher/module.ts) 的 `resolveSlowScale`、`moduleHooks` 解析与安装 X 减速，调用者提供实际竞争组。X 初次接触忽略迷彩，已建立的接触按[公共接触规则](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)维持和清理。水月反移情独立判断地空和禁选资格。
 
 ## 已接入干员
 
@@ -20,4 +20,4 @@
 
 ## 分支验收
 
-[ambusher.test.js](../../../../../test/content/operators/specialist/ambusher/ambusher.test.js) 覆盖双闪避、低嘲讽、地面群攻、X 同名交接与异名共存、动态范围和 Y 闪避替换。
+[ambusher.test.js](../../../../../packages/battle/test/content/operators/specialist/ambusher/ambusher.test.js) 覆盖双闪避、低嘲讽、地面群攻、X 同名交接与异名共存、动态范围和 Y 闪避替换。

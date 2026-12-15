@@ -1,6 +1,6 @@
 # 几何与坐标 API
 
-通用二维向量位于 [common/vector.ts](../../src/core/common/vector.ts)，坐标转换位于 [geometry/coordinate.ts](../../src/core/geometry/coordinate.ts)，形状和相交算法位于 `geometry/`。几何不读取 Unit、BattleState、生命周期或业务资格。
+通用二维向量位于 [common/vector.ts](../../packages/battle/src/core/common/vector.ts)，坐标转换位于 [geometry/coordinate.ts](../../packages/battle/src/core/geometry/coordinate.ts)，形状和相交算法位于 `geometry/`。几何不读取 Unit、BattleState、生命周期或业务资格。
 
 ## 通用二维向量
 
@@ -36,7 +36,7 @@ sweep 返回形状沿直线平移的首次接触比例，范围为 0–1；初�
 
 ### 静态凸区域
 
-[convex.ts](../../src/core/geometry/convex.ts) 提供世界坐标下的 `convexHull`、`bevelExpand` 与 `overlapsConvex`。凸边界由有序顶点表达，空列表为空集，一个顶点为点，两个顶点为线段，三个及以上为凸多边形；边界不重复首尾顶点，不含重复点或共线中间点。`convexHull(points)` 不修改输入，去除内部点、重复点与共线中间点，返回逆时针的规范边界。
+[convex.ts](../../packages/battle/src/core/geometry/convex.ts) 提供世界坐标下的 `convexHull`、`bevelExpand` 与 `overlapsConvex`。凸边界由有序顶点表达，空列表为空集，一个顶点为点，两个顶点为线段，三个及以上为凸多边形；边界不重复首尾顶点，不含重复点或共线中间点。`convexHull(points)` 不修改输入，去除内部点、重复点与共线中间点，返回逆时针的规范边界。
 
 `bevelExpand(boundary, distance)` 接受任一绕序，distance 为有限非负数。空集、点和零扩张保持原边界。正距离外偏要求每条边长度有限且大于零，否则抛出 `RangeError`。原始点列可能重复时可先用 `convexHull` 规范化。两个不同端点通过法线外偏形成全宽 `2 × distance` 的平端矩形，纵向不延长。多边形按每条边向外偏移两个端点并连接相邻偏移边，形成切角边界，不延长偏移边求交，也不生成圆角。
 

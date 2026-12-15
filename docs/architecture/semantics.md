@@ -82,7 +82,7 @@ P1-F 底座已提供 [Action 的选择性时间速率周期](action.md#5-capabil
 
 ### 传送免疫
 
-原生的免黍、免黍兼免余统一用[黍的 `blinkImmunity`](../../src/content/operators/defender/guardian/shu/s3/blink.ts) 表达。它阻止黍 S3 新增回传标记，并同时提供[标准传送免疫](../../src/core/effects/abnormal/teleport-immunity.ts)。单独的 `TELEPORTED` 免疫只提供后者，允许挂标。免疫本身不清除已有标记。
+原生的免黍、免黍兼免余统一用[黍的 `blinkImmunity`](../../packages/battle/src/content/operators/defender/guardian/shu/s3/blink.ts) 表达。它阻止黍 S3 新增回传标记，并同时提供[标准传送免疫](../../packages/battle/src/core/effects/abnormal/teleport-immunity.ts)。单独的 `TELEPORTED` 免疫只提供后者，允许挂标。免疫本身不清除已有标记。
 
 [黍 S3](../content/operators/defender/guardian/shu.md) 在回传时、[余 S2](../content/operators/defender/primal-protector/yu.md) 在首击后的延迟传送时、[克莱门莎 S2](../content/operators/guard/primal-guard/clementia.md) 在捕获前查询 `isTeleportImmune`。珊比 S3 后续接入时也使用这一查询。行星碎屑的单独免余留给其特殊资格处理。仅免克莱门莎尚无实际来源，暂不实现。
 

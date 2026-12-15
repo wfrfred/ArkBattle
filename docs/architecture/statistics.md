@@ -1,6 +1,6 @@
 # 全局个体结算计数
 
-[Statistics](../../src/core/battle/statistics.ts) 保存关卡的普通个体统计。它不决定调度等待、单位身份、关卡生命值、胜负或外部得分。
+[Statistics](../../packages/battle/src/core/battle/statistics.ts) 保存关卡的普通个体统计。它不决定调度等待、单位身份、关卡生命值、胜负或外部得分。
 
 ## State 与统计口径
 

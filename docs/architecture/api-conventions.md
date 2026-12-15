@@ -165,7 +165,7 @@ filter 保留类型收窄，map／flatMap／concat／distinct／take 组合候�
 
 Query 回调只读同一版本，不捕获持续变化的 battle；完整业务通过显式循环逐项接续最新状态。不可变 Query 本身足以固定候选，不要求先转数组或 Ref 列表。
 
-by 组合投影与布尔谓词，and 按顺序短路组合具有共同输入的布尔谓词；需要能力收窄时逐步 filter。chain 按比较器顺序处理同分，推导各比较器所需类型的交集。sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。prioritize 将匹配项按原顺序交换到前缀，非匹配项不保证稳定，不修改输入。 [diff](../../src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
+by 组合投影与布尔谓词，and 按顺序短路组合具有共同输入的布尔谓词；需要能力收窄时逐步 filter。chain 按比较器顺序处理同分，推导各比较器所需类型的交集。sort／topK 接受 Iterable，同分保留来源顺序；topK 扫描全体候选，不能用 take 代替。prioritize 将匹配项按原顺序交换到前缀，非匹配项不保证稳定，不修改输入。 [diff](../../packages/battle/src/core/common/collection/diff.ts) 对两个 Iterable 按集合成员身份三分为 removed、kept、added；前两者保留 previous 首次出现顺序，added 保留 next 首次出现顺序。结果仅描述输入版本的成员关系，不执行进入／离开业务，也不代替完整操作后的资格重读。随机抽样显式接续 RNG，不放入谓词或比较器。领域可以采用登记顺序作为有意义的同分政策，但不能把它误作跨领域通用优先级。
 
 ## 3. 固定 Hook Context 与状态接续
 
@@ -222,7 +222,7 @@ Unit 的 add／remove 与生命周期 Hook 见 [Capability](capability.md)和 [H
 
 ### 5.2 Unit 登记变更工厂
 
-[createRegistrationOperations](../../src/core/unit/registration.ts) 统一直接存放在能力状态中的登记列表（Restriction、Contribution 等）的 Change 构造。先固定最低宿主类型，再由能力属性、字段推导登记项类型：
+[createRegistrationOperations](../../packages/battle/src/core/unit/registration.ts) 统一直接存放在能力状态中的登记列表（Restriction、Contribution 等）的 Change 构造。先固定最低宿主类型，再由能力属性、字段推导登记项类型：
 
 ```typescript
 const registration = createRegistrationOperations<Unit & X>();

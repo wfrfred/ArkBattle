@@ -56,6 +56,8 @@ Character 若从 SkillState 切出，既有 [开始／消失原体](../../skill-
 
 ## 复跑与来源边界
 
+下方 Node 探针依赖历史版的技能接口和数据路径。复跑该探针时使用 `fe6c7b69` 对应的源码、构建产物与探针版本。
+
 ```sh
 python3 docs/research/evidence/skill-audit-20261117/lifecycle/extract.py \
   --out .cache/native-research/skill-audit-20261117/lifecycle/result.json

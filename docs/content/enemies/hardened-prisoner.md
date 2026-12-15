@@ -1,6 +1,6 @@
 # 强壮囚犯
 
-[参数](../../../src/content/enemies/hardened-prisoner/parameters.ts)与[本体](../../../src/content/enemies/hardened-prisoner/unit.ts)支持 [`enemy_1119_vofsd`](../../research/evidence/enemy-e5-a-20261211/tables.json#L522) 等级 0。卫戍协议中，传奇重犯的随队。
+[参数](../../../packages/battle/src/content/enemies/hardened-prisoner/parameters.ts)与[本体](../../../packages/battle/src/content/enemies/hardened-prisoner/unit.ts)支持 [`enemy_1119_vofsd`](../../research/evidence/enemy-e5-a-20261211/tables.json#L522) 等级 0。卫戍协议中，传奇重犯的随队。
 
 [三个模式](../../research/evidence/enemy-e5-a-20261211/config.json#L5231)均按[普通步行](README.md#普通步行)以物理近战攻击阻挡者。客户端 26-11-27 绑定的攻击动画长 30 帧，第 15 帧触发，映射速度 1，缩放上限 1.1。
 

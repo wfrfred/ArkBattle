@@ -44,7 +44,7 @@ Unit、Projectile 的平行数组在极限战明显领先，Lifetime（已无热
 
 ## 2. 完整 Core：单集合筛选
 
-使用[实验加载器](../../bench/collections/integration/README.md)在编译后模块的明确构造／复制点接入候选；未选择的集合和原生基线继续使用原代码。在独立 Node 进程中各预热一轮、计时两轮，穿插三轮原生基线。只保留当前 State；每项只更换一个集合族。下表为完整 Core 的平均 ms/Tick（括号内为 P95）。各项可观察摘要、最终摘要及负载验证数据完全一致。
+使用[实验加载器](../../packages/battle/bench/collections/integration/README.md)在编译后模块的明确构造／复制点接入候选；未选择的集合和原生基线继续使用原代码。在独立 Node 进程中各预热一轮、计时两轮，穿插三轮原生基线。只保留当前 State；每项只更换一个集合族。下表为完整 Core 的平均 ms/Tick（括号内为 P95）。各项可观察摘要、最终摘要及负载验证数据完全一致。
 
 | 集合与实现 | normal-9 | extreme-18 |
 | --- | ---: | ---: |
@@ -122,7 +122,7 @@ Unit、Projectile 固定使用平行数组，比较 Effect 与 Lifetime 的组�
 
 验收：混合 Radix 与四集合平行数组分别通过完整 Core／Content 424 项测试；集合候选、实验适配器、轨迹和基准工具合计 79 项测试全部通过。所有十个完整战斗及压力场景的验证数据与原生一致，历史模式亦一致。本轮未修改 `src/` 中的生产实现。
 
-接入前实验的精确复测使用 `c6eb7ff0` 对应的 Core 与加载器（先构建 Core，均在独立进程进行）。生产接入后，当前加载器默认使用已选结构，显式 `copy-map` 对 Unit／Lifetime 是逐写持久化回退，不再代表原先的批量原生 Map 草稿基线。以下保留历史版本的命令和旧入口路径，当前入口见[实验加载器](../../bench/collections/integration/README.md)：
+接入前实验的精确复测使用 `c6eb7ff0` 对应的 Core 与加载器（先构建 Core，均在独立进程进行）。生产接入后，当前加载器默认使用已选结构，显式 `copy-map` 对 Unit／Lifetime 是逐写持久化回退，不再代表原先的批量原生 Map 草稿基线。以下保留历史版本的命令和旧入口路径，当前入口见[实验加载器](../../packages/battle/bench/collections/integration/README.md)：
 
 ```sh
 ARKBATTLE_COLLECTIONS='Unit:small-array,Effect:radix-32,Projectile:small-array,Lifetime:radix-32' \
@@ -137,7 +137,7 @@ ARKBATTLE_COLLECTIONS='Unit:small-array,Effect:radix-32,Projectile:small-array,L
 
 ## 7. 生产接入
 
-`src/core/common/collection/` 正式提供泛型 `PersistentMap<K,V>`、原生 Map 复制后端、Small-array 及 Radix-32 后端。`Store.empty(factory?)` 保持统一的 Store 操作和 Query 契约；Unit、Lifetime 直接累积不可变根后发布，Effect、Projectile 通过各自初始化时选定的 Store 后端接入。Action、Card 的 Store 默认原生后端，Occupancy、EffectHost 仍保留原生 Map。没有运行时切换阈值或 Content／Web 对后端的依赖。
+`packages/battle/src/core/common/collection/` 正式提供泛型 `PersistentMap<K,V>`、原生 Map 复制后端、Small-array 及 Radix-32 后端。`Store.empty(factory?)` 保持统一的 Store 操作和 Query 契约；Unit、Lifetime 直接累积不可变根后发布，Effect、Projectile 通过各自初始化时选定的 Store 后端接入。Action、Card 的 Store 默认原生后端，Occupancy、EffectHost 仍保留原生 Map。没有运行时切换阈值或 Content／Web 对后端的依赖。
 
 生产重录与选型使用的 `*-blocking.jsonl` 比较，除 Unit、Lifetime 原有显式 `CLONE` 消失外，六类非空集合及 Card 的 GET／HAS／SET／DELETE、遍历开始次数和消费分布全部一致；两场完整战斗的逐 Tick 可观察摘要及最终摘要仍一致。
 

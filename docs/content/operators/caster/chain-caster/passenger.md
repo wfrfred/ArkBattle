@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_472_pasngr` 的普通战斗、全部合法养成、三技能 1–10 级、双天赋及 CHA-X／Y（`uniequip_002_pasngr`／`uniequip_003_pasngr`）各三级。RA-α（`uniequip_004_pasngr`）只计面板。雷暴是独立弹体，无专属召唤物。
-- 验收见[链术师分支](../../../../../test/content/operators/caster/chain-caster/chain-caster.test.js)与[个人场景](../../../../../test/content/operators/caster/chain-caster/passenger.test.js)。机制总览见 [Case 93](../../../../research/cases/93-passenger-storm-and-chain.md)。
+- 验收见[链术师分支](../../../../../packages/battle/test/content/operators/caster/chain-caster/chain-caster.test.js)与[个人场景](../../../../../packages/battle/test/content/operators/caster/chain-caster/passenger.test.js)。机制总览见 [Case 93](../../../../research/cases/93-passenger-storm-and-chain.md)。
 
 ## 关键机制与依据
 

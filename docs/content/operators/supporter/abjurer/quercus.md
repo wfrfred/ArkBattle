@@ -2,9 +2,9 @@
 
 ## 支持范围
 
-- 两常规技能、精英天赋及 BLS-X（`uniequip_002_quercu`）全阶段；普通高台部署与返费，[护佑者治疗模式](../../../../../test/content/operators/supporter/abjurer/abjurer.test.js)。
+- 两常规技能、精英天赋及 BLS-X（`uniequip_002_quercu`）全阶段；普通高台部署与返费，[护佑者治疗模式](../../../../../packages/battle/test/content/operators/supporter/abjurer/abjurer.test.js)。
 - 护佑者非技能时对地/空法伤，技能期治疗；基础75%攻击力，BLS-X 为100%；S1 可主动关闭的无限持续技能。
-- 验收：[夏栎测试](../../../../../test/content/operators/supporter/abjurer/quercus.test.js)。
+- 验收：[夏栎测试](../../../../../packages/battle/test/content/operators/supporter/abjurer/quercus.test.js)。
 
 ## 关键机制与依据
 

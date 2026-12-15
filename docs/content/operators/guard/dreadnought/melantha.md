@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_208_melan`，无畏者；普攻、攻击力天赋、S1 普通攻击力强化，不支持其他技能或模组。天赋与技能属性贡献相加，技能结束只撤销其自身贡献；`melan_t_1` 为挂载被动增益，见 [Case 25](../../../../research/cases/25-elemental-burst-recovery-timing.md)。
-- 验收：[玫兰莎测试](../../../../../test/content/operators/guard/dreadnought/melantha.test.js)、[Roster 接入](../../../../../test/content/operators/roster.test.js)、[攻击会话共享代表](../../../../../test/content/actions/session.test.js)。
+- 验收：[玫兰莎测试](../../../../../packages/battle/test/content/operators/guard/dreadnought/melantha.test.js)、[Roster 接入](../../../../../packages/battle/test/content/operators/roster.test.js)、[攻击会话共享代表](../../../../../packages/battle/test/content/actions/session.test.js)。
 
 ## 关键机制与依据
 

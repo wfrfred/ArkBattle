@@ -3,7 +3,7 @@
 ## 支持范围
 
 - 本源铁卫 `char_2026_yu`，普通战斗全部合法养成、两项天赋、三项手动技能各等级及 PRP-X「人间百味」`uniequip_002_yu` 三级。证章无战斗效果，无专属部署物或编队效果。见[原表](../../../../research/evidence/b3-primal-protector-20261211/tables.json)。
-- [个人机制测试](../../../../../test/content/operators/defender/primal-protector/yu.test.js) · [PRP-X 分支验收](README.md#分支验收)。
+- [个人机制测试](../../../../../packages/battle/test/content/operators/defender/primal-protector/yu.test.js) · [PRP-X 分支验收](README.md#分支验收)。
 
 ## 关键机制与依据
 

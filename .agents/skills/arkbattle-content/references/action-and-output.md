@@ -17,7 +17,7 @@
 2. 构造实际 Definition：显式 `normalAttack`、`applyWay`、period/时序、prepare 或 select、output 及 hitType（无攻击的定时 Action 使用其对应定义）。
 3. 在 Unit 装配中按已选技能提供实际 Action，并按其生命周期实现选择及结束。
 
-**范例**：[极光 attack.ts](../../../../src/content/operators/defender/duelist/aurora/attack.ts) 的完整单目标普通攻击；[海沫 s1.ts](../../../../src/content/operators/guard/reaper/highmore/s1.ts) 的替代型强力击，重点看两种行为如何交给同一个轮次组合器。
+**范例**：[极光 attack.ts](../../../../packages/battle/src/content/operators/defender/duelist/aurora/attack.ts) 的完整单目标普通攻击；[海沫 s1.ts](../../../../packages/battle/src/content/operators/guard/reaper/highmore/s1.ts) 的替代型强力击，重点看两种行为如何交给同一个轮次组合器。
 
 高频误区：用第二套普通攻击时钟模拟强力击；给纯装填或等待伪造攻击释放/攻回；根据运行时伤害类型反推行动方式。
 
@@ -29,7 +29,7 @@
 4. 取消、替换或同步结算后，只从最新 BattleState 重读后继依赖的实时事实，保留已确定的样本。继续原轮时用原 Ref 区分 ACTIVE 和 ENDING。独立弹道按自身命中条件结算，无需原轮仍在执行。
 5. 明确弹道的寿命、命中、返回、消除、停止与超时。逻辑 Projectile ID 使用实际发射键，来源采样和回退按 [Projectile 命中](../../../../docs/architecture/projectile.md#7-命中与内容状态)。
 
-**范例**：[极光 s2.ts](../../../../src/content/operators/defender/duelist/aurora/s2.ts) 将激活、开场和弹药消耗/耗尽检查组织在技能内；[回环射手 projectile.ts](../../../../src/content/operators/sniper/loopshooter/projectile.ts) 展示独立弹道身份、终结和来源读回边界。
+**范例**：[极光 s2.ts](../../../../packages/battle/src/content/operators/defender/duelist/aurora/s2.ts) 将激活、开场和弹药消耗/耗尽检查组织在技能内；[回环射手 projectile.ts](../../../../packages/battle/src/content/operators/sniper/loopshooter/projectile.ts) 展示独立弹道身份、终结和来源读回边界。
 
 高频误区：锁定失败后默认重新完整索敌；将当前任意激活当成原轮；延长 Action 占用替代资源或在途门禁、把普通追踪回退当作所有独立输出的规则。
 
@@ -49,7 +49,7 @@
 4. 来源修改公式算出的输出量用 `sourceOutput`，修改目标处理后的待提交量用 `settling`。Apply 中目标 `receiving` 和来源 `settling` 依次分轮派发，优先级只在各自轮内有效。EP 治疗跳过 `receiving`。取消与固定数值见[接收契约](../../../../docs/architecture/resource.md#接收工作值数值固定与取消)。
 5. 跨[生命减少提交前后](../../../../docs/architecture/vitality.md#hp-减少提交前后)等待本笔结果时，核对同步嵌套提交能否误触后继。请求对象允许复用。
 
-**范例**：[守望者 healing.ts](../../../../src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）、[深巡 talent.ts](../../../../src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害与公式豁免、[近战普攻 createMeleeAttack](../../../../src/content/operators/common/attack.ts) 的轮级命中样本传递。
+**范例**：[守望者 healing.ts](../../../../packages/battle/src/content/operators/medic/watchman/healing.ts) 的纯治疗 `applyWay` 与 `hitType` 配置（仅参考分类）、[深巡 talent.ts](../../../../packages/battle/src/content/operators/defender/sentry-protector/underflow/talent.ts) 的独立周期伤害与公式豁免、[近战普攻 createMeleeAttack](../../../../packages/battle/src/content/operators/common/attack.ts) 的轮级命中样本传递。
 
 高频误区：每个输出重新抽攻击轮命中率；因弹道或治疗者部署位而使用 RANGED；在已绑定的直接/周期 Healing 接收阶段再次检查 healFree。
 
@@ -58,6 +58,6 @@
 1. 按实际机制在公共目录和分支 README 选择配方，区分运动与命中、接触与独立驻留、普通锁定与重新选链。现有配方不足时，可用合法 Definition 表达专属行为，公共扩展按[架构选择](../SKILL.md#3-架构选择与红线)处理。
 2. 保留已证停止、来源、时钟等变化轴。L2 负责公共时序/消费/输出，L3 负责共有特性，L4 选个体特殊机制的最小代表场景，记录原生依据、项目取舍与未闭合边界。
 
-**范例**：[替代攻击 L2](../../../../test/content/actions/replacement.test.js) 和[极光 L4](../../../../test/content/operators/defender/duelist/aurora.test.js)：公共合同与具体弹药、技能行为分别验收。
+**范例**：[替代攻击 L2](../../../../packages/battle/test/content/actions/replacement.test.js) 和[极光 L4](../../../../packages/battle/test/content/operators/defender/duelist/aurora.test.js)：公共合同与具体弹药、技能行为分别验收。
 
 高频误区：由调用者越过公开契约接管配方的内部职责；为去重抹平真实语义，或为同一公共契约在各干员重复铺测试。

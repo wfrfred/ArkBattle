@@ -3,8 +3,8 @@
 ## 支持范围
 
 - `char_4078_bdhkgt` 的普通攻击、第一天赋、S1／S2 与 ART-Y（`uniequip_002_bdhkgt`）全阶段；按原表解析养成、天赋及技能解锁。
-- ART-Y 固定防御穿透归炮手共享行为：[分支验收](../../../../../test/content/operators/sniper/artilleryman/artilleryman.test.js)。
-- 验收：[截云](../../../../../test/content/operators/sniper/artilleryman/jieyun.test.js)。
+- ART-Y 固定防御穿透归炮手共享行为：[分支验收](../../../../../packages/battle/test/content/operators/sniper/artilleryman/artilleryman.test.js)。
+- 验收：[截云](../../../../../packages/battle/test/content/operators/sniper/artilleryman/jieyun.test.js)。
 
 ## 关键机制与依据
 

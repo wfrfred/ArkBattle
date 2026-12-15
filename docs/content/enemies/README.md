@@ -193,43 +193,43 @@
 | [搏命养家者](desperate-breadwinner.md) | `enemy_10196_ubba` | 悬赏 |
 | [炫目刀技厨师](dazzling-chef.md) | `enemy_10229_agactr_2` | 悬赏 |
 
-[关卡解析器](../../../src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
+[关卡解析器](../../../packages/battle/src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
 
 卫戍协议的动态入口按 `activity_table.json` 中 `AUTOCHESS.act3autochess.V3_1_1` 的非教学配置核对。特殊敌权重及随队槽位查 `specialEnemyInfoDict`，禁用名单查 `modeDataDict`，悬赏查 `effectBuffInfoDataDict`。表中的候选、随队和悬赏只确认了配置来源及指定 ID 后的本体行为，实际抽选、投放和奖励结算尚未接入。
 
 ## 能力装配
 
-- [资料分层](../../architecture/data.md#敌人静态资料)后，家族用 [readEnemyId 和 assertPrefab](../../../src/content/enemies/common/parameters.ts) 校验完整 ID 及预期 Prefab。鸭爵、高普尼克、流泪小子和圆仔的乐队变体使用各自基础型 Prefab，保留出兵时的完整 ID。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
-- [baseUnit](../../../src/content/enemies/common/unit.ts)装配基础属性、分类与受选等共同能力。各家族显式选择空地层、路线、空间存在、阻挡、行动与特性。攻击力属于 Offense，无攻击单位也能保留该属性，无需提供攻击间隔。
-- 敌人[命中圆](../../architecture/semantics.md#已确认的项目政策)的默认半径为 0.1 格，[魂灵涡流](soul-vortex.md)为 0.25 格。目标圆心在射程外时，命中圆与范围相交仍满足[射程判定](../../../test/content/enemies.test.js)。
+- [资料分层](../../architecture/data.md#敌人静态资料)后，家族用 [readEnemyId 和 assertPrefab](../../../packages/battle/src/content/enemies/common/parameters.ts) 校验完整 ID 及预期 Prefab。鸭爵、高普尼克、流泪小子和圆仔的乐队变体使用各自基础型 Prefab，保留出兵时的完整 ID。关卡独立读取计数和出口扣血，直接构造敌人只需本体参数。
+- [baseUnit](../../../packages/battle/src/content/enemies/common/unit.ts)装配基础属性、分类与受选等共同能力。各家族显式选择空地层、路线、空间存在、阻挡、行动与特性。攻击力属于 Offense，无攻击单位也能保留该属性，无需提供攻击间隔。
+- 敌人[命中圆](../../architecture/semantics.md#已确认的项目政策)的默认半径为 0.1 格，[魂灵涡流](soul-vortex.md)为 0.25 格。目标圆心在射程外时，命中圆与范围相交仍满足[射程判定](../../../packages/battle/test/content/enemies.test.js)。
 
 ## 特殊攻击与技能
 
 - 行动资格按[实际绑定](../../research/cases/08-action-eligibility-and-interruption.md)决定。普通缴械阻止普攻及替代普攻。独立技能按自己的启动限制、冷却和目标选择发动。受阻体积取 Prefab，例如[乌萨斯突击者队长](ursus-raider.md)占 2，[破城者](city-breaker.md)占 3。
-- [初始冷却](../../../src/content/enemies/common/hook.ts)只向指定行动转交本地剩余时间，保留技能的完整周期。独立技能的等待消耗 [DELTA 时钟](../../research/cases/39-death-attribution-and-attribute-ranges.md#L226)，施放结束后再计算下一轮等待。[攻回替代普攻](../../../src/content/enemies/common/charged-strike.ts)共用普攻周期，技能触发冷却另按宿主时间倍率推进。技力、模式检查和动画各自遵守所属契约。
+- [初始冷却](../../../packages/battle/src/content/enemies/common/hook.ts)只向指定行动转交本地剩余时间，保留技能的完整周期。独立技能的等待消耗 [DELTA 时钟](../../research/cases/39-death-attribution-and-attribute-ranges.md#L226)，施放结束后再计算下一轮等待。[攻回替代普攻](../../../packages/battle/src/content/enemies/common/charged-strike.ts)共用普攻周期，技能触发冷却另按宿主时间倍率推进。技力、模式检查和动画各自遵守所属契约。
 - 技能黑板、技力和多能力绑定见[静态资料](../../architecture/data.md#敌人静态资料)。[速射轻弩手](rapid-crossbowman.md)验证迟钝和缴械，[粉碎攻坚手](defense-crusher.md)验证攻回、沉默与消费时点，[寄生](simulated-parasite.md)和[重犯](recidivist.md)验证同步触发的应用。
 
 ## 派生、复生和运载
 
-- [派生](../../../src/content/enemies/common/summon.ts)使用子体自己的资料和新 Ref。继承主路线、游标和偏移，已通过的路点不再执行。延迟出生保存落点和路线，父体退场后仍会执行。各子体从实际入场起按配方登记等待，抵达终点按自身资料扣生命值，按[召唤物统计契约](../../research/cases/30-scheduler-action-data-fields.md#L105)不计普通出怪的完成数和击杀数。见[变异沙地兽回归](../../../test/content/enemies/mutant-sand-beast.test.js)。
-- [出餐终端](meal-terminal.md)在行动中召唤。[变异岩蛛](mutant-rock-spider.md)、[器伥](waregeist-seal.md)和[萨卡兹子裔](sarkaz-bloodline-warrior.md)各自决定死亡时能否派生。需要排除坠落的机制在移除期间查询[地穴控制器](../../../src/content/terrain/controller.ts)。有障碍外召唤配置的[寄生者](sarkaz-bloodline-parasite.md)等近似取最近的可步行八邻格。
-- [同体复生](../../../src/content/enemies/common/rebirth.ts)保留 Ref、路线和出怪登记。[逐火战士](dublinn-flamechaser.md)与[假想敌再生](simulated-regeneration.md)只在特殊形态使用[次数生命](../../../src/content/common/effects/hit-count.ts)。每笔准入的正扣血量在提交时换算为 1，接收和伤判数据保留原值。[隐德来希](../operators/guard/reaper/entelechia.md)按当前生效身份判断能否窃取生命上限。
+- [派生](../../../packages/battle/src/content/enemies/common/summon.ts)使用子体自己的资料和新 Ref。继承主路线、游标和偏移，已通过的路点不再执行。延迟出生保存落点和路线，父体退场后仍会执行。各子体从实际入场起按配方登记等待，抵达终点按自身资料扣生命值，按[召唤物统计契约](../../research/cases/30-scheduler-action-data-fields.md#L105)不计普通出怪的完成数和击杀数。见[变异沙地兽回归](../../../packages/battle/test/content/enemies/mutant-sand-beast.test.js)。
+- [出餐终端](meal-terminal.md)在行动中召唤。[变异岩蛛](mutant-rock-spider.md)、[器伥](waregeist-seal.md)和[萨卡兹子裔](sarkaz-bloodline-warrior.md)各自决定死亡时能否派生。需要排除坠落的机制在移除期间查询[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)。有障碍外召唤配置的[寄生者](sarkaz-bloodline-parasite.md)等近似取最近的可步行八邻格。
+- [同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts)保留 Ref、路线和出怪登记。[逐火战士](dublinn-flamechaser.md)与[假想敌再生](simulated-regeneration.md)只在特殊形态使用[次数生命](../../../packages/battle/src/content/common/effects/hit-count.ts)。每笔准入的正扣血量在提交时换算为 1，接收和伤判数据保留原值。[隐德来希](../operators/guard/reaper/entelechia.md)按当前生效身份判断能否窃取生命上限。
 - 次数生命抑制自然回复。普通治疗和正向调整通过接收后，在 [gainCommitting](../../architecture/vitality.md#hp-增加提交前) 保留原生命与债务。固定且禁止取消的治疗也保留接收量，实际增量和可转换溢出均为 0。退出次数形态后恢复普通结算。尚未发现这样的实际生产者。
-- [运载](../../../src/content/enemies/common/transport.ts)暂停已有乘员的路线并使其消失。卸载时[木驮兽](ilion-wooden-burdenbeast.md)转交自身路线，[越长尘](yuechangchen.md)让乘员恢复原路线。双方任一退场即释放对应座位。
+- [运载](../../../packages/battle/src/content/enemies/common/transport.ts)暂停已有乘员的路线并使其消失。卸载时[木驮兽](ilion-wooden-burdenbeast.md)转交自身路线，[越长尘](yuechangchen.md)让乘员恢复原路线。双方任一退场即释放对应座位。
 
 ## 普通步行
 
-- [步行运动和标准受力体](../../../src/content/enemies/common/movement.ts)各自独立。[入场 Hook](../../../src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长无需行动停步。
-- [攻击阻挡者](../../../src/content/enemies/common/attack.ts)的近战行动只选择当前阻挡者，行动占用期间暂停行进，释放时复验目标能否受伤。各攻击声明自己的伤害类型、占用时长、释放偏移和缩放上限（`null` 表示无上限），按[攻击时序](../../research/cases/07-action-timing-and-animation.md)缩放。
-- [接战与范围选敌](../../../src/content/enemies/common/targeting.ts)分别处理阻挡者直选、圆形范围内地面目标的仇恨排序。弩手、隐形弩手和隐形术师受阻切换近战，Dor-β号复制体和家族灭迹人受阻仍使用原远程攻击。
+- [步行运动和标准受力体](../../../packages/battle/src/content/enemies/common/movement.ts)各自独立。[入场 Hook](../../../packages/battle/src/content/enemies/common/hook.ts)分别登记行动停步与路线朝向。幽灵组长无需行动停步。
+- [攻击阻挡者](../../../packages/battle/src/content/enemies/common/attack.ts)的近战行动只选择当前阻挡者，行动占用期间暂停行进，释放时复验目标能否受伤。各攻击声明自己的伤害类型、占用时长、释放偏移和缩放上限（`null` 表示无上限），按[攻击时序](../../research/cases/07-action-timing-and-animation.md)缩放。
+- [接战与范围选敌](../../../packages/battle/src/content/enemies/common/targeting.ts)分别处理阻挡者直选、圆形范围内地面目标的仇恨排序。弩手、隐形弩手和隐形术师受阻切换近战，Dor-β号复制体和家族灭迹人受阻仍使用原远程攻击。
 - 各家族按合并后的免疫配置在入场时安装耐久的标准免疫。支持沉默、沉睡、眩晕、冻结、浮空、恐惧、诱导、麻痹和战栗免疫，关卡覆写可增减这些资格。其他开启的免疫配置在参数入口拒绝。
 
 ## 飞行与受选层
 
 - 出兵动作按[路线](../../architecture/level.md)提供 FLY 运动模式。本体以 AIR 参与受选和阻挡，允许空中阻挡者接战，通常的地面阻挡者无法拦截。受阻后的攻击由实际模式决定。[妖怪](yokai.md)沿用攻击周期改为直取阻挡者，[遮天面包机](flying-toaster.md)停用下投并切换接战。
-- [转向参数](../../../src/content/enemies/common/movement.ts)取自实际 MoveController。妖怪三型、法术大师两型、先兆者两型、御4 和寒霜使用 20 和 100。萨科塔之翼、节日气球、护障两型和远眺使用与普通步行相同的 8 和 10。转向参数不决定运动模式。
+- [转向参数](../../../packages/battle/src/content/enemies/common/movement.ts)取自实际 MoveController。妖怪三型、法术大师两型、先兆者两型、御4 和寒霜使用 20 和 100。萨科塔之翼、节日气球、护障两型和远眺使用与普通步行相同的 8 和 10。转向参数不决定运动模式。
 - 飞行和受力分别装配。运动学刚体仍可查询、修正重量，受力限制阻止进入失衡。[纤核漂游者](nucleus-drifter.md)使用动态刚体，另有失衡免疫。飞行敌人同样使用二维命中圆，未模拟飞行高度。
-- [MKII 验收](../../../test/content/enemies/yokai.test.js)区分远程单位身份和直接近战伤害途径。[先兆者验收](../../../test/content/enemies/imperial-artillery.test.js)覆盖定点延迟群伤，[萨科塔之翼验收](../../../test/content/enemies/sankta-wing.test.js)覆盖一次性半血自惧。
+- [MKII 验收](../../../packages/battle/test/content/enemies/yokai.test.js)区分远程单位身份和直接近战伤害途径。[先兆者验收](../../../packages/battle/test/content/enemies/imperial-artillery.test.js)覆盖定点延迟群伤，[萨科塔之翼验收](../../../packages/battle/test/content/enemies/sankta-wing.test.js)覆盖一次性半血自惧。
 
 ## 已验证的出兵入口
 
@@ -254,4 +254,4 @@
 - `h01` 至 `h06` 首波首片段的孽罪奇美拉动作依次为 7、4、8、10、13、12，实际出生 1、1、3、1、2、2 个。
 - `h08_03` 首波首片段动作 1 的弦和动作 18、19 的余音均属组 `local`、Pack `1`。三条一起编译时，落选动作使同 Pack 的条目全部移除。这里只验证通用主线预处理，尚未确认卫戍实际启用的预处理程序，无法据此断定实战出生数量。
 
-公共验收见[参数继承与覆盖](../../../test/content/enemies/parameters.test.js)、[行进与接战](../../../test/content/enemies.test.js)和[出兵编译](../../../test/content/level/route-schedule.test.js)。
+公共验收见[参数继承与覆盖](../../../packages/battle/test/content/enemies/parameters.test.js)、[行进与接战](../../../packages/battle/test/content/enemies.test.js)和[出兵编译](../../../packages/battle/test/content/level/route-schedule.test.js)。

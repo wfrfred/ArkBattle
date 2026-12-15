@@ -3,7 +3,7 @@
 ## 支持范围
 
 实现 `char_1046_sbell2` 全部合法精英、等级、潜能、信赖，三个技能 1–10 级、`uniequip_002_sbell2`（PLX-Y）三级和专属保护目标 `token_10058_sbell2_icetgt`。
-[分支契约](README.md) · [个人验收](../../../../../test/content/operators/caster/phalanx-caster/pramanix-the-prerita.test.js) · [Case 95](../../../../research/cases/95-phalanx-charge-and-snow.md#圣聆初雪)
+[分支契约](README.md) · [个人验收](../../../../../packages/battle/test/content/operators/caster/phalanx-caster/pramanix-the-prerita.test.js) · [Case 95](../../../../research/cases/95-phalanx-charge-and-snow.md#圣聆初雪)
 
 ## 关键机制与依据
 

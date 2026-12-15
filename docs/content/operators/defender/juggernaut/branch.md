@@ -4,7 +4,7 @@
 
 - `char_4207_branch`：普攻、绝食、简易包扎、S1 绝境抵抗、S2 生存决心及 UNY-X（`uniequip_002_branch`）各阶段。S1 为 DEF 乘算与绑定 Activation 的标准独立状态抵抗 Effect，效期 INFINITE、自身不可抵抗；对已有和之后获得的可抵抗 Effect 统一缩减剩余时间，不改变普通攻击。
 - UNY-X 共享接收 Hook 按受伤时来源是否正被自身阻挡减伤，不是阻挡数大于零即全局减伤，未设置伤害类型/途径条件。二三级另有独立技能期 DEF 贡献（隐藏天赋 `10_root` 的 `branch_e_002_skill`），不改写原天赋自疗候选或技能黑板。依据原表 `battle_equip_table.json#/uniequip_002_branch/phases` 与[配置定位](../../../../research/evidence/operator-memo-bindings-20261208/branch.md)。
-- 验收：[折桠测试](../../../../../test/content/operators/defender/juggernaut/branch.test.js)、[不屈者共享机制](../../../../../test/content/operators/defender/juggernaut/trait.test.js)。
+- 验收：[折桠测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/branch.test.js)、[不屈者共享机制](../../../../../packages/battle/test/content/operators/defender/juggernaut/trait.test.js)。
 
 ## 关键机制与依据
 

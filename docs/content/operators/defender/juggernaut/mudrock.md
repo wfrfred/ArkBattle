@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_311_mudrok`，不屈者；两项天赋、绝食、S1/S2/S3、X 模组（`uniequip_002_mudrok`）全部阶段。Y 尚未接入。S1 为常规防御强化，不切换攻击模式。
-- 验收：[泥岩测试](../../../../../test/content/operators/defender/juggernaut/mudrock.test.js)。
+- 验收：[泥岩测试](../../../../../packages/battle/test/content/operators/defender/juggernaut/mudrock.test.js)。
 
 ## 关键机制与依据
 

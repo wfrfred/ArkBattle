@@ -1,0 +1,27 @@
+{
+    "name": "arkbattle-sandbox",
+    "version": "0.1.0",
+    "private": true,
+    "license": "GPL-3.0-or-later",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "test": "node --test test/*.test.mjs",
+        "lint": "eslint src --max-warnings=0",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "check": "npm run lint && npm run typecheck && npm run build && npm test"
+    },
+    "dependencies": {
+        "arkbattle": "0.1.0",
+        "arkbattle-web": "0.1.0",
+        "preact": "^10.26.4",
+        "three": "^0.175.0"
+    },
+    "devDependencies": {
+        "@preact/preset-vite": "^2.10.2",
+        "typescript": "^5.8.2",
+        "vite": "^6.2.5"
+    }
+}

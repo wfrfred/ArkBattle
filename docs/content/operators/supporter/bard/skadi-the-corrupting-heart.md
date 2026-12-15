@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-支持 `char_1012_skadi2` 常规养成、全潜能、三技能 1–10 级、BAR-X（`uniequip_002_skadi2`）和 BAR-Y（`uniequip_003_skadi2`）三级，以及精一解锁的斯卡蒂的海嗣。共性见[吟游者](README.md)，个体验收见[浊心斯卡蒂测试](../../../../../test/content/operators/supporter/bard/skadi-the-corrupting-heart.test.js)。
+支持 `char_1012_skadi2` 常规养成、全潜能、三技能 1–10 级、BAR-X（`uniequip_002_skadi2`）和 BAR-Y（`uniequip_003_skadi2`）三级，以及精一解锁的斯卡蒂的海嗣。共性见[吟游者](README.md)，个体验收见[浊心斯卡蒂测试](../../../../../packages/battle/test/content/operators/supporter/bard/skadi-the-corrupting-heart.test.js)。
 
 ## 关键机制与依据
 

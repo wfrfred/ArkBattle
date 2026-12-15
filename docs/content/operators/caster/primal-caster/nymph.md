@@ -3,7 +3,7 @@
 ## 支持范围
 
 - [本源术师](README.md) `char_4146_nymph`，普通战斗全养成与潜能，S1～S3 各十阶、两项天赋、PRI-X（`uniequip_002_nymph`）和 PRI-Y（`uniequip_003_nymph`）各三级。参数取[固定原表](../../../../research/evidence/b5-primal-caster-20261211/tables.json)。
-- [妮芙验收](../../../../../test/content/operators/caster/primal-caster/nymph.test.js)覆盖个人效果，[分支验收](../../../../../test/content/operators/caster/primal-caster/primal-caster.test.js)覆盖两种一级模组及损伤换算。
+- [妮芙验收](../../../../../packages/battle/test/content/operators/caster/primal-caster/nymph.test.js)覆盖个人效果，[分支验收](../../../../../packages/battle/test/content/operators/caster/primal-caster/primal-caster.test.js)覆盖两种一级模组及损伤换算。
 
 ## 关键机制与依据
 

@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_341_sntlla` 普通战斗全部合法养成、潜能，两技能 1–10 级及 SPC-Y（`uniequip_002_sntlla`）三级。
-- [分支契约](README.md) · [寒檀验收](../../../../../test/content/operators/caster/splash-caster/santalla.test.js) · [Case 91](../../../../research/cases/91-dusk-freeling-and-santalla-ice.md)
+- [分支契约](README.md) · [寒檀验收](../../../../../packages/battle/test/content/operators/caster/splash-caster/santalla.test.js) · [Case 91](../../../../research/cases/91-dusk-freeling-and-santalla-ice.md)
 
 ## 关键机制与依据
 

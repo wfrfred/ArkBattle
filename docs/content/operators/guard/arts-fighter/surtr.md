@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-- `char_350_surtr`，S1～S3、熔火、余烬、无模组及 `uniequip_002_surtr`（X）、`uniequip_003_surtr`（Y）各阶。基础特性见[术战者](README.md)，个体验收见 [surtr.test.js](../../../../../test/content/operators/guard/arts-fighter/surtr.test.js)。
+- `char_350_surtr`，S1～S3、熔火、余烬、无模组及 `uniequip_002_surtr`（X）、`uniequip_003_surtr`（Y）各阶。基础特性见[术战者](README.md)，个体验收见 [surtr.test.js](../../../../../packages/battle/test/content/operators/guard/arts-fighter/surtr.test.js)。
 
 ## 关键机制与依据
 

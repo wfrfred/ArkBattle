@@ -3,7 +3,7 @@
 ## 支持范围
 
 - `char_325_bison`：普通战斗 E0–E2、普攻、天赋、S1/S2、PRO-X（`uniequip_002_bison`）各级；不含卫戍专用政策。S1 仅加 DEF；PRO-X 在当前实际阻挡至少一敌时提供 DEF 乘区。
-- 验收：[拜松测试](../../../../../test/content/operators/defender/protector/bison.test.js)、[铁卫共享机制](../../../../../test/content/operators/defender/protector/trait.test.js)。
+- 验收：[拜松测试](../../../../../packages/battle/test/content/operators/defender/protector/bison.test.js)、[铁卫共享机制](../../../../../packages/battle/test/content/operators/defender/protector/trait.test.js)。
 
 ## 关键机制与依据
 

@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-`char_358_lisa`，三项技能、两项天赋及 DEC-X、DEC-Y 全阶段。见[个人验收](../../../../../test/content/operators/supporter/decel-binder/suzuran.test.js)和[分支验收](../../../../../test/content/operators/supporter/decel-binder/decel-binder.test.js)。
+`char_358_lisa`，三项技能、两项天赋及 DEC-X、DEC-Y 全阶段。见[个人验收](../../../../../packages/battle/test/content/operators/supporter/decel-binder/suzuran.test.js)和[分支验收](../../../../../packages/battle/test/content/operators/supporter/decel-binder/decel-binder.test.js)。
 
 ## 关键机制与依据
 
