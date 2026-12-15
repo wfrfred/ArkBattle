@@ -269,6 +269,7 @@ export function projectBattleSnapshot(
     resolveLabel: UnitLabelResolver,
 ): BoardSnapshot {
     const units: UnitSnapshot[] = [];
+    const unitKeys = new Map<unknown, string>();
 
     for (const unit of allUnits(battle)) {
         if (unit.lifecycle !== "ACTIVE") {
@@ -276,6 +277,7 @@ export function projectBattleSnapshot(
         }
 
         const key = unitKeyForId(unit.ref.id);
+        unitKeys.set(unit.ref, key);
 
         const side: UnitSide = hasSide(unit) ? unit.side.value : "NEUTRAL";
         const base = hasProfession(unit) ? unit.definition.profession.base : null;
@@ -398,11 +400,17 @@ export function projectBattleSnapshot(
             continue;
         }
 
+        // Content owns projectile state. Only references identical to live units are anchors.
+        const { state } = projectile;
+        const sourceKey = "source" in state ? unitKeys.get(state.source) : undefined;
+        const targetKey = "target" in state ? unitKeys.get(state.target) : undefined;
         projectiles.push({
             key: `proj:${projectile.id}`,
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,
+            ...(sourceKey && { sourceKey }),
+            ...(targetKey && { targetKey }),
         });
     }
 

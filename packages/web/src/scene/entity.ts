@@ -109,6 +109,8 @@ export interface ProjectileSnapshot {
     readonly position: WorldCoord;
     readonly side: UnitSide;
     readonly kind: string;
+    readonly sourceKey?: string;
+    readonly targetKey?: string;
 }
 
 export interface ProjectileView extends ProjectileSnapshot {

@@ -38,8 +38,10 @@ export class BoardPresentation {
     private attackPulses = new Map<string, number>();
     private hitFlashes = new Map<string, number>();
     private nextFloatId = 1;
+    private revision = 0;
 
     reset(): void {
+        this.revision++;
         this.floats = [];
         this.attackPulses.clear();
         this.hitFlashes.clear();
@@ -163,6 +165,7 @@ export class BoardPresentation {
         }));
 
         return {
+            revision: this.revision,
             tick: current.tick,
             alpha: clampedAlpha,
             map: current.map,

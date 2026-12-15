@@ -19,6 +19,8 @@ export interface BoardSnapshot {
 
 /** Fully interpolated frame data rendered by stage/. */
 export interface BoardScene {
+    /** Changes on seek, reset or timeline fork, even when the tick is unchanged. */
+    readonly revision?: number;
     readonly tick: number;
     readonly alpha: number;
     readonly map: BoardMapView;

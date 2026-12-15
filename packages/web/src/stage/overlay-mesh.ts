@@ -3,7 +3,6 @@ import type {
     BoardOverlay,
     DirectionPickerOverlay,
     FacingDirection,
-    ProjectileView,
     TileCoord,
     TileHighlightKind,
     UnitSide,
@@ -11,6 +10,7 @@ import type {
     WorldCoord,
 } from "../scene/index.js";
 import { RouteMesh } from "./route-mesh.js";
+import type { ProjectilePose } from "./projectiles.js";
 import {
     PICKER_ARM_OFFSET,
     PICKER_Y_OFFSET,
@@ -205,7 +205,7 @@ export class OverlayRenderer {
     sync(
         overlay: BoardOverlay,
         units: readonly UnitView[],
-        projectiles: readonly ProjectileView[],
+        projectiles: readonly ProjectilePose[],
         tileTopHeight: (tile: TileCoord) => number,
         surfaceHeightAt: (world: WorldCoord) => number,
         dtSeconds: number,
@@ -218,7 +218,7 @@ export class OverlayRenderer {
         this.routes.sync(overlay.routes, topHeight);
         this.syncHighlights(overlay, topHeight);
         this.syncSelection(overlay.selectedUnitKey, units, surfaceHeightAt);
-        this.syncProjectiles(projectiles, surfaceHeightAt);
+        this.syncProjectiles(projectiles);
         this.syncDragGhost(overlay, topHeight, surfaceHeightAt);
         this.syncDirectionPicker(overlay.directionPicker, topHeight);
     }
@@ -349,10 +349,7 @@ export class OverlayRenderer {
         this.selectionRing.scale.set(pulse, 1, pulse);
     }
 
-    private syncProjectiles(
-        projectiles: readonly ProjectileView[],
-        surfaceHeightAt: (world: WorldCoord) => number,
-    ): void {
+    private syncProjectiles(projectiles: readonly ProjectilePose[]): void {
         const activeKeys = new Set<string>();
 
         for (const proj of projectiles) {
@@ -370,13 +367,8 @@ export class OverlayRenderer {
                 this.projectilesGroup.add(mesh);
             }
 
-            const y = surfaceHeightAt(proj.position) + 0.56;
-            const dx = proj.position[0] - proj.previousPosition[0];
-            const dy = proj.position[1] - proj.previousPosition[1];
-            const angle = Math.abs(dx) + Math.abs(dy) > 1e-4 ? Math.atan2(dy, dx) : 0;
-
-            entry.mesh.position.set(proj.position[0], y, -proj.position[1]);
-            entry.mesh.rotation.y = angle;
+            entry.mesh.position.copy(proj.position);
+            entry.mesh.rotation.y = proj.heading;
         }
 
         for (const [key, entry] of this.projectileEntries) {

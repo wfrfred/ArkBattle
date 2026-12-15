@@ -8,6 +8,7 @@ import type {
 } from "../scene/index.js";
 
 export const LOWLAND_Y = 0;
+export const GRAPHIC = { south: 0.2, up: 0.06 } as const;
 // Stronghold v0.4.0 TILE_H.wall / TILE_H.platform and FLY_HOVER.
 export const HIGHLAND_Y = 0.42;
 // ArkBattle's procedural pit; the reference has no matching recessed-hole class.
@@ -71,6 +72,15 @@ export function supportLift(
  */
 export function worldToThree(world: WorldCoord, y = 0): THREE.Vector3 {
     return new THREE.Vector3(world[0], y, -world[1]);
+}
+
+export function chestAt(world: WorldCoord, baseY: number, camera: THREE.Camera): THREE.Vector3 {
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    return new THREE.Vector3(
+        world[0],
+        baseY + GRAPHIC.up,
+        -world[1] + GRAPHIC.south,
+    ).addScaledVector(up, 0.4);
 }
 
 export function tileToThree(tile: TileCoord, y = 0): THREE.Vector3 {

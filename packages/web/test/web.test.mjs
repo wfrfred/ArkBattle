@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import * as THREE from "three";
 import { create as createPlatform } from "arkbattle/content/devices/shooting-platform.js";
+import { standard } from "arkbattle/content/common/projectiles/tracking.js";
 import { projectBattleSnapshot } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
+import { target } from "../../battle/test/helpers/scenario.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
 import { createWebServer } from "./web-server.mjs";
 
@@ -309,6 +311,27 @@ test("pointer hover and release use the visible arrows, including changes during
     assert.deepEqual(confirmed, ["RIGHT"]);
 });
 
+test("a tracking shot flies chest to chest across a pit without following the intervening terrain", async () => {
+    const { ProjectileLayout } = await server.ssrLoadModule("/src/stage/projectiles.ts");
+    const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
+    const board = new BoardCamera();
+    board.fitMap(4, 6, 1000, 700);
+    const launch = standard({ id: "shot", speedPerSecond: 3, lifetimeTicks: 60 }, (state) => state);
+    const shooter = target(battle(), [0, 1]);
+    const flyer = target(shooter.state, [4, 1], { layer: { type: "AIR" } });
+    const { state } = launch(flyer.state, shooter.ref, flyer.ref, {});
+    const scene = projectBattleSnapshot(state, String);
+    const layout = new ProjectileLayout();
+    const at = x => layout.place({
+        ...scene,
+        projectiles: [{ ...scene.projectiles[0], previousPosition: [0, 1], position: [x, 1] }],
+    }, ([x]) => x === 0 ? 0.42 : -0.34, board.camera)[0].position;
+
+    const chest = new THREE.Vector3(0, 0.4, 0).applyQuaternion(board.camera.quaternion);
+    assert.ok(at(0).distanceTo(chest.clone().add(new THREE.Vector3(0, 0.48, -0.8))) < 1e-6);
+    assert.ok(at(2).distanceTo(chest.clone().add(new THREE.Vector3(2, 0.92, -0.8))) < 1e-6);
+});
+
 test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");
@@ -319,7 +342,7 @@ test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, 
         position: [i % 6, Math.floor(i / 6)],
         kind: "DEPLOY_VALID",
     }));
-    const projectiles = [{ key: "proj:1", position: [3, 2], previousPosition: [2.5, 2], side: "ALLY", kind: "bolt" }];
+    const projectiles = [{ key: "proj:1", position: new THREE.Vector3(3, 0.4, -2), heading: 0, side: "ALLY", kind: "bolt" }];
     const overlay = {
         ...EMPTY_OVERLAY,
         highlights,

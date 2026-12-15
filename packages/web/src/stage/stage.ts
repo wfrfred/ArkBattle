@@ -5,6 +5,7 @@ import { ProceduralBoardSurface, type BoardSurface } from "./board-mesh.js";
 import { HudLayer } from "./hud-layer.js";
 import { OverlayRenderer } from "./overlay-mesh.js";
 import { PointerController } from "./pointer.js";
+import { ProjectileLayout } from "./projectiles.js";
 import { TacticalUnitRenderer, type UnitRenderer } from "./unit-renderer.js";
 
 export interface BoardStageOptions {
@@ -29,6 +30,7 @@ export class BoardStage {
     private readonly surface: BoardSurface;
     private readonly unitRenderer: UnitRenderer;
     private readonly overlays: OverlayRenderer;
+    private readonly projectiles = new ProjectileLayout();
     private readonly hudLayer: HudLayer;
     private readonly pointer: PointerController;
     private readonly resizeObserver: ResizeObserver;
@@ -119,18 +121,15 @@ export class BoardStage {
         }
 
         this.surface.sync(scene.map);
-        this.unitRenderer.sync(
-            scene.units,
-            (world) => this.surface.surfaceHeightAt(world),
-            dtSeconds,
-            this.camera.camera,
-        );
+        const surfaceHeightAt = (world: WorldCoord) => this.surface.surfaceHeightAt(world);
+        const shots = this.projectiles.place(scene, surfaceHeightAt, this.camera.camera);
+        this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, this.camera.camera);
         this.overlays.sync(
             scene.overlay,
             scene.units,
-            scene.projectiles,
+            shots,
             (tile) => this.surface.tileTopHeight(tile),
-            (world) => this.surface.surfaceHeightAt(world),
+            surfaceHeightAt,
             dtSeconds,
         );
 
@@ -140,7 +139,7 @@ export class BoardStage {
             scene.units,
             scene.floatingEvents,
             this.camera,
-            (world) => this.surface.surfaceHeightAt(world),
+            surfaceHeightAt,
             (unit) => this.unitRenderer.headHeightOffset(unit),
             this.width,
             this.height,

@@ -6,7 +6,7 @@ import type {
     UnitVisualKind,
     WorldCoord,
 } from "../scene/index.js";
-import { SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
+import { GRAPHIC, SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY } from "./space.js";
 
 /**
  * Pluggable renderer boundary for battlefield units.
@@ -120,7 +120,7 @@ function isStaticDeviceKind(kind: UnitVisualKind): boolean {
 
 const SHELL_LIFT_Y = 0.02;
 // AUE's GRAPHIC offset is measured from the surface, including the shell's lift.
-const FIGURE_OFFSET = new THREE.Vector3(0, 0.06 - SHELL_LIFT_Y, 0.2);
+const FIGURE_OFFSET = new THREE.Vector3(0, GRAPHIC.up - SHELL_LIFT_Y, GRAPHIC.south);
 
 // Device geometry follows the supplied Stronghold visual dimensions.
 const CRATE_SIZE = 0.84;
