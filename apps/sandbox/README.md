@@ -44,12 +44,14 @@ Sandbox 的开发和预览服务器支持以下本地目录布局（文件或符
 
 ```text
 assets/spine/                  # 被 Git 忽略
-  manifest.json               # 外部资源清单（兼容 Stronghold-Protocol v0.4.0 / v0.4.1 data/assets.json）
+  manifest.json               # 外部资源清单（兼容 Stronghold-Protocol v0.4.0 至 v0.4.2 的 data/assets.json）
   local-assets.json           # 可选的外部本地模型索引
   enemies.json                # 可选的外部敌人模型比例索引（仅读取 modelScale / modelScaleY）
   assets/                     # 外部 public/assets
     local/fx/                 # 可选的 index.json、textures.json、prefabs/ 和 tex/
 ```
+
+素材清单和 `public/assets` 应来自同一版本。使用 Stronghold-Protocol 素材时，镜匠和截云的模型与选人图片从 [v0.4.2](https://github.com/sganggs/Stronghold-Protocol/releases/tag/v0.4.2) 开始提供。更新后重启沙盒服务以重新生成索引。缺少素材不影响干员出现在选人列表中。
 
 沙盒通过独立的 `artwork.json` 索引按需加载本地清单中的头像、立绘和图标。缺图时保留职业图标或文字。站位与拖动预览共用战斗模型，预览只播放待机动画。界面图片均不写入公共 Spine 模型接口和构建产物。
 
