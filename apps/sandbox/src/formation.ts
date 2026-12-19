@@ -17,7 +17,7 @@ interface PlacementOption {
     readonly directions: readonly (FacingDirection | null)[];
 }
 
-function findCard(state: BattleState, id: string) {
+export function findCard(state: BattleState, id: string) {
     return cards.all(state).find((card) => card.unitDefinition.id === id);
 }
 

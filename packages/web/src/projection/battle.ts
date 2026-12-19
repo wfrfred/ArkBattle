@@ -1,11 +1,16 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
-import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
+import {
+    all as allUnits,
+    ref as unitRef,
+    type Definition as UnitDefinition,
+    type Unit,
+} from "arkbattle/core/unit/index.js";
 import {
     hasSide,
-    hasProfession,
-    hasRank,
+    hasProfessionDefinition,
+    hasRankDefinition,
 } from "arkbattle/core/unit/capability/classification/index.js";
 import { hasVitality, resolveMaxHp } from "arkbattle/core/unit/capability/vitality/index.js";
 import {
@@ -102,21 +107,30 @@ const DEVICE_VISUAL_KINDS: Readonly<Record<string, UnitVisualKind>> = {
     trap_1106_achplat: "PLATFORM",
 };
 
-function resolveVisualKind(unit: Unit, role: UnitRole): UnitVisualKind {
-    if (role === "OPERATOR") {
-        return "OPERATOR";
+function unitRole(definition: UnitDefinition): UnitRole {
+    if (!hasProfessionDefinition(definition)) {
+        return hasRankDefinition(definition) ? "ENEMY" : "OTHER";
     }
-    if (role === "ENEMY") {
-        return "ENEMY";
-    }
-    if (role === "SUMMON") {
+    const { base } = definition.profession;
+    if (base === "TOKEN") {
         return "SUMMON";
     }
-    if (role === "DEVICE") {
-        return DEVICE_VISUAL_KINDS[unit.definition.id] ?? "DEVICE";
-    }
+    return base === "TRAP" ? "DEVICE" : "OPERATOR";
+}
 
-    return "OTHER";
+export function projectUnitAppearance(
+    definition: UnitDefinition,
+): Pick<UnitSnapshot, "role" | "visualKind" | "profession" | "rank"> {
+    const role = unitRole(definition);
+    return {
+        role,
+        visualKind: role === "DEVICE" ? (DEVICE_VISUAL_KINDS[definition.id] ?? "DEVICE") : role,
+        profession:
+            role === "OPERATOR" && hasProfessionDefinition(definition)
+                ? definition.profession.base
+                : null,
+        rank: hasRankDefinition(definition) ? definition.rank.value : null,
+    };
 }
 
 export function projectMap(map: BattlefieldMap): BoardMapView {
@@ -234,18 +248,7 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
     return statuses;
 }
 
-function unitRole(unit: Unit): UnitRole {
-    if (!hasProfession(unit)) {
-        return hasRank(unit) ? "ENEMY" : "OTHER";
-    }
-    const { base } = unit.definition.profession;
-    if (base === "TOKEN") {
-        return "SUMMON";
-    }
-    return base === "TRAP" ? "DEVICE" : "OPERATOR";
-}
-
-export function projectUnitAnchor(unit: Unit): Required<UnitAnchor> {
+function unitLocation(unit: Unit): Omit<Required<UnitAnchor>, "role"> {
     return {
         key: unitKeyForId(unit.ref.id),
         definitionId: unit.definition.id,
@@ -253,11 +256,14 @@ export function projectUnitAnchor(unit: Unit): Required<UnitAnchor> {
         horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
         position: unit.position,
         layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
-        role: unitRole(unit),
         side: hasSide(unit) ? unit.side.value : "NEUTRAL",
         tile: hasOccupancy(unit) ? unit.occupancy.tile : null,
         occupancySlot: hasOccupancy(unit) ? unit.definition.occupancy.slot : null,
     };
+}
+
+export function projectUnitAnchor(unit: Unit): Required<UnitAnchor> {
+    return { ...unitLocation(unit), role: unitRole(unit.definition) };
 }
 
 export function unitKeyForId(id: number): string {
@@ -284,7 +290,7 @@ export function projectBattleSnapshot(
             continue;
         }
 
-        const anchor = projectUnitAnchor(unit);
+        const anchor = unitLocation(unit);
         unitKeys.set(unit.ref, anchor.key);
 
         const hp = hasVitality(unit)
@@ -360,12 +366,7 @@ export function projectBattleSnapshot(
             id: unit.ref.id,
             label: resolveLabel(unit.definition.id),
             ...anchor,
-            rank: hasRank(unit) ? unit.definition.rank.value : null,
-            visualKind: resolveVisualKind(unit, anchor.role),
-            profession:
-                anchor.role === "OPERATOR" && hasProfession(unit)
-                    ? unit.definition.profession.base
-                    : null,
+            ...projectUnitAppearance(unit.definition),
             present: isPresent(unit),
             radius: unitRadius(unit),
             hp,

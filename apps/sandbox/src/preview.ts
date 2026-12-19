@@ -1,8 +1,12 @@
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/index.js";
+import { hasSideDefinition } from "arkbattle/core/unit/capability/classification/index.js";
 import type { BoardScene, FacingDirection, TileCoord, UnitView, WorldCoord } from "arkbattle-web";
-import type { Formation } from "./formation.js";
+import { projectUnitAppearance } from "arkbattle-web/integration";
+import { findCard, type Formation } from "./formation.js";
 
 function previewUnit(
-    id: string,
+    definition: UnitDefinition,
     label: string,
     direction: FacingDirection | null,
     tile: TileCoord | null,
@@ -10,17 +14,14 @@ function previewUnit(
     preview: "PLAN" | "GHOST",
 ): UnitView {
     return {
-        key: "plan:" + id,
+        key: "plan:" + definition.id,
         id: null,
-        definitionId: id,
+        definitionId: definition.id,
         label,
         preview,
-        side: "ALLY",
-        role: "OPERATOR",
-        rank: null,
-        visualKind: "OPERATOR",
-        occupancySlot: "OCCUPANT",
-        profession: null,
+        ...projectUnitAppearance(definition),
+        side: hasSideDefinition(definition) ? definition.side.value : "NEUTRAL",
+        occupancySlot: definition.occupancy.slot,
         layer: "GROUND",
         position,
         tile,
@@ -40,9 +41,10 @@ function previewUnit(
 
 export function previewScene(
     scene: BoardScene,
+    battle: BattleState,
     formation: Formation,
     labels: (id: string) => string,
-    ghost: { id: string; direction: FacingDirection | null } | null,
+    ghost: { definition: UnitDefinition; direction: FacingDirection | null } | null,
 ): BoardScene {
     if (formation.length === 0 && ghost === null) {
         return scene;
@@ -50,8 +52,12 @@ export function previewScene(
 
     const units = [...scene.units];
     for (const { id, tile, direction } of formation) {
-        if (id !== ghost?.id) {
-            units.push(previewUnit(id, labels(id), direction, tile, tile, "PLAN"));
+        if (id === ghost?.definition.id) {
+            continue;
+        }
+        const card = findCard(battle, id);
+        if (card !== undefined) {
+            units.push(previewUnit(card.unitDefinition, labels(id), direction, tile, tile, "PLAN"));
         }
     }
 
@@ -61,8 +67,8 @@ export function previewScene(
         if (position !== null) {
             units.push(
                 previewUnit(
-                    ghost.id,
-                    labels(ghost.id),
+                    ghost.definition,
+                    labels(ghost.definition.id),
                     ghost.direction,
                     drag.tile,
                     position,

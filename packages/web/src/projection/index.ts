@@ -2,6 +2,7 @@ export {
     projectBattleSnapshot,
     projectMap,
     projectSkillTrigger,
+    projectUnitAppearance,
     unitKeyForId,
     type UnitLabelResolver,
 } from "./battle.js";

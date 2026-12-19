@@ -1035,6 +1035,14 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
     const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);
     assert.ok(effectRange.length > 0);
     const previewTile = previewPosition(machineId);
+    const { previewScene } = await loadSandbox("preview.ts");
+    const state = controller.currentState();
+    const preview = previewScene(
+        { units: [], overlay: { dragGhost: { tile: previewTile } } },
+        state, [], scenario.resolveLabel,
+        { definition: machine.ref.get(state).unitDefinition, direction: "RIGHT" },
+    );
+    assert.equal(preview.units[0].visualKind, "SUMMON");
     assert.deepEqual(
         startPreview(machine, previewTile),
         buildPreviewRanges(controller.currentState().battlefield.map, previewTile, effectRange),

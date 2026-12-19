@@ -339,18 +339,19 @@ export class SandboxController {
             );
             spineRenderer.setFrame(this.spineProjection.frame(prevState, alpha));
             const ref = this.draggingCard?.cardRef ?? this.pendingDirection?.cardRef;
-            const id = ref?.get(currState)?.unitDefinition.id;
+            const definition = ref?.get(currState)?.unitDefinition;
             const formation = this.planning() ? this.formation : [];
             const direction =
                 this.pendingDirection?.picker.direction ??
-                formation.find((entry) => entry.id === id)?.direction ??
+                formation.find((entry) => entry.id === definition?.id)?.direction ??
                 "RIGHT";
             stage.render(
                 previewScene(
                     scene,
+                    currState,
                     formation,
                     this.scenario.resolveLabel,
-                    id ? { id, direction } : null,
+                    definition ? { definition, direction } : null,
                 ),
                 dt,
             );
