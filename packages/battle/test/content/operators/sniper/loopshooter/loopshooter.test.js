@@ -41,7 +41,7 @@ test("Return gate outlives the attack and releases the exact terminated flight; 
     state = projectiles.remove(state, second, "ELIMINATED");
     assert.equal(second.get(state), undefined);
     assert.equal(hits(state).length, 0);
-    assert.equal(state.events.find(event => event.type === "PROJECTILE_ENDED").projectile, second);
+    assert.equal(state.events.find(event => event.type === "PROJECTILE_ENDED").projectile.ref, second);
     assert.equal(victim.ref.get(state).vitality.health.hp, 10000 - source.parameters.attributes.attack * source.parameters.closeRange.scale);
     state = advanceUntil(state, current => shot(current) !== undefined, 30);
 

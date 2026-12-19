@@ -209,7 +209,7 @@ test("A rally point withdraws instead of dying when swallowed", () => {
     );
     const bitten = advanceTo(state, 25);
     const departure = bitten.events.find(
-        (event) => event.type === "UNIT_REMOVED" && event.unit === victim,
+        (event) => event.type === "UNIT_REMOVED" && event.unit.ref === victim,
     );
     assert.equal(departure.reason, "RETREAT");
 });

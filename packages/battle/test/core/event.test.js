@@ -102,7 +102,7 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
         "UNIT_RELOCATED", "DAMAGE", "UNIT_REMOVED",
     ]);
     const [entered, injuryEvent, burst, burn, relocation, lethalHit, removed] = state.events;
-    for (const event of state.events) {
+    for (const event of [entered, injuryEvent, burst, burn, relocation, lethalHit]) {
         assert.equal(event.unit ?? event.target, target);
     }
     assert.equal(target.get(state), undefined);
@@ -116,10 +116,11 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
         type: "UNIT_RELOCATED", unit: target, from: [1, 1], to: [4, 1], tick: 0,
     });
     assert.deepEqual(lethalHit.position, [4, 1]);
-    assert.deepEqual(removed, {
-        type: "UNIT_REMOVED", unit: target, definitionId: "receiver", position: [4, 1], reason: "DEATH", tick: 0,
-        side: null, layer: null, profession: null, rank: null, facing: null, occupancy: null,
-    });
+    assert.equal(removed.unit.ref, target);
+    assert.equal(removed.unit.lifecycle, "ENDING");
+    assert.deepEqual(removed.unit.position, [4, 1]);
+    assert.equal(removed.reason, "DEATH");
+    assert.equal(removed.tick, 0);
 });
 
 test("EVENT-03: typed Content events share the ordered transient output and match their exact key", () => {

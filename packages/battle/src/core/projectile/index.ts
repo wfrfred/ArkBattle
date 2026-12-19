@@ -1,4 +1,4 @@
-export { eventPoint, type Event, type ProjectilePoint } from "./event.js";
+export type { Event } from "./event.js";
 
 export type { Definition, EndReason } from "./definition.js";
 

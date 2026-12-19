@@ -62,7 +62,7 @@ stage.render(scene, dtSeconds);
 
 回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。可选的 `ContentPresentation` 统一接入专属瞬时事件、持续特效和状态标记，见[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。不认识的 Content Key 可跳过。
 
-单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点使用相同的 [UnitPoint](../../docs/architecture/event.md)。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
+单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
 现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
@@ -89,7 +89,7 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 - 可选的 `unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。`preload` 等待清单、通用伤疗、本局地块和关联弹道的预制体转换及纹理加载。预加载和按需绘制共用在途请求。未列出的弹道仍在首次出现时加载。
 - 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。支持清单提供的 fx-mesh v2 首个子网格。动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒已接入泥岩补盾、抵挡及各层常驻特效。
-- `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使同 Tick 已注销也保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
+- `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使弹道在发射当 Tick 就结束，也能从结束事件恢复弹道 ID 和定义 ID。各次接触保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
 
 ## 视觉参数基准

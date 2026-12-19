@@ -195,7 +195,7 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
         const next = runner.stepOnce();
         const events = extractSceneEvents(next);
         const removedUnits = new Set(
-            next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unit),
+            next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unit.ref),
         );
         const hadFatalDamage = next.events.some(
             (e) => e.type === "DAMAGE" && removedUnits.has(e.target),

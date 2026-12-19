@@ -5,25 +5,20 @@ import {
 } from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";
-import {
-    add,
-    eventPoint,
-    type ProjectilePoint,
-    type Projectile,
-} from "../../../core/projectile/index.js";
+import { add, ref, type Projectile } from "../../../core/projectile/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
-export const projectileLaunched = defineContentEvent<
-    ProjectilePoint & {
-        readonly source: Ref<Unit> | null;
-    }
->("projectile.launched");
+export const projectileLaunched = defineContentEvent<{
+    readonly projectile: Ref<Projectile>;
+    readonly position: WorldPosition;
+    readonly source: Ref<Unit> | null;
+}>("projectile.launched");
 
-export const projectileImpact = defineContentEvent<
-    ProjectilePoint & {
-        readonly target: Ref<Unit> | null;
-    }
->("projectile.impact");
+export const projectileImpact = defineContentEvent<{
+    readonly projectile: Ref<Projectile>;
+    readonly position: WorldPosition;
+    readonly target: Ref<Unit> | null;
+}>("projectile.impact");
 
 export function launch(
     battle: BattleState,
@@ -31,7 +26,8 @@ export function launch(
     source: Ref<Unit> | null,
 ): BattleState {
     battle = emitContentEvent(battle, projectileLaunched, {
-        ...eventPoint(self),
+        projectile: ref(self),
+        position: self.position,
         source,
     });
 
@@ -45,7 +41,8 @@ export function impact(
     position: WorldPosition = self.position,
 ): BattleState {
     return emitContentEvent(battle, projectileImpact, {
-        ...eventPoint(self, position),
+        projectile: ref(self),
+        position,
         target,
     });
 }

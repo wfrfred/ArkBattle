@@ -70,10 +70,13 @@ test("onEnter may synchronously remove its own registered instance", () => {
 
     assert.equal(created.value.get(created.state), undefined);
     assert.deepEqual(observed, [["ENDING", "EXPLICIT"]]);
-    assert.deepEqual(created.state.events, [{
-        type: "PROJECTILE_ENDED", projectile: created.value, projectileId: 0,
-        definitionId: "instant", position: [2, 1], reason: "EXPLICIT", tick: 0,
-    }]);
+    assert.equal(created.state.events.length, 1);
+    const [ended] = created.state.events;
+    assert.equal(ended.type, "PROJECTILE_ENDED");
+    assert.equal(ended.projectile.ref, created.value);
+    assert.deepEqual(ended.projectile.position, [2, 1]);
+    assert.equal(ended.reason, "EXPLICIT");
+    assert.equal(ended.tick, 0);
 });
 
 

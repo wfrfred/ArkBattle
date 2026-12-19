@@ -53,7 +53,7 @@ export interface Definition<S extends object = object, T extends object = object
 
 `initialize` 检查原始 Definition 与私有状态及额外装配字段的配对。`add(battle, self)` 接收已合法构造的 `Projectile`，不重复检查原始 Definition。它先登记 ACTIVE 实例和 Lifetime 节点，随后执行 `onEnter` 并返回 `BattleState`。Projectile 在派发处恢复已配对的 Definition 并调用回调，Unit 则通过 `entered` 键派发已登记的 Hook。`onEnter` 可以立即结束弹道，调用方取得的 Ref 仍表示这次分配的身份。 [Unit 登记](../../packages/battle/src/core/unit/operations.ts)
 
-[Content 弹道配方](../../packages/battle/src/content/common/projectiles/event.ts)的 `launch` 在 add 前写入 `projectileLaunched`，覆盖 onEnter 即结束的情况。命中程序按需调用 `impact` 写入 `projectileImpact`。Core 在 onEnd 后取最新实例，注销后写入 `PROJECTILE_ENDED`。三类[事件](event.md)均保留弹道 Ref 和显示 ID。
+[Content 弹道配方](../../packages/battle/src/content/common/projectiles/event.ts)的 `launch` 在 add 前写入 `projectileLaunched`，覆盖 onEnter 即结束的情况。命中程序按需调用 `impact` 写入 `projectileImpact`。Core 在 `onEnd` 后重读最新实例，注销后写入 [`PROJECTILE_ENDED`](event.md)。结束事件保留此时的 `Projectile` 和原因，包括 `onEnd` 对位置和私有状态的最终修改。
 
 弹道 Ref 在指定版本中读取完整实例，包括尚未注销的 ENDING 实例。update 只设置位置及私有 state，保留身份、Definition 与生命周期；ENDING 也可提交命中／清理进度，不因普通写回恢复实例。
 
@@ -129,4 +129,6 @@ tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，�
 
 原生依据见[运动与命中](../research/cases/16-projectile-motion-and-hit-boundaries.md)、[停止与终结](../research/cases/17-projectile-stop-and-termination.md)、[来源和目标](../research/cases/18-projectile-source-and-target-lifecycles.md)。当前实现的必要结果按[统一验收](verification.md)验证。
 
-发射、接触和结束共用 [eventPoint](../../packages/battle/src/core/projectile/event.ts) 采样同一个实例的 Ref、显示 ID、定义 ID 与发生坐标。贯穿、弹射可以为各次接触给出不同坐标。发射来源指实际发射单位，分裂点没有单位发射者时为 `null`。原地引爆、目标身上直接创建的钩索、持续扫描的光束按实际接触报告，不制造从施术者飞出的时点。
+发射与接触事件分别记录弹道 Ref 和发生坐标。投影从当前实例或同 Tick 的结束事件读取 `id` 与 `definition.id`。只产生接触的弹道可以直接 `add`，在 `onEnter` 或 `onEnd` 中调用 `impact`，无需发射事件。仅 `initialize` 且从未登记的对象没有可查询的实例，Web 会跳过无法解析的弹道事件。
+
+贯穿、弹射可以为各次接触给出不同坐标。发射来源指实际发射单位，分裂点没有单位发射者时为 `null`。原地引爆、目标身上直接创建的钩索、持续扫描的光束按实际接触报告，不制造从施术者飞出的时点。

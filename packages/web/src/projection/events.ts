@@ -5,8 +5,9 @@ import {
 } from "arkbattle/core/battle/index.js";
 import { cardForUnit } from "arkbattle/core/battle/deployment/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
+import { ref as projectileRef, type Projectile } from "arkbattle/core/projectile/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
-import { eventPoint, type Unit, type UnitPoint } from "arkbattle/core/unit/index.js";
+import { ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
@@ -25,6 +26,7 @@ import {
     type FlagStatusKind,
     projectileKeyForId,
     projectUnitAnchor,
+    projectUnitLayer,
     unitKeyForId,
 } from "./battle.js";
 
@@ -36,19 +38,21 @@ export interface ContentPresentation {
     readonly loopEffects?: (battle: BattleState, unit: Unit) => readonly string[];
 }
 
-function anchors(battle: BattleState): Anchor {
-    const removed = new Map<Ref<Unit>, UnitPoint>();
+function eventLookup(battle: BattleState) {
+    const removed = new Map<Ref<Unit>, Unit>();
+    const ended = new Map<Ref<Projectile>, Projectile>();
     for (const event of battle.events) {
         if (event.type === "UNIT_REMOVED") {
-            removed.set(event.unit, event);
+            removed.set(unitRef(event.unit), event.unit);
+        } else if (event.type === "PROJECTILE_ENDED") {
+            ended.set(projectileRef(event.projectile), event.projectile);
         }
     }
 
-    return (reference, position) => {
-        const unit = reference.get(battle);
-        const point = unit ? eventPoint(unit) : removed.get(reference);
-        if (point) {
-            return projectUnitAnchor(point, position);
+    const anchor: Anchor = (reference, position) => {
+        const unit = reference.get(battle) ?? removed.get(reference);
+        if (unit) {
+            return projectUnitAnchor(unit, position);
         }
 
         return {
@@ -60,6 +64,11 @@ function anchors(battle: BattleState): Anchor {
             tile: null,
             occupancySlot: null,
         };
+    };
+
+    return {
+        anchor,
+        projectile: (reference: Ref<Projectile>) => reference.get(battle) ?? ended.get(reference),
     };
 }
 
@@ -84,7 +93,7 @@ export function projectEvents(
         return [];
     }
 
-    const anchor = anchors(battle);
+    const { anchor, projectile } = eventLookup(battle);
     const scene: SceneEvent[] = [];
     for (const event of battle.events) {
         const timeSeconds = event.tick / TICKS_PER_SECOND;
@@ -106,15 +115,15 @@ export function projectEvents(
                 break;
             }
             case "UNIT_REMOVED":
-                animation?.attacks.delete(event.unit);
+                animation?.attacks.delete(unitRef(event.unit));
                 animation?.cues.push({
                     type: "REMOVED",
-                    unitKey: unitKeyForId(event.unit.id),
+                    unitKey: unitKeyForId(event.unit.ref.id),
                     timeSeconds,
                     death: event.reason === "DEATH",
-                    definitionId: event.definitionId,
-                    position: event.position,
-                    layer: event.layer,
+                    definitionId: event.unit.definition.id,
+                    position: event.unit.position,
+                    layer: projectUnitLayer(event.unit),
                 });
                 break;
             case "UNIT_DISAPPEARED":
@@ -226,29 +235,37 @@ export function projectEvents(
             case "PROJECTILE_ENDED":
                 scene.push({
                     type: event.type,
-                    projectileKey: projectileKeyForId(event.projectileId),
-                    kind: event.definitionId,
-                    position: event.position,
+                    projectileKey: projectileKeyForId(event.projectile.id),
+                    kind: event.projectile.definition.id,
+                    position: event.projectile.position,
                     reason: event.reason,
                 });
                 break;
             case "CONTENT": {
                 if (isContentEvent(event, projectileLaunched)) {
-                    const { projectileId, definitionId, position, source } = event.payload;
+                    const { position, source } = event.payload;
+                    const shot = projectile(event.payload.projectile);
+                    if (!shot) {
+                        break;
+                    }
                     scene.push({
                         type: "PROJECTILE_LAUNCHED",
-                        projectileKey: projectileKeyForId(projectileId),
+                        projectileKey: projectileKeyForId(shot.id),
                         sourceKey: source && unitKeyForId(source.id),
-                        kind: definitionId,
+                        kind: shot.definition.id,
                         position,
                         timeSeconds,
                     });
                 } else if (isContentEvent(event, projectileImpact)) {
-                    const { projectileId, definitionId, position, target } = event.payload;
+                    const { position, target } = event.payload;
+                    const shot = projectile(event.payload.projectile);
+                    if (!shot) {
+                        break;
+                    }
                     scene.push({
                         type: "PROJECTILE_IMPACT",
-                        projectileKey: projectileKeyForId(projectileId),
-                        kind: definitionId,
+                        projectileKey: projectileKeyForId(shot.id),
+                        kind: shot.definition.id,
                         position,
                         target: target && anchor(target, position),
                     });

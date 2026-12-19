@@ -10,18 +10,20 @@
 
 ## 实例与发生时的事实
 
-同一时间线内用已有 Ref 配对实例。`unit`、`source`、`target` 等单位字段使用 `Ref<Unit>`，允许无单位的字段可为 `null`。已知身份即使注销也保留 Ref。`ref.get(battle)` 只查询传入版本，注销后返回 `undefined`。事件直接保存发生时的位置、数值与原因，避免持有完整运行实例、战斗版本或捕获它们的闭包。
+同一时间线内按 Ref 配对实例。普通事件保存 Ref 和发生时的位置、数值或原因。允许没有来源或目标时显式传 `null`。`ref.get(battle)` 只查询传入版本，注销后返回 `undefined`。
 
-同 Tick 入场、受击、换位并离场时，可先按 Ref 索引本 Tick 的 `UNIT_REMOVED`，再按原序投影。在场单位通过 [`unit.eventPoint`](../../packages/battle/src/core/unit/event.ts) 取 `UnitPoint`，已注销单位从离场事件取同一组字段。每笔伤害和弹道接触都使用各自发生时的位置。朝向、受选层等取当前或注销时的值，同 Tick 内的中间变化不逐笔回放。跨进程传输前由投影将 Ref 与 Key 转为显示数据。
+`UNIT_REMOVED.unit` 和 `PROJECTILE_ENDED.projectile` 直接引用注销前最后一个 `ENDING` 实例。实例及其引用的对象会随持有事件的 BattleState 保留。每次注销仅记录一次，逐笔伤害、发射和接触不会额外保留中间版本。
+
+[Web 投影](../../packages/web/src/projection/events.ts) 先用 `unit.ref(event.unit)` 和 `projectile.ref(event.projectile)` 为本 Tick 的注销实例建立索引，再按原序读取事件。按 Ref 查询当前版本，查不到时回查该索引。每笔伤害和弹道接触仍使用各自发生时的位置。朝向、受选层等取当前或注销时的值。跨进程传输前先将实例、Ref 与 Key 投影为显示数据。
 
 | 领域 | 事实与身份 |
 | --- | --- |
-| [Unit](lifetime.md) | `UNIT_ENTERED` 在 entered Hook 前记录位置。`UNIT_REMOVED` 在注销后、removed Hook 前记录离场原因与 `UnitPoint`。其中包含单位 Ref、定义 ID、位置、阵营、受选层、基础职业、敌人级别、水平朝向与占格。缺失能力对应字段为 `null`。占格仅保留格子、槽位和部署方向，避免通过配对关系保留双方实例。 |
+| [Unit](lifetime.md) | `UNIT_ENTERED` 在 entered Hook 前记录位置。[`UNIT_REMOVED`](../../packages/battle/src/core/unit/event.ts) 在注销后、removed Hook 前记录 `unit: Unit` 和离场原因。 |
 | [Presence](presence.md) 与换位 | `UNIT_DISAPPEARED`、`UNIT_APPEARED` 记录空间存在切换后的位置。`UNIT_RELOCATED` 用 `from`、`to` 表达跳转，连续移动读 State。 |
 | [Action](action.md) | `ACTION_RELEASED`、`ACTION_FINISHED`、`ACTION_CANCELLED` 按 `execution: ExecutionRef` 配对，释放另记 `triggerIndex`。 |
 | [Skill](skill.md) | `SKILL_ACTIVATED` 与 `SKILL_ENDED` 按 `activation: ActivationRef` 配对，各自采样 `skillId` 和位置。清空激活后记录 `end` 为 `FINISHED` 或 `CANCELLED`。 |
 | 标准屏障 | `BARRIER_ABSORBED` 记录 `barrier: Ref<BarrierEffect>`、本次吸收量与宿主位置。与最终 HP 损失分开。 |
-| [Projectile](projectile.md) | Core 注销时记录 `PROJECTILE_ENDED` 和结束原因。发射、命中由 Content 表达。三者以 `projectile: Ref<Projectile>` 配对，并保存显示用的 `projectileId`、`definitionId` 与位置。 |
+| [Projectile](projectile.md) | Content 在发射、命中时记录 `projectile: Ref<Projectile>` 和各自的坐标。Core 在 `onEnd` 后重读最新实例，注销后通过 [`PROJECTILE_ENDED`](../../packages/battle/src/core/projectile/event.ts) 记录 `projectile: Projectile` 和结束原因。 |
 
 执行、激活和屏障的宿主从对应 Ref 的 `.host` 取得。宿主相同的不同轮次或不同屏障仍须按各自的 Ref 区分。
 

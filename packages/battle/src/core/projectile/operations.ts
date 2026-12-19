@@ -5,7 +5,6 @@ import type { WorldPosition } from "../geometry/coordinate.js";
 import type { Definition, EndReason } from "./definition.js";
 import type { Eliminatable, Projectile } from "./projectile.js";
 import { ref } from "./query.js";
-import { eventPoint } from "./event.js";
 import { end, register } from "../lifetime/operations.js";
 import type { State as BattleState } from "../battle/state.js";
 
@@ -64,7 +63,7 @@ export const config: Projectile["config"] = {
 
             return emitCoreEvent(battle, {
                 type: "PROJECTILE_ENDED",
-                ...eventPoint(final),
+                projectile: final,
                 reason,
             });
         },

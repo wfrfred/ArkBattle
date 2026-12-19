@@ -4,9 +4,9 @@ import { Hooks } from "arkbattle/core/hook.js";
 import { install } from "arkbattle/core/effect/index.js";
 import { disarm, forceDisarm, sleep } from "arkbattle/core/effects/abnormal/index.js";
 import { barrier, damageBlockOnce } from "arkbattle/core/effects/protection/index.js";
-import { initialize as initializeProjectile } from "arkbattle/core/projectile/index.js";
+import * as projectiles from "arkbattle/core/projectile/index.js";
 import * as units from "arkbattle/core/unit/index.js";
-import { impact } from "arkbattle/content/common/projectiles/event.js";
+import { impact, launch } from "arkbattle/content/common/projectiles/event.js";
 import { buildPreviewRanges, extractSceneEvents, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
 import { vitality } from "../../battle/test/helpers/attribute.js";
 import { battle } from "../../battle/test/helpers/battle.js";
@@ -35,7 +35,7 @@ test("projection derives visual roles from independent profession and rank, not 
     }
 });
 
-test("lethal hits retain flight height, platform placement and facing after same-tick removal", () => {
+test("same-tick deaths and projectile termination preserve impact anchors and individual positions", () => {
     const tile = [2, 1];
     const platform = spawn(battle(), {
         id: "platform", hooks: Hooks.empty(), occupancy: { slot: "SUPPORT" },
@@ -48,17 +48,28 @@ test("lethal hits retain flight height, platform placement and facing after same
         id: "flyer", hooks: Hooks.empty(), vitality: vitality(1), side: { value: "ENEMY" },
         rank: { value: "NORMAL" }, layer: { type: "AIR" }, facing: { restrictions: [] },
     }, [3, 1], { facing: { direction: "LEFT" } });
-    const shot = initializeProjectile(flyer.state, {
-        definition: { id: "shell" }, position: [2.1, 1], side: "ENEMY", state: {},
+    const shot = projectiles.initialize(flyer.state, {
+        definition: { id: "shell" }, position: [3, 1], side: "ENEMY", state: {},
     });
-    let state = impact(shot.state, shot.value, operator.ref);
+    const ref = projectiles.ref(shot.value);
+    let state = launch(shot.state, shot.value, flyer.ref);
+    state = impact(state, shot.value, operator.ref, [2.1, 1]);
+    state = projectiles.update(state, ref, { position: tile });
+    state = projectiles.remove(state, ref, "ARRIVED");
     for (const target of [operator.ref, flyer.ref]) {
         state = damage(state, { source: null, target, attackHit: null, parameters: parameters(1, "TRUE") }).state;
         assert.equal(target.get(state), undefined);
     }
-    const [contact, hit, airHit] = extractSceneEvents(state)
-        .filter(event => event.type === "PROJECTILE_IMPACT" || event.type === "IMPACT");
-    assert.deepEqual(contact.target, { ...hit.target, position: shot.value.position });
+    const events = extractSceneEvents(state);
+    const flight = events.filter(event => event.type.startsWith("PROJECTILE_"));
+    const key = `proj:${shot.value.id}`;
+    assert.deepEqual(flight.map(event => [event.type, event.projectileKey, event.kind, event.position]), [
+        ["PROJECTILE_LAUNCHED", key, "shell", [3, 1]],
+        ["PROJECTILE_IMPACT", key, "shell", [2.1, 1]],
+        ["PROJECTILE_ENDED", key, "shell", tile],
+    ]);
+    const [hit, airHit] = events.filter(event => event.type === "IMPACT");
+    assert.deepEqual(flight[1].target, { ...hit.target, position: [2.1, 1] });
     assert.deepEqual([hit.target.role, hit.target.tile, hit.target.occupancySlot, hit.target.deployDirection],
         ["OPERATOR", tile, "OCCUPANT", "UP"]);
     assert.deepEqual([airHit.target.role, airHit.target.layer, airHit.target.horizontalFacing],

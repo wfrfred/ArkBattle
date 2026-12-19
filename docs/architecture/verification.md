@@ -106,7 +106,7 @@
 | --- | --- |
 | 成功零变化与取消按资源类型区分。同 Tick 爆发、换位、死亡后仍能按 Ref 还原各次位置。Content 与 Core 保持追加顺序，同名 Key 不混用，新 Tick 清空输出。 | [Event](../../packages/battle/test/core/event.test.js)、[类型约束](../../packages/battle/test/core/types.test.js) |
 | 同 Tick 消失再出现保留两次位置，出口以 `UNIT_REMOVED` 和 `EXIT` 表达。 | [Route](../../packages/battle/test/core/navigation/route.test.js) |
-| 同 Tick 致死后，伤害与弹道命中保留各自坐标，并能恢复飞行敌人的角色、平台占格、部署方向和水平朝向。 | [Web 投影](../../packages/web/test/projection.test.mjs) |
+| 单位与弹道同 Tick 注销后，发射、接触和结束仍能按同一弹道配对并保留各自坐标。致死命中能恢复飞行敌人的角色、平台占格、部署方向和水平朝向。 | [Web 投影](../../packages/web/test/projection.test.mjs) |
 | 攻击开始、释放和结束指向同一执行，释放保留触发序号。同宿主连续激活按各自 ActivationRef 区分。 | [Action](../../packages/battle/test/core/action.test.js)、[Skill](../../packages/battle/test/core/skill.test.js) |
 | 屏障吸收按 BarrierEffect Ref 与本次吸收量核对。泥岩护盾按专属 Key 核对层数变化，旧版本仍能查询当时有效层数。 | [Protection](../../packages/battle/test/core/effects/protection.test.js)、[泥岩](../../packages/battle/test/content/operators/defender/juggernaut/mudrock.test.js) |
 

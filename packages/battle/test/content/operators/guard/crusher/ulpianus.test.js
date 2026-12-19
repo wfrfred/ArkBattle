@@ -227,7 +227,7 @@ test("S3 falls back by one tile or respawns in place and missing markers force d
     const ended = skills.finish(lost, owner.get(lost).skill.activation.ref);
     const failed = advanceUntil(ended, s => !owner.get(s), 11);
     assert.equal(card.get(failed).units.length, 0);
-    assert.equal(failed.events.find(e => e.type === "UNIT_REMOVED" && e.unit === owner).reason, "DEATH");
+    assert.equal(failed.events.find(e => e.type === "UNIT_REMOVED" && e.unit.ref === owner).reason, "DEATH");
     const blocked = updateTile(occupied.state, [6, 1], { ...get(cast.battlefield.map, [6, 1]).state, placement: "NONE" });
     const stayed = moved(blocked, card, ref);
     const replacement = card.get(stayed).units[0];
