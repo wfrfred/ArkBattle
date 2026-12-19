@@ -59,6 +59,8 @@ import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
+import * as crownslayerParameters from "../enemies/crownslayer/parameters.js";
+import * as crownslayer from "../enemies/crownslayer/unit.js";
 import * as currentEnvoyParameters from "../enemies/current-envoy/parameters.js";
 import * as currentEnvoy from "../enemies/current-envoy/unit.js";
 import * as dazzlingChefParameters from "../enemies/dazzling-chef/parameters.js";
@@ -173,6 +175,10 @@ import * as ironLampstandParameters from "../enemies/iron-lampstand/parameters.j
 import * as ironLampstand from "../enemies/iron-lampstand/unit.js";
 import * as jetCanisterParameters from "../enemies/jet-canister/parameters.js";
 import * as jetCanister from "../enemies/jet-canister/unit.js";
+import * as jetmanParameters from "../enemies/jetman/parameters.js";
+import * as jetman from "../enemies/jetman/unit.js";
+import * as juBeastParameters from "../enemies/ju-beast/parameters.js";
+import * as juBeast from "../enemies/ju-beast/unit.js";
 import * as laughingSpectatorParameters from "../enemies/laughing-spectator/parameters.js";
 import * as laughingSpectator from "../enemies/laughing-spectator/unit.js";
 import * as londiniumArtilleryParameters from "../enemies/londinium-artillery/parameters.js";
@@ -495,6 +501,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
 
+        case crownslayerParameters.enemyId:
+            return crownslayer.create(crownslayerParameters.resolve(data));
+
         case currentEnvoyParameters.enemyId:
             return currentEnvoy.create(currentEnvoyParameters.resolve(data));
 
@@ -692,6 +701,12 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case jetCanisterParameters.enemyId:
         case jetCanisterParameters.advancedId:
             return jetCanister.create(jetCanisterParameters.resolve(data));
+
+        case jetmanParameters.enemyId:
+            return jetman.create(jetmanParameters.resolve(data));
+
+        case juBeastParameters.enemyId:
+            return juBeast.create(juBeastParameters.resolve(data));
 
         case laughingSpectatorParameters.enemyId:
             return laughingSpectator.create(laughingSpectatorParameters.resolve(data));

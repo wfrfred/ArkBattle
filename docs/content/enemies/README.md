@@ -134,13 +134,16 @@
 | [复核洋流使者](current-envoy.md) | `enemy_1438_dspred` | h07_04 等波次 |
 | [元核孽生者、异光体孽生者](nucleus-broodling.md) | `enemy_1439_dslntf`、`enemy_1439_dslntf_2` | 特殊敌候选、悬赏 |
 | [萨卡兹百夫长](sarkaz-centurion.md) | `enemy_1501_demonk` | `main_03-04` 波次出兵 |
+| [弑君者](crownslayer.md) | `enemy_1502_crowns` | `main_01-08` 波次出兵 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
+| [喷气人](jetman.md) | `enemy_2004_balloon` | `rogue3_ev-9` 波次出兵 |
 | [骇笑看客](laughing-spectator.md) | `enemy_2009_csaudc` | 悬赏 |
 | [骨海漂流体](bone-sea-drifter.md) | `enemy_2021_syfish` | 随队 |
 | [掠海漂移体](sea-skimmer.md) | `enemy_2025_syufo` | 特殊敌候选 |
 | [流泪小子](weeping-boy.md) | `enemy_2034_sythef`、`enemy_2034_sythef_2` | 悬赏、乐队抽选 |
 | [圆仔](yuan-zai.md) | `enemy_2085_skzjxd`、`enemy_2085_skzjxd_2` | 悬赏、乐队抽选 |
+| [矩兽](ju-beast.md) | `enemy_2124_dyjsfg` | `rogue5_b-7` 波次出兵 |
 | [聆风猎手](wind-listener.md) | `enemy_2135_shkrbt` | 悬赏 |
 | [假想敌：蚀裂](simulated-corrosion.md) | `enemy_9006_actoxi` | 特殊敌候选、悬赏 |
 | [假想敌：淤困](simulated-parasite.md) | `enemy_9007_acelem` | h08_02 等波次、初始配置、特殊敌候选 |
