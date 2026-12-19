@@ -3,7 +3,6 @@ import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import { all as allUnits } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
-import { hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
@@ -43,19 +42,16 @@ export function projectSpineUnits(
 }
 
 /**
- * Preserve the settlement order of the actual battle events. Deployment is
- * inferred before those events for newly present deployable units.
+ * Deployment records have no position in the event queue. Play them first
+ * so a passive activation in the same tick can supersede the deployment clip.
  * Core settles a step at previous.tick and increments the tick at return.
  */
 export function extractSpineCues(previous: BattleState, current: BattleState): readonly SpineCue[] {
     const cues: SpineCue[] = [];
-    for (const unit of allUnits(current)) {
-        if (
-            unit.lifecycle === "ACTIVE" &&
-            hasDeployable(unit) &&
-            isPresent(unit) &&
-            unit.ref.get(previous) === undefined
-        ) {
+    const { history } = current.deployment;
+    for (let i = previous.deployment.history.length; i < history.length; i++) {
+        const unit = history[i]!.unit.get(current);
+        if (unit?.lifecycle === "ACTIVE" && isPresent(unit)) {
             cues.push({
                 type: "DEPLOYED",
                 unitKey: unitKeyForId(unit.ref.id),

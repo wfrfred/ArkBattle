@@ -106,7 +106,7 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
 export class SandboxController {
     private readonly runner: BattleRunner;
     private readonly presentation = new BoardPresentation();
-    private spineProjection: SpineProjection;
+    private readonly spineProjection: SpineProjection;
     private scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
@@ -143,7 +143,7 @@ export class SandboxController {
         this.runner.setPaused(true);
         this.spineProjection = new SpineProjection(
             this.runner.currentState(),
-            scenario.resolveSpineSkillSlot,
+            (id, skill) => this.scenario.resolveSpineSkillSlot?.(id, skill) ?? null,
         );
         this.lastRevision = this.runner.timelineRevision();
         this.prepareBoard(false);
@@ -508,7 +508,7 @@ export class SandboxController {
         this.runner.reset(initial);
         this.runner.setPaused(true);
         this.presentation.reset();
-        this.spineProjection = new SpineProjection(initial, scenario.resolveSpineSkillSlot);
+        this.spineProjection.reset(initial);
         this.lastRevision = this.runner.timelineRevision();
         this.snapshotCache = null;
         this.prepareBoard(keep);

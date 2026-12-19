@@ -238,4 +238,13 @@ test("SandboxController forwards paused command steps, clears stale Spine cues o
         animationFrame().revision > fork.revision,
         "even same-tick seek resets animation generation",
     );
+
+    controller.reset();
+    startPaused(controller);
+    const restarted = animationFrame();
+    deploy("char_208_melan");
+    controller.reset();
+    const fresh = animationFrame();
+    assert.notEqual(fresh.revision, restarted.revision);
+    assert.deepEqual(fresh.cues, [], "discard the unplayed deployment from the previous battle");
 });

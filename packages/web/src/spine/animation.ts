@@ -156,9 +156,13 @@ export class ActorAnimation {
     }
 
     private attack(): void {
-        if (this.stunned || this.skillStartup) {
+        this.attacks++;
+        this.firstLaunch = null;
+        if (this.skillStartup) {
             return;
         }
+        // Control can end and resume between rendered frames. settle() restores the final pose.
+        this.stunned = false;
         const normal = sequence(
             this.down ? (this.roles.attackDown ?? this.roles.attack) : this.roles.attack,
         );
@@ -166,8 +170,6 @@ export class ActorAnimation {
             this.skillActive && this.skill.loop !== undefined
                 ? this.skill.loop
                 : (normal.loop ?? normal.begin);
-        this.attacks++;
-        this.firstLaunch = null;
         this.play(attack, "attack", this.attackInterval);
     }
 

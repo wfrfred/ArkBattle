@@ -206,7 +206,10 @@ test("a volley samples the strike together, delayed shots follow the pose and mi
     assert.deepEqual([launch("a"), launch("b")], [[-2, 1, 0], [-2, 1, 0]]);
     assert.deepEqual(launch("c"), [-3, 1, 0]);
     assert.deepEqual(launch("d", "special"), [0, 1, 0]);
-    frame(renderer, [source], 2, [{ type: "ATTACK_STARTED" }]);
+    const stunned = { ...source, statuses: [{ kind: "STUN" }] };
+    frame(renderer, [stunned], 1.8);
+    frame(renderer, [stunned], 2, [{ type: "ATTACK_STARTED", timeSeconds: 1.9 }]);
+    assert.equal(runtime.actors[0].log.at(-1)[0], "stun");
     assert.deepEqual(launch("e", "special"), [0, 2, 0]);
     assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
 });
@@ -275,6 +278,8 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
         "async model creation retains the deployment cue",
     );
 
+    frame(renderer, [{ ...units[0], statuses: [{ kind: "STUN" }] }, units[1]], 0.05);
+    assert.equal(actor.log.at(-1)[0], "stun");
     frame(renderer, units, 0.1, [{ type: "ATTACK_STARTED" }]);
     assert.equal(actor.log.filter(([name]) => name === "attack").length, 1);
     assert.deepEqual(actor.log.at(-1), ["attack", false, 2]);

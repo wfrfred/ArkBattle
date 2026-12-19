@@ -5,14 +5,26 @@ import { SpineProjection, extractSpineCues, projectSpineUnits } from "arkbattle-
 import { Hooks } from "arkbattle/core/hook.js";
 import { unbalance } from "arkbattle/core/unit/capability/shifting/index.js";
 import { modify } from "arkbattle/core/unit/capability/skill/index.js";
-import { create as createEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/unit.js";
+import * as eyjafjalla from "arkbattle/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import { resolve as resolveEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { spawnEnemy } from "../../battle/test/helpers/enemy.js";
+import { deployOperator, placeOperator } from "../../battle/test/helpers/scenario.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
 import { attribute, vitality } from "../../battle/test/helpers/attribute.js";
 import { tables } from "../../battle/test/helpers/tables.js";
 import { createWebServer } from "./web-server.mjs";
+
+const ignition = resolveEyjafjalla({
+    elite: 1, level: 60, skillIndex: 1, skillLevel: 7, potential: 1, trust: 0, module: null,
+}, tables);
+
+test("only the card deployment gets a cue when the same unit definition also spawns directly", () => {
+    const { initial, state, ref } = deployOperator(eyjafjalla, ignition, [1, 1]);
+    const direct = placeOperator(state, ref.get(state).definition, [2, 1]);
+    const cues = extractSpineCues(initial, step(direct.state, []));
+    assert.deepEqual(cues.filter(cue => cue.type === "DEPLOYED").map(cue => cue.unitKey), [`unit:${ref.id}`]);
+});
 
 test("a newly spawned enemy walks without a deployment cue and stops walking while pushed", () => {
     const initial = battle();
@@ -30,11 +42,7 @@ test("a real Ignition attack activates its skill before choosing the attack anim
     const server = await createWebServer();
     t.after(() => server.close());
     const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
-    const caster = spawn(battle(), createEyjafjalla(resolveEyjafjalla({
-        elite: 1, level: 60, skillIndex: 1, skillLevel: 7, potential: 1, trust: 0, module: null,
-    }, tables)), [1, 1], {
-        occupancy: { tile: [1, 1], direction: "RIGHT" }, facing: { direction: "RIGHT" },
-    });
+    const caster = placeOperator(battle(), eyjafjalla.create(ignition), [1, 1]);
     const target = spawn(caster.state, {
         id: "ignition-target", hooks: Hooks.empty(),
         side: { value: "ENEMY" }, rank: { value: "NORMAL" }, tags: { groups: [], filters: [] },
