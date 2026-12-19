@@ -1,16 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "arkbattle/core/battle/index.js";
-import { SpineProjection } from "arkbattle-web/integration";
+import { SpineProjection, extractSpineCues, projectSpineUnits } from "arkbattle-web/integration";
 import { Hooks } from "arkbattle/core/hook.js";
+import { unbalance } from "arkbattle/core/unit/capability/shifting/index.js";
 import { modify } from "arkbattle/core/unit/capability/skill/index.js";
 import { create as createEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/unit.js";
 import { resolve as resolveEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 import { battle } from "../../battle/test/helpers/battle.js";
+import { spawnEnemy } from "../../battle/test/helpers/enemy.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
 import { attribute, vitality } from "../../battle/test/helpers/attribute.js";
 import { tables } from "../../battle/test/helpers/tables.js";
 import { createWebServer } from "./web-server.mjs";
+
+test("a newly spawned enemy walks without a deployment cue and stops walking while pushed", () => {
+    const initial = battle();
+    const slug = spawnEnemy(initial, "enemy_1007_slime", "WALK");
+    const walking = step(slug.state, []);
+    assert.equal(extractSpineCues(initial, walking).some(cue => cue.type === "DEPLOYED"), false);
+    assert.equal(projectSpineUnits(initial, walking)[0].moving, true);
+
+    const pushed = step(unbalance.applyImpulse(walking, slug.ref, [3, 0]).state, []);
+    assert.notDeepEqual(slug.ref.get(pushed).position, slug.ref.get(walking).position);
+    assert.equal(projectSpineUnits(walking, pushed)[0].moving, false);
+});
 
 test("a real Ignition attack activates its skill before choosing the attack animation", async (t) => {
     const server = await createWebServer();

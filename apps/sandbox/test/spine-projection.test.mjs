@@ -175,7 +175,7 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
         }
         sawAttack ||= frame.cues.some((cue) => cue.type === "ATTACK_STARTED");
     }
-    assert.ok(sawMovingEnemy, "actual consecutive positions drive the move flag");
+    assert.ok(sawMovingEnemy, "a walking enemy reaches the optional projection");
     assert.ok(sawAttack, "the normal Content attack helper reaches the optional projection");
 });
 

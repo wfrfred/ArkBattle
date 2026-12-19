@@ -1,8 +1,10 @@
 import { isContentEvent, type State as BattleState } from "arkbattle/core/battle/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
-import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
+import { all as allUnits } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
+import { hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
+import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import {
@@ -17,7 +19,7 @@ export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => 
 
 /** Only the optional Spine presentation consumes these additional unit facts. */
 export function projectSpineUnits(
-    previous: BattleState,
+    _previous: BattleState,
     current: BattleState,
     resolveSkillSlot: SpineSkillSlotResolver = () => null,
 ): readonly SpineUnitFrame[] {
@@ -26,7 +28,6 @@ export function projectSpineUnits(
         if (unit.lifecycle !== "ACTIVE") {
             continue;
         }
-        const before = unitRef(unit).get(previous);
         const skillId = hasSkill(unit) ? unit.skill.definition.id : null;
         result.push({
             unitKey: unitKeyForId(unit.ref.id),
@@ -34,12 +35,7 @@ export function projectSpineUnits(
                 ? resolveAttackPeriod(unit) / TICKS_PER_SECOND
                 : null,
             skillSlot: skillId === null ? null : resolveSkillSlot(unit.definition.id, skillId),
-            moving:
-                before !== undefined &&
-                isPresent(before) &&
-                isPresent(unit) &&
-                (before.position[0] !== unit.position[0] ||
-                    before.position[1] !== unit.position[1]),
+            moving: hasLocomotion(unit) && isPresent(unit) && isMoving(current, unit),
         });
     }
 
@@ -48,7 +44,7 @@ export function projectSpineUnits(
 
 /**
  * Preserve the settlement order of the actual battle events. Deployment is
- * inferred before those events for new units, since Core has no arrival event.
+ * inferred before those events for newly present deployable units.
  * Core settles a step at previous.tick and increments the tick at return.
  */
 export function extractSpineCues(previous: BattleState, current: BattleState): readonly SpineCue[] {
@@ -56,6 +52,7 @@ export function extractSpineCues(previous: BattleState, current: BattleState): r
     for (const unit of allUnits(current)) {
         if (
             unit.lifecycle === "ACTIVE" &&
+            hasDeployable(unit) &&
             isPresent(unit) &&
             unit.ref.get(previous) === undefined
         ) {
