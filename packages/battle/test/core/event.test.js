@@ -117,7 +117,8 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
     });
     assert.deepEqual(lethalHit.position, [4, 1]);
     assert.deepEqual(removed, {
-        type: "UNIT_REMOVED", unit: target, definitionId: "receiver", side: null, layer: null, position: [4, 1], reason: "DEATH", tick: 0,
+        type: "UNIT_REMOVED", unit: target, definitionId: "receiver", position: [4, 1], reason: "DEATH", tick: 0,
+        side: null, layer: null, profession: null, rank: null, facing: null, occupancy: null,
     });
 });
 

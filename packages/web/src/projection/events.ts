@@ -1,13 +1,12 @@
 import {
     isContentEvent,
     type ContentEvent,
-    type Event as BattleEvent,
     type State as BattleState,
 } from "arkbattle/core/battle/index.js";
 import { cardForUnit } from "arkbattle/core/battle/deployment/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
-import type { Unit } from "arkbattle/core/unit/index.js";
+import { eventPoint, type Unit, type UnitPoint } from "arkbattle/core/unit/index.js";
 import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
@@ -38,7 +37,7 @@ export interface ContentPresentation {
 }
 
 function anchors(battle: BattleState): Anchor {
-    const removed = new Map<Ref<Unit>, Extract<BattleEvent, { type: "UNIT_REMOVED" }>>();
+    const removed = new Map<Ref<Unit>, UnitPoint>();
     for (const event of battle.events) {
         if (event.type === "UNIT_REMOVED") {
             removed.set(event.unit, event);
@@ -47,17 +46,16 @@ function anchors(battle: BattleState): Anchor {
 
     return (reference, position) => {
         const unit = reference.get(battle);
-        if (unit) {
-            return { ...projectUnitAnchor(unit), position };
+        const point = unit ? eventPoint(unit) : removed.get(reference);
+        if (point) {
+            return projectUnitAnchor(point, position);
         }
 
-        const departure = removed.get(reference);
         return {
             key: unitKeyForId(reference.id),
-            ...(departure && { definitionId: departure.definitionId }),
             position,
-            layer: departure?.layer ?? "GROUND",
-            side: departure?.side ?? "NEUTRAL",
+            layer: "GROUND",
+            side: "NEUTRAL",
             role: "OTHER",
             tile: null,
             occupancySlot: null,

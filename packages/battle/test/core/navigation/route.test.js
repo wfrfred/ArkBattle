@@ -298,8 +298,9 @@ test("Main EXIT ends the Unit lifetime once independently of both other route la
     const exitTick = state.tick;
     state = step(state, []);
     assert.equal(get(state, 0), undefined);
-    assert.deepEqual(state.events.filter(event => event.type === "UNIT_REMOVED"), [
-        { type: "UNIT_REMOVED", unit: host, definitionId: "traveller", side: null, layer: null, position: [3, 0], tick: exitTick, reason: "EXIT" },
+    const departures = state.events.filter(event => event.type === "UNIT_REMOVED");
+    assert.deepEqual(departures.map(({ unit, position, tick, reason }) => ({ unit, position, tick, reason })), [
+        { unit: host, position: [3, 0], tick: exitTick, reason: "EXIT" },
     ]);
     state = step(state, []);
     assert.equal(state.events.some(event => event.type === "UNIT_REMOVED" && event.reason === "EXIT"), false);

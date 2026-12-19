@@ -4,12 +4,16 @@ import { Hooks } from "arkbattle/core/hook.js";
 import { install } from "arkbattle/core/effect/index.js";
 import { disarm, forceDisarm, sleep } from "arkbattle/core/effects/abnormal/index.js";
 import { barrier, damageBlockOnce } from "arkbattle/core/effects/protection/index.js";
+import { initialize as initializeProjectile } from "arkbattle/core/projectile/index.js";
 import * as units from "arkbattle/core/unit/index.js";
-import { buildPreviewRanges, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
+import { impact } from "arkbattle/content/common/projectiles/event.js";
+import { buildPreviewRanges, extractSceneEvents, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
+import { vitality } from "../../battle/test/helpers/attribute.js";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { effectInitial } from "../../battle/test/helpers/effect.js";
 import { target } from "../../battle/test/helpers/scenario.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
+import { damage, parameters } from "../../battle/test/helpers/vitality.js";
 
 test("projection derives visual roles from independent profession and rank, not side", () => {
     let state = battle();
@@ -29,6 +33,36 @@ test("projection derives visual roles from independent profession and rank, not 
         const projected = projectBattleSnapshot(state, (id) => id).units.find(unit => unit.id === initialized.value.ref.id);
         assert.deepEqual([projected.side, projected.role, projected.profession, projected.rank], [side, role, profession, rank]);
     }
+});
+
+test("lethal hits retain flight height, platform placement and facing after same-tick removal", () => {
+    const tile = [2, 1];
+    const platform = spawn(battle(), {
+        id: "platform", hooks: Hooks.empty(), occupancy: { slot: "SUPPORT" },
+    }, tile, { occupancy: { tile, direction: null } });
+    const operator = spawn(platform.state, {
+        id: "operator", hooks: Hooks.empty(), vitality: vitality(1),
+        profession: { base: "GUARD", sub: "LORD", extra: [] }, occupancy: { slot: "OCCUPANT" },
+    }, tile, { occupancy: { tile, direction: "UP" } });
+    const flyer = spawn(operator.state, {
+        id: "flyer", hooks: Hooks.empty(), vitality: vitality(1), side: { value: "ENEMY" },
+        rank: { value: "NORMAL" }, layer: { type: "AIR" }, facing: { restrictions: [] },
+    }, [3, 1], { facing: { direction: "LEFT" } });
+    const shot = initializeProjectile(flyer.state, {
+        definition: { id: "shell" }, position: [2.1, 1], side: "ENEMY", state: {},
+    });
+    let state = impact(shot.state, shot.value, operator.ref);
+    for (const target of [operator.ref, flyer.ref]) {
+        state = damage(state, { source: null, target, attackHit: null, parameters: parameters(1, "TRUE") }).state;
+        assert.equal(target.get(state), undefined);
+    }
+    const [contact, hit, airHit] = extractSceneEvents(state)
+        .filter(event => event.type === "PROJECTILE_IMPACT" || event.type === "IMPACT");
+    assert.deepEqual(contact.target, { ...hit.target, position: shot.value.position });
+    assert.deepEqual([hit.target.role, hit.target.tile, hit.target.occupancySlot, hit.target.deployDirection],
+        ["OPERATOR", tile, "OCCUPANT", "UP"]);
+    assert.deepEqual([airHit.target.role, airHit.target.layer, airHit.target.horizontalFacing],
+        ["ENEMY", "AIR", "LEFT"]);
 });
 
 test("sleep grants invincibility and suppresses ordinary but not forced disarm", () => {

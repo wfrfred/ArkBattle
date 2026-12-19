@@ -11,8 +11,7 @@ import { end as endLifetime, register as registerLifetime } from "../lifetime/op
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
 import { createChange, type Change } from "./change.js";
-import { hasSide } from "./capability/classification/side.js";
-import { hasLayer, resolveType } from "./capability/layer/capability.js";
+import { eventPoint } from "./event.js";
 import { hasPresence, isPresent } from "./capability/presence/capability.js";
 import { dispatchDisappeared } from "./capability/presence/hook.js";
 import * as lifecycle from "./hook.js";
@@ -160,11 +159,7 @@ export const config: Unit["config"] = {
             battle = replaceIn(battle, ["battlefield"], next);
             battle = emitCoreEvent(battle, {
                 type: "UNIT_REMOVED",
-                unit: reference,
-                definitionId: departing.definition.id,
-                side: hasSide(departing) ? departing.side.value : null,
-                layer: hasLayer(departing) ? resolveType(departing) : null,
-                position: departing.position,
+                ...eventPoint(departing),
                 reason: end.reason,
             });
 

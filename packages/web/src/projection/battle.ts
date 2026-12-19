@@ -4,12 +4,13 @@ import { includesMode } from "arkbattle/core/battlefield/map/navigation.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
 import {
     all as allUnits,
+    eventPoint,
     ref as unitRef,
     type Definition as UnitDefinition,
     type Unit,
+    type UnitPoint,
 } from "arkbattle/core/unit/index.js";
 import {
-    hasSide,
     hasProfessionDefinition,
     hasRankDefinition,
 } from "arkbattle/core/unit/capability/classification/index.js";
@@ -28,9 +29,6 @@ import {
     hasElemental,
     resolveMaxEp,
 } from "arkbattle/core/unit/capability/elemental/index.js";
-import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
-import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
-import { hasLayer, resolveType } from "arkbattle/core/unit/capability/layer/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "arkbattle/core/effect/index.js";
@@ -113,30 +111,39 @@ const DEVICE_VISUAL_KINDS: Readonly<Record<string, UnitVisualKind>> = {
     trap_1106_achplat: "PLATFORM",
 };
 
-function unitRole(definition: UnitDefinition): UnitRole {
-    if (!hasProfessionDefinition(definition)) {
-        return hasRankDefinition(definition) ? "ENEMY" : "OTHER";
+type Classification = Pick<UnitPoint, "definitionId" | "profession" | "rank">;
+
+function unitRole({ profession, rank }: Classification): UnitRole {
+    if (profession === null) {
+        return rank === null ? "OTHER" : "ENEMY";
     }
-    const { base } = definition.profession;
-    if (base === "TOKEN") {
+    if (profession === "TOKEN") {
         return "SUMMON";
     }
-    return base === "TRAP" ? "DEVICE" : "OPERATOR";
+    return profession === "TRAP" ? "DEVICE" : "OPERATOR";
+}
+
+function appearance(
+    point: Classification,
+): Pick<UnitSnapshot, "role" | "visualKind" | "profession" | "rank"> {
+    const role = unitRole(point);
+    return {
+        role,
+        visualKind:
+            role === "DEVICE" ? (DEVICE_VISUAL_KINDS[point.definitionId] ?? "DEVICE") : role,
+        profession: role === "OPERATOR" ? point.profession : null,
+        rank: point.rank,
+    };
 }
 
 export function projectUnitAppearance(
     definition: UnitDefinition,
 ): Pick<UnitSnapshot, "role" | "visualKind" | "profession" | "rank"> {
-    const role = unitRole(definition);
-    return {
-        role,
-        visualKind: role === "DEVICE" ? (DEVICE_VISUAL_KINDS[definition.id] ?? "DEVICE") : role,
-        profession:
-            role === "OPERATOR" && hasProfessionDefinition(definition)
-                ? definition.profession.base
-                : null,
+    return appearance({
+        definitionId: definition.id,
+        profession: hasProfessionDefinition(definition) ? definition.profession.base : null,
         rank: hasRankDefinition(definition) ? definition.rank.value : null,
-    };
+    });
 }
 
 export function projectMap(map: BattlefieldMap): BoardMapView {
@@ -253,22 +260,25 @@ function collectStatuses(
     return statuses;
 }
 
-function unitLocation(unit: Unit): Omit<Required<UnitAnchor>, "role"> {
+function unitLocation(point: UnitPoint): Omit<Required<UnitAnchor>, "role"> {
     return {
-        key: unitKeyForId(unit.ref.id),
-        definitionId: unit.definition.id,
-        deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
-        horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
-        position: unit.position,
-        layer: hasLayer(unit) ? resolveType(unit) : "GROUND",
-        side: hasSide(unit) ? unit.side.value : "NEUTRAL",
-        tile: hasOccupancy(unit) ? unit.occupancy.tile : null,
-        occupancySlot: hasOccupancy(unit) ? unit.definition.occupancy.slot : null,
+        key: unitKeyForId(point.unit.id),
+        definitionId: point.definitionId,
+        deployDirection: point.occupancy?.direction ?? null,
+        horizontalFacing: point.facing,
+        position: point.position,
+        layer: point.layer ?? "GROUND",
+        side: point.side ?? "NEUTRAL",
+        tile: point.occupancy?.tile ?? null,
+        occupancySlot: point.occupancy?.slot ?? null,
     };
 }
 
-export function projectUnitAnchor(unit: Unit): Required<UnitAnchor> {
-    return { ...unitLocation(unit), role: unitRole(unit.definition) };
+export function projectUnitAnchor(
+    point: UnitPoint,
+    position: UnitAnchor["position"],
+): Required<UnitAnchor> {
+    return { ...unitLocation(point), role: unitRole(point), position };
 }
 
 export function unitKeyForId(id: number): string {
@@ -295,7 +305,7 @@ export function projectBattleSnapshot(
             continue;
         }
 
-        const anchor = unitLocation(unit);
+        const point = eventPoint(unit);
 
         const hp = hasVitality(unit)
             ? {
@@ -371,8 +381,8 @@ export function projectBattleSnapshot(
             ...(loopEffects?.length && { loopEffects }),
             id: unit.ref.id,
             label: resolveLabel(unit.definition.id),
-            ...anchor,
-            ...projectUnitAppearance(unit.definition),
+            ...unitLocation(point),
+            ...appearance(point),
             present: isPresent(unit),
             radius: unitRadius(unit),
             hp,

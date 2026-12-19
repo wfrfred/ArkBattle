@@ -9,7 +9,7 @@ export type {
     Departure,
 } from "./unit.js";
 
-export type { Event } from "./event.js";
+export { eventPoint, type Event, type UnitPoint } from "./event.js";
 
 export type { EnteredHook, TickHook, RemovingHook, RemovedHook } from "./hook.js";
 
