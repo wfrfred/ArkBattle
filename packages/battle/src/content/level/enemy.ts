@@ -79,6 +79,8 @@ import * as delegationShieldbearerParameters from "../enemies/delegation-shieldb
 import * as delegationShieldbearer from "../enemies/delegation-shieldbearer/unit.js";
 import * as delegationSoldierParameters from "../enemies/delegation-soldier/parameters.js";
 import * as delegationSoldier from "../enemies/delegation-soldier/unit.js";
+import * as demonicBladeParameters from "../enemies/demonic-blade/parameters.js";
+import * as demonicBlade from "../enemies/demonic-blade/unit.js";
 import * as desperateBreadwinnerParameters from "../enemies/desperate-breadwinner/parameters.js";
 import * as desperateBreadwinner from "../enemies/desperate-breadwinner/unit.js";
 import * as diverParameters from "../enemies/diver/parameters.js";
@@ -115,6 +117,10 @@ import * as duckLordParameters from "../enemies/duck-lord/parameters.js";
 import * as duckLord from "../enemies/duck-lord/unit.js";
 import * as enragedPossessedLeaderParameters from "../enemies/enraged-possessed-leader/parameters.js";
 import * as enragedPossessedLeader from "../enemies/enraged-possessed-leader/unit.js";
+import * as entangledVinesParameters from "../enemies/entangled-vines/parameters.js";
+import * as entangledVines from "../enemies/entangled-vines/unit.js";
+import * as fallenSnowpriestParameters from "../enemies/fallen-snowpriest/parameters.js";
+import * as fallenSnowpriest from "../enemies/fallen-snowpriest/unit.js";
 import * as famigliaCleanerParameters from "../enemies/famiglia-cleaner/parameters.js";
 import * as famigliaCleaner from "../enemies/famiglia-cleaner/unit.js";
 import * as festivalBalloonParameters from "../enemies/festival-balloon/parameters.js";
@@ -551,6 +557,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case delegationSoldierParameters.veteranId:
             return delegationSoldier.create(delegationSoldierParameters.resolve(data));
 
+        case demonicBladeParameters.enemyId:
+            return demonicBlade.create(demonicBladeParameters.resolve(data));
+
         case desperateBreadwinnerParameters.enemyId:
             return desperateBreadwinner.create(desperateBreadwinnerParameters.resolve(data));
 
@@ -616,6 +625,12 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case enragedPossessedLeaderParameters.enemyId:
             return enragedPossessedLeader.create(enragedPossessedLeaderParameters.resolve(data));
+
+        case entangledVinesParameters.enemyId:
+            return entangledVines.create(entangledVinesParameters.resolve(data));
+
+        case fallenSnowpriestParameters.enemyId:
+            return fallenSnowpriest.create(fallenSnowpriestParameters.resolve(data));
 
         case famigliaCleanerParameters.enemyId:
         case famigliaCleanerParameters.shadowId:

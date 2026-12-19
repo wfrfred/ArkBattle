@@ -150,6 +150,9 @@
 | [骨海漂流体](bone-sea-drifter.md) | `enemy_2021_syfish` | 随队 |
 | [掠海漂移体](sea-skimmer.md) | `enemy_2025_syufo` | 特殊敌候选 |
 | [流泪小子](weeping-boy.md) | `enemy_2034_sythef`、`enemy_2034_sythef_2` | 悬赏、乐队抽选 |
+| [“邪魔的利刃”](demonic-blade.md) | `enemy_2048_smgrd` | `rogue3_b-1` 波次出兵 |
+| [陷落雪祀](fallen-snowpriest.md) | `enemy_2050_smsha` | `rogue3_b-2` 波次出兵 |
+| [纠缠藤蔓](entangled-vines.md) | `enemy_2052_smgia` | `rogue3_b-3` 波次出兵 |
 | [圆仔](yuan-zai.md) | `enemy_2085_skzjxd`、`enemy_2085_skzjxd_2` | 悬赏、乐队抽选 |
 | [矩兽](ju-beast.md) | `enemy_2124_dyjsfg` | `rogue5_b-7` 波次出兵 |
 | [聆风猎手](wind-listener.md) | `enemy_2135_shkrbt` | 悬赏 |
@@ -249,7 +252,7 @@
 
 ### 普通关卡与集成战略
 
-下列 12 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。15 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+下列 15 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。18 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
 
 | 原表 | 波次 / 片段 / 动作 | 敌人 |
 | --- | --- | --- |
@@ -265,6 +268,9 @@
 | [memory_christ_1](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/memory/level_memory_christ_1.json) | 0/1/0 | 鼠王 |
 | [rogue2_b-10](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro2/level_rogue2_b-10.json) | 0/0/1 | “墓碑” |
 | [camp_r_01](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/campaign/level_camp_r_01.json) | 7/1/17、7/3/13 | 腐败骑士、凋零骑士 |
+| [rogue3_b-1](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-1.json) | 0/3/0 | “邪魔的利刃” |
+| [rogue3_b-2](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-2.json) | 0/1/0 | 陷落雪祀 |
+| [rogue3_b-3](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-3.json) | 0/2/0 | 纠缠藤蔓 |
 
 出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
 
