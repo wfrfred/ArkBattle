@@ -565,7 +565,8 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
     const coldImmune = effects.install(state, mudrock, coldImmunity, initial);
     state = coldImmune.state;
-    assert.equal(readStatuses().some(status => status.kind === "COLD"), false);
+    assert.equal(readStatuses().some(status => status.kind === "COLD"), true,
+        "cold immunity suppresses the speed penalty but preserves the cold effect");
     assert.equal(readStatuses().some(status => status.kind === "FROZEN"), true);
     const freezeImmune = effects.install(state, mudrock, frozenImmunity, initial);
     state = freezeImmune.state;

@@ -29,30 +29,21 @@ import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasHitbox } from "arkbattle/core/unit/capability/hitbox/capability.js";
 import { forHost } from "arkbattle/core/effect/index.js";
 import {
-    bind,
-    coldForEnemy,
-    coldForAlly,
-    frozenDefinitions,
-    disarm,
-    silence,
-    sluggish,
-    stun,
-    coldImmunity,
-    hasImmunity,
+    isBound,
+    isCold,
+    isDisarmed,
+    isForceDisarmed,
+    isFrozen,
+    isSilenced,
+    isSluggish,
+    isStunned,
 } from "arkbattle/core/effects/abnormal/index.js";
+import { isEffectiveEffect } from "arkbattle/core/effects/abnormal/rules.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import {
-    BARRIER,
-    healFree,
-    invincible,
-    isBarrier,
-} from "arkbattle/core/effects/protection/index.js";
+import { healFree, isInvincible, isBarrier } from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
-import {
-    SHIELD as MUDROCK_SHIELD,
-    isMudrockShield,
-} from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
+import { isMudrockShield } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
 import type {
@@ -178,72 +169,60 @@ function unitRadius(unit: Unit): number {
 
 type FlagStatusKind = Exclude<UnitStatus["kind"], "BARRIER">;
 
-const frozenIds = new Set(frozenDefinitions.map((definition) => definition.id));
+const standardStatuses = [
+    ["STUN", isStunned],
+    ["BIND", isBound],
+    ["SLUGGISH", isSluggish],
+    ["COLD", isCold],
+    ["FROZEN", isFrozen],
+    ["SILENCE", isSilenced],
+    ["DISARM", isDisarmed],
+    ["DISARM", isForceDisarmed],
+    ["INVINCIBLE", isInvincible],
+] as const;
+
+const effectFlags = new Map<string, FlagStatusKind>([
+    [liftoff.id, "LIFTOFF"],
+    [invisible.id, "INVISIBLE"],
+    [camouflage.id, "CAMOUFLAGE"],
+    [healFree.id, "HEAL_FREE"],
+    [MACHINE_SHIELD, "SHIELD"],
+]);
 
 function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[] {
+    const host = unitRef(unit);
+    const effects = forHost(battle, host);
+    if (!effects.some((effect) => effect.lifecycle === "ACTIVE")) {
+        return [];
+    }
+
     const flags = new Set<FlagStatusKind>();
     let barrierTotal = 0;
 
-    for (const effect of forHost(battle, unitRef(unit))) {
-        if (effect.lifecycle !== "ACTIVE") {
-            continue;
+    for (const [kind, active] of standardStatuses) {
+        if (active(battle, host)) {
+            flags.add(kind);
         }
-        switch (effect.definition.id) {
-            case stun.id:
-                flags.add("STUN");
-                break;
-            case bind.id:
-                flags.add("BIND");
-                break;
-            case sluggish.id:
-                flags.add("SLUGGISH");
-                break;
-            case coldForEnemy.id:
-            case coldForAlly.id:
-                if (!hasImmunity(battle, unitRef(unit), coldImmunity)) {
-                    flags.add("COLD");
-                }
-                break;
-            case silence.id:
-                flags.add("SILENCE");
-                break;
-            case disarm.id:
-                flags.add("DISARM");
-                break;
-            case liftoff.id:
-                flags.add("LIFTOFF");
-                break;
-            case invincible.id:
-                flags.add("INVINCIBLE");
-                break;
-            case invisible.id:
-                flags.add("INVISIBLE");
-                break;
-            case camouflage.id:
-                flags.add("CAMOUFLAGE");
-                break;
-            case healFree.id:
-                flags.add("HEAL_FREE");
-                break;
-            case MUDROCK_SHIELD: {
-                if (isMudrockShield(effect) && effect.state.layers > 0) {
-                    flags.add("SHIELD");
-                }
-                break;
+    }
+
+    for (const effect of effects) {
+        const kind = effectFlags.get(effect.definition.id);
+        if (kind !== undefined) {
+            if (isEffectiveEffect(battle, effect)) {
+                flags.add(kind);
             }
-            case MACHINE_SHIELD:
-                flags.add("SHIELD");
-                break;
-            case BARRIER: {
-                if (isBarrier(effect) && effect.state.amount > 0) {
-                    barrierTotal += effect.state.amount;
-                }
-                break;
-            }
-            default:
-                if (frozenIds.has(effect.definition.id)) {
-                    flags.add("FROZEN");
-                }
+        } else if (
+            isMudrockShield(effect) &&
+            effect.state.layers > 0 &&
+            isEffectiveEffect(battle, effect)
+        ) {
+            flags.add("SHIELD");
+        } else if (
+            isBarrier(effect) &&
+            effect.state.amount > 0 &&
+            isEffectiveEffect(battle, effect)
+        ) {
+            barrierTotal += effect.state.amount;
         }
     }
 

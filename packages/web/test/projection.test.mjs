@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "arkbattle/core/hook.js";
+import { install } from "arkbattle/core/effect/index.js";
+import { disarm, forceDisarm, sleep } from "arkbattle/core/effects/abnormal/index.js";
 import * as units from "arkbattle/core/unit/index.js";
 import { buildPreviewRanges, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
+import { effectInitial } from "../../battle/test/helpers/effect.js";
+import { spawn } from "../../battle/test/helpers/unit.js";
 
 test("projection derives visual roles from independent profession and rank, not side", () => {
     let state = battle();
@@ -23,6 +27,18 @@ test("projection derives visual roles from independent profession and rank, not 
         const projected = projectBattleSnapshot(state, (id) => id).units.find(unit => unit.id === initialized.value.ref.id);
         assert.deepEqual([projected.side, projected.role, projected.profession, projected.rank], [side, role, profession, rank]);
     }
+});
+
+test("sleep grants invincibility and suppresses ordinary but not forced disarm", () => {
+    const host = spawn(battle(), { id: "sleeper", hooks: Hooks.empty() }, [0, 0]);
+    const disarmed = install(host.state, host.ref, disarm, effectInitial).state;
+    const sleeping = install(disarmed, host.ref, sleep, effectInitial).state;
+    const has = (state, kind) => projectBattleSnapshot(state, id => id).units[0].statuses.some(s => s.kind === kind);
+    assert.equal(has(disarmed, "DISARM"), true);
+    assert.equal(has(sleeping, "INVINCIBLE"), true);
+    assert.equal(has(sleeping, "DISARM"), false);
+    const forced = install(sleeping, host.ref, forceDisarm, effectInitial).state;
+    assert.equal(has(forced, "DISARM"), true);
 });
 
 test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map bounds", () => {
