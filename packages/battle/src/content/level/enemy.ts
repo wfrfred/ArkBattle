@@ -23,6 +23,8 @@ import * as avengerParameters from "../enemies/avenger/parameters.js";
 import * as avenger from "../enemies/avenger/unit.js";
 import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js";
 import * as barrierDrone from "../enemies/barrier-drone/unit.js";
+import * as bigBobParameters from "../enemies/big-bob/parameters.js";
+import * as bigBob from "../enemies/big-bob/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boilbloodKnightParameters from "../enemies/boilblood-knight/parameters.js";
@@ -275,6 +277,8 @@ import * as sarkazBloodlineWarriorParameters from "../enemies/sarkaz-bloodline-w
 import * as sarkazBloodlineWarrior from "../enemies/sarkaz-bloodline-warrior/unit.js";
 import * as sarkazBoneGuardLeaderParameters from "../enemies/sarkaz-bone-guard-leader/parameters.js";
 import * as sarkazBoneGuardLeader from "../enemies/sarkaz-bone-guard-leader/unit.js";
+import * as sarkazCenturionParameters from "../enemies/sarkaz-centurion/parameters.js";
+import * as sarkazCenturion from "../enemies/sarkaz-centurion/unit.js";
 import * as sarkazDecayedVanguardParameters from "../enemies/sarkaz-decayed-vanguard/parameters.js";
 import * as sarkazDecayedVanguard from "../enemies/sarkaz-decayed-vanguard/unit.js";
 import * as sarkazGreatswordsmanParameters from "../enemies/sarkaz-greatswordsman/parameters.js";
@@ -371,6 +375,8 @@ import * as windListenerParameters from "../enemies/wind-listener/parameters.js"
 import * as windListener from "../enemies/wind-listener/unit.js";
 import * as witheredApostleParameters from "../enemies/withered-apostle/parameters.js";
 import * as witheredApostle from "../enemies/withered-apostle/unit.js";
+import * as yetiIcecleaverParameters from "../enemies/yeti-icecleaver/parameters.js";
+import * as yetiIcecleaver from "../enemies/yeti-icecleaver/unit.js";
 import * as yetiSquadronParameters from "../enemies/yeti-squadron/parameters.js";
 import * as yetiSquadron from "../enemies/yeti-squadron/unit.js";
 import * as yokaiParameters from "../enemies/yokai/parameters.js";
@@ -429,6 +435,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case barrierDroneParameters.enemyId:
         case barrierDroneParameters.proId:
             return barrierDrone.create(barrierDroneParameters.resolve(data));
+
+        case bigBobParameters.enemyId:
+            return bigBob.create(bigBobParameters.resolve(data));
 
         case blazingOriginiumSlugParameters.enemyId:
         case blazingOriginiumSlugParameters.flamingId:
@@ -835,6 +844,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
                 sarkazBoneGuardLeaderParameters.resolve(data, lookup),
             );
 
+        case sarkazCenturionParameters.enemyId:
+            return sarkazCenturion.create(sarkazCenturionParameters.resolve(data));
+
         case sarkazDecayedVanguardParameters.enemyId:
         case sarkazDecayedVanguardParameters.proId:
             return sarkazDecayedVanguard.create(sarkazDecayedVanguardParameters.resolve(data));
@@ -1038,6 +1050,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case witheredApostleParameters.enemyId:
             return witheredApostle.create(witheredApostleParameters.resolve(data, lookup));
+
+        case yetiIcecleaverParameters.enemyId:
+            return yetiIcecleaver.create(yetiIcecleaverParameters.resolve(data));
 
         case yetiSquadronParameters.enemyId:
             return yetiSquadron.create(yetiSquadronParameters.resolve(data));

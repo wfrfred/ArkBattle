@@ -5,6 +5,7 @@
 | 家族 | 已支持的数据库 ID | 入口与候选来源 |
 | --- | --- | --- |
 | [猎狗、猎狗pro](hound.md) | `enemy_1000_gopro`、`enemy_1000_gopro_2` | 普通关卡、卫戍协议 m01 首次出兵 |
+| [大鲍勃](big-bob.md) | `enemy_1001_bigbo` | `a001_06` 波次出兵 |
 | [弩手](crossbowman.md) | `enemy_1003_ncbow` | 普通关卡出兵 |
 | [妖怪、妖怪 MKII、威龙](yokai.md) | `enemy_1005_yokai`、`enemy_1005_yokai_2`、`enemy_1005_yokai_3` | 基础型波次及分支，后两型特殊敌及随队 |
 | [重装防御者、重装防御组长、重装五十夫长](heavy-defender.md) | `enemy_1006_shield`、`enemy_1006_shield_2`、`enemy_1006_shield_3` | 组长在 h07_01、h07_01_s 出兵，其余为悬赏或特殊敌候选 |
@@ -27,6 +28,7 @@
 | [狂暴宿主组长](enraged-possessed-leader.md) | `enemy_1062_rager_2` | 悬赏 |
 | [雪怪小队](yeti-squadron.md) | `enemy_1064_snsbr` | 随队 |
 | [冰爆源石虫、冰爆源石虫·α](chill-originium-slug.md) | `enemy_1067_snslime`、`enemy_1067_snslime_2` | 基础型 h07_07 波次、随队 |
+| [雪怪小队破冰者](yeti-icecleaver.md) | `enemy_1069_icebrk_2` | `hard_06-03` 波次出兵 |
 | [萨卡兹刀兵](sarkaz-swordsman.md) | `enemy_1071_dftman` | 随队 |
 | [萨卡兹穿刺手](sarkaz-lancer.md) | `enemy_1072_dlancer` | 特殊敌候选、部分模式限制 |
 | [游击队盾卫](guerrilla-shieldguard.md) | `enemy_1081_sotisd` | h07_07 波次 |
@@ -131,6 +133,7 @@
 | [蕴核饲育者、异光体饲育者](nucleus-breeder.md) | `enemy_1437_dsfull`、`enemy_1437_dsfull_2` | 特殊敌候选 |
 | [复核洋流使者](current-envoy.md) | `enemy_1438_dspred` | h07_04 等波次 |
 | [元核孽生者、异光体孽生者](nucleus-broodling.md) | `enemy_1439_dslntf`、`enemy_1439_dslntf_2` | 特殊敌候选、悬赏 |
+| [萨卡兹百夫长](sarkaz-centurion.md) | `enemy_1501_demonk` | `main_03-04` 波次出兵 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
 | [骇笑看客](laughing-spectator.md) | `enemy_2009_csaudc` | 悬赏 |
