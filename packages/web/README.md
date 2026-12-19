@@ -62,6 +62,8 @@ stage.render(scene, dtSeconds);
 
 回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。可选的 `ContentPresentation` 统一接入专属瞬时事件、持续特效和状态标记，见[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。不认识的 Content Key 可跳过。
 
+单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点使用相同的 [UnitPoint](../../docs/architecture/event.md)。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
+
 现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。

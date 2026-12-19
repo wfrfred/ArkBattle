@@ -37,11 +37,11 @@ test("a newly spawned enemy walks without a deployment cue and stops walking whi
     const projection = new BattleProjection(initial);
     projection.ingest(walking);
     assert.equal(projection.spineFrame(initial, 1).cues.some(cue => cue.type === "DEPLOYED"), false);
-    assert.equal(projectSpineUnits(initial, walking)[0].moving, true);
+    assert.equal(projectSpineUnits(walking)[0].moving, true);
 
     const pushed = step(unbalance.applyImpulse(walking, slug.ref, [3, 0]).state, []);
     assert.notDeepEqual(slug.ref.get(pushed).position, slug.ref.get(walking).position);
-    assert.equal(projectSpineUnits(walking, pushed)[0].moving, false);
+    assert.equal(projectSpineUnits(pushed)[0].moving, false);
 });
 
 test("Ignition selects its skill animation and tracks one projectile from launch through impact", async (t) => {

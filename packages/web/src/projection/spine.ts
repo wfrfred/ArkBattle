@@ -14,7 +14,6 @@ export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => 
 
 /** Only the optional Spine presentation consumes these additional unit facts. */
 export function projectSpineUnits(
-    _previous: BattleState,
     current: BattleState,
     resolveSkillSlot: SpineSkillSlotResolver = () => null,
 ): readonly SpineUnitFrame[] {
@@ -39,7 +38,7 @@ export function projectSpineUnits(
 
 export class BattleProjection {
     private readonly animation: AnimationTrack = { attacks: new Map(), cues: [] };
-    private current: BattleState;
+    private tick: number;
     private units: readonly SpineUnitFrame[];
     private revision = 0;
 
@@ -48,13 +47,13 @@ export class BattleProjection {
         private readonly resolveSkillSlot: SpineSkillSlotResolver = () => null,
         private readonly content?: ContentPresentation,
     ) {
-        this.current = initial;
-        this.units = projectSpineUnits(initial, initial, resolveSkillSlot);
+        this.tick = initial.tick;
+        this.units = projectSpineUnits(initial, resolveSkillSlot);
     }
 
     reset(state: BattleState): void {
-        this.current = state;
-        this.units = projectSpineUnits(state, state, this.resolveSkillSlot);
+        this.tick = state.tick;
+        this.units = projectSpineUnits(state, this.resolveSkillSlot);
         this.animation.attacks.clear();
         this.animation.cues.length = 0;
         this.revision += 1;
@@ -65,13 +64,13 @@ export class BattleProjection {
     }
 
     ingest(state: BattleState): readonly SceneEvent[] {
-        if (state.tick <= this.current.tick) {
+        if (state.tick <= this.tick) {
             return [];
         }
 
         const events = projectEvents(state, this.content, this.animation);
-        this.units = projectSpineUnits(this.current, state, this.resolveSkillSlot);
-        this.current = state;
+        this.units = projectSpineUnits(state, this.resolveSkillSlot);
+        this.tick = state.tick;
         return events;
     }
 
@@ -82,9 +81,9 @@ export class BattleProjection {
      * settled tick (initial/seek/manual step) has no sub-tick extrapolation.
      */
     spineFrame(previous: BattleState, alpha: number): SpineFrame {
-        const fraction = previous.tick === this.current.tick ? 0 : Math.max(0, Math.min(1, alpha));
+        const fraction = previous.tick === this.tick ? 0 : Math.max(0, Math.min(1, alpha));
         const result: SpineFrame = {
-            timeSeconds: (this.current.tick + fraction) / TICKS_PER_SECOND,
+            timeSeconds: (this.tick + fraction) / TICKS_PER_SECOND,
             revision: this.revision,
             units: this.units,
             cues: this.animation.cues.splice(0),
