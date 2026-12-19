@@ -216,3 +216,4 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [deck-selection-20261213](deck-selection-20261213/README.md) | 三个选卡条件、原生单卡执行、符文排除及外部隐藏 |
 | [card-attributes-20261213](card-attributes-20261213/README.md) | Card 场下快照、后置增益与普通天赋挂载 |
 | [card-deployment-20261213](card-deployment-20261213/README.md) | 手动投放字段与方向、流形窗口的格内条件、风雪之眼的重叠回调与回收 |
+| [unit-hud-20261220](unit-hud-20261220/README.md) | 单位 HUD 的跟随、网格、颜色、技能提示、EP、敌方血条和弹药显示 |

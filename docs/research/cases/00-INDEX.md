@@ -141,3 +141,7 @@
 - [112 · E4 主题池 B：隐匿、冻结与四向射线](112-enemy-pools-visibility-freeze-and-cardinal-rays.md)
 - [113 · E5 主题池 C：类型次数盾、复生及派生](113-enemy-rebirth-typed-count-shields-and-inheritance.md)
 - [114 · E6 其余敌人：吞噬 Card、计数准入、嵌套转伤](114-enemy-devour-counted-damage-and-transfer.md)
+
+## 战斗界面
+
+- [115 · 单位 HUD：挂点与缩放、滑条布局、技能提示、EP 和弹药显示](115-unit-hud.md)

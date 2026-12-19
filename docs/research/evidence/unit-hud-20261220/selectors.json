@@ -1,0 +1,295 @@
+{
+  "checkedOn": "2026-12-20",
+  "client": {
+    "dll": {
+      "path": "GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "metadataVersion": 29
+  },
+  "methods": [
+    {
+      "index": 78613,
+      "fullname": "Torappu.Battle.Enemy.get_disableBulletSp",
+      "address": "0x180af6d20",
+      "selectedInstructions": [
+        "20 cmp byte ptr [rbx + 0x314], cl",
+        "21 jne 0x180af6d93",
+        "22 mov al, 1",
+        "28 mov rdi, qword ptr [rbx + 0x318]",
+        "30 call 0x180b4d040 ; Torappu.Battle.Unit.get_currentModeIndex",
+        "39 jmp 0x184fcac10"
+      ]
+    },
+    {
+      "index": 78560,
+      "fullname": "Torappu.Battle.Enemy.get_hideHp",
+      "address": "0x180af7c80",
+      "selectedInstructions": [
+        "18 cmp byte ptr [rbx + 0x321], cl",
+        "19 je 0x180af7ce7",
+        "20 mov al, 1",
+        "26 call 0x180748510 ; Torappu.Battle.Entity.get_hpIsFull",
+        "28 jne 0x180af7cfb",
+        "32 cmp byte ptr [rbx + 0x320], 0",
+        "33 sete al"
+      ]
+    },
+    {
+      "index": 78574,
+      "fullname": "Torappu.Battle.Enemy.get_hudPluginMask",
+      "address": "0x180af7e70",
+      "selectedInstructions": [
+        "112 call 0x180b4ecc0 ; Torappu.Battle.Unit.get_hudPluginMask",
+        "147 or esi, 1",
+        "149 cmovne esi, edi",
+        "152 call 0x180b4e510 ; Torappu.Battle.Unit.get_hasSpShowedBuff",
+        "157 call 0x180afa520 ; Torappu.Battle.Enemy.get_showSpUIFlag",
+        "160 or edi, 1",
+        "163 call 0x180b4e510 ; Torappu.Battle.Unit.get_hasSpShowedBuff",
+        "166 jne 0x180af81cb",
+        "182 movzx eax, byte ptr [rbx + 0x314]",
+        "188 jne 0x180af81c6",
+        "191 call 0x180afa520 ; Torappu.Battle.Enemy.get_showSpUIFlag",
+        "194 or edi, 0xc",
+        "196 or edi, 0x10",
+        "200 call 0x180b4ee80 ; Torappu.Battle.Unit.get_isSpShowedBuffCountdown",
+        "202 jne 0x180af81de",
+        "203 or edi, 8",
+        "205 or edi, 4"
+      ]
+    },
+    {
+      "index": 78612,
+      "fullname": "Torappu.Battle.Enemy.get_showSpAsBulletMode",
+      "address": "0x180afa4a0",
+      "selectedInstructions": [
+        "18 movzx eax, byte ptr [rbx + 0x314]"
+      ]
+    },
+    {
+      "index": 107976,
+      "fullname": "Torappu.Battle.UI.UIBulletBar.ShowBulletCount",
+      "address": "0x1813a5650",
+      "selectedInstructions": [
+        "18 xorps xmm7, xmm7",
+        "19 comiss xmm7, xmm6",
+        "20 jae 0x1813a57bf",
+        "21 comiss xmm8, xmm6",
+        "22 ja 0x1813a57bf",
+        "23 comiss xmm6, dword ptr [rip + 0x5e12784] ; 10.0",
+        "24 movss xmm0, dword ptr [rip + 0x5e15578] ; 40.0",
+        "25 jb 0x1813a56da",
+        "26 comiss xmm0, xmm6",
+        "27 jbe 0x1813a56da",
+        "34 movss xmm1, dword ptr [rip + 0x5e124eb] ; 1.0",
+        "35 ucomiss xmm6, xmm1",
+        "37 jp 0x1813a56ff",
+        "38 je 0x1813a5718",
+        "39 comiss xmm6, xmm0",
+        "40 jae 0x1813a5718",
+        "41 movaps xmm7, xmm6",
+        "42 divss xmm7, dword ptr [rip + 0x5e12731] ; 5.0",
+        "43 addss xmm7, xmm1",
+        "44 mulss xmm7, dword ptr [rbx + 0x20]",
+        "45 mov rdi, qword ptr [rbx + 0x18]",
+        "59 divss xmm8, xmm6",
+        "62 movss dword ptr [rbx + 0x28], xmm8",
+        "64 movss dword ptr [rbx + 0x2c], xmm7",
+        "65 divss xmm0, dword ptr [rip + 0x5e156d1] ; 255.0"
+      ]
+    },
+    {
+      "index": 107070,
+      "fullname": "Torappu.Battle.UI.UIFollower.Follow",
+      "address": "0x181385720",
+      "selectedInstructions": [
+        "31 mov qword ptr [rbx + 0x28], rdi",
+        "38 movss dword ptr [rbx + 0x30], xmm0",
+        "39 movss dword ptr [rbx + 0x34], xmm1"
+      ]
+    },
+    {
+      "index": 107074,
+      "fullname": "Torappu.Battle.UI.UIFollower.LateUpdate",
+      "address": "0x181385990",
+      "selectedInstructions": [
+        "30 call 0x181385c70 ; Torappu.Battle.UI.UIFollower._GetTargetPosition",
+        "37 addss xmm1, dword ptr [rbx + 0x30]",
+        "42 addss xmm1, dword ptr [rbx + 0x34]",
+        "55 call 0x181385f40 ; Torappu.Battle.UI.UIFollower._SetPosition"
+      ]
+    },
+    {
+      "index": 107075,
+      "fullname": "Torappu.Battle.UI.UIFollower._GetTargetPosition",
+      "address": "0x181385c70",
+      "selectedInstructions": [
+        "43 call 0x186ee91a0 ; UnityEngine.Transform.get_position",
+        "77 call 0x186a56160 ; Torappu.UnityExtensions.AdvancedWorldToViewportPoint",
+        "91 call 0x186e96350 ; UnityEngine.Camera.ViewportToWorldPoint"
+      ]
+    },
+    {
+      "index": 107076,
+      "fullname": "Torappu.Battle.UI.UIFollower._SetPosition",
+      "address": "0x181385f40",
+      "selectedInstructions": [
+        "41 call 0x186ee99f0 ; UnityEngine.Transform.set_position"
+      ]
+    },
+    {
+      "index": 107767,
+      "fullname": "Torappu.Battle.UI.UIHudCharBulletBar.get_hudMask",
+      "address": "0x18138f0a0",
+      "selectedInstructions": [
+        "13 mov eax, 0x10"
+      ]
+    },
+    {
+      "index": 107779,
+      "fullname": "Torappu.Battle.UI.UIHudCharHpSlider.get_hudMask",
+      "address": "0x18138fd60",
+      "selectedInstructions": [
+        "13 mov eax, 1"
+      ]
+    },
+    {
+      "index": 107814,
+      "fullname": "Torappu.Battle.UI.UIHudCharSkillMarkPanel.get_hudMask",
+      "address": "0x181392fc0",
+      "selectedInstructions": [
+        "13 mov eax, 0x80"
+      ]
+    },
+    {
+      "index": 107831,
+      "fullname": "Torappu.Battle.UI.UIHudCharSpSlider.get_hudMask",
+      "address": "0x181393cb0",
+      "selectedInstructions": [
+        "13 mov eax, 4"
+      ]
+    },
+    {
+      "index": 107841,
+      "fullname": "Torappu.Battle.UI.UIHudEnemyBulletBar.UpdatePlugin",
+      "address": "0x1813a9930",
+      "selectedInstructions": [
+        "33 call 0x18074adc0 ; Torappu.Battle.Entity.get_maxSp",
+        "39 call 0x18074c0a0 ; Torappu.Battle.Entity.get_sp",
+        "47 call 0x186a59480 ; Torappu.FP.AsFloat",
+        "53 call 0x1813a5650 ; Torappu.Battle.UI.UIBulletBar.ShowBulletCount"
+      ]
+    },
+    {
+      "index": 107837,
+      "fullname": "Torappu.Battle.UI.UIHudEnemyBulletBar.get_hudMask",
+      "address": "0x1813a9ae0",
+      "selectedInstructions": [
+        "13 mov eax, 0x10"
+      ]
+    },
+    {
+      "index": 107838,
+      "fullname": "Torappu.Battle.UI.UIHudEnemyBulletBar.get_needToShow",
+      "address": "0x1813a9b40",
+      "selectedInstructions": [
+        "26 call 0x186ed7930 ; UnityEngine.Object.op_Inequality",
+        "29 je 0x1813a9c24",
+        "34 call 0x180af6d20 ; Torappu.Battle.Enemy.get_disableBulletSp",
+        "36 jne 0x1813a9c24",
+        "41 call 0x18074c0a0 ; Torappu.Battle.Entity.get_sp",
+        "47 xor edx, edx",
+        "49 call 0x186a5c120 ; Torappu.FP.op_Implicit",
+        "55 jmp 0x186234c30 ; Torappu.FP.op_GreaterThan"
+      ]
+    },
+    {
+      "index": 108156,
+      "fullname": "Torappu.Battle.UI.UIUnitHUD.Attach",
+      "address": "0x1813b5300",
+      "selectedInstructions": [
+        "81 mov rax, qword ptr [rdx + 0x620]",
+        "91 mov r8, qword ptr [rdx + 0xbc0]",
+        "97 mov r8, rax",
+        "98 mov rdx, rbp",
+        "100 call 0x181385720 ; Torappu.Battle.UI.UIFollower.Follow"
+      ]
+    },
+    {
+      "index": 108164,
+      "fullname": "Torappu.Battle.UI.UIUnitHUD.Update",
+      "address": "0x1813b6320",
+      "selectedInstructions": [
+        "368 call 0x1813b7e80 ; Torappu.Battle.UI.UIUnitHUD._UpdateSliderGroup",
+        "373 call 0x1813b7e80 ; Torappu.Battle.UI.UIUnitHUD._UpdateSliderGroup",
+        "400 call 0x186ed0840 ; UnityEngine.GameObject.get_activeSelf",
+        "418 call 0x186ed0840 ; UnityEngine.GameObject.get_activeSelf",
+        "422 call 0x186a79970 ; Torappu.GameObjectUtil.SetActiveIfNecessary"
+      ]
+    },
+    {
+      "index": 108157,
+      "fullname": "Torappu.Battle.UI.UIUnitHUD._SetPluginParent",
+      "address": "0x1813b76b0",
+      "selectedInstructions": [
+        "20 mov rsi, qword ptr [rbx + 0x48]",
+        "21 cmp edi, 8",
+        "23 lea eax, [rdi - 0x10]",
+        "24 test eax, 0xffffffef",
+        "25 je 0x1813b774a",
+        "30 cmp edi, 1",
+        "32 mov rsi, qword ptr [rbx + 0x38]",
+        "35 lea eax, [rdi - 4]",
+        "36 test eax, 0xfffffffb",
+        "38 mov rsi, qword ptr [rbx + 0x40]"
+      ]
+    },
+    {
+      "index": 108165,
+      "fullname": "Torappu.Battle.UI.UIUnitHUD._UpdateSliderGroup",
+      "address": "0x1813b7e80",
+      "selectedInstructions": [
+        "69 call 0x186ed0840 ; UnityEngine.GameObject.get_activeSelf",
+        "98 call 0x186a79970 ; Torappu.GameObjectUtil.SetActiveIfNecessary"
+      ]
+    },
+    {
+      "index": 79982,
+      "fullname": "Torappu.Battle.Unit.OnAwake",
+      "address": "0x180b45330",
+      "selectedInstructions": [
+        "87 mov rdi, qword ptr [rbx + 0x1b8]",
+        "94 call 0x186ed7790 ; UnityEngine.Object.op_Equality",
+        "96 je 0x180b45510",
+        "99 call 0x186ecdcf0 ; UnityEngine.Component.get_transform",
+        "101 mov qword ptr [rbx + 0x1b8], rax"
+      ]
+    },
+    {
+      "index": 79896,
+      "fullname": "Torappu.Battle.Unit.get_hudOffset",
+      "address": "0x180b4ec50",
+      "slot": 168,
+      "selectedInstructions": [
+        "13 movss xmm0, dword ptr [rbx + 0x1c4]",
+        "14 movss xmm1, dword ptr [rbx + 0x1c0]"
+      ]
+    },
+    {
+      "index": 79867,
+      "fullname": "Torappu.Battle.Unit.get_uiPoint",
+      "address": "0x180b4fd70",
+      "slot": 78,
+      "selectedInstructions": [
+        "13 mov rax, qword ptr [rbx + 0x1b8]"
+      ]
+    }
+  ]
+}
