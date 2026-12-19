@@ -127,6 +127,8 @@ import * as flyingToasterParameters from "../enemies/flying-toaster/parameters.j
 import * as flyingToaster from "../enemies/flying-toaster/unit.js";
 import * as focusingSoulRemnantParameters from "../enemies/focusing-soul-remnant/parameters.js";
 import * as focusingSoulRemnant from "../enemies/focusing-soul-remnant/unit.js";
+import * as forsakenParameters from "../enemies/forsaken/parameters.js";
+import * as forsaken from "../enemies/forsaken/unit.js";
 import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
 import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
@@ -185,6 +187,8 @@ import * as londiniumArtilleryParameters from "../enemies/londinium-artillery/pa
 import * as londiniumArtillery from "../enemies/londinium-artillery/unit.js";
 import * as lookoutParameters from "../enemies/lookout/parameters.js";
 import * as lookout from "../enemies/lookout/unit.js";
+import * as lostColossusParameters from "../enemies/lost-colossus/parameters.js";
+import * as lostColossus from "../enemies/lost-colossus/unit.js";
 import * as lurkerParameters from "../enemies/lurker/parameters.js";
 import * as lurker from "../enemies/lurker/unit.js";
 import * as makeshiftCatapultParameters from "../enemies/makeshift-catapult/parameters.js";
@@ -359,6 +363,8 @@ import * as ursusRaiderParameters from "../enemies/ursus-raider/parameters.js";
 import * as ursusRaider from "../enemies/ursus-raider/unit.js";
 import * as villainParameters from "../enemies/villain/parameters.js";
 import * as villain from "../enemies/villain/unit.js";
+import * as wParameters from "../enemies/w/parameters.js";
+import * as w from "../enemies/w/unit.js";
 import * as waregeistLanternParameters from "../enemies/waregeist-lantern/parameters.js";
 import * as waregeistLantern from "../enemies/waregeist-lantern/unit.js";
 import * as waregeistMirrorParameters from "../enemies/waregeist-mirror/parameters.js";
@@ -620,6 +626,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case focusingSoulRemnantParameters.proId:
             return focusingSoulRemnant.create(focusingSoulRemnantParameters.resolve(data));
 
+        case forsakenParameters.enemyId:
+            return forsaken.create(forsakenParameters.resolve(data));
+
         case frontlinePusherParameters.enemyId:
             return frontlinePusher.create(frontlinePusherParameters.resolve(data));
 
@@ -716,6 +725,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case lookoutParameters.enemyId:
             return lookout.create(lookoutParameters.resolve(data));
+
+        case lostColossusParameters.enemyId:
+            return lostColossus.create(lostColossusParameters.resolve(data));
 
         case lurkerParameters.enemyId:
             return lurker.create(lurkerParameters.resolve(data));
@@ -1025,6 +1037,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case villainParameters.enemyId:
             return villain.create(villainParameters.resolve(data));
+
+        case wParameters.enemyId:
+            return w.create(wParameters.resolve(data));
 
         case waregeistLanternParameters.enemyId:
         case waregeistLanternParameters.advancedId:

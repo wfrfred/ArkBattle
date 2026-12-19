@@ -135,9 +135,12 @@
 | [元核孽生者、异光体孽生者](nucleus-broodling.md) | `enemy_1439_dslntf`、`enemy_1439_dslntf_2` | 特殊敌候选、悬赏 |
 | [萨卡兹百夫长](sarkaz-centurion.md) | `enemy_1501_demonk` | `main_03-04` 波次出兵 |
 | [弑君者](crownslayer.md) | `enemy_1502_crowns` | `main_01-08` 波次出兵 |
+| [W](w.md) | `enemy_1504_cqbw` | `main_01-11` 波次出兵 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
+| [迷路的巨像](lost-colossus.md) | `enemy_2003_rockman` | `rogue3_ev-9` 波次出兵 |
 | [喷气人](jetman.md) | `enemy_2004_balloon` | `rogue3_ev-9` 波次出兵 |
+| [“遗弃者”](forsaken.md) | `enemy_2005_axetro` | `rogue3_ev-9` 波次出兵 |
 | [骇笑看客](laughing-spectator.md) | `enemy_2009_csaudc` | 悬赏 |
 | [骨海漂流体](bone-sea-drifter.md) | `enemy_2021_syfish` | 随队 |
 | [掠海漂移体](sea-skimmer.md) | `enemy_2025_syufo` | 特殊敌候选 |
@@ -238,6 +241,24 @@
 - [MKII 验收](../../../packages/battle/test/content/enemies/yokai.test.js)区分远程单位身份和直接近战伤害途径。[先兆者验收](../../../packages/battle/test/content/enemies/imperial-artillery.test.js)覆盖定点延迟群伤，[萨科塔之翼验收](../../../packages/battle/test/content/enemies/sankta-wing.test.js)覆盖一次性半血自惧。
 
 ## 已验证的出兵入口
+
+### 普通关卡与集成战略
+
+下列 7 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。9 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+
+| 原表 | 波次 / 片段 / 动作 | 敌人 |
+| --- | --- | --- |
+| [a001_06](../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/a001/level_a001_06.json) | 0/0/1 | 大鲍勃 |
+| [main_03-04](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_03-04.json) | 1/0/1 | 萨卡兹百夫长 |
+| [hard_06-03](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/hard/level_hard_06-03.json) | 0/2/8 | 雪怪小队破冰者 |
+| [main_01-08](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_01-08.json) | 0/4/1 | 弑君者 |
+| [main_01-11](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_01-11.json) | 0/1/1 | W |
+| [rogue3_ev-9](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_ev-9.json) | 0/2/1、0/2/3、0/9/0 | 迷路的巨像、“遗弃者”、喷气人 |
+| [rogue5_b-7](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro5/level_rogue5_b-7.json) | 0/0/1 | 矩兽 |
+
+出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
+
+### 卫戍协议历史样本
 
 使用卫戍协议非教学关卡的原地图、路线与选定出兵动作。动作索引从 0 起算，均取首波首片段。下表只统计对应入口生成的单位，未覆盖整关及首领逻辑。
 
