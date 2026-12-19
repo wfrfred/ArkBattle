@@ -5,7 +5,6 @@ import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
-import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import { hasDirection } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
@@ -38,7 +37,12 @@ import { SpineUnitRenderer, type SpinePreload } from "arkbattle-web/spine";
 import { FxRenderer } from "arkbattle-web/fx";
 import { contentPresentation } from "./content-presentation.js";
 import type { SandboxScenario } from "./scenario.js";
-import { selectUiSnapshot, type DeckCardSummary, type UiSnapshot } from "./selectors.js";
+import {
+    hasAlliedSkill,
+    selectUiSnapshot,
+    type DeckCardSummary,
+    type UiSnapshot,
+} from "./selectors.js";
 
 import {
     autoFormation,
@@ -56,7 +60,7 @@ function manualSkillRequests(battle: BattleState): Command[] {
         if (
             unit.lifecycle === "ACTIVE" &&
             hasDeployable(unit) &&
-            hasSkill(unit) &&
+            hasAlliedSkill(unit) &&
             unit.skill.definition.activation?.trigger === "MANUAL"
         ) {
             commands.push({ type: "SKILL", ref: unitRef(unit), operation: "ACTIVATE" });
@@ -546,7 +550,7 @@ export class SandboxController {
             return;
         }
         const selected = this.readUiSnapshot().selectedUnit;
-        if (selected === null || !hasSkill(selected.unit)) {
+        if (selected === null || !hasAlliedSkill(selected.unit)) {
             return;
         }
 
@@ -744,7 +748,7 @@ export class SandboxController {
                     if (
                         skillPreview !== undefined &&
                         (!hasRange(unit) || unit.range.tiles === unit.definition.range.tiles) &&
-                        hasSkill(unit) &&
+                        hasAlliedSkill(unit) &&
                         unit.skill.activation?.lifecycle === "ACTIVE"
                     ) {
                         for (const tile of projectRangeTiles(

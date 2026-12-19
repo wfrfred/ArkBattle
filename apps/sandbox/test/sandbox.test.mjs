@@ -372,7 +372,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     const { Hooks } = await import("arkbattle/core/hook.js");
     const units = await import("arkbattle/core/unit/index.js");
     const skills = await import("arkbattle/core/unit/capability/skill/index.js");
-    const { BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
+    const { BattleProjection, BattleRunner, projectBattleSnapshot, unitKeyForId } = await import("arkbattle-web/integration");
     const { selectUiSnapshot } = await loadSandbox("selectors.ts");
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
     const scenario = await createSandboxScenario(sandboxOptions);
@@ -380,7 +380,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     const attribute = (value) => ({ default: value, min: 0, max: null });
     const spawn = (id, definition) => {
         const initialized = units.initialize(state, {
-            definition: { id, hooks: Hooks.empty(), ...definition },
+            definition: { id, hooks: Hooks.empty(), side: { value: "ALLY" }, ...definition },
             position: [0, 0], hooks: Hooks.empty(), initial: {},
         });
         state = units.add(initialized.state, initialized.value);
@@ -486,6 +486,19 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.deepEqual(read(ammo).skill.activation, { type: "AMMO", remaining: 2, initial: 4 });
     state = skills.replenish(state, ammoActivation.value, 1).state;
     assert.deepEqual(read(ammo).skill.activation, { type: "AMMO", remaining: 3, initial: 4 });
+
+    const enemy = spawn("hud/enemy", {
+        side: { value: "ENEMY" },
+        skill: skillDefinition("hud/enemy-skill", { type: "TIME", durationTicks: 30 }),
+    });
+    const before = state;
+    const projection = new BattleProjection(before);
+    state = skills.activate(step(before, []), enemy.get(before).skill.ref, null).state;
+    const events = projection.ingest(state);
+    assert.ok(projection.spineFrame(before, 1).cues.some(cue =>
+        cue.type === "SKILL_ACTIVATED" && cue.unitKey === unitKeyForId(enemy.id)));
+    assert.equal(events.some(event => event.tone === "SKILL"), false);
+    assert.equal(selectedSkill(enemy), null);
 });
 
 test("projection classifies effects by definition ID, merges shield presence, and reads live barrier amounts", async () => {

@@ -342,6 +342,7 @@ export function projectBattleSnapshot(
                     ? {
                           current: unit.skill.sp.value,
                           max: unit.skill.definition.sp.capacity,
+                          ...(content?.spAsAmmo?.has(unit.definition.id) && { asAmmo: true }),
                           requirement: activationDef?.requirement ?? null,
                           cost: activationDef?.cost ?? null,
                       }

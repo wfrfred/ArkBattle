@@ -35,6 +35,7 @@ export interface HpView {
 export interface SpView {
     readonly current: number;
     readonly max: number;
+    readonly asAmmo?: boolean;
     readonly requirement: number | null;
     readonly cost: number | null;
 }

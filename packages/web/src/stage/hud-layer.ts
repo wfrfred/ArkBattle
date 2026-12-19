@@ -1,10 +1,4 @@
-import type {
-    ActivationView,
-    FloatingEventView,
-    UnitStatus,
-    UnitView,
-    WorldCoord,
-} from "../scene/index.js";
+import type { FloatingEventView, UnitStatus, UnitView, WorldCoord } from "../scene/index.js";
 import type { BoardCamera } from "./camera.js";
 import type { Vector3 } from "three";
 import { supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "./space.js";
@@ -19,6 +13,7 @@ const BAR_COLOR = {
     sp: "#b8d84c",
     active: "#f2a33a",
     ammo: "#ecc14a",
+    enemyAmmo: "#f4cbf5",
 };
 
 // Procedural dial: distinct element colors and simple glyphs, not native sprites.
@@ -34,15 +29,33 @@ function share(value: number, maximum: number): number {
     return maximum > 0 ? Math.max(0, Math.min(1, value / maximum)) : 0;
 }
 
-function activationShare(activation: ActivationView): number {
-    switch (activation.type) {
-        case "TIME":
-            return share(activation.remainingTicks, activation.totalTicks);
-        case "AMMO":
-            return share(activation.remaining, activation.initial);
-        case "INFINITE":
-            return 1;
+function skillBar({ side, skill }: UnitView) {
+    if (skill === null || side === "NEUTRAL") {
+        return null;
     }
+
+    const { activation, sp } = skill;
+    if (activation?.type === "AMMO") {
+        return {
+            fill: share(activation.remaining, activation.initial),
+            color: side === "ENEMY" ? BAR_COLOR.enemyAmmo : BAR_COLOR.ammo,
+            rounds: activation.initial,
+        };
+    }
+    if (side === "ENEMY") {
+        return sp?.asAmmo
+            ? { fill: share(sp.current, sp.max), color: BAR_COLOR.enemyAmmo, rounds: sp.max }
+            : null;
+    }
+    if (activation !== null) {
+        const fill =
+            activation.type === "TIME"
+                ? share(activation.remainingTicks, activation.totalTicks)
+                : 1;
+        return { fill, color: BAR_COLOR.active, rounds: 0 };
+    }
+
+    return sp === null ? null : { fill: share(sp.current, sp.max), color: BAR_COLOR.sp, rounds: 0 };
 }
 
 function formatStatusBadge(status: UnitStatus): string {
@@ -240,15 +253,15 @@ export class HudLayer {
             nodes.bars.style.display = footScreen.visible && scale.y > 0 ? "flex" : "none";
             nodes.bars.style.transform = `translate(${footScreen.x.toFixed(1)}px, ${(footScreen.y + BAR.below * scale.y).toFixed(1)}px) translateX(-50%)`;
             nodes.bars.style.gap = `${(BAR.gap * scale.y).toFixed(1)}px`;
-            const barWidth = `${Math.max(1, BAR.width * scale.x).toFixed(1)}px`;
-            nodes.hpBar.style.width = barWidth;
+            const barWidth = Math.max(1, BAR.width * scale.x);
+            nodes.hpBar.style.width = `${barWidth.toFixed(1)}px`;
             nodes.hpBar.style.height = `${Math.max(1, BAR.hp * scale.y).toFixed(1)}px`;
-            nodes.spBar.style.width = barWidth;
+            nodes.spBar.style.width = nodes.hpBar.style.width;
             nodes.spBar.style.height = `${Math.max(1, BAR.skill * scale.y).toFixed(1)}px`;
 
             nodes.label.textContent = unit.label;
-            const skill = unit.skill;
-            const ready = unit.side === "ALLY" && skill?.trigger === "MANUAL" && skill.canActivate;
+            const skill = unit.side === "ALLY" ? unit.skill : null;
+            const ready = skill?.trigger === "MANUAL" && skill.canActivate;
             nodes.ready.style.display = ready ? "block" : "none";
             const readySize = `${Math.max(6, 0.11 * scale.y).toFixed(1)}px`;
             nodes.ready.style.width = readySize;
@@ -269,26 +282,16 @@ export class HudLayer {
                 nodes.hpBar.style.display = "none";
             }
 
-            const active = skill?.activation ?? null;
-            const sp = skill?.sp ?? null;
-            // One visible cell per round, with an exact fill even when individual cells are too small.
-            const ammoCell =
-                active?.type === "AMMO" && active.initial > 1 ? 100 / active.initial : 0;
-            nodes.spBar.style.maskImage =
-                ammoCell > 0 && (parseFloat(barWidth) * ammoCell) / 100 >= 2
-                    ? `repeating-linear-gradient(to right, #000 0 calc(${ammoCell}% - 1px), transparent calc(${ammoCell}% - 1px) ${ammoCell}%)`
-                    : "";
-            if (active !== null) {
-                nodes.spBar.style.display = "block";
-                nodes.spFill.style.width = `${(activationShare(active) * 100).toFixed(1)}%`;
-                nodes.spFill.style.background =
-                    active.type === "AMMO" ? BAR_COLOR.ammo : BAR_COLOR.active;
-            } else if (sp !== null) {
-                nodes.spBar.style.display = "block";
-                nodes.spFill.style.width = `${(share(sp.current, sp.max) * 100).toFixed(1)}%`;
-                nodes.spFill.style.background = BAR_COLOR.sp;
-            } else {
-                nodes.spBar.style.display = "none";
+            const bar = skillBar(unit);
+            nodes.spBar.style.display = bar === null ? "none" : "block";
+            if (bar !== null) {
+                nodes.spFill.style.width = `${(bar.fill * 100).toFixed(1)}%`;
+                nodes.spFill.style.background = bar.color;
+                const cell = bar.rounds > 1 ? 100 / bar.rounds : 0;
+                nodes.spBar.style.maskImage =
+                    cell > 0 && barWidth / bar.rounds >= 2
+                        ? `repeating-linear-gradient(to right, #000 0 calc(${cell}% - 1px), transparent calc(${cell}% - 1px) ${cell}%)`
+                        : "";
             }
 
             if (unit.ep !== null) {

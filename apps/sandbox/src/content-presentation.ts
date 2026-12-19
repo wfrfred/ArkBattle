@@ -10,6 +10,14 @@ import type { ContentPresentation } from "arkbattle-web/integration";
 
 export const contentPresentation: ContentPresentation = {
     effectFlags: new Map([[MACHINE_SHIELD, "SHIELD"]]),
+    spAsAmmo: new Set([
+        "enemy_10087_hlchgr",
+        "enemy_10088_hlsnip",
+        "enemy_10088_hlsnip_2",
+        "enemy_1213_mtrsnp",
+        "enemy_1216_cansld",
+        "enemy_1219_mtrbty",
+    ]),
     loopEffects(battle, unit) {
         if (unit.definition.id !== "char_311_mudrok") {
             return [];

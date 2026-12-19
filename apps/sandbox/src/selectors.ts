@@ -5,12 +5,14 @@ import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
+import { side } from "arkbattle/core/unit/capability/classification/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import {
     canActivate,
     hasSkill,
     hasSp,
     ref as skillRef,
+    type SkillCapability,
     startupExecution,
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
@@ -33,6 +35,12 @@ import {
     type PlaybackSpeed,
 } from "arkbattle-web/integration";
 import type { SandboxScenario } from "./scenario.js";
+
+const isAlly = side("ALLY");
+
+export function hasAlliedSkill(unit: Unit): unit is Unit & SkillCapability {
+    return isAlly(unit) && hasSkill(unit);
+}
 
 export interface DeckCardSummary {
     readonly ref: Ref<Card>;
@@ -141,7 +149,7 @@ export function selectUiSnapshot(
                 isPresent(unit) &&
                 unitKeyForId(unit.ref.id) === selectedUnitKey
             ) {
-                const skill = hasSkill(unit)
+                const skill = hasAlliedSkill(unit)
                     ? {
                           trigger: projectSkillTrigger(unit.skill.definition.activation?.trigger),
                           sp: hasSp(unit)

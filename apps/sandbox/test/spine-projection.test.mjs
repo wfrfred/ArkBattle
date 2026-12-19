@@ -108,7 +108,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
         { type: "ACTION_CANCELLED", execution, tick },
     ] };
     events = units.remove(events, operator.ref, { reason: "DEATH", killer: null });
-    projection.ingest(events);
+    assert.ok(projection.ingest(events).some(event => event.tone === "SKILL"));
     assert.deepEqual(
         projection.spineFrame(deployed, 0.5).cues,
         ["SKILL_STARTUP_STARTED", "SKILL_ACTIVATED", "SKILL_STARTUP_ENDED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]

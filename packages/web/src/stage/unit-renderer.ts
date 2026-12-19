@@ -256,9 +256,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
             const headMat = visual.headMesh.material as THREE.MeshStandardMaterial;
             const baseRingMat = visual.baseRing.material as THREE.MeshBasicMaterial;
             const palette = unitPalette(unit);
-            const skillActive = unit.skill !== null && unit.skill.activation !== null;
-            const skillReady =
-                unit.side === "ALLY" && unit.skill?.trigger === "MANUAL" && unit.skill.canActivate;
+            const skill = unit.side === "ALLY" ? unit.skill : null;
+            const skillActive = skill !== null && skill.activation !== null;
+            const skillReady = skill?.trigger === "MANUAL" && skill.canActivate;
 
             baseRingMat.color.setHex(palette.accent);
             bodyMat.color.setHex(unit.hitFlash > 0.05 ? 0xffffff : palette.body);

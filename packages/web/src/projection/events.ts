@@ -34,6 +34,7 @@ type Anchor = (unit: Ref<Unit>, position: WorldCoord) => UnitAnchor;
 
 export interface ContentPresentation {
     readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
+    readonly spAsAmmo?: ReadonlySet<string>;
     readonly event?: (event: ContentEvent, anchor: Anchor) => SceneEvent | undefined;
     readonly loopEffects?: (battle: BattleState, unit: Unit) => readonly string[];
 }
@@ -223,7 +224,10 @@ export function projectEvents(
                     unitKey: unitKeyForId(event.activation.host.id),
                     timeSeconds,
                 });
-                if (event.type === "SKILL_ACTIVATED") {
+                if (
+                    event.type === "SKILL_ACTIVATED" &&
+                    anchor(event.activation.host, event.position).side === "ALLY"
+                ) {
                     scene.push({
                         type: "FLOATING_TEXT",
                         position: event.position,

@@ -272,6 +272,15 @@ test("HUD separates SP fill, readiness, actual activation budget and EP recovery
         assert.equal(bar.style.maskImage, "", "non-ammo durations are not segmented");
         assert.match(dial.style.background, /180\.0deg/);
         assert.notEqual(dial.style.boxShadow, "none");
+        sync({ side: "ENEMY", skill: { ...skill, startup: true } });
+        assert.equal(find(root, "ark-unit-badge"), undefined);
+        assert.equal(bar.style.display, "none", "ordinary enemy SP stays hidden");
+        sync({ side: "ENEMY", skill: { ...skill, activation: { type: "INFINITE" } } });
+        assert.equal(bar.style.display, "none");
+        sync({ side: "ENEMY", skill: { ...skill, sp: { current: 4, max: 5, asAmmo: true } } });
+        assert.equal(bar.style.display, "block");
+        assert.equal(bar.children[0].style.width, "80.0%");
+        assert.match(bar.style.maskImage, /20% - 1px/);
         sync({ skill: null, ep: null });
         assert.equal(bar.style.display, "none");
         assert.equal(dial.style.display, "none");
