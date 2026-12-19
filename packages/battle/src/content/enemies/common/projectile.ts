@@ -1,10 +1,17 @@
+import type { State as BattleState } from "../../../core/battle/index.js";
 import * as damage from "../../../core/battle/resource/hp/damage/index.js";
+import * as targeting from "../../../core/battle/targeting/index.js";
+import { camouflageRestriction } from "../../../core/effects/visibility.js";
+import type { Range } from "../../../core/geometry/range.js";
+import type { EndReason } from "../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../core/tick.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
-import type { Unit } from "../../../core/unit/index.js";
+import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
+import { all, ref, type Unit } from "../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../common/actions/attack.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
+import type * as tracking from "../../common/projectiles/tracking.js";
 
 interface Shot {
     readonly power: number;
@@ -56,4 +63,33 @@ export function trackingOutput(
             attackHit: roundHit(round),
         });
     };
+}
+
+export function arrivalSplashTargets<H extends Unit & Sided, S extends { readonly launcher: H }>(
+    battle: BattleState,
+    self: tracking.Shot<H, Unit & Vitality, S>,
+    reason: EndReason,
+    range: Range,
+) {
+    const { source, target, snapshot } = self.state;
+    if (reason !== "ARRIVED") {
+        return reason !== "ELIMINATED" && canReceiveHp(battle, target) ? [target] : [];
+    }
+
+    const targets = all(battle)
+        .filter(
+            targeting.damage(
+                source.get(battle) ?? snapshot.launcher,
+                (rule) => rule === camouflageRestriction,
+            )(battle),
+        )
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND", "AIR"]))
+        .filter(targeting.inRange(self.position, range))
+        .map(ref)
+        .toArray();
+
+    return canReceiveHp(battle, target) && !targets.some((candidate) => candidate === target)
+        ? [...targets, target]
+        : targets;
 }

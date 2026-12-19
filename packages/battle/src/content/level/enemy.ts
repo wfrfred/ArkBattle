@@ -339,6 +339,8 @@ import * as simulatedThicketParameters from "../enemies/simulated-thicket/parame
 import * as simulatedThicket from "../enemies/simulated-thicket/unit.js";
 import * as sinfulChimeraParameters from "../enemies/sinful-chimera/parameters.js";
 import * as sinfulChimera from "../enemies/sinful-chimera/unit.js";
+import * as skullshattererParameters from "../enemies/skullshatterer/parameters.js";
+import * as skullshatterer from "../enemies/skullshatterer/unit.js";
 import * as snowChildParameters from "../enemies/snow-child/parameters.js";
 import * as snowChild from "../enemies/snow-child/unit.js";
 import * as sodaBottleParameters from "../enemies/soda-bottle/parameters.js";
@@ -355,6 +357,8 @@ import * as testPowerArmorParameters from "../enemies/test-power-armor/parameter
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
 import * as tideCasterParameters from "../enemies/tide-caster/parameters.js";
 import * as tideCaster from "../enemies/tide-caster/unit.js";
+import * as tombstoneParameters from "../enemies/tombstone/parameters.js";
+import * as tombstone from "../enemies/tombstone/unit.js";
 import * as translationSubstrateParameters from "../enemies/translation-substrate/parameters.js";
 import * as translationSubstrate from "../enemies/translation-substrate/unit.js";
 import * as unicycleToyParameters from "../enemies/unicycle-toy/parameters.js";
@@ -1001,6 +1005,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case sinfulChimeraParameters.proId:
             return sinfulChimera.create(sinfulChimeraParameters.resolve(data));
 
+        case skullshattererParameters.enemyId:
+            return skullshatterer.create(skullshattererParameters.resolve(data));
+
         case snowChildParameters.enemyId:
             return snowChild.create(snowChildParameters.resolve(data));
 
@@ -1025,6 +1032,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case tideCasterParameters.enemyId:
         case tideCasterParameters.proId:
             return tideCaster.create(tideCasterParameters.resolve(data));
+
+        case tombstoneParameters.enemyId:
+            return tombstone.create(tombstoneParameters.resolve(data));
 
         case translationSubstrateParameters.enemyId:
             return translationSubstrate.create(translationSubstrateParameters.resolve(data));

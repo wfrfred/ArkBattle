@@ -133,6 +133,7 @@
 | [蕴核饲育者、异光体饲育者](nucleus-breeder.md) | `enemy_1437_dsfull`、`enemy_1437_dsfull_2` | 特殊敌候选 |
 | [复核洋流使者](current-envoy.md) | `enemy_1438_dspred` | h07_04 等波次 |
 | [元核孽生者、异光体孽生者](nucleus-broodling.md) | `enemy_1439_dslntf`、`enemy_1439_dslntf_2` | 特殊敌候选、悬赏 |
+| [碎骨](skullshatterer.md) | `enemy_1500_skulsr` | `main_02-10` 波次出兵 |
 | [萨卡兹百夫长](sarkaz-centurion.md) | `enemy_1501_demonk` | `main_03-04` 波次出兵 |
 | [弑君者](crownslayer.md) | `enemy_1502_crowns` | `main_01-08` 波次出兵 |
 | [W](w.md) | `enemy_1504_cqbw` | `main_01-11` 波次出兵 |
@@ -141,6 +142,7 @@
 | [迷路的巨像](lost-colossus.md) | `enemy_2003_rockman` | `rogue3_ev-9` 波次出兵 |
 | [喷气人](jetman.md) | `enemy_2004_balloon` | `rogue3_ev-9` 波次出兵 |
 | [“遗弃者”](forsaken.md) | `enemy_2005_axetro` | `rogue3_ev-9` 波次出兵 |
+| [“墓碑”](tombstone.md) | `enemy_2008_flking` | `rogue2_b-10` 波次出兵 |
 | [骇笑看客](laughing-spectator.md) | `enemy_2009_csaudc` | 悬赏 |
 | [骨海漂流体](bone-sea-drifter.md) | `enemy_2021_syfish` | 随队 |
 | [掠海漂移体](sea-skimmer.md) | `enemy_2025_syufo` | 特殊敌候选 |
@@ -244,7 +246,7 @@
 
 ### 普通关卡与集成战略
 
-下列 7 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。9 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+下列 9 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。11 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
 
 | 原表 | 波次 / 片段 / 动作 | 敌人 |
 | --- | --- | --- |
@@ -255,6 +257,8 @@
 | [main_01-11](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_01-11.json) | 0/1/1 | W |
 | [rogue3_ev-9](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_ev-9.json) | 0/2/1、0/2/3、0/9/0 | 迷路的巨像、“遗弃者”、喷气人 |
 | [rogue5_b-7](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro5/level_rogue5_b-7.json) | 0/0/1 | 矩兽 |
+| [main_02-10](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_02-10.json) | 1/1/1 | 碎骨 |
+| [rogue2_b-10](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro2/level_rogue2_b-10.json) | 0/0/1 | “墓碑” |
 
 出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
 
