@@ -57,6 +57,8 @@ import * as cityBreakerParameters from "../enemies/city-breaker/parameters.js";
 import * as cityBreaker from "../enemies/city-breaker/unit.js";
 import * as coalitionHoundParameters from "../enemies/coalition-hound/parameters.js";
 import * as coalitionHound from "../enemies/coalition-hound/unit.js";
+import * as corruptedKnightsParameters from "../enemies/corrupted-knights/parameters.js";
+import * as corruptedKnights from "../enemies/corrupted-knights/unit.js";
 import * as crossbowmanParameters from "../enemies/crossbowman/parameters.js";
 import * as crossbowman from "../enemies/crossbowman/unit.js";
 import * as crownslayerParameters from "../enemies/crownslayer/parameters.js";
@@ -511,6 +513,10 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case coalitionHoundParameters.enemyId:
             return coalitionHound.create(coalitionHoundParameters.resolve(data));
+
+        case corruptedKnightsParameters.corruptedId:
+        case corruptedKnightsParameters.witheredId:
+            return corruptedKnights.create(corruptedKnightsParameters.resolve(data));
 
         case crossbowmanParameters.enemyId:
             return crossbowman.create(crossbowmanParameters.resolve(data));
