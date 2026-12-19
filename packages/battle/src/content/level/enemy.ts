@@ -235,6 +235,8 @@ import * as pathfinderSniperParameters from "../enemies/pathfinder-sniper/parame
 import * as pathfinderSniper from "../enemies/pathfinder-sniper/unit.js";
 import * as penitentChaliceParameters from "../enemies/penitent-chalice/parameters.js";
 import * as penitentChalice from "../enemies/penitent-chalice/unit.js";
+import * as pompeiiParameters from "../enemies/pompeii/parameters.js";
+import * as pompeii from "../enemies/pompeii/unit.js";
 import * as possessedHeavyDefenderParameters from "../enemies/possessed-heavy-defender/parameters.js";
 import * as possessedHeavyDefender from "../enemies/possessed-heavy-defender/unit.js";
 import * as possessedSoldierParameters from "../enemies/possessed-soldier/parameters.js";
@@ -249,6 +251,8 @@ import * as rampagingManeaterParameters from "../enemies/rampaging-maneater/para
 import * as rampagingManeater from "../enemies/rampaging-maneater/unit.js";
 import * as rapidCrossbowmanParameters from "../enemies/rapid-crossbowman/parameters.js";
 import * as rapidCrossbowman from "../enemies/rapid-crossbowman/unit.js";
+import * as ratKingParameters from "../enemies/rat-king/parameters.js";
+import * as ratKing from "../enemies/rat-king/unit.js";
 import * as recidivistParameters from "../enemies/recidivist/parameters.js";
 import * as recidivist from "../enemies/recidivist/unit.js";
 import * as recklessUnderlingParameters from "../enemies/reckless-underling/parameters.js";
@@ -770,6 +774,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case penitentChaliceParameters.enemyId:
             return penitentChalice.create(penitentChaliceParameters.resolve(data));
 
+        case pompeiiParameters.enemyId:
+            return pompeii.create(pompeiiParameters.resolve(data));
+
         case possessedHeavyDefenderParameters.enemyId:
             return possessedHeavyDefender.create(possessedHeavyDefenderParameters.resolve(data));
 
@@ -792,6 +799,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case rapidCrossbowmanParameters.enemyId:
         case rapidCrossbowmanParameters.advancedId:
             return rapidCrossbowman.create(rapidCrossbowmanParameters.resolve(data));
+
+        case ratKingParameters.enemyId:
+            return ratKing.create(ratKingParameters.resolve(data));
 
         case recidivistParameters.enemyId:
         case recidivistParameters.legendaryId:

@@ -24,6 +24,7 @@
 | [宿主士兵](possessed-soldier.md) | `enemy_1043_zomsbr` | 特殊敌随队 |
 | [粉碎攻坚手、粉碎攻坚组长](defense-crusher.md) | `enemy_1045_hammer`、`enemy_1045_hammer_2` | 特殊敌候选 |
 | [步兵](infantry.md) | `enemy_1046_agent` | 特殊敌随队 |
+| [“庞贝”](pompeii.md) | `enemy_1050_lslime` | `rune_09-02` 波次出兵 |
 | [宿主重装士兵](possessed-heavy-defender.md) | `enemy_1061_zomshd` | 特殊敌随队 |
 | [狂暴宿主组长](enraged-possessed-leader.md) | `enemy_1062_rager_2` | 悬赏 |
 | [雪怪小队](yeti-squadron.md) | `enemy_1064_snsbr` | 随队 |
@@ -137,6 +138,7 @@
 | [萨卡兹百夫长](sarkaz-centurion.md) | `enemy_1501_demonk` | `main_03-04` 波次出兵 |
 | [弑君者](crownslayer.md) | `enemy_1502_crowns` | `main_01-08` 波次出兵 |
 | [W](w.md) | `enemy_1504_cqbw` | `main_01-11` 波次出兵 |
+| [鼠王](rat-king.md) | `enemy_1509_mousek` | `memory_christ_1` 波次出兵 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
 | [迷路的巨像](lost-colossus.md) | `enemy_2003_rockman` | `rogue3_ev-9` 波次出兵 |
@@ -246,7 +248,7 @@
 
 ### 普通关卡与集成战略
 
-下列 9 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。11 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+下列 11 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。13 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
 
 | 原表 | 波次 / 片段 / 动作 | 敌人 |
 | --- | --- | --- |
@@ -257,7 +259,9 @@
 | [main_01-11](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_01-11.json) | 0/1/1 | W |
 | [rogue3_ev-9](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_ev-9.json) | 0/2/1、0/2/3、0/9/0 | 迷路的巨像、“遗弃者”、喷气人 |
 | [rogue5_b-7](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro5/level_rogue5_b-7.json) | 0/0/1 | 矩兽 |
+| [rune_09-02](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/rune/level_rune_09-02.json) | 0/0/1 | “庞贝” |
 | [main_02-10](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/main/level_main_02-10.json) | 1/1/1 | 碎骨 |
+| [memory_christ_1](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/memory/level_memory_christ_1.json) | 0/1/0 | 鼠王 |
 | [rogue2_b-10](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro2/level_rogue2_b-10.json) | 0/0/1 | “墓碑” |
 
 出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
