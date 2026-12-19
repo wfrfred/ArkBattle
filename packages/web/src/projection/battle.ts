@@ -1,5 +1,6 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
+import { includesMode } from "arkbattle/core/battlefield/map/navigation.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
 import {
     all as allUnits,
@@ -147,8 +148,7 @@ export function projectMap(map: BattlefieldMap): BoardMapView {
                 placement: tile.state.placement,
                 terrain: terrainKind(tile.definition.terrain),
                 allowsBlocking: tile.state.allowsBlocking,
-                walkable:
-                    tile.state.passability === "ALL" || tile.state.passability === "WALK_ONLY",
+                walkable: includesMode(tile.state.passability, "WALK"),
                 walkCost: tile.state.walkCost,
             });
         }

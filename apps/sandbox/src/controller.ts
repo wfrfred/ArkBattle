@@ -6,7 +6,8 @@ import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
-import { hasOccupancy } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { hasDirection } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
     hasRange,
     hasRangeDefinition,
@@ -721,7 +722,7 @@ export class SandboxController {
                     continue;
                 }
 
-                if (hasOccupancy(unit) && unit.occupancy.direction !== null) {
+                if (isPresent(unit) && hasDirection(unit)) {
                     // The actual current attack/healing range belongs to the Unit's Range capability.
                     // A device's independent effect area is a preview, not an attack range.
                     const range = hasRange(unit)
@@ -730,7 +731,7 @@ export class SandboxController {
                     if (range !== undefined) {
                         for (const tile of projectRangeTiles(
                             battle.battlefield.map,
-                            [unit.occupancy.tile[0], unit.occupancy.tile[1]],
+                            unit.occupancy.tile,
                             range,
                             unit.occupancy.direction,
                         )) {
@@ -745,11 +746,11 @@ export class SandboxController {
                         skillPreview !== undefined &&
                         (!hasRange(unit) || unit.range.tiles === unit.definition.range.tiles) &&
                         hasSkill(unit) &&
-                        unit.skill.activation !== null
+                        unit.skill.activation?.lifecycle === "ACTIVE"
                     ) {
                         for (const tile of projectRangeTiles(
                             battle.battlefield.map,
-                            [unit.occupancy.tile[0], unit.occupancy.tile[1]],
+                            unit.occupancy.tile,
                             skillPreview,
                             unit.occupancy.direction,
                         )) {

@@ -1,3 +1,4 @@
+import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { DIRECTIONS } from "arkbattle/core/geometry/direction.js";
 import { contains, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
@@ -17,8 +18,7 @@ export function projectRangeTiles(
     const seen = new Set<string>();
 
     for (const offset of relativeRange) {
-        const [dx, dy] = Tile.rotate(offset, direction);
-        const tile: TilePosition = [origin[0] + dx, origin[1] + dy];
+        const tile = Vec2.add(origin, Tile.rotate(offset, direction));
         if (!contains(map, tile)) {
             continue;
         }
@@ -26,7 +26,7 @@ export function projectRangeTiles(
         const key = `${tile[0]},${tile[1]}`;
         if (!seen.has(key)) {
             seen.add(key);
-            result.push([tile[0], tile[1]]);
+            result.push(tile);
         }
     }
 
