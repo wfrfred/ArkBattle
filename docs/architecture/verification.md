@@ -66,7 +66,7 @@
 | [Battlefield](battlefield.md)、[Spatial](spatial.md) | 地块、身体、占用和碰撞箱独立；批次更新与有效空间事实一致；导航覆盖可独立撤销 | [Battlefield](../../packages/battle/test/core/battlefield.test.js) |
 | [Targeting](targeting.md) | HP／EP 资格与空间、层级、受选类别正交，查询读取当前状态，不执行接收业务 | [目标资格](../../packages/battle/test/core/targeting/eligibility.test.js) |
 | [Targeting](targeting.md) | 限制豁免只匹配有效规则，隐匿和阵营及嘲讽保持各自语义；目标侧隐匿免疫同时压制隐匿与迷彩，保留期限及独立限制 | [Targetable](../../packages/battle/test/core/targeting/targetable.test.js) |
-| [Presence](presence.md) | 空间存在从有到无时按整次发布通知，随后解除阻挡、取消行动，保留独立生命周期和部署 | [Presence](../../packages/battle/test/core/presence.test.js) |
+| [Presence](presence.md) | 组合变更按首尾状态发布出现、消失或显式换位，普通坐标写入不触发换位。消失通知先于解除阻挡和取消行动，保留独立生命周期和部署 | [Presence](../../packages/battle/test/core/presence.test.js) |
 | [Blocking](blocking.md) | 双端关系唯一身份、当前资格、容量尾部裁撤及批量解除；偏移与关系独立 | [Blocking](../../packages/battle/test/core/blocking.test.js) |
 | [Navigation](navigation.md) | Main、Alternative、Override 的执行权、等待、采样和独立出口，重入接续当前路线 | [Route](../../packages/battle/test/core/navigation/route.test.js) |
 | [Navigation](navigation.md) | 当前导航代价与几何路程区别；自主移动保留实际速度、避障和碰撞政策 | [Distance](../../packages/battle/test/core/navigation/distance.test.js)、[Locomotion](../../packages/battle/test/core/navigation/locomotion.test.js)、[Avoidance](../../packages/battle/test/core/navigation/avoidance.test.js)、[Speed](../../packages/battle/test/core/navigation/speed.test.js) |

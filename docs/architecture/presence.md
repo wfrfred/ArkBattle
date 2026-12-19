@@ -8,6 +8,12 @@ Presence 保存身体是否参与普通空间交互，初始 present 为 true；
 
 appear／disappear 返回同宿主 Change，由 Unit.update 提交。appear 同时主动覆盖位置，即使已经出现也执行自身阻挡清理；disappear 在清理后取消当前 Action。
 
+`appear` 与 `unit.relocate` 显式声明换位，`unit.setPosition` 只写坐标。一次 `unit.update` 在发布后、Settlement 前比较入口与最终状态，最多记录一条空间事件。
+
+- 空间存在改变时，按最终状态记录 `UNIT_APPEARED` 或 `UNIT_DISAPPEARED` 及最终位置。
+- 首尾均在场、组合中有换位意图且首尾坐标不同时，记录一次 `UNIT_RELOCATED`，起点和终点取整次发布的首尾坐标。
+- 首尾均不在场，或在场但没有实际换位时，不记录空间事件。两个独立的 `update` 即使在同一 Tick 也分别判定。
+
 | 能力 | 消失期间政策 |
 | --- | --- |
 | Action | 禁止新执行，并取消当前执行。 |

@@ -1,7 +1,7 @@
 import type { WorldPosition } from "../../../geometry/coordinate.js";
 import type { Unit } from "../../unit.js";
 import * as units from "../../query.js";
-import { compose, createChange, optional, type Change } from "../../change.js";
+import { asRelocation, compose, createChange, optional, type Change } from "../../change.js";
 import { cancelForUnit } from "../action/operations.js";
 import * as action from "../action/capability.js";
 import * as skill from "../skill/capability.js";
@@ -57,7 +57,7 @@ export function appear(position: WorldPosition): Change<Unit & Presence> {
         },
     );
 
-    const change = compose(presence, restrictions(true));
+    const change = asRelocation(compose(presence, restrictions(true)));
 
     return (self) => (self.lifecycle === "ACTIVE" ? change(self) : { next: self, settlements: [] });
 }

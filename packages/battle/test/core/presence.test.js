@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { Hooks } from "../../dist/core/hook.js";
 import { battle, get } from "../helpers/battle.js";
 import * as units from "../../dist/core/unit/index.js";
+import { createChange } from "../../dist/core/unit/change.js";
 import * as lifecycle from "../../dist/core/unit/hook.js";
 import { update } from "../../dist/core/unit/operations.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
@@ -144,7 +145,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     assert.deepEqual(vanished, [owner]);
 });
 
-test("disappeared observes only the published transition of a composed update", () => {
+test("composed updates publish only the final presence transition or explicit relocation", () => {
     const vanished = [];
     const hooks = Hooks.empty().set(presence.disappeared, {
         id: "record", priority: 0,
@@ -157,8 +158,18 @@ test("disappeared observes only the published transition of a composed update", 
         definition: { id: "host", hooks, presence: {} }, hooks: Hooks.empty(), initial: {}, position: [1, 1],
     }]);
     const host = get(state, 0).ref;
-    state = update(state, host, units.compose(presence.disappear(), presence.appear([2, 1])));
+    const start = state.events.length;
+    const refresh = createChange(self => ({ ...self, presence: { ...self.presence } }));
+    state = update(state, host, units.compose(refresh, units.setPosition([1.5, 1])));
+    state = update(state, host, units.compose(
+        presence.disappear(),
+        units.compose(presence.appear([1, 1]), presence.appear([2, 1])),
+    ));
     state = update(state, host, units.compose(presence.disappear(), presence.appear([3, 1]), presence.disappear()));
-    update(state, host, units.compose(presence.appear([4, 1]), presence.disappear()));
+    state = update(state, host, units.compose(presence.appear([4, 1]), presence.disappear()));
     assert.deepEqual(vanished, [[3, 1]]);
+    assert.deepEqual(state.events.slice(start), [
+        { type: "UNIT_RELOCATED", unit: host, from: [1.5, 1], to: [2, 1], tick: state.tick },
+        { type: "UNIT_DISAPPEARED", unit: host, position: [3, 1], tick: state.tick },
+    ]);
 });

@@ -10,7 +10,7 @@ import type { State as BattleState } from "../battle/state.js";
 import { end as endLifetime, register as registerLifetime } from "../lifetime/operations.js";
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
-import { createChange, type Change } from "./change.js";
+import { asRelocation, createChange, type Change } from "./change.js";
 import { hasPresence, isPresent } from "./capability/presence/capability.js";
 import { dispatchDisappeared } from "./capability/presence/hook.js";
 import * as lifecycle from "./hook.js";
@@ -73,24 +73,26 @@ export function update<U extends Unit>(
         throw new RangeError(`unknown unit: ${reference.id}`);
     }
 
-    const { next, settlements } = change(self);
+    const { next, settlements, relocation } = change(self);
     battle = replace(battle, [next]);
 
-    if (hasPresence(next) && hasPresence(self) && self.presence !== next.presence) {
-        if (self.presence.present !== next.presence.present) {
-            battle = emitCoreEvent(battle, {
-                type: next.presence.present ? "UNIT_APPEARED" : "UNIT_DISAPPEARED",
-                unit: reference,
-                position: next.position,
-            });
+    if (hasPresence(next) && hasPresence(self) && self.presence.present !== next.presence.present) {
+        battle = emitCoreEvent(battle, {
+            type: next.presence.present ? "UNIT_APPEARED" : "UNIT_DISAPPEARED",
+            unit: reference,
+            position: next.position,
+        });
 
-            if (!next.presence.present) {
-                battle = dispatchDisappeared(battle, units.ref(next));
-            }
-        } else if (next.presence.present) {
-            // Only appear writes a fresh present state, including jumps without a prior disappear.
-            battle = recordRelocation(battle, self, next.position);
+        if (!next.presence.present) {
+            battle = dispatchDisappeared(battle, units.ref(next));
         }
+    } else if (relocation && isPresent(next) && !Vec2.equal(self.position, next.position)) {
+        battle = emitCoreEvent(battle, {
+            type: "UNIT_RELOCATED",
+            unit: reference,
+            from: self.position,
+            to: next.position,
+        });
     }
 
     for (const settle of settlements) {
@@ -115,17 +117,6 @@ export function setPosition(position: WorldPosition): Change<Unit> {
     );
 }
 
-function recordRelocation(battle: BattleState, self: Unit, to: WorldPosition): BattleState {
-    return Vec2.equal(self.position, to)
-        ? battle
-        : emitCoreEvent(battle, {
-              type: "UNIT_RELOCATED",
-              unit: units.ref(self),
-              from: self.position,
-              to,
-          });
-}
-
 export function relocate(
     battle: BattleState,
     reference: Ref<Unit>,
@@ -136,7 +127,7 @@ export function relocate(
         return battle;
     }
 
-    return recordRelocation(update(battle, reference, setPosition(to)), self, to);
+    return update(battle, reference, asRelocation(setPosition(to)));
 }
 
 export const config: Unit["config"] = {

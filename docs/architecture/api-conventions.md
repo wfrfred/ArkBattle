@@ -201,10 +201,12 @@ Change 是与 Ref 无关、保留输入完整 Unit 类型的变换：
 type Change<in C extends Unit> =
     <U extends C>(self: U) => Applied<U>;
 
-// Applied 保存 next 与有序 settlements。
+// Applied 保存 next、有序 settlements 和可选的 relocation 意图。
 ```
 
 C 是最低宿主要求；compose 接收一个或多个 Change，按顺序合并全部宿主要求，满足结合律、不满足交换律。optional 通过能力守卫有条件地应用同一 Change，不另建组合树、绑定层或跨 Unit 批次协议。
+
+`Applied.relocation` 只在本次变更中表示显式换位。任一实际应用的 Change 声明换位，`compose` 就保留该意图。是否发生换位由 `update` 在发布时按[首尾空间状态](presence.md#操作与职责)判定。
 
 `update(battle, ref, change)` 只处理一个 Unit：
 

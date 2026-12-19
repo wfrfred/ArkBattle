@@ -6,6 +6,7 @@ export type Settlement = (battle: BattleState) => BattleState;
 export interface Applied<U extends Unit> {
     readonly next: U;
     readonly settlements: readonly Settlement[];
+    readonly relocation?: boolean;
 }
 
 export type Change<in C extends Unit> = <U extends C>(self: U) => Applied<U>;
@@ -27,6 +28,10 @@ export function createChange<C extends Unit>(
     };
 }
 
+export function asRelocation<C extends Unit>(change: Change<C>): Change<C> {
+    return (self) => ({ ...change(self), relocation: true });
+}
+
 // Inferring through contravariant Change parameters preserves each Change's host requirement.
 type Requirements<C extends readonly Change<never>[]> =
     C[number] extends Change<infer U> ? U : never;
@@ -36,15 +41,17 @@ export function compose<const C extends readonly [Change<never>, ...Change<never
 ): Change<Requirements<C>> {
     return (self) => {
         let next = self;
+        let relocation = false;
         const settlements: Settlement[] = [];
 
         for (const change of changes) {
             const applied = (change as Change<Requirements<C>>)(next);
             next = applied.next;
+            relocation ||= applied.relocation === true;
             settlements.push(...applied.settlements);
         }
 
-        return { next, settlements };
+        return { next, settlements, relocation };
     };
 }
 
