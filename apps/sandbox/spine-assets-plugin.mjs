@@ -1,9 +1,9 @@
 import path from "node:path";
 import {
     assetMiddleware,
-    directory,
     fileWithin,
     localAsset,
+    publicAssetDirectory,
     readJson,
     record,
 } from "./local-assets.mjs";
@@ -203,14 +203,15 @@ function attachMounts(units, fx) {
  * Normalize only skeleton, atlas, texture, animation, mount and model-scale metadata from the
  * supplied local manifests. No resource is copied and unrelated data is excluded.
  */
-export function createLocalSpineAssets(spineRoot, includeArtwork = false) {
-    const root = directory(path.join(spineRoot, "assets"));
-    const source = readJson(path.join(spineRoot, "manifest.json"));
+export function createLocalSpineAssets(mediaRoot, includeArtwork = false) {
+    const root = publicAssetDirectory(mediaRoot);
+    const data = path.join(mediaRoot, "data");
+    const source = readJson(path.join(data, "assets.json"));
     if (!root || !source) {
         return undefined;
     }
-    const localGroups = record(readJson(path.join(spineRoot, "local-assets.json"))?.groups);
-    const enemyDefinitions = record(readJson(path.join(spineRoot, "enemies.json")));
+    const localGroups = record(readJson(path.join(data, "local-assets.json"))?.groups);
+    const enemyDefinitions = record(readJson(path.join(data, "enemies.json")));
     const files = new Map();
     const units = new Map();
     for (const [id, value] of Object.entries(record(source.chars))) {
@@ -302,8 +303,8 @@ function artwork(source, root, files) {
     };
 }
 
-export function createSpineAssetMiddleware(spineRoot) {
-    const source = createLocalSpineAssets(spineRoot, true);
+export function createSpineAssetMiddleware(mediaRoot) {
+    const source = createLocalSpineAssets(mediaRoot, true);
     return assetMiddleware(
         SPINE_ASSET_PREFIX,
         source?.files,
@@ -315,10 +316,9 @@ export function createSpineAssetMiddleware(spineRoot) {
 }
 
 /** Local development/preview only; build and public packages contain no linked assets. */
-export function spineAssetsPlugin(repoRoot) {
-    const spineRoot = path.join(repoRoot, "assets/spine");
+export function spineAssetsPlugin(mediaRoot) {
     const configure = (server) => {
-        server.middlewares.use(createSpineAssetMiddleware(spineRoot));
+        server.middlewares.use(createSpineAssetMiddleware(mediaRoot));
     };
     return {
         name: "arkbattle-local-spine-assets",

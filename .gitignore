@@ -8,4 +8,5 @@ dist/
 __pycache__/
 *.pyc
 *.pyo
+/assets/media
 /assets/spine

@@ -1,9 +1,9 @@
-import path from "node:path";
 import {
     assetMiddleware,
     directory,
     fileWithin,
     localAsset,
+    publicAssetDirectory,
     readJson,
     record,
 } from "./local-assets.mjs";
@@ -93,8 +93,8 @@ function projectileGroups(index, projectiles, projectileHits) {
     };
 }
 
-export function createLocalFxAssets(spineRoot) {
-    const assets = directory(path.join(spineRoot, "assets"));
+export function createLocalFxAssets(mediaRoot) {
+    const assets = publicAssetDirectory(mediaRoot);
     const root = assets && directory(assets, "local/fx");
     const index = root && readJson(fileWithin(root, "index.json"));
     if (!index) {
@@ -205,8 +205,8 @@ export function createLocalFxAssets(spineRoot) {
     };
 }
 
-export function createFxAssetMiddleware(spineRoot) {
-    const source = createLocalFxAssets(spineRoot);
+export function createFxAssetMiddleware(mediaRoot) {
+    const source = createLocalFxAssets(mediaRoot);
     return assetMiddleware(
         FX_ASSET_PREFIX,
         source?.files,
@@ -214,9 +214,9 @@ export function createFxAssetMiddleware(spineRoot) {
     );
 }
 
-export function fxAssetsPlugin(repoRoot) {
+export function fxAssetsPlugin(mediaRoot) {
     const configure = (server) => {
-        server.middlewares.use(createFxAssetMiddleware(path.join(repoRoot, "assets/spine")));
+        server.middlewares.use(createFxAssetMiddleware(mediaRoot));
     };
     return {
         name: "arkbattle-local-fx-assets",

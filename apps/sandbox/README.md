@@ -40,22 +40,29 @@ npm run dev
 
 ## 可选本地素材
 
-Sandbox 的开发和预览服务器支持以下本地目录布局（文件或符号链接均可）：
+下载并解压 [Stronghold-Protocol v0.4.2](https://github.com/sganggs/Stronghold-Protocol/releases/tag/v0.4.2) 完整包。在仓库根目录将 `assets/media` 链接到解压后同时包含 `data/` 和 `public/` 的目录，随后启动或重启沙盒。
+
+```sh
+ln -s /path/to/Stronghold-Protocol assets/media
+```
+
+其他来源也可按相同布局提供兼容的索引和素材。沙盒仅读取以下部分。
 
 ```text
-assets/spine/                  # 被 Git 忽略
-  manifest.json               # 外部资源清单（兼容 Stronghold-Protocol v0.4.0 至 v0.4.2 的 data/assets.json）
-  local-assets.json           # 可选的外部本地模型索引
-  enemies.json                # 可选的外部敌人模型比例索引（仅读取 modelScale / modelScaleY）
-  assets/                     # 外部 public/assets
+assets/media/                 # 被 Git 忽略
+  data/
+    assets.json               # 模型和界面图片清单
+    local-assets.json         # 可选的本地模型索引
+    enemies.json              # 仅读取 modelScale / modelScaleY
+  public/assets/              # 清单引用的素材
     local/fx/                 # 可选的 index.json、textures.json、prefabs/ 和 tex/
 ```
 
-素材清单和 `public/assets` 应来自同一版本。使用 Stronghold-Protocol 素材时，镜匠和截云的模型与选人图片从 [v0.4.2](https://github.com/sganggs/Stronghold-Protocol/releases/tag/v0.4.2) 开始提供。更新后重启沙盒服务以重新生成索引。缺少素材不影响干员出现在选人列表中。
+沙盒兼容 Stronghold-Protocol v0.4.0 至 v0.4.2 的资源清单，镜匠和截云的模型与选人图片从 v0.4.2 开始提供。缺少素材不影响干员出现在选人列表中。
 
 沙盒通过独立的 `artwork.json` 索引按需加载本地清单中的头像、立绘和图标。缺图时保留职业图标或文字。站位与拖动预览共用战斗模型，预览只播放待机动画。界面图片均不写入公共 Spine 模型接口和构建产物。
 
-[Spine 插件](spine-assets-plugin.mjs)可从 `assets/local/fx/index.json` v3 提取各模型的发射点、受击点和弹道指定的特殊挂点。挂点随模型清单加载，程序化弹道也可以使用。缺少索引时保留原有模型和胸口定位。
+[Spine 插件](spine-assets-plugin.mjs)可从 `public/assets/local/fx/index.json` v3 提取各模型的发射点、受击点和弹道指定的特殊挂点。挂点随模型清单加载，程序化弹道也可以使用。缺少索引时保留原有模型和胸口定位。
 
 [特效插件](fx-assets-plugin.mjs)在开发和预览时提供 `/__arkbattle-fx/manifest.json`，按本地索引建立单位、技能与弹道的关联。布阵时根据本局编队、召唤物、所选技能、预置单位和出怪波次预加载模型与弹道，同时准备通用伤疗和当前地图的地块特效。更换配置后按新名单重新准备。
 

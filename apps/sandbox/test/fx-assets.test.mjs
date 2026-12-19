@@ -9,7 +9,7 @@ import { put, request } from "./asset-fixture.mjs";
 function fixture(t) {
     const root = mkdtempSync(path.join(os.tmpdir(), "ark-fx-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
-    return { root, fx: path.join(root, "assets/local/fx") };
+    return { root, fx: path.join(root, "public/assets/local/fx") };
 }
 
 const texture = {
@@ -107,7 +107,7 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
     }
     unlinkSync(path.join(fx, texture.file));
     symlinkSync(path.join(fx, "../secret.webp"), path.join(fx, texture.file));
-    put(root, "assets/local/secret.webp");
+    put(root, "public/assets/local/secret.webp");
     assert.equal((await get("tex/a%20b.webp")).status, 404);
 });
 
@@ -116,7 +116,7 @@ test("FX omits missing and unsafe references and rejects an escaped index", asyn
     const manifest = () =>
         request(createFxAssetMiddleware(root), FX_ASSET_PREFIX + "manifest.json");
     assert.equal((await manifest()).status, 404);
-    put(root, "assets/local/secret.json", "{}");
+    put(root, "public/assets/local/secret.json", "{}");
     put(
         fx,
         "index.json",

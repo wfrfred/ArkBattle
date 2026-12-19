@@ -16,6 +16,10 @@ export function readJson(file) {
     }
 }
 
+export function publicAssetDirectory(mediaRoot) {
+    return directory(path.join(mediaRoot, "public/assets"));
+}
+
 export function directory(file, relative) {
     try {
         const root = relative ? resolveWithin(file, relative) : realpathSync(file);

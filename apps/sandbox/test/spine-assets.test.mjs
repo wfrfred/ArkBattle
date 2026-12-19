@@ -15,7 +15,7 @@ function model(root, relative, options = {}) {
     const atlas = `${relative}/skeleton.atlas`;
     const textures = [`${relative}/page.png`];
     for (const file of [skel, atlas, ...textures]) {
-        put(root, `assets/${file}`);
+        put(root, `public/assets/${file}`);
     }
     return {
         skel: `/assets/${skel}`,
@@ -34,11 +34,11 @@ test("missing and partial local Spine resources leave the optional manifest unav
                 .status,
             404,
         );
-        put(root, "assets/spine/partial/a.skel");
+        put(root, "public/assets/spine/partial/a.skel");
         put(root, "runtime/pixi.min.js");
         put(
             root,
-            "manifest.json",
+            "data/assets.json",
             JSON.stringify({
                 chars: {
                     partial: {
@@ -100,19 +100,19 @@ test("local Spine normalization and serving only include complete manifest-liste
         const external = model(root, "spine/escape");
         // An existing child symlink outside the explicit root is not an eligible model file.
         put(root, "outside.skel");
-        rmSync(path.join(root, "assets/spine/escape/skeleton.skel"));
+        rmSync(path.join(root, "public/assets/spine/escape/skeleton.skel"));
         symlinkSync(
             path.join(root, "outside.skel"),
-            path.join(root, "assets/spine/escape/skeleton.skel"),
+            path.join(root, "public/assets/spine/escape/skeleton.skel"),
         );
-        put(root, "assets/spine/unlisted.skel");
-        put(root, "assets/char/avatar/avatar.png");
+        put(root, "public/assets/spine/unlisted.skel");
+        put(root, "public/assets/char/avatar/avatar.png");
         put(root, "runtime/pixi.min.js");
         put(root, "runtime/pixi-spine.js");
         put(root, "runtime/unlisted.js");
         put(
             root,
-            "manifest.json",
+            "data/assets.json",
             JSON.stringify({
                 chars: {
                     "char-fixture": { avatar: "/assets/not-served.png", spine: { front, back } },
@@ -135,7 +135,7 @@ test("local Spine normalization and serving only include complete manifest-liste
         );
         put(
             root,
-            "local-assets.json",
+            "data/local-assets.json",
             JSON.stringify({
                 groups: {
                     "spine/token/token-fixture": {
@@ -148,7 +148,7 @@ test("local Spine normalization and serving only include complete manifest-liste
         );
         put(
             root,
-            "enemies.json",
+            "data/enemies.json",
             JSON.stringify({
                 "enemy-fixture": { modelScale: 0.7, modelScaleY: 1.26, stats: { maxHp: 1234 } },
                 "enemy-fixture-other": { modelScale: 2 },
@@ -219,8 +219,9 @@ test("local Spine normalization and serving only include complete manifest-liste
             "spine/escape/skeleton.skel",
             "../outside.skel",
             "%2e%2e/outside.skel",
-            "local-assets.json",
-            "enemies.json",
+            "data/assets.json",
+            "data/local-assets.json",
+            "data/enemies.json",
         ]) {
             assert.equal((await request(middleware, SPINE_ASSET_PREFIX + relative)).status, 404);
         }
@@ -240,21 +241,21 @@ test("local Spine scaling uses exact enemy IDs and ignores missing or malformed 
         const enemy = model(root, "spine/enemy/enemy-fixture");
         put(
             root,
-            "manifest.json",
+            "data/assets.json",
             JSON.stringify({ enemies: { "enemy-fixture": { spine: enemy } } }),
         );
         assert.equal(
             createLocalSpineAssets(root).manifest.units["enemy-fixture"].front.modelScale,
             undefined,
         );
-        put(root, "enemies.json", JSON.stringify({ "enemy-fixture-other": { modelScale: 2 } }));
+        put(root, "data/enemies.json", JSON.stringify({ "enemy-fixture-other": { modelScale: 2 } }));
         assert.equal(
             createLocalSpineAssets(root).manifest.units["enemy-fixture"].front.modelScale,
             undefined,
         );
         put(
             root,
-            "enemies.json",
+            "data/enemies.json",
             JSON.stringify({ "enemy-fixture": { modelScale: -2, modelScaleY: "1.2" } }),
         );
         const front = createLocalSpineAssets(root).manifest.units["enemy-fixture"].front;
@@ -272,7 +273,7 @@ test("FX v3 mounts use face-specific root offsets and only declared projectile o
         const back = model(root, "spine/op/back");
         put(
             root,
-            "manifest.json",
+            "data/assets.json",
             JSON.stringify({
                 chars: { op: { spine: { front, back } } },
                 enemies: { enemy: { spine: front } },
@@ -291,7 +292,7 @@ test("FX v3 mounts use face-specific root offsets and only declared projectile o
         ].map((attack) => ({ attack }));
         put(
             root,
-            "assets/local/fx/index.json",
+            "public/assets/local/fx/index.json",
             JSON.stringify({
                 version: 3,
                 units: { op: { skin: "alt", modes }, enemy: { skin: "missing" } },
