@@ -175,13 +175,13 @@ test("Ally Support ranks a token's blocked target together with local enemies an
     const active = chargeAndRequest(blocked, actor.ref, 100);
     assert.deepEqual(resolveRangeTiles(actor.ref.get(active)), actor.parameters.range);
     const weak = target(active, [2, 1]);
-    assert.equal(hit(nextEvent(weak.state, "DAMAGE")).targetUnitId, weak.ref.id);
+    assert.equal(hit(nextEvent(weak.state, "DAMAGE")).target, weak.ref);
     const flight = nextEvent(active, "ACTION_RELEASED");
     const released = remove(flight, token.ref, { reason: "EXPIRED" });
     const first = nextEvent(released, "DAMAGE");
-    assert.equal(hit(first).targetUnitId, remote.ref.id);
+    assert.equal(hit(first).target, remote.ref);
     const second = nextEvent(first, "DAMAGE");
-    assert.equal(hit(second).targetUnitId, local.ref.id);
+    assert.equal(hit(second).target, local.ref);
     assert.ok(hit(second).tick - hit(first).tick < 40);
 });
 
@@ -207,7 +207,7 @@ test("Feathershine pays after its opening, replaces vision and combines DEA-X wi
     );
     const flight = nextEvent(active, "ACTION_RELEASED");
     const first = nextEvent(flight, "DAMAGE");
-    assert.equal(hit(first).targetUnitId, far.ref.id);
+    assert.equal(hit(first).target, far.ref);
     const base = p.attributes.attack * (1 + 0.25 + 1.4) - 500;
     near(hit(first).amount, base * 1.4 * 1.15);
     const second = nextEvent(first, "ACTION_RELEASED");
@@ -216,8 +216,8 @@ test("Feathershine pays after its opening, replaces vision and combines DEA-X wi
     const ended = skills.finish(second, skills.ref(self.skill.activation));
     assert.deepEqual(resolveRangeTiles(actor.ref.get(ended)), p.range);
     const normal = nextEvent(ended, "DAMAGE");
-    assert.equal(hit(normal).targetUnitId, side.ref.id);
+    assert.equal(hit(normal).target, side.ref);
     const late = nextEvent(normal, "DAMAGE");
-    assert.equal(hit(late).targetUnitId, far.ref.id);
+    assert.equal(hit(late).target, far.ref);
     near(hit(late).amount, (p.attributes.attack * 1.25 - 500) * 1.15);
 });

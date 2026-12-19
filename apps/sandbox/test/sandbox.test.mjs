@@ -167,8 +167,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
 
 test("projection preserves deployDirection/horizontalFacing, emits neutral '0' for zero damage, and handles real combat", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
-    const { defineEvent, emitEvent } = await import("arkbattle/core/battle/index.js");
-    const { attackStarted } = await import("arkbattle/content/common/actions/event.js");
+    const { defineContentEvent, emitContentEvent } = await import("arkbattle/core/battle/index.js");
     const { BattleRunner, projectBattleSnapshot, extractSceneEvents } = await import(
         "arkbattle-web/integration"
     );
@@ -195,11 +194,11 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     for (let i = 0; i < 420 && !fatalDamageFloats; i++) {
         const next = runner.stepOnce();
         const events = extractSceneEvents(next);
-        const removedIds = new Set(
-            next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unitId),
+        const removedUnits = new Set(
+            next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unit),
         );
         const hadFatalDamage = next.events.some(
-            (e) => e.type === "DAMAGE" && removedIds.has(e.targetUnitId),
+            (e) => e.type === "DAMAGE" && removedUnits.has(e.target),
         );
         if (hadFatalDamage) {
             const hasFloat = events.some((e) => e.type === "FLOATING_TEXT");
@@ -222,7 +221,9 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
         events: [
             {
                 type: "DAMAGE",
-                targetUnitId: melantha.ref.id,
+                target: melantha.ref,
+                position: melantha.position,
+                cancelReason: null,
                 damageType: "PHYSICAL",
                 amount: 0,
                 tick: curr.tick,
@@ -237,12 +238,7 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
         unitKey: `unit:${melantha.ref.id}`,
     });
 
-    // Tactical rendering does not consume attack-start or unknown Content cues yet.
-    const attackingState = emitEvent(zeroEventState, attackStarted, {
-        sourceUnitId: melantha.ref.id,
-        targetUnitId: melantha.ref.id,
-    });
-    const withUnknownContent = emitEvent(attackingState, defineEvent("test/unknown-cue"), {});
+    const withUnknownContent = emitContentEvent(zeroEventState, defineContentEvent("test/unknown-cue"), {});
     assert.deepEqual(extractSceneEvents(withUnknownContent), extractSceneEvents(zeroEventState));
 
     const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel);
@@ -541,9 +537,13 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.equal(inactive.value.get(inactive.state).lifecycle, "INACTIVE");
     state = inactive.state;
 
-    const readStatuses = (definitionId = "char_311_mudrok") => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+    const { contentPresentation } = await loadSandbox("content-presentation.ts");
+    const snapshot = () => projectBattleSnapshot(state, scenario.resolveLabel, contentPresentation);
+    const readStatuses = (definitionId = "char_311_mudrok") => snapshot().units.find(
         (unit) => unit.definitionId === definitionId,
     ).statuses;
+    const loop = () => snapshot().units.find(unit => unit.id === mudrock.id).loopEffects;
+    assert.deepEqual(loop(), ["mudrok_buff_0" + mudrockShield.state.layers + "_start"]);
     const statuses = readStatuses();
     assert.equal(statuses.filter((status) => status.kind === "STUN").length, 1);
     assert.equal(statuses.some((status) => status.kind === "BIND"), false);
@@ -553,6 +553,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     ]);
 
     state = effects.setState(state, effects.ref(mudrockShield), { ...mudrockShield.state, layers: 0 });
+    assert.equal(loop(), undefined);
     assert.deepEqual(readStatuses().filter((status) => status.kind === "SHIELD"), [{ kind: "SHIELD" }],
         "an active Makeup Machine still shields Mudrock after she runs out of her own layers");
     state = effects.setEnabled(state, effects.ref(machineShield), false);

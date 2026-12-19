@@ -6,6 +6,7 @@ import { secondsToTicks } from "../../../core/tick.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 
 interface ArrowState extends tracking.FlightState {
@@ -23,6 +24,7 @@ export const arrowApplyWay = "RANGED";
 export function createArrow(): projectiles.Definition<ArrowState> {
     return {
         id: "main-mode-crossbow-arrow",
+        target: tracking.target,
         onTick(battle, self) {
             const reference = projectiles.ref(self);
             const moved = tracking.advance(battle, self, self.state.speedPerTick, 1, lifetimeTicks);
@@ -44,6 +46,7 @@ export function createArrow(): projectiles.Definition<ArrowState> {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, self.state.target);
             const { source: sourceRef, target, cachedAtk } = self.state;
             const attacker = sourceRef?.get(battle);
             const request = damage.createRequest({

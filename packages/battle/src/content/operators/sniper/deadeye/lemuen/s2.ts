@@ -17,6 +17,7 @@ import {
 import { compose, update } from "../../../../../core/unit/index.js";
 import * as attack from "../../../../common/actions/attack.js";
 import * as session from "../../../../common/actions/session.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { candidates, compare } from "../targeting.js";
 import {
@@ -57,6 +58,7 @@ const aimed = tracking.standard<
             return battle;
         }
 
+        battle = projectileEvent.impact(battle, self, target);
         const request = damage.createRequest({
             source: source.get(battle)?.lifecycle === "ACTIVE" ? source : null,
             killer: source,

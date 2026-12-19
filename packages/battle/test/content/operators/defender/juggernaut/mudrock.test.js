@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
+import { shieldConsumed, shieldRecharged } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/event.js";
+import { shieldLayers } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/talent.js";
 import { resolve } from "../../../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
@@ -12,8 +14,8 @@ import { advance as advanceBlocking } from "../../../../../dist/core/battle/bloc
 import { update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
-import { step } from "../../../../../dist/core/battle/index.js";
-import { forHost } from "../../../../../dist/core/effect/index.js";
+import { isContentEvent, step } from "../../../../../dist/core/battle/index.js";
+import { advance as advanceEffects, forHost } from "../../../../../dist/core/effect/index.js";
 import { stun } from "../../../../../dist/core/effects/abnormal/index.js";
 import { isInvincible } from "../../../../../dist/core/effects/protection/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
@@ -40,6 +42,8 @@ function moveSpeed(state, host) {
 
 test("Shield layers recharge continuously and a successful X shield block heals and grants SP", () => {
     const { state: initial, ref: host } = setup(x3);
+    assert.equal(shieldLayers(initial, host), 1);
+    assert.ok(!initial.events.some(event => isContentEvent(event, shieldRecharged)));
     let state = advanceTo(initial, 350);
     const first = hit(state, host);
     assert.equal(first.value.received.reason, "BLOCKED");
@@ -49,7 +53,19 @@ test("Shield layers recharge continuously and a successful X shield block heals 
     assert.equal(exposed.value.application.hpLoss, 2000);
     state = modify(exposed.state, host, -sp(exposed.state, host), false).state;
 
-    const recovered = hit(advanceTo(state, 540), host, 2000);
+    const recharged = advanceEffects(advanceTo(state, 539));
+    const recovered = hit(recharged, host, 2000);
+    assert.equal(shieldLayers(recharged, host), 1);
+    assert.equal(shieldLayers(recovered.state, host), 0);
+    const feedback = recovered.state.events.filter(event =>
+        isContentEvent(event, shieldRecharged) || isContentEvent(event, shieldConsumed) || event.type === "HEAL"
+    );
+    assert.deepEqual(feedback.map(event => event.tick), [539, 539, 539]);
+    assert.ok(isContentEvent(feedback[0], shieldRecharged));
+    assert.deepEqual(feedback[0].payload, { unit: host, position: [0, 0], remaining: 1 });
+    assert.ok(isContentEvent(feedback[1], shieldConsumed));
+    assert.deepEqual(feedback[1].payload, { unit: host, position: [0, 0], remaining: 0 });
+    assert.equal(feedback[2].type, "HEAL");
     assert.equal(recovered.value.received.reason, "BLOCKED");
     near(hp(recovered.state, host), x3MaxHp - 2000 + x3MaxHp * 0.23);
     assert.equal(sp(recovered.state, host), 3);
@@ -131,14 +147,14 @@ test("S3 shelters, slows nearby enemies, then awakens with a stun and multi-targ
     assert.ok(stunned(current, blocked.ref));
     near(moveSpeed(current, blocked.ref), 0.1);
 
-    current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.targetUnitId !== host.id), 60);
-    const hits = current.events.filter(event => event.type === "DAMAGE" && event.targetUnitId !== host.id);
-    assert.deepEqual(new Set(hits.map(event => event.targetUnitId)), new Set([first.ref.id, second.ref.id, third.ref.id]));
+    current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.target !== host), 60);
+    const hits = current.events.filter(event => event.type === "DAMAGE" && event.target !== host);
+    assert.deepEqual(new Set(hits.map(event => event.target)), new Set([first.ref, second.ref, third.ref]));
     for (const hit of hits) near(hit.amount, baseAttack * 2);
 
     current = advanceUntil(current, next => host.get(next).skill.activation === null, 630);
-    current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.targetUnitId !== host.id), 60);
-    const ordinary = current.events.filter(event => event.type === "DAMAGE" && event.targetUnitId !== host.id);
+    current = advanceUntil(current, next => next.events.some(event => event.type === "DAMAGE" && event.target !== host), 60);
+    const ordinary = current.events.filter(event => event.type === "DAMAGE" && event.target !== host);
     assert.equal(ordinary.length, 1);
     near(ordinary[0].amount, baseAttack);
 });

@@ -1,7 +1,11 @@
-import type { Id as UnitId } from "../../unit.js";
+import type { ExecutionRef } from "./execution.js";
 
-export interface Event {
-    readonly sourceUnitId: UnitId;
+interface ExecutionEvent {
+    readonly execution: ExecutionRef;
     readonly tick: number;
-    readonly type: "ACTION_RELEASED" | "ACTION_FINISHED" | "ACTION_CANCELLED";
 }
+
+export type Event =
+    | (ExecutionEvent & { readonly type: "ACTION_RELEASED"; readonly triggerIndex: number })
+    | (ExecutionEvent & { readonly type: "ACTION_FINISHED" })
+    | (ExecutionEvent & { readonly type: "ACTION_CANCELLED" });

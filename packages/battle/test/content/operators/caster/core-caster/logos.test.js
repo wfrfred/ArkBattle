@@ -222,10 +222,10 @@ test("S2 holds aggro at fixed 15-tick intervals, caps at ten stacks and releases
     const other = walker(state, [3, 1], 1);
     state = advanceTo(other.state, 30);
     const second = hits(state)[0];
-    assert.equal(second.targetUnitId, first.ref.id);
+    assert.equal(second.target, first.ref);
     near(second.amount, power * 1.05 + 150);
     state = advanceTo(state, 165);
-    assert.equal(hits(state)[0].targetUnitId, first.ref.id);
+    assert.equal(hits(state)[0].target, first.ref);
     near(hits(state)[0].amount, power * 2.25 + 150);
     near(speed(state, first.ref), 0.4);
     state = apply(state, source.ref, disarm).state;
@@ -253,7 +253,7 @@ test("S3 fires at four enemies and rolls evolution separately for each cast targ
     for (let i = 0; i < 5; i++) state = target(state, [3, 1]).state;
     const events = volley(chargeAndRequest(state, source.ref, 45), 50);
     assert.equal(events.length, 6);
-    assert.equal(new Set(events.slice(0, 4).map((e) => e.targetUnitId)).size, 4);
+    assert.equal(new Set(events.slice(0, 4).map((e) => e.target)).size, 4);
     const power = resolveAttack(state, source.ref.get(state)) * 4;
     for (const event of events.slice(4)) near(event.amount, power * 0.6 + 150);
 });

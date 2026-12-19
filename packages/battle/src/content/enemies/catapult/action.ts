@@ -7,6 +7,7 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import type { Host } from "../common/attack.js";
 import { selectBlockerOrRangedTarget } from "../common/targeting.js";
@@ -27,6 +28,7 @@ export function createNormal({ rangeRadius, firstScale }: Parameters) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source, snapshot } = self.state;
             const targets = all(battle)
                 .filter(

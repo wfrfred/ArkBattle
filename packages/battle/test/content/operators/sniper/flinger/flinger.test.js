@@ -32,8 +32,8 @@ test("BOM-X adds a second aftershock to the later independent splash at the arri
     );
     const main = state.events.filter((event) => event.type === "DAMAGE");
     assert.deepEqual(
-        main.map((event) => event.targetUnitId),
-        [initial.ref.id],
+        main.map((event) => event.target),
+        [initial.ref],
     );
     near(main[0].amount, config.attributes.attack);
     state = remove(state, initial.ref, { reason: "SCRIPT" });
@@ -46,8 +46,8 @@ test("BOM-X adds a second aftershock to the later independent splash at the arri
     );
     const after = state.events.filter((event) => event.type === "DAMAGE");
     assert.deepEqual(
-        after.map((event) => event.targetUnitId),
-        [newcomer.ref.id, newcomer.ref.id],
+        after.map((event) => event.target),
+        [newcomer.ref, newcomer.ref],
     );
     for (const event of after)
         near(event.amount, config.attributes.attack * config.aftershocks.scale);
@@ -75,14 +75,14 @@ test("BOM-X total-count attacks lock the first center and search again between s
     const second = target(remove(first, original.ref, { reason: "SCRIPT" }), [3, 1]);
     const echo = advanceUntil(second.state, (state) => hits(state).length, 6);
     assert.deepEqual(
-        hits(echo).map((hit) => hit.targetUnitId),
-        [second.ref.id],
+        hits(echo).map((hit) => hit.target),
+        [second.ref],
     );
     const third = target(remove(echo, second.ref, { reason: "SCRIPT" }), [3, 1]);
     const last = advanceUntil(third.state, (state) => hits(state).length, 6);
     assert.deepEqual(
-        hits(last).map((hit) => hit.targetUnitId),
-        [third.ref.id],
+        hits(last).map((hit) => hit.target),
+        [third.ref],
     );
     for (const state of [echo, last]) near(hits(state)[0].amount, config.attributes.attack * 0.5);
 });

@@ -100,7 +100,16 @@
 
 ## Event 的回归语义
 
-[Event](event.md) 的表现事实、通知顺序与业务独立以 [Event 套件](../../packages/battle/test/core/event.test.js) 为代表。具体表现层投影及接口集成归 Web 测试，不重新验证 Core 结算。
+[Event](event.md) 按发生顺序核对身份、当时值和业务边界。具体投影由 Web 验收。
+
+| 必要结果 | 验收入口 |
+| --- | --- |
+| 成功零变化与取消按资源类型区分。同 Tick 爆发、换位、死亡后仍能按 Ref 还原各次位置。Content 与 Core 保持追加顺序，同名 Key 不混用，新 Tick 清空输出。 | [Event](../../packages/battle/test/core/event.test.js)、[类型约束](../../packages/battle/test/core/types.test.js) |
+| 同 Tick 消失再出现保留两次位置，出口以 `UNIT_REMOVED` 和 `EXIT` 表达。 | [Route](../../packages/battle/test/core/navigation/route.test.js) |
+| 攻击开始、释放和结束指向同一执行，释放保留触发序号。同宿主连续激活按各自 ActivationRef 区分。 | [Action](../../packages/battle/test/core/action.test.js)、[Skill](../../packages/battle/test/core/skill.test.js) |
+| 屏障吸收按 BarrierEffect Ref 与本次吸收量核对。泥岩护盾按专属 Key 核对层数变化，旧版本仍能查询当时有效层数。 | [Protection](../../packages/battle/test/core/effects/protection.test.js)、[泥岩](../../packages/battle/test/content/operators/defender/juggernaut/mudrock.test.js) |
+
+[回环射手](../../packages/battle/test/content/operators/sniper/loopshooter/loopshooter.test.js)覆盖去程命中、返程重新指向宿主、消除只结束和同 Tick 发射与注销。[弹道](../../packages/battle/test/core/projectile.test.js)覆盖入场同步注销和结束回调写入最终位置。
 
 ## Content 公共契约与接入
 

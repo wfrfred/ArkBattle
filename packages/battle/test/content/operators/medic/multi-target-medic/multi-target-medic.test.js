@@ -35,8 +35,8 @@ function firstHeal(definition) {
     }
     state = advanceUntil(state, (current) => current.events.some((e) => e.type === "HEAL"), 180);
     return {
-        healed: state.events.filter((e) => e.type === "HEAL").map((e) => e.targetUnitId),
-        ordered: refs.reverse().map((ref) => ref.id),
+        healed: state.events.filter((e) => e.type === "HEAL").map((e) => e.target),
+        ordered: refs.reverse(),
     };
 }
 

@@ -19,7 +19,7 @@ function setup(configuration = {}) {
 }
 
 function hitFor(target, type) {
-    return e => e.type === "DAMAGE" && e.targetUnitId === target.id && e.damageType === type;
+    return e => e.type === "DAMAGE" && e.target === target && e.damageType === type;
 }
 
 test("Blue Poison S1 refreshes existing poison while doubling the new target's poison", () => {
@@ -49,8 +49,8 @@ test("Blue Poison S2 mastery fires once at three targets then repeats only the p
     const active = chargeAndActivate(excluded.state, host.ref, host.parameters.skill.cost).state;
     const firstVolley = advanceUntil(active, state => state.events.some(e => e.type === "DAMAGE"), 60);
     const hits = firstVolley.events.filter(e => e.type === "DAMAGE");
-    assert.deepEqual(hits.map(e => e.targetUnitId), [flying.ref.id, ground.ref.id, other.ref.id]);
+    assert.deepEqual(hits.map(e => e.target), [flying.ref, ground.ref, other.ref]);
     const secondVolley = advanceUntil(firstVolley, state => state.events.some(e => e.type === "DAMAGE"), 30);
     const repeated = secondVolley.events.filter(e => e.type === "DAMAGE");
-    assert.deepEqual(repeated.map(e => e.targetUnitId), [flying.ref.id]);
+    assert.deepEqual(repeated.map(e => e.target), [flying.ref]);
 });

@@ -72,13 +72,13 @@ test("Varkis S1 keeps the hatred-priority list for all three strikes after a fir
     const hits = [];
     state = advanceUntil(state, current => {
         hits.push(...current.events.filter(event => event.type === "DAMAGE"));
-        return current.events.some(event => event.type === "ACTION_FINISHED" && event.sourceUnitId === host.ref.id);
+        return current.events.some(event => event.type === "ACTION_FINISHED" && event.execution.host === host.ref);
     }, 60);
     assert.equal(fourth.ref.get(state), undefined);
-    assert.deepEqual(hits.map(event => event.targetUnitId), [
-        fourth.ref.id, third.ref.id, second.ref.id,
-        third.ref.id, second.ref.id,
-        third.ref.id, second.ref.id,
+    assert.deepEqual(hits.map(event => event.target), [
+        fourth.ref, third.ref, second.ref,
+        third.ref, second.ref,
+        third.ref, second.ref,
     ]);
     for (const hit of hits.slice(1)) near(hit.amount, host.parameters.attributes.attack * 1.35 * 1.1);
     assert.equal(first.ref.get(state).vitality.health.hp, 10000);
@@ -129,7 +129,7 @@ test("Varkis S2 switches attack modes, heals before a group attack, and keeps a 
     assert.equal(absorbed.value.type, "CANCELLED");
     assert.equal(barrierAmount(state, host.ref), max - 250);
     state = skill.finish(state, skill.ref(host.ref.get(state).skill.activation));
-    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.ref.id));
+    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.execution.host === host.ref));
     state = heal(state, host.ref, 250);
     assert.equal(barrierAmount(state, host.ref), max - 250);
 

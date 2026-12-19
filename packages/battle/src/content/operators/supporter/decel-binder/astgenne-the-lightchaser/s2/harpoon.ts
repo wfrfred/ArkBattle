@@ -9,6 +9,8 @@ import {
     shiftable,
     type Pull,
 } from "../../../../../../core/unit/capability/shifting/index.js";
+import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import { strike, type Snapshot, type Target } from "../action.js";
 import type { Parameters } from "../parameters.js";
@@ -29,6 +31,7 @@ export function harpoon(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_halo2_s2_link",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { source, target, point, snapshot, link } = self.state;
@@ -66,6 +69,10 @@ export function harpoon(skill: Extract<Parameters["skill"], { type: "S2" }>) {
 
             if (!progress.reason) {
                 return battle;
+            }
+
+            if (canReceiveHp(battle, target)) {
+                battle = projectileEvents.impact(battle, self, target, progress.position);
             }
 
             battle = strike(
@@ -144,6 +151,6 @@ export function harpoon(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvents.launch(created.state, created.value, source);
     };
 }

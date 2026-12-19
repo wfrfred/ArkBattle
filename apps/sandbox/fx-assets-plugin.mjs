@@ -28,13 +28,13 @@ function skillProjectiles(skill) {
     return [skill, ...list(skill?.abilities), ...list(skill?.uses)].flatMap(projectileKeys);
 }
 
-function projectileGroups(index, projectiles) {
+function projectileGroups(index, projectiles, projectileHits) {
     const units = new Map();
     const skills = new Map();
     function add(groups, id, keys) {
         const selected = new Set(groups.get(id));
         for (const key of keys) {
-            if (Object.hasOwn(projectiles, key)) {
+            if (Object.hasOwn(projectiles, key) || projectileHits.has(key)) {
                 selected.add(key);
             }
         }
@@ -104,21 +104,21 @@ export function createLocalFxAssets(spineRoot) {
     const files = new Map();
     const prefabs = new Map();
     const definitions = record(index.prefabs);
-    function select(entries) {
-        const selected = new Map();
-        for (const [key, id] of entries) {
-            const relative = typeof id === "string" && id && definitions[id]?.file;
-            if (typeof relative !== "string" || !/^prefabs\/[^/]+\.json$/.test(relative)) {
-                continue;
-            }
-            const file = localAsset(root, relative, "application/json; charset=utf-8");
-            if (file) {
-                files.set(file.url, file);
-                prefabs.set(id, file.url);
-                selected.set(key, id);
-            }
+    function selectPrefab(id) {
+        if (prefabs.has(id)) return true;
+        const relative = typeof id === "string" && id && definitions[id]?.file;
+        if (typeof relative !== "string" || !/^prefabs\/[^/]+\.json$/.test(relative)) {
+            return false;
         }
-        return Object.fromEntries(selected);
+        const file = localAsset(root, relative, "application/json; charset=utf-8");
+        if (!file) return false;
+        files.set(file.url, file);
+        prefabs.set(id, file.url);
+        return true;
+    }
+
+    function select(entries) {
+        return Object.fromEntries(entries.filter(([, id]) => selectPrefab(id)));
     }
 
     const tile = record(index.generic?.tile);
@@ -142,6 +142,35 @@ export function createLocalFxAssets(spineRoot) {
         Object.entries(record(index.projectiles)).map(([key, value]) => [key, value?.main]),
     );
 
+    const projectileHits = new Map();
+    for (const [key, entry] of Object.entries(record(index.projectiles))) {
+        const ids = list(entry?.onHit).filter(selectPrefab);
+        if (ids.length) projectileHits.set(key, ids);
+    }
+    const unitEffects = new Map();
+    const shield = list(index.units?.char_311_mudrok?.talents?.[1]?.effects).filter(selectPrefab);
+    if (shield.length) unitEffects.set("char_311_mudrok", shield);
+
+    const meshes = new Map();
+    for (const id of shield) {
+        const prefab = readJson(fileWithin(root, definitions[id].file));
+        for (const node of list(prefab?.nodes)) {
+            const key = node?.meshFilter;
+            if (
+                !node?.meshRenderer ||
+                typeof key !== "string" ||
+                !/^[^/]+$/.test(key) ||
+                meshes.has(key)
+            ) {
+                continue;
+            }
+            const mesh = localAsset(root, `mesh/${key}.json`, "application/json; charset=utf-8");
+            if (mesh) {
+                files.set(mesh.url, mesh);
+                meshes.set(key, mesh.url);
+            }
+        }
+    }
     const textures = new Map();
     const catalog = readJson(fileWithin(root, "textures.json"));
     for (const [key, value] of Object.entries(record(catalog?.textures))) {
@@ -165,8 +194,11 @@ export function createLocalFxAssets(spineRoot) {
             tiles,
             hits,
             projectiles,
-            ...projectileGroups(index, projectiles),
+            ...(projectileHits.size && { projectileHits: Object.fromEntries(projectileHits) }),
+            ...(unitEffects.size && { unitEffects: Object.fromEntries(unitEffects) }),
+            ...projectileGroups(index, projectiles, projectileHits),
             prefabs: Object.fromEntries(prefabs),
+            ...(meshes.size && { meshes: Object.fromEntries(meshes) }),
             textures: Object.fromEntries(textures),
         },
         files,

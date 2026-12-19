@@ -25,6 +25,9 @@ import {
 } from "./life-points.js";
 import type { State as DeploymentState } from "./deployment/deployment.js";
 import type { Event as UnitEvent } from "../unit/event.js";
+import type { Event as PresenceEvent } from "../unit/capability/presence/event.js";
+import type { Event as ProjectileEvent } from "../projectile/event.js";
+import type { Event as EffectsEvent } from "../effects/event.js";
 import type { Event as ActionEvent } from "../unit/capability/action/event.js";
 import type { Event as SkillEvent } from "../unit/capability/skill/event.js";
 import type { Event as ElementalEvent } from "../unit/capability/elemental/event.js";
@@ -62,6 +65,9 @@ const defaultDefinition: Definition = {
 
 export type Event =
     | UnitEvent
+    | PresenceEvent
+    | ProjectileEvent
+    | EffectsEvent
     | ActionEvent
     | SkillEvent
     | ElementalEvent

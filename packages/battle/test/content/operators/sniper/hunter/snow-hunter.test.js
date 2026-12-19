@@ -18,7 +18,7 @@ function reload(state, source) {
     return source.get(state).action.actions.get("hunter/reload");
 }
 function hits(state, receiver) {
-    return state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === receiver.id);
+    return state.events.filter(e => e.type === "DAMAGE" && e.target === receiver);
 }
 
 test("S1 waits through empty-magazine loading, then replaces one shot and consumes its round after release", () => {

@@ -53,7 +53,7 @@ test("Jackie S2 replaces normal attacks with cooldown-limited counterattacks", (
     incoming = hit("PHYSICAL");
     assert.equal(incoming.value.received.reason, "MISS");
     state = incoming.state;
-    const hits = state => state.events.filter(e => e.type === "DAMAGE" && e.targetUnitId === enemy.id);
+    const hits = state => state.events.filter(e => e.type === "DAMAGE" && e.target === enemy);
     const counterHits = [];
     while (state.tick < 540) {
         state = step(state, []);

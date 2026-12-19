@@ -87,7 +87,7 @@ test("Gravel's two timed hits halve calculated damage individually and only the 
         state = step(state, []);
         events.push(...state.events);
     }
-    const hits = events.filter(event => event.type === "DAMAGE" && event.targetUnitId === enemy.ref.id);
+    const hits = events.filter(event => event.type === "DAMAGE" && event.target === enemy.ref);
     assert.equal(hits.length, 2);
     assert.ok(hits[0].tick < hits[1].tick);
     near(hits[0].amount, (config.attributes.attack - 100) * 0.5);

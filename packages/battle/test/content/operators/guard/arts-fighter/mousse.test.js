@@ -35,7 +35,7 @@ test("Mousse's double strike uses one attack with two complete outputs and two S
     assert.equal(events.filter(event => isContentEvent(event, attackStarted)).length, 1);
     assert.equal(hits.length, 2);
     assert.ok(hits[0].tick < hits[1].tick);
-    assert.ok(hits.every(hit => hit.targetUnitId === enemy.id && hit.amount === resolve(profile, tables).attributes.attack));
+    assert.ok(hits.every(hit => hit.target === enemy && hit.amount === resolve(profile, tables).attributes.attack));
     assert.equal(host.get(state).skill.sp.value, 2);
 });
 

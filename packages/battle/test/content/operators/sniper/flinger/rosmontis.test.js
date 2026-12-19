@@ -51,7 +51,7 @@ test("S1 applies Arts before the physical primary to each victim, leaving afters
     let state = skills.modify(second.state, source.ref, config.skill.cost, false).state;
     state = advanceUntil(state, (current) => hits(current).length, 20);
     for (const victim of [first, second]) {
-        const damage = hits(state).filter((event) => event.targetUnitId === victim.ref.id);
+        const damage = hits(state).filter((event) => event.target === victim.ref);
         assert.deepEqual(
             damage.map((event) => event.damageType),
             ["ARTS", "PHYSICAL"],
@@ -141,7 +141,7 @@ test("S3 on a single free tile overlaps two blocked centers and only the air pri
     let state = chargeAndRequest(neighbor.state, source.ref, 100);
     assert.equal(shields(state).length, 1);
     state = advanceUntil(state, (current) => hits(current).length, 12);
-    const count = (host) => hits(state).filter((event) => event.targetUnitId === host.id).length;
+    const count = (host) => hits(state).filter((event) => event.target === host).length;
     assert.equal(blocking.blockerOf(state, extra.ref), source.ref);
     assert.equal(count(air.ref), 1);
     assert.equal(count(neighbor.ref), 2);

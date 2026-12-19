@@ -63,13 +63,17 @@ test("onEnter may synchronously remove its own registered instance", () => {
         onEnter: (battle, self) => projectiles.remove(battle, projectiles.ref(self), "EXPLICIT"),
         onEnd(battle, self, reason) {
             observed.push([self.lifecycle, reason]);
-            return battle;
+            return projectiles.update(battle, projectiles.ref(self), { position: [2, 1] });
         },
     };
     const created = create(battle(), definition);
 
     assert.equal(created.value.get(created.state), undefined);
     assert.deepEqual(observed, [["ENDING", "EXPLICIT"]]);
+    assert.deepEqual(created.state.events, [{
+        type: "PROJECTILE_ENDED", projectile: created.value, projectileId: 0,
+        definitionId: "instant", position: [2, 1], reason: "EXPLICIT", tick: 0,
+    }]);
 });
 
 

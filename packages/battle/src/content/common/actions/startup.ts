@@ -1,4 +1,4 @@
-import { emitEvent } from "../../../core/battle/index.js";
+import { emitContentEvent } from "../../../core/battle/index.js";
 import { assertNonnegativeSafeInteger } from "../../../core/common/assert.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import * as skills from "../../../core/unit/capability/skill/index.js";
@@ -20,7 +20,7 @@ export function create(
         period: { type: "FIXED", ticks: 0 },
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare: (battle) => ({ state: battle, value: {} }),
-        onStart(battle, host) {
+        onStart(battle, host, self) {
             battle = update(
                 battle,
                 host,
@@ -30,7 +30,9 @@ export function create(
                     value: { allows: (_battle, { definition }) => !definition.normalAttack },
                 }),
             );
-            battle = emitEvent(battle, skillStartupStarted, { sourceUnitId: host.id });
+            battle = emitContentEvent(battle, skillStartupStarted, {
+                execution: actions.ref(self),
+            });
 
             return actions.cancelForUnit(
                 battle,
@@ -55,7 +57,7 @@ export function create(
                 ).state;
             }
 
-            return emitEvent(battle, skillStartupEnded, { sourceUnitId: host.id });
+            return emitContentEvent(battle, skillStartupEnded, { execution: actions.ref(self) });
         },
     };
 }

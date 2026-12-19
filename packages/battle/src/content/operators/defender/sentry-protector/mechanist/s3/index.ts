@@ -13,6 +13,7 @@ import * as offense from "../../../../../../core/unit/capability/offense/index.j
 import { resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../../core/unit/capability/skill/index.js";
 import { all, compose, ref, update } from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { create, faceTarget, resetAttack, roundHit } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { hatred } from "../../../../../common/targeting.js";
@@ -67,6 +68,7 @@ export function createS3(skill: Skill, normal: { readonly id: string }) {
                 });
             }
 
+            battle = projectileEvents.impact(battle, self, null);
             battle = explode(battle, self, range, "ARTS", skill.scale);
 
             return projectile.remove(battle, ref(self), "ARRIVED");

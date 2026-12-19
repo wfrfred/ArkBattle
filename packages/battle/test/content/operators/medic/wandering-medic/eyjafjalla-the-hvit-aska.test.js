@@ -95,8 +95,8 @@ test("An EP-only hit installs Mist and Cloud Cover refreshes its ATK without del
     );
     state = advanceTo(chargeAndRequest(state, medic.host, 100), start + 16);
     assert.deepEqual(
-        heals(state).map((e) => e.targetUnitId),
-        [first.ref.id, second.ref.id],
+        heals(state).map((e) => e.target),
+        [first.ref, second.ref],
     );
     const refreshed = medic.attack + 100;
     near(heals(state)[0].amount, refreshed);
@@ -125,13 +125,13 @@ test("Silent Drizzle reselects two independent projectiles and starts each ally'
     const entered = state.tick;
     const power = medic.attack * 1.4;
     state = advanceUntil(state, (s) => heals(s).length > 0, 25);
-    assert.equal(heals(state)[0].targetUnitId, first.ref.id);
+    assert.equal(heals(state)[0].target, first.ref);
     near(heals(state)[0].amount, power);
     state = advanceUntil(state, (s) => heals(s).length > 0, 15);
-    assert.equal(heals(state)[0].targetUnitId, second.ref.id);
+    assert.equal(heals(state)[0].target, second.ref);
     near(heals(state)[0].amount, power);
-    state = advanceUntil(state, (s) => epHeals(s).some((e) => e.targetUnitId === third.ref.id), 20);
-    const pulse = epHeals(state).find((e) => e.targetUnitId === third.ref.id);
+    state = advanceUntil(state, (s) => epHeals(s).some((e) => e.target === third.ref), 20);
+    const pulse = epHeals(state).find((e) => e.target === third.ref);
     assert.equal(pulse.tick, entered + 30);
     near(pulse.amount, power * 0.08);
 });
@@ -201,8 +201,8 @@ test("Volcanic Echoes reranks each segment, favors fresh targets, then revisits 
         hits.push(...heals(state));
     }
     assert.deepEqual(
-        hits.map((e) => e.targetUnitId),
-        [first.ref.id, second.ref.id, first.ref.id, first.ref.id, first.ref.id],
+        hits.map((e) => e.target),
+        [first.ref, second.ref, first.ref, first.ref, first.ref],
     );
     assert.deepEqual(
         hits.map((e) => e.tick - initial.tick),

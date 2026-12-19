@@ -143,8 +143,8 @@ test("S3 resolves the highest current HP target's tile on release, then skips em
     const outside = target(root.state, [3, 1]);
     const pulse = advanceTo(outside.state, released.tick + 30);
     assert.deepEqual(
-        hits(pulse).map((e) => e.targetUnitId),
-        [root.ref.id, outside.ref.id],
+        hits(pulse).map((e) => e.target),
+        [root.ref, outside.ref],
     );
     near(hits(pulse)[1].amount, hits(pulse)[0].amount * 0.9);
     assert.equal(
@@ -177,7 +177,7 @@ test("S3 waits half a second and delivers eight independent chains with the laun
         const pulse = hits(state);
         if (pulse.length === 0) continue;
         times.push(i);
-        roots.add(pulse[0].targetUnitId);
+        roots.add(pulse[0].target);
         assert.equal(pulse.length, 4);
         for (const hit of pulse) {
             near(hit.amount, caster.power * 1.08 * 1.5 * 1.28);

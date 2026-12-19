@@ -1,5 +1,13 @@
 import { appendEvents, type Event, type State } from "./state.js";
 
+type WithoutTick<E> = E extends unknown ? Omit<E, "tick"> : never;
+
+type CoreEventInput = WithoutTick<Exclude<Event, ContentEvent>>;
+
+export function emitCoreEvent(battle: State, event: CoreEventInput): State {
+    return appendEvents(battle, [{ ...event, tick: battle.tick }]);
+}
+
 declare const payloadType: unique symbol;
 declare const contentEventType: unique symbol;
 
@@ -18,14 +26,14 @@ export interface ContentEvent {
 
 export type TypedContentEvent<P extends object> = ContentEvent & {
     readonly key: ContentEventKey<P>;
-    readonly payload: P;
+    readonly payload: Readonly<P>;
 };
 
-export function defineEvent<P extends object>(id: string): ContentEventKey<P> {
+export function defineContentEvent<P extends object>(id: string): ContentEventKey<P> {
     return { id } as ContentEventKey<P>;
 }
 
-export function emitEvent<P extends object>(
+export function emitContentEvent<P extends object>(
     battle: State,
     key: ContentEventKey<P>,
     payload: NoInfer<P>,

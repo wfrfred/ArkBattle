@@ -26,7 +26,7 @@ import {
     living,
     type Vitality,
 } from "../../../../../core/unit/capability/vitality/index.js";
-import { all, setPosition, update, type Unit } from "../../../../../core/unit/index.js";
+import { all, relocate, update, type Unit } from "../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import { createAttack } from "./attack.js";
 import { createMode, openingTicks } from "./mode.js";
@@ -78,7 +78,7 @@ function teleport(battle: BattleState, target: Ref<Unit & Vitality>, tile: TileP
     const position = [tile[0] + offset(x.value), tile[1] + offset(y.value)] as const;
     battle = hasPresence(current)
         ? update(y.state, ref(current), appear(position))
-        : update(y.state, target, setPosition(position));
+        : relocate(y.state, target, position);
 
     const landed = target.get(battle);
     if (

@@ -6,6 +6,7 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 
 export const flightTicks = secondsToTicks(0.5);
 
@@ -53,6 +54,10 @@ export function placeAnchor(
                 return state;
             }
 
+            if (state.tick === arrives) {
+                state = projectileEvents.impact(state, self, null, destination);
+            }
+
             return projectiles.update(state, ref(self), {
                 position: Vec2.lerp(origin, destination, 1 - (arrives - state.tick) / flightTicks),
             });
@@ -71,7 +76,7 @@ export function placeAnchor(
         },
     });
 
-    return projectiles.add(created.state, created.value);
+    return projectileEvents.launch(created.state, created.value, ref(source));
 }
 
 export function retire(battle: BattleState, source: Ref<Unit>) {

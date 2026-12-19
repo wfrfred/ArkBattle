@@ -64,8 +64,8 @@ test("Chain healing selects a new primary on arrival, jumps through a full-HP ai
     state = advanceUntil(state, (current) => shot.value.get(current) === undefined, 40);
     const healing = state.events.filter((event) => event.type === "HEAL");
     assert.deepEqual(
-        healing.map((event) => event.targetUnitId),
-        [first.ref.id, bridge.ref.id, last.ref.id],
+        healing.map((event) => event.target),
+        [first.ref, bridge.ref, last.ref],
     );
     assert.deepEqual(attached, [first.ref.id, bridge.ref.id]);
     near(healing[0].amount, p.attributes.attack);

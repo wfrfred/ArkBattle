@@ -12,7 +12,7 @@ import * as hpIncrease from "../../dist/core/battle/resource/hp/increase.js";
 import * as epDamage from "../../dist/core/battle/resource/ep/damage/index.js";
 import * as epHealing from "../../dist/core/battle/resource/ep/healing/index.js";
 import * as presence from "../../dist/core/unit/capability/presence/index.js";
-import { defineEvent, emitEvent, isContentEvent, step } from "../../dist/core/battle/index.js";
+import { defineContentEvent, emitContentEvent, isContentEvent, step } from "../../dist/core/battle/index.js";
 
 import { allyBursts } from "../../dist/core/effects/elemental/index.js";
 import { update } from "../../dist/core/unit/operations.js";
@@ -65,15 +65,17 @@ test("EVENT-01: resource operations emit actual changes and only HP cancellation
         ["CANCELLED", "CANCELLED", "CANCELLED"],
     );
 
+    const received = { target, position: [1, 1], tick: 0 };
     const events = [
-        { type: "DAMAGE", targetUnitId: 0, amount: 50, damageType: "ELEMENTAL", tick: 0 },
-        { type: "ELEMENTAL_INJURY_HEALED", targetUnitId: 0, amount: 0, tick: 0 },
-        { type: "ELEMENTAL_INJURY", targetUnitId: 0, amount: 100, elementType: "NEURAL", tick: 0 },
-        { type: "ELEMENTAL_INJURY_HEALED", targetUnitId: 0, amount: 40, tick: 0 },
-        { type: "HEAL", targetUnitId: 0, amount: 30, tick: 0 },
-        { type: "ELEMENTAL_INJURY", targetUnitId: 0, amount: 0, elementType: "NEURAL", tick: 0 },
-        { type: "DAMAGE", targetUnitId: 0, amount: 0, damageType: "ELEMENTAL", tick: 0 },
-        { type: "HEAL", targetUnitId: 0, amount: 0, tick: 0 },
+        { type: "UNIT_ENTERED", unit: target, position: [1, 1], tick: 0 },
+        { type: "DAMAGE", ...received, amount: 50, damageType: "ELEMENTAL", cancelReason: null },
+        { type: "ELEMENTAL_INJURY_HEALED", ...received, amount: 0 },
+        { type: "ELEMENTAL_INJURY", ...received, amount: 100, elementType: "NEURAL" },
+        { type: "ELEMENTAL_INJURY_HEALED", ...received, amount: 40 },
+        { type: "HEAL", ...received, amount: 30 },
+        { type: "ELEMENTAL_INJURY", ...received, amount: 0, elementType: "NEURAL" },
+        { type: "DAMAGE", ...received, amount: 0, damageType: "ELEMENTAL", cancelReason: "UNSPECIFIED" },
+        { type: "HEAL", ...received, amount: 0 },
     ];
     assert.deepEqual(step(cancelledInjury.state, []).events, []);
     assert.deepEqual(cancelledInjury.state.events, events);
@@ -96,40 +98,54 @@ test("EVENT-02: a Burst keeps its original position through movement and death i
 
     assert.equal(get(state, 0), undefined);
     assert.deepEqual(state.events.map(({ type }) => type), [
-        "ELEMENTAL_INJURY", "ELEMENTAL_BURST", "DAMAGE", "DAMAGE", "UNIT_REMOVED",
+        "UNIT_ENTERED", "ELEMENTAL_INJURY", "ELEMENTAL_BURST", "DAMAGE",
+        "UNIT_RELOCATED", "DAMAGE", "UNIT_REMOVED",
     ]);
-    assert.deepEqual(state.events.find(({ type }) => type === "ELEMENTAL_BURST"), {
-        type: "ELEMENTAL_BURST", unitId: 0, elementType: "BURN", position: [1, 1], tick: 0,
+    const [entered, injuryEvent, burst, burn, relocation, lethalHit, removed] = state.events;
+    for (const event of state.events) {
+        assert.equal(event.unit ?? event.target, target);
+    }
+    assert.equal(target.get(state), undefined);
+    assert.deepEqual(entered.position, [1, 1]);
+    assert.deepEqual(injuryEvent.position, [1, 1]);
+    assert.deepEqual(burst, {
+        type: "ELEMENTAL_BURST", unit: target, elementType: "BURN", position: [1, 1], tick: 0,
     });
-    const removed = state.events.find(({ type }) => type === "UNIT_REMOVED");
-    assert.equal(removed.reason, "DEATH");
-    assert.deepEqual(removed.unit.position, [4, 1]);
+    assert.deepEqual(burn.position, [1, 1]);
+    assert.deepEqual(relocation, {
+        type: "UNIT_RELOCATED", unit: target, from: [1, 1], to: [4, 1], tick: 0,
+    });
+    assert.deepEqual(lethalHit.position, [4, 1]);
+    assert.deepEqual(removed, {
+        type: "UNIT_REMOVED", unit: target, definitionId: "receiver", side: null, layer: null, position: [4, 1], reason: "DEATH", tick: 0,
+    });
 });
 
 test("EVENT-03: typed Content events share the ordered transient output and match their exact key", () => {
-    const cue = defineEvent("test/cue");
-    const sameId = defineEvent("test/cue");
+    const cue = defineContentEvent("test/cue");
+    const sameId = defineContentEvent("test/cue");
     const initial = step(battle([{ hooks: Hooks.empty(), initial: {}, definition: {
         id: "receiver", hooks: Hooks.empty(), vitality: defineVitality(100),
     }, position: [1, 1] }]), []);
     const target = units.ref(get(initial, 0));
-    const first = emitEvent(initial, cue, { unitId: target.id, charges: 2 });
+    const first = emitContentEvent(initial, cue, { unit: target, charges: 2 });
     const damage = {
         source: null, target, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
         attackHit: null, hitRecovery: true, killer: null,
         parameters: { type: "TRUE", attack: { power: 10, multiplier: 1, addition: 0 } },
     };
     const damaged = hpDamage.deal(first, damage).state;
-    const second = emitEvent(damaged, sameId, { text: "different contract" });
-    const final = emitEvent(second, cue, { unitId: target.id, charges: 1 });
+    const second = emitContentEvent(damaged, sameId, { text: "different contract" });
+    const final = emitContentEvent(second, cue, { unit: target, charges: 1 });
 
     assert.deepEqual(initial.events, []);
     assert.equal(final.events.length, 4);
     assert.deepEqual(final.events.map(event => event.tick), [1, 1, 1, 1]);
     assert.ok(isContentEvent(final.events[0], cue));
-    assert.deepEqual(final.events[0].payload, { unitId: target.id, charges: 2 });
+    assert.equal(final.events[0].payload.unit, target);
+    assert.deepEqual(final.events[0].payload, { unit: target, charges: 2 });
     assert.deepEqual(final.events[1], {
-        type: "DAMAGE", targetUnitId: target.id, amount: 10, damageType: "TRUE", tick: 1,
+        type: "DAMAGE", target, position: [1, 1], amount: 10, damageType: "TRUE", cancelReason: null, tick: 1,
     });
     assert.equal(isContentEvent(final.events[1], cue), false);
     assert.ok(isContentEvent(final.events[2], sameId));
@@ -137,14 +153,14 @@ test("EVENT-03: typed Content events share the ordered transient output and matc
     assert.equal(isContentEvent(final.events[0], sameId), false);
     assert.deepEqual(final.events[2].payload, { text: "different contract" });
     assert.ok(isContentEvent(final.events[3], cue));
-    assert.deepEqual(final.events[3].payload, { unitId: target.id, charges: 1 });
+    assert.deepEqual(final.events[3].payload, { unit: target, charges: 1 });
     assert.deepEqual(final.events.filter(event => isContentEvent(event, cue)).map(event => event.payload.charges), [2, 1]);
     assert.equal(first.events.length, 1);
     assert.equal(second.events.length, 3);
     const next = step(final, []);
     assert.deepEqual(next.events, []);
     assert.equal(final.events.length, 4);
-    const replay = emitEvent(next, cue, { unitId: target.id, charges: 0 });
+    const replay = emitContentEvent(next, cue, { unit: target, charges: 0 });
     assert.equal(replay.events[0].tick, 2);
     assert.ok(isContentEvent(replay.events[0], cue));
 });

@@ -9,6 +9,7 @@ import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import { hasOffense } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { strike, type Shot } from "../attack.js";
 import type { Parameters } from "./parameters.js";
@@ -85,6 +86,7 @@ export function enhanced(talent: Talent) {
                 return battle;
             }
 
+            battle = projectileEvents.impact(battle, self, null);
             const { source, snapshot } = self.state;
             const targets = all(battle)
                 .filter(

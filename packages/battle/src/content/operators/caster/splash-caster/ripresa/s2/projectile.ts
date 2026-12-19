@@ -4,6 +4,8 @@ import type { Ref } from "../../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../../core/projectile/index.js";
 import { isAlive, type Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../../../core/unit/index.js";
+import * as tracking from "../../../../../common/projectiles/tracking.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import { splashTargets } from "../../targeting.js";
 import type { Parameters } from "../parameters.js";
 import { createSplashDamage } from "../talent.js";
@@ -30,6 +32,7 @@ function createProjectile(
 
     return {
         id,
+        target: tracking.target,
         onTick(battle, self) {
             const source = self.state.source.get(battle);
             if (source?.lifecycle !== "ACTIVE" || !isAlive(source)) {
@@ -52,6 +55,7 @@ function createProjectile(
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const targets = splashTargets(battle, owner, self.position, 1.7, true)
                 .map(ref)
                 .toArray();
@@ -120,6 +124,6 @@ export function launcher(talent: Parameters["talent"], skill: Skill) {
             },
         });
 
-        return projectiles.add(initialized.state, initialized.value);
+        return projectileEvent.launch(initialized.state, initialized.value, host);
     };
 }

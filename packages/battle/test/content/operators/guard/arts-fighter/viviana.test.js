@@ -52,8 +52,8 @@ test("S1 keeps the charged reach after SP loss and reselects each strike until t
     state = skills.modify(state, host, -3, false).state;
     const round = observe(state);
     assert.deepEqual(
-        round.hits.map((hit) => hit.targetUnitId),
-        [first.ref.id, next.ref.id, next.ref.id],
+        round.hits.map((hit) => hit.target),
+        [first.ref, next.ref, next.ref],
     );
     assert.equal(host.get(round.state).skill.sp.value, 0);
     state = advanceUntil(round.state, (current) => host.get(current).skill.activation === null, 20);
@@ -99,8 +99,8 @@ test("S2 steals independently from both targets, caps its gain and cleans both s
         [host, first.ref, second.ref].map((ref) => resolveSpeed(ref.get(state)));
     const round = observe(start);
     assert.deepEqual(
-        round.hits.map((hit) => hit.targetUnitId),
-        [weak.ref.id, first.ref.id, first.ref.id, second.ref.id],
+        round.hits.map((hit) => hit.target),
+        [weak.ref, first.ref, first.ref, second.ref],
     );
     assert.deepEqual(speeds(round.state), [140, 60, 60]);
     const activation = host.get(round.state).skill.activation;
@@ -108,8 +108,8 @@ test("S2 steals independently from both targets, caps its gain and cleans both s
     assert.deepEqual(speeds(ended), [100, 100, 100]);
     const ordinary = observe(chargeAndRequest(ended, host, 25));
     assert.deepEqual(
-        ordinary.hits.map((hit) => hit.targetUnitId),
-        [first.ref.id, second.ref.id],
+        ordinary.hits.map((hit) => hit.target),
+        [first.ref, second.ref],
     );
     assert.deepEqual(speeds(ordinary.state), [100, 100, 100]);
 
@@ -138,20 +138,20 @@ test("S3 locks the preferred elite, extends only subsequent casts and resets on 
     const distant = target(weak.state, [4, 1], elite);
     const close = target(distant.state, [1.5, 1], { blockable: { volume: 1, restrictions: [] } });
     const blocked = observe(chargeAndRequest(acquire(close.state, host, close.ref), host, 25));
-    assert.deepEqual(blocked.hits.map(hit => hit.targetUnitId), [close.ref.id, close.ref.id]);
+    assert.deepEqual(blocked.hits.map(hit => hit.target), [close.ref, close.ref]);
 
     const first = observe(chargeAndRequest(distant.state, host, 25));
     assert.deepEqual(
-        first.hits.map((hit) => hit.targetUnitId),
-        [weak.ref.id],
+        first.hits.map((hit) => hit.target),
+        [weak.ref],
     );
     const activation = host.get(first.state).skill.activation;
     assert.equal(activation.duration.endsAtTick - activation.startedAtTick, 450);
     const ended = skills.finish(first.state, activation.ref);
     const next = observe(chargeAndRequest(ended, host, 25));
     assert.deepEqual(
-        next.hits.map((hit) => hit.targetUnitId),
-        Array(3).fill(distant.ref.id),
+        next.hits.map((hit) => hit.target),
+        Array(3).fill(distant.ref),
     );
     const enhanced = host.get(next.state).skill.activation;
     assert.equal(enhanced.duration.endsAtTick - enhanced.startedAtTick, 750);
@@ -162,8 +162,8 @@ test("S3 locks the preferred elite, extends only subsequent casts and resets on 
     );
     const reset = observe(chargeAndRequest(deployed.state, deployed.ref, 25));
     assert.deepEqual(
-        reset.hits.map((hit) => hit.targetUnitId),
-        Array(2).fill(normal.ref.id),
+        reset.hits.map((hit) => hit.target),
+        Array(2).fill(normal.ref),
     );
 });
 

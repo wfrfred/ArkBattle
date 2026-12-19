@@ -40,6 +40,7 @@ import { all, ref, type Unit } from "../../../../../../../core/unit/index.js";
 import { createPrepared, faceTarget } from "../../../../../../common/actions/attack.js";
 import * as paidCast from "../../../../../../common/actions/paid-cast.js";
 import { actionAttributes } from "../../../../../../common/capabilities.js";
+import * as projectileEvents from "../../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../../../common/targeting.js";
 import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
@@ -146,6 +147,11 @@ function projectile(owner: Owner, shot: Prototype["shot"]) {
             }
 
             const { source, target, snapshot } = self.state;
+            battle = projectileEvents.impact(
+                battle,
+                self,
+                canReceiveHp(battle, target) ? target : null,
+            );
             const area = inRange(self.position, [{ type: "CIRCLE", offset: [0, 0], radius: 1.1 }]);
             const splash = candidates(battle, source.get(battle) ?? snapshot)
                 .filter(area)

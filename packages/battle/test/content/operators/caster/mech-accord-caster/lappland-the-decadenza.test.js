@@ -55,7 +55,7 @@ function setup(skillIndex) {
 
 function hits(state, receiver) {
     return state.events.filter(
-        (event) => event.type === "DAMAGE" && event.targetUnitId === receiver.id,
+        (event) => event.type === "DAMAGE" && event.target === receiver,
     );
 }
 

@@ -76,8 +76,8 @@ test("X keeps its fifth charge for elites and S1 scales every stored shot on rel
     const third = impact(boss.state);
     assert.equal(inventory(third).energy, 0);
     assert.deepEqual(
-        damage(third).map((e) => e.targetUnitId),
-        [boss.ref.id, boss.ref.id],
+        damage(third).map((e) => e.target),
+        [boss.ref, boss.ref],
     );
 });
 
@@ -92,8 +92,8 @@ test("Y checks stock every nine ticks, including the elite reserve, and splashes
     const neighbor = enemy(main.state, [3, 1.5]);
     const result = impact(neighbor.state);
     const hits = damage(result);
-    assert.equal(hits.filter((e) => e.targetUnitId === main.ref.id).length, 4);
-    const splash = hits.filter((e) => e.targetUnitId === neighbor.ref.id);
+    assert.equal(hits.filter((e) => e.target === main.ref).length, 4);
+    const splash = hits.filter((e) => e.target === neighbor.ref);
     assert.equal(splash.length, 4);
     splash.forEach((e) => near(e.amount, p.attributes.attack * 0.36));
     assert.deepEqual(inventory(result), { energy: 1, special: 1 });
@@ -112,7 +112,7 @@ test("S3 converts both slots, skips ordinary enemies and restores one reserve on
     const elite = enemy(next, [3, 2], { rank: { value: "ELITE" } });
     const hit = impact(elite.state);
     assert.equal(damage(hit).length, 4);
-    assert.ok(damage(hit).every((e) => e.targetUnitId === elite.ref.id));
+    assert.ok(damage(hit).every((e) => e.target === elite.ref));
     near(damage(hit)[1].amount, p.attributes.attack * 1.65 * 1.35 * 1.4);
     assert.equal(inventory(hit).energy, 0);
 });
@@ -226,8 +226,8 @@ test("S2 wins the next attack turn and its highland remnant reselects ground vic
     const hit = impact(arrival.state);
     assert.equal(damage(hit)[0].tick - token.skill.activation.startedAtTick, 28);
     assert.deepEqual(
-        damage(hit).map((e) => e.targetUnitId),
-        [first.ref.id, arrival.ref.id],
+        damage(hit).map((e) => e.target),
+        [first.ref, arrival.ref],
     );
     near(damage(hit)[1].amount, p.attributes.attack * 2.45);
     near(

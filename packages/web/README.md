@@ -46,17 +46,33 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 
 已知参战单位时，可提前调用 `await renderer.preload([{ definitionId, deployDirection }])`。按部署朝向准备模型，尚未选定朝向时省略 `deployDirection` 可准备正反两面。内置运行时会保留解码结果，创建角色时复用。再次调用会替换预加载名单，仍在场的角色继续持有自己的模型。自定义 `SpineRuntime` 可以实现可选的 `preload(resources)`。
 
-使用 ArkBattle 时，可通过 `arkbattle-web/integration` 的 `SpineProjection` 根据当前 State 和每个已结算 Tick 的 Event 构造动画帧；对 seek / reset / 分叉重置 Projection。现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影只按执行 Ref 取消正在显示的攻击。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
+
+```ts
+const projection = new BattleProjection(initial, resolveSkillSlot, contentPresentation);
+for (const state of stepped) {
+    presentation.ingestEvents(projection.ingest(state));
+}
+const prev = projection.snapshot(previous, resolveLabel);
+const next = projection.snapshot(current, resolveLabel);
+const scene = presentation.composeScene(prev, next, alpha, overlay);
+spineRenderer.setFrame(projection.spineFrame(previous, alpha));
+stage.render(scene, dtSeconds);
+```
+
+回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。可选的 `ContentPresentation` 统一接入专属瞬时事件、持续特效和状态标记，见[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。不认识的 Content Key 可跳过。
+
+现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；基础单位条使用脚点锚定及透视缩放，自定义名称／状态信息保留模型感知的头部锚点。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 
 ## 弹道与可选特效
 
-`BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。投影只将匹配到实际 Unit Ref 的来源（`source` 或 `host`）和目标写入 `ProjectileSnapshot.sourceKey`、`targetKey`。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。
+`BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。发射事件提供发射者、时间和位置。活动目标由 `projectiles.resolveTarget` 读取，冷快照中的在途弹道从当前位置恢复。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。
 
 - 单位渲染器可通过 `UnitMounts.launchAnchor` 和 `hitAnchor` 返回世界坐标。Spine 优先读取对应姿态的骨骼，骨骼不可用时使用静态挂点。缺少挂点时沿用图形脚点沿相机上方 0.4 格的胸口位置。站立面包括射击台和飞行高度。
 - 正背面模型各自的 `SpineResource.mounts` 可提供 `muzzle`、`hit` 和按弹道 ID 索引的 `projectiles`。每个挂点的 `offset` 是相对单位根节点的 Three.js 偏移，按向右、向上、向南排列，尚未镜像或应用模型缩放。`bone` 可选。弹道指定的挂点组优先于默认发射点，按攻击次数轮换或根据单位和攻击序号确定伪随机位置。
-- 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`SpineProjection` 在 `SpineFrame.launchTimes` 中保留各弹道的发射时间，区分同一显示帧内的多次发射。未提供时按显示时间区分。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
+- 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`ProjectileView.launchTimeSeconds` 保留各弹道的发射时间，区分同一显示帧内的多次发射。未提供时按显示时间区分。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
 
 ```ts
 import { BoardStage } from "arkbattle-web";
@@ -69,8 +85,9 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
 - 可选的 `unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。`preload` 等待清单、通用伤疗、本局地块和关联弹道的预制体转换及纹理加载。预加载和按需绘制共用在途请求。未列出的弹道仍在首次出现时加载。
-- 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。外部网格、动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
-- `extractSceneEvents` 对正值 HP 伤害和治疗生成 `IMPACT`，保存目标身份、朝向、阵营、位置和高度信息。通用伤疗特效与弹道共用受击挂点。同 Tick 离场的目标仍可按模型身份读取静态挂点。`BoardPresentation.composeScene` 每帧取走待播通知。弹道消失只停止发射粒子并允许尾迹消散。专属命中特效、技能和状态特效尚未接入。
+- 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。支持清单提供的 fx-mesh v2 首个子网格。动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
+- `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒已接入泥岩补盾、抵挡及各层常驻特效。
+- `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使同 Tick 已注销也保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
 
 ## 视觉参数基准

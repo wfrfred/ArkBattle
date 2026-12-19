@@ -1,9 +1,21 @@
-import type { EndReason, Id, Unit } from "./unit.js";
+import type { Ref } from "../common/ref.js";
+import type { WorldPosition } from "../geometry/coordinate.js";
+import type { Side } from "../side.js";
+import type { Type as LayerType } from "./capability/layer/capability.js";
+import type { DefinitionId, EndReason, Unit } from "./unit.js";
 
-export interface Event {
-    readonly type: "UNIT_REMOVED";
+export type Event = {
     readonly tick: number;
-    readonly unitId: Id;
-    readonly reason: EndReason;
-    readonly unit: Unit;
-}
+    readonly unit: Ref<Unit>;
+} & (
+    | { readonly type: "UNIT_ENTERED"; readonly position: WorldPosition }
+    | { readonly type: "UNIT_RELOCATED"; readonly from: WorldPosition; readonly to: WorldPosition }
+    | {
+          readonly type: "UNIT_REMOVED";
+          readonly definitionId: DefinitionId;
+          readonly side: Side | null;
+          readonly layer: LayerType | null;
+          readonly reason: EndReason;
+          readonly position: WorldPosition;
+      }
+);

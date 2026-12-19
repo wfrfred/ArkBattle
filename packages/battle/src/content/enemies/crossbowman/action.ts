@@ -10,6 +10,7 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { isAlive } from "../../../core/unit/capability/vitality/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { selectRangedTarget } from "../common/targeting.js";
 import { arrowApplyWay, createArrow } from "./projectile.js";
 
@@ -69,7 +70,7 @@ export function createRanged(rangeRadius: number): Attack {
                 },
             });
 
-            return projectiles.add(initialized.state, initialized.value);
+            return projectileEvent.launch(initialized.state, initialized.value, host);
         },
     });
 }

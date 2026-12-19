@@ -17,6 +17,7 @@ import { isPresent } from "../../../../../../core/unit/capability/presence/index
 import { shiftable } from "../../../../../../core/unit/capability/shifting/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { all, setPosition, update, type Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { hole } from "../../../../../terrain/definition.js";
 import type { Parameters } from "../parameters.js";
 import { createVortex } from "./vortex.js";
@@ -90,6 +91,7 @@ function board(battle: BattleState, self: projectiles.Projectile<Pod>, skill: Sk
             continue;
         }
 
+        battle = projectileEvents.impact(battle, current, target);
         const installed = effects.install(battle, target, abnormal.isolate, {
             source,
             scopes: [pod],
@@ -211,6 +213,8 @@ function podDefinition(skill: Skill, horizontal: boolean): projectiles.Definitio
             battle = follow(battle, current);
 
             if (elapsed >= flightTicks || blocked(battle, position, direction)) {
+                battle = projectileEvents.impact(battle, current, null);
+
                 return projectiles.remove(battle, pod, "ARRIVED");
             }
 
@@ -260,5 +264,5 @@ export function launch(
     });
     battle = skills.setActivationState(pod.state, active, { projectile: ref(pod.value) });
 
-    return projectiles.add(battle, pod.value);
+    return projectileEvents.launch(battle, pod.value, host);
 }

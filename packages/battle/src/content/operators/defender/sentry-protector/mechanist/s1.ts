@@ -10,6 +10,7 @@ import { setHook, removeHook, update, type Unit } from "../../../../../core/unit
 import * as ammo from "../../../../common/actions/ammo.js";
 import { faceTarget, resetAttack, roundHit } from "../../../../common/actions/attack.js";
 import * as pulse from "../../../../common/projectiles/arrival-pulse.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { targets } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
@@ -32,6 +33,7 @@ function launcher(skill: Skill) {
     const definition: Definition = {
         id: "projectile_chr_mcnist_s1",
         eliminatable: true,
+        target: (_battle, self) => (self.state.window === null ? self.state.target : null),
         onTick(battle, self) {
             const identity = ref(self);
             let { position, state } = self;
@@ -59,6 +61,7 @@ function launcher(skill: Skill) {
                     return projectile.update(battle, identity, { position, state });
                 }
 
+                battle = projectileEvents.impact(battle, self, null, position);
                 window = pulse.begin(battle.tick, skill.lingerTicks);
             }
 
@@ -106,7 +109,7 @@ function launcher(skill: Skill) {
             },
         });
 
-        return projectile.add(created.state, created.value);
+        return projectileEvents.launch(created.state, created.value, shot.source);
     };
 }
 

@@ -102,6 +102,8 @@ advance 先按普通路线与 Override 规则更新计时，再连续解释取�
 
 一次连续解释以局部已访问索引集合保证终止；再遇索引时在进入前让出，保留待进入位置，下一 Tick 再进入。长而无环的序列不受固定次数截断；集合不写 State、不跨调用共享，Plan 改变时重置。
 
+APPEAR／DISAPPEAR 的[表现事件](event.md)取决于实际空间变化。消失后再出现记录 `UNIT_APPEARED`。仍在场时 APPEAR 改变位置记录 `UNIT_RELOCATED`，无 Presence 的宿主通过 `unit.relocate` 走同一换位规则。普通 MOVE 不逐步记录换位。
+
 APPEAR／DISAPPEAR 先提交已消费的指令进度，再执行跨领域操作。返回后重读最新宿主、Context 与派生的执行权；宿主离场、Context 移除或失去资格便停止，重建路线则按最新进度继续，不恢复旧快照。查询不隐式进入、跳转或采样。
 
 ### 公开操作

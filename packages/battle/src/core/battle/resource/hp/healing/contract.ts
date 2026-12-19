@@ -2,12 +2,14 @@ import type { Pending, Reason } from "../increase.js";
 import type * as resource from "../../stage.js";
 import type { IncreaseApplication } from "../../../../unit/capability/vitality/operations.js";
 import type { Ref } from "../../../../common/ref.js";
-import type { Unit, Id } from "../../../../unit/unit.js";
+import type { WorldPosition } from "../../../../geometry/coordinate.js";
+import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
 
 export interface Event {
     readonly type: "HEAL";
-    readonly targetUnitId: Id;
+    readonly target: Ref<Unit>;
+    readonly position: WorldPosition | null;
     readonly amount: number;
     readonly tick: number;
 }

@@ -14,6 +14,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import * as chain from "../../../common/chain.js";
+import * as projectileEvent from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -125,6 +126,12 @@ function hit({ chain: chainConfig, attackScale, attachments, hitOnStop }: ChainP
             targets,
             chainConfig.jumpMultiplier,
         )) {
+            if (!canReceiveHp(battle, receiver)) {
+                continue;
+            }
+
+            battle = projectileEvent.impact(battle, self, receiver, receiver.get(battle)!.position);
+
             for (const attach of attachments) {
                 if (!canReceiveHp(battle, receiver)) {
                     break;

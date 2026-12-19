@@ -66,9 +66,9 @@ test("S1 independently applies current-ATK Mania injury and scaled physical dama
     const attack = resolveAttack(state, host.get(state));
 
     state = advanceUntil(state, current => current.events.some(event =>
-        event.type === "DAMAGE" && event.targetUnitId === victim.ref.id), 100);
+        event.type === "DAMAGE" && event.target === victim.ref), 100);
     const hits = state.events.filter(event =>
-        event.targetUnitId === victim.ref.id && ["ELEMENTAL_INJURY", "DAMAGE"].includes(event.type));
+        event.target === victim.ref && ["ELEMENTAL_INJURY", "DAMAGE"].includes(event.type));
     assert.deepEqual(hits.map(event => event.type), ["ELEMENTAL_INJURY", "DAMAGE"]);
     assert.equal(hits[0].elementType, "MANIA");
     assert.equal(hits[1].damageType, "PHYSICAL");
@@ -85,7 +85,7 @@ test("S2 converts damage during Burn startup into a nested Mania burst", () => {
     const result = injure(state, host, "BURN", 1000);
     state = result.state;
     const events = state.events.filter(event =>
-        event.targetUnitId === host.id && event.type === "ELEMENTAL_INJURY" && event.elementType === "MANIA");
+        event.target === host && event.type === "ELEMENTAL_INJURY" && event.elementType === "MANIA");
     near(events.at(-1).amount, 1200 * 0.15);
     near(hpBefore - host.get(state).vitality.health.hp, 1200 * 0.7);
     assert.equal(elemental.getRecovery(host.get(state)).type, "MANIA");

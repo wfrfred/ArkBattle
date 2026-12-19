@@ -113,8 +113,8 @@ test("X3 holds two jumps after the free reconstruction, S1 pays for four recipie
     const first = advanceUntil(ready, (s) => heals(s).length, 30);
     assert.equal(ref.get(first).skill.sp.value, 1);
     assert.deepEqual(
-        heals(first).map((e) => e.targetUnitId),
-        [token.value, ...allies.slice(0, 3)].map((r) => r.id),
+        heals(first).map((e) => e.target),
+        [token.value, ...allies.slice(0, 3)],
     );
     [1, 1, 1, 0.85].forEach((scale, i) =>
         near(heals(first)[i].amount, p.attributes.attack * scale),
@@ -123,8 +123,8 @@ test("X3 holds two jumps after the free reconstruction, S1 pays for four recipie
     const enhanced = advanceUntil(charged, (s) => heals(s).length, 30);
     assert.equal(ref.get(enhanced).skill.sp.value, 0);
     assert.deepEqual(
-        heals(enhanced).map((e) => e.targetUnitId),
-        [token.value, ...allies.slice(0, 4)].map((r) => r.id),
+        heals(enhanced).map((e) => e.target),
+        [token.value, ...allies.slice(0, 4)],
     );
     near(heals(enhanced)[4].amount, 2 * p.attributes.attack * 0.85 ** 2);
 });
@@ -151,7 +151,7 @@ test("Overload prefers a full reconstruction and launches one independent chain 
     assert.equal(shot.state.target, token.value);
     assert.equal(hp(flight, token.value), 5433);
     const impact = advanceUntil(flight, (s) => heals(s).length, 10);
-    assert.equal(heals(impact)[0].targetUnitId, token.value.id);
+    assert.equal(heals(impact)[0].target, token.value);
     near(resolveSpeed(ref.get(impact)), 100 + 22 * 2.8);
     near(resolveSpeed(ordinary.ref.get(impact)), 100 + 22 * 2.8);
     const echo = advanceUntil(impact, (s) => all(s).some(() => true), 20);
@@ -169,7 +169,7 @@ test("Overload prefers a full reconstruction and launches one independent chain 
     near(resolveSpeed(ordinary.ref.get(gone)), 100 + 22 * 2.8);
     near(resolveSpeed(ordinary.ref.get(advanceTo(gone, gone.tick + 300))), 100);
     const fallback = advanceUntil(chargeAndRequest(injured, ref, 15), (s) => heals(s).length, 40);
-    assert.equal(heals(fallback)[0].targetUnitId, ordinary.ref.id);
+    assert.equal(heals(fallback)[0].target, ordinary.ref);
 });
 
 function depart() {
@@ -232,15 +232,15 @@ test("Meltdown resumes the paid deadline on a new unit, strikes at capacity and 
     let state = hit(friend.state, friend.ref, 5000);
     for (const x of [3.1, 3.2, 3.3, 3.4]) state = target(state, [x, 1]).state;
     state = advanceUntil(state, (s) => heals(s).length, 24);
-    const damage = state.events.filter((e) => e.type === "DAMAGE" && e.targetUnitId !== active.id);
+    const damage = state.events.filter((e) => e.type === "DAMAGE" && e.target !== active);
     assert.equal(damage.length, 3);
     for (const event of damage) {
         assert.equal(event.damageType, "TRUE");
         near(event.amount, p.attributes.attack * 4.3);
     }
     assert.deepEqual(
-        heals(state).map((e) => e.targetUnitId),
-        [active.id, friend.ref.id],
+        heals(state).map((e) => e.target),
+        [active, friend.ref],
     );
     near(heals(state)[1].amount, p.attributes.attack * 4.3 * 0.5);
 });
@@ -256,8 +256,8 @@ test("Meltdown releases its heal even when the locked enemy has left", () => {
         24,
     );
     assert.deepEqual(
-        heals(released).map((e) => e.targetUnitId),
-        [active.id],
+        heals(released).map((e) => e.target),
+        [active],
     );
 });
 

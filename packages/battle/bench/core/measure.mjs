@@ -50,31 +50,26 @@ function observeUnit(unit) {
 }
 
 function observeEvent(event) {
-    if (event.type === "UNIT_REMOVED") {
-        return [event.type, event.tick, event.unitId, event.reason, observeUnit(event.unit)];
+    const content = event.type === "CONTENT";
+    const payload = content ? event.payload : event;
+    const fields = [];
+    for (const [key, value] of Object.entries(payload)) {
+        if (!content && (key === "type" || key === "tick")) continue;
+        if (value === null || ["string", "boolean", "number"].includes(typeof value)) {
+            fields.push([key, value]);
+        } else if (key === "unit" || key === "source" || key === "target") {
+            if (typeof value?.id === "number") fields.push([key, value.id]);
+        } else if (key === "execution" || key === "activation" || key === "barrier") {
+            // The instance may already be gone. Only the host ID is stable across runs.
+            if (typeof value?.host?.id === "number") fields.push([key, value.host.id]);
+        } else if (key === "position" || key === "from" || key === "to") {
+            if (Array.isArray(value) && value.length === 2 && value.every(Number.isFinite)) {
+                fields.push([key, value]);
+            }
+        }
     }
-    if (event.type === "CONTENT") {
-        // Only scalar payload fields are observed; content may carry arbitrary
-        // private state. attack.started's unit IDs are included in full.
-        const scalars = Object.entries(event.payload ?? {})
-            .filter(
-                ([, value]) =>
-                    value === null || ["string", "boolean", "number"].includes(typeof value),
-            )
-            .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
-        return [event.type, event.tick, event.key.id, scalars];
-    }
-    return [
-        event.type,
-        event.tick,
-        event.sourceUnitId ?? null,
-        event.targetUnitId ?? null,
-        event.unitId ?? null,
-        event.damageType ?? null,
-        event.elementType ?? null,
-        event.amount ?? null,
-        event.position ?? null,
-    ];
+    fields.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+    return [event.type, event.tick, content ? event.key.id : null, fields];
 }
 
 export function observeCommand(state, command) {

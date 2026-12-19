@@ -32,8 +32,8 @@ test("Greythroat S1 releases two independent critical rolls at distinct times", 
     const fueled = modify(target.state, host.ref, 12, false).state;
     const { events, state, releases } = hits(fueled, 2);
     assert.equal(releases.length, 1);
-    assert.equal(events[0].targetUnitId, target.ref.id);
-    assert.equal(events[1].targetUnitId, target.ref.id);
+    assert.equal(events[0].target, target.ref);
+    assert.equal(events[1].target, target.ref);
     assert.ok(events[0].tick < events[1].tick);
     const damage = host.parameters.attributes.attack * 1.4;
     assert.ok(Math.abs(events[0].amount - damage) < 1e-6);
@@ -48,8 +48,8 @@ test("Greythroat S2 commits a three-shot attack without multiple ACTION SP recov
     const activated = step(fueled, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
     const { events, state, releases } = hits(activated, 3);
     assert.equal(releases.length, 1);
-    assert.equal(releases[0].sourceUnitId, host.ref.id);
-    assert.ok(events.every(e => e.targetUnitId === target.ref.id));
+    assert.equal(releases[0].execution.host, host.ref);
+    assert.ok(events.every(e => e.target === target.ref));
     assert.ok(events[0].tick < events[1].tick && events[1].tick < events[2].tick);
     assert.equal(host.ref.get(state).skill.sp.value, 0);
 });

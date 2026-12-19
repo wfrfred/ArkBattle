@@ -50,7 +50,7 @@ test("AST-X bypasses the source formula, sharing the attack hit only for the add
         id: "scenario/no-arts-hit", group: null, value: [modifier({ finalScaler: 0 })],
     }));
     state = advanceUntil(state, current => current.events.some(event =>
-        event.type === "ACTION_RELEASED" && event.sourceUnitId === host.ref.id), 100);
+        event.type === "ACTION_RELEASED" && event.execution.host === host.ref), 100);
     assert.equal(hp(state), before);
     state = damage(state, { attackHit: null, source: victim.ref, target: host.ref, attackType: "BUFF", parameters: hit(10, "TRUE") }).state;
     near(before - hp(state), attack * p.moduleScale);

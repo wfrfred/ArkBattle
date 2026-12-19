@@ -14,6 +14,7 @@ import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability
 import { all, type Unit } from "../../../../../core/unit/index.js";
 import { directionalPush } from "../../../../common/effects/directional-push.js";
 import * as distance from "../../../../common/effects/distance.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import type { Skill } from "./parameters.js";
 
@@ -104,8 +105,16 @@ const lifetimeTicks = secondsToTicks(10);
 
 export const cannonShot = tracking.standard<Launcher, Target, Snapshot>(
     { id: "projectile_weedy_cannon", speedPerSecond: 10, lifetimeTicks },
-    (battle, shot, reason) =>
-        reason === "ELIMINATED" ? battle : impact(battle, shot, shot.state.target, null),
+    (battle, shot, reason) => {
+        const { target } = shot.state;
+        if (reason === "ELIMINATED" || !canReceiveHp(battle, target)) {
+            return battle;
+        }
+
+        battle = projectileEvents.impact(battle, shot, target);
+
+        return impact(battle, shot, target, null);
+    },
 );
 
 export function splash(nitrogen: Nitrogen | null) {
@@ -122,6 +131,12 @@ export function splash(nitrogen: Nitrogen | null) {
         }
 
         const { target, source, snapshot } = shot.state;
+        if (canReceiveHp(battle, target)) {
+            battle = projectileEvents.impact(battle, shot, target);
+        } else if (reason === "ARRIVED") {
+            battle = projectileEvents.impact(battle, shot, null);
+        }
+
         if (reason !== "ARRIVED") {
             return impact(battle, shot, target, nitrogen);
         }

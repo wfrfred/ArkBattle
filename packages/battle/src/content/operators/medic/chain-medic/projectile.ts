@@ -17,6 +17,7 @@ import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js
 import { ref, type Unit } from "../../../../core/unit/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import * as chain from "../../../common/chain.js";
+import * as projectileEvents from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import type { Operator } from "../../common/unit.js";
 import {
@@ -123,6 +124,7 @@ function resolve(
     healingScale: number,
     attach: Attachment,
     fallback: Ref<Target> | null,
+    shot?: Projectile,
 ) {
     const segments =
         fallback === null
@@ -132,6 +134,15 @@ function resolve(
     for (const { target: receiver, multiplier } of segments) {
         if (!canReceiveHp(battle, receiver)) {
             continue;
+        }
+
+        if (shot) {
+            battle = projectileEvents.impact(
+                battle,
+                shot,
+                receiver,
+                receiver.get(battle)!.position,
+            );
         }
 
         const current = source.get(battle);
@@ -210,6 +221,7 @@ export function launcher(id: string, config: Chain, healingScale: number, attach
                 healingScale,
                 attach,
                 reason === "ARRIVED" ? null : target,
+                self,
             );
         },
     );

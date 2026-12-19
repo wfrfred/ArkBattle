@@ -14,6 +14,7 @@ import {
     type Unit,
     removing,
 } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 
 interface Blast {
     readonly selector: Unit & Sided;
@@ -33,6 +34,7 @@ export function onFire(multiplier: number) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { selector, power } = self.state;
             const targets = all(battle)
                 .filter(

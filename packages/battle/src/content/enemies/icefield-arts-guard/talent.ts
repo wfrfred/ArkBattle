@@ -9,6 +9,7 @@ import { isPresent } from "../../../core/unit/capability/presence/index.js";
 import { allowsRestrictions } from "../../../core/unit/capability/targetable/capability.js";
 import { canReceiveHp, living } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { deathProjectile } from "../common/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
@@ -30,6 +31,7 @@ export function explosion({ blastScale, coldTicks }: Parameters) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { selector, power } = self.state;
             const targets = all(battle)
                 .filter(living)

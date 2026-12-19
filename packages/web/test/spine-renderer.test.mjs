@@ -104,11 +104,10 @@ function unit(key = "u:1", definitionId = "model", overrides = {}) {
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const surface = () => 0;
-function frame(renderer, units, timeSeconds, cues = [], revision = 1, launchTimes) {
+function frame(renderer, units, timeSeconds, cues = [], revision = 1) {
     renderer.setFrame({
         timeSeconds,
         revision,
-        launchTimes,
         units: units.map((u) => ({
             unitKey: u.key,
             attackIntervalSeconds: 0.25,
@@ -196,13 +195,12 @@ test("a volley samples the strike together, delayed shots follow the pose and mi
     t.after(() => renderer.dispose());
     await flush();
     const source = unit();
-    const launch = (key, kind = "normal") => renderer.launchAnchor(source, { key, kind }, 0).toArray();
+    const launch = (key, kind = "normal") => renderer.launchAnchor(source, { key, kind, launchTimeSeconds: key === "c" ? 1.2 : 1.1 }, 0).toArray();
     frame(renderer, [source], 0);
     await flush();
     runtime.actors[0].bonePosition = (bone, pose) =>
         bone === "Muzzle" ? new THREE.Vector3(pose === "strike" ? -2 : -3, 1, 0) : null;
-    frame(renderer, [source], 1.2, [{ type: "ATTACK_STARTED", timeSeconds: 1 }], 1,
-        { a: 1.1, b: 1.1, c: 1.2 });
+    frame(renderer, [source], 1.2, [{ type: "ATTACK_STARTED", timeSeconds: 1 }]);
     assert.deepEqual([launch("a"), launch("b")], [[-2, 1, 0], [-2, 1, 0]]);
     assert.deepEqual(launch("c"), [-3, 1, 0]);
     assert.deepEqual(launch("d", "special"), [0, 1, 0]);
@@ -306,7 +304,20 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
                 .distanceTo(replacement.object.getWorldPosition(new THREE.Vector3())) - 0.78,
         ) < 1e-6,
     );
-    frame(renderer, [], 0.4, [{ type: "REMOVED", death: true }], 3);
+    const removal = {
+        type: "REMOVED",
+        death: true,
+        definitionId: "other",
+        position: [2, 1],
+        layer: "GROUND",
+    };
+    frame(renderer, [], 0.4, [removal], 3);
+    assert.ok(
+        replacement.object
+            .getWorldPosition(new THREE.Vector3())
+            .distanceTo(new THREE.Vector3(2, 0.06, -0.8)) < 1e-6,
+        "a move followed by death uses the removal point and keeps the artwork offset",
+    );
     assert.equal(replacement.log.at(-1)[0], "die");
     assert.ok(
         replacement.object.parent,
@@ -315,6 +326,41 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     assert.equal(renderer.pickUnit(ray()), null, "death ghost cannot be picked");
     frame(renderer, [], 1, [], 3);
     assert.equal(replacement.disposed, true);
+
+    const branch = [unit(), unit("u:2", "other")];
+    frame(renderer, branch, 0.2, [], 4);
+    await flush();
+    frame(renderer, branch, 0.2, [], 4);
+    const [departingActor, stale] = runtime.actors.slice(-2);
+    frame(
+        renderer,
+        [],
+        0.5,
+        [
+            { type: "ATTACK_STARTED", timeSeconds: 0.25 },
+            { ...removal, definitionId: "model", layer: "AIR", timeSeconds: 0.3 },
+            { ...removal, unitKey: "u:2", definitionId: "model", timeSeconds: 0.3 },
+        ],
+        5,
+    );
+    assert.deepEqual(
+        departingActor.log.slice(-2).map(([name]) => name),
+        ["attack", "die"],
+        "a fork replays ordered cues before discarding the starting model",
+    );
+    assert.ok(
+        departingActor.object
+            .getWorldPosition(new THREE.Vector3())
+            .distanceTo(new THREE.Vector3(2, 1.36, -0.8)) < 1e-6,
+    );
+    assert.equal(stale.disposed, true);
+    assert.equal(
+        stale.log.some(([name]) => name === "die"),
+        false,
+        "wrong branch model",
+    );
+    frame(renderer, [], 0.81, [], 5);
+    assert.equal(departingActor.disposed, true, "the ghost ages from its cue within the batch");
     renderer.dispose();
 });
 

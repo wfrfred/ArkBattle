@@ -54,9 +54,9 @@ test("Critical Care prioritizes EP injury over HP and multiplies only severe EP 
     state = chargeAndRequest(state, medic.ref, 100);
     const healed = current => current.events.find(event => event.type === "ELEMENTAL_INJURY_HEALED");
     state = advanceUntil(state, current => healed(current) !== undefined, 180);
-    assert.equal(healed(state).targetUnitId, severe.ref.id);
+    assert.equal(healed(state).target, severe.ref);
     near(healed(state).amount, parameters.attributes.attack * parameters.ratio * parameters.skill.epScale);
-    state = advanceUntil(state, current => healed(current) !== undefined && healed(current).targetUnitId === wound.ref.id, 180);
+    state = advanceUntil(state, current => healed(current) !== undefined && healed(current).target === wound.ref, 180);
     near(healed(state).amount, parameters.attributes.attack * parameters.ratio);
     near(state.events.find(event => event.type === "HEAL").amount, parameters.attributes.attack);
 });

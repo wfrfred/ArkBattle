@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { FxInstance, rootAlong, rootAt, type Root } from "@aue/fx";
-import type { BoardScene, WorldCoord } from "../scene/index.js";
+import type { BoardScene, UnitAnchor, WorldCoord } from "../scene/index.js";
 import type { EffectRenderer, ProjectilePose, UnitMounts } from "../stage/index.js";
 import {
     chestAt,
@@ -17,12 +17,23 @@ export interface FxRendererOptions {
 }
 
 interface PendingHit {
-    readonly kind: string;
+    readonly source: "hits" | "projectileHits" | "prefab";
+    readonly key: string;
     readonly root: Root;
     readonly time: number;
 }
 
 const MAX_EFFECTS = 160;
+
+function unitRoot(unit: UnitAnchor, baseY: number): Root {
+    // Unit prefabs are authored upright with their origin at the feet.
+    return {
+        o: worldToThree(unit.position, baseY).toArray(),
+        ex: [1, 0, 0],
+        ey: [0, 1, 0],
+        ez: [0, 0, -1],
+    };
+}
 
 function cameraAxes(camera: THREE.Camera) {
     const elements = camera.matrixWorld.elements;
@@ -113,8 +124,31 @@ export class FxRenderer implements EffectRenderer {
                 );
             }
         }
+        let supports: Set<string> | undefined;
+        const baseY = (unit: UnitAnchor) =>
+            unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
+            supportLift(unit, (supports ??= supportTileKeys(scene.units)));
+        for (const unit of scene.units) {
+            if (!unit.present || unit.preview || !unit.loopEffects?.length) {
+                continue;
+            }
+            const root = unitRoot(unit, baseY(unit));
+            for (const id of unit.loopEffects) {
+                const key = `unit-loop:${unit.key.length}:${unit.key}:${id}`;
+                if (!next.has(key)) {
+                    this.attach(next, key, id, "loop", root);
+                }
+            }
+        }
         for (const [key, instance] of this.attached) {
             if (next.get(key) !== instance) {
+                if (key.startsWith("unit-loop:")) {
+                    if (this.live.delete(instance)) {
+                        this.group.remove(instance.group);
+                        instance.dispose();
+                    }
+                    continue;
+                }
                 instance.stop();
                 const entry = this.live.get(instance);
                 if (entry && dt === 0) {
@@ -123,7 +157,7 @@ export class FxRenderer implements EffectRenderer {
             }
         }
         this.attached = next;
-        this.hits(scene, surfaceHeightAt, camera, time, mounts);
+        this.hits(scene, surfaceHeightAt, baseY, camera, time, mounts);
 
         const axes = cameraAxes(camera);
         const cameraMoved = !this.cameraMatrix.equals(camera.matrixWorld);
@@ -166,37 +200,81 @@ export class FxRenderer implements EffectRenderer {
     private hits(
         scene: BoardScene,
         surfaceHeightAt: (world: WorldCoord) => number,
+        baseY: (unit: UnitAnchor) => number,
         camera: THREE.Camera,
         time: number,
         mounts?: UnitMounts,
     ): void {
         if (scene.impacts?.length && scene.impacts !== this.lastImpacts) {
-            const supports = supportTileKeys(scene.units);
+            const positions = mounts?.hitAnchor
+                ? new Map(scene.units.map((unit) => [unit.key, unit.position]))
+                : undefined;
+            const hitRoot = (unit: UnitAnchor) => {
+                const y = baseY(unit);
+                const { key, ...sample } = unit;
+                const current = key && positions?.get(key);
+                // A keyed Spine mount can return a bone at the actor's new world position.
+                const anchor =
+                    current && current[0] === unit.position[0] && current[1] === unit.position[1]
+                        ? unit
+                        : sample;
+                const point = mounts?.hitAnchor?.(anchor, y) ?? chestAt(unit.position, y, camera);
+                return rootAt(point.toArray(), 1);
+            };
             for (const impact of scene.impacts) {
-                const unit = impact.target;
-                const baseY =
-                    unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
-                    supportLift(unit, supports);
-                const point =
-                    mounts?.hitAnchor?.(unit, baseY) ?? chestAt(unit.position, baseY, camera);
-                const root = rootAt(point.toArray(), 1);
-                const kind =
-                    impact.kind === "HEAL" || impact.kind === "ARTS"
-                        ? impact.kind
-                        : unit.side === "ALLY"
-                          ? "ENEMY"
-                          : "PHYSICAL";
-                this.pending.push({ kind, root, time });
+                if (impact.type === "UNIT_EFFECT") {
+                    const root = unitRoot(impact.target, baseY(impact.target));
+                    this.pending.push({ source: "prefab", key: impact.effect, root, time });
+                } else if (impact.type === "PROJECTILE_IMPACT") {
+                    const root = impact.target
+                        ? hitRoot(impact.target)
+                        : rootAt(
+                              worldToThree(
+                                  impact.position,
+                                  surfaceHeightAt(impact.position),
+                              ).toArray(),
+                              1,
+                          );
+                    this.pending.push({ source: "projectileHits", key: impact.kind, root, time });
+                } else {
+                    const key =
+                        impact.kind === "HEAL" || impact.kind === "ARTS"
+                            ? impact.kind
+                            : impact.target.side === "ALLY"
+                              ? "ENEMY"
+                              : "PHYSICAL";
+                    this.pending.push({ source: "hits", key, root: hitRoot(impact.target), time });
+                }
             }
         }
         this.lastImpacts = scene.impacts;
-        this.pending = this.pending.filter((hit) => {
+        if (!this.pending.length) {
+            return;
+        }
+        const waiting: PendingHit[] = [];
+        for (const hit of this.pending) {
             if (time - hit.time > 0.2) {
-                return false;
+                continue;
             }
-            const id = this.assets.lookup("hits", hit.kind);
-            return !id || this.play(id, "hit", hit.root) === undefined;
-        });
+            if (hit.source === "projectileHits") {
+                const ids = this.assets.projectileHits(hit.key);
+                if (!ids) {
+                    waiting.push(hit);
+                    continue;
+                }
+                for (const id of ids) {
+                    if (this.play(id, "hit", hit.root) === undefined) {
+                        waiting.push({ ...hit, source: "prefab", key: id });
+                    }
+                }
+            } else {
+                const id = hit.source === "hits" ? this.assets.lookup("hits", hit.key) : hit.key;
+                if (!id || this.play(id, "hit", hit.root) === undefined) {
+                    waiting.push(hit);
+                }
+            }
+        }
+        this.pending = waiting;
     }
 
     private attach(
@@ -208,7 +286,9 @@ export class FxRenderer implements EffectRenderer {
     ): void {
         const previous = this.attached.get(key);
         const instance =
-            previous && this.live.get(previous)?.id === id ? previous : this.play(id, kind, root);
+            previous && this.live.get(previous)?.id === id
+                ? previous
+                : this.play(id, kind, root, key.startsWith("tile:") ? -3 : 10);
         if (instance) {
             instance.R = root;
             next.set(key, instance);
@@ -219,6 +299,7 @@ export class FxRenderer implements EffectRenderer {
         id: string,
         kind: "loop" | "trail" | "hit",
         root: Root,
+        order = 10,
     ): FxInstance | null | undefined {
         if (this.failed.has(id) || this.live.size >= MAX_EFFECTS) {
             return null;
@@ -230,7 +311,7 @@ export class FxRenderer implements EffectRenderer {
         try {
             const instance = new FxInstance(prefab.effect, root, {
                 kind,
-                order: kind === "loop" ? -3 : 10,
+                order,
                 tex: prefab.textures,
             });
             this.live.set(instance, { id, drawn: false });

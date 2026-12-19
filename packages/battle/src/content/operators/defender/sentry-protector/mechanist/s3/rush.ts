@@ -18,6 +18,7 @@ import {
 } from "../../../../../../core/unit/capability/facing/index.js";
 import { hasDirection } from "../../../../../../core/unit/capability/occupancy/index.js";
 import { all, entered, remove, type Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { towards } from "../../../../../common/projectiles/motion.js";
 import type { Parameters } from "../parameters.js";
 import { explode, snapshot, type Shot, type Shooter } from "../projectile.js";
@@ -205,6 +206,7 @@ export function createRush(skill: Skill) {
             return battle;
         }
 
+        battle = projectileEvents.impact(battle, identity.get(battle)!, null);
         battle = explode(
             battle,
             identity.get(battle)!,
@@ -253,7 +255,7 @@ export function createRush(skill: Skill) {
             value: { allows: () => false },
         });
         battle = replace(battle, card.supply.setPaused(member.get(battle)!, true));
-        battle = projectile.add(battle, created.value);
+        battle = projectileEvents.launch(battle, created.value, host);
 
         return remove(battle, host, { reason: "DEATH", killer: null });
     };

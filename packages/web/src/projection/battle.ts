@@ -53,10 +53,9 @@ import {
     isBarrier,
 } from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
-import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
-import { isMudrockShield } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
-import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
+import { all as allProjectiles, resolveTarget } from "arkbattle/core/projectile/index.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
+import type { ContentPresentation } from "./events.js";
 import { displayAmount } from "./amount.js";
 import type {
     ActivationView,
@@ -187,7 +186,7 @@ function unitRadius(unit: Unit): number {
     return Math.max(0.24, Math.min(shape.halfExtents[0], shape.halfExtents[1]));
 }
 
-type FlagStatusKind = Exclude<UnitStatus["kind"], "BARRIER">;
+export type FlagStatusKind = Exclude<UnitStatus["kind"], "BARRIER">;
 
 const standardStatuses = [
     ["STUN", isStunned],
@@ -207,10 +206,13 @@ const effectFlags = new Map<string, FlagStatusKind>([
     [camouflage.id, "CAMOUFLAGE"],
     [healFree.id, "HEAL_FREE"],
     [damageBlockOnce().id, "SHIELD"],
-    [MACHINE_SHIELD, "SHIELD"],
 ]);
 
-function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[] {
+function collectStatuses(
+    battle: BattleState,
+    unit: Unit,
+    content?: ContentPresentation,
+): readonly UnitStatus[] {
     const host = unitRef(unit);
     const effects = forHost(battle, host);
     if (!effects.some((effect) => effect.lifecycle === "ACTIVE")) {
@@ -227,17 +229,13 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
     }
 
     for (const effect of effects) {
-        const kind = effectFlags.get(effect.definition.id);
+        const kind =
+            effectFlags.get(effect.definition.id) ??
+            content?.effectFlags?.get(effect.definition.id);
         if (kind !== undefined) {
             if (isEffectiveEffect(battle, effect)) {
                 flags.add(kind);
             }
-        } else if (
-            isMudrockShield(effect) &&
-            effect.state.layers > 0 &&
-            isEffectiveEffect(battle, effect)
-        ) {
-            flags.add("SHIELD");
         } else if (
             isBarrier(effect) &&
             effect.state.amount > 0 &&
@@ -288,9 +286,9 @@ export function projectileKeyForId(id: number): string {
 export function projectBattleSnapshot(
     battle: BattleState,
     resolveLabel: UnitLabelResolver,
+    content?: ContentPresentation,
 ): BoardSnapshot {
     const units: UnitSnapshot[] = [];
-    const unitKeys = new Map<unknown, string>();
 
     for (const unit of allUnits(battle)) {
         if (unit.lifecycle !== "ACTIVE") {
@@ -298,7 +296,6 @@ export function projectBattleSnapshot(
         }
 
         const anchor = unitLocation(unit);
-        unitKeys.set(unit.ref, anchor.key);
 
         const hp = hasVitality(unit)
             ? {
@@ -369,7 +366,9 @@ export function projectBattleSnapshot(
             }
         }
 
+        const loopEffects = content?.loopEffects?.(battle, unit);
         units.push({
+            ...(loopEffects?.length && { loopEffects }),
             id: unit.ref.id,
             label: resolveLabel(unit.definition.id),
             ...anchor,
@@ -379,7 +378,7 @@ export function projectBattleSnapshot(
             hp,
             skill,
             ep,
-            statuses: collectStatuses(battle, unit),
+            statuses: collectStatuses(battle, unit, content),
             draggable: false,
         });
     }
@@ -391,18 +390,13 @@ export function projectBattleSnapshot(
             continue;
         }
 
-        // Content owns projectile state. Only references identical to live units are anchors.
-        const { state } = projectile;
-        const source = "source" in state ? state.source : "host" in state ? state.host : undefined;
-        const sourceKey = unitKeys.get(source);
-        const targetKey = "target" in state ? unitKeys.get(state.target) : undefined;
+        const target = resolveTarget(battle, projectile);
         projectiles.push({
             key: projectileKeyForId(projectile.id),
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,
-            ...(sourceKey && { sourceKey }),
-            ...(targetKey && { targetKey }),
+            ...(target && { targetKey: unitKeyForId(target.id) }),
         });
     }
 

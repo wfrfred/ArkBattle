@@ -11,6 +11,7 @@ import { hasProfession, type Sided } from "../../../core/unit/capability/classif
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import { deathProjectile } from "../common/death-projectile.js";
 import type { Parameters } from "./parameters.js";
@@ -151,6 +152,7 @@ export function toxicFog(fog: Parameters["fog"]) {
     const definition: Definition = {
         id: "projectile_enemy_actoxi",
         eliminatable: true,
+        target: (_battle, self) => (self.state.field === null ? self.state.target : null),
         onTick(battle, self) {
             if (self.state.field !== null) {
                 return contact(battle, self, self.state.field, fog);
@@ -182,7 +184,14 @@ export function toxicFog(fog: Parameters["fog"]) {
                 },
             });
 
-            return field === null ? battle : contact(battle, identity.get(battle)!, field, fog);
+            if (field === null) {
+                return battle;
+            }
+
+            const current = identity.get(battle)!;
+            battle = projectileEvent.impact(battle, current, null);
+
+            return contact(battle, current, field, fog);
         },
     };
 
@@ -211,6 +220,6 @@ export function toxicFog(fog: Parameters["fog"]) {
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, ref(source));
     });
 }

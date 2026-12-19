@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { BattleRunner, SpineProjection } from "arkbattle-web/integration";
-import { appendEvents, defineEvent, emitEvent } from "arkbattle/core/battle/index.js";
+import { BattleRunner, BattleProjection } from "arkbattle-web/integration";
+import { defineContentEvent, emitContentEvent } from "arkbattle/core/battle/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import * as units from "arkbattle/core/unit/index.js";
+import { hasLayer, resolveType } from "arkbattle/core/unit/capability/layer/index.js";
 import { resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { attackStarted, skillStartupStarted, skillStartupEnded } from "arkbattle/content/common/actions/event.js";
@@ -36,9 +37,9 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const initial = runner.currentState();
-    const projection = new SpineProjection(initial, scenario.resolveSpineSkillSlot);
+    const projection = new BattleProjection(initial, scenario.resolveSpineSkillSlot);
     assert.deepEqual(
-        projection.frame(initial, 1).cues,
+        projection.spineFrame(initial, 1).cues,
         [],
         "initial units do not replay deployment",
     );
@@ -66,7 +67,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     const unitKey = `unit:${operator.ref.id}`;
     projection.ingest(deployed);
     projection.ingest(deployed); // the exact same tick cannot repeat its cues
-    const frame = projection.frame(deployed, 1);
+    const frame = projection.spineFrame(deployed, 1);
     assert.deepEqual(frame.cues, [{ type: "DEPLOYED", unitKey, timeSeconds: 0 }]);
     assert.equal(frame.timeSeconds, 1 / TICKS_PER_SECOND);
     assert.deepEqual(
@@ -83,43 +84,42 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
         null,
         "equipped skill mapping is available even while inactive",
     );
-    assert.deepEqual(projection.frame(deployed, 1).cues, []);
+    assert.deepEqual(projection.spineFrame(deployed, 1).cues, []);
 
     // Standard action/skill and typed attack events retain their same-tick order.
     // The exact Content key matters (another key with the same ID is ignored).
     const next = runner.stepOnce();
     const eventTime = next.tick / TICKS_PER_SECOND;
-    const id = operator.ref.id;
-    let events = emitEvent({ ...next, events: [] }, skillStartupStarted, { sourceUnitId: id });
-    events = appendEvents(events, [
-        { type: "SKILL_ACTIVATED", unitId: id, tick: next.tick },
-    ]);
-    events = emitEvent(events, skillStartupEnded, { sourceUnitId: id });
-    events = emitEvent(events, attackStarted, { sourceUnitId: id, targetUnitId: id });
-    events = emitEvent(events, defineEvent(attackStarted.id), {
-        sourceUnitId: id,
-        targetUnitId: id,
-    });
-    events = appendEvents(events, [
-        { type: "ACTION_RELEASED", sourceUnitId: id, tick: next.tick },
-        { type: "ACTION_FINISHED", sourceUnitId: id, tick: next.tick },
-        { type: "SKILL_ENDED", unitId: id, tick: next.tick },
-        { type: "ACTION_CANCELLED", sourceUnitId: id, tick: next.tick },
-        { type: "DAMAGE", targetUnitId: id, amount: 0, damageType: "TRUE", tick: next.tick },
-        { type: "UNIT_REMOVED", unitId: id, unit: operator, reason: "DEATH", tick: next.tick },
-    ]);
+    const startup = { host: operator.ref };
+    const execution = { host: operator.ref };
+    const activation = { host: operator.ref };
+    const { position } = operator;
+    const tick = next.tick;
+    const skillId = operator.skill.definition.id;
+    let events = emitContentEvent({ ...next, events: [] }, skillStartupStarted, { execution: startup });
+    events = { ...events, events: [...events.events, { type: "SKILL_ACTIVATED", activation, skillId, position, tick }] };
+    events = emitContentEvent(events, skillStartupEnded, { execution: startup });
+    events = emitContentEvent(events, attackStarted, { execution, target: operator.ref });
+    events = emitContentEvent(events, defineContentEvent(attackStarted.id), {});
+    events = { ...events, events: [...events.events,
+        { type: "ACTION_RELEASED", execution, triggerIndex: 0, tick },
+        { type: "ACTION_CANCELLED", execution: startup, tick },
+        { type: "SKILL_ENDED", activation, skillId, position, tick, end: "FINISHED" },
+        { type: "ACTION_CANCELLED", execution, tick },
+    ] };
+    events = units.remove(events, operator.ref, { reason: "DEATH", killer: null });
     projection.ingest(events);
     assert.deepEqual(
-        projection.frame(deployed, 0.5).cues,
+        projection.spineFrame(deployed, 0.5).cues,
         ["SKILL_STARTUP_STARTED", "SKILL_ACTIVATED", "SKILL_STARTUP_ENDED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]
             .map((type) => ({ type, unitKey, timeSeconds: eventTime }))
-            .concat([{ type: "REMOVED", unitKey, timeSeconds: eventTime, death: true }]),
+            .concat([{ type: "REMOVED", unitKey, timeSeconds: eventTime, death: true, definitionId: operator.definition.id, position, layer: hasLayer(operator) ? resolveType(operator) : null }]),
     );
-    assert.deepEqual(projection.frame(deployed, 0.5).cues, []);
+    assert.deepEqual(projection.spineFrame(deployed, 0.5).cues, []);
 
     projection.reset(events);
     assert.deepEqual(
-        projection.frame(events, 1).cues,
+        projection.spineFrame(events, 1).cues,
         [],
         "seek does not replay the selected tick's cues",
     );
@@ -128,7 +128,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
 test("Spine projection follows simulation time, catch-up movement and attack cues instead of render time", async () => {
     const scenario = await createSandboxScenario({ ...sandboxOptions, squad: ["char_208_melan"] });
     const runner = new BattleRunner(scenario.createInitialState());
-    const projection = new SpineProjection(runner.currentState(), scenario.resolveSpineSkillSlot);
+    const projection = new BattleProjection(runner.currentState(), scenario.resolveSpineSkillSlot);
     const anchor = runner.currentState();
     runner.enqueue({
         type: "DEPLOY_UNIT",
@@ -141,20 +141,20 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
     for (const state of batch.stepped) {
         projection.ingest(state);
     }
-    const first = projection.frame(runner.previousState(), batch.alpha);
+    const first = projection.spineFrame(runner.previousState(), batch.alpha);
     assert.equal(first.timeSeconds, (runner.currentState().tick + batch.alpha) / TICKS_PER_SECOND);
     assert.equal(first.cues.filter((cue) => cue.type === "DEPLOYED").length, 1);
 
     runner.setPaused(true);
     const frozen = runner.advanceRealTime(0.075);
     assert.equal(
-        projection.frame(runner.previousState(), frozen.alpha).timeSeconds,
+        projection.spineFrame(runner.previousState(), frozen.alpha).timeSeconds,
         first.timeSeconds,
     );
     const stepped = runner.stepOnce();
     projection.ingest(stepped);
     assert.equal(
-        projection.frame(runner.previousState(), 1).timeSeconds,
+        projection.spineFrame(runner.previousState(), 1).timeSeconds,
         stepped.tick / TICKS_PER_SECOND,
     );
 
@@ -163,7 +163,7 @@ test("Spine projection follows simulation time, catch-up movement and attack cue
     for (let i = 0; i < 420 && !(sawMovingEnemy && sawAttack); i++) {
         const state = runner.stepOnce();
         projection.ingest(state);
-        const frame = projection.frame(runner.previousState(), 1);
+        const frame = projection.spineFrame(runner.previousState(), 1);
         const enemy = [...units.all(state)].find(
             (unit) => unit.side?.value === "ENEMY",
         );
@@ -196,9 +196,10 @@ test("SandboxController forwards paused command steps, clears stale Spine cues o
         handlers.onDirectionConfirm("LEFT");
     };
     const animationFrame = () =>
-        controller.spineProjection.frame(controller.runner.previousState(), 1);
+        controller.projection.spineFrame(controller.runner.previousState(), 1);
     deploy("char_208_melan");
-    const firstId = unitFor(controller.currentState(), "char_208_melan").ref.id;
+    const deployed = unitFor(controller.currentState(), "char_208_melan");
+    const firstId = deployed.ref.id;
     const first = animationFrame();
     assert.equal(first.cues[0].type, "DEPLOYED");
     assert.equal(first.units.find((unit) => unit.unitKey === `unit:${firstId}`).skillSlot, 0);
@@ -212,6 +213,9 @@ test("SandboxController forwards paused command steps, clears stale Spine cues o
             unitKey: `unit:${firstId}`,
             timeSeconds: 1 / TICKS_PER_SECOND,
             death: false,
+            position: deployed.position,
+            layer: hasLayer(deployed) ? resolveType(deployed) : null,
+            definitionId: deployed.definition.id,
         },
     );
 

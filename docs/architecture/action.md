@@ -97,7 +97,7 @@ Combat 固定入口的 Unit 与已有执行候选。对每个宿主先推进原�
 
 攻击轮必须明确主类型 `hitType: "PHYSICAL" | "ARTS" | null`：便捷 create 由定义声明，createPrepared／createRelease 的 prepare 结果确定本轮类型，替代型与弹药工厂转交该结果。攻击模板在 Core 成功登记 Execution 后的同步 onStart（非首次时间轴推进）按 [Offense 命中率](capability.md) 抽样并发布本轮 attackHit；未登记不抽样，null 主类型不抽样并记 HIT。回调通过 roundHit 读取已发布样本，同一轮所有相关输出／发射使用该样本，不根据最终伤害类型重抽。具体治疗、纯资源和无物法主攻击使用 null 主类型。
 
-攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先为按世界 Tick 表达周期的冷却补偿不足一 Tick 的余量。DELTA 的周期以本地 Tick 表达，跳过此补偿。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录来源与首个目标，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
+攻击在 prepare 完成后采样原冷却就绪时刻，首次推进先为按世界 Tick 表达周期的冷却补偿不足一 Tick 的余量。DELTA 的周期以本地 Tick 表达，跳过此补偿。绑定目标的攻击接着通过 [Content Event](event.md#content-event) 的 `attackStarted` Key 记录本轮 `execution` 与首个目标 `target`，来源为 `execution.host`，随后执行具体 onStart。实际 `output` 由内容提供，通过[资源操作](resource.md)执行，弹道使用独立 Projectile 生命周期。面向由具体程序调用 [Facing](capability.md#facing)；通用 Action 不推断转向。
 
 [替代型攻击组合器](../../packages/battle/src/content/common/actions/replacement.ts)用于常规强力击：普通与强化行为共用一个持久 Action、冷却、执行槽及跨轮会话。Skill 声明 `trigger: "CONTENT"`（从玩家视角仍为自动发动）；在真实攻击机会的 prepare 中尝试发动，资格使用 `canStart` 与强化行为显式提供的纯目标存在查询，不以普通攻击的范围或排序代替。激活拒绝时只准备普通行为；成功后才以强化行为选敌及采样时序，强化目标不必与普通目标相同。支付后重读原 Activation Ref 和攻击前置资格，准备程序返回后再次核对；若无法登记 Execution，当场结束已支付的原轮，不启动普通攻击或返还 SP。成功登记后，本轮行为按已采样的 Activation Ref 固定，Action 正常完成或取消均结束该轮 Activation；释放时仍受其阻回规则，弹道独立。仅共享实际替代同一攻击机会的行为，不用于慕斯的无 Activation 追加、独立施法或长期模式切换。
 
@@ -119,7 +119,7 @@ Trigger 是时间轴中带类型的有序触发点。攻击额外要求首先 RE
 
 四个 Hook 共用 `Hook<Context, void>`，上下文携带宿主 `source` 和本轮精确引用 `execution`。各阶段进入时独立固定候选 ID，按优先级逐项回查最新登记。当前阶段新增的 ID 不补扫，已撤销的候选跳过，前一阶段对后一阶段的增删立即生效。每项调用前与阶段之间都检查宿主和原轮次仍为 ACTIVE。同一行动重启也不能续接旧轮。Hook 通过 `actions.cancel` 直接中断本轮，后续候选、阶段和同帧余段随即停止，协议不追加恢复时间。宿主失效时仍存活的本轮按 `SOURCE_ABSENT` 取消。
 
-每个 `RELEASE` 依次派发 `beforeRelease`、`releaseAttempt`，再运行攻击模板的可选回调 `onRelease`。仍有效时记录 `ACTION_RELEASED` 并派发 `released`，随后读取最新执行载荷，调用 `output` 和可选的 `afterOutput`。Skill 在 `released` 登记 ACTION 回复，Action 本身不读取 Skill。成功释放前取消不会触发回复，释放通知期间取消会阻止输出，保留已经发生的释放事件与回复。
+每个 `RELEASE` 依次派发 `beforeRelease`、`releaseAttempt`，再运行攻击模板的可选回调 `onRelease`。仍有效时以同一 ExecutionRef 和本次 `triggerIndex` 记录 `ACTION_RELEASED` 并派发 `released`，随后读取最新执行载荷，调用 `output` 和可选的 `afterOutput`。Skill 在 `released` 登记 ACTION 回复，Action 本身不读取 Skill。成功释放前取消不会触发回复，释放通知期间取消会阻止输出，保留已经发生的释放事件与回复。
 
 每次 `output` 进入前，攻击模板已确认宿主与本轮 Execution 仍为 ACTIVE，可直接读取当前宿主。输出中发生可能同步改变状态的操作后，具体程序按后续业务资格重新读取；逐目标处理不将前一目标的宿主或执行样本作为后继资格。
 

@@ -1,6 +1,7 @@
 import type { EraseCallbacks } from "../../../common/callback.js";
 import type { Ref } from "../../../common/ref.js";
-import { appendEvents, type State as BattleState } from "../../../battle/state.js";
+import { emitCoreEvent } from "../../../battle/event.js";
+import type { State as BattleState } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
 import { setRateContribution, removeRateContribution } from "../../../effect/operations.js";
 import { ref, type Effect } from "../../../effect/effect.js";
@@ -69,15 +70,12 @@ export function create<S extends State>(input: Input<S>): Definition<S> {
 
 function registerBurst(battle: BattleState, self: Burst): BattleState {
     const host = self.ref.host.get(battle)!;
-    battle = appendEvents(battle, [
-        {
-            type: "ELEMENTAL_BURST",
-            unitId: host.ref.id,
-            elementType: self.state.type,
-            position: host.position,
-            tick: battle.tick,
-        },
-    ]);
+    battle = emitCoreEvent(battle, {
+        type: "ELEMENTAL_BURST",
+        unit: self.ref.host,
+        elementType: self.state.type,
+        position: host.position,
+    });
 
     return dispatch(battle, self.ref.host, burstStarted, self);
 }

@@ -18,6 +18,7 @@ import {
     canReceiveHp,
     type Vitality,
 } from "../../../../../../core/unit/capability/vitality/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { S1 } from "../parameters.js";
 import type { Ulpianus } from "../unit.js";
@@ -46,6 +47,7 @@ function near(source: Ulpianus, target: Unit, point: Vec2) {
 function hit(battle: State, self: projectiles.Projectile<Net>, skill: S1) {
     const identity = ref(self);
     const { source, target, attackHit } = self.state;
+    battle = projectileEvents.impact(battle, self, target);
     battle = damage.deal(
         battle,
         damage.createRequest({
@@ -127,6 +129,7 @@ export function createNet(skill: S1, onStop: (battle: State, execution: Ref<Exec
     const definition: Definition = {
         id: "projectile_chr_ulpia_s1",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { source, target, link } = self.state;
@@ -204,6 +207,9 @@ export function createNet(skill: S1, onStop: (battle: State, execution: Ref<Exec
             },
         });
 
-        return { state: projectiles.add(created.state, created.value), value: ref(created.value) };
+        return {
+            state: projectileEvents.launch(created.state, created.value, source),
+            value: ref(created.value),
+        };
     };
 }

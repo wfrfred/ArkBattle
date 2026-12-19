@@ -6,6 +6,7 @@ import { secondsToTicks, perSecondToPerTick } from "../../../core/tick.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import type { Host } from "../common/attack.js";
 
@@ -23,6 +24,7 @@ const tether: projectiles.Definition<Link, Capabilities> & projectiles.Eliminata
     {
         id: "projectile_enemy_sgrobh_1",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const { source, target, power, attackHit, detachAt } = self.state;
             if (!canReceiveHp(battle, target)) {
@@ -62,6 +64,7 @@ const tether: projectiles.Definition<Link, Capabilities> & projectiles.Eliminata
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, target, position);
             const owner = source.get(battle);
 
             return damage.deal(
@@ -105,5 +108,8 @@ export function launch(
         },
     });
 
-    return { state: projectiles.add(created.state, created.value), value: ref(created.value) };
+    return {
+        state: projectileEvent.launch(created.state, created.value, ref(source)),
+        value: ref(created.value),
+    };
 }

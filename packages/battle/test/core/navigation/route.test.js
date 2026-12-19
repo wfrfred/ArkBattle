@@ -258,6 +258,22 @@ test("TRACE holds its registered tile and control after arrival until explicitly
     assert.equal(route.ref(route.activeContext(get(state, 0))), route.ref(current(state)));
 });
 
+test("consecutive spatial checkpoints publish both presence edges in the same tick", () => {
+    let state = battle([creation(plan([wait(9)]))]);
+    const host = units.ref(get(state, 0));
+    const start = state.events.length;
+    const tick = state.tick;
+    state = update(state, host, route.reassign(route.ref(current(state)), plan([
+        { type: "DISAPPEAR" },
+        { type: "APPEAR", position: [3, 0], offset: [0.25, 0] },
+        wait(4),
+    ])));
+    assert.deepEqual(state.events.slice(start), [
+        { type: "UNIT_DISAPPEARED", unit: host, tick, position: [0, 0] },
+        { type: "UNIT_APPEARED", unit: host, tick, position: [3.25, 0] },
+    ]);
+});
+
 test("Main EXIT ends the Unit lifetime once independently of both other route layers, while MOVE keeps it present", () => {
     const exits = [];
     const observeExit = {
@@ -282,9 +298,8 @@ test("Main EXIT ends the Unit lifetime once independently of both other route la
     const exitTick = state.tick;
     state = step(state, []);
     assert.equal(get(state, 0), undefined);
-    assert.deepEqual(state.events.filter(event => event.type === "UNIT_REMOVED")
-        .map(({ type, unitId, tick, reason }) => ({ type, unitId, tick, reason })), [
-        { type: "UNIT_REMOVED", unitId: host.id, tick: exitTick, reason: "EXIT" },
+    assert.deepEqual(state.events.filter(event => event.type === "UNIT_REMOVED"), [
+        { type: "UNIT_REMOVED", unit: host, definitionId: "traveller", side: null, layer: null, position: [3, 0], tick: exitTick, reason: "EXIT" },
     ]);
     state = step(state, []);
     assert.equal(state.events.some(event => event.type === "UNIT_REMOVED" && event.reason === "EXIT"), false);

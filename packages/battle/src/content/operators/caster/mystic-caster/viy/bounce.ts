@@ -8,6 +8,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js"
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { all } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import type { Combat, Shot } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -30,6 +31,7 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S3" }>, comb
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_veen_s3",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { host, target, hits, remaining, selectionSource, readyAt } = self.state;
@@ -49,6 +51,7 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S3" }>, comb
                 return battle;
             }
             if (canReceiveHp(battle, target)) {
+                battle = projectileEvent.impact(battle, self, target, position);
                 battle = combat.contact(
                     battle,
                     host,
@@ -126,6 +129,6 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S3" }>, comb
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, host);
     };
 }

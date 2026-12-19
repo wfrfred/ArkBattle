@@ -114,7 +114,7 @@ test("Fang S1 makes two separate releases on the same target and grants extra DP
         hits.push(...state.events.filter(event => event.type === "DAMAGE"));
     }
     assert.equal(releases.length, 4);
-    assert.deepEqual(hits.map(hit => hit.targetUnitId), [enemy.ref.id, enemy.ref.id, fragile.ref.id]);
+    assert.deepEqual(hits.map(hit => hit.target), [enemy.ref, enemy.ref, fragile.ref]);
     assert.ok(hits[1].tick > hits[0].tick);
     assert.equal(state.deployment.dp.balance, 4);
 });
@@ -136,7 +136,7 @@ test("Fang S2 immediately attacks up to her block capacity, then restores normal
     assert.equal(blocker.resolveCapacity(current.definition.blocker, current.blocker), p.attributes.blockCapacity + 2);
     state = advanceUntil(state, s => s.events.some(event => event.type === "DAMAGE"), 35);
     const hits = state.events.filter(event => event.type === "DAMAGE");
-    assert.deepEqual(new Set(hits.map(hit => hit.targetUnitId)), new Set([first.ref.id, second.ref.id, third.ref.id]));
+    assert.deepEqual(new Set(hits.map(hit => hit.target)), new Set([first.ref, second.ref, third.ref]));
 
     state = advanceTo(state, p.skill.durationTicks + 1);
     const final = fang.ref.get(state);

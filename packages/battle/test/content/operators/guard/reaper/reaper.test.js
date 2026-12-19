@@ -21,7 +21,7 @@ test("Reaper clears cooldown only when the first strike finds no targets", () =>
     function replaceAfterMiss(state) {
         const outside = update(state, victim.ref, setPosition([6, 1]));
         const cancelled = advanceUntil(outside, current => current.events.some(event =>
-            event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.ref.id), 20);
+            event.type === "ACTION_CANCELLED" && event.execution.host === host.ref), 20);
         return target(cancelled, [3, 1]).state;
     }
 

@@ -29,7 +29,7 @@ import { tables } from "../../../../helpers/tables.js";
 const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const config = overrides => resolve({ ...profile, ...overrides }, tables);
 const hp = (state, ref) => ref.get(state).vitality.health.hp;
-const release = (state, ref) => state.events.some(e => e.type === "ACTION_RELEASED" && e.sourceUnitId === ref.id);
+const release = (state, ref) => state.events.some(e => e.type === "ACTION_RELEASED" && e.execution.host === ref);
 const hit = (state, target, type = "PHYSICAL", attackHit = null, options = null) => {
     const request = damage.createRequest({ source: null, target, applyWay: "MELEE", attackHit,
         parameters: { type, attack: { power: 1000 } } });

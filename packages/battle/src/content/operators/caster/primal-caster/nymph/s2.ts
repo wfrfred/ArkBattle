@@ -17,6 +17,7 @@ import { living, type Vitality } from "../../../../../core/unit/capability/vital
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hole } from "../../../../terrain/definition.js";
 import { selectTargets } from "../attack.js";
@@ -85,6 +86,7 @@ function createProjectile(skill: Skill, soul: Parameters["soul"]) {
         projectile.Eliminatable["definition"] = {
         id: "projectile_chr_nymph_s2",
         eliminatable: true,
+        target: (_battle, self) => (self.state.stopAt === null ? self.state.target : null),
         onTick(battle, self) {
             const { source, target, stopAt } = self.state;
             const identity = ref(self);
@@ -126,6 +128,9 @@ function createProjectile(skill: Skill, soul: Parameters["soul"]) {
             if (!victim || !living(victim)) {
                 return battle;
             }
+
+            battle = projectileEvent.impact(battle, self, target, progress.position);
+
             if (!hasProfession(victim) && hasRoute(victim)) {
                 battle = effects.install(battle, ref(victim), fear, {
                     source,
@@ -151,6 +156,7 @@ function createProjectile(skill: Skill, soul: Parameters["soul"]) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const targets = all(battle)
                 .filter(targeting.damage(owner)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
@@ -229,7 +235,7 @@ export function createS2(
                 },
             });
 
-            return projectile.add(initialized.state, initialized.value);
+            return projectileEvent.launch(initialized.state, initialized.value, host);
         },
         onEnd: (battle, _host, self, _action, end) =>
             paidCast.endActivation(battle, self.state.round.data.activation, end),

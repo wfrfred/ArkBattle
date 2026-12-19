@@ -86,13 +86,13 @@ test("Olga samples nearby elite enemies for its allied profession aura and S1 lo
     state = modify(state, source.ref, p.skill.cost, false).state;
     const first = hit(state);
     const firstHit = first.events.find(damage);
-    assert.equal(firstHit.targetUnitId, higher.ref.id);
+    assert.equal(firstHit.target, higher.ref);
     near(firstHit.amount, p.attributes.attack * (1 + full) * p.skill.scale * p.unblockedScale);
 
     const later = elite(first, [3, 1], 1000);
     const second = hit(later.state);
     const secondHit = second.events.find(damage);
-    assert.equal(secondHit.targetUnitId, higher.ref.id);
+    assert.equal(secondHit.target, higher.ref);
     assert.equal(secondHit.tick - firstHit.tick, 7);
 
     state = second;
@@ -104,7 +104,7 @@ test("Olga samples nearby elite enemies for its allied profession aura and S1 lo
     state = advanceTo(state, state.tick + 4);
     near(atk(state, ally.ref), 10 * (1 + full));
     state = hit(state);
-    assert.equal(state.events.find(damage).targetUnitId, rear.ref.id);
+    assert.equal(state.events.find(damage).target, rear.ref);
 });
 
 test("Olga S2 expands detection and transfers only its taunt while the earlier sluggish survives", () => {
@@ -117,12 +117,12 @@ test("Olga S2 expands detection and transfers only its taunt while the earlier s
     near(atk(active.state, source.ref), p.attributes.attack * (1 + p.skill.attack + total));
 
     let state = hit(active.state);
-    assert.equal(state.events.find(damage).targetUnitId, first.ref.id);
+    assert.equal(state.events.find(damage).target, first.ref);
     assert.equal(taunt(state, first.ref), p.skill.taunt);
     assert.ok(slow(state, first.ref));
     const second = elite(state, [3, 1], 300);
     state = hit(second.state);
-    assert.equal(state.events.find(damage).targetUnitId, second.ref.id);
+    assert.equal(state.events.find(damage).target, second.ref);
     assert.equal(taunt(state, first.ref), 0);
     assert.equal(taunt(state, second.ref), p.skill.taunt);
     assert.ok(slow(state, first.ref));
@@ -130,7 +130,7 @@ test("Olga S2 expands detection and transfers only its taunt while the earlier s
 
     const firstOnSecond = state.events.find(damage).tick;
     state = hit(state);
-    assert.equal(state.events.find(damage).targetUnitId, second.ref.id);
+    assert.equal(state.events.find(damage).target, second.ref);
     state = advanceTo(state, firstOnSecond + p.skill.debuffTicks + 1);
     assert.equal(taunt(state, second.ref), 0);
     assert.ok(slow(state, second.ref));
@@ -157,6 +157,6 @@ test("Olga S2 keeps the previous taunt when the next strike is blocked or lethal
     assert.equal(taunt(blocked, first.ref), p.skill.taunt);
 
     const lethal = hit(second.state);
-    assert.equal(lethal.events.find(damage).targetUnitId, second.ref.id);
+    assert.equal(lethal.events.find(damage).target, second.ref);
     assert.equal(taunt(lethal, first.ref), p.skill.taunt);
 });

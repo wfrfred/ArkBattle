@@ -4,6 +4,7 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 
 interface Charge {
     readonly source: Ref<Unit & Offense>;
@@ -27,6 +28,7 @@ export function createCharge(attackScale: number): projectiles.Definition<Charge
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, target, target.get(battle)!.position);
             const owner = source.get(battle);
             const request = damage.createRequest({
                 source: owner?.lifecycle === "ACTIVE" ? source : null,

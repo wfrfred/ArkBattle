@@ -11,6 +11,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js"
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { all, type Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import { initial, otherOperator, type Bard } from "../trait.js";
 import type { Parameters } from "./parameters.js";
 
@@ -100,6 +101,8 @@ function projectile(host: Ref<Bard>, dust: Dust, orbit: Orbit): projectiles.Defi
 
                 battle = projectiles.update(battle, ref(self), { state: { angle, radius, ready } });
 
+                battle = projectileEvents.impact(battle, self, ref(target), position);
+
                 return damage.deal(
                     battle,
                     damage.createRequest({
@@ -140,6 +143,7 @@ function projectile(host: Ref<Bard>, dust: Dust, orbit: Orbit): projectiles.Defi
                     });
                 }
 
+                battle = projectileEvents.impact(battle, self, ref(target), position);
                 const applied = effects.install(battle, ref(target), mark, {
                     ...initial(host, []),
                     expiration: effects.duration(dust.durationTicks),
@@ -204,7 +208,7 @@ export function launch(battle: State, host: Ref<Bard>, dust: Dust, orbit: Orbit)
                     side: "ALLY",
                     state: { angle, radius: orbit.radius, ready: state.tick },
                 });
-                state = projectiles.add(particle.state, particle.value);
+                state = projectileEvents.launch(particle.state, particle.value, host);
                 particles.push(ref(particle.value));
             }
 

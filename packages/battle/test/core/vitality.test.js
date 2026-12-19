@@ -219,7 +219,7 @@ test("HP-08: Health protection commits before its consequences and preserves the
     assert.deepEqual(protectedHit.value.application, {
         before: { hp: 100, minusHp: 0 }, after: { hp: 10, minusHp: 0 }, hpLoss: 90, minusHpGain: 0,
     });
-    assert.deepEqual(protectedHit.state.events.map(({ type, amount }) => [type, amount]), [
+    assert.deepEqual(protectedHit.state.events.slice(state.events.length).map(({ type, amount }) => [type, amount]), [
         ["DAMAGE", 90],
         ["HEAL", 10],
     ]);

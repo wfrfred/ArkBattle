@@ -9,6 +9,7 @@ import { isPresent } from "../../../core/unit/capability/presence/index.js";
 import { canReceiveHp, living } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 
 interface Shell {
     readonly selectionSource: Unit & Sided;
@@ -29,6 +30,7 @@ const shell: projectiles.Definition<Shell> = {
             return battle;
         }
 
+        battle = projectileEvent.impact(battle, self, null);
         const { selectionSource, cachedAttack, attackHit } = self.state;
         const launcher = ref(selectionSource);
         const source = launcher.get(battle) ?? selectionSource;
@@ -82,5 +84,5 @@ export const launchShell: AttackDefinition<Sided & Offense>["output"] = (battle,
         },
     });
 
-    return projectiles.add(created.state, created.value);
+    return projectileEvent.launch(created.state, created.value, host);
 };

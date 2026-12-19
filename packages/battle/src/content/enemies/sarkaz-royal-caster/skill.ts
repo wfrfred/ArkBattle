@@ -16,6 +16,8 @@ import { isPresent } from "../../../core/unit/capability/presence/index.js";
 import { living, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
+import * as tracking from "../../common/projectiles/tracking.js";
 import { towards } from "../../common/projectiles/motion.js";
 import type { Host } from "../common/attack.js";
 import * as elemental from "../common/elemental-damage.js";
@@ -49,6 +51,7 @@ export function createSpecial({
 }: Parameters) {
     const line: projectiles.Definition<Link> = {
         id: "projectile_enemy_dwlock_line",
+        target: tracking.target,
         onTick(battle, self) {
             const { host, target, execution, attackHit, expiresAt, nextHit } = self.state;
             const identity = ref(self);
@@ -80,6 +83,10 @@ export function createSpecial({
 
             if (!hit) {
                 return battle;
+            }
+
+            if (nextHit === null) {
+                battle = projectileEvent.impact(battle, self, target, motion.position);
             }
 
             return damage.deal(
@@ -115,6 +122,7 @@ export function createSpecial({
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const targets = all(battle)
                 .filter(targeting.damage(source)(battle))
                 .filter(targeting.inCategories(["DEFAULT"]))
@@ -213,7 +221,7 @@ export function createSpecial({
                         round: { ...round, data: { line: ref(shot.value) } },
                     });
 
-                    return projectiles.add(battle, shot.value);
+                    return projectileEvent.launch(battle, shot.value, host);
                 }
 
                 const shot = projectiles.initialize(battle, {

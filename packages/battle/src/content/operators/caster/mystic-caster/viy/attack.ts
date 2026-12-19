@@ -12,6 +12,7 @@ import {
     roundHit,
     type SingleAttackTiming,
 } from "../../../../common/actions/attack.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../common/targeting.js";
 import { candidates, timing } from "../attack.js";
@@ -97,7 +98,15 @@ function projectile(id: string, combat: Combat, count: number) {
 
             return reason === "ELIMINATED" || !canReceiveHp(battle, target)
                 ? battle
-                : combat.contact(battle, source, target, snapshot, count, count, "RANGED");
+                : combat.contact(
+                      projectileEvent.impact(battle, self, target),
+                      source,
+                      target,
+                      snapshot,
+                      count,
+                      count,
+                      "RANGED",
+                  );
         },
     );
 }

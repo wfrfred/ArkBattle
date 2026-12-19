@@ -32,7 +32,7 @@ test("S1 flies to distinct targets and revisits an earlier target only when no n
         state = step(state, []);
         hits.push(...state.events.filter(event => event.type === "DAMAGE"));
     }
-    assert.deepEqual(hits.map(event => event.targetUnitId), [a.ref.id, b.ref.id, a.ref.id]);
+    assert.deepEqual(hits.map(event => event.target), [a.ref, b.ref, a.ref]);
     assert.ok(hits[1].tick > hits[0].tick + 1);
 });
 

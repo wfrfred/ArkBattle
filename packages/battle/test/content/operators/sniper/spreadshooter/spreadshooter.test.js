@@ -23,7 +23,7 @@ test("Spreadshooters reselect at release, scale the near strip and reset cooldow
     const damage = state.events.filter(e => e.type === "DAMAGE");
 
     assert.equal(damage.length, 3);
-    const amount = target => damage.find(e => e.targetUnitId === target.id).amount;
+    const amount = target => damage.find(e => e.target === target).amount;
     near(amount(first.ref), p.attributes.attack * p.trait.scale);
     near(amount(far.ref), p.attributes.attack);
     near(amount(air.ref), p.attributes.attack * p.trait.scale);

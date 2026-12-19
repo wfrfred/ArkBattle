@@ -7,6 +7,7 @@ import * as actions from "../../../core/unit/capability/action/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import { deal } from "../common/elemental-damage.js";
 import type { Parameters } from "./parameters.js";
@@ -22,6 +23,7 @@ export interface Link extends tracking.State {
 export function lasso({ hitTicks, scale, burn }: Parameters["fire"]): projectile.Definition<Link> {
     return {
         id: "projectile_enemy_cnvsax",
+        target: tracking.target,
         onTick(battle, self) {
             const { source, target, cast, nextHit, attackHit } = self.state;
             const owner = source.get(battle);
@@ -37,6 +39,8 @@ export function lasso({ hitTicks, scale, burn }: Parameters["fire"]): projectile
                 if (!progress.reached) {
                     return projectile.update(battle, ref(self), { position: progress.position });
                 }
+
+                battle = projectileEvent.impact(battle, self, target, receiver.position);
             } else if (battle.tick < nextHit) {
                 return projectile.update(battle, ref(self), { position: receiver.position });
             }

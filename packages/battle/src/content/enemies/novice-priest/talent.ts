@@ -6,6 +6,7 @@ import type { Sided } from "../../../core/unit/capability/classification/index.j
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { deathProjectile } from "../common/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
@@ -28,6 +29,7 @@ export function blessing({ healRadius, healScale }: Parameters) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { selector, power } = self.state;
             const targets = all(battle)
                 .filter(
@@ -78,7 +80,7 @@ export function blessing({ healRadius, healScale }: Parameters) {
                 side: source.side.value,
                 state,
             });
-            battle = projectiles.add(created.state, created.value);
+            battle = projectileEvent.launch(created.state, created.value, ref(source));
         }
 
         return battle;

@@ -45,12 +45,12 @@ test("S1 adds elemental HP damage only if necrosis recovery preceded this hit", 
     state = chargeAndRequest(state,source.ref,100);
     state = advanceUntil(state,current => getRecovery(victim.ref.get(current)) !== null,60);
     const firstTick = state.tick;
-    const firstHit = state.events.filter(event => event.targetUnitId === victim.ref.id && event.type === "DAMAGE");
+    const firstHit = state.events.filter(event => event.target === victim.ref && event.type === "DAMAGE");
     assert.deepEqual(firstHit.map(event => event.damageType),["ARTS"]);
     state = advanceUntil(state,current => current.events.some(event =>
-        event.targetUnitId === victim.ref.id && event.type === "DAMAGE" && event.damageType === "ARTS" && event.tick >= firstTick), 100);
-    const arts = state.events.filter(event => event.targetUnitId === victim.ref.id && event.type === "DAMAGE" && event.damageType === "ARTS").at(-1);
-    const hit = state.events.filter(event => event.targetUnitId === victim.ref.id && event.type === "DAMAGE" && event.tick === arts.tick);
+        event.target === victim.ref && event.type === "DAMAGE" && event.damageType === "ARTS" && event.tick >= firstTick), 100);
+    const arts = state.events.filter(event => event.target === victim.ref && event.type === "DAMAGE" && event.damageType === "ARTS").at(-1);
+    const hit = state.events.filter(event => event.target === victim.ref && event.type === "DAMAGE" && event.tick === arts.tick);
     assert.deepEqual(hit.map(event => event.damageType), ["ELEMENTAL","ARTS"]);
     near(hit[0].amount, arts.amount * config.skill.elementalScale);
 });
@@ -62,9 +62,9 @@ test("S2 launches at two distinct enemies and only the necrosis target receives 
     const second = target(first.state,[2,1],{elemental:elemental(enemyBursts),layer:{type:"AIR"}});
     let state = injure(second.state,first.ref,1000);
     state = chargeAndRequest(state,source.ref,100);
-    state = advanceUntil(state,current => current.events.some(event => event.targetUnitId === second.ref.id && event.type === "DAMAGE"),60);
+    state = advanceUntil(state,current => current.events.some(event => event.target === second.ref && event.type === "DAMAGE"),60);
     const hits = state.events.filter(event => event.type === "DAMAGE");
-    assert.deepEqual(hits.filter(event => event.targetUnitId === first.ref.id).map(event=>event.damageType),["ELEMENTAL","ARTS"]);
-    assert.deepEqual(hits.filter(event => event.targetUnitId === second.ref.id).map(event=>event.damageType),["ARTS"]);
-    assert.ok(!state.events.some(event=>event.type==="ELEMENTAL_INJURY" && event.targetUnitId===second.ref.id));
+    assert.deepEqual(hits.filter(event => event.target === first.ref).map(event=>event.damageType),["ELEMENTAL","ARTS"]);
+    assert.deepEqual(hits.filter(event => event.target === second.ref).map(event=>event.damageType),["ARTS"]);
+    assert.ok(!state.events.some(event=>event.type==="ELEMENTAL_INJURY" && event.target===second.ref));
 });

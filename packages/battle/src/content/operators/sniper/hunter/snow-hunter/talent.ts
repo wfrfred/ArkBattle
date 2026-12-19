@@ -17,6 +17,8 @@ import { hasSide } from "../../../../../core/unit/capability/classification/inde
 import { hasRange } from "../../../../../core/unit/capability/range/index.js";
 import { hasOccupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
+import * as tracking from "../../../../common/projectiles/tracking.js";
 import { targets } from "../targeting.js";
 import type { Parameters } from "./parameters.js";
 
@@ -39,6 +41,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_snhunt_animal",
         eliminatable: true,
+        target: tracking.target,
         onTick: (battle, self) =>
             battle.tick < self.state.impactTick
                 ? battle
@@ -49,6 +52,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, target, target.get(battle)!.position);
             battle = applyColdForEnemy(battle, target, source, talent.coldTicks);
 
             if (!canReceiveHp(battle, target)) {
@@ -115,7 +119,10 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                 },
             );
 
-            return { state: projectiles.add(shot.state, shot.value), value: undefined };
+            return {
+                state: projectileEvent.launch(shot.state, shot.value, ref(source)),
+                value: undefined,
+            };
         },
     });
 }

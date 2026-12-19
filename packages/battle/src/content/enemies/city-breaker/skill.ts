@@ -11,6 +11,8 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
+import * as tracking from "../../common/projectiles/tracking.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
 import type { Parameters } from "./parameters.js";
@@ -51,6 +53,7 @@ export function choose(
 export function createSpecial({ rangeRadius, cooldownTicks, scale }: Parameters) {
     const missile: projectiles.Definition<Missile> = {
         id: "projectile_enemy_uareap_skill",
+        target: tracking.target,
         onTick(battle, self) {
             const { target, impactTick } = self.state;
             const identity = ref(self);
@@ -66,6 +69,7 @@ export function createSpecial({ rangeRadius, cooldownTicks, scale }: Parameters)
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { launcher, power, attackHit } = self.state;
             const host = ref(launcher);
             const targets = all(battle)
@@ -173,7 +177,7 @@ export function createSpecial({ rangeRadius, cooldownTicks, scale }: Parameters)
                     },
                 });
 
-                return projectiles.add(shot.state, shot.value);
+                return projectileEvent.launch(shot.state, shot.value, host);
             },
             onEnd: (battle, _host, _self, action) => resetCooldown(battle, action),
         }),

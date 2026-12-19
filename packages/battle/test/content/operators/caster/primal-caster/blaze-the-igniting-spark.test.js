@@ -43,7 +43,7 @@ function setup(skillIndex, module = null) {
     return { ...placeOperator(battle(), create(p), [2, 1]), p };
 }
 const hp = (s, h) => h.get(s).vitality.health.hp;
-const hits = (s, h) => s.events.filter((e) => e.type === "DAMAGE" && e.targetUnitId === h.id);
+const hits = (s, h) => s.events.filter((e) => e.type === "DAMAGE" && e.target === h);
 const armor = (s, h) => effects.forHost(s, h).find(isBarrier)?.state.amount;
 const activation = (s, h) => h.get(s).skill.activation;
 function hurt(s, h, power, type = "TRUE", source = null) {

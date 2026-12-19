@@ -43,6 +43,7 @@ import * as attack from ${module("../content/common/actions/attack")};
 import * as timed from ${module("../content/common/actions/timed")};
 import * as replacement from ${module("../content/common/actions/replacement")};
 import type * as timeline from ${module("../content/common/actions/timeline")};
+import { emitCoreEvent } from ${module("battle/event")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
@@ -735,27 +736,44 @@ const startup: runtime.Input = {
 runtime.initialize(startup);
 
 // Content events use explicit typed keys, while Battle stores a heterogeneous erased event list.
-type CuePayload = { readonly unitId: number; readonly charges: number };
-const cueKey = runtime.defineEvent<CuePayload>('test/cue');
-const textKey = runtime.defineEvent<{ readonly text: string }>('test/cue');
+type CuePayload = { readonly unit: Ref<Unit>; readonly charges: number };
+const cueKey = runtime.defineContentEvent<CuePayload>('test/cue');
+const textKey = runtime.defineContentEvent<{ readonly text: string }>('test/cue');
 cueKey satisfies runtime.ContentEventKey<CuePayload>;
-const cueState = runtime.emitEvent(battle, cueKey, { unitId: 0, charges: 2 });
-runtime.emitEvent(cueState, textKey, { text: 'second key' });
+const cueState = runtime.emitContentEvent(battle, cueKey, { unit: owner, charges: 2 });
+runtime.emitContentEvent(cueState, textKey, { text: 'second key' });
 // @ts-expect-error the key alone determines the payload type.
-runtime.emitEvent(battle, cueKey, { unitId: 0, charges: 'wrong' });
+runtime.emitContentEvent(battle, cueKey, { unit: owner, charges: 'wrong' });
 // @ts-expect-error differently typed keys cannot be interchanged.
-runtime.emitEvent(battle, textKey, { unitId: 0, charges: 2 });
+runtime.emitContentEvent(battle, textKey, { unit: owner, charges: 2 });
 // @ts-expect-error widening the payload parameter would let emission bypass its actual contract.
 const erasedKey: runtime.ContentEventKey<object> = cueKey;
 // @ts-expect-error primitive payloads are not Content Event objects.
-runtime.defineEvent<number>('not-an-object');
+runtime.defineContentEvent<number>('not-an-object');
 // @ts-expect-error a diagnostic name is not a typed key identity.
-runtime.emitEvent(battle, { id: 'test/cue' }, { unitId: 0, charges: 2 });
-// @ts-expect-error custom output cannot be constructed through a bare Event literal.
-runtime.appendEvents(battle, [{ type: 'CONTENT', key: cueKey, tick: battle.tick, payload: { unitId: 0, charges: 2 } }]);
+runtime.emitContentEvent(battle, { id: 'test/cue' }, { unit: owner, charges: 2 });
+// @ts-expect-error a unit identity cannot be replaced by its numeric ID.
+runtime.emitContentEvent(battle, cueKey, { unit: owner.id, charges: 2 });
+// @ts-expect-error a full Unit would retain the current version.
+runtime.emitContentEvent(battle, cueKey, { unit: armed, charges: 2 });
+// @ts-expect-error a bare literal lacks the Content event brand.
+const forgedEvent: runtime.Event = { type: 'CONTENT', key: cueKey, tick: battle.tick, payload: { unit: owner, charges: 2 } };
 // @ts-expect-error a Content id does not extend the standard event discriminants.
-runtime.appendEvents(battle, [{ type: 'test/cue', tick: battle.tick }]);
-runtime.appendEvents(battle, [{ type: 'DAMAGE', targetUnitId: 0, tick: battle.tick, amount: 1, damageType: 'TRUE' }]);
+const customType: runtime.Event['type'] = 'test/cue';
+// @ts-expect-error the public Battle entry point does not expose the internal writer.
+runtime.emitCoreEvent;
+// @ts-expect-error the public Battle entry point does not expose raw appends.
+runtime.appendEvents;
+const hit = { type: 'DAMAGE', target: owner, position: [1, 1], amount: 1, damageType: 'TRUE', cancelReason: null } as const;
+emitCoreEvent(battle, hit) satisfies State;
+// @ts-expect-error the writer stamps the current tick.
+emitCoreEvent(battle, { ...hit, tick: battle.tick });
+// @ts-expect-error damage targets are unit references.
+emitCoreEvent(battle, { ...hit, target: owner.id });
+// @ts-expect-error a cancelled hit cannot report HP loss.
+emitCoreEvent(battle, { ...hit, cancelReason: 'BLOCKED' });
+// @ts-expect-error relocation requires a departure point.
+emitCoreEvent(battle, { type: 'UNIT_RELOCATED', unit: owner, to: [1, 1] });
 
 for (const event of cueState.events) {
     if (runtime.isContentEvent(event, cueKey)) {
@@ -769,7 +787,14 @@ for (const event of cueState.events) {
     }
     // Standard event discrimination continues to work alongside erased Content events.
     switch (event.type) {
+        case 'BARRIER_ABSORBED':
+            event.barrier.host satisfies Ref<Unit>;
+            event.amount satisfies number;
+            // @ts-expect-error barrier absorption must include the actual amount.
+            emitCoreEvent(battle, { type: event.type, barrier: event.barrier, position: event.position });
+            break;
         case 'DAMAGE':
+            event.target satisfies Ref<Unit>;
             // @ts-expect-error standard damage has no custom payload.
             event.payload;
             break;
@@ -780,7 +805,9 @@ for (const event of cueState.events) {
             // @ts-expect-error the discriminator alone does not recover the payload.
             event.payload.charges;
             // @ts-expect-error the erased key alone cannot emit a typed event.
-            runtime.emitEvent(battle, event.key, event.payload);
+            runtime.emitContentEvent(battle, event.key, { unit: owner, charges: 2 });
+            // @ts-expect-error the internal writer accepts only Core facts.
+            emitCoreEvent(battle, event);
             break;
     }
 }

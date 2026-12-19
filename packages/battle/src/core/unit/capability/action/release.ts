@@ -1,3 +1,4 @@
+import { emitCoreEvent } from "../../../battle/event.js";
 import type { Ref } from "../../../common/ref.js";
 import type { State as BattleState } from "../../../battle/state.js";
 import type { ExecutionRef } from "./execution.js";
@@ -28,7 +29,28 @@ export const dispatchBeforeRelease = dispatcher(beforeRelease);
 
 export const dispatchReleaseAttempt = dispatcher(releaseAttempt);
 
-export const dispatchReleased = dispatcher(released);
+const dispatchReleasedHooks = dispatcher(released);
+
+export function dispatchReleased(
+    battle: BattleState,
+    execution: ExecutionRef,
+    triggerIndex = 0,
+): BattleState {
+    if (!isActive(battle, execution)) {
+        return battle;
+    }
+
+    battle = emitCoreEvent(battle, { type: "ACTION_RELEASED", execution, triggerIndex });
+
+    return dispatchReleasedHooks(battle, execution);
+}
+
+function isActive(battle: BattleState, execution: ExecutionRef): boolean {
+    return (
+        execution.host.get(battle)?.lifecycle === "ACTIVE" &&
+        execution.get(battle)?.lifecycle === "ACTIVE"
+    );
+}
 
 function dispatcher(key: hook.Key<CombatHook, Unit & Action>) {
     return (battle: BattleState, execution: ExecutionRef): BattleState => {
@@ -37,9 +59,7 @@ function dispatcher(key: hook.Key<CombatHook, Unit & Action>) {
         return hook.dispatch(battle, { source, execution }, undefined, {
             candidates: (current) => source.get(current)?.hooks.get(key) ?? [],
             find: (current, id) => source.get(current)?.hooks.find(key, id),
-            stop: (current) =>
-                source.get(current)?.lifecycle !== "ACTIVE" ||
-                execution.get(current)?.lifecycle !== "ACTIVE",
+            stop: (current) => !isActive(current, execution),
         }).state;
     };
 }

@@ -32,7 +32,7 @@ test("Pozemka skips the opening on consecutive attacks and only her own releases
     const enemy = target(token.state, [4, 2]);
     const other = target(enemy.state, [6, 4]);
     const released = (state) =>
-        state.events.some((e) => e.type === "ACTION_RELEASED" && e.sourceUnitId === host.ref.id);
+        state.events.some((e) => e.type === "ACTION_RELEASED" && e.execution.host === host.ref);
     const first = advanceUntil(other.state, released, 20);
     const second = advanceUntil(first, released, 48);
     assert.equal(first.tick - 1, 15);

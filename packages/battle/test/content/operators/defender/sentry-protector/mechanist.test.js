@@ -230,7 +230,7 @@ test("S3 prioritizes Mechanist's own rear block over the regular cross target po
     const both = target(engaged, [4, 1], { layer: { type: "AIR" } });
     for (const [branch, expected] of [[air.state, [4, 1]], [engaged, [1, 1]], [both.state, [1, 1]]]) {
         const released = advanceUntil(branch, s => s.events.some(e =>
-            e.type === "ACTION_RELEASED" && e.sourceUnitId === owner.id), 16);
+            e.type === "ACTION_RELEASED" && e.execution.host === owner), 16);
         const cross = projectiles.all(released).find(p => p.definition.id === "projectile_chr_mcnist_s3");
         assert.deepEqual(cross.position, expected);
     }
@@ -256,7 +256,7 @@ test("S3 late deployment waits before rushing and adds actual token blocks to cr
     assert.equal(owner.get(state).action.actions.get("mechanist/s3-attack").execution, null);
     const blocked = blockableTarget(state, [6.4, 1]);
     state = acquire(blocked.state, token, blocked.ref);
-    state = advanceUntil(state, s => s.events.some(e => e.type === "ACTION_RELEASED" && e.sourceUnitId === owner.id), 16);
+    state = advanceUntil(state, s => s.events.some(e => e.type === "ACTION_RELEASED" && e.execution.host === owner), 16);
     const [x, y] = blocked.ref.get(state).position.map(Math.round);
     state = update(state, blocked.ref, setPosition([10, 2]));
     const arm = target(state, [x - 2, y], { layer: { type: "AIR" } });

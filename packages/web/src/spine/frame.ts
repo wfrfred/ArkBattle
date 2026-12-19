@@ -1,3 +1,5 @@
+import type { UnitLayer, WorldCoord } from "../scene/index.js";
+
 /** Presentation-only inputs. Neither the renderer nor the resource loader depends on Core. */
 export interface SpineUnitFrame {
     readonly unitKey: string;
@@ -17,13 +19,23 @@ export type SpineCueType =
     | "DEPLOYED"
     | "REMOVED";
 
-export interface SpineCue {
-    readonly type: SpineCueType;
+interface CueTiming {
     readonly unitKey: string;
     /** Simulation time, in seconds. Cues are delivered once, in settlement order. */
     readonly timeSeconds: number;
-    readonly death?: boolean;
 }
+
+export type SpineCue = CueTiming &
+    (
+        | { readonly type: Exclude<SpineCueType, "REMOVED"> }
+        | {
+              readonly type: "REMOVED";
+              readonly death: boolean;
+              readonly position: WorldCoord;
+              readonly definitionId: string;
+              readonly layer: UnitLayer | null;
+          }
+    );
 
 export interface SpineFrame {
     readonly timeSeconds: number;
@@ -31,6 +43,4 @@ export interface SpineFrame {
     readonly revision: number;
     readonly units: readonly SpineUnitFrame[];
     readonly cues: readonly SpineCue[];
-    /** Launch seconds by projectile key, including ticks batched into one display frame. */
-    readonly launchTimes?: Readonly<Record<string, number>>;
 }

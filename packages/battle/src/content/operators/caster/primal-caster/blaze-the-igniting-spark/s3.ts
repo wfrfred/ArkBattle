@@ -23,6 +23,8 @@ import * as ammo from "../../../../common/actions/ammo.js";
 import { resetAttack, roundHit } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { periodicMaxHpLoss } from "../../../../common/effects/hp-loss.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
+import * as tracking from "../../../../common/projectiles/tracking.js";
 import { selectTargets } from "../attack.js";
 import { isInBurst } from "../trait.js";
 import { attackMode, type createNormal } from "./attack.js";
@@ -47,6 +49,7 @@ function expandingShot(
     return {
         id: "projectile_chr_blaze2_s3",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const target = self.state.target.get(battle);
             if (target && isPresent(target)) {
@@ -62,6 +65,7 @@ function expandingShot(
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source, selector, hit, attack } = self.state;
             const targets = all(battle)
                 .filter(
@@ -194,7 +198,7 @@ export function createS3(skill: Skill, normal: ReturnType<typeof createNormal>) 
                 },
             });
 
-            return projectile.add(result.state, result.value);
+            return projectileEvent.launch(result.state, result.value, host);
         },
     });
     const loss = {

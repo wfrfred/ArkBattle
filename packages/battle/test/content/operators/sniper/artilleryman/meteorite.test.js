@@ -26,8 +26,8 @@ test("Meteorite S1 expands radius and samples one ATK bonus across all struck ta
     const state = hit(fueled);
     const damage = state.events.filter(e => e.type === "DAMAGE");
     assert.equal(damage.length, 2);
-    assert.equal(damage[0].targetUnitId, main.ref.id);
-    assert.equal(damage[1].targetUnitId, side.ref.id);
+    assert.equal(damage[0].target, main.ref);
+    assert.equal(damage[1].target, side.ref);
     assert.equal(damage[0].amount, damage[1].amount);
     const expected = host.parameters.attributes.attack * 2.15;
     assert.ok(Math.abs(damage[0].amount - (expected * 1.6 - 200)) < 1e-6);
@@ -60,7 +60,7 @@ test("Meteorite S2 prefers air, reduces DEF before damage, and waits for its she
     state = hit(projectiles.removeMoveContribution(state, shot.ref, "hold"));
     const hits = state.events.filter(e => e.type === "DAMAGE");
     assert.equal(hits.length, 2);
-    assert.equal(hits[0].targetUnitId, air.ref.id);
+    assert.equal(hits[0].target, air.ref);
     assert.deepEqual(nearbyDefenseAtImpact, [500]);
     assert.equal(resolveDefense(state, air.ref.get(state)), 170);
     assert.equal(resolveDefense(state, nearby.ref.get(state)), 170);
@@ -108,7 +108,7 @@ test("Meteorite S2 clearance hits only the living main target and leaves an olde
     assert.equal(ordinary.ref.get(state).lifecycle, "ACTIVE");
     const hits = state.events.filter(e=>e.type==="DAMAGE");
     assert.equal(hits.length, 1);
-    assert.equal(hits[0].targetUnitId, main.ref.id);
+    assert.equal(hits[0].target, main.ref);
     assert.ok(main.ref.get(state).vitality.health.hp < 10000);
     assert.equal(resolveDefense(state, main.ref.get(state)), 170);
     assert.equal(nearby.ref.get(state).vitality.health.hp, 10000);

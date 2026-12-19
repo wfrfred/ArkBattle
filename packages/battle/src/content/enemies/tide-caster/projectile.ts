@@ -7,6 +7,7 @@ import { resolveAttack, type Offense } from "../../../core/unit/capability/offen
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { standard } from "../../common/projectiles/tracking.js";
 import * as elemental from "../common/elemental-damage.js";
 
@@ -37,6 +38,7 @@ export function launchShell(ratio: number): AttackDefinition<Sided & Offense>["o
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source, snapshot } = self.state;
             const selector = source.get(battle) ?? snapshot.selector;
             const targets = all(battle)

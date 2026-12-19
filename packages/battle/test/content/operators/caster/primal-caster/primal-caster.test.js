@@ -56,8 +56,8 @@ test("damage-derived EP uses the settled arts damage value and ends with the att
     });
     const active = chargeAndRequest(victim.state, source.ref, 100);
     const state = advanceUntil(active, value =>
-        value.events.some(event => event.type === "ELEMENTAL_INJURY" && event.targetUnitId === victim.ref.id), 60);
-    const events = state.events.filter(event => event.targetUnitId === victim.ref.id);
+        value.events.some(event => event.type === "ELEMENTAL_INJURY" && event.target === victim.ref), 60);
+    const events = state.events.filter(event => event.target === victim.ref);
     assert.deepEqual(events.filter(event => ["DAMAGE", "ELEMENTAL_INJURY"].includes(event.type)).map(event => event.type), ["DAMAGE", "ELEMENTAL_INJURY"]);
     const hp = events.find(event => event.type === "DAMAGE");
     const injury = events.find(event => event.type === "ELEMENTAL_INJURY");
@@ -67,7 +67,7 @@ test("damage-derived EP uses the settled arts damage value and ends with the att
 
     const ended = finish(state, ref(source.ref.get(state).skill.activation));
     const ordinary = advanceUntil(ended, current =>
-        current.events.some(event => event.type === "DAMAGE" && event.damageType === "ARTS" && event.targetUnitId === victim.ref.id), 60);
-    const ordinaryEvents = ordinary.events.filter(event => event.targetUnitId === victim.ref.id);
+        current.events.some(event => event.type === "DAMAGE" && event.damageType === "ARTS" && event.target === victim.ref), 60);
+    const ordinaryEvents = ordinary.events.filter(event => event.target === victim.ref);
     assert.ok(!ordinaryEvents.some(event => event.type === "ELEMENTAL_INJURY"));
 });

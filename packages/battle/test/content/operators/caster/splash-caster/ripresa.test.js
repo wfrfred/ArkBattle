@@ -36,10 +36,10 @@ test("Ripresa's S1 reaches a fringe target outside normal splash radius", () => 
     const fringe = target(primary.state, [5.5, 1]);
     let state = modify(fringe.state, ref, parameters.skill.cost, false).state;
     state = advanceUntil(state, current => damageEvents(current).length > 0, 40);
-    assert.ok(damageEvents(state).some(hit => hit.targetUnitId === fringe.ref.id));
+    assert.ok(damageEvents(state).some(hit => hit.target === fringe.ref));
 
     state = advanceUntil(state, current => damageEvents(current).length > 0, 100);
-    assert.deepEqual(damageEvents(state).map(hit => hit.targetUnitId), [primary.ref.id]);
+    assert.deepEqual(damageEvents(state).map(hit => hit.target), [primary.ref]);
 });
 
 test("Ripresa's S2 independently reselects primary targets, with no repeated primary when candidates run out", () => {

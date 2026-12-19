@@ -7,6 +7,7 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import type { Host } from "../common/attack.js";
 import type { Parameters } from "./parameters.js";
@@ -25,6 +26,7 @@ export function bombardment({ delayTicks, radius }: Parameters): AttackDefinitio
         projectiles.Eliminatable["definition"] = {
         id: "projectile_enemy_dthrow",
         eliminatable: true,
+        target: (_battle, self) => (self.state.detonateAt === null ? self.state.target : null),
         onTick(battle, self) {
             const identity = ref(self);
             if (self.state.detonateAt !== null) {
@@ -59,6 +61,7 @@ export function bombardment({ delayTicks, radius }: Parameters): AttackDefinitio
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source, power, attackHit } = self.state;
             const host = ref(source);
             const targets = all(battle)
@@ -125,6 +128,6 @@ export function bombardment({ delayTicks, radius }: Parameters): AttackDefinitio
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, host);
     };
 }

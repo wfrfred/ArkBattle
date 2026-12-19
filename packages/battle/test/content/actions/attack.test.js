@@ -113,10 +113,9 @@ test("prepared attack preserves selection state and the selected targets receive
     assert.notEqual(started.value, null);
     assert.equal(started.state.execution.rngState, selected.state.execution.rngState);
     let state = actions.advance(started.state, started.value);
-    assert.deepEqual(state.events.find(event => isContentEvent(event, attackStarted)).payload, {
-        sourceUnitId: source.id,
-        targetUnitId: selected.value[0].id,
-    });
+    const start = state.events.find(event => isContentEvent(event, attackStarted)).payload;
+    assert.equal(start.execution, started.value);
+    assert.equal(start.target, selected.value[0]);
     state = actions.advance({ ...state, tick: 3 }, started.value);
     assert.deepEqual(targets.map(ref => ref.get(state).vitality.health.hp),
         targets.map(ref => selected.value.includes(ref) ? 93 : 100));

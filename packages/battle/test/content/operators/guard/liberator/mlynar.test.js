@@ -30,7 +30,7 @@ test("retaliation protects a later Kazimierz ally through a barrier and shares t
     near(enemy.ref.get(blocked).vitality.health.hp, 10000 - base * 0.15);
     const missed = hit("HIT_FAILED");
     assert.equal(enemy.ref.get(missed).vitality.health.hp, 10000);
-    assert.ok(missed.events.some(event => event.type === "DAMAGE" && event.targetUnitId === enemy.ref.id &&
+    assert.ok(missed.events.some(event => event.type === "DAMAGE" && event.target === enemy.ref &&
         event.damageType === "TRUE" && event.amount === 0));
 });
 

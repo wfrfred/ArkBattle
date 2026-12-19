@@ -6,6 +6,7 @@ import * as projectile from "../../../core/projectile/index.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
 import { create as createAttack, faceTarget, roundHit } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import type { Host } from "../common/attack.js";
 import { selectRangedTarget } from "../common/targeting.js";
 import type { Parameters } from "./parameters.js";
@@ -112,7 +113,7 @@ export function createFire(fire: Fire, radius: number) {
                 side: source.side.value,
                 state,
             });
-            battle = projectile.add(shot.state, shot.value);
+            battle = projectileEvent.launch(shot.state, shot.value, host);
             const installed = effects.install(
                 battle,
                 host,

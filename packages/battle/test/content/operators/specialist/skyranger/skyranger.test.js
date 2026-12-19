@@ -34,7 +34,7 @@ test("Skyranger single targeting accepts air and prioritizes a blocked unit outs
     assert.deepEqual(selected.blocked.map(target => target.ref).toArray(), [outside.ref]);
     assert.ok(!selected.inRange.some(target => target.ref === outside.ref));
     state = advanceUntil(state, current => current.events.some(e => e.type === "DAMAGE"), 80);
-    assert.equal(state.events.find(e => e.type === "DAMAGE").targetUnitId, outside.ref.id);
+    assert.equal(state.events.find(e => e.type === "DAMAGE").target, outside.ref);
     state = release(state, host.ref.get(state).blocker.relations);
     assert.deepEqual(single(state, host.ref.get(state)), [aircraft.ref]);
 });

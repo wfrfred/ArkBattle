@@ -587,10 +587,39 @@ test("interrupted attack, successful release, and damage output are separate bus
     state = update(state, source, presence.appear([1, 1]));
     state = update(state, source, units.removeHook(actions.released, "hide-after-release"));
     started = actions.start(state, reference);
+
+    const reentrant = update(started.state, source, units.setHook(actions.released, {
+        id: "restart-on-release", priority: 0,
+        invoke(state, { execution }) {
+            const releases = state.events.filter(event => event.type === "ACTION_RELEASED");
+            assert.equal(releases.length, 1);
+            assert.equal(releases[0].execution, execution);
+            assert.equal(releases[0].triggerIndex, 0);
+            state = actions.cancel(state, execution);
+            const restarted = actions.start(actions.clearCooldown(state, reference), reference);
+            assert.ok(restarted.value);
+            return { state: restarted.state, value: undefined };
+        },
+    }));
+    const interrupted = actions.advance(reentrant, started.value);
+    const replacement = actions.ref(reference.get(interrupted).execution);
+    assert.notEqual(replacement, started.value);
+    assert.equal(replacement.get(interrupted).lifecycle, "ACTIVE");
+    const events = interrupted.events.filter(event => event.type.startsWith("ACTION_"));
+    assert.deepEqual(events.map(event => event.type), ["ACTION_RELEASED", "ACTION_CANCELLED"]);
+    assert.equal(events[0].execution, started.value);
+    assert.equal(events[1].execution, started.value);
+    assert.equal(actions.dispatchReleased(interrupted, started.value), interrupted);
+    assert.equal(get(interrupted, 1).vitality.health.hp, 100);
+
     state = step(started.state, []);
     assert.equal(get(state, 0).skill.sp.value, 2);
     assert.equal(get(state, 1).vitality.health.hp, 93);
     assert.ok(isContentEvent(state.events[0], attackStarted));
+    assert.equal(state.events[0].payload.execution, started.value);
+    assert.equal(state.events[0].payload.target, units.ref(get(state, 1)));
+    assert.equal(state.events[1].execution, started.value);
+    assert.equal(state.events.at(-1).execution, started.value);
     assert.deepEqual(state.events.map(event => event.type), ["CONTENT", "ACTION_RELEASED", "DAMAGE", "ACTION_FINISHED"]);
 });
 

@@ -4,20 +4,23 @@ import type { Pending, Reason } from "../decrease.js";
 import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
 import type { Ref } from "../../../../common/ref.js";
-import type { Unit, Id } from "../../../../unit/unit.js";
+import type { WorldPosition } from "../../../../geometry/coordinate.js";
+import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
 
 export type DamageType = "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL";
 
 export type Nature = "DAMAGE" | "ENVIRONMENT" | "LOSS";
 
-export interface Event {
+export type Event = {
     readonly type: "DAMAGE";
-    readonly targetUnitId: Id;
+    readonly target: Ref<Unit>;
     readonly damageType: DamageType;
-    readonly amount: number;
     readonly tick: number;
-}
+} & (
+    | { readonly cancelReason: null; readonly amount: number; readonly position: WorldPosition }
+    | { readonly cancelReason: Reason; readonly amount: 0; readonly position: WorldPosition | null }
+);
 
 export interface AttackParameters {
     readonly power: number;

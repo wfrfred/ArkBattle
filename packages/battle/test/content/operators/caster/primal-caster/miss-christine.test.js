@@ -89,8 +89,8 @@ test("S2 leaves a field on the selected root tile and occupies the caster until 
     const injury = { source: null, target: arrival.ref, attackType: "NONE", applyWay: "NONE", nature: "DAMAGE", parameters: { type: "NEURAL", power: 1000 } };
     state = ep.deal(arrival.state, injury).state;
     const firstPulse = advanceUntil(state, current => hits(current).length > 0, 60);
-    assert.deepEqual(hits(firstPulse).map(hit => [hit.targetUnitId, hit.damageType]), [
-        [arrival.ref.id, "ELEMENTAL"], [arrival.ref.id, "ARTS"],
+    assert.deepEqual(hits(firstPulse).map(hit => [hit.target, hit.damageType]), [
+        [arrival.ref, "ELEMENTAL"], [arrival.ref, "ARTS"],
     ]);
 
     const finalFieldTick = firstPulse.tick + parameters.skill.lingerTicks;

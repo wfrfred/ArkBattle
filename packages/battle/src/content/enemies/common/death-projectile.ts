@@ -25,6 +25,7 @@ import {
     type RemovingHook,
     type Unit,
 } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 
 type Source = Unit & Sided & Offense;
 
@@ -126,6 +127,7 @@ export function deathBlast({ id, projectileId, radius, hit }: BlastParameters): 
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { selector, power } = self.state;
             const eligible = targeting.damage(selector, (rule) => rule === camouflageRestriction);
             const targets = all(battle)

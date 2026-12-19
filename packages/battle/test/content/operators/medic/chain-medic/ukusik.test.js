@@ -40,7 +40,7 @@ test("Increased chain capacity counts other recipients, but the caster is a free
     state = chargeAndRequest(state,host.ref,p.skill.cost);
     state = advanceUntil(state,current => current.events.some(e => e.type === "HEAL"),100);
     const events = state.events.filter(e => e.type === "HEAL");
-    assert.deepEqual(events.map(e=>e.targetUnitId),[first.ref,host.ref,second.ref,third.ref,fourth.ref].map(r=>r.id));
+    assert.deepEqual(events.map(e=>e.target),[first.ref,host.ref,second.ref,third.ref,fourth.ref]);
     const a = p.attributes.attack, j = p.chain.jumpMultiplier;
     [a,a*j*p.talent,a*j,a*j*j,a*j*j*j].forEach((amount,i)=>near(events[i].amount,amount));
     assert.equal(hp(state,fifth.ref),9000);
@@ -66,7 +66,7 @@ test("Independent cast loses current HP, then heals and attaches persistent snap
     state = hit(state,first.ref,7000);
     state = advanceUntil(state,current=>hasEffect(current,first.ref,"ukusik/sustained-healing"),35);
     const arrival = state.tick;
-    assert.deepEqual(state.events.filter(e=>e.type==="HEAL").map(e=>e.targetUnitId),[first.ref,host.ref,bridge.ref,last.ref].map(r=>r.id));
+    assert.deepEqual(state.events.filter(e=>e.type==="HEAL").map(e=>e.target),[first.ref,host.ref,bridge.ref,last.ref]);
     for (const recipient of [first.ref,host.ref,bridge.ref,last.ref]) {
         assert.ok(hasEffect(state,recipient,"ukusik/sustained-healing"));
     }

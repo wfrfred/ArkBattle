@@ -14,6 +14,7 @@ import {
     roundHit,
     type AttackRound,
 } from "../../../../common/actions/attack.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { standard } from "../../../../common/projectiles/tracking.js";
 import { damageTarget, splashTargets, type Snapshot } from "../projectile.js";
 import { NORMAL_SPLASH_RADIUS, selectTargets } from "../targeting.js";
@@ -62,6 +63,12 @@ export function shell(
             }
 
             const { source } = shot.state;
+            if (reason === "ARRIVED") {
+                battle = projectileEvent.impact(battle, shot, null);
+            } else if (canReceiveHp(battle, shot.state.target)) {
+                battle = projectileEvent.impact(battle, shot, shot.state.target);
+            }
+
             const targets =
                 reason === "ARRIVED"
                     ? splashTargets(battle, shot.state, radius)

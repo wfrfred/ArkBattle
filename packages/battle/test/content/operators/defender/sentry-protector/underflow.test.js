@@ -35,7 +35,7 @@ test("Underflow S2 selects blocked and directionally ordered targets at release,
     state = advanceUntil(side.state, s => s.events.some(physical), 20);
 
     const hits = state.events.filter(physical);
-    assert.deepEqual(hits.map(e => e.targetUnitId), [replacement.ref.id, nearAir.ref.id, middle.ref.id, blocked.ref.id]);
+    assert.deepEqual(hits.map(e => e.target), [replacement.ref, nearAir.ref, middle.ref, blocked.ref]);
     assert.ok(forHost(state, blocked.ref).some(e => e.definition === sluggish));
     assert.ok(!forHost(state, outer.ref).some(e => e.definition === sluggish));
 });
@@ -77,8 +77,8 @@ test("Underflow poison retains pulse phase through hits, doubles Arts power for 
     state = advanceUntil(state, s => s.events.some(arts), 40);
     assert.equal(state.tick, first + host.parameters.talent.intervalTicks);
     const hits = state.events.filter(arts);
-    near(hits.find(e => e.targetUnitId === normal.ref.id).amount, host.parameters.talent.power * 0.5);
-    near(hits.find(e => e.targetUnitId === sea.ref.id).amount, host.parameters.talent.seamonsterPower * 0.5);
+    near(hits.find(e => e.target === normal.ref).amount, host.parameters.talent.power * 0.5);
+    near(hits.find(e => e.target === sea.ref).amount, host.parameters.talent.seamonsterPower * 0.5);
     assert.deepEqual(attribution, [host.ref, host.ref]);
 
     state = remove(state, host.ref, { reason: "RETREAT" });

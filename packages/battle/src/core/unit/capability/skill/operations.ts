@@ -1,7 +1,8 @@
 import { assertNonnegativeSafeInteger, assertSafeInteger } from "../../../common/assert.js";
 import { replace as replaceUnits, update } from "../../operations.js";
 import { ref, type Ref } from "../../../common/ref.js";
-import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
+import { emitCoreEvent } from "../../../battle/event.js";
+import type { State as BattleState, Result } from "../../../battle/state.js";
 import { end } from "../../../lifetime/index.js";
 import { register } from "../../../lifetime/operations.js";
 import * as units from "../../query.js";
@@ -310,13 +311,12 @@ function commitActivation<S extends object, A extends object>(
     const paidSp = previousSp === null ? null : { ...previousSp, value: previousSp.value - cost };
     battle = publishActivation(battle, unit, active, paidSp);
     const activatedRef = ref(active);
-    battle = appendEvents(battle, [
-        {
-            type: "SKILL_ACTIVATED",
-            unitId: source.id,
-            tick: battle.tick,
-        },
-    ]);
+    battle = emitCoreEvent(battle, {
+        type: "SKILL_ACTIVATED",
+        activation: activatedRef,
+        skillId: self.definition.id,
+        position: unit.position,
+    });
     battle = dispatch(battle, source, activationStarted, {
         ref: activatedRef,
     });
@@ -373,13 +373,13 @@ export const config: Activation["config"] = {
 
             const host = source.get(battle)!;
             battle = replaceUnits(battle, [replaceIn(host, ["skill", "activation"], null)]);
-            battle = appendEvents(battle, [
-                {
-                    type: "SKILL_ENDED",
-                    unitId: source.id,
-                    tick: battle.tick,
-                },
-            ]);
+            battle = emitCoreEvent(battle, {
+                type: "SKILL_ENDED",
+                activation: reference,
+                skillId: unit.skill.definition.id,
+                position: host.position,
+                end: ending.type,
+            });
 
             return dispatch(battle, source, activationEnded, {
                 ref: reference,

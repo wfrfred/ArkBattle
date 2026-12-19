@@ -235,16 +235,16 @@ test('elemental runtime: unused neural paralysis survives recovery and the next 
   const events = [];
   for (let tick = 0; tick <= 300; tick++) events.push(...(runtime = stepBattle(runtime, [])).events);
   assert.equal(victim(runtime).elemental.recovery, null);
-  assert.equal(events.some(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1), false);
+  assert.equal(events.some(event => event.type === 'ACTION_CANCELLED' && event.execution.host.id === 1), false);
   events.push(...(runtime = stepBattle(runtime, [])).events);
-  assert.equal(events.filter(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1).length, 1);
+  assert.equal(events.filter(event => event.type === 'ACTION_CANCELLED' && event.execution.host.id === 1).length, 1);
 
   const request = { target: unitRef(victim(runtime)), source: null, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE", parameters: { type: 'NEURAL', power: 1000 } };
   runtime = epDamage.deal(runtime, request).state;
   while (runtime.tick <= 365) events.push(...(runtime = stepBattle(runtime, [])).events);
-  const cancelled = events.filter(event => event.type === 'ACTION_CANCELLED' && event.sourceUnitId === 1);
+  const cancelled = events.filter(event => event.type === 'ACTION_CANCELLED' && event.execution.host.id === 1);
   assert.equal(cancelled.length, 4);
-  const hits = events.filter(event => event.type === 'DAMAGE' && event.targetUnitId === 0);
+  const hits = events.filter(event => event.type === 'DAMAGE' && event.target.id === 0);
   assert.equal(hits.length > 0, true);
   assert.equal(cancelled.every(event => event.tick < hits[0].tick), true);
 });
@@ -292,7 +292,7 @@ test('mania counts non-exempt releases once and each skill activation, caps self
   const pulses = [];
   const next = () => {
     work = stepBattle(work, []);
-    pulses.push(...work.events.filter(event => event.type === 'DAMAGE' && event.targetUnitId === 0).map(event => event.amount));
+    pulses.push(...work.events.filter(event => event.type === 'DAMAGE' && event.target.id === 0).map(event => event.amount));
   };
   while (work.tick < 30) next();
   assert.deepEqual(pulses, [200]);

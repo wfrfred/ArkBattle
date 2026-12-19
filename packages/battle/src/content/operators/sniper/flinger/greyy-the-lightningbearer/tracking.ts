@@ -6,6 +6,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js"
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import type { Operator } from "../../../common/unit.js";
 import { splash, type Impact } from "../aftershock.js";
@@ -37,6 +38,7 @@ export function launcher({ aftershocks, talent }: Parameters) {
     const definition: Definition = {
         id: "projectile_chr_greyy2",
         eliminatable: true,
+        target: (_battle, self) => (self.state.aftershockAt === null ? self.state.target : null),
         onTick(battle, self) {
             const identity = ref(self);
             if (self.state.aftershockAt !== null) {
@@ -63,13 +65,20 @@ export function launcher({ aftershocks, talent }: Parameters) {
                 return projectile.remove(battle, identity, "EXPIRED");
             }
 
-            return reached ? hit(battle, identity.get(battle)!, 1) : battle;
+            if (!reached) {
+                return battle;
+            }
+
+            battle = projectileEvent.impact(battle, self, null, progress.position);
+
+            return hit(battle, identity.get(battle)!, 1);
         },
         onEnd(battle, self, reason) {
             if (reason === "ELIMINATED") {
                 return battle;
             }
             if (self.state.aftershockAt === null) {
+                battle = projectileEvent.impact(battle, self, null);
                 battle = hit(battle, self, 1);
             }
 
@@ -114,6 +123,6 @@ export function launcher({ aftershocks, talent }: Parameters) {
             },
         });
 
-        return projectile.add(result.state, result.value);
+        return projectileEvent.launch(result.state, result.value, source);
     };
 }

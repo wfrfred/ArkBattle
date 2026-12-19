@@ -54,7 +54,7 @@ test("the same variant takes true damage for the missing ratio at release and ne
     assert.ok(
         after.events.some(
             (e) =>
-                e.type === "DAMAGE" && e.damageType === "TRUE" && e.targetUnitId === child.ref.id,
+                e.type === "DAMAGE" && e.damageType === "TRUE" && e.target === child.ref,
         ),
     );
     const again = hit(hit(after, parent.ref, 1), child.ref, 1);

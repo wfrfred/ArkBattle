@@ -17,6 +17,7 @@ import { hasLayer } from "../../../../../../core/unit/capability/layer/index.js"
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { Ignition } from "../parameters.js";
 import type { Eyjafjalla } from "../unit.js";
@@ -178,6 +179,7 @@ export function createProjectile(skill: Ignition): Projectile {
     return {
         id: "projectile_amgoat_s2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const moved = tracking.advance(
                 battle,
@@ -203,6 +205,7 @@ export function createProjectile(skill: Ignition): Projectile {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null, moved.position);
             battle = splash(battle, ref(self).get(battle)!);
 
             return ref(self).get(battle)?.lifecycle === "ACTIVE"
@@ -212,6 +215,15 @@ export function createProjectile(skill: Ignition): Projectile {
         onEnd(battle, self, reason) {
             if (reason === "ELIMINATED") {
                 return battle;
+            }
+
+            if (!self.state.reached) {
+                battle = projectileEvent.impact(
+                    battle,
+                    self,
+                    null,
+                    self.state.target.get(battle)?.position ?? self.position,
+                );
             }
 
             battle = hitMain(battle, self);
@@ -257,5 +269,5 @@ export function launch(
         },
     });
 
-    return projectiles.add(initialized.state, initialized.value);
+    return projectileEvent.launch(initialized.state, initialized.value, host);
 }

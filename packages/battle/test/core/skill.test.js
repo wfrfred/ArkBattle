@@ -208,6 +208,7 @@ test("activation publishes payment before onStart and clears only the completed 
     assert.notEqual(first.value, null);
     assert.deepEqual(observed[0], { stage: "start", sp: 20, current: first.value });
     assert.equal(observed[0].current, first.value);
+    state = update(state, source, units.setPosition([2, 1]));
     state = skills.finish(state, first.value);
     assert.deepEqual(observed.slice(1), [
         { stage: "end", total: 7, end: { type: "FINISHED" } },
@@ -224,10 +225,20 @@ test("activation publishes payment before onStart and clears only the completed 
     assert.equal(second.value.get(state).lifecycle, "ACTIVE");
     state = skills.cancel(state, second.value, "STOPPED");
     assert.equal(reference.get(state).state.completed, 2);
+    const events = state.events.filter(event => event.type.startsWith("SKILL_"));
     assert.deepEqual(
-        state.events.filter(event => event.type.startsWith("SKILL_")).map(event => event.type),
+        events.map(event => event.type),
         ["SKILL_ACTIVATED", "SKILL_ENDED", "SKILL_ACTIVATED", "SKILL_ENDED"],
     );
+    assert.notEqual(first.value, second.value);
+    assert.equal(events[0].activation, first.value);
+    assert.equal(events[1].activation, first.value);
+    assert.equal(events[2].activation, second.value);
+    assert.equal(events[3].activation, second.value);
+    assert.ok(events.every(event => event.skillId === program.id && event.activation.host === source));
+    assert.deepEqual(events.map(event => event.position), [[1, 1], [2, 1], [1, 1], [1, 1]]);
+    assert.equal(events[1].end, "FINISHED");
+    assert.equal(events[3].end, "CANCELLED");
     assert.deepEqual(initializedAtSp, [30, 20]);
     assert.equal(skills.activate(state, reference, null).value, null);
 });

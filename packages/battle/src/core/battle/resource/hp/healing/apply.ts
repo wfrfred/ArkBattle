@@ -3,7 +3,8 @@ import type { Options } from "../../../../hook.js";
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { canReceiveHp } from "../../../../unit/capability/vitality/query.js";
-import { appendEvents, type Result, type State as BattleState } from "../../../state.js";
+import { emitCoreEvent } from "../../../event.js";
+import type { Result, State as BattleState } from "../../../state.js";
 import type { Outcome, Prepared, Request, Stage } from "./contract.js";
 import { increase } from "../apply.js";
 import type { Pending, Reason } from "../increase.js";
@@ -103,14 +104,12 @@ function complete(
     options: Options | null,
 ): Result<Outcome> {
     if (outcome.type === "CANCELLED") {
-        battle = appendEvents(battle, [
-            {
-                type: "HEAL",
-                targetUnitId: request.target.id,
-                amount: 0,
-                tick: battle.tick,
-            },
-        ]);
+        battle = emitCoreEvent(battle, {
+            type: "HEAL",
+            target: request.target,
+            position: request.target.get(battle)?.position ?? null,
+            amount: 0,
+        });
     }
 
     const observers: readonly Ref<Unit>[] =

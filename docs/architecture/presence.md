@@ -34,7 +34,7 @@ Presence 组合各能力自己提供的限制 Change，恢复只移除自身登�
 
 `presence.disappeared` 是宿主本地 Hook。通过 `unit.setHook` 和 `unit.removeHook` 维护，`DisappearedHook` 只接收 `Ref<Unit & Presence>`，无返回指令。
 
-一次 `unit.update` 将空间存在从 true 发布为 false 时同步派发一次。此时位置、存在状态和各项限制已经写回，解除阻挡与取消行动等 Settlement 尚未执行。组合变换中途的消失若未对外发布，不触发通知。重复消失、单独调用 `appear` 和正常离场也不触发。
+一次 `unit.update` 将空间存在从 true 发布为 false 时，先记录 [`UNIT_DISAPPEARED`](event.md)，再同步派发一次 Hook。此时位置、存在状态和各项限制已经写回，解除阻挡与取消行动等 Settlement 尚未执行。组合变换中途的消失若未对外发布，不触发通知。重复消失、单独调用 `appear` 和正常离场也不触发。
 
 按[通用 Hook 规则](functional-core.md#同步候选范围)固定候选，逐项重读登记。宿主离场时停止。监听者收到的是已经发生的消失事实，后继操作仍须按 Ref 读取最新宿主。监听器需要随每次消失撤销的业务由自身清理。
 

@@ -16,6 +16,7 @@ import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, update, type Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import { towards } from "../../../../common/projectiles/motion.js";
 import type { Parameters } from "./parameters.js";
@@ -120,6 +121,7 @@ function createFireball(skill: Skill): projectile.Definition<Fireball> {
                 )
                 .find((target) => !hasImmunity(battle, ref(target), collisionImmunity));
             if (center) {
+                battle = projectileEvents.impact(battle, self, ref(center), moved.position);
                 battle = explode(battle, shot, center, skill);
             }
 
@@ -188,7 +190,7 @@ function launch(
                         expires: state.tick + secondsToTicks(25),
                     },
                 });
-                state = projectile.add(result.state, result.value);
+                state = projectileEvents.launch(result.state, result.value, host);
             }
 
             return state;

@@ -14,7 +14,7 @@ import { tables } from "../../../../helpers/tables.js";
 const profile={elite:2,level:80,potential:1,trust:100,skillIndex:0,skillLevel:10,module:null};
 
 function targetHits(state,ref){
-    return state.events.filter(event=>event.type==="DAMAGE"&&event.targetUnitId===ref.id);
+    return state.events.filter(event=>event.type==="DAMAGE"&&event.target===ref);
 }
 test("talent rolls per impacted enemy before its BOM-X talent damage multiplier is evaluated",()=>{
     const config=resolve({...profile,module:{id:"uniequip_002_greyy2",level:3}},tables);

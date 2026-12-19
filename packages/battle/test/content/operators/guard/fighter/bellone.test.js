@@ -336,7 +336,7 @@ test("returning without Bond or to an unbuildable origin forces defeat without a
         const ending = skills.finish(current, ref.get(current).skill.activation.ref);
         const failed = advanceUntil(ending, (s) => !ref.get(s), 10);
         assert.equal(
-            failed.events.find((e) => e.type === "UNIT_REMOVED" && e.unitId === ref.id).reason,
+            failed.events.find((e) => e.type === "UNIT_REMOVED" && e.unit === ref).reason,
             "DEATH",
         );
         assert.equal(card.get(failed).units.length, 0);

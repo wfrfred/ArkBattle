@@ -8,6 +8,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
+import * as projectileEvent from "../../../common/projectiles/event.js";
 import { towards } from "../../../common/projectiles/motion.js";
 import { move } from "../../../common/projectiles/tracking.js";
 import type { Operator } from "../../common/unit.js";
@@ -71,7 +72,7 @@ export function launch<S extends Flight>(
                 elapsedTicks: 0,
             }),
         });
-        battle = projectiles.add(initialized.state, initialized.value);
+        battle = projectileEvent.launch(initialized.state, initialized.value, host);
 
         return gate.register(battle, host, ref(initialized.value));
     };
@@ -149,9 +150,9 @@ export function returnToSource<S extends Flight>(battle: BattleState, self: Shot
         reachRadius,
     );
 
-    return moved.reached
-        ? projectiles.remove(battle, ref(self), "ARRIVED")
-        : projectiles.update(battle, ref(self), { position: moved.position });
+    battle = projectiles.update(battle, ref(self), { position: moved.position });
+
+    return moved.reached ? projectiles.remove(battle, ref(self), "ARRIVED") : battle;
 }
 
 export function release<S extends Flight>(battle: BattleState, self: Shot<S>) {
@@ -166,6 +167,7 @@ export function normalProjectile(id: string) {
     const definition: Definition<ReturnFlight> = {
         id,
         eliminatable: true,
+        target: (_battle, { state }) => (state.returning ? state.source : state.target),
         onTick(battle, self) {
             const identity = ref(self);
             battle = advanceAge(battle, self, secondsToTicks(10));
@@ -185,6 +187,14 @@ export function normalProjectile(id: string) {
                 return battle;
             }
 
+            if (canReceiveHp(battle, current.state.target)) {
+                battle = projectileEvent.impact(
+                    battle,
+                    identity.get(battle)!,
+                    current.state.target,
+                );
+            }
+
             battle = projectiles.update(battle, identity, {
                 state: { ...identity.get(battle)!.state, returning: true },
             });
@@ -193,6 +203,10 @@ export function normalProjectile(id: string) {
         },
         onEnd(battle, self, reason) {
             if (!self.state.returning && (reason === "EXPIRED" || reason === "EXPLICIT")) {
+                if (canReceiveHp(battle, self.state.target)) {
+                    battle = projectileEvent.impact(battle, self, self.state.target);
+                }
+
                 battle = output(battle, self.state, self.state.target, 1, self.state.attackHit);
             }
 

@@ -3,6 +3,7 @@ import { ref } from "../../../../../core/common/ref.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import * as projectile from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { splash, type Impact, type Attachment } from "../aftershock.js";
 
 export interface Center {
@@ -20,7 +21,11 @@ export type Shell = projectile.Definition<Shot>;
 export function instant(id: string, scale: number, attach?: Attachment): Shell {
     return {
         id,
-        onEnter: (battle, self) => projectile.remove(battle, ref(self), "ARRIVED"),
+        onEnter(battle, self) {
+            battle = projectileEvent.impact(battle, self, null);
+
+            return projectile.remove(battle, ref(self), "ARRIVED");
+        },
         onEnd: (battle, self) =>
             splash(
                 battle,
@@ -42,7 +47,13 @@ export function delayed(id: string, scale: number, attach: Attachment): Shell {
             battle.tick - self.state.born >= lifetime
                 ? projectile.remove(battle, ref(self), "EXPIRED")
                 : battle,
-        onEnd: (battle, self) => splash(battle, self, 1.5, ["GROUND"], scale, attach),
+        onEnd(battle, self, reason) {
+            if (reason !== "ELIMINATED") {
+                battle = projectileEvent.impact(battle, self, null);
+            }
+
+            return splash(battle, self, 1.5, ["GROUND"], scale, attach);
+        },
     };
 }
 
@@ -54,5 +65,5 @@ export function launch(battle: BattleState, definition: Shell, impact: Impact, c
         state: { ...impact, born: battle.tick, air: center.air },
     });
 
-    return projectile.add(shot.state, shot.value);
+    return projectileEvent.launch(shot.state, shot.value, impact.source);
 }

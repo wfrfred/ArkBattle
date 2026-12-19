@@ -57,8 +57,8 @@ test("Splash caster follows the locked primary and strikes enemies around it out
     );
     const hits = state.events.filter((event) => event.type === "DAMAGE");
     assert.deepEqual(
-        new Set(hits.map((hit) => hit.targetUnitId)),
-        new Set([primary.ref.id, air.ref.id]),
+        new Set(hits.map((hit) => hit.target)),
+        new Set([primary.ref, air.ref]),
     );
 });
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "arkbattle/core/battle/index.js";
-import { SpineProjection, extractSpineCues, projectSpineUnits } from "arkbattle-web/integration";
+import { BattleProjection, projectSpineUnits } from "arkbattle-web/integration";
 import { Hooks } from "arkbattle/core/hook.js";
 import { unbalance } from "arkbattle/core/unit/capability/shifting/index.js";
 import { modify } from "arkbattle/core/unit/capability/skill/index.js";
@@ -20,9 +20,13 @@ const ignition = resolveEyjafjalla({
 }, tables);
 
 test("only the card deployment gets a cue when the same unit definition also spawns directly", () => {
-    const { initial, state, ref } = deployOperator(eyjafjalla, ignition, [1, 1]);
-    const direct = placeOperator(state, ref.get(state).definition, [2, 1]);
-    const cues = extractSpineCues(initial, step(direct.state, []));
+    const { initial, card } = deployOperator(eyjafjalla, ignition, [1, 1]);
+    const direct = placeOperator(initial, eyjafjalla.create(ignition), [2, 1]);
+    const current = step(direct.state, [{ type: "DEPLOY_UNIT", ref: card, tilePosition: [1, 1], direction: "RIGHT" }]);
+    const ref = current.deployment.history[0].unit;
+    const projection = new BattleProjection(direct.state);
+    projection.ingest(current);
+    const { cues } = projection.spineFrame(direct.state, 1);
     assert.deepEqual(cues.filter(cue => cue.type === "DEPLOYED").map(cue => cue.unitKey), [`unit:${ref.id}`]);
 });
 
@@ -30,7 +34,9 @@ test("a newly spawned enemy walks without a deployment cue and stops walking whi
     const initial = battle();
     const slug = spawnEnemy(initial, "enemy_1007_slime", "WALK");
     const walking = step(slug.state, []);
-    assert.equal(extractSpineCues(initial, walking).some(cue => cue.type === "DEPLOYED"), false);
+    const projection = new BattleProjection(initial);
+    projection.ingest(walking);
+    assert.equal(projection.spineFrame(initial, 1).cues.some(cue => cue.type === "DEPLOYED"), false);
     assert.equal(projectSpineUnits(initial, walking)[0].moving, true);
 
     const pushed = step(unbalance.applyImpulse(walking, slug.ref, [3, 0]).state, []);
@@ -38,7 +44,7 @@ test("a newly spawned enemy walks without a deployment cue and stops walking whi
     assert.equal(projectSpineUnits(walking, pushed)[0].moving, false);
 });
 
-test("a real Ignition attack activates its skill before choosing the attack animation", async (t) => {
+test("Ignition selects its skill animation and tracks one projectile from launch through impact", async (t) => {
     const server = await createWebServer();
     t.after(() => server.close());
     const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
@@ -51,10 +57,10 @@ test("a real Ignition attack activates its skill before choosing the attack anim
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
     }, [3, 1]);
     const before = modify(target.state, caster.ref, 12, true).state;
-    const projection = new SpineProjection(before, () => 1);
+    const projection = new BattleProjection(before, () => 1);
     const after = step(before, []);
     projection.ingest(after);
-    const frame = projection.frame(before, 1);
+    const frame = projection.spineFrame(before, 1);
     const key = `unit:${caster.ref.id}`;
     const cues = frame.cues.filter(cue => cue.unitKey === key);
     assert.deepEqual(cues.map(cue => cue.type), ["SKILL_ACTIVATED", "ATTACK_STARTED"]);
@@ -68,4 +74,15 @@ test("a real Ignition attack activates its skill before choosing the attack anim
     animation.reset(false);
     for (const cue of cues) animation.cue(cue);
     assert.equal(played.at(-1), "Ignition");
+
+    const flight = [];
+    let state = after;
+    for (let i = 0; i < 60; i++) {
+        state = step(state, []);
+        flight.push(...projection.ingest(state).filter(event => event.type.startsWith("PROJECTILE_")));
+        if (flight.at(-1)?.type === "PROJECTILE_ENDED") break;
+    }
+    assert.deepEqual(flight.map(event => event.type), ["PROJECTILE_LAUNCHED", "PROJECTILE_IMPACT", "PROJECTILE_ENDED"]);
+    assert.equal(flight[0].sourceKey, key);
+    assert.equal(new Set(flight.map(event => event.projectileKey)).size, 1);
 });

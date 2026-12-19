@@ -1,9 +1,11 @@
+import { emitCoreEvent } from "../battle/event.js";
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "../common/object.js";
 import type { WorldPosition } from "../geometry/coordinate.js";
 import type { Definition, EndReason } from "./definition.js";
 import type { Eliminatable, Projectile } from "./projectile.js";
 import { ref } from "./query.js";
+import { eventPoint } from "./event.js";
 import { end, register } from "../lifetime/operations.js";
 import type { State as BattleState } from "../battle/state.js";
 
@@ -56,9 +58,15 @@ export const config: Projectile["config"] = {
             const self = reference.get(battle)!;
             battle = (self.definition as Definition).onEnd?.(battle, self, reason) ?? battle;
 
+            const final = reference.get(battle)!;
             const projectiles = battle.battlefield.projectiles.remove(reference);
+            battle = replaceIn(battle, ["battlefield", "projectiles"], projectiles);
 
-            return replaceIn(battle, ["battlefield", "projectiles"], projectiles);
+            return emitCoreEvent(battle, {
+                type: "PROJECTILE_ENDED",
+                ...eventPoint(final),
+                reason,
+            });
         },
     },
 };

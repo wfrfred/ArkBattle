@@ -76,7 +76,7 @@ test("S1 follows the selected tile at release and fears a new ground occupant ev
         route: { plan: { startPosition: [5, 1], checkpoints: [], destination: null }, offset: [0, 0] },
     });
     state = advanceUntil(traveller.state, current => isFeared(current, traveller.ref), 15);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [primary.ref.id, traveller.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [primary.ref, traveller.ref]);
     assert.equal(hp(state, traveller.ref), 10000);
     assert.equal(hp(state, primary.ref), 10000);
 });
@@ -117,7 +117,7 @@ test("S2 counters an invisible airborne killer on a fresh round and heals per re
             return { state: battle, value: undefined };
         },
     }));
-    state = advanceUntil(state, current => hits(current).some(e => e.targetUnitId === second.ref.id), 8);
+    state = advanceUntil(state, current => hits(current).some(e => e.target === second.ref), 8);
     near(firstHeal, power * 0.05);
     near(hp(state, host.ref) - before, power * 0.05 * 2);
     near(1000 - second.ref.get(state).elemental.ep.BURN, power * 0.11);
@@ -134,7 +134,7 @@ test("S2 falls back from an out-of-range attacker to a blocked enemy before a ta
     }, { locomotion: { mode: "WALK" } });
     const started = incoming(search(blocked.state, host.ref), host.ref, far.ref);
     const state = advanceUntil(started.state, current => hits(current).length > 0, 8);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [blocked.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [blocked.ref]);
 });
 
 test("S2 mitigates the opening hit once and the original shelter wins a tie before yielding", () => {
@@ -158,7 +158,7 @@ test("S2 refreshes the shared decay timer and enhanced attacks use block capacit
     const a = target(advanceTo(state, 101), [3, 1]);
     const b = target(a.state, [3, 1]);
     state = advanceUntil(b.state, current => hits(current).length > 0, 20);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [a.ref.id, b.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [a.ref, b.ref]);
     near(hits(state)[0].amount, host.attack * 2.2 * 1.025);
     state = advanceTo(state, 180);
     near(resolveAttack(state, host.ref.get(state)), host.attack * 2.2);
@@ -224,9 +224,9 @@ test("three fireballs share target attenuation and the next wave starts at full 
     const started = chargeAndActivate(primed.state, host.ref, 45);
     const first = advanceUntil(started.state, state => hits(state).length > 0, 15);
     const power = host.attack * 2.4 * 2.5;
-    const amounts = state => hits(state).filter(e => e.targetUnitId === middle.ref.id).map(e => e.amount);
+    const amounts = state => hits(state).filter(e => e.target === middle.ref).map(e => e.amount);
     assert.deepEqual(amounts(first), [power, power * 0.15, power * 0.15]);
-    const last = hits(first).filter(e => e.targetUnitId === lower.ref.id).at(-1);
+    const last = hits(first).filter(e => e.target === lower.ref).at(-1);
     assert.equal(last.damageType, "ELEMENTAL");
     near(last.amount, power * 0.15);
     const next = advanceUntil(first, state => amounts(state).length > 0, 85);
@@ -244,7 +244,7 @@ test("S3 samples attack at launch, ignores collision immunity only for splash an
     assert.ok(stopped.value);
     const state = advanceUntil(burn(stopped.state, immune.ref), current => hits(current).some(e => e.damageType === "ELEMENTAL"), 25);
     near(hits(state).find(e => e.damageType === "ELEMENTAL").amount, host.attack * 2.4 * 2.5);
-    assert.ok(hits(state).some(e => e.targetUnitId === pivot.ref.id));
+    assert.ok(hits(state).some(e => e.target === pivot.ref));
 });
 
 test("overdrive immediately shifts to thirteen lanes at the edge and repeats every sixty ticks", () => {

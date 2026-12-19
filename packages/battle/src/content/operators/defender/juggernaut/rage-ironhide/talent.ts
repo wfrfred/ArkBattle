@@ -25,6 +25,7 @@ import {
     update,
     type Unit,
 } from "../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import type { Parameters } from "./parameters.js";
 
 export function chief(talent: Parameters["chief"]): Hooks {
@@ -84,6 +85,7 @@ export function blast(talent: Parameters["blast"]): Hooks {
                 return battle;
             }
 
+            battle = projectileEvents.impact(battle, self, null);
             const { selector, power } = self.state;
             const host = ref(selector);
             const targets = all(battle)

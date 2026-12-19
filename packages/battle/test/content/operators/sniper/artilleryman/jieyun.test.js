@@ -49,8 +49,8 @@ function movingTarget(state, position) {
     }, { locomotion: { mode: "WALK" } });
 }
 
-function hitIds(state) {
-    return state.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId);
+function hitTargets(state) {
+    return state.events.filter(event => event.type === "DAMAGE").map(event => event.target);
 }
 
 test("S1 selects its enhanced attack and an early Stop hits only the locked target", () => {
@@ -65,7 +65,7 @@ test("S1 selects its enhanced attack and an early Stop hits only the locked targ
     const launched = advanceUntil(active, state => shell(state) !== undefined, 60);
 
     const stopped = projectiles.remove(launched, shell(launched).ref, "EXPLICIT");
-    assert.deepEqual(hitIds(stopped), [main.ref.id]);
+    assert.deepEqual(hitTargets(stopped), [main.ref]);
 });
 
 test("S2 hits along flight and on the enlarged stationary field with independent target clocks, then releases its occupied cast", () => {
@@ -74,7 +74,7 @@ test("S2 hits along flight and on the enlarged stationary field with independent
     let state = chargeAndActivate(host.state, host.ref, parameters.skill.cost).state;
     const first = movingTarget(state, [4, 1]);
 
-    state = advanceUntil(first.state, current => hitIds(current).includes(first.ref.id), 60);
+    state = advanceUntil(first.state, current => hitTargets(current).includes(first.ref), 60);
     const hitAt = state.tick;
     assert.ok(wheel(state).position[0] < 5);
     const victim = first.ref.get(state);
@@ -84,14 +84,14 @@ test("S2 hits along flight and on the enlarged stationary field with independent
     const arrivedAt = state.tick;
     state = advanceTo(state, hitAt + 20);
     const later = movingTarget(state, [5, 2.25]);
-    state = advanceUntil(later.state, current => hitIds(current).includes(later.ref.id), 5);
+    state = advanceUntil(later.state, current => hitTargets(current).includes(later.ref), 5);
     const laterAt = state.tick;
-    assert.deepEqual(hitIds(state), [later.ref.id]);
+    assert.deepEqual(hitTargets(state), [later.ref]);
 
     state = advanceTo(state, hitAt + parameters.skill.intervalTicks);
-    assert.deepEqual(hitIds(state), [first.ref.id]);
+    assert.deepEqual(hitTargets(state), [first.ref]);
     state = advanceTo(state, laterAt + parameters.skill.intervalTicks);
-    assert.deepEqual(hitIds(state), [later.ref.id]);
+    assert.deepEqual(hitTargets(state), [later.ref]);
 
     const expiry = arrivedAt + parameters.skill.lingerTicks;
     state = advanceTo(state, expiry);

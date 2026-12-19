@@ -98,7 +98,7 @@ test("Quercus S1 heals by trait multiplier and supports manual STOP", () => {
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
     state = advanceUntil(state, (s) => s.events.some((e) => e.type === "HEAL"), 100);
     const result = state.events.find((e) => e.type === "HEAL");
-    assert.equal(result.targetUnitId, ally.ref.id);
+    assert.equal(result.target, ally.ref);
     assert.equal(enemy.ref.get(state).vitality.health.hp, enemyHp);
     near(result.amount, host.parameters.attributes.attack * 1.4);
     state = step(state, [{ type: "SKILL", operation: "STOP", ref: host.ref }]);

@@ -5,7 +5,12 @@ import {
     assertNonnegativeSafeInteger,
 } from "../../../common/assert.js";
 import * as rng from "../../../battle/rng.js";
-import { remove as removeUnit, replace as replaceUnit, update } from "../../operations.js";
+import {
+    relocate,
+    remove as removeUnit,
+    replace as replaceUnit,
+    update,
+} from "../../operations.js";
 import type { Ref } from "../../../common/ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
@@ -383,11 +388,7 @@ function executeSpatial(
         return update(battle, units.ref(self), presence.appear(position));
     }
 
-    battle = update(
-        battle,
-        units.ref(self),
-        createChange<Unit>((current) => ({ ...current, position })),
-    );
+    battle = relocate(battle, units.ref(self), position);
 
     if (hasBlocker(self)) {
         return releaseAll(battle, units.ref(self));

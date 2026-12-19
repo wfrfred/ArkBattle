@@ -12,6 +12,7 @@ import { resolveAttack } from "../../../../../../core/unit/capability/offense/in
 import { isPresent } from "../../../../../../core/unit/capability/presence/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { all } from "../../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import { currentRoundHit, type ReleaseState } from "../../../../../common/actions/attack.js";
 import type { Target } from "../attack.js";
 import type { Parameters } from "../parameters.js";
@@ -91,6 +92,7 @@ function strike({ radius, center, innerScale, outerScale }: Skill): Projectile<S
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { selectionSource, power, attackHit } = self.state;
             const source = ref(selectionSource);
             const victims = all(battle)
@@ -187,7 +189,7 @@ function dispatch(skill: Skill): Projectile<Dispatch> {
                 },
             );
 
-            return projectiles.add(created.state, created.value);
+            return projectileEvent.launch(created.state, created.value, ref(selectionSource));
         },
     };
 }

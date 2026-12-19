@@ -1,18 +1,14 @@
-import { isContentEvent, type State as BattleState } from "arkbattle/core/battle/index.js";
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
-import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import { all as allUnits } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
-import {
-    attackStarted,
-    skillStartupStarted,
-    skillStartupEnded,
-} from "arkbattle/content/common/actions/event.js";
-import type { SpineCue, SpineFrame, SpineUnitFrame } from "../spine/frame.js";
-import { projectileKeyForId, unitKeyForId } from "./battle.js";
+import type { BoardSnapshot, SceneEvent } from "../scene/index.js";
+import type { SpineFrame, SpineUnitFrame } from "../spine/frame.js";
+import { projectBattleSnapshot, unitKeyForId, type UnitLabelResolver } from "./battle.js";
+import { projectEvents, type AnimationTrack, type ContentPresentation } from "./events.js";
 
 export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => number | null;
 
@@ -41,100 +37,16 @@ export function projectSpineUnits(
     return result;
 }
 
-/**
- * Deployment records have no position in the event queue. Play them first
- * so a passive activation in the same tick can supersede the deployment clip.
- * Core settles a step at previous.tick and increments the tick at return.
- */
-export function extractSpineCues(previous: BattleState, current: BattleState): readonly SpineCue[] {
-    const cues: SpineCue[] = [];
-    const { history } = current.deployment;
-    for (let i = previous.deployment.history.length; i < history.length; i++) {
-        const unit = history[i]!.unit.get(current);
-        if (unit?.lifecycle === "ACTIVE" && isPresent(unit)) {
-            cues.push({
-                type: "DEPLOYED",
-                unitKey: unitKeyForId(unit.ref.id),
-                timeSeconds: previous.tick / TICKS_PER_SECOND,
-            });
-        }
-    }
-
-    for (const event of current.events) {
-        const timeSeconds = event.tick / TICKS_PER_SECOND;
-        if (isContentEvent(event, attackStarted)) {
-            cues.push({
-                type: "ATTACK_STARTED",
-                unitKey: unitKeyForId(event.payload.sourceUnitId),
-                timeSeconds,
-            });
-            continue;
-        }
-        if (isContentEvent(event, skillStartupStarted)) {
-            cues.push({
-                type: "SKILL_STARTUP_STARTED",
-                unitKey: unitKeyForId(event.payload.sourceUnitId),
-                timeSeconds,
-            });
-            continue;
-        }
-        if (isContentEvent(event, skillStartupEnded)) {
-            cues.push({
-                type: "SKILL_STARTUP_ENDED",
-                unitKey: unitKeyForId(event.payload.sourceUnitId),
-                timeSeconds,
-            });
-            continue;
-        }
-        switch (event.type) {
-            case "ACTION_CANCELLED":
-                cues.push({
-                    type: event.type,
-                    unitKey: unitKeyForId(event.sourceUnitId),
-                    timeSeconds,
-                });
-                break;
-            case "SKILL_ACTIVATED":
-            case "SKILL_ENDED":
-                cues.push({ type: event.type, unitKey: unitKeyForId(event.unitId), timeSeconds });
-                break;
-            case "UNIT_REMOVED":
-                cues.push({
-                    type: "REMOVED",
-                    unitKey: unitKeyForId(event.unitId),
-                    timeSeconds,
-                    death: event.reason === "DEATH",
-                });
-                break;
-            case "CONTENT":
-            case "ACTION_RELEASED":
-            case "ACTION_FINISHED":
-            case "DAMAGE":
-            case "HEAL":
-            case "ELEMENTAL_INJURY":
-            case "ELEMENTAL_INJURY_HEALED":
-            case "ELEMENTAL_BURST":
-                break;
-        }
-    }
-
-    return cues;
-}
-
-/**
- * Independent, optional animation presentation. Feed each forward tick once;
- * reset to the pre-fork anchor before consuming the new timeline's ticks.
- */
-export class SpineProjection {
+export class BattleProjection {
+    private readonly animation: AnimationTrack = { attacks: new Map(), cues: [] };
     private current: BattleState;
     private units: readonly SpineUnitFrame[];
-    private cues: SpineCue[] = [];
-    private launchTimes: Record<string, number> = {};
     private revision = 0;
 
     constructor(
         initial: BattleState,
         private readonly resolveSkillSlot: SpineSkillSlotResolver = () => null,
+        private readonly content?: ContentPresentation,
     ) {
         this.current = initial;
         this.units = projectSpineUnits(initial, initial, resolveSkillSlot);
@@ -143,26 +55,24 @@ export class SpineProjection {
     reset(state: BattleState): void {
         this.current = state;
         this.units = projectSpineUnits(state, state, this.resolveSkillSlot);
-        this.cues = [];
-        this.launchTimes = {};
+        this.animation.attacks.clear();
+        this.animation.cues.length = 0;
         this.revision += 1;
     }
 
-    ingest(state: BattleState): void {
+    snapshot(state: BattleState, resolveLabel: UnitLabelResolver): BoardSnapshot {
+        return projectBattleSnapshot(state, resolveLabel, this.content);
+    }
+
+    ingest(state: BattleState): readonly SceneEvent[] {
         if (state.tick <= this.current.tick) {
-            return;
+            return [];
         }
-        this.cues.push(...extractSpineCues(this.current, state));
-        if (state.execution.nextProjectileId !== this.current.execution.nextProjectileId) {
-            for (const shot of allProjectiles(state)) {
-                if (!shot.ref.get(this.current)) {
-                    this.launchTimes[projectileKeyForId(shot.id)] =
-                        this.current.tick / TICKS_PER_SECOND;
-                }
-            }
-        }
+
+        const events = projectEvents(state, this.content, this.animation);
         this.units = projectSpineUnits(this.current, state, this.resolveSkillSlot);
         this.current = state;
+        return events;
     }
 
     /**
@@ -171,17 +81,14 @@ export class SpineProjection {
      * progress, not the one-tick-delayed position interpolation clock. A
      * settled tick (initial/seek/manual step) has no sub-tick extrapolation.
      */
-    frame(previous: BattleState, alpha: number): SpineFrame {
+    spineFrame(previous: BattleState, alpha: number): SpineFrame {
         const fraction = previous.tick === this.current.tick ? 0 : Math.max(0, Math.min(1, alpha));
         const result: SpineFrame = {
             timeSeconds: (this.current.tick + fraction) / TICKS_PER_SECOND,
             revision: this.revision,
             units: this.units,
-            cues: this.cues,
-            launchTimes: this.launchTimes,
+            cues: this.animation.cues.splice(0),
         };
-        this.cues = [];
-        this.launchTimes = {};
 
         return result;
     }

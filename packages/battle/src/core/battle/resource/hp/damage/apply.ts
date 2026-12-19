@@ -4,7 +4,8 @@ import type { Restriction } from "../../../../unit/capability/vitality/restricti
 import type { Ref } from "../../../../common/ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { canReceiveHp, canReceiveDamage } from "../../../../unit/capability/vitality/query.js";
-import { appendEvents, type Result, type State as BattleState } from "../../../state.js";
+import { emitCoreEvent } from "../../../event.js";
+import type { Result, State as BattleState } from "../../../state.js";
 import type { Basis, Outcome, Prepared, Request, Stage } from "./contract.js";
 import { decrease, confirmDeath } from "../apply.js";
 import { cancel, type Pending, type Reason } from "../decrease.js";
@@ -126,16 +127,19 @@ function complete(
     outcome: Outcome,
     options: Options | null,
 ): Result<Outcome> {
-    if (outcome.type === "CANCELLED" && basis !== undefined) {
-        battle = appendEvents(battle, [
-            {
-                type: "DAMAGE",
-                targetUnitId: request.target.id,
-                damageType: basis.type,
-                amount: 0,
-                tick: battle.tick,
-            },
-        ]);
+    if (
+        outcome.type === "CANCELLED" &&
+        outcome.received.type === "CANCELLED" &&
+        basis !== undefined
+    ) {
+        battle = emitCoreEvent(battle, {
+            type: "DAMAGE",
+            target: request.target,
+            position: request.target.get(battle)?.position ?? null,
+            damageType: basis.type,
+            cancelReason: outcome.received.reason,
+            amount: 0,
+        });
     }
 
     const observers: readonly Ref<Unit>[] =

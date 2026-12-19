@@ -7,6 +7,7 @@ import {
     type Vitality,
 } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import { impact } from "./event.js";
 import * as tracking from "./tracking.js";
 
 export type { Parameters, TimedParameters } from "./tracking.js";
@@ -23,9 +24,13 @@ export function create<H extends Unit & Sided, S extends object>(
     const launch = tracking.standard<H, Unit & Vitality, S>(parameters, (battle, self, reason) => {
         const { source, target, snapshot } = self.state;
 
-        return reason === "ELIMINATED" || !canReceiveHp(battle, target)
-            ? battle
-            : onHit(battle, source, target, snapshot);
+        if (reason === "ELIMINATED" || !canReceiveHp(battle, target)) {
+            return battle;
+        }
+
+        battle = impact(battle, self, target);
+
+        return onHit(battle, source, target, snapshot);
     });
 
     return (

@@ -45,7 +45,7 @@ test("Marksman prefers air and gains conditional MAR-Y speed from an in-range gr
         (current) => current.events.some((e) => e.type === "DAMAGE"),
         150,
     );
-    assert.equal(state.events.find((e) => e.type === "DAMAGE").targetUnitId, flying.ref.id);
+    assert.equal(state.events.find((e) => e.type === "DAMAGE").target, flying.ref);
     state = install(state, ground.ref, invisible, {
         source: null,
         scopes: [],

@@ -12,6 +12,7 @@ import { side, type Sided } from "../../../core/unit/capability/classification/i
 import { isPresent } from "../../../core/unit/capability/presence/index.js";
 import { living, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, optional, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { towards } from "../../common/projectiles/motion.js";
 import type { Parameters } from "./parameters.js";
 
@@ -72,6 +73,7 @@ export function createBarrel({ attackSpeedBonus, dodgeChance, durationTicks }: P
                     return projectiles.update(battle, area, { position: move.position });
                 }
 
+                battle = projectileEvent.impact(battle, self, null, tile);
                 expiresAt = battle.tick + secondsToTicks(10);
             } else if (battle.tick >= expiresAt) {
                 return projectiles.remove(battle, area, "EXPIRED");
@@ -141,6 +143,6 @@ export function createBarrel({ attackSpeedBonus, dodgeChance, durationTicks }: P
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, ref(source));
     };
 }

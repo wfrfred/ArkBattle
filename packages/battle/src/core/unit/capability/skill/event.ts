@@ -1,7 +1,13 @@
-import type { Id as UnitId } from "../../unit.js";
+import type { WorldPosition } from "../../../geometry/coordinate.js";
+import type { ActivationRef, End } from "./activation.js";
 
-export interface Event {
-    readonly type: "SKILL_ACTIVATED" | "SKILL_ENDED";
-    readonly unitId: UnitId;
+interface ActivationEvent {
+    readonly activation: ActivationRef;
+    readonly skillId: string;
+    readonly position: WorldPosition;
     readonly tick: number;
 }
+
+export type Event =
+    | (ActivationEvent & { readonly type: "SKILL_ACTIVATED" })
+    | (ActivationEvent & { readonly type: "SKILL_ENDED"; readonly end: End["type"] });

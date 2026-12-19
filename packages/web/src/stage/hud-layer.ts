@@ -77,6 +77,7 @@ const TONE_COLORS: Readonly<Record<FloatingEventView["tone"], string>> = {
     HEAL: "#4ade80",
     SKILL: "#facc15",
     BURST: "#f43f5e",
+    BARRIER: "#67e8f9",
 };
 
 const SCOPED_HUD_STYLES = `
@@ -338,6 +339,7 @@ export class HudLayer {
         }
 
         const activeFloatIds = new Set<string>();
+        const rows = new Map<string, number>();
 
         for (const item of floats) {
             activeFloatIds.add(item.id);
@@ -358,9 +360,14 @@ export class HudLayer {
                 continue;
             }
 
+            const cell = [Math.round(item.position[0] * 2), Math.round(item.position[1] * 2)].join(
+                ",",
+            );
+            const row = rows.get(cell) ?? 0;
+            rows.set(cell, row + 1);
             node.style.display = "block";
             node.style.opacity = Math.max(0, 1 - item.progress * item.progress).toFixed(2);
-            node.style.transform = `translate(${screen.x.toFixed(1)}px, ${screen.y.toFixed(1)}px) translate(-50%, -50%)`;
+            node.style.transform = `translate(${screen.x.toFixed(1)}px, ${(screen.y - 18 * row).toFixed(1)}px) translate(-50%, -50%)`;
         }
 
         for (const [id, node] of this.floatNodes) {

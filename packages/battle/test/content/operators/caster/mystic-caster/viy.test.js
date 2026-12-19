@@ -122,13 +122,13 @@ test("S3 debits once and keeps bouncing by hit count then distance after the obs
     assert.equal(ref.get(fired).skill.activation, null);
     const hit = advanceUntil(fired, (s) => damage(s).length > 0, 15);
     const [initial] = damage(hit);
-    assert.equal(initial.targetUnitId, first.ref.id);
+    assert.equal(initial.target, first.ref);
     const maxWarArt = p.art.power * p.art.limit;
     let current = hit;
     for (const target of [second.ref, second.ref, first.ref]) {
         current = advanceTo(current, current.tick + 15);
         const contacts = damage(current).filter((e) => e.amount > maxWarArt);
-        assert.deepEqual(contacts.map((e) => e.targetUnitId), [target.id]);
+        assert.deepEqual(contacts.map((e) => e.target), [target]);
         near(contacts[0].amount, initial.amount * 1.65);
     }
 });

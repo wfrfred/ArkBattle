@@ -61,8 +61,8 @@ test("Dusk S1 refunds a lost lock and spends the saved charge on a wider primary
     const main = target(outer.state, [4, 1]);
     const state = impact(main.state);
     assert.deepEqual(
-        hits(state).map((e) => e.targetUnitId),
-        [main.ref.id, outer.ref.id],
+        hits(state).map((e) => e.target),
+        [main.ref, outer.ref],
     );
     near(hits(state)[0].amount, caster.p.attributes.attack * 2.5);
     assert.deepEqual(
@@ -89,8 +89,8 @@ test("Dusk S2 hits each eligible unit once, amplifies strictly below half and su
     const state = impact(chargeAndRequest(injured, caster.ref, caster.p.skill.cost));
     assert.equal(hits(state).length, 2);
     const power = caster.p.attributes.attack * 1.55;
-    near(hits(state).find((e) => e.targetUnitId === half.ref.id).amount, power);
-    near(hits(state).find((e) => e.targetUnitId === below.ref.id).amount, power * 1.3);
+    near(hits(state).find((e) => e.target === half.ref).amount, power);
+    near(hits(state).find((e) => e.target === below.ref).amount, power * 1.3);
     assert.deepEqual(
         tokens(state).map((unit) => unit.position),
         [[5, 2]],
@@ -144,8 +144,8 @@ test("S3 favors the unblocked target and paints only its tile", () => {
         ],
     );
     assert.deepEqual(
-        hits(state).map((e) => e.targetUnitId),
-        [free.ref.id, held.ref.id],
+        hits(state).map((e) => e.target),
+        [free.ref, held.ref],
     );
 });
 
@@ -165,7 +165,7 @@ test("Ordinary S3 heals a Freeling in place, preserving its block and SP phase p
         activation,
         (state) =>
             state.events.some(
-                (e) => e.type === "HEAL" && e.targetUnitId === main.id && e.amount === 500,
+                (e) => e.type === "HEAL" && e.target === main && e.amount === 500,
             ),
         45,
     );

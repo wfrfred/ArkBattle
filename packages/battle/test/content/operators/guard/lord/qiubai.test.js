@@ -62,7 +62,7 @@ test("Leave a Feather refunds a lost windup, fires even in Combat and explodes a
     const due = advanceTo(state, state.tick + 74);
     assert.equal(air.ref.get(due).vitality.health.hp, 10000);
     const blast = step(due, []);
-    assert.deepEqual(hits(blast).map(e => e.targetUnitId), [victim.ref.id, air.ref.id, ground.ref.id]);
+    assert.deepEqual(hits(blast).map(e => e.target), [victim.ref, air.ref, ground.ref]);
     const immune = effects.install(state, victim.ref, control.bindImmunity, ongoing).state;
     for (const branch of [immune, remove(state, host.ref, { reason: "RETREAT" })]) {
         const gone = remove(branch, victim.ref, { reason: "EXIT" });
@@ -80,7 +80,7 @@ test("Shadow sword locks the opening ground list, attacks air during the mode an
     let state = chargeAndRequest(block(air.state), host.ref, 10);
     const late = target(state, [5, 1], { vitality: vitality(50000) });
     state = advanceUntil(late.state, current => hits(current).length > 0, 20);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [behind.ref.id, front.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [behind.ref, front.ref]);
     near(hits(state)[0].amount, host.attack * 3);
     assert.ok(control.isSluggish(state, front.ref));
     assert.equal(control.isSluggish(state, late.ref), false);
@@ -88,10 +88,10 @@ test("Shadow sword locks the opening ground list, attacks air during the mode an
     state = advanceUntil(state, current => host.ref.get(current).skill.activation !== null, 25);
     assert.ok(control.isSluggish(state, late.ref));
     assert.equal(control.isSluggish(state, air.ref), false);
-    state = advanceUntil(state, current => hits(current).some(e => e.targetUnitId === air.ref.id), 50);
-    near(hits(state).find(e => e.targetUnitId === air.ref.id).amount, host.attack * 2.4 * 0.8);
+    state = advanceUntil(state, current => hits(current).some(e => e.target === air.ref), 50);
+    near(hits(state).find(e => e.target === air.ref).amount, host.attack * 2.4 * 0.8);
     state = advanceUntil(state, current => resolveAttack(current, host.ref.get(current)) === host.attack, 150);
-    assert.deepEqual(hits(state).map(e => [e.targetUnitId, e.damageType]), [[late.ref.id, "PHYSICAL"]]);
+    assert.deepEqual(hits(state).map(e => [e.target, e.damageType]), [[late.ref, "PHYSICAL"]]);
     near(hits(state)[0].amount, host.attack * 2.4 * 3);
     assert.ok(control.isSluggish(state, late.ref));
     state = advanceUntil(state, current => host.ref.get(current).skill.activation === null, 6);
@@ -108,11 +108,11 @@ test("Snow fires three Arts projectiles including the blocker and gains one stac
     state = advanceUntil(state, current => projectile.all(current).some(() => true), 22);
     assert.equal([...projectile.all(state)].length, 3);
     assert.equal(resolveSpeed(host.ref.get(state)), 100);
-    state = advanceUntil(state, current => hits(current).some(e => e.targetUnitId === last.ref.id), 8);
+    state = advanceUntil(state, current => hits(current).some(e => e.target === last.ref), 8);
     assert.equal(hits(state)[0].damageType, "ARTS");
     near(hits(state)[0].amount, host.attack * 1.55);
     state = advanceUntil(state, current => resolveSpeed(host.ref.get(current)) > 100, 30);
-    assert.ok(state.events.some(event => event.type === "ACTION_FINISHED" && event.sourceUnitId === host.ref.id));
+    assert.ok(state.events.some(event => event.type === "ACTION_FINISHED" && event.execution.host === host.ref));
     assert.equal(resolveSpeed(host.ref.get(state)), 113);
     assert.ok(a.ref.get(state).vitality.health.hp < 10000);
     assert.ok(b.ref.get(state).vitality.health.hp < 10000);

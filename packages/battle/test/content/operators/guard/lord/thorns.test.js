@@ -63,7 +63,7 @@ test("Thorn reacts to cancelled NORMAL, locks four nearby targets, and does not 
     state = advanceTo(state, start + 15);
     assert.equal(first.ref.get(state).vitality.health.hp, 50000);
     state = step(state, []);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [first.ref.id, air.ref.id, fourth.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [first.ref, air.ref, fourth.ref]);
     near(hits(state)[0].amount, host.attack * 1.6 * 0.8);
     near(host.ref.get(state).vitality.health.hp, hp + 16 * regen / 30);
     state = incoming(state, far.ref, host.ref);
@@ -76,7 +76,7 @@ test("Thorn reacts to cancelled NORMAL, locks four nearby targets, and does not 
     state = advanceTo(state, start + 75);
     state = incoming(state, far.ref, host.ref);
     state = advanceTo(state, start + 106);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [first.ref.id, air.ref.id, fourth.ref.id]);
+    assert.deepEqual(hits(state).map(e => e.target), [first.ref, air.ref, fourth.ref]);
     state = advanceTo(state, start + 136);
     assert.deepEqual(hits(state).map(e => e.amount), [125, 125, 125]);
 });

@@ -5,6 +5,7 @@ import { perSecondToPerTick, TICKS_PER_SECOND } from "../../../../../core/tick.j
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { createRandomVolley } from "../attack.js";
 import { impact, type Snapshot } from "./attack.js";
@@ -29,6 +30,7 @@ export function createS2(
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_heyak_s2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const delta = projectiles.resolveMoveScale(self);
             const elapsedTicks = self.state.elapsedTicks + delta;
@@ -60,6 +62,7 @@ export function createS2(
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, target);
             const rolled = chance(battle, skill.probability);
 
             return impact(
@@ -96,7 +99,7 @@ export function createS2(
                 },
             });
 
-            return projectiles.add(shot.state, shot.value);
+            return projectileEvent.launch(shot.state, shot.value, host);
         },
     });
 }

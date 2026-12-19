@@ -67,7 +67,7 @@ test("Twilight heals against the raised maximum, then progressively drains HP in
     assert.equal(unit.vitality.health.hp, p.attributes.maxHp + 5000);
     const enemy = target(active, [2, 1]);
     const hit = advanceUntil(enemy.state, b => enemy.ref.get(b).vitality.health.hp < 10000, 16);
-    assert.equal(hit.events.find(event => event.type === "DAMAGE" && event.targetUnitId === enemy.ref.id).tick, 29);
+    assert.equal(hit.events.find(event => event.type === "DAMAGE" && event.target === enemy.ref).tick, 29);
     const after = advanceTo(hit, unit.skill.activation.startedAtTick + 13);
     near(ref.get(after).vitality.health.hp, hp * (1 - 0.04 * (0.2 + 0.4) / 60));
     const dying = advanceUntil(after, b => isUndead(b, ref), 800);

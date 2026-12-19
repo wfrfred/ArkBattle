@@ -1,133 +1,291 @@
-import type { Event as BattleEvent, State as BattleState } from "arkbattle/core/battle/index.js";
-import { all as allUnits, type Unit } from "arkbattle/core/unit/index.js";
-import type { SceneEvent } from "../scene/index.js";
+import {
+    isContentEvent,
+    type ContentEvent,
+    type Event as BattleEvent,
+    type State as BattleState,
+} from "arkbattle/core/battle/index.js";
+import { cardForUnit } from "arkbattle/core/battle/deployment/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
+import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import type { Unit } from "arkbattle/core/unit/index.js";
+import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
+import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
+import {
+    attackStarted,
+    skillStartupEnded,
+    skillStartupStarted,
+} from "arkbattle/content/common/actions/event.js";
+import {
+    projectileImpact,
+    projectileLaunched,
+} from "arkbattle/content/common/projectiles/event.js";
+import type { SceneEvent, UnitAnchor, WorldCoord } from "../scene/index.js";
+import type { SpineCue } from "../spine/frame.js";
 import { displayAmount } from "./amount.js";
-import { projectUnitAnchor, unitKeyForId } from "./battle.js";
+import {
+    type FlagStatusKind,
+    projectileKeyForId,
+    projectUnitAnchor,
+    unitKeyForId,
+} from "./battle.js";
 
-/**
- * Pure per-tick translation from ArkBattle's transient Battle.Event list
- * to renderer-agnostic SceneEvents. Called once per stepped tick so higher
- * playback speeds never drop events and pauses never replay them.
- */
-export function extractSceneEvents(battle: BattleState): readonly SceneEvent[] {
-    if (battle.events.length === 0) {
+type Anchor = (unit: Ref<Unit>, position: WorldCoord) => UnitAnchor;
+
+export interface ContentPresentation {
+    readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
+    readonly event?: (event: ContentEvent, anchor: Anchor) => SceneEvent | undefined;
+    readonly loopEffects?: (battle: BattleState, unit: Unit) => readonly string[];
+}
+
+function anchors(battle: BattleState): Anchor {
+    const removed = new Map<Ref<Unit>, Extract<BattleEvent, { type: "UNIT_REMOVED" }>>();
+    for (const event of battle.events) {
+        if (event.type === "UNIT_REMOVED") {
+            removed.set(event.unit, event);
+        }
+    }
+
+    return (reference, position) => {
+        const unit = reference.get(battle);
+        if (unit) {
+            return { ...projectUnitAnchor(unit), position };
+        }
+
+        const departure = removed.get(reference);
+        return {
+            key: unitKeyForId(reference.id),
+            ...(departure && { definitionId: departure.definitionId }),
+            position,
+            layer: departure?.layer ?? "GROUND",
+            side: departure?.side ?? "NEUTRAL",
+            role: "OTHER",
+            tile: null,
+            occupancySlot: null,
+        };
+    };
+}
+
+export function extractSceneEvents(
+    battle: BattleState,
+    content?: ContentPresentation,
+): readonly SceneEvent[] {
+    return projectEvents(battle, content);
+}
+
+export interface AnimationTrack {
+    readonly attacks: Map<Ref<Unit>, ExecutionRef>;
+    readonly cues: SpineCue[];
+}
+
+export function projectEvents(
+    battle: BattleState,
+    content?: ContentPresentation,
+    animation?: AnimationTrack,
+): readonly SceneEvent[] {
+    if (!battle.events.length) {
         return [];
     }
 
-    const units = new Map<number, Unit>();
-
-    for (const unit of allUnits(battle)) {
-        units.set(unit.ref.id, unit);
-    }
-
+    const anchor = anchors(battle);
+    const scene: SceneEvent[] = [];
     for (const event of battle.events) {
-        if (event.type === "UNIT_REMOVED" && !units.has(event.unitId)) {
-            units.set(event.unitId, event.unit);
-        }
-    }
-
-    const result: SceneEvent[] = [];
-
-    for (const event of battle.events) {
-        appendEvent(event, units, result);
-    }
-
-    return result;
-}
-
-function appendEvent(
-    event: BattleEvent,
-    units: ReadonlyMap<number, Unit>,
-    output: SceneEvent[],
-): void {
-    switch (event.type) {
-        case "DAMAGE":
-        case "HEAL": {
-            const damage = event.type === "DAMAGE";
-            if (damage) {
-                output.push({ type: "UNIT_HIT", unitKey: unitKeyForId(event.targetUnitId) });
-            }
-            const target = units.get(event.targetUnitId);
-            if (!target || (!damage && event.amount <= 0)) {
+        const timeSeconds = event.tick / TICKS_PER_SECOND;
+        switch (event.type) {
+            case "UNIT_ENTERED": {
+                const unit = event.unit.get(battle);
+                if (
+                    animation &&
+                    unit?.lifecycle === "ACTIVE" &&
+                    isPresent(unit) &&
+                    cardForUnit(battle, event.unit)
+                ) {
+                    animation.cues.push({
+                        type: "DEPLOYED",
+                        unitKey: unitKeyForId(event.unit.id),
+                        timeSeconds,
+                    });
+                }
                 break;
             }
-            const kind = damage ? event.damageType : "HEAL";
-            if (event.amount > 0) {
-                output.push({ type: "IMPACT", target: projectUnitAnchor(target), kind });
-            }
-            const amount = displayAmount(event.amount);
-            output.push({
-                type: "FLOATING_TEXT",
-                position: target.position,
-                text: event.amount === 0 ? "0" : `${damage ? "-" : "+"}${amount}`,
-                tone: kind,
-            });
-            break;
-        }
-
-        case "ELEMENTAL_INJURY": {
-            const position = units.get(event.targetUnitId)?.position;
-            if (position !== undefined && event.amount > 0) {
-                output.push({
-                    type: "FLOATING_TEXT",
-                    position,
-                    text: `EP -${displayAmount(event.amount)}`,
-                    tone: "ELEMENTAL",
+            case "UNIT_REMOVED":
+                animation?.attacks.delete(event.unit);
+                animation?.cues.push({
+                    type: "REMOVED",
+                    unitKey: unitKeyForId(event.unit.id),
+                    timeSeconds,
+                    death: event.reason === "DEATH",
+                    definitionId: event.definitionId,
+                    position: event.position,
+                    layer: event.layer,
                 });
-            }
-
-            break;
-        }
-
-        case "ELEMENTAL_INJURY_HEALED": {
-            const position = units.get(event.targetUnitId)?.position;
-            if (position !== undefined && event.amount > 0) {
-                output.push({
-                    type: "FLOATING_TEXT",
-                    position,
-                    text: `EP +${displayAmount(event.amount)}`,
-                    tone: "HEAL",
+                break;
+            case "UNIT_DISAPPEARED":
+            case "UNIT_APPEARED":
+            case "UNIT_RELOCATED":
+                scene.push({
+                    type: event.type,
+                    unitKey: unitKeyForId(event.unit.id),
+                    position: event.type === "UNIT_RELOCATED" ? event.to : event.position,
                 });
-            }
+                break;
+            case "DAMAGE":
+            case "HEAL": {
+                const damage = event.type === "DAMAGE";
+                if (event.position === null || (!damage && event.amount <= 0)) {
+                    break;
+                }
 
-            break;
-        }
-
-        case "ELEMENTAL_BURST":
-            output.push({
-                type: "FLOATING_TEXT",
-                position: event.position,
-                text: `${event.elementType} BURST`,
-                tone: "BURST",
-            });
-            break;
-
-        case "ACTION_RELEASED":
-            output.push({
-                type: "UNIT_ACTION_RELEASED",
-                unitKey: unitKeyForId(event.sourceUnitId),
-            });
-            break;
-
-        case "SKILL_ACTIVATED": {
-            const position = units.get(event.unitId)?.position;
-            if (position !== undefined) {
-                output.push({
+                const kind = damage ? event.damageType : "HEAL";
+                if (damage && event.cancelReason === null) {
+                    scene.push({ type: "UNIT_HIT", unitKey: unitKeyForId(event.target.id) });
+                }
+                if (event.amount > 0) {
+                    scene.push({
+                        type: "IMPACT",
+                        target: anchor(event.target, event.position),
+                        kind,
+                    });
+                }
+                const amount = displayAmount(event.amount);
+                scene.push({
                     type: "FLOATING_TEXT",
-                    position,
-                    text: "SKILL",
-                    tone: "SKILL",
+                    position: event.position,
+                    text:
+                        damage && event.cancelReason
+                            ? event.cancelReason
+                            : event.amount === 0
+                              ? "0"
+                              : `${damage ? "-" : "+"}${amount}`,
+                    tone: kind,
                 });
+                break;
             }
-
-            break;
+            case "BARRIER_ABSORBED":
+                scene.push({
+                    type: "FLOATING_TEXT",
+                    position: event.position,
+                    text: `BARRIER -${displayAmount(event.amount)}`,
+                    tone: "BARRIER",
+                });
+                break;
+            case "ELEMENTAL_INJURY":
+            case "ELEMENTAL_INJURY_HEALED":
+                if (event.amount > 0) {
+                    const injury = event.type === "ELEMENTAL_INJURY";
+                    scene.push({
+                        type: "FLOATING_TEXT",
+                        position: event.position,
+                        text: `EP ${injury ? "-" : "+"}${displayAmount(event.amount)}`,
+                        tone: injury ? "ELEMENTAL" : "HEAL",
+                    });
+                }
+                break;
+            case "ELEMENTAL_BURST":
+                scene.push({
+                    type: "FLOATING_TEXT",
+                    position: event.position,
+                    text: event.elementType + " BURST",
+                    tone: "BURST",
+                });
+                break;
+            case "ACTION_RELEASED":
+                scene.push({
+                    type: "UNIT_ACTION_RELEASED",
+                    unitKey: unitKeyForId(event.execution.host.id),
+                });
+                break;
+            case "ACTION_FINISHED":
+            case "ACTION_CANCELLED": {
+                const host = event.execution.host;
+                if (animation?.attacks.get(host) === event.execution) {
+                    animation.attacks.delete(host);
+                    if (event.type === "ACTION_CANCELLED") {
+                        animation.cues.push({
+                            type: event.type,
+                            unitKey: unitKeyForId(host.id),
+                            timeSeconds,
+                        });
+                    }
+                }
+                break;
+            }
+            case "SKILL_ACTIVATED":
+            case "SKILL_ENDED":
+                animation?.cues.push({
+                    type: event.type,
+                    unitKey: unitKeyForId(event.activation.host.id),
+                    timeSeconds,
+                });
+                if (event.type === "SKILL_ACTIVATED") {
+                    scene.push({
+                        type: "FLOATING_TEXT",
+                        position: event.position,
+                        text: "SKILL",
+                        tone: "SKILL",
+                    });
+                }
+                break;
+            case "PROJECTILE_ENDED":
+                scene.push({
+                    type: event.type,
+                    projectileKey: projectileKeyForId(event.projectileId),
+                    kind: event.definitionId,
+                    position: event.position,
+                    reason: event.reason,
+                });
+                break;
+            case "CONTENT": {
+                if (isContentEvent(event, projectileLaunched)) {
+                    const { projectileId, definitionId, position, source } = event.payload;
+                    scene.push({
+                        type: "PROJECTILE_LAUNCHED",
+                        projectileKey: projectileKeyForId(projectileId),
+                        sourceKey: source && unitKeyForId(source.id),
+                        kind: definitionId,
+                        position,
+                        timeSeconds,
+                    });
+                } else if (isContentEvent(event, projectileImpact)) {
+                    const { projectileId, definitionId, position, target } = event.payload;
+                    scene.push({
+                        type: "PROJECTILE_IMPACT",
+                        projectileKey: projectileKeyForId(projectileId),
+                        kind: definitionId,
+                        position,
+                        target: target && anchor(target, position),
+                    });
+                } else if (isContentEvent(event, attackStarted)) {
+                    const { execution } = event.payload;
+                    animation?.attacks.set(execution.host, execution);
+                    animation?.cues.push({
+                        type: "ATTACK_STARTED",
+                        unitKey: unitKeyForId(execution.host.id),
+                        timeSeconds,
+                    });
+                } else if (
+                    isContentEvent(event, skillStartupStarted) ||
+                    isContentEvent(event, skillStartupEnded)
+                ) {
+                    animation?.cues.push({
+                        type:
+                            event.key === skillStartupStarted
+                                ? "SKILL_STARTUP_STARTED"
+                                : "SKILL_STARTUP_ENDED",
+                        unitKey: unitKeyForId(event.payload.execution.host.id),
+                        timeSeconds,
+                    });
+                } else {
+                    const projected = content?.event?.(event, anchor);
+                    if (projected) {
+                        scene.push(projected);
+                    }
+                }
+                break;
+            }
+            default:
+                event satisfies never;
         }
-
-        case "CONTENT":
-        case "ACTION_FINISHED":
-        case "ACTION_CANCELLED":
-        case "SKILL_ENDED":
-        case "UNIT_REMOVED":
-            break;
     }
+
+    return scene;
 }

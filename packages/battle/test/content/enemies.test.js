@@ -289,6 +289,6 @@ test('crossbow does not launch an arrow when its bound target leaves before rele
   const departed = removeUnit(advanceTo(bow.state, 16), target.ref, { reason: 'RETREAT' });
   const other = guard(departed, [2, 1.5], 0);
   const released = step(other.state, []);
-  assert.ok(released.events.some(event => event.type === 'ACTION_RELEASED' && event.sourceUnitId === bow.ref.id));
+  assert.ok(released.events.some(event => event.type === 'ACTION_RELEASED' && event.execution.host === bow.ref));
   assert.equal(released.battlefield.projectiles.size, 0);
 });

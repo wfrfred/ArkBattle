@@ -77,7 +77,7 @@ function deploy(state, card, tilePosition) {
     return next;
 }
 function hits(state, ref) {
-    return state.events.filter((e) => e.type === "DAMAGE" && e.targetUnitId === ref.id);
+    return state.events.filter((e) => e.type === "DAMAGE" && e.target === ref);
 }
 
 test("S2 ignores slots and intervening tokens, snapshots the combo through early withdrawal and Y3 recovery", () => {

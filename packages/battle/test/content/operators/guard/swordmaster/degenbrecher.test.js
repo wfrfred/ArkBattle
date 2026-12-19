@@ -43,7 +43,7 @@ test("S1 reaches behind when charged and chooses again after the first swing kil
     const hit = advanceUntil(charged, s => !first.ref.get(s), 16);
     const second = target(hit, [0, 2]);
     const result = observe(second.state, 30);
-    assert.deepEqual(result.hits.map(event => event.targetUnitId), [second.ref.id]);
+    assert.deepEqual(result.hits.map(event => event.target), [second.ref]);
     assert.equal(ref.get(result.state).skill.activation, null);
 });
 
@@ -60,7 +60,7 @@ test("S2 fixes the count at attachment using any blocker and ignores source hit 
     assert.ok(first.events.filter(e => e.type === "DAMAGE").every(e => e.amount > 0));
     const gone = remove(first, ally.ref, { reason: "SCRIPT" });
     const rest = observe(update(gone, held.ref, setPosition([6, 1])), 30);
-    assert.deepEqual(rest.hits.map(e => e.targetUnitId), [held.ref.id, free.ref.id, held.ref.id]);
+    assert.deepEqual(rest.hits.map(e => e.target), [held.ref, free.ref, held.ref]);
     assert.ok(isTrembling(rest.state, held.ref));
 });
 
@@ -106,7 +106,7 @@ test("S3 pulls distant targets independently of damage, then reacquires for the 
     const late = movable(loop, [3, 1], 4);
     const tail = observe(late.state, 30);
     assert.ok(late.ref.get(tail.state).position[0] < 3);
-    assert.equal(tail.hits.filter(hit => hit.targetUnitId === late.ref.id).length, 1);
+    assert.equal(tail.hits.filter(hit => hit.target === late.ref).length, 1);
 });
 
 test("Y3 first contact persists through reentry while acquiring a block grants a separate tremble", () => {

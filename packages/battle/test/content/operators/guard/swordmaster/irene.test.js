@@ -42,7 +42,7 @@ test("S1 does not replace its defeated target or refund the attack", () => {
     const first = movable(state, [2, 1], 1, { vitality: vitality(1) });
     const other = target(first.state, [2, 1]);
     const result = observe(skills.modify(other.state, ref, 3, false).state, 25);
-    assert.deepEqual(result.hits.map(hit => hit.targetUnitId), [first.ref.id]);
+    assert.deepEqual(result.hits.map(hit => hit.target), [first.ref]);
     assert.equal(ref.get(result.state).skill.sp.value, 0);
 });
 
@@ -67,7 +67,7 @@ test("S2 locks before release and still damages an overweight target without lev
     const cast = chargeAndRequest(heavy.state, ref, 2);
     const late = target(update(cast, heavy.ref, setPosition([6, 1])), [3, 1]);
     const result = observe(late.state, 15);
-    assert.deepEqual(result.hits.map(hit => hit.targetUnitId), [heavy.ref.id]);
+    assert.deepEqual(result.hits.map(hit => hit.target), [heavy.ref]);
     near(result.hits[0].amount, p.attributes.attack * 4 - 500);
     assert.equal(isLevitated(result.state, heavy.ref), false);
 });
@@ -105,13 +105,13 @@ test("S3 opens on air alone, then reselects a new center and splashes past its c
     const { state, ref } = setupIrene(2);
     const first = target(state, [1, 2], { layer: { type: "AIR" }, vitality: vitality(1) });
     const start = observe(chargeAndRequest(first.state, ref, 8), 12);
-    assert.deepEqual(start.hits.map(hit => hit.targetUnitId), [first.ref.id]);
+    assert.deepEqual(start.hits.map(hit => hit.target), [first.ref]);
     assert.ok(start.hits[0].tick >= 8);
     const center = target(start.state, [3, 1], { vitality: vitality(50000) });
     const outside = target(center.state, [4, 1], { layer: { type: "AIR" }, vitality: vitality(50000) });
     const rest = observe(outside.state, 90);
     for (const victim of [center, outside]) {
-        assert.equal(rest.hits.filter(hit => hit.targetUnitId === victim.ref.id).length, 11);
+        assert.equal(rest.hits.filter(hit => hit.target === victim.ref).length, 11);
     }
 });
 

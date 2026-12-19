@@ -80,7 +80,7 @@ test("removing a platform kills its own passenger and restores the tile", () => 
     const other = passenger(rider.state, second);
     const battle = remove(other.state, device.ref, { reason: "SCRIPT" });
     assert.equal(rider.ref.get(battle), undefined);
-    assert.equal(battle.events.find(entry => entry.type === "UNIT_REMOVED" && entry.unitId === rider.ref.id).reason, "DEATH");
+    assert.equal(battle.events.find(entry => entry.type === "UNIT_REMOVED" && entry.unit === rider.ref).reason, "DEATH");
     assert.ok(other.ref.get(battle));
     assert.equal(getTile(battle.battlefield.map, first).state.elevation, "LOWLAND");
 });

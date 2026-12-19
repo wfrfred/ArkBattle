@@ -26,6 +26,7 @@ import {
     type ReleaseState,
 } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { towards } from "../../../../common/projectiles/motion.js";
 import type { Operator } from "../../../common/unit.js";
 import type { Parameters } from "./parameters.js";
@@ -126,7 +127,7 @@ function createWheel(skill: Skill) {
                 : towards(self.position, destination, perSecondToPerTick(11), delta, 0);
             const newlyArrived = !arrived && moved.reached;
             const initialRadius = 1.1;
-            const targets = new Set<Ref<Unit>>();
+            const targets = new Map<Ref<Unit>, WorldPosition>();
             if (!arrived) {
                 const shape = {
                     type: "CIRCLE" as const,
@@ -140,7 +141,10 @@ function createWheel(skill: Skill) {
                     self.position,
                     moved.position,
                 )) {
-                    targets.add(contact.target);
+                    targets.set(
+                        contact.target,
+                        Vec2.lerp(self.position, moved.position, contact.fraction),
+                    );
                 }
             }
             if (moved.reached) {
@@ -149,7 +153,9 @@ function createWheel(skill: Skill) {
                     [{ type: "CIRCLE", radius: skill.radius, offset: [0, 0] }],
                     moved.position,
                 )) {
-                    targets.add(target);
+                    if (!targets.has(target)) {
+                        targets.set(target, moved.position);
+                    }
                 }
             }
 
@@ -166,7 +172,10 @@ function createWheel(skill: Skill) {
                 },
             });
 
-            for (const target of targets) {
+            if (newlyArrived) {
+                battle = projectileEvent.impact(battle, self, null, moved.position);
+            }
+            for (const [target, contact] of targets) {
                 const current = identity.get(battle);
                 if (current?.lifecycle !== "ACTIVE") {
                     break;
@@ -189,6 +198,7 @@ function createWheel(skill: Skill) {
                     continue;
                 }
 
+                battle = projectileEvent.impact(battle, self, target, contact);
                 const updatedHits = new Map(current.state.hits);
                 updatedHits.set(target, battle.tick + skill.intervalTicks);
                 battle = projectiles.update(battle, identity, {
@@ -276,7 +286,7 @@ function createWheel(skill: Skill) {
             },
         );
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, ref(source));
     };
 }
 

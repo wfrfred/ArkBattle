@@ -9,6 +9,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { all } from "../../../../../core/unit/index.js";
 import { selectUnvisited } from "../../../../common/chain.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { neuralHit, request, type Shot, type Target } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -49,6 +50,7 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" | "S3" }
         projectiles.Eliminatable["definition"] = {
         id: overflow ? "projectile_chr_mantra_s3_2" : "projectile_chr_mantra_s2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { source, target, selectionSource, visited } = self.state;
@@ -66,6 +68,7 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" | "S3" }
             }
 
             if (canReceiveHp(battle, target)) {
+                battle = projectileEvent.impact(battle, self, target, position);
                 battle = hit(battle, state);
             }
             if (identity.get(battle)?.lifecycle !== "ACTIVE") {
@@ -132,6 +135,6 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" | "S3" }
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, host);
     };
 }

@@ -14,6 +14,7 @@ import { all } from "../../../../../../core/unit/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import type { ActivationRef } from "../../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
 import { towards } from "../../../../../common/projectiles/motion.js";
 import type { S3 } from "../parameters.js";
@@ -149,7 +150,13 @@ export function createAnchor(skill: S3, bloodline: Bloodline) {
                 state: { ...self.state, elapsed },
             });
 
-            return moved.reached ? projectiles.remove(battle, identity, "ARRIVED") : battle;
+            if (!moved.reached) {
+                return battle;
+            }
+
+            battle = projectileEvents.impact(battle, self, null, moved.position);
+
+            return projectiles.remove(battle, identity, "ARRIVED");
         },
         onEnd: (battle, self, reason) =>
             reason === "ARRIVED" ? impact(battle, self.state, skill, bloodline) : battle,
@@ -192,7 +199,7 @@ export function createAnchor(skill: S3, bloodline: Bloodline) {
                 state: { ...round.data, source: host, attackHit: roundHit(round), elapsed: 0 },
             });
 
-            return projectiles.add(created.state, created.value);
+            return projectileEvents.launch(created.state, created.value, host);
         },
     });
 }

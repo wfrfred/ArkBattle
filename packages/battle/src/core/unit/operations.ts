@@ -5,11 +5,15 @@ import { Vec2 } from "../common/vector.js";
 import type { WorldPosition } from "../geometry/coordinate.js";
 import type { End, Unit } from "./unit.js";
 import * as units from "./query.js";
-import { appendEvents, type State as BattleState } from "../battle/state.js";
+import { emitCoreEvent } from "../battle/event.js";
+import type { State as BattleState } from "../battle/state.js";
 import { end as endLifetime, register as registerLifetime } from "../lifetime/operations.js";
 import type { Ref } from "../common/ref.js";
 import * as observers from "../battle/unit-hook.js";
 import { createChange, type Change } from "./change.js";
+import { hasSide } from "./capability/classification/side.js";
+import { hasLayer, resolveType } from "./capability/layer/capability.js";
+import { hasPresence, isPresent } from "./capability/presence/capability.js";
 import { dispatchDisappeared } from "./capability/presence/hook.js";
 import * as lifecycle from "./hook.js";
 import { dispatch } from "../hook.js";
@@ -32,6 +36,11 @@ export function enter(battle: BattleState, reference: Ref<Unit>): BattleState {
         return battle;
     }
 
+    battle = emitCoreEvent(battle, {
+        type: "UNIT_ENTERED",
+        unit: reference,
+        position: unit.position,
+    });
     battle = observers.dispatch(
         battle,
         observers.entered,
@@ -68,7 +77,23 @@ export function update<U extends Unit>(
 
     const { next, settlements } = change(self);
     battle = replace(battle, [next]);
-    battle = dispatchDisappeared(battle, self, next);
+
+    if (hasPresence(next) && hasPresence(self) && self.presence !== next.presence) {
+        if (self.presence.present !== next.presence.present) {
+            battle = emitCoreEvent(battle, {
+                type: next.presence.present ? "UNIT_APPEARED" : "UNIT_DISAPPEARED",
+                unit: reference,
+                position: next.position,
+            });
+
+            if (!next.presence.present) {
+                battle = dispatchDisappeared(battle, units.ref(next));
+            }
+        } else if (next.presence.present) {
+            // Only appear writes a fresh present state, including jumps without a prior disappear.
+            battle = recordRelocation(battle, self, next.position);
+        }
+    }
 
     for (const settle of settlements) {
         battle = settle(battle);
@@ -92,6 +117,30 @@ export function setPosition(position: WorldPosition): Change<Unit> {
     );
 }
 
+function recordRelocation(battle: BattleState, self: Unit, to: WorldPosition): BattleState {
+    return Vec2.equal(self.position, to)
+        ? battle
+        : emitCoreEvent(battle, {
+              type: "UNIT_RELOCATED",
+              unit: units.ref(self),
+              from: self.position,
+              to,
+          });
+}
+
+export function relocate(
+    battle: BattleState,
+    reference: Ref<Unit>,
+    to: WorldPosition,
+): BattleState {
+    const self = reference.get(battle);
+    if (self?.lifecycle !== "ACTIVE" || !isPresent(self)) {
+        return battle;
+    }
+
+    return recordRelocation(update(battle, reference, setPosition(to)), self, to);
+}
+
 export const config: Unit["config"] = {
     end: {
         dependencyEnd: null,
@@ -109,15 +158,15 @@ export const config: Unit["config"] = {
             const departure = { ...end, unit: initial };
             const next = battlefield.remove(battle.battlefield, reference);
             battle = replaceIn(battle, ["battlefield"], next);
-            battle = appendEvents(battle, [
-                {
-                    type: "UNIT_REMOVED",
-                    tick: battle.tick,
-                    unitId: reference.id,
-                    reason: end.reason,
-                    unit: departing,
-                },
-            ]);
+            battle = emitCoreEvent(battle, {
+                type: "UNIT_REMOVED",
+                unit: reference,
+                definitionId: departing.definition.id,
+                side: hasSide(departing) ? departing.side.value : null,
+                layer: hasLayer(departing) ? resolveType(departing) : null,
+                position: departing.position,
+                reason: end.reason,
+            });
 
             battle = dispatch(battle, departure, undefined, {
                 candidates: () => entries,

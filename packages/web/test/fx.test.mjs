@@ -5,30 +5,60 @@ import * as THREE from "three";
 import { BoardPresentation, EMPTY_OVERLAY } from "arkbattle-web";
 import { FxRenderer } from "arkbattle-web/fx";
 import { extractSceneEvents } from "arkbattle-web/integration";
+import { step } from "arkbattle/core/battle/index.js";
+import { relocate, remove, setPosition, update } from "arkbattle/core/unit/index.js";
+import { appear, disappear } from "arkbattle/core/unit/capability/presence/index.js";
+import { heal } from "arkbattle/core/battle/resource/hp/healing/index.js";
+import { projectBattleSnapshot } from "arkbattle-web/integration";
+import { damage, parameters } from "../../battle/test/helpers/vitality.js";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { target } from "../../battle/test/helpers/scenario.js";
 
-test("only positive HP changes create impact cues, consumed once even when ticks are batched", () => {
+test("batched feedback keeps the hit point and air layer through relocation and removal", () => {
     const { state, ref } = target(battle(), [2, 1], { layer: { type: "AIR" } });
     const presentation = new BoardPresentation();
-    const damage = { type: "DAMAGE", targetUnitId: ref.id, amount: 20, damageType: "ARTS" };
-    const heal = { type: "HEAL", targetUnitId: ref.id, amount: 0.25 };
-    presentation.ingestEvents(extractSceneEvents({ ...state, events: [heal, { ...damage, amount: 0 }] }));
-    const removal = { type: "UNIT_REMOVED", unitId: ref.id, unit: ref.get(state), reason: "DEATH" };
-    presentation.ingestEvents(extractSceneEvents({ ...battle(), events: [damage, removal] }));
-    const snapshot = { tick: 3, units: [], projectiles: [] };
+    const hit = damage(state, { source: null, target: ref, attackHit: null, parameters: parameters(20, "ARTS") }).state;
+    const removed = remove(relocate(hit, ref, [4, 1]), ref, { reason: "SCRIPT" });
+    presentation.ingestEvents(extractSceneEvents(removed));
+    const second = target(step(removed, []), [0, 0]);
+    const injured = damage(second.state, { source: null, target: second.ref, attackHit: null, parameters: parameters(1, "TRUE") }).state;
+    const healed = heal(injured, { source: null, target: second.ref, parameters: { power: 0.25, multiplier: 1 } }).state;
+    presentation.ingestEvents(extractSceneEvents(healed));
+    const snapshot = projectBattleSnapshot(healed, id => id);
     const frame = () => presentation.composeScene(snapshot, snapshot, 1, EMPTY_OVERLAY);
     const first = frame();
-    assert.deepEqual(first.floatingEvents.map(event => event.text), ["+0.25", "0", "-20"]);
-    assert.deepEqual(first.impacts.map(hit => [hit.kind, hit.target.layer]), [["HEAL", "AIR"], ["ARTS", "AIR"]]);
+    assert.deepEqual(first.floatingEvents.map(event => event.text), ["-20", "-1", "+0.25"]);
+    assert.deepEqual(first.impacts.map(hit => [hit.kind, hit.target.layer]), [["ARTS", "AIR"], ["TRUE", "GROUND"], ["HEAL", "GROUND"]]);
+    assert.deepEqual(first.impacts[0].target.position, [2, 1]);
     assert.deepEqual(frame().impacts, []);
+});
+
+test("the last jump bounds interpolation only in its own interval", () => {
+    const { state, ref } = target(battle(), [0, 0]);
+    const presentation = new BoardPresentation();
+    const snapshot = s => projectBattleSnapshot(s, id => id);
+    const halfway = (a, b) => presentation.composeScene(snapshot(a), snapshot(b), 0.5, EMPTY_OVERLAY).units[0].position;
+    const moved = relocate(step(state, []), ref, [2, 0]);
+    presentation.ingestEvents(extractSceneEvents(moved));
+    assert.deepEqual(halfway(state, moved), [2, 0]);
+    const hidden = update(step(moved, []), ref, disappear());
+    const appeared = update(hidden, ref, appear([5, 0]));
+    const final = update(appeared, ref, setPosition([5.5, 0]));
+    presentation.ingestEvents(extractSceneEvents(final));
+    assert.deepEqual(halfway(moved, final), [5.25, 0]);
+    const next = update(step(final, []), ref, setPosition([6, 0]));
+    presentation.ingestEvents(extractSceneEvents(next));
+    assert.deepEqual(halfway(final, next), [5.75, 0]);
 });
 
 function fixture(t) {
     const manifest = {
-        prefabs: { tile: "tile.json", shot: "shot.json", burst: "burst.json", other: "other.json" },
+        meshes: { shield: "shield.json" },
+        unitEffects: { guard: ["shield1", "shield2", "flash"] },
+        projectileHits: { shell: ["flash", "tile"], bomb: ["other"] },
+        prefabs: { shield1: "one.json", shield2: "two.json", flash: "flash.json", tile: "tile.json", shot: "shot.json", burst: "burst.json", other: "other.json" },
         tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other" }, hits: { HEAL: "burst" },
-        unitProjectiles: { caster: ["bomb"] }, skillProjectiles: { s2: ["arrow"] },
+        unitProjectiles: { caster: ["bomb"], gunner: ["shell"] }, skillProjectiles: { s2: ["arrow"] },
         textures: { white: { file: "white.webp", wrapU: "repeat", wrapV: "repeat" } },
     };
     const quad = { meshFilter: "builtin:Quad", meshRenderer: { materials: [0] } };
@@ -42,14 +72,20 @@ function fixture(t) {
     const prefab = (child) => ({
         format: "fx-prefab", version: 1, root: 0,
         nodes: [
-            { id: 0, parent: null, pos: [4, 3, 0] },
+            { id: 0, parent: null, active: false, pos: [4, 3, 0] },
             { id: 1, parent: 0, pos: [0.25, 0, 0], ...child },
         ],
         materials: [{ textures: { _MainTex: { tex: "white" } } }],
     });
     const documents = {
         "/manifest.json": manifest, "/tile.json": prefab(quad), "/shot.json": prefab(quad),
-        "/burst.json": prefab(burst),
+        "/burst.json": prefab(burst), "/flash.json": prefab(quad),
+        "/one.json": { ...prefab({ ...quad, meshFilter: "shield" }), meshes: ["shield"] },
+        "/two.json": prefab(quad),
+        "/shield.json": {
+            format: "fx-mesh", version: 2, positions: [0,0,0, 1,0,0, 0,1,0],
+            uv0: [0,0, 1,0, 0,1], submeshes: [[0,1,2]],
+        },
     };
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.TextureLoader.prototype, "loadAsync", async () => new THREE.Texture());
@@ -63,7 +99,7 @@ test("preloading a battle draws its first projectile and hit without fetching un
     await fx.preload({ unitIds: ["archer"], skillIds: ["s2"], terrains: ["MIRE"] });
     const shot = { key: "proj:1", kind: "arrow", position: new THREE.Vector3(), heading: 0 };
     const map = { tiles: [{ col: 2, row: 1, terrain: "MIRE" }] };
-    const frame = { tick: 1, alpha: 0, map, impacts: [{ kind: "HEAL", target: { position: [3, 1] } }], units: [] };
+    const frame = { tick: 1, alpha: 0, map, impacts: [{ type: "IMPACT", kind: "HEAL", target: { position: [3, 1] } }], units: [] };
     assert.deepEqual([...fx.sync(frame, [shot], () => 0, new THREE.PerspectiveCamera())], ["proj:1"]);
     assert.equal(fx.group.children.length, 3, "terrain, shot and hit on the first frame");
     const requests = fetch.mock.calls.map(call => new URL(call.arguments[0]).pathname);
@@ -76,7 +112,7 @@ test("a failed texture falls back for this battle and can load on the next prelo
     THREE.TextureLoader.prototype.loadAsync.mock.mockImplementationOnce(async () => { throw new Error("offline"); });
     const plan = { unitIds: [], skillIds: [], terrains: [] };
     const camera = new THREE.PerspectiveCamera();
-    const impact = { kind: "HEAL", target: { position: [1, 1] } };
+    const impact = { type: "IMPACT", kind: "HEAL", target: { position: [1, 1] } };
     const drawHit = () => fx.sync({ tick: 1, alpha: 0, units: [], map: { tiles: [] }, impacts: [impact] }, [], () => 0, camera);
     await fx.preload(plan);
     drawHit();
@@ -92,7 +128,7 @@ test("AUE renders loaded attachments at scene anchors, leaves unknown shots to t
     const shot = { key: "proj:1", kind: "arrow", position: new THREE.Vector3(1, 0.5, -2), heading: 0 };
     const shots = [shot, { ...shot, key: "proj:2", kind: "unknown" }];
     const map = { tiles: [{ col: 2, row: 1, terrain: "MIRE" }] };
-    const frame = { tick: 7, alpha: 0, map, impacts: [{ kind: "HEAL", target: { position: [3, 1] } }], units: [] };
+    const frame = { tick: 7, alpha: 0, map, impacts: [{ type: "IMPACT", kind: "HEAL", target: { position: [3, 1] } }], units: [] };
     const draw = () => fx.sync(frame, shots, () => 0, camera);
     await setImmediate();
     assert.equal(draw().size, 0);
@@ -107,5 +143,53 @@ test("AUE renders loaded attachments at scene anchors, leaves unknown shots to t
     const position = tile.geometry.getAttribute("position");
     assert.equal(position.getX(0), 1.75, "only the child offset is relative to the spawn point");
     fx.sync({ ...frame, revision: 1, map: { tiles: [] }, impacts: [] }, [], () => 0, camera);
+    assert.equal(fx.group.children.length, 0);
+});
+
+test("ground and unit contacts preserve order, sampled anchors and independent HP feedback", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["gunner"], skillIds: [], terrains: [] });
+    const target = { key: "u", position: [2, 1] };
+    const contact = { type: "PROJECTILE_IMPACT", projectileKey: "proj:1", kind: "shell" };
+    const frame = {
+        tick: 1, alpha: 0, map: { tiles: [] }, units: [{ ...target, position: [8, 1] }],
+        impacts: [
+            { ...contact, target: null, position: [3.25, 2.5] },
+            { type: "IMPACT", kind: "HEAL", target },
+            { ...contact, target, position: target.position },
+            { type: "UNIT_EFFECT", effect: "flash", target },
+            { ...contact, kind: "unknown", target: null, position: [0, 0] },
+        ],
+    };
+    const mounts = { hitAnchor: unit => unit.key ? new THREE.Vector3(8, 0, -1) : null };
+    const draw = () => fx.sync(frame, [], () => 0.5, new THREE.PerspectiveCamera(), mounts);
+    draw();
+    draw();
+    assert.equal(fx.group.children.length, 6);
+    const vertex = index => fx.group.children[index].children[0].geometry.getAttribute("position");
+    assert.deepEqual([vertex(0).getX(0), vertex(0).getY(0), vertex(0).getZ(0)], [3, 0.5, -2]);
+    assert.equal(vertex(3).getX(0), 1.75);
+    assert.equal(vertex(5).getX(0), 1.75);
+});
+
+test("cold snapshots restore multiple distinct loops, reuse survivors and remove stale layers", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["guard"], skillIds: [], terrains: [] });
+    const unit = { key: "u", present: true, position: [2, 1] };
+    const camera = new THREE.PerspectiveCamera();
+    const draw = (loopEffects, revision = 0) => fx.sync({
+        tick: 1, revision, alpha: 0, map: { tiles: [] }, units: [{ ...unit, loopEffects }],
+    }, [], () => 0, camera);
+    draw(["shield1", "shield2", "shield1"]);
+    assert.equal(fx.group.children.length, 2);
+    const [one, two] = fx.group.children;
+    assert.equal(one.children[0].geometry.getAttribute("position").getX(0), 2.25);
+    draw(["shield2"]);
+    assert.equal(fx.group.children.length, 1);
+    assert.equal(fx.group.children[0], two);
+    draw(["shield2"], 1);
+    assert.equal(fx.group.children.length, 1);
+    assert.notEqual(fx.group.children[0], two);
+    draw([], 1);
     assert.equal(fx.group.children.length, 0);
 });

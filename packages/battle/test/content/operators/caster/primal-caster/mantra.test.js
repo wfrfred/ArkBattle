@@ -200,7 +200,7 @@ test("S2 locks the primary, then seeks the nearest unvisited enemy on each arriv
         [far, 1.2],
     ]) {
         current = advanceUntil(current, (s) => hits(s).length > 0, 15);
-        assert.equal(hits(current)[0].targetUnitId, enemy.ref.id);
+        assert.equal(hits(current)[0].target, enemy.ref);
         near(hits(current)[0].amount, params.attributes.attack * scale);
         near(
             enemy.ref.get(current).elemental.ep.NEURAL,
@@ -266,10 +266,10 @@ test("S3 queues an existing excess layer before its own two, spaces the next lau
     current = advanceUntil(current, (s) => overflow(s).length > 0, 4);
     const first = current.tick;
     current = advanceUntil(current, (s) => hits(s).length > 0, 2);
-    assert.equal(hits(current)[0].targetUnitId, primary.ref.id);
+    assert.equal(hits(current)[0].target, primary.ref);
     near(hits(current)[0].amount, params.attributes.attack * 3.75 * 1.85);
     current = advanceUntil(current, (s) => hits(s).length > 0, 12);
-    assert.equal(hits(current)[0].targetUnitId, neighbor.ref.id);
+    assert.equal(hits(current)[0].target, neighbor.ref);
     current = advanceUntil(current, (s) => overflow(s).length > 0, 50);
     assert.equal(current.tick - first, 48);
     current = skills.cancel(current, ref.get(current).skill.activation.ref);

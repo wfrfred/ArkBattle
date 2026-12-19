@@ -35,6 +35,6 @@ test("INC-X heals from damage after the barrier but before overkill is clipped",
     const shielded = install(enemy.state, enemy.ref, barrier(200), effectInitial);
     const state = advanceUntil(shielded.state, (s) => !enemy.ref.get(s), 60);
     const heal = state.events.find((event) => event.type === "HEAL");
-    assert.equal(heal.targetUnitId, host.ref.id);
+    assert.equal(heal.target, host.ref);
     near(heal.amount, (p.attributes.attack - 200) * 0.6);
 });

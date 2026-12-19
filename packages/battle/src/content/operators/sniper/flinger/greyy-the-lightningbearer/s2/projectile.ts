@@ -10,6 +10,7 @@ import {
     type Vitality,
 } from "../../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import * as arrivalPulse from "../../../../../common/projectiles/arrival-pulse.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import { areaTargets } from "../../targeting.js";
@@ -87,6 +88,7 @@ export function launcher(skill: Skill) {
     const definition: Definition = {
         id: "projectile_chr_greyy2_s2",
         eliminatable: true,
+        target: (_battle, self) => (self.state.window === null ? self.state.target : null),
         onTick(battle, self) {
             const identity = ref(self);
             let position = self.position;
@@ -118,6 +120,8 @@ export function launcher(skill: Skill) {
                 if (window === null) {
                     return projectile.update(battle, identity, { position, state });
                 }
+
+                battle = projectileEvent.impact(battle, self, null, position);
             }
 
             const progress = arrivalPulse.advance(state.window!, battle.tick, skill.intervalTicks);
@@ -168,6 +172,6 @@ export function launcher(skill: Skill) {
             },
         });
 
-        return projectile.add(result.state, result.value);
+        return projectileEvent.launch(result.state, result.value, host);
     };
 }

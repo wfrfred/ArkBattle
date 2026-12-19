@@ -6,6 +6,7 @@ import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { update } from "../../../../../core/unit/index.js";
 import {
     create as attack,
@@ -14,6 +15,7 @@ import {
     roundHit,
 } from "../../../../common/actions/attack.js";
 import * as chain from "../../../../common/chain.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../common/targeting.js";
 import type { Operator } from "../../../common/unit.js";
@@ -59,6 +61,16 @@ export function createS1(skill: Skill, slowTicks: number, normalId: string) {
             );
 
             for (const target of path) {
+                if (!canReceiveHp(battle, target)) {
+                    continue;
+                }
+
+                battle = projectileEvents.impact(
+                    battle,
+                    self,
+                    target,
+                    target.get(battle)!.position,
+                );
                 battle = strike(battle, source, target, snapshot, slowTicks, 1, "RANGED");
             }
 

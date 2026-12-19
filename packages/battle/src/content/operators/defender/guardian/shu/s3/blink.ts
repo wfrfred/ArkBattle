@@ -8,9 +8,9 @@ import { disappeared, hasPresence } from "../../../../../../core/unit/capability
 import { pull, shiftable } from "../../../../../../core/unit/capability/shifting/index.js";
 import {
     optional,
+    relocate,
     removeHook,
     setHook,
-    setPosition,
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
@@ -24,7 +24,7 @@ const markImmunity: abnormal.ImmunityDefinition = {
 export const blinkImmunity = effects.composeEffect(markImmunity, [abnormal.teleportImmunity]);
 
 function blink(battle: BattleState, target: Ref<Unit>, origin: TilePosition) {
-    battle = update(battle, target, setPosition(Tile.center(origin)));
+    battle = relocate(battle, target, Tile.center(origin));
     const current = target.get(battle);
     if (
         current !== undefined &&

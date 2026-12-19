@@ -299,7 +299,33 @@ function transform(matrix: Matrix4) {
     };
 }
 
-export function convertPrefab(input: unknown): {
+export function convertMesh(input: unknown): typeof quad | undefined {
+    const data = record(input);
+    const v = list(data.positions);
+    const uv = list(data.uv0);
+    const f = list(list(data.submeshes)[0]);
+    const count = v.length / 3;
+    if (
+        data.format !== "fx-mesh" ||
+        data.version !== 2 ||
+        !Number.isInteger(count) ||
+        !count ||
+        uv.length !== count * 2 ||
+        !f.length ||
+        f.length % 3 ||
+        !v.every(Number.isFinite) ||
+        !uv.every(Number.isFinite) ||
+        !f.every((i) => typeof i === "number" && Number.isInteger(i) && i >= 0 && i < count)
+    ) {
+        return undefined;
+    }
+    return { v, uv, f } as typeof quad;
+}
+
+export function convertPrefab(
+    input: unknown,
+    meshes?: ReadonlyMap<string, typeof quad>,
+): {
     readonly effect: object;
     readonly textures: readonly string[];
 } | null {
@@ -313,16 +339,16 @@ export function convertPrefab(input: unknown): {
     const tr = [];
     const mr = [];
     let w = 0;
-    // Nodes are exported parent-first. An inactive parent excludes its entire subtree.
+    // Spawn activates the prefab root. An inactive child still excludes its entire subtree.
     for (const node of list(prefab.nodes).map(record)) {
-        if (node.active === false || typeof node.id !== "number") {
+        const root = node.id === prefab.root;
+        if (typeof node.id !== "number" || (!root && node.active === false)) {
             continue;
         }
         const parent = node.parent === null ? new Matrix4() : matrices.get(num(node.parent, -1));
         if (!parent) {
             continue;
         }
-        const root = node.id === prefab.root;
         if (root) {
             for (const behaviour of list(node.behaviours).map(enabled)) {
                 w = Math.max(w, num(record(behaviour?.fields)._delayToPlay));
@@ -340,10 +366,16 @@ export function convertPrefab(input: unknown): {
         matrices.set(node.id, matrix);
 
         const mesh = enabled(node.meshRenderer);
-        if (mesh && node.meshFilter === "builtin:Quad") {
+        const geometry =
+            node.meshFilter === "builtin:Quad"
+                ? quad
+                : typeof node.meshFilter === "string"
+                  ? meshes?.get(node.meshFilter)
+                  : undefined;
+        if (mesh && geometry) {
             const mat = material(mesh, materials);
             if (mat) {
-                mr.push({ ...transform(matrix), ...mat, mesh: quad });
+                mr.push({ ...transform(matrix), ...mat, mesh: geometry });
             }
         }
         const trail = enabled(node.trailRenderer);

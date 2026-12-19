@@ -6,6 +6,7 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import type { Parameters } from "./parameters.js";
 import type { PathfinderBreaker } from "./unit.js";
@@ -28,6 +29,7 @@ export function shot({ scale }: Parameters): AttackDefinition<PathfinderBreaker>
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source: host, snapshot } = self.state;
             const selector = host.get(battle) ?? snapshot.selector;
             const targets = all(battle)

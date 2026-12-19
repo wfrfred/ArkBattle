@@ -6,7 +6,7 @@ import type {
     UnitView,
     WorldCoord,
 } from "../scene/index.js";
-import { worldToThree } from "../stage/space.js";
+import { unitVisualBaseY, worldToThree } from "../stage/space.js";
 import { TacticalUnitRenderer, unitOpacity, type UnitRenderer } from "../stage/unit-renderer.js";
 import { ActorAnimation } from "./animation.js";
 import type { SpineCue, SpineFrame, SpineUnitFrame } from "./frame.js";
@@ -36,7 +36,7 @@ export interface SpinePreload {
 interface ActorEntry {
     readonly resource: SpineResource;
     readonly pending: SpineCue[];
-    readonly preview: boolean;
+    unit: UnitView;
     loading: boolean;
     initialized: boolean;
     actor: SpineActor | null;
@@ -57,6 +57,19 @@ function modelFor(
         return undefined;
     }
     return unit.deployDirection === "UP" ? (variants.back ?? variants.front) : variants.front;
+}
+
+function deathOffset(
+    unit: UnitView,
+    cue: Extract<SpineCue, { type: "REMOVED" }>,
+    surfaceHeightAt: (world: WorldCoord) => number,
+): THREE.Vector3 {
+    const previousY = unitVisualBaseY(unit, surfaceHeightAt(unit.position));
+    const departureY = unitVisualBaseY(
+        { role: unit.role, layer: cue.layer ?? unit.layer },
+        surfaceHeightAt(cue.position),
+    );
+    return worldToThree(cue.position, departureY).sub(worldToThree(unit.position, previousY));
 }
 
 function mountPosition(
@@ -102,7 +115,6 @@ export class SpineUnitRenderer implements UnitRenderer {
     private resources: SpineResources | null = null;
     private runtime: SpineRuntime | null = null;
     private frame: SpineFrame | null = null;
-    private launchTimes: SpineFrame["launchTimes"];
     private revision: number | null = null;
     private lastTime: number | null = null;
     private disposed = false;
@@ -172,7 +184,6 @@ export class SpineUnitRenderer implements UnitRenderer {
         camera?: THREE.Camera,
     ): void {
         const frame = this.frame;
-        this.launchTimes = frame?.launchTimes;
         this.frame = null;
         const time = frame?.timeSeconds ?? (this.lastTime ?? 0) + Math.max(0, dtSeconds);
         const reset = frame !== null && frame.revision !== this.revision;
@@ -188,9 +199,24 @@ export class SpineUnitRenderer implements UnitRenderer {
             units.filter((unit) => unit.present).map((unit) => [unit.key, unit]),
         );
         if (reset) {
+            // The first frame after a fork may already exclude units removed by its cues.
+            const departures = new Map<string, string>();
+            for (const cue of frame.cues) {
+                if (cue.type === "REMOVED") {
+                    departures.set(cue.unitKey, cue.definitionId);
+                }
+            }
             for (const [key, entry] of this.actors) {
-                if (!present.has(key)) {
-                    this.remove(key, entry, false);
+                if (present.has(key)) {
+                    continue;
+                }
+                if (
+                    entry.unit.preview !== undefined ||
+                    departures.get(key) !== entry.unit.definitionId
+                ) {
+                    this.remove(key, entry);
+                } else {
+                    entry.animation?.reset(false);
                 }
             }
         }
@@ -201,12 +227,17 @@ export class SpineUnitRenderer implements UnitRenderer {
             const resource = modelFor(this.resources!, unit);
             const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);
-            if (entry !== undefined && (entry.resource !== resource || entry.preview !== preview)) {
-                this.remove(unit.key, entry, false);
+            if (
+                entry !== undefined &&
+                (entry.resource !== resource || (entry.unit.preview !== undefined) !== preview)
+            ) {
+                this.remove(unit.key, entry);
                 entry = undefined;
             }
             if (entry === undefined && resource !== undefined) {
-                entry = this.create(unit.key, resource, preview);
+                entry = this.create(unit, resource);
+            } else if (entry !== undefined) {
+                entry.unit = unit;
             }
             if (entry?.actor !== null && entry?.actor !== undefined) {
                 entry.actor.setFacing((unit.horizontalFacing ?? unit.deployDirection) === "LEFT");
@@ -260,11 +291,18 @@ export class SpineUnitRenderer implements UnitRenderer {
             this.advance(at - cursor);
             cursor = at;
             const entry = this.actors.get(cue.unitKey);
-            if (entry === undefined || entry.preview) {
+            if (entry === undefined || entry.unit.preview !== undefined) {
                 continue;
             }
             if (cue.type === "REMOVED") {
-                this.remove(cue.unitKey, entry, cue.death === true);
+                if (entry.unit.definitionId !== cue.definitionId) {
+                    continue;
+                }
+                this.remove(
+                    cue.unitKey,
+                    entry,
+                    cue.death ? deathOffset(entry.unit, cue, surfaceHeightAt) : undefined,
+                );
             } else if (entry.loading) {
                 // Loading is asynchronous even for a cached model. Preserve
                 // recent visual facts so deployment/instant-skill cues survive.
@@ -287,7 +325,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         }
         for (const [key, entry] of this.actors) {
             if (!present.has(key)) {
-                this.remove(key, entry, false);
+                this.remove(key, entry);
             }
         }
         this.shell.sync(units, surfaceHeightAt, dtSeconds);
@@ -319,7 +357,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         if (!point) {
             return null;
         }
-        const time = this.launchTimes?.[shot.key] ?? this.lastTime ?? 0;
+        const time = shot.launchTimeSeconds ?? this.lastTime ?? 0;
         const pose = entry.animation?.launchPose(time) ?? "current";
         return mountPosition(unit, baseY, entry.resource, point, entry.actor, pose);
     }
@@ -377,10 +415,11 @@ export class SpineUnitRenderer implements UnitRenderer {
         return this.disposed;
     }
 
-    private create(key: string, resource: SpineResource, preview: boolean): ActorEntry {
+    private create(unit: UnitView, resource: SpineResource): ActorEntry {
+        const key = unit.key;
         const entry: ActorEntry = {
             resource,
-            preview,
+            unit,
             actor: null,
             animation: null,
             loading: true,
@@ -422,7 +461,7 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     private advance(seconds: number): void {
         for (const entry of this.actors.values()) {
-            if (!entry.preview) {
+            if (entry.unit.preview === undefined) {
                 entry.animation?.advance(seconds);
             }
         }
@@ -437,14 +476,15 @@ export class SpineUnitRenderer implements UnitRenderer {
         }
     }
 
-    private remove(key: string, entry: ActorEntry, death: boolean): void {
+    private remove(key: string, entry: ActorEntry, deathOffset?: THREE.Vector3): void {
         this.actors.delete(key);
         if (entry.actor === null) {
             return;
         }
-        if (death && entry.animation?.die() === true && entry.actor.object.parent !== null) {
-            // Detach with the previous world transform: no hit proxy or HUD follows this ghost.
+        if (deathOffset && entry.animation?.die() === true && entry.actor.object.parent !== null) {
+            // Preserve the shell’s artwork offset while moving the ghost to the removal point.
             this.departing.attach(entry.actor.object);
+            entry.actor.object.position.add(deathOffset);
             this.ghosts.push({ actor: entry.actor, animation: entry.animation });
         } else {
             entry.actor.object.removeFromParent();
@@ -462,7 +502,7 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     private clearActors(): void {
         for (const [key, entry] of this.actors) {
-            this.remove(key, entry, false);
+            this.remove(key, entry);
         }
         this.clearGhosts();
     }

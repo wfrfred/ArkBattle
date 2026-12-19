@@ -202,6 +202,12 @@ test("barriers absorb partially or cancel fully, obey block permissions, and ret
     const partial = hit(full.state, first, 100);
     assert.equal(partial.value.application.hpLoss, 20);
     assert.equal(installed.value.get(partial.state), undefined);
+    const tick = full.state.tick;
+    const position = first.get(full.state).position;
+    assert.deepEqual(partial.state.events.slice(full.state.events.length), [
+        { type: "BARRIER_ABSORBED", barrier: installed.value, amount: 80, position, tick },
+        { type: "DAMAGE", target: first, damageType: "PHYSICAL", amount: 20, cancelReason: null, position, tick },
+    ]);
     const fixedFull = hit(fixed(full.state, first), first, 80);
     assert.equal(fixedFull.value.received.reason, "BLOCKED");
     const fixedPartial = hit(fixed(full.state, first), first, 100);

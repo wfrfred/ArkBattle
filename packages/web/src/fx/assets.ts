@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { resourceBase, resourceUrl } from "../resource-url.js";
 import type { TerrainKind } from "../scene/index.js";
-import { convertPrefab } from "./convert.js";
+import { convertMesh, convertPrefab } from "./convert.js";
 
 export interface FxPreload {
     readonly unitIds: readonly string[];
@@ -19,10 +19,13 @@ interface TextureEntry {
 interface Manifest {
     readonly tiles: Readonly<Record<string, string>>;
     readonly projectiles: Readonly<Record<string, string>>;
+    readonly projectileHits: Readonly<Record<string, readonly string[]>>;
+    readonly unitEffects: Readonly<Record<string, readonly string[]>>;
     readonly unitProjectiles: Readonly<Record<string, readonly string[]>>;
     readonly skillProjectiles: Readonly<Record<string, readonly string[]>>;
     readonly hits: Readonly<Record<string, string>>;
     readonly prefabs: Readonly<Record<string, string>>;
+    readonly meshes: Readonly<Record<string, string>>;
     readonly textures: Readonly<Record<string, TextureEntry>>;
 }
 
@@ -47,6 +50,7 @@ export class FxAssets {
     private readonly controller = new AbortController();
     private readonly loader = new THREE.TextureLoader();
     private readonly images = new Map<string, Promise<THREE.Texture>>();
+    private readonly meshes = new Map<string, Promise<ReturnType<typeof convertMesh>>>();
     private readonly ready: Promise<void>;
     private readonly prepared = new Map<string, Prefab | null>();
     private readonly pending = new Map<string, Promise<void>>();
@@ -72,6 +76,14 @@ export class FxAssets {
         return this.manifest?.[group]?.[key];
     }
 
+    projectileHits(key: string): readonly string[] | undefined {
+        if (!this.manifest) {
+            return undefined;
+        }
+        const hits = this.manifest.projectileHits?.[key];
+        return hits ?? [];
+    }
+
     async preload({ unitIds, skillIds, terrains }: FxPreload): Promise<void> {
         const batch = ++this.batch;
         await this.ready;
@@ -86,11 +98,19 @@ export class FxAssets {
                 ids.add(id);
             }
         }
+        for (const unit of unitIds) {
+            for (const id of manifest.unitEffects?.[unit] ?? []) {
+                ids.add(id);
+            }
+        }
         const projectiles = [
             ...unitIds.flatMap((id) => manifest.unitProjectiles?.[id] ?? []),
             ...skillIds.flatMap((id) => manifest.skillProjectiles?.[id] ?? []),
         ];
         for (const key of projectiles) {
+            for (const hit of this.projectileHits(key) ?? []) {
+                ids.add(hit);
+            }
             const id = this.lookup("projectiles", key);
             if (id) {
                 ids.add(id);
@@ -113,6 +133,9 @@ export class FxAssets {
     }
 
     get(id: string): Prefab | null | undefined {
+        if (!this.manifest) {
+            return undefined;
+        }
         if (!this.prepared.has(id)) {
             void this.prepare(id);
         }
@@ -147,7 +170,41 @@ export class FxAssets {
         if (!response.ok) {
             return null;
         }
-        const prefab = convertPrefab(await response.json());
+        const data: unknown = await response.json();
+        const meshes = new Map<string, NonNullable<ReturnType<typeof convertMesh>>>();
+        if (
+            this.manifest?.meshes &&
+            typeof data === "object" &&
+            data !== null &&
+            "meshes" in data &&
+            Array.isArray(data.meshes)
+        ) {
+            await Promise.all(
+                data.meshes.map(async (key: unknown) => {
+                    if (typeof key !== "string") {
+                        return;
+                    }
+                    const url = resourceUrl(this.base, this.manifest?.meshes?.[key]);
+                    if (!url) {
+                        return;
+                    }
+                    let pending = this.meshes.get(key);
+                    if (!pending) {
+                        pending = fetch(url, { signal: this.controller.signal })
+                            .then(async (response) =>
+                                response.ok ? convertMesh(await response.json()) : undefined,
+                            )
+                            .catch(() => undefined);
+                        this.meshes.set(key, pending);
+                    }
+                    const mesh = await pending;
+                    if (mesh) {
+                        meshes.set(key, mesh);
+                    }
+                }),
+            );
+        }
+        const prefab = convertPrefab(data, meshes);
         if (!prefab || this.controller.signal.aborted) {
             return null;
         }
@@ -195,6 +252,7 @@ export class FxAssets {
             );
         }
         this.images.clear();
+        this.meshes.clear();
         this.pending.clear();
         this.prepared.clear();
     }

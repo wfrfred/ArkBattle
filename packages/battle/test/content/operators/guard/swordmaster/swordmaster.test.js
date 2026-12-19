@@ -14,7 +14,7 @@ test("one attack locks the same target across two frames, samples accuracy once 
     const started = advanceUntil(ready, s => s.events.some(e => e.type === "DAMAGE"), 15);
     const later = observe(update(started, first.ref, setPosition([6, 1])), 12);
     const hits = [...started.events.filter(e => e.type === "DAMAGE"), ...later.hits];
-    assert.deepEqual(hits.map(hit => [hit.tick, hit.targetUnitId]), [[12, first.ref.id], [20, first.ref.id]]);
+    assert.deepEqual(hits.map(hit => [hit.tick, hit.target]), [[12, first.ref], [20, first.ref]]);
     assert.ok(hits.every(hit => hit.amount > 0));
     assert.equal(ref.get(later.state).skill.sp.value, 1);
 });

@@ -57,12 +57,14 @@ export class ProjectileLayout {
             let flight = this.flights.get(shot.key);
             if (!flight) {
                 const source = shot.sourceKey === undefined ? undefined : units.get(shot.sourceKey);
-                const origin = source?.position ?? shot.previousPosition;
-                const launchY = source ? baseY(source) : surfaceHeightAt(origin);
+                const origin = shot.launchPosition ?? source?.position ?? shot.previousPosition;
+                const launchY = source
+                    ? baseY({ ...source, position: origin })
+                    : surfaceHeightAt(origin);
                 const muzzle = source && mounts?.launchAnchor?.(source, shot, launchY);
                 const launchOffset = (muzzle ?? chestAt(origin, launchY, camera))
                     .clone()
-                    .sub(worldToThree(origin));
+                    .sub(worldToThree(muzzle ? source.position : origin));
                 flight = {
                     origin,
                     targetKey: shot.targetKey,

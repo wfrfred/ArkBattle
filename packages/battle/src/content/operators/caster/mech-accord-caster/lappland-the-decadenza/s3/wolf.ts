@@ -13,6 +13,7 @@ import {
     type Activation,
 } from "../../../../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import { createLocks } from "../../remote.js";
 import { candidates, droneHit, eligible, frighten, type Slots } from "../attack.js";
 import type { Parameters } from "../parameters.js";
@@ -151,6 +152,7 @@ export function createPack(parameters: Parameters, skill: Skill) {
         }
 
         battle = advance(target.position, angle, { type: "ATTACHED", target: victim });
+        battle = projectileEvent.impact(battle, self, victim, target.position);
         battle = frighten(battle, host, victim, skill.fearTicks, 1);
 
         return ref(self).get(battle)?.lifecycle === "ACTIVE"
@@ -158,7 +160,15 @@ export function createPack(parameters: Parameters, skill: Skill) {
             : battle;
     }
 
-    const definitions = ids.map((id) => ({ id, onTick: move }));
+    const definitions = ids.map((id) => ({
+        id,
+        target(_battle: State, self: projectiles.Projectile<Wolf>) {
+            const { flight } = self.state;
+
+            return flight.type === "CHASE" || flight.type === "ATTACHED" ? flight.target : null;
+        },
+        onTick: move,
+    }));
 
     function disperse(
         battle: State,
@@ -196,7 +206,7 @@ export function createPack(parameters: Parameters, skill: Skill) {
                 },
             });
             wolves.push(ref(created.value));
-            battle = projectiles.add(created.state, created.value);
+            battle = projectileEvent.launch(created.state, created.value, host);
         }
 
         return setActivationState(battle, ref(self), { wolves });

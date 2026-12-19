@@ -94,14 +94,14 @@ test("Branch S2 group caps targets by effective block capacity, with a minimum o
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
     });
     let current = acquire(fourth.state, host, blocked.ref);
-    const hits = s => s.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId);
+    const hits = s => s.events.filter(event => event.type === "DAMAGE").map(event => event.target);
     current = advanceUntil(activate(current, host).state, s => hits(s).length > 0, 150);
-    assert.deepEqual(hits(current), [blocked.ref.id, fourth.ref.id, nearby.ref.id]);
+    assert.deepEqual(hits(current), [blocked.ref, fourth.ref, nearby.ref]);
     near(hp(current, blocked.ref), 10000 - config.attributes.attack * 2.5);
 
     current = update(current, host, blocker.setCapacityContribution({
         id: "test/zero-block", group: null, value: [{ type: "ZERO" }],
     }));
     current = advanceUntil(current, s => hits(s).length > 0, 110);
-    assert.deepEqual(hits(current), [fourth.ref.id]);
+    assert.deepEqual(hits(current), [fourth.ref]);
 });

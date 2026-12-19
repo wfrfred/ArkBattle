@@ -73,10 +73,10 @@ test("Restricting Shots excludes injured targets, slows the eligible target, and
     state = advanceUntil(state, current => actor.ref.get(current).skill.activation !== null, 20);
     const active = skills.ref(actor.ref.get(state).skill.activation);
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 180);
-    assert.equal(state.events.find(event => event.type === "DAMAGE").targetUnitId, healthy.ref.id);
+    assert.equal(state.events.find(event => event.type === "DAMAGE").target, healthy.ref);
     const unit = healthy.ref.get(state);
     near(attributes.resolve(unit.definition.locomotion.speed, unit.locomotion.speed, state, unit), p.skill.slowScale);
     state = skills.finish(state, active);
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 180);
-    assert.equal(state.events.find(event => event.type === "DAMAGE").targetUnitId, wounded.ref.id);
+    assert.equal(state.events.find(event => event.type === "DAMAGE").target, wounded.ref);
 });

@@ -17,6 +17,6 @@ test("Deadeye prefers lower defense and DEA-X scales the resulting damage with d
     const farTarget = target(nearTarget.state, [4, 1], {vitality: vitality(10000, {defense: attribute(50)})});
     const state = advanceUntil(farTarget.state, current => current.events.some(event => event.type === "DAMAGE"), 180);
     const hit = state.events.find(event => event.type === "DAMAGE");
-    assert.equal(hit.targetUnitId, farTarget.ref.id);
+    assert.equal(hit.target, farTarget.ref);
     near(hit.amount, (p.attributes.attack - 50) * (1 + p.distance.ratio * (3 - p.distance.minimum) / (p.distance.maximum - p.distance.minimum)));
 });

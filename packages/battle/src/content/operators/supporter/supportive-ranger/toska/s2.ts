@@ -15,6 +15,7 @@ import {
     update,
     type Unit,
 } from "../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { cast } from "./cast.js";
 import type { Parameters } from "./parameters.js";
@@ -183,6 +184,8 @@ export function createS2(skill: Skill, talents: Talents) {
             if (reason !== "ARRIVED" || !canReceiveHp(battle, target)) {
                 return battle;
             }
+
+            battle = projectileEvents.impact(battle, self, target);
 
             return effects.install(battle, target, mark(source, skill, talents), {
                 source,

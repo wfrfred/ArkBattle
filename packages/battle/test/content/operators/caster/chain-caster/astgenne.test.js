@@ -28,7 +28,7 @@ test("S1 creates two independent four-target chains, even before elite 2", () =>
     }
 
     for (const t of [first, second, third, fourth]) {
-        assert.equal(hits.filter(e => e.targetUnitId === t.ref.id).length, 2);
+        assert.equal(hits.filter(e => e.target === t.ref).length, 2);
     }
 });
 

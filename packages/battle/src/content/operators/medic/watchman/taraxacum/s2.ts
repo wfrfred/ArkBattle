@@ -15,6 +15,7 @@ import {
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { create, faceTarget, type Attack } from "../../../../common/actions/attack.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { candidates, heal, inRange, priority, type Recipient } from "../healing.js";
 import { createFlight } from "./flight.js";
@@ -52,6 +53,7 @@ function splashProjectile(scale: number) {
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_taraxa_s2_2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const progress = tracking.advance(
                 battle,
@@ -76,7 +78,13 @@ function splashProjectile(scale: number) {
         onEnd(battle, self, reason) {
             const { source, target, attack } = self.state;
 
-            return reason === "ELIMINATED" ? battle : heal(battle, source, target, attack, scale);
+            if (reason === "ELIMINATED" || !canReceiveHp(battle, target)) {
+                return battle;
+            }
+
+            battle = projectileEvents.impact(battle, self, target);
+
+            return heal(battle, source, target, attack, scale);
         },
     };
 
@@ -114,7 +122,7 @@ function splashProjectile(scale: number) {
             },
         );
 
-        return projectiles.add(initialized.state, initialized.value);
+        return projectileEvents.launch(initialized.state, initialized.value, center);
     };
 }
 

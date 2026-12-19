@@ -53,7 +53,7 @@ test("Drone damage ramps on successive launches at one target, caps, and resets 
     assert.deepEqual(impacts.slice(-2), [volley(parameters.maxScale), volley(parameters.maxScale)]);
     const second = enemy(state, [2, 1], 1);
     state = advanceUntil(second.state, (s) =>
-        s.events.some((e) => e.type === "DAMAGE" && e.targetUnitId === second.ref.id),
+        s.events.some((e) => e.type === "DAMAGE" && e.target === second.ref),
         110,
     );
     assert.ok(Math.abs(100000 - second.ref.get(state).vitality.health.hp - attack * 1.2) < 1e-7);

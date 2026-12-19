@@ -8,6 +8,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { createPrepared, resetAttack } from "../../../../common/actions/attack.js";
 import { behavior, slot, timing } from "../attack.js";
 import * as flight from "../projectile.js";
@@ -86,6 +87,7 @@ function launcher(skill: Skill) {
     const definition: flight.Definition<Pausing> = {
         id: "projectile_chr_brigid_s2",
         eliminatable: true,
+        target: (_battle, { state }) => (state.phase === "RETURN" ? state.source : state.target),
         onTick(battle, self) {
             const identity = ref(self);
             battle = flight.advanceAge(battle, self, secondsToTicks(10));
@@ -131,6 +133,7 @@ function launcher(skill: Skill) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, arrived, state.target);
             battle = attachCut(battle, state, state.target);
 
             if (!valid(battle, state, state.target)) {

@@ -6,6 +6,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { type Unit } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { damageTargets, splashTargets, type Snapshot as ShellSnapshot } from "../projectile.js";
 import { NORMAL_SPLASH_RADIUS } from "../targeting.js";
@@ -71,6 +72,8 @@ export function splashLauncher(id: string, scale: number, radius: number) {
             if (reason !== "ARRIVED") {
                 return battle;
             }
+
+            battle = projectileEvent.impact(battle, shot, null);
 
             return damageTargets(
                 battle,

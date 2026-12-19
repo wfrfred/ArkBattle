@@ -18,6 +18,7 @@ import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import { allowsRestrictions } from "../../../../core/unit/capability/targetable/capability.js";
 import { living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
+import * as projectileEvents from "../../../common/projectiles/event.js";
 import { towards } from "../../../common/projectiles/motion.js";
 
 type Recipient = Unit & Vitality & Sided;
@@ -255,6 +256,8 @@ export function launch(parameters: Parameters, attach: Attach) {
                 state: { source, selectionSource, destination, attack, durationTicks, ...field },
             });
 
+            battle = projectileEvents.impact(battle, identity.get(battle)!, null);
+
             return contact(battle, identity.get(battle)!, field);
         },
     };
@@ -287,7 +290,7 @@ export function launch(parameters: Parameters, attach: Attach) {
         });
 
         return {
-            state: projectiles.add(initialized.state, initialized.value),
+            state: projectileEvents.launch(initialized.state, initialized.value, source),
             value: ref(initialized.value),
         };
     };

@@ -1,6 +1,7 @@
 import { replace as replaceUnits } from "../../operations.js";
 import { ref, type Ref } from "../../../common/ref.js";
-import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
+import { emitCoreEvent } from "../../../battle/event.js";
+import type { State as BattleState, Result } from "../../../battle/state.js";
 import { end } from "../../../lifetime/index.js";
 import { register } from "../../../lifetime/operations.js";
 import type { Unit } from "../../unit.js";
@@ -193,13 +194,10 @@ export const config: Execution["config"] = {
             const latestAction = latestHost.action.actions.get(actionRef)!;
             battle = replaceAction(battle, latestHost, { ...latestAction, execution: null });
 
-            return appendEvents(battle, [
-                {
-                    sourceUnitId: reference.host.id,
-                    tick: battle.tick,
-                    type: result.type === "FINISHED" ? "ACTION_FINISHED" : "ACTION_CANCELLED",
-                },
-            ]);
+            return emitCoreEvent(battle, {
+                type: result.type === "FINISHED" ? "ACTION_FINISHED" : "ACTION_CANCELLED",
+                execution: reference,
+            });
         },
         dependencyEnd: { type: "CANCELLED", reason: "SOURCE_ABSENT" },
     },

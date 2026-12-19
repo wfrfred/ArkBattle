@@ -36,7 +36,7 @@ test("Charged replacement scales healing and barrier separately; full-HP recipie
     state = skills.modify(state,host.ref,p.skill.cost,false).state;
     state = advanceUntil(state,current=>current.events.some(event=>event.type==="HEAL"),90);
     const healing = state.events.filter(event=>event.type==="HEAL");
-    assert.deepEqual(healing.map(event=>event.targetUnitId),[primary.ref.id,bridge.ref.id,token.ref.id]);
+    assert.deepEqual(healing.map(event=>event.target),[primary.ref,bridge.ref,token.ref]);
     near(healing[0].amount,p.attributes.attack*p.skill.healingScale);
     near(healing[2].amount,healing[0].amount*p.chain.jumpMultiplier**2);
     const amount=p.attributes.attack*p.talent.scale*p.skill.shieldScale;
@@ -80,7 +80,7 @@ test("Focused skill needs a viable anchor, selects full-HP highest max HP, adds 
     const active = skills.activate(state,skills.ref(host.ref.get(state).skill),null);
     state = advanceUntil(active.state,current=>current.events.some(event=>event.type==="HEAL"),100);
     const healing = state.events.filter(event=>event.type==="HEAL");
-    assert.deepEqual(healing.map(event=>event.targetUnitId),[anchor.ref.id,injured.ref.id,next.ref.id,last.ref.id]);
+    assert.deepEqual(healing.map(event=>event.target),[anchor.ref,injured.ref,next.ref,last.ref]);
     state = remove(state,anchor.ref,{reason:"RETREAT"});
     assert.equal(active.value.get(state),undefined);
 });

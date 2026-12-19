@@ -1,3 +1,9 @@
+import {
+    emitContentEvent,
+    type ContentEventKey,
+    type State as BattleState,
+} from "../../../../../core/battle/index.js";
+import type { Ref } from "../../../../../core/common/ref.js";
 import * as timer from "../../../../../core/common/timer.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";
@@ -16,9 +22,12 @@ import {
     type Definition as EffectDefinition,
     type Effect,
     ref as effectRef,
+    forHost,
     setState,
     install,
 } from "../../../../../core/effect/index.js";
+import { isEffectiveEffect } from "../../../../../core/effects/abnormal/rules.js";
+import { shieldConsumed, shieldRecharged, type ShieldChange } from "./event.js";
 import { healSelf } from "./healing.js";
 
 const sarkazTag = filterTag("sarkaz");
@@ -46,6 +55,25 @@ export const SHIELD = "mudrock/shield";
 
 export function isMudrockShield(effect: Effect): effect is ShieldEffect {
     return effect.definition.id === SHIELD;
+}
+
+export function shieldLayers(battle: BattleState, host: Ref<Unit>): number {
+    const shield = forHost(battle, host).find(isMudrockShield);
+
+    return shield && isEffectiveEffect(battle, shield) ? shield.state.layers : 0;
+}
+
+function reportShieldChange(
+    battle: BattleState,
+    key: ContentEventKey<ShieldChange>,
+    unit: Ref<Unit>,
+    remaining: number,
+): BattleState {
+    const host = unit.get(battle);
+
+    return host === undefined
+        ? battle
+        : emitContentEvent(battle, key, { unit, position: host.position, remaining });
 }
 
 function hasSarkazTag(unit: Unit | undefined): boolean {
@@ -92,10 +120,14 @@ function shieldEffect({
                                 ? cancel(pending, "BLOCKED", context.forbidden)
                                 : pending;
                         if (received.type === "CANCELLED") {
-                            state = setState(state, ref, {
-                                ...shield.state,
-                                layers: shield.state.layers - 1,
-                            });
+                            const remaining = shield.state.layers - 1;
+                            state = setState(state, ref, { ...shield.state, layers: remaining });
+                            state = reportShieldChange(
+                                state,
+                                shieldConsumed,
+                                self.ref.host,
+                                remaining,
+                            );
                             state = healSelf(state, self.ref.host, healRatio);
                             const current = self.ref.host.get(state);
                             if (current !== undefined && hasSkill(current)) {
@@ -127,10 +159,12 @@ function shieldEffect({
 
             const step = timer.advance(recharge, 1);
 
-            return setState(state, effectRef(self), {
-                layers: step.triggered ? layers + 1 : layers,
-                recharge: step.timer,
-            });
+            const remaining = step.triggered ? layers + 1 : layers;
+            state = setState(state, effectRef(self), { layers: remaining, recharge: step.timer });
+
+            return step.triggered
+                ? reportShieldChange(state, shieldRecharged, self.ref.host, remaining)
+                : state;
         },
     };
 

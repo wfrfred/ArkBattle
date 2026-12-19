@@ -91,6 +91,7 @@ export interface UnitSnapshot {
     readonly hp: HpView | null;
     readonly skill: SkillView | null;
     readonly ep: EpView | null;
+    readonly loopEffects?: readonly string[];
     readonly statuses: readonly UnitStatus[];
     readonly draggable: boolean;
 }
@@ -114,11 +115,13 @@ export interface ProjectileSnapshot {
 }
 
 export interface ProjectileView extends ProjectileSnapshot {
+    readonly launchTimeSeconds?: number;
+    readonly launchPosition?: WorldCoord;
     readonly previousPosition: WorldCoord;
 }
 
 export type FloatingEventTone =
-    "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL" | "SKILL" | "BURST";
+    "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL" | "SKILL" | "BURST" | "BARRIER";
 
 export type UnitAnchor = Pick<
     UnitSnapshot,
@@ -126,15 +129,48 @@ export type UnitAnchor = Pick<
 > &
     Partial<Pick<UnitSnapshot, "key" | "definitionId" | "deployDirection" | "horizontalFacing">>;
 
-export interface ImpactEvent {
-    readonly type: "IMPACT";
-    readonly target: UnitAnchor;
-    readonly kind: "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL";
-}
+export type ImpactEvent =
+    | {
+          readonly type: "PROJECTILE_IMPACT";
+          readonly projectileKey: string;
+          readonly kind: string;
+          readonly position: WorldCoord;
+          readonly target: UnitAnchor | null;
+      }
+    | {
+          readonly type: "UNIT_EFFECT";
+          readonly effect: string;
+          readonly target: UnitAnchor;
+      }
+    | {
+          readonly type: "IMPACT";
+          readonly target: UnitAnchor;
+          readonly kind: "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL";
+      };
 
 /** Discrete presentation event emitted by a single simulation tick. */
 export type SceneEvent =
     | ImpactEvent
+    | {
+          readonly type: "UNIT_RELOCATED" | "UNIT_APPEARED" | "UNIT_DISAPPEARED";
+          readonly unitKey: string;
+          readonly position: WorldCoord;
+      }
+    | {
+          readonly type: "PROJECTILE_LAUNCHED";
+          readonly kind: string;
+          readonly projectileKey: string;
+          readonly sourceKey: string | null;
+          readonly timeSeconds: number;
+          readonly position: WorldCoord;
+      }
+    | {
+          readonly type: "PROJECTILE_ENDED";
+          readonly projectileKey: string;
+          readonly position: WorldCoord;
+          readonly kind: string;
+          readonly reason: string;
+      }
     | {
           readonly type: "FLOATING_TEXT";
           readonly position: WorldCoord;

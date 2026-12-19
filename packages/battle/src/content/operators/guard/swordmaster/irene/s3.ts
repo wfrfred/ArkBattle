@@ -11,6 +11,7 @@ import { all, type Unit } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack, sampleHit } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";
 import { castSlot, clearNormalCooldown, manualCast, type Cast } from "../cast.js";
@@ -33,6 +34,7 @@ function projectile(scale: number): projectiles.Definition<Shot> {
     return {
         id: "projectile_chr_irene_s_3",
         onEnter(battle, self) {
+            battle = projectileEvents.impact(battle, self, null);
             const { source, attackHit } = self.state;
             const owner = source.get(battle)!;
             const targets = all(battle)

@@ -18,6 +18,7 @@ import {
     type State as AttackState,
 } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as arrivalPulse from "../../../../common/projectiles/arrival-pulse.js";
 import { towards } from "../../../../common/projectiles/motion.js";
 import { selectTargets } from "../attack.js";
@@ -151,6 +152,7 @@ function launchField(skill: Skill) {
                     });
                 }
 
+                battle = projectileEvent.impact(battle, self, null, position);
                 window = arrivalPulse.begin(battle.tick, skill.lingerTicks);
             }
 
@@ -217,7 +219,7 @@ function launchField(skill: Skill) {
             },
         });
 
-        return projectile.add(result.state, result.value);
+        return projectileEvent.launch(result.state, result.value, source);
     };
 }
 

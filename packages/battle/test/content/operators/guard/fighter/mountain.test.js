@@ -45,8 +45,8 @@ test("Mountain S1 shares one heavy punch and its three-second debuff across two 
     const third = target(second.state, [3, 1]);
     const hit = nextHit(modify(third.state, ref, 3, false).state);
     assert.deepEqual(
-        hits(hit).map((e) => e.targetUnitId),
-        [first.ref.id, second.ref.id],
+        hits(hit).map((e) => e.target),
+        [first.ref, second.ref],
     );
     for (const e of hits(hit)) near(e.amount, p.attributes.attack * 2.3 * 1.7);
     near(resolveAttack(hit, first.ref.get(hit)), 8.5);
@@ -69,7 +69,7 @@ test("Mountain S2 pays in both directions and fills the current block budget eve
     const blocked = target(current, [2.2, 1], { blockable: { volume: 1, restrictions: [] } });
     current = nextHit(acquire(blocked.state, ref, blocked.ref));
     assert.equal(hits(current).length, 3);
-    assert.equal(hits(current)[0].targetUnitId, blocked.ref.id);
+    assert.equal(hits(current)[0].target, blocked.ref);
     current = nextHit(update(current, ref, capacity({ type: "ZERO" })));
     assert.equal(hits(current).length, 1);
     current = chargeAndRequest(current, ref, 5);
@@ -110,7 +110,7 @@ test("Mountain S3 rolls once and pushes surviving targets only on the second str
     assert.equal(hits(second).length, 1);
     for (const s of [first, second])
         near(
-            hits(s).find((e) => e.targetUnitId === survivor.ref.id).amount,
+            hits(s).find((e) => e.target === survivor.ref).amount,
             p.attributes.attack * 2 * 1.6,
         );
     const [x, y] = survivor.ref.get(second).shiftable.unbalance.velocity;

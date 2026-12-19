@@ -187,11 +187,11 @@ test("Losing the S2 primary before release starts a fresh swing without waiting 
     const next = target(primary.state, [3, 1]);
     const started = state => state.events.find(event => isContentEvent(event, attackStarted));
     const swing = advanceUntil(chargeAndRequest(next.state, host.ref, 20), started, 75);
-    assert.equal(started(swing).payload.targetUnitId, primary.ref.id);
+    assert.equal(started(swing).payload.target, primary.ref);
     const killed = damage(swing, {
         source: null, target: primary.ref, attackHit: null, parameters: parameters(10000, "TRUE"),
     }).state;
-    assert.equal(started(step(killed, [])).payload.targetUnitId, next.ref.id);
+    assert.equal(started(step(killed, [])).payload.target, next.ref);
 });
 
 test("S2 keeps the primary multiplier for four neighbors and rolls separately against each original defense", () => {

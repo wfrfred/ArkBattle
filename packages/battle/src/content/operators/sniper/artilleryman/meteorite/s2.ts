@@ -17,6 +17,7 @@ import * as vitality from "../../../../../core/unit/capability/vitality/index.js
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { resolveType, type Layer } from "../../../../../core/unit/capability/layer/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../common/targeting.js";
 import { damageTarget, splashTargets } from "../projectile.js";
@@ -77,6 +78,7 @@ function createLauncher(s: Skill) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, shot, reason === "ARRIVED" ? null : main);
             const targets =
                 reason === "ARRIVED"
                     ? splashTargets(battle, shot.state, NORMAL_SPLASH_RADIUS)

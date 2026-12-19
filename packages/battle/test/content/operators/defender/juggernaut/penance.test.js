@@ -48,7 +48,7 @@ test("Penance inherits a failed hit, ignores LOSS and counters the exact depleti
     const { state, host, attack, maxHp } = setup(0, { potential: 5, module: { id: "uniequip_003_judge", level: 3 } });
     const enemy = target(state, [3, 1]);
     const miss = strike(enemy.state, enemy.ref, host, 100, { attackHit: "HIT_FAILED", applyWay: "RANGED" });
-    assert.ok(miss.events.some(event => event.type === "DAMAGE" && event.targetUnitId === enemy.ref.id && event.amount === 0));
+    assert.ok(miss.events.some(event => event.type === "DAMAGE" && event.target === enemy.ref && event.amount === 0));
     const loss = strike(miss, enemy.ref, host, 30, { nature: "LOSS" });
     near(hp(loss, host), maxHp - 30);
     near(hp(loss, enemy.ref), 10000);

@@ -28,7 +28,7 @@ test("ARC-Y follows its own forward mark through flight, even inside another sho
     const enemy = target(other.state, [4, 2], { layer: { type: "AIR" } });
     const flight = advanceUntil(
         evade(enemy),
-        (s) => s.events.some((e) => e.type === "ACTION_RELEASED" && e.sourceUnitId === host.ref.id),
+        (s) => s.events.some((e) => e.type === "ACTION_RELEASED" && e.execution.host === host.ref),
         20,
     );
     const moved = update(flight, enemy.ref, setPosition([4, 3]));

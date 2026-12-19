@@ -80,10 +80,10 @@ test("S1 heals before raising MaxHP and splits the balance after BAR-Y only once
         }),
     ).state;
     assert.deepEqual(
-        state.events.filter((e) => e.type === "DAMAGE").map((e) => [e.targetUnitId, e.amount]),
+        state.events.filter((e) => e.type === "DAMAGE").map((e) => [e.target, e.amount]),
         [
-            [host.ref.id, 350],
-            [friend.ref.id, 350],
+            [host.ref, 350],
+            [friend.ref, 350],
         ],
     );
     state = skills.finish(state, host.ref.get(state).skill.activation.ref);

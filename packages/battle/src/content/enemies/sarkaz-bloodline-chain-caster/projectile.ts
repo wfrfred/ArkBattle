@@ -8,6 +8,7 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
 import * as chain from "../../common/chain.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
@@ -70,6 +71,7 @@ export function createLauncher({
                     continue;
                 }
 
+                battle = projectileEvent.impact(battle, self, target, target.get(battle)!.position);
                 const caster = source.get(battle);
                 const power = caster === undefined ? snapshot.power : resolveAttack(battle, caster);
                 battle = damage.deal(

@@ -24,6 +24,7 @@ type Callback<S extends object, T extends object> = (
 
 export interface Definition<S extends object = object, T extends object = object> {
     readonly id: string;
+    readonly target?: (battle: BattleState, self: Projectile<S> & T) => Ref<Unit> | null;
     readonly onEnter?: Callback<S, T>;
     readonly onTick?: Callback<S, T>;
     readonly onEnd?: (
@@ -35,6 +36,8 @@ export interface Definition<S extends object = object, T extends object = object
 ```
 
 例如，`Definition<ArrowState, Slowable>` 的回调可以直接读取 `self.state` 中的弩箭私有状态，以及 `Slowable` 提供的实例字段。
+
+可选的 `Definition.target` 公开当前追踪目标。通过 [resolveTarget(battle, self)](../../packages/battle/src/core/projectile/query.ts) 查询，未提供查询或无目标时返回 `null`。返回 Ref 只表明目标身份，存活与命中资格另行判断。
 
 结束原因交给 `onEnd` 决定收尾。 [Definition 与 EndReason](../../packages/battle/src/core/projectile/definition.ts)
 
@@ -49,6 +52,8 @@ export interface Definition<S extends object = object, T extends object = object
 创建分为 `initialize` 和 `add`，与 Unit 的流程一致。调用方传入 Definition、阵营、位置、私有状态及 Definition 要求的额外字段。`initialize(battle, input)` 分配 Ref 及表现 ID，将实例设为 ACTIVE，并返回 `Result<Projectile<S> & T & { readonly definition: D }>`。`D` 保留传入 Definition 的具体类型。调用方接续返回的战斗状态，并可从该实例取得保留具体类型的 Ref。
 
 `initialize` 检查原始 Definition 与私有状态及额外装配字段的配对。`add(battle, self)` 接收已合法构造的 `Projectile`，不重复检查原始 Definition。它先登记 ACTIVE 实例和 Lifetime 节点，随后执行 `onEnter` 并返回 `BattleState`。Projectile 在派发处恢复已配对的 Definition 并调用回调，Unit 则通过 `entered` 键派发已登记的 Hook。`onEnter` 可以立即结束弹道，调用方取得的 Ref 仍表示这次分配的身份。 [Unit 登记](../../packages/battle/src/core/unit/operations.ts)
+
+[Content 弹道配方](../../packages/battle/src/content/common/projectiles/event.ts)的 `launch` 在 add 前写入 `projectileLaunched`，覆盖 onEnter 即结束的情况。命中程序按需调用 `impact` 写入 `projectileImpact`。Core 在 onEnd 后取最新实例，注销后写入 `PROJECTILE_ENDED`。三类[事件](event.md)均保留弹道 Ref 和显示 ID。
 
 弹道 Ref 在指定版本中读取完整实例，包括尚未注销的 ENDING 实例。update 只设置位置及私有 state，保留身份、Definition 与生命周期；ENDING 也可提交命中／清理进度，不因普通写回恢复实例。
 
@@ -110,7 +115,7 @@ export function remove(
 
 tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，暂时消失不回退记忆；身份失效才使用记忆位置。锁定原目标命中要求 ACTIVE 且正生命，不重查阵营、Presence 或 Targetable，最终资源接收仍独立判断。
 
-[tracking.standard](../../packages/battle/src/content/common/projectiles/tracking.ts) 是从有效单位向锁定目标发射的标准定速追踪配方，显式声明 ID、每秒速度及寿命 Tick；组合变速与消除资格，保存来源、目标、调用者的发射样本和飞行进度。飞行抵达或超时即请求相应 Core 结束原因，完整 `onEnd(battle, self, reason)` 由消费者提供，发射返回精确 Projectile Ref。不以该配方限制其他飞行方式、能力组合或抵达后业务。 [单体追踪工厂](../../packages/battle/src/content/common/projectiles/single-target.ts) 进一步要求 HP 接收目标，普通终结时复查目标资格并调用 onHit。普通即时终结的单体弹道（含普通弩箭）将抵达与普通停止合并为一次 onEnd 输出，不另存命中防重状态；成功消除不输出。原生抵达后立即 Stop 的内部多入口尚无已确认的普通单体玩法差异，故不复刻调用结构。点燃等范围／后继输出独立的弹道维护自己的阶段与命中记录。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再调用 `deal`，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
+[tracking.standard](../../packages/battle/src/content/common/projectiles/tracking.ts) 是从有效单位向锁定目标发射的标准定速追踪配方，显式声明 ID、每秒速度及寿命 Tick；组合变速与消除资格，保存来源、目标、调用者的发射样本和飞行进度。飞行抵达或超时即请求相应 Core 结束原因，完整 `onEnd(battle, self, reason)` 由消费者提供，发射返回精确 Projectile Ref。不以该配方限制其他飞行方式、能力组合或抵达后业务。 [单体追踪工厂](../../packages/battle/src/content/common/projectiles/single-target.ts) 进一步要求 HP 接收目标，普通终结时复查目标资格并调用 onHit。普通即时终结的单体弹道（含普通弩箭）将抵达与普通停止合并为一次 onEnd 输出，不另存命中防重状态；成功消除跳过命中，仍记录结束。原生抵达后立即 Stop 的内部多入口尚无已确认的普通单体玩法差异，故不复刻调用结构。点燃等范围／后继输出独立的弹道维护自己的阶段与命中记录。普通弹道命中程序显式读取来源 Ref：仍可读取（包括尚未注销的 ENDING）时使用当前攻击力与身份，失效时使用发射样本与 null 来源；普通来源 Hook 仍由资源结算按其自身资格派发。普通伤害使用 Core [HP Damage](resource.md#请求分类) 的 `createRequest` 构造完整请求，再调用 `deal`，明确来源、击杀归属、途径与威力；独立击杀归属、穿透、附带效果及其他结算条件归具体命中程序。
 
 实际攻击弹道保存发射轮的 attackHit 样本，抵达时传给伤害请求，不按当前来源属性重抽。身份失效后的 source=null 和 killer 归属仍沿上项契约，原攻击轮样本保持；独立区域／周期伤害显式无攻击轮。通用飞行工厂不解释伤害或命中率。
 
@@ -123,3 +128,5 @@ tracking 在目标身份仍存在时读取真实位置，不要求 Vitality，�
 沿途碰撞、附着、套索、延时爆炸与周期弹体按实际内容接入。普通弩箭发射时将寿命累计清零，每次推进先累计一 Tick；达到五秒时以 EXPIRED 结束，不执行本次运动，否则继续追踪，几何抵达请求 ARRIVED 结束。ARRIVED、EXPIRED 和普通显式停止均在终结时尝试一次原目标命中，ELIMINATED 跳过；实际变体的变速和消除资格仍待核实。来源退场后的伤害数值由各模板的采样政策决定。 [覆盖进度](semantics.md) · [弩箭变体和寿命](../research/evidence/projectile-control-20261120/dispel-prefabs.json) · [寿命初始化补核](../research/evidence/crossbow-lifetime-20261129/README.md)
 
 原生依据见[运动与命中](../research/cases/16-projectile-motion-and-hit-boundaries.md)、[停止与终结](../research/cases/17-projectile-stop-and-termination.md)、[来源和目标](../research/cases/18-projectile-source-and-target-lifecycles.md)。当前实现的必要结果按[统一验收](verification.md)验证。
+
+发射、接触和结束共用 [eventPoint](../../packages/battle/src/core/projectile/event.ts) 采样同一个实例的 Ref、显示 ID、定义 ID 与发生坐标。贯穿、弹射可以为各次接触给出不同坐标。发射来源指实际发射单位，分裂点没有单位发射者时为 `null`。原地引爆、目标身上直接创建的钩索、持续扫描的光束按实际接触报告，不制造从施术者飞出的时点。

@@ -694,7 +694,7 @@ test("APPLY-01: each round rechecks eligibility after observing cancellation", (
     ]);
     assert.deepEqual(cancelled.value, { type: "CANCELLED", received: { type: "CANCELLED", amount: 20, reason: "INTERRUPT" } });
     assert.equal(request.target.get(cancelled.state).vitality.health.hp, 100);
-    assert.deepEqual(cancelled.state.events.map(({ type, amount }) => [type, amount]), [["DAMAGE", 0]]);
+    assert.deepEqual(cancelled.state.events.slice(state.events.length).map(({ type, amount }) => [type, amount]), [["DAMAGE", 0]]);
     assert.equal(hpDamage.deal(cancelled.state, request).value.type, "REJECTED");
 });
 
@@ -1330,7 +1330,7 @@ test("HP adjustment shares directional reception, debt and loss protection witho
     assert.equal(protectedLoss.value.type, "APPLIED");
     assert.deepEqual(protectedLoss.value.application.after, { hp: 1, minusHp: 0 });
     assert.equal(protectedLoss.value.killed, false);
-    assert.deepEqual(protectedLoss.state.events, []);
+    assert.deepEqual(protectedLoss.state.events, state.events);
     state = update(protectedLoss.state, target, units.compose(
         units.removeHook(vitality.lossCommitting, "protect"),
         units.setHook(vitality.lossCommitted, {
@@ -1347,6 +1347,6 @@ test("HP adjustment shares directional reception, debt and loss protection witho
     assert.equal(lethal.value.type, "APPLIED");
     assert.equal(lethal.value.killed, true);
     assert.equal(get(lethal.state, 1), undefined);
-    assert.deepEqual(lethal.state.events.map(({ type }) => type), ["UNIT_REMOVED"]);
+    assert.deepEqual(lethal.state.events.slice(state.events.length).map(({ type }) => type), ["UNIT_REMOVED"]);
     assert.deepEqual(calls, [["protect", 21], ["committed", 0], ["kill", 2, 1]]);
 });

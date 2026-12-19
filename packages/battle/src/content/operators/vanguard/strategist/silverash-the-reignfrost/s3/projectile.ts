@@ -16,6 +16,7 @@ import type { Occupancy } from "../../../../../../core/unit/capability/occupancy
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import type { Parameters } from "../parameters.js";
 import type { SilverAsh } from "../unit.js";
 
@@ -76,7 +77,7 @@ export function launcher(skill: Extract<Parameters["skill"], { type: "S3" }>, id
                 state: { ...self.state, elapsed, hit: [...hit, ...contacts.map((c) => c.target)] },
             });
 
-            for (const { target } of contacts) {
+            for (const { target, distance } of contacts) {
                 if (identity.get(battle)?.lifecycle !== "ACTIVE") {
                     return battle;
                 }
@@ -84,6 +85,12 @@ export function launcher(skill: Extract<Parameters["skill"], { type: "S3" }>, id
                     continue;
                 }
 
+                battle = projectileEvents.impact(
+                    battle,
+                    self,
+                    target,
+                    Vec2.lerp(self.position, position, distance),
+                );
                 const current = ref(source).get(battle);
                 const request = damage.createRequest({
                     source: current ? ref(current) : null,
@@ -147,6 +154,6 @@ export function launcher(skill: Extract<Parameters["skill"], { type: "S3" }>, id
             },
         });
 
-        return projectiles.add(flight.state, flight.value);
+        return projectileEvents.launch(flight.state, flight.value, ref(origin));
     };
 }

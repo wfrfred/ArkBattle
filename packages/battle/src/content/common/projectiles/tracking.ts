@@ -11,11 +11,19 @@ import * as projectiles from "../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../core/tick.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import { launch } from "./event.js";
 import { towards } from "./motion.js";
 
 export interface State {
     readonly target: Ref<Unit>;
     readonly destination: WorldPosition;
+}
+
+export function target(
+    _battle: BattleState,
+    self: projectiles.Projectile<Pick<State, "target">>,
+): Ref<Unit> {
+    return self.state.target;
 }
 
 const reachRadius = 0.1;
@@ -161,6 +169,7 @@ export function standard<H extends Unit & Sided, T extends Unit, S extends objec
     const definition: Definition = {
         id: parameters.id,
         eliminatable: true,
+        target,
         onTick(battle, self) {
             const identity = ref(self);
             const deltaTicks = projectiles.resolveMoveScale(self);
@@ -211,7 +220,7 @@ export function standard<H extends Unit & Sided, T extends Unit, S extends objec
         );
 
         return {
-            state: projectiles.add(initialized.state, initialized.value),
+            state: launch(initialized.state, initialized.value, host),
             value: ref(initialized.value),
         };
     };

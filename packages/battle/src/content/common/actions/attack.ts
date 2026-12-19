@@ -6,8 +6,7 @@ import {
 import type { Ref } from "../../../core/common/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import {
-    appendEvents,
-    emitEvent,
+    emitContentEvent,
     type State as BattleState,
     type Result,
 } from "../../../core/battle/index.js";
@@ -291,9 +290,9 @@ export function createPrepared<
         {
             ...definition,
             onStart(battle, host, self, action) {
-                battle = emitEvent(battle, attackStarted, {
-                    sourceUnitId: host.id,
-                    targetUnitId: self.state.round.targets[0].id,
+                battle = emitContentEvent(battle, attackStarted, {
+                    execution: ref(self),
+                    target: self.state.round.targets[0],
                 });
 
                 return definition.onStart?.(battle, host, self, action) ?? battle;
@@ -494,15 +493,7 @@ function release<P extends object, S extends object, H extends object>(
         }
     }
 
-    battle = appendEvents(battle, [
-        {
-            type: "ACTION_RELEASED",
-            sourceUnitId: host.id,
-            tick: battle.tick,
-        },
-    ]);
-
-    battle = dispatchReleased(battle, identity);
+    battle = dispatchReleased(battle, identity, segmentIndex);
 
     const output = identity.get(battle);
     if (output?.lifecycle !== "ACTIVE") {

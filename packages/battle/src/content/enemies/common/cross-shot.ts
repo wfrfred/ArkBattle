@@ -17,6 +17,7 @@ import {
     type AttackTiming,
     type PreparedAttackDefinition,
 } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "./attack.js";
 
@@ -158,6 +159,7 @@ export function launch(id: string, impact: Impact): Program["output"] {
 
             if (first !== undefined) {
                 const current = identity.get(battle)!;
+                battle = projectileEvent.impact(battle, current, ref(first.target));
                 battle = projectiles.remove(battle, identity, "ARRIVED");
 
                 return impact(battle, current, ref(first.target));
@@ -195,6 +197,6 @@ export function launch(id: string, impact: Impact): Program["output"] {
             },
         });
 
-        return projectiles.add(shot.state, shot.value);
+        return projectileEvent.launch(shot.state, shot.value, host);
     };
 }

@@ -38,8 +38,8 @@ test("T1 ranks locked targets by absolute HP at release, before any physical hit
     const late = target(state, [2, 2], { vitality: vitality(3000) });
     state = release(late.state);
     assert.ok(hp(state, first.ref) < hp(state, armored.ref));
-    assert.deepEqual(hits(state).map(e => [e.targetUnitId, e.damageType]), [
-        [first.ref.id, "PHYSICAL"], [armored.ref.id, "PHYSICAL"], [armored.ref.id, "ARTS"],
+    assert.deepEqual(hits(state).map(e => [e.target, e.damageType]), [
+        [first.ref, "PHYSICAL"], [armored.ref, "PHYSICAL"], [armored.ref, "ARTS"],
     ]);
     near(hits(state)[2].amount, attack(host.state, host.ref) * 0.5);
 });
@@ -111,7 +111,7 @@ test("S2 adds a third AMB-X slot and binds only the recipients of the interleave
     const power = attack(host.state, host.ref) * 1.3;
     near(hits(state)[0].amount, power);
     near(hits(state)[1].amount, power * 0.6);
-    assert.deepEqual(hits(state).map(e => e.targetUnitId), [0, 0, 1, 2, 2, 3, 3].map(i => enemies[i].id));
+    assert.deepEqual(hits(state).map(e => e.target), [0, 0, 1, 2, 2, 3, 3].map(i => enemies[i]));
     assert.deepEqual(enemies.map(ref => isBound(state, ref)), [true, false, true, true]);
     assert.equal(release(state).tick - state.tick, 60);
 });
@@ -139,7 +139,8 @@ test("S3 excludes windup deaths and applies a single loss after both independent
     const two = target(one.state, [3, 2], { vitality: vitality(3000) });
     const three = target(two.state, [4, 2]);
     const state = release(hurt(advanceTo(three.state, 35), three.ref, 10000));
-    assert.deepEqual(state.events.filter(e => e.targetUnitId === host.ref.id).map(e => e.type), ["HEAL", "HEAL", "DAMAGE"]);
+    const hpEvents = state.events.filter(e => (e.type === "HEAL" || e.type === "DAMAGE") && e.target === host.ref);
+    assert.deepEqual(hpEvents.map(e => e.type), ["HEAL", "HEAL", "DAMAGE"]);
     near(hp(state, host.ref), max * 0.88);
 });
 

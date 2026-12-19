@@ -28,7 +28,7 @@ import {
     ref,
     removeHook,
     setHook,
-    setPosition,
+    relocate,
     update,
     type Unit,
 } from "../../../core/unit/index.js";
@@ -112,7 +112,7 @@ function attachment(
                 return remove(battle, ref(self));
             }
 
-            battle = update(battle, source, setPosition(World.toTile(target.position)));
+            battle = relocate(battle, source, World.toTile(target.position));
             battle = install(battle, source, tether, {
                 source,
                 scopes: [ref(self)],
@@ -172,7 +172,7 @@ function attachment(
             if (age === 7) {
                 const target = host.get(battle);
                 if (target) {
-                    battle = update(battle, source, setPosition(World.toTile(target.position)));
+                    battle = relocate(battle, source, World.toTile(target.position));
                 }
             }
 

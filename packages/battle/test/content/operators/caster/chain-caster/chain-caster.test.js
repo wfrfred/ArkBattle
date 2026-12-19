@@ -1,6 +1,8 @@
 // Contract: [Chain Caster](../../../../../../../docs/content/operators/caster/chain-caster/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { projectileImpact } from "../../../../../dist/content/common/projectiles/event.js";
+import { isContentEvent } from "../../../../../dist/core/battle/index.js";
 import { resolve } from "../../../../../dist/content/operators/caster/chain-caster/astgenne/parameters.js";
 import { create } from "../../../../../dist/content/operators/caster/chain-caster/astgenne/unit.js";
 import { projectile } from "../../../../../dist/content/operators/caster/chain-caster/astgenne/attack.js";
@@ -68,9 +70,18 @@ test("a chain roots at the arrival position and preserves locked slots when a la
     const damaged = state.events.filter((e) => e.type === "DAMAGE");
     const hit = [first, third, fourth];
     assert.deepEqual(
-        damaged.map((e) => e.targetUnitId),
-        hit.map((t) => t.ref.id),
+        damaged.map((e) => e.target),
+        hit.map((t) => t.ref),
     );
+    const impacts = state.events.filter((e) => isContentEvent(e, projectileImpact));
+    assert.equal(impacts.length, hit.length);
+    for (const [index, recipient] of hit.entries()) {
+        const impact = impacts[index];
+        assert.equal(impact.payload.projectile, launched.value);
+        assert.equal(impact.payload.target, recipient.ref);
+        assert.deepEqual(impact.payload.position, recipient.ref.get(prepared).position);
+        assert.ok(state.events.indexOf(impact) < state.events.indexOf(damaged[index]));
+    }
     near(damaged[1].amount, parameters.attributes.attack * 0.85 ** 2);
     for (const recipient of hit) {
         assert.ok(forHost(state, recipient.ref).some((e) => e.definition === sluggish));
@@ -102,8 +113,8 @@ test("CHA-Y uses unattenuated damage for ordinary and enhanced chains", () => {
         const state = advanceUntil(shot.state, (s) => shot.value.get(s) === undefined, 20);
         const hits = state.events.filter((e) => e.type === "DAMAGE");
         assert.deepEqual(
-            hits.map((e) => e.targetUnitId),
-            [first.ref.id, second.ref.id],
+            hits.map((e) => e.target),
+            [first.ref, second.ref],
         );
         near(hits[1].amount, hits[0].amount);
     }

@@ -109,7 +109,7 @@ test("Shu S2 replaces attacks with two heals and rescales both X3's initial tile
     assert.equal(blocker.resolveCapacity(self.definition.blocker, self.blocker), 4);
     near(recovery(state, host.ref), 120);
     state = advanceUntil(state, healed, 22);
-    assert.deepEqual(state.events.filter(e => e.type === "HEAL").map(e => e.targetUnitId), [first.ref.id, second.ref.id]);
+    assert.deepEqual(state.events.filter(e => e.type === "HEAL").map(e => e.target), [first.ref, second.ref]);
     assert.equal(enemy.ref.get(state).vitality.health.hp, 10000);
     const firstHeal = state.tick;
     const arts = state => damage(state, { source: null, target: first.ref, attackHit: null, parameters: parameters(100, "ARTS") }).value.received.amount;
@@ -132,7 +132,7 @@ test("Shu S3 chooses the side heal at melee release and can start a healing roun
     state = advanceTo(state, 12);
     state = advanceUntil(hurt(state, patient.ref, 6000), healed, 16);
     assert.ok(enemy.ref.get(state).vitality.health.hp < 10000);
-    assert.equal(state.events.find(e => e.type === "HEAL").targetUnitId, patient.ref.id);
+    assert.equal(state.events.find(e => e.type === "HEAL").target, patient.ref);
     state = remove(state, enemy.ref, { reason: "SCRIPT" });
     const hp = patient.ref.get(state).vitality.health.hp;
     state = advanceUntil(state, healed, 45);

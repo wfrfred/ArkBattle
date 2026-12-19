@@ -9,6 +9,7 @@ import { side } from "../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../core/unit/capability/presence/index.js";
 import * as vitality from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import { deathProjectile } from "../common/death-projectile.js";
 import type { Parameters } from "./parameters.js";
@@ -49,6 +50,7 @@ export function gift({ radius, bonus }: Parameters) {
 
     const definition: GiftProjectile = {
         eliminatable: true,
+        target: tracking.target,
         id: "projectile_enemy_acrefd",
         onTick(battle, self) {
             const progress = tracking.advance(
@@ -77,6 +79,8 @@ export function gift({ radius, bonus }: Parameters) {
             if (reason === "ELIMINATED" || receiver === undefined || !vitality.living(receiver)) {
                 return battle;
             }
+
+            battle = projectileEvent.impact(battle, self, target);
 
             return install(battle, target, buff, {
                 source,
@@ -132,6 +136,6 @@ export function gift({ radius, bonus }: Parameters) {
             },
         });
 
-        return projectile.add(shot.state, shot.value);
+        return projectileEvent.launch(shot.state, shot.value, ref(source));
     });
 }

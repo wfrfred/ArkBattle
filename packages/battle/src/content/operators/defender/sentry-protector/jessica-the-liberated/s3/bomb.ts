@@ -18,6 +18,7 @@ import { resolveRangeTiles } from "../../../../../../core/unit/capability/range/
 import type { ActivationRef } from "../../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { all } from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
 import { towards } from "../../../../../common/projectiles/motion.js";
 import type { Operator } from "../../../../common/unit.js";
@@ -84,9 +85,13 @@ function projectile({ radius, scale, stunTicks }: Bomb): Projectile {
                 state: { ...self.state, elapsedTicks },
             });
 
-            return contact !== undefined || moved.reached
-                ? projectiles.remove(battle, ref(self), "ARRIVED")
-                : battle;
+            if (contact === undefined && !moved.reached) {
+                return battle;
+            }
+
+            battle = projectileEvents.impact(battle, self, contact?.target ?? null, position);
+
+            return projectiles.remove(battle, ref(self), "ARRIVED");
         },
         onEnd(battle, self, reason) {
             if (reason !== "ARRIVED") {
@@ -223,7 +228,7 @@ export function createBomb(parameters: Bomb, regular: string) {
                 },
             });
 
-            return projectiles.add(initialized.state, initialized.value);
+            return projectileEvents.launch(initialized.state, initialized.value, host);
         },
         onEnd(battle, host, _self, action) {
             const regularAttack = host.get(battle)!.action.actions.get(regular)!;

@@ -2,7 +2,8 @@ import * as receiving from "../../receiving.js";
 import type * as resource from "../../stage.js";
 import type { AttackType, ApplyWay } from "../../damage.js";
 import type { Ref } from "../../../../common/ref.js";
-import type { Unit, Id } from "../../../../unit/unit.js";
+import type { WorldPosition } from "../../../../geometry/coordinate.js";
+import type { Unit } from "../../../../unit/unit.js";
 import type { Elemental, Type } from "../../../../unit/capability/elemental/capability.js";
 import type { DamageApplication } from "../../../../unit/capability/elemental/operations.js";
 
@@ -10,7 +11,8 @@ export type Nature = "DAMAGE" | "ENVIRONMENT";
 
 export interface Event {
     readonly type: "ELEMENTAL_INJURY";
-    readonly targetUnitId: Id;
+    readonly target: Ref<Unit>;
+    readonly position: WorldPosition;
     readonly elementType: Type;
     readonly amount: number;
     readonly tick: number;

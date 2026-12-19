@@ -1,3 +1,4 @@
+import { emitCoreEvent } from "../../battle/event.js";
 import type { DamageType } from "../../battle/resource/hp/damage/contract.js";
 import type { State as BattleState } from "../../battle/state.js";
 import * as decrease from "../../battle/resource/hp/decrease.js";
@@ -34,7 +35,26 @@ export function setBarrierAmount(
         return battle;
     }
 
+    return updateAmount(battle, self, amount, "SET");
+}
+
+function updateAmount(
+    battle: BattleState,
+    self: BarrierEffect,
+    amount: number,
+    reason: "SET" | "ABSORB",
+): BattleState {
+    const reference = ref(self);
     battle = setState(battle, reference, { ...self.state, amount });
+
+    if (reason === "ABSORB" && amount < self.state.amount) {
+        battle = emitCoreEvent(battle, {
+            type: "BARRIER_ABSORBED",
+            barrier: reference,
+            amount: self.state.amount - amount,
+            position: reference.host.get(battle)!.position,
+        });
+    }
 
     return amount === 0 && self.state.endWhenDepleted
         ? remove(battle, reference, "DEPLETED")
@@ -66,7 +86,7 @@ export function barrier(
             }
 
             const absorbed = Math.min(self.state.amount, pending.amount);
-            battle = setBarrierAmount(battle, ref(self), self.state.amount - absorbed);
+            battle = updateAmount(battle, self, self.state.amount - absorbed, "ABSORB");
 
             if (absorbed === pending.amount) {
                 return {

@@ -9,6 +9,7 @@ import type * as actions from "../../../../../core/unit/capability/action/index.
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import type { ActivationRef } from "../../../../../core/unit/capability/skill/index.js";
+import * as projectileEvents from "../../../../common/projectiles/event.js";
 import { createManualCast } from "../manual-throw.js";
 import { anchorFor, flightTicks } from "./anchor.js";
 import { timing } from "./attack.js";
@@ -38,6 +39,9 @@ const bottle: projectiles.Definition<Flight> & {
     onTick(battle, self) {
         const { origin, destination, arrives } = self.state;
         if (battle.tick >= arrives) {
+            battle = projectiles.update(battle, ref(self), { position: destination });
+            battle = projectileEvents.impact(battle, self, null, destination);
+
             return projectiles.remove(battle, ref(self), "ARRIVED");
         }
 
@@ -115,7 +119,7 @@ export function createS3(
                         arrives: battle.tick + flightTicks,
                     },
                 });
-                battle = projectiles.add(created.state, created.value);
+                battle = projectileEvents.launch(created.state, created.value, host);
             }
 
             return launch(

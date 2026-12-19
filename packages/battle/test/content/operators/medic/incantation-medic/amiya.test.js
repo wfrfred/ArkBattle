@@ -69,16 +69,16 @@ test("Empathy heals nearby allies before the trait reselects and still heals on 
     const firstShot = (state) => advanceUntil(state, (s) => heals(s).length > 0, 40);
     const received = heals(firstShot(cast));
     assert.deepEqual(
-        received.map((event) => event.targetUnitId),
-        [close.ref.id, distant.ref.id],
+        received.map((event) => event.target),
+        [close.ref, distant.ref],
     );
     near(received[0].amount, host.attack * 0.25);
     near(received[1].amount, host.attack * 0.5);
 
     const shielded = install(cast, enemy.ref, damageBlockOnce(), effectInitial);
     assert.deepEqual(
-        heals(firstShot(shielded.state)).map((event) => event.targetUnitId),
-        [close.ref.id],
+        heals(firstShot(shielded.state)).map((event) => event.target),
+        [close.ref],
     );
 });
 

@@ -15,6 +15,7 @@ import {
     type ScaledAttackTiming,
 } from "../../../../../common/actions/attack.js";
 import * as replacement from "../../../../../common/actions/replacement.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { selectTargets, volley } from "../../action.js";
@@ -47,6 +48,12 @@ function projectile(skill: Skill) {
             }
 
             const { source, target, snapshot } = self.state;
+            if (canReceiveHp(battle, target)) {
+                battle = projectileEvents.impact(battle, self, target);
+            } else if (reason === "ARRIVED") {
+                battle = projectileEvents.impact(battle, self, null);
+            }
+
             const point = self.position;
             const owner = source.get(battle);
             if (owner?.lifecycle === "ACTIVE" && reason === "ARRIVED") {

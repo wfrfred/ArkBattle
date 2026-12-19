@@ -145,7 +145,7 @@ test("T2 bursts before release and the standard paralysis gate spends one new la
     let state = effects.install(enemy.state, enemy.ref, palsyingImmunity, effectInitial).state;
     state = advanceTo(injure(state, enemy.ref, 910), 2);
     assert.equal(
-        state.events.some((e) => e.type === "ACTION_RELEASED" && e.sourceUnitId === enemy.ref.id),
+        state.events.some((e) => e.type === "ACTION_RELEASED" && e.execution.host === enemy.ref),
         false,
     );
     assert.equal(paralysisStacks(state, enemy.ref), 2);

@@ -52,7 +52,7 @@ test("S1 applies poison to every attacked enemy", () => {
         event.type === "DAMAGE" && event.damageType === "ARTS"
     ), 80);
     const pulses = state.events.filter(event => event.type === "DAMAGE" && event.damageType === "ARTS");
-    assert.deepEqual(pulses.map(event => event.targetUnitId), [first.ref.id, second.ref.id]);
+    assert.deepEqual(pulses.map(event => event.target), [first.ref, second.ref]);
     const power = build({}).skill.poisonDamage;
     for (const pulse of pulses) near(pulse.amount, power);
 });

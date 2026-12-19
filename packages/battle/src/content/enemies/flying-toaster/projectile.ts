@@ -12,6 +12,7 @@ import {
 } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import type { Parameters } from "./parameters.js";
 
 type Source = Unit & Sided & Offense;
@@ -44,6 +45,7 @@ export function createBomb({ radius, scale }: Parameters) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { launcher, power, attackHit } = self.state;
             const host = ref(launcher);
             const targets = all(battle)
@@ -106,6 +108,6 @@ export function createBomb({ radius, scale }: Parameters) {
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, ref(launcher));
     };
 }

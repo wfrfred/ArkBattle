@@ -14,6 +14,7 @@ import { hasLayer } from "../../../../../../core/unit/capability/layer/index.js"
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { isAlive, type Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../../core/unit/index.js";
+import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../common/projectiles/tracking.js";
 import type { Parameters } from "../parameters.js";
 import type { Podenco } from "../unit.js";
@@ -225,6 +226,7 @@ export function spores(skill: Skill) {
     const definition: Definition = {
         id: "projectile_chr_podego_s2",
         eliminatable: true,
+        target: (_battle, self) => (self.state.expires === null ? self.state.target : null),
         onTick(battle, self) {
             const identity = ref(self);
             if (self.state.expires !== null) {
@@ -254,6 +256,8 @@ export function spores(skill: Skill) {
                     expires: battle.tick + skill.durationTicks,
                 },
             });
+
+            battle = projectileEvents.impact(battle, identity.get(battle)!, null);
 
             return affect(battle, identity.get(battle)!);
         },
@@ -291,6 +295,6 @@ export function spores(skill: Skill) {
             },
         );
 
-        return projectiles.add(initialized.state, initialized.value);
+        return projectileEvents.launch(initialized.state, initialized.value, source);
     };
 }

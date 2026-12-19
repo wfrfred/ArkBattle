@@ -1,7 +1,8 @@
 import { ref, type Ref } from "../../../common/ref.js";
 import { assert, assertNonnegativeNumber } from "../../../common/assert.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
-import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
+import { emitCoreEvent } from "../../../battle/event.js";
+import type { State as BattleState, Result } from "../../../battle/state.js";
 import { remove, replace } from "../../operations.js";
 import type { Unit } from "../../unit.js";
 import * as hooks from "../../../hook.js";
@@ -118,15 +119,14 @@ export function commitDecrease(
     }
 
     if (context.type === "DAMAGE") {
-        battle = appendEvents(battle, [
-            {
-                type: "DAMAGE",
-                targetUnitId: target.id,
-                damageType: context.basis.type,
-                amount: application.hpLoss,
-                tick: battle.tick,
-            },
-        ]);
+        battle = emitCoreEvent(battle, {
+            type: "DAMAGE",
+            target,
+            position: current.position,
+            damageType: context.basis.type,
+            cancelReason: null,
+            amount: application.hpLoss,
+        });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-invalid-void-type -- The hook's work type is void.
@@ -236,14 +236,12 @@ function writeIncrease(
     }
 
     if (event !== null) {
-        battle = appendEvents(battle, [
-            {
-                type: event,
-                targetUnitId: unit.ref.id,
-                amount: application.hpGain,
-                tick: battle.tick,
-            },
-        ]);
+        battle = emitCoreEvent(battle, {
+            type: event,
+            target: ref(unit),
+            position: unit.position,
+            amount: application.hpGain,
+        });
     }
 
     if (before.hp > 0 && after.hp <= 0) {

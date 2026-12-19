@@ -48,7 +48,7 @@ test("Centurion prioritizes blocked targets, fills by creation order, and keeps 
     state = blocking.acquire(held.state, host, held.ref);
     state = step(state, []);
     const started = state.events.find(e => isContentEvent(e, attackStarted));
-    assert.equal(started.payload.targetUnitId, held.ref.id);
+    assert.equal(started.payload.target, held.ref);
     state = advanceUntil(state, current => current.events.some(e => e.type === "ACTION_RELEASED"), 20);
     assert.deepEqual(enemies.map(ref => ref.get(state).vitality.health.hp), [9310, 9310, 10000, 9310]);
 

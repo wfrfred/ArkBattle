@@ -43,5 +43,5 @@ test("Astesia S2 raises blocking capacity and attacks blocked targets before fil
     assert.equal(blocker.resolveCapacity(host.ref.get(state).definition.blocker, host.ref.get(state).blocker), 2);
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 40);
 
-    assert.deepEqual(state.events.filter(event => event.type === "DAMAGE").map(event => event.targetUnitId), [blocked.ref.id, inRange.ref.id]);
+    assert.deepEqual(state.events.filter(event => event.type === "DAMAGE").map(event => event.target), [blocked.ref, inRange.ref]);
 });

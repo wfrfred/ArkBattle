@@ -194,8 +194,8 @@ test("S2 shares a failed attack roll across nine reselected shots but still roll
     assert.equal(result.hits.length, 9);
     assert.ok(result.hits.every((hit) => hit.amount === 0));
     assert.deepEqual(
-        new Set(result.hits.map((hit) => hit.targetUnitId)),
-        new Set([first.ref.id, second.ref.id]),
+        new Set(result.hits.map((hit) => hit.target)),
+        new Set([first.ref, second.ref]),
     );
     assert.ok(isLevitated(result.state, first.ref));
     assert.equal(isLevitated(result.state, second.ref), false);
@@ -238,8 +238,8 @@ test("S3 hits only the first target of each lane and reaches maximum power durin
     const result = observe(cast, 108);
     assert.equal(resolveBaseInterval(ref.get(result.state)), 90);
     assert.deepEqual(
-        result.hits.map((hit) => hit.targetUnitId),
-        [nearLane.ref.id, left.ref.id, right.ref.id],
+        result.hits.map((hit) => hit.target),
+        [nearLane.ref, left.ref, right.ref],
     );
     near(result.hits[0].amount, power * 1.2 * (2.8 + (1.4 * 0.9) / 1.771234));
     for (const hit of result.hits.slice(1)) near(hit.amount, power * 1.2 * 4.2);

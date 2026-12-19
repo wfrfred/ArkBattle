@@ -12,6 +12,7 @@ import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability
 import type { Unit } from "../../../../../core/unit/index.js";
 import * as attack from "../../../../common/actions/attack.js";
 import * as session from "../../../../common/actions/session.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { candidates, compare, eligible } from "../targeting.js";
 import { wanted } from "./talent.js";
@@ -77,6 +78,9 @@ export function launcher(id: string, multiplier: number, recovery: number | null
             if ((reason !== "ARRIVED" && reason !== "EXPIRED") || !canReceiveHp(battle, target)) {
                 return battle;
             }
+
+            battle = projectileEvent.impact(battle, self, target);
+
             if (check) {
                 battle = effects.install(battle, target, check, {
                     source,

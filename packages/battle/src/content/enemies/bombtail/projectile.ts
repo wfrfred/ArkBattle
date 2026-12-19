@@ -8,6 +8,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../core/tick.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import type { Host } from "../common/attack.js";
 
@@ -22,6 +23,7 @@ type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
 const bomb: projectiles.Definition<Bomb, Capabilities> & projectiles.Eliminatable["definition"] = {
     id: "projectile_bombd",
     eliminatable: true,
+    target: tracking.target,
     onTick(battle, self) {
         const identity = ref(self);
         const delta = projectiles.resolveMoveScale(self);
@@ -57,6 +59,7 @@ const bomb: projectiles.Definition<Bomb, Capabilities> & projectiles.Eliminatabl
             return battle;
         }
 
+        battle = projectileEvent.impact(battle, self, null);
         const { launcher, power, attackHit } = self.state;
         const host = ref(launcher);
         const targets = all(battle)
@@ -131,5 +134,5 @@ export function launch(
         },
     });
 
-    return projectiles.add(created.state, created.value);
+    return projectileEvent.launch(created.state, created.value, ref(launcher));
 }

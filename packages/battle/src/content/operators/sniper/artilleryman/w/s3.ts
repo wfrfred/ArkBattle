@@ -20,6 +20,7 @@ import {
     setHook,
     removeHook,
 } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { createPrepared, faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";
 import { blockedScale } from "../module.js";
@@ -93,6 +94,7 @@ function bomb(skill: Skill, scale: number, killSp: number): projectiles.Definiti
             }
 
             const origin = target?.position ?? self.position;
+            battle = projectileEvent.impact(battle, self, null, origin);
 
             for (const victim of blastArea(
                 battle,

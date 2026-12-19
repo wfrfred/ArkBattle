@@ -5,12 +5,8 @@ export {
     projectUnitAppearance,
     unitKeyForId,
     type UnitLabelResolver,
+    type FlagStatusKind,
 } from "./battle.js";
-export { extractSceneEvents } from "./events.js";
+export { extractSceneEvents, type ContentPresentation } from "./events.js";
 export { buildPreviewRanges, projectRangeTiles } from "./range.js";
-export {
-    SpineProjection,
-    extractSpineCues,
-    projectSpineUnits,
-    type SpineSkillSlotResolver,
-} from "./spine.js";
+export { BattleProjection, projectSpineUnits, type SpineSkillSlotResolver } from "./spine.js";

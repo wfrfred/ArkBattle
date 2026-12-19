@@ -5,8 +5,10 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../../../core/tick.js";
 import type { Action } from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
+import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { currentRoundHit, roundHit, type State } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hasTarget } from "../targeting.js";
 import { hit, lifetimeTicks, nearby, normal, slot, type Shot, type Target } from "./attack.js";
@@ -30,6 +32,7 @@ function fragment(scale: number) {
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_archet_s1_2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const progress = tracking.advance(
                 battle,
@@ -51,10 +54,15 @@ function fragment(scale: number) {
                 ? battle
                 : projectiles.remove(battle, ref(self), progress.reason);
         },
-        onEnd(battle, { state }, reason) {
-            return reason === "ELIMINATED"
-                ? battle
-                : hit(battle, state.source, state.target, state, scale);
+        onEnd(battle, self, reason) {
+            const { state } = self;
+            if (reason === "ELIMINATED" || !canReceiveHp(battle, state.target)) {
+                return battle;
+            }
+
+            battle = projectileEvent.impact(battle, self, state.target);
+
+            return hit(battle, state.source, state.target, state, scale);
         },
     };
 
@@ -71,6 +79,11 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             }
 
             const { source, target, snapshot } = self.state;
+            if (canReceiveHp(battle, target)) {
+                battle = projectileEvent.impact(battle, self, target);
+            } else if (reason === "ARRIVED") {
+                battle = projectileEvent.impact(battle, self, null);
+            }
             if (reason === "ARRIVED") {
                 const owner = source.get(battle) ?? snapshot.selectionSource;
                 const candidates = nearby(battle, owner, self.position).filter(
@@ -107,7 +120,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                             },
                         },
                     );
-                    battle = projectiles.add(created.state, created.value);
+                    battle = projectileEvent.launch(created.state, created.value, null);
                 }
             }
 

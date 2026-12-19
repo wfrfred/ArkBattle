@@ -54,7 +54,7 @@ function nextHeal(state, target) {
     const healing = current => current.events.filter(e => e.type === "HEAL" || e.type === "ELEMENTAL_INJURY_HEALED");
     state = advanceUntil(state, current => healing(current).length > 0, 150);
     const hits = healing(state);
-    assert.deepEqual(hits.map(e => [e.targetUnitId, e.type]), [[target.id, "HEAL"], [target.id, "ELEMENTAL_INJURY_HEALED"]]);
+    assert.deepEqual(hits.map(e => [e.target, e.type]), [[target, "HEAL"], [target, "ELEMENTAL_INJURY_HEALED"]]);
     return { state, hp: hits[0].amount, ep: hits[1].amount };
 }
 

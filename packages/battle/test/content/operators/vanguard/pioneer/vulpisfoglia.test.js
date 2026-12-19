@@ -26,7 +26,7 @@ import { tables } from "../../../../helpers/tables.js";
 const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const hp = (state, ref) => ref.get(state).vitality.health.hp;
 const concealed = (state, ref) => effects.forHost(state, ref).some(e => e.definition === camouflage && e.lifecycle === "ACTIVE");
-const release = (state, ref) => state.events.some(e => e.type === "ACTION_RELEASED" && e.sourceUnitId === ref.id);
+const release = (state, ref) => state.events.some(e => e.type === "ACTION_RELEASED" && e.execution.host === ref);
 const output = (state, source, victim) => {
     const request = damage.createRequest({
         source, target: victim, applyWay: "MELEE", attackHit: null,

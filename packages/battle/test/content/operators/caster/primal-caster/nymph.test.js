@@ -55,7 +55,7 @@ function injure(state, target, power = 1000, type = "NECROSIS") {
 }
 
 const hits = (state, target) =>
-    state.events.filter((event) => event.type === "DAMAGE" && event.targetUnitId === target.id);
+    state.events.filter((event) => event.type === "DAMAGE" && event.target === target);
 const attack = (state, host) => resolveAttack(state, host.get(state));
 
 function traveller(state, position, overrides = {}) {

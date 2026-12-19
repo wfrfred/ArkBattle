@@ -147,7 +147,7 @@ test("S3 attacks both the enemy and its snapshot, transferring the full floor th
     state = damage(state, { source: enemy.ref, target: candle.ref, attackHit: null, parameters: parameters(500, "TRUE") }).state;
     assert.equal(candle.ref.get(state).vitality.health.hp, 20);
     state = advanceUntil(state, s => !candle.ref.get(s), 15);
-    const direct = state.events.find(e => e.type === "DAMAGE" && e.targetUnitId === enemy.ref.id && e.damageType === "PHYSICAL");
+    const direct = state.events.find(e => e.type === "DAMAGE" && e.target === enemy.ref && e.damageType === "PHYSICAL");
     const transfer = state.events.find(e => e.type === "DAMAGE" && e.damageType === "TRUE");
     near(direct.amount, power * 0.05);
     near(transfer.amount, power * 0.35);
@@ -163,8 +163,8 @@ test("Each S3 strikes the enemy first, then both casters’ candles once each", 
     state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE"), 30);
     const [first, second] = candles(state);
     const strikes = state.events.filter(e => e.type === "DAMAGE" && e.damageType === "PHYSICAL");
-    const round = [enemy.ref.id, first.ref.id, second.ref.id];
-    assert.deepEqual(strikes.map(e => e.targetUnitId), [...round, ...round]);
+    const round = [enemy.ref, first.ref, second.ref];
+    assert.deepEqual(strikes.map(e => e.target), [...round, ...round]);
 });
 
 test("Candle DOT relays its arts result as a fixed no-source hit while the original controls HP commitment", () => {
@@ -191,7 +191,7 @@ test("Candle DOT relays its arts result as a fixed no-source hit while the origi
     state = units.update(state, enemy.ref, units.setPosition([7,1]));
     state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE" && e.damageType === "ARTS"), 55);
     const dot = state.events.find(e => e.type === "DAMAGE" && e.damageType === "ARTS");
-    assert.equal(dot.targetUnitId, candle.ref.id);
+    assert.equal(dot.target, candle.ref);
     assert.equal(dot.amount, 100);
     assert.equal(state.events.find(e => e.type === "DAMAGE" && e.damageType === "TRUE").amount, 1);
     assert.equal(enemy.ref.get(state).vitality.health.hp, 49997);

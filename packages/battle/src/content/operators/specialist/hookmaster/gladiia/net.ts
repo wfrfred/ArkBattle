@@ -4,6 +4,7 @@ import { inLayers } from "../../../../../core/battle/targeting/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
+import { impact } from "../../../../common/projectiles/event.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import type { Unit } from "../../../../../core/unit/index.js";
@@ -68,7 +69,11 @@ export function createNet(forceLevel: number, module: traction.Module) {
 
     const definition: projectiles.Definition<Net> = {
         id: "projectile_chr_glady_s3_3",
-        onEnter: attach,
+        onEnter(battle, self) {
+            battle = impact(battle, self, self.state.target);
+
+            return attach(battle, self);
+        },
         onTick(battle, self) {
             const identity = ref(self);
             const { source, target, point, stage, until, link, weak } = self.state;

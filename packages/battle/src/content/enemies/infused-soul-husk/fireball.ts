@@ -14,6 +14,7 @@ import { sign, type Facing } from "../../../core/unit/capability/facing/index.js
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../common/actions/attack.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
 import { consumeSouls, soulCount } from "../common/soul.js";
@@ -51,6 +52,7 @@ function collide(battle: BattleState, self: projectiles.Projectile<Orbit>) {
         return battle;
     }
 
+    battle = projectileEvent.impact(battle, self, ref(target));
     const request = damage.createRequest({
         source: host,
         target: ref(target),
@@ -146,7 +148,7 @@ export function createSummon({ limit, scale, cooldownTicks }: Parameters) {
                 },
             });
 
-            return projectiles.add(orb.state, orb.value);
+            return projectileEvent.launch(orb.state, orb.value, host);
         },
         onEnd: (battle, _host, _self, action) => resetCooldown(battle, action),
     });

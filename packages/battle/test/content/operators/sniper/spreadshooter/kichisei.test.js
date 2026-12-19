@@ -50,7 +50,7 @@ function skillScene(skillIndex) {
 }
 
 function nextRound(state, targets) {
-    return advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE" && e.targetUnitId === targets[0].id), 130);
+    return advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE" && e.target === targets[0]), 130);
 }
 
 test("S1 increases attack after the full volley and clears its stacks at skill end", () => {
@@ -60,7 +60,7 @@ test("S1 increases attack after the full volley and clears its stacks at skill e
     const base = p.attributes.attack;
     for (const expected of [base, base * (1 + p.skill.attack)]) {
         state = nextRound(state, targets);
-        const hits = state.events.filter(e => e.type === "DAMAGE" && targets.some(t => t.id === e.targetUnitId));
+        const hits = state.events.filter(e => e.type === "DAMAGE" && targets.includes(e.target));
         assert.equal(hits.length, 2);
         for (const hit of hits) near(hit.amount, expected);
     }

@@ -6,6 +6,7 @@ import { Vec2 } from "../../../core/common/vector.js";
 import * as effects from "../../../core/effect/index.js";
 import { camouflageRestriction } from "../../../core/effects/visibility.js";
 import type { Range } from "../../../core/geometry/range.js";
+import { impact } from "../../common/projectiles/event.js";
 import * as projectiles from "../../../core/projectile/index.js";
 import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import type { ExecutionRef } from "../../../core/unit/capability/action/index.js";
@@ -66,6 +67,11 @@ export function launch(
             }
 
             nextHit.set(target, battle.tick + TICKS_PER_SECOND);
+            const receiver = target.get(battle);
+            if (receiver?.lifecycle === "ACTIVE") {
+                battle = impact(battle, self, target, receiver.position);
+            }
+
             battle = damage.deal(
                 battle,
                 damage.createRequest({

@@ -78,11 +78,11 @@ test("Saria S2 locks all wounded allies and grants SP on release even for an ove
     state = step(beforeRelease, []);
     const heals = state.events.filter((event) => event.type === "HEAL");
     assert.deepEqual(
-        new Map(heals.map((event) => [event.targetUnitId, event.amount])),
+        new Map(heals.map((event) => [event.target, event.amount])),
         new Map([
-            [host.ref.id, 300],
-            [rhine.ref.id, 0],
-            [other.ref.id, 300],
+            [host.ref, 300],
+            [rhine.ref, 0],
+            [other.ref, 300],
         ]),
     );
     assert.equal(rhine.ref.get(state).skill.sp.value, 3);

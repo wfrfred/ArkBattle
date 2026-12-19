@@ -2,7 +2,8 @@ import { duration } from "../../../effect/expiration.js";
 import { replace as replaceUnits } from "../../operations.js";
 import type { Ref } from "../../../common/ref.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
-import { appendEvents, type State as BattleState, type Result } from "../../../battle/state.js";
+import { emitCoreEvent } from "../../../battle/event.js";
+import type { State as BattleState, Result } from "../../../battle/state.js";
 import * as effects from "../../../effect/operations.js";
 import type { Definition as EffectDefinition } from "../../../effect/definition.js";
 import * as hooks from "../../../hook.js";
@@ -92,15 +93,13 @@ export function commitDamage(
         battle = replaceUnits(battle, [replaceIn(self, ["elemental", "ep"], ep)]);
     }
 
-    battle = appendEvents(battle, [
-        {
-            type: "ELEMENTAL_INJURY",
-            targetUnitId: target.id,
-            elementType: type,
-            amount: epLoss,
-            tick: battle.tick,
-        },
-    ]);
+    battle = emitCoreEvent(battle, {
+        type: "ELEMENTAL_INJURY",
+        target,
+        position: self.position,
+        elementType: type,
+        amount: epLoss,
+    });
 
     if (epLoss === 0) {
         return {
@@ -145,14 +144,12 @@ export function commitHealing(
         battle = replaceUnits(battle, [replaceIn(self, ["elemental", "ep"], epAfter)]);
     }
 
-    battle = appendEvents(battle, [
-        {
-            type: "ELEMENTAL_INJURY_HEALED",
-            targetUnitId: target.id,
-            amount,
-            tick: battle.tick,
-        },
-    ]);
+    battle = emitCoreEvent(battle, {
+        type: "ELEMENTAL_INJURY_HEALED",
+        target,
+        position: self.position,
+        amount,
+    });
 
     if (amount > 0) {
         battle = dispatch(battle, target, healed, { request, ...application });

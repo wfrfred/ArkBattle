@@ -15,6 +15,7 @@ import {
     type Pull,
 } from "../../../../../../core/unit/capability/shifting/index.js";
 import type { Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
+import { impact } from "../../../../../common/projectiles/event.js";
 import type { Degenbrecher } from "../unit.js";
 import { skillRequest } from "../../module.js";
 
@@ -43,6 +44,7 @@ export function createHarpoon(id: string, force: number, scale: number) {
         onEnter(battle, self) {
             const identity = ref(self);
             const { source, target, attackHit } = self.state;
+            battle = impact(battle, self, target);
             // Even the pull-only projectile enters the physical formula and reception pipeline.
             battle = damage.deal(
                 battle,

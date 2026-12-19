@@ -6,6 +6,7 @@ import type { WorldPosition } from "../../../../../../core/geometry/coordinate.j
 import * as projectiles from "../../../../../../core/projectile/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
+import * as projectileEvent from "../../../../../common/projectiles/event.js";
 import { splashTargets } from "../../targeting.js";
 import type { Santalla } from "../unit.js";
 import type { Parameters } from "../parameters.js";
@@ -30,6 +31,7 @@ export function launcher(skill: Extract<Parameters["skill"], { type: "S2" }>) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const { source, caster, attack, attackHit } = self.state;
             const targets = splashTargets(
                 battle,
@@ -95,6 +97,6 @@ export function launcher(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             },
         });
 
-        return projectiles.add(ice.state, ice.value);
+        return projectileEvent.launch(ice.state, ice.value, source);
     };
 }

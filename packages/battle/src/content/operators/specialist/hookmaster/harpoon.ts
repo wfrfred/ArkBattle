@@ -14,6 +14,7 @@ import {
 } from "../../../../core/unit/capability/shifting/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import * as attack from "../../../common/actions/attack.js";
+import * as projectileEvents from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import type { Operator } from "../../common/unit.js";
 import * as traction from "./traction.js";
@@ -50,6 +51,7 @@ export function createHarpoon(
         const { source, target, attackHit } = self.state;
         const owner = source.get(battle)!;
         const force = traction.forceOnHit(module, skill.force, owner, target.get(battle)!);
+        battle = projectileEvents.impact(battle, self, target);
         battle = damage.deal(
             battle,
             damage.createRequest({
@@ -110,6 +112,7 @@ export function createHarpoon(
     const definition: Definition = {
         id,
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { source, target, link } = self.state;
@@ -188,7 +191,7 @@ export function createHarpoon(
                 },
             });
             battle = volley.track(created.state, execution, ref(created.value));
-            battle = projectiles.add(battle, created.value);
+            battle = projectileEvents.launch(battle, created.value, source);
         }
 
         return volley.recover(battle, execution, recovery);

@@ -13,6 +13,7 @@ import { resolveAttackPeriod } from "../../../../../core/unit/capability/action/
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import { resolveAttack, sampleHit } from "../../../../../core/unit/capability/offense/index.js";
 import { all } from "../../../../../core/unit/index.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import { createRelease, type SingleAttackTiming } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { selectTarget } from "../attack.js";
@@ -96,6 +97,8 @@ export function createS3(
                 skill.minScale +
                 (skill.maxScale - skill.minScale) * Math.min(1, elapsedTicks / peak);
 
+            battle = projectileEvent.impact(battle, self, ref(target), position);
+
             return impact(
                 battle,
                 host,
@@ -154,7 +157,7 @@ export function createS3(
                         stopAt: null,
                     },
                 });
-                battle = projectiles.add(shot.state, shot.value);
+                battle = projectileEvent.launch(shot.state, shot.value, host);
             }
 
             return battle;

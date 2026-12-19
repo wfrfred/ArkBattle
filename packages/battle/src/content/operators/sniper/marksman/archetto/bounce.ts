@@ -9,6 +9,7 @@ import { perSecondToPerTick, secondsToTicks } from "../../../../../core/tick.js"
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { selectUnvisited } from "../../../../common/chain.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as tracking from "../../../../common/projectiles/tracking.js";
 import { hit, lifetimeTicks, nearby, type Shot, type Target } from "./attack.js";
 import type { Parameters } from "./parameters.js";
@@ -30,9 +31,6 @@ type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
 
 function strike(battle: BattleState, shot: Impact, count: number, scale: number) {
     const { source, target, power, attackHit } = shot;
-    if (!canReceiveHp(battle, target)) {
-        return battle;
-    }
 
     // Queued hits outlive both the travelling arrow and its caster.
     const pending: effects.Definition<Impact, null> = {
@@ -62,6 +60,7 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         projectiles.Eliminatable["definition"] = {
         id: "projectile_chr_archet_s2",
         eliminatable: true,
+        target: tracking.target,
         onTick(battle, self) {
             const identity = ref(self);
             const { visited, source, target, selectionSource } = self.state;
@@ -84,7 +83,10 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             }
 
             const count = skill.hits - visited.length;
-            battle = strike(battle, state, count, skill.scale);
+            if (canReceiveHp(battle, target)) {
+                battle = projectileEvent.impact(battle, self, target, position);
+                battle = strike(battle, state, count, skill.scale);
+            }
 
             if (identity.get(battle)?.lifecycle !== "ACTIVE") {
                 return battle;
@@ -136,6 +138,6 @@ export function bounce(skill: Extract<Parameters["skill"], { type: "S2" }>) {
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, host);
     };
 }

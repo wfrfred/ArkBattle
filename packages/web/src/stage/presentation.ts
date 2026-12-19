@@ -35,6 +35,11 @@ function lerpCoord(from: WorldCoord, to: WorldCoord, alpha: number): WorldCoord 
  * Explicitly resets on any timeline jump (seek/restart).
  */
 export class BoardPresentation {
+    private readonly jumps = new Map<string, WorldCoord>();
+    private readonly launches = new Map<
+        string,
+        Extract<SceneEvent, { type: "PROJECTILE_LAUNCHED" }>
+    >();
     private impacts: ImpactEvent[] = [];
     private floats: ActiveFloat[] = [];
     private attackPulses = new Map<string, number>();
@@ -44,6 +49,8 @@ export class BoardPresentation {
 
     reset(): void {
         this.revision++;
+        this.jumps.clear();
+        this.launches.clear();
         this.impacts = [];
         this.floats = [];
         this.attackPulses.clear();
@@ -51,8 +58,27 @@ export class BoardPresentation {
     }
 
     ingestEvents(events: readonly SceneEvent[]): void {
+        // Only the last simulated interval is interpolated. FX accumulate until the next draw.
+        this.jumps.clear();
         for (const event of events) {
             switch (event.type) {
+                case "UNIT_DISAPPEARED":
+                    this.hitFlashes.delete(event.unitKey);
+                    this.attackPulses.delete(event.unitKey);
+                    this.jumps.delete(event.unitKey);
+                    break;
+                case "UNIT_APPEARED":
+                case "UNIT_RELOCATED":
+                    this.jumps.set(event.unitKey, event.position);
+                    break;
+                case "PROJECTILE_LAUNCHED":
+                    this.launches.set(event.projectileKey, event);
+                    break;
+                case "PROJECTILE_ENDED":
+                    this.launches.delete(event.projectileKey);
+                    break;
+                case "PROJECTILE_IMPACT":
+                case "UNIT_EFFECT":
                 case "IMPACT":
                     this.impacts.push(event);
                     break;
@@ -133,9 +159,10 @@ export class BoardPresentation {
 
         const units: UnitView[] = current.units.map((unit) => {
             const prev = prevUnits.get(unit.key);
+            const start = this.jumps.get(unit.key) ?? (prev?.present ? prev.position : undefined);
             const position =
-                prev !== undefined && prev.present && unit.present
-                    ? lerpCoord(prev.position, unit.position, clampedAlpha)
+                previous.tick !== current.tick && start && unit.present
+                    ? lerpCoord(start, unit.position, clampedAlpha)
                     : unit.position;
 
             return {
@@ -153,14 +180,22 @@ export class BoardPresentation {
         });
 
         const projectiles: ProjectileView[] = current.projectiles.map((proj) => {
+            const launch = this.launches.get(proj.key);
             const prevPos = prevProjectiles.get(proj.key) ?? proj.position;
 
             return {
                 ...proj,
+                ...(launch && {
+                    launchPosition: launch.position,
+                    launchTimeSeconds: launch.timeSeconds,
+                    ...(launch.sourceKey && { sourceKey: launch.sourceKey }),
+                }),
                 position: lerpCoord(prevPos, proj.position, clampedAlpha),
                 previousPosition: prevPos,
             };
         });
+
+        this.launches.clear();
 
         const floatingEvents: FloatingEventView[] = this.floats.map((item) => ({
             id: item.id,

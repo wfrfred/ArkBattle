@@ -15,6 +15,7 @@ import {
     type AttackDefinition,
     type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
+import * as projectileEvents from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -116,7 +117,13 @@ export function projectile(
         (battle, self, reason) => {
             const { source, target, snapshot } = self.state;
 
-            return reason === "ELIMINATED" ? battle : hit(battle, source, target, snapshot);
+            if (reason === "ELIMINATED" || !canReceiveHp(battle, target)) {
+                return battle;
+            }
+
+            battle = projectileEvents.impact(battle, self, target);
+
+            return hit(battle, source, target, snapshot);
         },
     );
 }

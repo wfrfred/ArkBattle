@@ -8,6 +8,7 @@ import type { Sided } from "../../../core/unit/capability/classification/index.j
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
+import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
 import { pollute } from "../common/pollution.js";
 import type { Parameters } from "./parameters.js";
@@ -54,6 +55,7 @@ export function barrage(parameters: Parameters) {
     const ordinary: Definition = {
         id: shell.id,
         eliminatable: true,
+        target: tracking.target,
         onTick,
         onEnd(battle, self, reason) {
             const { source, target, attackHit, power } = self.state;
@@ -61,6 +63,7 @@ export function barrage(parameters: Parameters) {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, target);
             const host = ref(source);
             const live = host.get(battle);
 
@@ -83,12 +86,14 @@ export function barrage(parameters: Parameters) {
     const polluted: Definition = {
         id: "projectile_enemy_nhtank_polluted",
         eliminatable: true,
+        target: tracking.target,
         onTick,
         onEnd(battle, self, reason) {
             if (reason !== "ARRIVED") {
                 return battle;
             }
 
+            battle = projectileEvent.impact(battle, self, null);
             const lifetimeTicks = Math.min(
                 parameters.delayTicks,
                 parameters.lifetimeTicks - self.state.elapsedTicks,
@@ -133,7 +138,7 @@ export function barrage(parameters: Parameters) {
                 move: { contributions: [] },
                 state,
             });
-            battle = projectiles.add(created.state, created.value);
+            battle = projectileEvent.launch(created.state, created.value, ref(source));
         }
 
         return battle;

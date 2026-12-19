@@ -1,6 +1,7 @@
 // Contract: [Vina Victoria](../../../../../../../docs/content/operators/guard/arts-fighter/vina-victoria.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isContentEvent } from "../../../../../dist/core/battle/index.js";
 import { attackStarted } from "../../../../../dist/content/common/actions/event.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/guard/arts-fighter/vina-victoria/parameters.js";
 import { create } from "../../../../../dist/content/operators/guard/arts-fighter/vina-victoria/unit.js";
@@ -33,8 +34,8 @@ test("S1 strikes the ground cross independently of its single Arts target", () =
     const air = target(behind.state, [1, 2], { layer: { type: "AIR" } });
     const charged = skills.modify(air.state, host.ref, config.skill.cost, false).state;
     const state = advanceUntil(charged, state => hits(state).length > 0, 30);
-    assert.deepEqual(hits(state).map(event => [event.targetUnitId, event.damageType]), [
-        [main.ref.id, "TRUE"], [behind.ref.id, "TRUE"], [main.ref.id, "ARTS"],
+    assert.deepEqual(hits(state).map(event => [event.target, event.damageType]), [
+        [main.ref, "TRUE"], [behind.ref, "TRUE"], [main.ref, "ARTS"],
     ]);
     near(hits(state)[1].amount, config.attributes.attack * config.skill.scale);
 });
@@ -68,7 +69,7 @@ test("S2 auto activation keeps its extended two-target attack indefinitely", () 
     const close = target(state, [2, 1]);
     const far = target(close.state, [3, 1]);
     state = advanceUntil(far.state, current => hits(current).length > 0, 30);
-    assert.deepEqual(hits(state).map(event => event.targetUnitId), [close.ref.id, far.ref.id]);
+    assert.deepEqual(hits(state).map(event => event.target), [close.ref, far.ref]);
     assert.equal(host.ref.get(state).skill.activation.duration.type, "INFINITE");
 });
 
@@ -140,7 +141,7 @@ test("S3 merges ground and live ally blocks at release under one limit, includin
     state = advanceTo(state, state.tick + 3);
     state = blocking.acquire(state, ally.ref, air.ref);
     state = advanceUntil(state, current => hits(current).length > 0, 15);
-    assert.deepEqual(hits(state).map(event => [event.targetUnitId, event.damageType]), [[both.ref.id, "TRUE"], [air.ref.id, "TRUE"]]);
+    assert.deepEqual(hits(state).map(event => [event.target, event.damageType]), [[both.ref, "TRUE"], [air.ref, "TRUE"]]);
 });
 
 test("S3 retains its living primary target when reselection finds nobody", () => {
@@ -150,11 +151,11 @@ test("S3 retains its living primary target when reselection finds nobody", () =>
     const active = advanceUntil(charged, state => vows(state).length > 0, 20);
     const enemy = target(active, [2, 1]);
     const started = advanceUntil(enemy.state, state => state.events.some(
-        event => event.type === "CONTENT" && event.key === attackStarted && event.payload.sourceUnitId === host.ref.id,
+        event => isContentEvent(event, attackStarted) && event.payload.execution.host === host.ref,
     ), 4);
     const moved = update(started, enemy.ref, setPosition([5, 1]));
     const released = advanceUntil(moved, state => hits(state).length > 0, 15);
-    assert.equal(hits(released)[0].targetUnitId, enemy.ref.id);
+    assert.equal(hits(released)[0].target, enemy.ref);
     near(hits(released)[0].amount, resolveAttack(released, host.ref.get(released)));
 });
 

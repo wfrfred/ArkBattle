@@ -17,9 +17,9 @@ test("Utage S2 applies a single deployment LOSS then uses Arts until the timed b
     const resolved = build(configuration);
     const { state: initial, ref: host } = setup(configuration);
     assert.equal(hp(initial, host), resolved.attributes.maxHp / 2);
-    assert.equal(initial.events.filter(event => event.type === "DAMAGE" && event.targetUnitId === host.id).length, 1);
+    assert.equal(initial.events.filter(event => event.type === "DAMAGE" && event.target === host).length, 1);
     const enemy = target(initial, "ENEMY", [2, 0], 100000);
-    const damageToEnemy = state => state.events.find(event => event.type === "DAMAGE" && event.targetUnitId === enemy.ref.id);
+    const damageToEnemy = state => state.events.find(event => event.type === "DAMAGE" && event.target === enemy.ref);
     let state = advanceUntil(enemy.state, damageToEnemy, 35);
     const first = damageToEnemy(state);
     assert.equal(first.damageType, "ARTS");
@@ -27,7 +27,7 @@ test("Utage S2 applies a single deployment LOSS then uses Arts until the timed b
 
     state = advanceTo(state, resolved.skill.durationTicks);
     state = step(state, []);
-    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.sourceUnitId === host.id));
+    assert.ok(state.events.some(event => event.type === "ACTION_CANCELLED" && event.execution.host === host));
     state = advanceUntil(state, damageToEnemy, 50);
     const next = damageToEnemy(state);
     assert.equal(next.damageType, "PHYSICAL");

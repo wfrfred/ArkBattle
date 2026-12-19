@@ -143,7 +143,7 @@ test("Volcano replaces the last independently drawn volley target with the missi
     const start = current => current.events.find(e => isContentEvent(e, attackStarted));
     state = advanceUntil(active.state, start, 3);
     // Seed 28 draws [5, 6, 1, 4, 0, 2] at startup and [0, 7, 4, 1, 3, 2] for the volley.
-    assert.equal(start(state).payload.targetUnitId, victims[5].id);
+    assert.equal(start(state).payload.target, victims[5]);
     state = advanceUntil(state, current => projectiles.all(current).some(() => true), 30);
     const volley = projectiles.all(state).map(bolt => bolt.ref).toArray();
     assert.equal(volley.length, config.skill.maxTargets);

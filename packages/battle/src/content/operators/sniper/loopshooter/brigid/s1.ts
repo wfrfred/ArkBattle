@@ -3,6 +3,7 @@ import { chain } from "../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
+import * as projectileEvent from "../../../../common/projectiles/event.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { selectPreferUnvisited } from "../../../../common/chain.js";
 import { hatred } from "../../../../common/targeting.js";
@@ -24,6 +25,7 @@ function launcher(skill: Skill) {
     const definition: flight.Definition<Bounce> = {
         id: "projectile_chr_brigid_s1",
         eliminatable: true,
+        target: (_battle, { state }) => (state.phase === "RETURN" ? state.source : state.target),
         onTick(battle, self) {
             const identity = ref(self);
             battle = flight.advanceAge(battle, self, secondsToTicks(25));
@@ -58,6 +60,7 @@ function launcher(skill: Skill) {
 
             const source = arrived.state.source.get(battle) ?? arrived.state.selectionSource;
             if (eligible(battle, source).some((target) => ref(target) === previous)) {
+                battle = projectileEvent.impact(battle, arrived, previous);
                 battle = flight.output(
                     battle,
                     arrived.state,
