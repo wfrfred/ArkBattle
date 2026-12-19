@@ -8,16 +8,19 @@ import { shieldLayers } from "arkbattle/content/operators/defender/juggernaut/mu
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import type { ContentPresentation } from "arkbattle-web/integration";
 
+const enemiesWithHpAndAmmo = new Set([
+    "enemy_10087_hlchgr",
+    "enemy_10088_hlsnip",
+    "enemy_10088_hlsnip_2",
+    "enemy_1213_mtrsnp",
+    "enemy_1216_cansld",
+    "enemy_1219_mtrbty",
+]);
+
 export const contentPresentation: ContentPresentation = {
     effectFlags: new Map([[MACHINE_SHIELD, "SHIELD"]]),
-    spAsAmmo: new Set([
-        "enemy_10087_hlchgr",
-        "enemy_10088_hlsnip",
-        "enemy_10088_hlsnip_2",
-        "enemy_1213_mtrsnp",
-        "enemy_1216_cansld",
-        "enemy_1219_mtrbty",
-    ]),
+    alwaysShowHp: enemiesWithHpAndAmmo,
+    spAsAmmo: enemiesWithHpAndAmmo,
     loopEffects(battle, unit) {
         if (unit.definition.id !== "char_311_mudrok") {
             return [];

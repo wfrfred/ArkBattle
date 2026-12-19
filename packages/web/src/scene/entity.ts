@@ -30,6 +30,7 @@ export type UnitStatus =
 export interface HpView {
     readonly current: number;
     readonly max: number;
+    readonly alwaysShow?: boolean;
 }
 
 export interface SpView {

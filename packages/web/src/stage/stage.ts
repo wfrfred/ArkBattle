@@ -6,6 +6,7 @@ import { HudLayer } from "./hud-layer.js";
 import { OverlayRenderer } from "./overlay-mesh.js";
 import { PointerController } from "./pointer.js";
 import { ProjectileLayout, type ProjectilePose } from "./projectiles.js";
+import { worldToThree } from "./space.js";
 import { TacticalUnitRenderer, type UnitMounts, type UnitRenderer } from "./unit-renderer.js";
 
 export interface EffectRenderer {
@@ -167,10 +168,13 @@ export class BoardStage {
             scene.floatingEvents,
             this.camera,
             surfaceHeightAt,
-            (unit) => this.unitRenderer.headHeightOffset(unit),
             this.width,
             this.height,
-            (unit) => this.unitRenderer.headAnchor?.(unit, this.camera.camera) ?? null,
+            scene.overlay.debugUnits
+                ? (unit, baseY) =>
+                      this.unitRenderer.headAnchor?.(unit, camera) ??
+                      worldToThree(unit.position, baseY + this.unitRenderer.headHeightOffset(unit))
+                : undefined,
         );
     }
 

@@ -281,6 +281,7 @@ function artwork(source, root, files) {
     const skills = record(source.skills);
     const prof = record(source.prof);
     return {
+        skillReady: image(record(source.ui)["battleUi/skill_ready"], "ui/battleUi"),
         avatar: portraits("avatar", "char/avatar"),
         avatarE2: portraits("avatarE2", "char/avatar"),
         portrait: portraits("portrait", "char/portrait"),

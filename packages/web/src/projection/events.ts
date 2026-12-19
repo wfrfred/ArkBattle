@@ -34,6 +34,7 @@ type Anchor = (unit: Ref<Unit>, position: WorldCoord) => UnitAnchor;
 
 export interface ContentPresentation {
     readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
+    readonly alwaysShowHp?: ReadonlySet<string>;
     readonly spAsAmmo?: ReadonlySet<string>;
     readonly event?: (event: ContentEvent, anchor: Anchor) => SceneEvent | undefined;
     readonly loopEffects?: (battle: BattleState, unit: Unit) => readonly string[];

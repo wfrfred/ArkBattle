@@ -307,6 +307,7 @@ export function projectBattleSnapshot(
             ? {
                   current: unit.vitality.health.hp,
                   max: resolveMaxHp(unit.definition.vitality, unit.vitality),
+                  ...(content?.alwaysShowHp?.has(unit.definition.id) && { alwaysShow: true }),
               }
             : null;
 

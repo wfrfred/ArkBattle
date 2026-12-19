@@ -1,6 +1,6 @@
 import { render } from "preact";
 import "./styles.css";
-import { ArtworkContext, loadArtwork } from "./Artwork.js";
+import { ArtworkContext, installHudArtwork, loadArtwork } from "./Artwork.js";
 import { createSandboxScenario } from "./scenario.js";
 import { App } from "./App.js";
 
@@ -12,6 +12,7 @@ if (root === null) {
 root.textContent = "正在准备战场…";
 void Promise.all([createSandboxScenario(), loadArtwork()])
     .then(([scenario, artwork]) => {
+        installHudArtwork(root, artwork);
         render(
             <ArtworkContext.Provider value={artwork}>
                 <App initial={scenario} />

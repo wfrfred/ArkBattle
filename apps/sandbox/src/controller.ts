@@ -768,6 +768,7 @@ export class SandboxController {
 
         return {
             highlights,
+            debugUnits: this.scenario.options.manual ?? false,
             routes:
                 this.started || dragging || pending
                     ? []

@@ -8,6 +8,7 @@ import { threeToWorld, worldToThree } from "./space.js";
  */
 export class BoardCamera {
     readonly camera: THREE.PerspectiveCamera;
+    farTileWidth = Infinity;
     private readonly target = new THREE.Vector3();
     private readonly raycaster = new THREE.Raycaster();
 
@@ -44,6 +45,10 @@ export class BoardCamera {
         this.camera.lookAt(this.target);
         this.camera.updateProjectionMatrix();
         this.camera.updateMatrixWorld();
+
+        const farEdge = (column: number) =>
+            this.worldToScreen([column, rows - 1], 0, viewportWidth, viewportHeight).x;
+        this.farTileWidth = farEdge(1) - farEdge(0);
     }
 
     rayFromClient(clientX: number, clientY: number, rect: DOMRect): THREE.Raycaster {
@@ -85,24 +90,6 @@ export class BoardCamera {
             x: (projected.x * 0.5 + 0.5) * viewportWidth,
             y: (-projected.y * 0.5 + 0.5) * viewportHeight,
             visible,
-        };
-    }
-
-    /** CSS pixels per world unit in the camera-facing plane at this anchor's depth. */
-    screenScale(
-        point: THREE.Vector3,
-        viewportWidth: number,
-        viewportHeight: number,
-    ): { readonly x: number; readonly y: number } {
-        const depth = -point.clone().applyMatrix4(this.camera.matrixWorldInverse).z;
-        if (depth <= 0) {
-            return { x: 0, y: 0 };
-        }
-
-        const projection = this.camera.projectionMatrix.elements;
-        return {
-            x: (viewportWidth * projection[0]) / (2 * depth),
-            y: (viewportHeight * projection[5]) / (2 * depth),
         };
     }
 }

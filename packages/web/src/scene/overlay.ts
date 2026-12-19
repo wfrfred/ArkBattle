@@ -26,6 +26,7 @@ export interface DirectionPickerOverlay {
 }
 
 export interface BoardOverlay {
+    readonly debugUnits?: boolean;
     readonly routes?: readonly (readonly TileCoord[])[];
     readonly highlights: readonly TileHighlight[];
     readonly selectedUnitKey: string | null;

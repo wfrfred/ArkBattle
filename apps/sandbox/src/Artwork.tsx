@@ -3,7 +3,9 @@ import { useContext, useState } from "preact/hooks";
 import { catalog } from "./operators.js";
 
 type Kind = "avatar" | "portrait" | "profession" | "branch" | "module" | "skill" | "enemy";
-type ArtworkIndex = Partial<Record<Kind | "avatarE2" | "portraitE2", Record<string, string>>>;
+type ArtworkIndex = Partial<Record<Kind | "avatarE2" | "portraitE2", Record<string, string>>> & {
+    readonly skillReady?: string;
+};
 
 export const ArtworkContext = createContext<ArtworkIndex>({});
 const base = "/__arkbattle-spine/";
@@ -18,6 +20,16 @@ export async function loadArtwork(): Promise<ArtworkIndex> {
         return response.ok ? ((await response.json()) as ArtworkIndex) : {};
     } catch {
         return {};
+    }
+}
+
+export function installHudArtwork(root: HTMLElement, artwork: ArtworkIndex): void {
+    if (artwork.skillReady) {
+        const icon = new Image();
+        icon.onload = () => {
+            root.style.setProperty("--ark-skill-ready-icon", `url("${icon.src}")`);
+        };
+        icon.src = base + artwork.skillReady;
     }
 }
 
