@@ -3,10 +3,12 @@ import { test } from "node:test";
 import { Hooks } from "arkbattle/core/hook.js";
 import { install } from "arkbattle/core/effect/index.js";
 import { disarm, forceDisarm, sleep } from "arkbattle/core/effects/abnormal/index.js";
+import { barrier, damageBlockOnce } from "arkbattle/core/effects/protection/index.js";
 import * as units from "arkbattle/core/unit/index.js";
 import { buildPreviewRanges, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { effectInitial } from "../../battle/test/helpers/effect.js";
+import { target } from "../../battle/test/helpers/scenario.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
 
 test("projection derives visual roles from independent profession and rank, not side", () => {
@@ -39,6 +41,15 @@ test("sleep grants invincibility and suppresses ordinary but not forced disarm",
     assert.equal(has(sleeping, "DISARM"), false);
     const forced = install(sleeping, host.ref, forceDisarm, effectInitial).state;
     assert.equal(has(forced, "DISARM"), true);
+});
+
+test("a standard single-use shield and a fractional barrier are visible independently", () => {
+    const host = target(battle(), [1, 1]);
+    const shielded = install(host.state, host.ref, damageBlockOnce(), effectInitial);
+    const { state } = install(shielded.state, host.ref, barrier(0.25), effectInitial);
+    const [unit] = projectBattleSnapshot(state, id => id).units;
+    assert.ok(unit.statuses.some(status => status.kind === "SHIELD"));
+    assert.equal(unit.statuses.find(status => status.kind === "BARRIER")?.amount, 0.25);
 });
 
 test("projectRangeTiles rotates RIGHT-facing offsets cleanly and clamps to map bounds", () => {

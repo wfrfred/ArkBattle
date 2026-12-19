@@ -12,13 +12,15 @@ test("only positive HP changes create impact cues, consumed once even when ticks
     const { state, ref } = target(battle(), [2, 1], { layer: { type: "AIR" } });
     const presentation = new BoardPresentation();
     const damage = { type: "DAMAGE", targetUnitId: ref.id, amount: 20, damageType: "ARTS" };
-    const heal = { type: "HEAL", targetUnitId: ref.id, amount: 5 };
+    const heal = { type: "HEAL", targetUnitId: ref.id, amount: 0.25 };
     presentation.ingestEvents(extractSceneEvents({ ...state, events: [heal, { ...damage, amount: 0 }] }));
     const removal = { type: "UNIT_REMOVED", unitId: ref.id, unit: ref.get(state), reason: "DEATH" };
     presentation.ingestEvents(extractSceneEvents({ ...battle(), events: [damage, removal] }));
     const snapshot = { tick: 3, units: [], projectiles: [] };
     const frame = () => presentation.composeScene(snapshot, snapshot, 1, EMPTY_OVERLAY);
-    assert.deepEqual(frame().impacts.map(hit => [hit.kind, hit.target.layer]), [["HEAL", "AIR"], ["ARTS", "AIR"]]);
+    const first = frame();
+    assert.deepEqual(first.floatingEvents.map(event => event.text), ["+0.25", "0", "-20"]);
+    assert.deepEqual(first.impacts.map(hit => [hit.kind, hit.target.layer]), [["HEAL", "AIR"], ["ARTS", "AIR"]]);
     assert.deepEqual(frame().impacts, []);
 });
 

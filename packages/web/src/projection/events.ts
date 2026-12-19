@@ -1,6 +1,7 @@
 import type { Event as BattleEvent, State as BattleState } from "arkbattle/core/battle/index.js";
 import { all as allUnits, type Unit } from "arkbattle/core/unit/index.js";
 import type { SceneEvent } from "../scene/index.js";
+import { displayAmount } from "./amount.js";
 import { projectUnitAnchor, unitKeyForId } from "./battle.js";
 
 /**
@@ -54,11 +55,11 @@ function appendEvent(
             if (event.amount > 0) {
                 output.push({ type: "IMPACT", target: projectUnitAnchor(target), kind });
             }
-            const amount = Math.round(event.amount);
+            const amount = displayAmount(event.amount);
             output.push({
                 type: "FLOATING_TEXT",
                 position: target.position,
-                text: damage ? (amount === 0 ? "0" : `-${amount}`) : `+${amount}`,
+                text: event.amount === 0 ? "0" : `${damage ? "-" : "+"}${amount}`,
                 tone: kind,
             });
             break;
@@ -70,7 +71,7 @@ function appendEvent(
                 output.push({
                     type: "FLOATING_TEXT",
                     position,
-                    text: `EP -${Math.round(event.amount)}`,
+                    text: `EP -${displayAmount(event.amount)}`,
                     tone: "ELEMENTAL",
                 });
             }
@@ -84,7 +85,7 @@ function appendEvent(
                 output.push({
                     type: "FLOATING_TEXT",
                     position,
-                    text: `EP +${Math.round(event.amount)}`,
+                    text: `EP +${displayAmount(event.amount)}`,
                     tone: "HEAL",
                 });
             }

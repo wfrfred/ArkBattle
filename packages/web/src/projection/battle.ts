@@ -46,12 +46,18 @@ import {
 } from "arkbattle/core/effects/abnormal/index.js";
 import { isEffectiveEffect } from "arkbattle/core/effects/abnormal/rules.js";
 import { liftoff } from "arkbattle/core/effects/liftoff.js";
-import { healFree, isInvincible, isBarrier } from "arkbattle/core/effects/protection/index.js";
+import {
+    damageBlockOnce,
+    healFree,
+    isInvincible,
+    isBarrier,
+} from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles } from "arkbattle/core/projectile/index.js";
 import { isMudrockShield } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
+import { displayAmount } from "./amount.js";
 import type {
     ActivationView,
     BoardMapView,
@@ -200,6 +206,7 @@ const effectFlags = new Map<string, FlagStatusKind>([
     [invisible.id, "INVISIBLE"],
     [camouflage.id, "CAMOUFLAGE"],
     [healFree.id, "HEAL_FREE"],
+    [damageBlockOnce().id, "SHIELD"],
     [MACHINE_SHIELD, "SHIELD"],
 ]);
 
@@ -242,7 +249,7 @@ function collectStatuses(battle: BattleState, unit: Unit): readonly UnitStatus[]
 
     const statuses: UnitStatus[] = [...flags].map((kind) => ({ kind }));
     if (barrierTotal > 0) {
-        statuses.push({ kind: "BARRIER", amount: Math.round(barrierTotal) });
+        statuses.push({ kind: "BARRIER", amount: displayAmount(barrierTotal) });
     }
 
     return statuses;
