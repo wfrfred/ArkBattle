@@ -44,6 +44,18 @@ function cameraAxes(camera: THREE.Camera) {
     };
 }
 
+function finished(instance: FxInstance): boolean {
+    const { done, stopped } = instance;
+    if (!done || stopped) {
+        return done;
+    }
+    // AUE considers a particle-only effect finished during the hidden part of a looping clip.
+    return !instance.sysAt.some((system) => {
+        const animation = system?.p.an;
+        return animation?.loop && animation.on?.includes(0);
+    });
+}
+
 function advance(instance: FxInstance, dt: number): void {
     instance.step(dt);
     // Pinned AUE keeps burst keys from every completed loop. Only the current loop can fire again.
@@ -169,7 +181,7 @@ export class FxRenderer implements EffectRenderer {
             try {
                 // New effects must show their first frame even after a long catch-up step.
                 advance(instance, entry.drawn ? dt : 0);
-                if (!instance.done) {
+                if (!finished(instance)) {
                     instance.draw(axes);
                     entry.drawn = true;
                     continue;

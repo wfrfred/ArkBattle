@@ -1,5 +1,27 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { type Fields, isVec4, num, vec3 } from "./fields.js";
+import { type Fields, enabled, isVec4, list, num, record, vec3 } from "./fields.js";
+
+export function delayTime(node: Fields, root: boolean) {
+    let delay = 0;
+    for (const behaviour of list(node.behaviours).map(enabled)) {
+        const fields = record(behaviour?.fields);
+        if (root) {
+            delay = Math.max(delay, num(fields._delayToPlay));
+        }
+        if (behaviour?.class === "FxDelay") {
+            delay = Math.max(delay, num(fields._delayTime));
+        }
+    }
+    return delay;
+}
+
+export function localTransform(node: Fields, root: boolean) {
+    // Unity replaces the authored root position at spawn.
+    const pos = root ? new Vector3() : new Vector3().fromArray(vec3(node.pos));
+    const rot = isVec4(node.rot) ? new Quaternion(...node.rot).normalize() : new Quaternion();
+    const scale = new Vector3().fromArray(vec3(node.scale, 1));
+    return { pos, rot, scale };
+}
 
 export function nodeTransforms(nodes: readonly Fields[], rootId: unknown) {
     const matrices = new Map<number, Matrix4>();
@@ -14,12 +36,8 @@ export function nodeTransforms(nodes: readonly Fields[], rootId: unknown) {
         if (!root && !parent) {
             continue;
         }
-        // Unity replaces the authored root position at spawn.
-        const matrix = new Matrix4().compose(
-            root ? new Vector3() : new Vector3().fromArray(vec3(node.pos)),
-            isVec4(node.rot) ? new Quaternion(...node.rot).normalize() : new Quaternion(),
-            new Vector3().fromArray(vec3(node.scale, 1)),
-        );
+        const { pos, rot, scale } = localTransform(node, root);
+        const matrix = new Matrix4().compose(pos, rot, scale);
         matrices.set(node.id, parent ? matrix.premultiply(parent) : matrix);
         if (root || (node.active !== false && active.has(parentId))) {
             active.add(node.id);

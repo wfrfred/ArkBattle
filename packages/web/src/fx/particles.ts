@@ -13,7 +13,7 @@ import {
     canEmit,
 } from "./fields.js";
 import { type Mesh, resolveMesh } from "./mesh.js";
-import { material } from "./material.js";
+import { material, type MaterialSource } from "./material.js";
 
 function collision(module: Fields | undefined, matrices: ReadonlyMap<number, Matrix4>) {
     if (!module || num(module.type) !== 0) {
@@ -198,11 +198,11 @@ function motion(module: Fields | undefined) {
 }
 
 export function particleLayer(
-    node: Fields,
-    materials: unknown[],
+    source: MaterialSource,
     matrices: ReadonlyMap<number, Matrix4>,
     meshes?: ReadonlyMap<string, Mesh>,
 ) {
+    const { node } = source;
     const system = enabled(node.particleSystem);
     const renderer = enabled(node.particleSystemRenderer);
     if (!system || !renderer) {
@@ -212,14 +212,15 @@ export function particleLayer(
     const emission = enabled(system.EmissionModule);
     const mode = num(renderer.m_RenderMode);
     const trail = particleTrail(system);
+    const visibleTrail = trail && (!trail.sizeW || initial?.startSize !== 0) && canEmit(trail.w);
     const mesh = mode === 4 ? resolveMesh(renderer.m_Mesh, meshes) : undefined;
     if (
         !initial ||
         !emission ||
-        initial.startSize === 0 ||
+        (initial.startSize === 0 && !visibleTrail) ||
         initial.startLifetime === 0 ||
         system.playOnAwake === false ||
-        (!mesh && mode !== 0 && mode !== 1 && !(mode === 5 && trail))
+        (!mesh && mode !== 0 && mode !== 1 && !(mode === 5 && visibleTrail))
     ) {
         return null;
     }
@@ -248,9 +249,9 @@ export function particleLayer(
         return null;
     }
 
-    const mat = material(renderer, materials, node);
-    const trailMaterial = trail && material(renderer, materials, node, 1);
-    if (!mat || (mode === 5 && !trailMaterial)) {
+    const trailMaterial = visibleTrail && material(renderer, source, 1);
+    const mat = material(renderer, source, mode === 5 ? 1 : 0);
+    if (!mat || (initial.startSize === 0 && !trailMaterial)) {
         return null;
     }
     const size = enabled(system.SizeModule);

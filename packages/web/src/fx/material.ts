@@ -1,3 +1,4 @@
+import type { Animation } from "./animation.js";
 import { curve, enabled, type Fields, isVec4, list, num, record, type Vec4 } from "./fields.js";
 
 function on(value: unknown) {
@@ -99,7 +100,14 @@ function scrollSpeeds(uv: unknown, floats: Fields, legacy: boolean) {
     return { main, noise: [num(floats._DisturbUSpeed), num(floats._DisturbVSpeed)] };
 }
 
-export function material(renderer: Fields, materials: unknown[], node: Fields, slot = 0) {
+export interface MaterialSource {
+    readonly node: Fields;
+    readonly materials: readonly unknown[];
+    readonly animation: Animation | undefined;
+}
+
+export function material(renderer: Fields, source: MaterialSource, slot = 0) {
+    const { node, materials, animation } = source;
     const slots = list(renderer.materials);
     const m = record(materials[num(slots[slot], -1)] ?? materials[num(slots[0], -1)]);
     const textures = record(m.textures);
@@ -147,8 +155,9 @@ export function material(renderer: Fields, materials: unknown[], node: Fields, s
     const K: Vec4 = legacy
         ? [st[0], st[1], mask?.st[0] ?? 0, mask?.st[1] ?? 0]
         : [mainInfluence, mainInfluence, maskInfluence, maskInfluence];
+    const animated = slot === 0 && animation?.xi?.some(Boolean);
     const dist =
-        noise && (intensity.some(Boolean) || boost?.sc || boost?.mn) && K.some(Boolean)
+        noise && (intensity.some(Boolean) || animated || boost?.sc || boost?.mn) && K.some(Boolean)
             ? {
                   ...noise,
                   I: intensity,

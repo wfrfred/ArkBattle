@@ -142,7 +142,7 @@ test("trail-only particles emit a child per birth without drawing their own bill
         nodes: [
             { id: 0, parent: null, particleSystemRenderer: { materials: [0], m_RenderMode: 5 },
               particleSystem: {
-                  InitialModule: { startSpeed: 3 }, EmissionModule: burst(2), TrailModule: { mode: 0 },
+                  InitialModule: { startSpeed: 3, startSize: 0 }, EmissionModule: burst(2), TrailModule: { mode: 0, sizeAffectsWidth: false },
                   SubModule: { subEmitters: [{ type: 0, emitter: { node: 3 } }] },
               } },
             { id: 3, parent: 0, particleSystemRenderer: { materials: [0] },
@@ -154,6 +154,25 @@ test("trail-only particles emit a child per birth without drawing their own bill
     assert.equal(counts.length, 2, "no parent billboards");
     assert.equal(counts[0], 12, "two child quads");
     assert.ok(counts[1] > counts[0], "both trails accumulate segments");
+});
+
+test("a looping clip keeps a hidden particle branch alive and moves its mesh with the parent", async t => {
+    const draw = await projectileFrames(t, {
+        nodes: [
+            { id: 0, parent: null, animator: { default: 0 } },
+            { id: 1, parent: 0, active: false },
+            { id: 2, parent: 1, pos: [1, 0, 0],
+              particleSystemRenderer: { materials: [0], m_RenderMode: 4, m_Mesh: "builtin:Quad" },
+              particleSystem: { InitialModule: {}, EmissionModule: { m_Bursts: [{ time: 0, countCurve: 1 }] } } },
+        ],
+        clips: [{ length: 1, sampleRate: 30, loop: true, curves: [
+            { node: 1, type: "GameObject", property: "m_IsActive", keys: [[0, 0, null, null], [0.5, 1, null, null]] },
+            { node: 1, type: "Transform", property: "localPosition.x", keys: [[0, 0, 2, 2], [1, 2, 2, 2]] },
+        ] }],
+    });
+    draw(0);
+    assert.equal(draw(14).length, 0);
+    assert.equal(draw(15)[0].attributes.position.getX(0), 1.5);
 });
 
 test("a delayed trail suppresses the fallback while waiting and collecting its first point", async t => {

@@ -1,3 +1,7 @@
+declare module "@aue/fx-curves" {
+    export function evalKeys(keys: [number, number, number, number][], t: number): number | null;
+}
+
 declare module "@aue/fx" {
     import type { Group, Texture } from "three";
 
@@ -23,12 +27,17 @@ declare module "@aue/fx" {
         );
         R: Root;
         readonly sysAt: readonly ({
-            readonly p: { readonly loop: boolean; readonly dur: number };
+            readonly p: {
+                readonly loop: boolean;
+                readonly dur: number;
+                readonly an?: { readonly loop: boolean; readonly on?: readonly number[] };
+            };
             readonly fired: Set<string>;
             readonly t: number;
         } | null)[];
         readonly group: Group;
         readonly done: boolean;
+        readonly stopped: boolean;
         step(dt: number): void;
         draw(camera: { right: number[]; up: number[]; view: number[] }): void;
         stop(): void;
