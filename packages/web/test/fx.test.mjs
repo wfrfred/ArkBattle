@@ -51,7 +51,7 @@ test("the last jump bounds interpolation only in its own interval", () => {
     assert.deepEqual(halfway(final, next), [5.75, 0]);
 });
 
-function fixture(t) {
+function fixture(t, projectile = {}) {
     const manifest = {
         meshes: { shield: "shield.json" },
         unitEffects: { guard: ["shield1", "shield2", "flash"] },
@@ -93,6 +93,7 @@ function fixture(t) {
     shot.textures._DissolveTex = { tex: "white" };
     shot.textures._DisturbTex = { tex: "white" };
     shot.textures._WeightTex = { tex: "white" };
+    Object.assign(documents["/shot.json"], projectile);
     documents["/trail.json"].nodes[0].behaviours = [{ fields: { _delayToPlay: 0.02 } }];
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.TextureLoader.prototype, "loadAsync", async () => new THREE.Texture());
@@ -119,6 +120,40 @@ test("preloading a battle draws its first projectile and hit without fetching un
     assert.equal(uDiss.value.premultiplyAlpha, false);
     assert.equal(uDist.value, uDiss.value);
     assert.equal(uAux.value, uDiss.value);
+});
+
+async function projectileFrames(t, prefab) {
+    const fx = fixture(t, prefab);
+    await fx.preload({ unitIds: [], skillIds: ["s2"], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const shot = { key: "proj:1", kind: "arrow", position: new THREE.Vector3(), heading: 0 };
+    return tick => {
+        const frame = { tick, alpha: 0, map: { tiles: [] }, units: [], impacts: [] };
+        fx.sync(frame, [shot], () => 0, camera);
+        const visible = [];
+        fx.group.traverseVisible(object => { if (object.isMesh) visible.push(object.geometry); });
+        return visible;
+    };
+}
+
+test("trail-only particles emit a child per birth without drawing their own billboards", async t => {
+    const burst = countCurve => ({ m_Bursts: [{ time: 0, countCurve }] });
+    const draw = await projectileFrames(t, {
+        nodes: [
+            { id: 0, parent: null, particleSystemRenderer: { materials: [0], m_RenderMode: 5 },
+              particleSystem: {
+                  InitialModule: { startSpeed: 3 }, EmissionModule: burst(2), TrailModule: { mode: 0 },
+                  SubModule: { subEmitters: [{ type: 0, emitter: { node: 3 } }] },
+              } },
+            { id: 3, parent: 0, particleSystemRenderer: { materials: [0] },
+              particleSystem: { InitialModule: {}, EmissionModule: burst(1) } },
+        ],
+    });
+    draw(0);
+    const counts = draw(1).map(g => g.drawRange.count).sort((a, b) => a - b);
+    assert.equal(counts.length, 2, "no parent billboards");
+    assert.equal(counts[0], 12, "two child quads");
+    assert.ok(counts[1] > counts[0], "both trails accumulate segments");
 });
 
 test("a delayed trail suppresses the fallback while waiting and collecting its first point", async t => {
