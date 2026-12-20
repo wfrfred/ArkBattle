@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[两型开关](../../research/evidence/enemy-e4-b-20261211/config.json#L17906)只在受阻时关闭。入场即[隐匿](../../../packages/battle/src/content/enemies/common/invisibility.ts)，最后解阻 30 Tick 后恢复。攻击、受伤和沉默均不破隐。反隐抑制受选限制，计时照常推进。
+[两型开关](../../research/evidence/enemy-e4-b-20261211/config.json#L17906)只在受阻时关闭。入场即[隐匿](../../../packages/battle/src/content/enemies/mechanics/invisibility.ts)，最后解阻 30 Tick 后恢复。攻击、受伤和沉默均不破隐。反隐抑制受选限制，计时照常推进。
 
 [普通型](../../research/evidence/enemy-e4-b-20261211/config.json#L18227)与[暗影型](../../research/evidence/enemy-e4-b-20261211/config.json#L16925)各自的 `_combat`、`_attack` 都绑定同一个 [RangedAttack](../../../packages/battle/src/content/enemies/famiglia-cleaner/action.ts)。未受阻时按仇恨选一个普通地面目标，受阻时直取阻挡者，沿用同一冷却和远程物伤弹。客户端 26-11-27 的 Attack 原长 32 帧，缩放上限 1，第 12 帧发射[追踪弹](../../research/evidence/enemy-e4-b-20261211/config.json#L34634)。弹速每秒 10 格，寿命 5 秒，单次物伤为攻击力的 100%。
 

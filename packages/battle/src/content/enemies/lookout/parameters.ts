@@ -1,7 +1,6 @@
 import { assertNonnegativeNumber } from "../../../core/common/assert.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readExposure } from "../common/exposure.js";
 import {
     assertPrefab,
     numeric,
@@ -12,6 +11,7 @@ import {
     readMassLevel,
     readTalentBlackboard,
 } from "../common/parameters.js";
+import { readExposure } from "../mechanics/exposure.js";
 
 export const enemyId = "enemy_1407_hummbd";
 

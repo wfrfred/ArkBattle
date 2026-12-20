@@ -6,7 +6,7 @@
 
 [Default](../../research/evidence/enemy-e4-c-20261211/config.json#L13984) 的 Combat 绑定[物理近战](../../research/evidence/enemy-e4-c-20261211/config.json#L8290)，只攻击阻挡者。基础间隔 3.5 秒，客户端 26-11-27 的 Attack 原长 36 帧，第 13 帧命中，速度与缩放上限均为 1。另一法伤动作绑定 NeverTrigger，不参加选择。携带法球时仍能近战。
 
-[接触光环](../../research/evidence/enemy-e4-c-20261211/config.json#L14347)沿用[魂灵残迹的拾魂规则](focusing-soul-remnant.md#普攻与拾魂)。[未满三层](../../research/evidence/enemy-e4-c-20261211/config.json#L22897)才处决半径 0.25 内新接触的同阵营、地面、带生效标记的[魂灵涡流](soul-vortex.md)。[拾魂](../../../packages/battle/src/content/enemies/common/soul.ts)不受沉默影响。
+[接触光环](../../research/evidence/enemy-e4-c-20261211/config.json#L14347)沿用[魂灵残迹的拾魂规则](focusing-soul-remnant.md#普攻与拾魂)。[未满三层](../../research/evidence/enemy-e4-c-20261211/config.json#L22897)才处决半径 0.25 内新接触的同阵营、地面、带生效标记的[魂灵涡流](soul-vortex.md)。[拾魂](../../../packages/battle/src/content/enemies/mechanics/soul.ts)不受沉默影响。
 
 ## 巫术旋流
 

@@ -6,7 +6,7 @@
 
 ## 战斗行为
 
-[攻击](../../../packages/battle/src/content/enemies/armorless-union-cleanup-squad/action.ts)按 GlobalRange 全图锁定一个可选普通地面目标，按仇恨排序，不受表中 10 格半径限制。受阻时直接射击阻挡者。基础周期 150 Tick，初始技力 0，上限 3 点。普攻每次释放回复 1 点，满槽且技能就绪时[替代下一发](../../../packages/battle/src/content/enemies/common/charged-strike.ts)，启动扣 3 点，取消不返还，强化轮不回技力。沉默时只能普攻。入场与施放结束后各有 30 Tick [技能冷却](../../research/cases/08-action-eligibility-and-interruption.md#L75)。
+[攻击](../../../packages/battle/src/content/enemies/armorless-union-cleanup-squad/action.ts)按 GlobalRange 全图锁定一个可选普通地面目标，按仇恨排序，不受表中 10 格半径限制。受阻时直接射击阻挡者。基础周期 150 Tick，初始技力 0，上限 3 点。普攻每次释放回复 1 点，满槽且技能就绪时[替代下一发](../../../packages/battle/src/content/enemies/mechanics/charged-strike.ts)，启动扣 3 点，取消不返还，强化轮不回技力。沉默时只能普攻。入场与施放结束后各有 30 Tick [技能冷却](../../research/cases/08-action-eligibility-and-interruption.md#L75)。
 
 | 绑定 | 动画原长／释放帧 | 物理伤害 | 侵蚀损伤 |
 | --- | --- | --- | --- |

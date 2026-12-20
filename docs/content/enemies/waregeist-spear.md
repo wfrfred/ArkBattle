@@ -8,7 +8,7 @@
 
 Holder 848 初始 4 刃。沉沙按 `Atkup.atk` 增加 70% 攻击力，新硎按 `AtkUp.atk` 增加 80%。每次普攻输出时扣一刃，抵挡伤害仍消耗，前摇中断不消耗。第四轮输出仍带加成，行动结束才撤去增益。两个模式的攻击时序相同。原配置的 passableMask 为 NONE，落点采用公共地面派生的合法性检查。
 
-[死亡派生](../../../packages/battle/src/content/enemies/common/waregeist.ts)不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
+[死亡派生](../../../packages/battle/src/content/enemies/mechanics/waregeist/body.ts)不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
 
 [次数生命](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L17)按每笔准入负量实扣 1，不能恢复。伴生在地面步行，无普攻，也不会被普通阻挡。物理、法术和真实伤害均可扣除次数。
 

@@ -2,7 +2,6 @@ import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
 import { secondsToTicks } from "../../../core/tick.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readHeadshot } from "../common/headshot.js";
 import {
     assertPrefab,
     readEnemyId,
@@ -12,6 +11,7 @@ import {
     readWalkingSpeed,
     readTalentBlackboard,
 } from "../common/parameters.js";
+import { readHeadshot } from "../mechanics/pathfinder-shot.js";
 
 export const enemyId = "enemy_1219_mtrbty";
 

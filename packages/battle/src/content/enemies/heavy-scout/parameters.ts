@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readExposure } from "../common/exposure.js";
 import {
     assertPrefab,
     readActionAttributes,
@@ -9,6 +8,7 @@ import {
     readTalentBlackboard,
     readWalkingSpeed,
 } from "../common/parameters.js";
+import { readExposure } from "../mechanics/exposure.js";
 
 export const enemyId = "enemy_1402_tgshd_2";
 

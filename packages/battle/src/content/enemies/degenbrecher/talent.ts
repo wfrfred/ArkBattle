@@ -17,8 +17,8 @@ import {
 } from "../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../core/unit/capability/offense/index.js";
 import { compose, entered, ref, setHook, update, type Unit } from "../../../core/unit/index.js";
-import { createInvisibility } from "../common/invisibility.js";
-import { installPhase, rebirth, type Host } from "../common/rebirth.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
+import { installPhase, rebirth, type Host } from "../mechanics/rebirth.js";
 import { isReborn, secondPhase } from "./clear-sp.js";
 import type { Parameters } from "./parameters.js";
 

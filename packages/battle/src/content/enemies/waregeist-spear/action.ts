@@ -11,7 +11,7 @@ import { createPrepared, faceTarget } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
 import type { Host } from "../common/attack.js";
 import { selectBlocker } from "../common/targeting.js";
-import { releaseCompanions } from "../common/waregeist.js";
+import { releaseCompanions } from "../mechanics/waregeist/body.js";
 import type { Parameters } from "./parameters.js";
 
 const id = "waregeist-spear/blades";

@@ -17,8 +17,8 @@ import {
     stopDuringAction,
 } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { rebirth } from "../common/rebirth.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { rebirth } from "../mechanics/rebirth.js";
 import { createNormal, weaken, weakenTarget } from "./action.js";
 import type { Parameters } from "./parameters.js";
 

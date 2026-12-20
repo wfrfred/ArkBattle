@@ -6,7 +6,7 @@
 
 ## 战斗行为
 
-未受阻挡时普通攻击由 NeverTrigger 关闭。[直击](../../../packages/battle/src/content/enemies/common/cross-shot.ts)按横纵射线与地空目标命中体相交筛选，按仇恨选一人。锁定后按目标方向发射，目标已离场时沿起手输入位置发射。弹速每秒 5 格，逐 Tick 扫掠半径 0.3 格，忽略迷彩，碰到第一个有效目标即停，出界或 10 秒到期消失。已发弹体独立存续，中断只阻止后续出手。卫戍未见旧地图掩体、暴露与拦截装置标记的生产者，不模拟它们的条件分支。
+未受阻挡时普通攻击由 NeverTrigger 关闭。[直击](../../../packages/battle/src/content/enemies/mechanics/cross-shot.ts)按横纵射线与地空目标命中体相交筛选，按仇恨选一人。锁定后按目标方向发射，目标已离场时沿起手输入位置发射。弹速每秒 5 格，逐 Tick 扫掠半径 0.3 格，忽略迷彩，碰到第一个有效目标即停，出界或 10 秒到期消失。已发弹体独立存续，中断只阻止后续出手。卫戍未见旧地图掩体、暴露与拦截装置标记的生产者，不模拟它们的条件分支。
 
 [CrossAttack](../../../packages/battle/src/content/enemies/heavy-crossbow-raider/action.ts)初始 2 秒，冷却 8 秒。技能不消耗 SP，按[敌人技能时钟](../../research/cases/08-action-eligibility-and-interruption.md)独立计时，从施放结束或中断时重置。沉默限制启动。单发 `projectile_enemy_msnip` 对首个接触目标造成 100% 攻击力的远程法伤，附加 5 秒可抵抗晕眩。入场隐匿，被阻挡或发动直击时显形，脱离阻挡或施法结束后重新等待 3 秒恢复。受阻挡时改用近战法伤，Attack 长 41 帧，第 19 帧出手，缩放上限 1。
 

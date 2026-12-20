@@ -15,8 +15,8 @@ import { all, ref, update, type Unit } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../common/actions/attack.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
-import { consumeSouls, soulCount } from "../common/soul.js";
 import { selectBlocker } from "../common/targeting.js";
+import { consumeSouls, soulCount } from "../mechanics/soul.js";
 import type { Parameters } from "./parameters.js";
 import { launch } from "./projectile.js";
 

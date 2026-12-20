@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[架桥船工](../../research/evidence/enemy-e4-a-20261211/config.json#L2607)与[扶桥老手](../../research/evidence/enemy-e4-a-20261211/config.json#L2192)在入场时[隐匿](../../../packages/battle/src/content/enemies/common/invisibility.ts)，受阻时撤销本来源，最后解阻后连续 90 Tick 未再受阻才恢复。攻击、受伤和沉默均不破隐。反隐只抑制有效隐匿，保留恢复计时。
+[架桥船工](../../research/evidence/enemy-e4-a-20261211/config.json#L2607)与[扶桥老手](../../research/evidence/enemy-e4-a-20261211/config.json#L2192)在入场时[隐匿](../../../packages/battle/src/content/enemies/mechanics/invisibility.ts)，受阻时撤销本来源，最后解阻后连续 90 Tick 未再受阻才恢复。攻击、受伤和沉默均不破隐。反隐只抑制有效隐匿，保留恢复计时。
 
 [船工](../../research/evidence/enemy-e4-a-20261211/config.json#L6648)和[老手](../../research/evidence/enemy-e4-a-20261211/config.json#L2720)仅向阻挡者发动近战，造成攻击力 100% 的物理伤害。客户端 26-11-27 两型的 Attack 原长 30 帧，缩放上限 1，第 11 帧命中。
 

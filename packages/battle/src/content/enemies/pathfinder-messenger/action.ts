@@ -2,7 +2,7 @@ import * as actions from "../../../core/unit/capability/action/index.js";
 import { create } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
 import { blockerStrike } from "../common/attack.js";
-import { sharePeriod, spendSp, selectMode } from "../common/headshot.js";
+import { sharePeriod, spendSp, selectMode } from "../mechanics/pathfinder-shot.js";
 import type { Parameters } from "./parameters.js";
 import { shot } from "./projectile.js";
 import { select } from "./targeting.js";

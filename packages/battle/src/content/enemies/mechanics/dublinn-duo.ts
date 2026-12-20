@@ -12,7 +12,7 @@ import { allowsRestrictions } from "../../../core/unit/capability/targetable/cap
 import { living } from "../../../core/unit/capability/vitality/index.js";
 import { entered, ref, type Unit } from "../../../core/unit/index.js";
 import { contactAura } from "../../common/aura.js";
-import { auraOnEntry, circle } from "./aura.js";
+import { auraOnEntry, circle } from "../common/aura.js";
 
 export const guardMask = "duholy_mask";
 

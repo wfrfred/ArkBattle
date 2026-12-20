@@ -11,7 +11,8 @@ import * as vitality from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, type Unit } from "../../../core/unit/index.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
-import { deathProjectile } from "../common/death-projectile.js";
+import { deathProjectile } from "../mechanics/death-projectile.js";
+import { isRefraction } from "../mechanics/refraction.js";
 import type { Parameters } from "./parameters.js";
 
 type Target = Unit & vitality.Vitality;
@@ -97,8 +98,7 @@ export function gift({ radius, bonus }: Parameters) {
         // removing 时宿主已进入 ENDING，此处读取离场前的折射激活状态。
         if (
             !forHost(battle, ref(source)).some(
-                (effect) =>
-                    effect.definition.id === "enemy/refraction" && effect.lifecycle === "ACTIVE",
+                (effect) => isRefraction(effect) && effect.lifecycle === "ACTIVE",
             )
         ) {
             return battle;

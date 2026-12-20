@@ -19,7 +19,7 @@ import {
 } from "../../common/actions/attack.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
 import { hatred } from "../../common/targeting.js";
-import type { Host } from "./attack.js";
+import type { Host } from "../common/attack.js";
 
 export interface Aim {
     readonly position: Vec2;

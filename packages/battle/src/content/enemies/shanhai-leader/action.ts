@@ -15,8 +15,8 @@ import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../common/actions/attack.js";
 import type { Host } from "../common/attack.js";
-import { createInvisibility } from "../common/invisibility.js";
 import { selectBlocker } from "../common/targeting.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 
 const mark: effects.Definition<object, Unit> = {
     id: "shanhai-leader/ambush",

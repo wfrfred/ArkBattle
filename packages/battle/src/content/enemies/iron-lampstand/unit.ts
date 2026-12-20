@@ -1,5 +1,5 @@
 import { hitCount } from "../../common/effects/hit-count.js";
-import { createCompanion, type Companion } from "../common/waregeist/companion.js";
+import { createCompanion, type Companion } from "../mechanics/waregeist/companion.js";
 import type { Parameters } from "./parameters.js";
 
 export type Definition = Companion["definition"];

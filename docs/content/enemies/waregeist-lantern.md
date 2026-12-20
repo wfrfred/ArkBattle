@@ -10,7 +10,7 @@
 
 堂皇两处时长均为 3 秒。清明的技能黑板为 5 秒，天赋黑板为 3 秒。动画动作触发 Talent/InvisibleShield 下的 ActiveAbilityWrapper，按持有光环的天赋取 3 秒，尚未证实原生黑板覆盖顺序。
 
-[死亡派生](../../../packages/battle/src/content/enemies/common/waregeist.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
+[死亡派生](../../../packages/battle/src/content/enemies/mechanics/waregeist/body.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
 
 [次数生命](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L17)按每笔准入负量实扣 1，不能恢复。伴生在地面步行，无普攻，也不会被普通阻挡。物理、法术和真实伤害均可扣除次数。
 

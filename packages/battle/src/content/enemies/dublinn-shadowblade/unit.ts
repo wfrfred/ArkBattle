@@ -7,10 +7,10 @@ import { create as createAttack, faceTarget } from "../../common/actions/attack.
 import { meleeOutput } from "../../common/actions/melee.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { blockerStrike, type Host } from "../common/attack.js";
-import { shadowMask } from "../common/duo.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { shadowMask } from "../mechanics/dublinn-duo.js";
 import type { Parameters } from "./parameters.js";
 import { shadowblade, invisibility } from "./talent.js";
 

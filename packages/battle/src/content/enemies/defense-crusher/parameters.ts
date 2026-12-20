@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readStunCombat } from "../common/charged-strike.js";
 import {
     assertPrefab,
     readEnemyId,
@@ -8,6 +7,7 @@ import {
     readMassLevel,
     readWalkingSpeed,
 } from "../common/parameters.js";
+import { readStunCombat } from "../mechanics/charged-strike.js";
 
 export const enemyId = "enemy_1045_hammer";
 

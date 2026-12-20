@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readHeadshot } from "../common/headshot.js";
 import {
     assertPrefab,
     readEnemyId,
@@ -9,6 +8,7 @@ import {
     readWalkingSpeed,
     readTalentBlackboard,
 } from "../common/parameters.js";
+import { readHeadshot } from "../mechanics/pathfinder-shot.js";
 
 export const enemyId = "enemy_1213_mtrsnp";
 

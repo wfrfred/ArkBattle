@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[弩手](../../research/evidence/enemy-e4-a-20261211/config.json#L17623)和[组长](../../research/evidence/enemy-e4-a-20261211/config.json#L8553)均在入场时隐匿。受阻立即撤销本来源，最后解阻后连续 90 Tick 未再受阻才恢复。[共享开关](../../../packages/battle/src/content/enemies/common/invisibility.ts)不受沉默、受伤或远射影响。反隐只抑制有效隐匿，保留恢复计时，见[受选规则](../../research/cases/33-targeting-and-targetable-pipeline.md#L373)。
+[弩手](../../research/evidence/enemy-e4-a-20261211/config.json#L17623)和[组长](../../research/evidence/enemy-e4-a-20261211/config.json#L8553)均在入场时隐匿。受阻立即撤销本来源，最后解阻后连续 90 Tick 未再受阻才恢复。[共享开关](../../../packages/battle/src/content/enemies/mechanics/invisibility.ts)不受沉默、受伤或远射影响。反隐只抑制有效隐匿，保留恢复计时，见[受选规则](../../research/cases/33-targeting-and-targetable-pipeline.md#L373)。
 
 按[弩手模式](../../research/evidence/enemy-e4-a-20261211/config.json#L17473)和[组长模式](../../research/evidence/enemy-e4-a-20261211/config.json#L7852)，未受阻时[远射](../../../packages/battle/src/content/enemies/invisible-crossbowman/action.ts)按仇恨锁定一个普通地面目标，受阻时近战直击阻挡者。两项攻击各自冷却，均造成攻击力 100% 的物理伤害。客户端 26-11-27 两型的 Attack 都长 30 帧，第 16 帧触发 OnAttack。远射缩放上限 1，默认第 16 Tick 发射[追踪箭](../../research/evidence/enemy-e4-a-20261211/config.json#L19690)，速度每秒 10 格，寿命 5 秒。近战上限 1.1，默认第 18 Tick 命中。
 

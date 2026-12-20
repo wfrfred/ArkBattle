@@ -1,7 +1,6 @@
 import { assertNonnegativeNumber } from "../../../core/common/assert.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readStunCombat } from "../common/charged-strike.js";
 import {
     assertPrefab,
     readEnemyId,
@@ -11,6 +10,7 @@ import {
     readWalkingSpeed,
     readTalentBlackboard,
 } from "../common/parameters.js";
+import { readStunCombat } from "../mechanics/charged-strike.js";
 
 export const enemyId = "enemy_1160_hvyslr";
 

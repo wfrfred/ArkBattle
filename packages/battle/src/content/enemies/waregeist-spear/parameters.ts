@@ -3,7 +3,7 @@ import type { EnemyData } from "../../../data/enemy-database.js";
 import { hitCount } from "../../common/effects/hit-count.js";
 import { readEnemyId, readTalentBlackboard } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
-import { readWaregeist } from "../common/waregeist.js";
+import { readWaregeist } from "../mechanics/waregeist/body.js";
 
 export const enemyId = "enemy_1207_sfji";
 

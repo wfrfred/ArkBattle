@@ -7,9 +7,9 @@ import { actionAttributes } from "../../common/capabilities.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { modeHooks } from "../mechanics/revealed-mode.js";
 import { invisibility } from "./invisibility.js";
 import { createNormal } from "./action.js";
-import { modeHooks } from "../common/revealed-mode.js";
 import type { Parameters } from "./parameters.js";
 
 export type SimulatedSpine = Enemy &

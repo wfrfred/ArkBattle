@@ -5,7 +5,7 @@ import * as action from "../../../core/unit/capability/action/index.js";
 import { update, type Unit } from "../../../core/unit/index.js";
 import { contactAura } from "../../common/aura.js";
 import { circle } from "../common/aura.js";
-import { duo, shadowMask } from "../common/duo.js";
+import { duo, shadowMask } from "../mechanics/dublinn-duo.js";
 import type { Parameters } from "./parameters.js";
 
 export function guardField({ rangeRadius, fieldRadius, speedChange }: Parameters) {

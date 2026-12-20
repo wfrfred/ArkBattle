@@ -10,8 +10,8 @@ import { entered, ref } from "../../../../core/unit/index.js";
 import { value } from "../../../../data/blackboard.js";
 import type { EnemyData } from "../../../../data/enemy-database.js";
 import { periodicMaxHpLoss } from "../../../common/effects/hp-loss.js";
-import { innateImmunities, faceRouteOnEntry } from "../hook.js";
-import { standardLocomotion, standardShiftable } from "../movement.js";
+import { innateImmunities, faceRouteOnEntry } from "../../common/hook.js";
+import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import {
     assertPrefab,
     readBaseParameters,
@@ -19,8 +19,8 @@ import {
     readMassLevel,
     readTalentBlackboard,
     readWalkingSpeed,
-} from "../parameters.js";
-import { baseUnit, type Enemy } from "../unit.js";
+} from "../../common/parameters.js";
+import { baseUnit, type Enemy } from "../../common/unit.js";
 
 type BloodAmber = Enemy & Shiftable & Route & Presence;
 

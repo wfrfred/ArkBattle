@@ -14,7 +14,7 @@ import {
     update,
     type RemovingHook,
 } from "../../../core/unit/index.js";
-import { createExposure } from "../common/exposure.js";
+import { createExposure } from "../mechanics/exposure.js";
 import type { Parameters } from "./parameters.js";
 
 export function exposeOnDeath({ exposeRadius, exposure }: Parameters): Hooks {

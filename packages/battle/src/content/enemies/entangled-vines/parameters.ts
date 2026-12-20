@@ -2,7 +2,6 @@ import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../../cor
 import { secondsToTicks } from "../../../core/tick.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readChargedStrike } from "../common/charged-strike.js";
 import {
     assertPrefab,
     readEnemyId,
@@ -12,6 +11,7 @@ import {
     readMassLevel,
     readWalkingSpeed,
 } from "../common/parameters.js";
+import { readChargedStrike } from "../mechanics/charged-strike.js";
 
 export const enemyId = "enemy_2052_smgia";
 

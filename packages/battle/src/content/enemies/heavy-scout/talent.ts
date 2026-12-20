@@ -6,7 +6,7 @@ import { Hooks } from "../../../core/hook.js";
 import { hasSide } from "../../../core/unit/capability/classification/index.js";
 import { hasVitality } from "../../../core/unit/capability/vitality/index.js";
 import { entered, ref } from "../../../core/unit/index.js";
-import { createExposure, type Exposure } from "../common/exposure.js";
+import { createExposure, type Exposure } from "../mechanics/exposure.js";
 
 export function expose(exposure: Exposure): Hooks {
     const apply = createExposure(exposure);

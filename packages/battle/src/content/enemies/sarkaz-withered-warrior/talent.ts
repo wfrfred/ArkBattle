@@ -1,5 +1,5 @@
-import { deathProjectile } from "../common/death-projectile.js";
-import { pollute } from "../common/pollution.js";
+import { deathProjectile } from "../mechanics/death-projectile.js";
+import { pollute } from "../mechanics/pollution.js";
 import type { Parameters } from "./parameters.js";
 
 export function pollutedDeath(parameters: Parameters) {

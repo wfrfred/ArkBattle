@@ -7,16 +7,16 @@ import { hasVitality } from "../../../../core/unit/capability/vitality/index.js"
 import { entered, ref } from "../../../../core/unit/index.js";
 import type { EnemyData } from "../../../../data/enemy-database.js";
 import type { HitCountDefinition } from "../../../common/effects/hit-count.js";
-import { faceRouteOnEntry, innateImmunities } from "../hook.js";
-import { standardLocomotion, standardShiftable } from "../movement.js";
+import { faceRouteOnEntry, innateImmunities } from "../../common/hook.js";
+import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import {
     assertPrefab,
     readBaseParameters,
     readEnemyId,
     readMassLevel,
     readWalkingSpeed,
-} from "../parameters.js";
-import { baseUnit, type Enemy } from "../unit.js";
+} from "../../common/parameters.js";
+import { baseUnit, type Enemy } from "../../common/unit.js";
 
 export type Companion = Enemy & Shiftable & Route & Presence;
 

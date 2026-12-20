@@ -5,7 +5,7 @@ import { isSilenced } from "../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../core/hook.js";
 import * as action from "../../../core/unit/capability/action/index.js";
 import { ref, update, type Unit } from "../../../core/unit/index.js";
-import { isRefracting } from "../common/refraction.js";
+import { isRefracting } from "../mechanics/refraction.js";
 import type { Parameters } from "./parameters.js";
 
 export function countermeasure({

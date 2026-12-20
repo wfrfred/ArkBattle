@@ -4,7 +4,7 @@ import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import { createPrepared, faceTarget } from "../../common/actions/attack.js";
 import type { Host } from "../common/attack.js";
-import { aim, hit, launch, type Aim } from "../common/cross-shot.js";
+import { aim, hit, launch, type Aim } from "../mechanics/cross-shot.js";
 import type { Parameters } from "./parameters.js";
 
 const animation = {

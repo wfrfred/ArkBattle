@@ -6,7 +6,7 @@
 
 [Prefab](../../research/evidence/enemy-e2-b-20261211/prefabs.json) Enemy 400789019534564446。地面步行，阻挡体积 1，免疫沉默和睡眠。四个模式均对阻挡者近战物攻（Default Combat 3130566388650941534，26-11-27 的 Attack 为 52 帧，第 20 帧命中，缩放上限 1）。AtkUp 8717803163410046046、检查器 −5299964527742084002 在生命比例 ≤ 50% 时给攻击乘项 +180%，回到线以上失效。按当前生命结算，跨冲刺和复生保留，默认减伤为 0。
 
-RebornTalent −7525665506728469410 仅一次，沿用[同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts)。致命时解除阻挡和冲刺，等待 5 秒，仅末 50% 时间插值，最终生命由 Reborn.hp_ratio 独立决定，回到 11500，仍满足血线。恢复后无额外无敌，Reborn 与 Default 共用相同普攻和 Rush 参数。
+RebornTalent −7525665506728469410 仅一次，沿用[同体复生](../../../packages/battle/src/content/enemies/mechanics/rebirth.ts)。致命时解除阻挡和冲刺，等待 5 秒，仅末 50% 时间插值，最终生命由 Reborn.hp_ratio 独立决定，回到 11500，仍满足血线。恢复后无额外无敌，Reborn 与 Default 共用相同普攻和 Rush 参数。
 
 ## Rush
 

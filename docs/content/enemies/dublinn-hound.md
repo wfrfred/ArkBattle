@@ -6,6 +6,6 @@
 
 ## 折射与接战
 
-[基础型被动](../../research/evidence/enemy-e4-a-20261211/config.json#L15482)和 [pro 被动](../../research/evidence/enemy-e4-a-20261211/config.json#L11879)入场时给自身安装无限期的[折射](../../../packages/battle/src/content/enemies/common/refraction.ts)。原生 `enemy_refracting` 对应同一机制 `enemy/refraction`，在同一宿主上按 DEFAULT 竞争。生效时按 `refracting.magic_resistance` 加算 70 法抗。沉默期间撤销这项加值，沉默解除后原实例恢复。普通清洗可移除实例。折射不吸收或反弹伤害。[共用回归](../../../packages/battle/test/content/enemies/dublinn-shadow-caster.test.js)用带基础法抗的术师验证加值与恢复。
+[基础型被动](../../research/evidence/enemy-e4-a-20261211/config.json#L15482)和 [pro 被动](../../research/evidence/enemy-e4-a-20261211/config.json#L11879)入场时给自身安装无限期的[折射](../../../packages/battle/src/content/enemies/mechanics/refraction.ts)。原生 `enemy_refracting` 对应同一机制 `enemy/refraction`，在同一宿主上按 DEFAULT 竞争。生效时按 `refracting.magic_resistance` 加算 70 法抗。沉默期间撤销这项加值，沉默解除后原实例恢复。普通清洗可移除实例。折射不吸收或反弹伤害。[共用回归](../../../packages/battle/test/content/enemies/dublinn-shadow-caster.test.js)用带基础法抗的术师验证加值与恢复。
 
 [基础型](../../research/evidence/enemy-e4-a-20261211/config.json#L11343)和 [pro](../../research/evidence/enemy-e4-a-20261211/config.json#L10864)仅在受阻时物理近战，按攻击力 100% 直击阻挡者。客户端 26-11-27 的 Default 模式 `_combat` 均映射 Attack，原长 30 帧，第 18 帧命中，缩放上限 1。基础周期 42 Tick，沉默不影响普攻。

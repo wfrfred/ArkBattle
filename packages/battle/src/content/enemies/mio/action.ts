@@ -5,8 +5,8 @@ import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { faceTarget, roundHit } from "../../common/actions/attack.js";
 import type { ReplacementBehavior } from "../../common/actions/replacement.js";
 import type { Host } from "../common/attack.js";
-import { chargedStrike } from "../common/charged-strike.js";
 import { selectBlocker } from "../common/targeting.js";
+import { chargedStrike } from "../mechanics/charged-strike.js";
 import type { Parameters } from "./parameters.js";
 
 function pair(

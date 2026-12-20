@@ -7,10 +7,10 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
-import { deathBlast, physicalSplash } from "../common/death-projectile.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { deathBlast, physicalSplash } from "../mechanics/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
 export type ChillOriginiumSlug = Enemy &

@@ -7,7 +7,7 @@ import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
-import { deathProjectile } from "../common/death-projectile.js";
+import { deathProjectile } from "../mechanics/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
 interface Blessing {

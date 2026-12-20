@@ -7,8 +7,8 @@ import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { refraction } from "../common/refraction.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { refraction } from "../mechanics/refraction.js";
 import type { Parameters } from "./parameters.js";
 import { formation } from "./talent.js";
 

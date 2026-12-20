@@ -6,7 +6,7 @@
 
 ## 隐匿和反击
 
-与[业余竞演者](amateur-performer.md)共用 [Holder 1779](../../research/evidence/enemy-e4-a-20261211/config.json#L20212) 的隐匿和同阵营禁选。受阻关闭，解阻立即恢复。隐匿免疫会在该被动存在期间派生同阵营禁选免疫。[模式检查](../../../packages/battle/src/content/enemies/common/revealed-mode.ts)按 [Holder 1776](../../research/evidence/enemy-e4-a-20261211/config.json#L20163) 每 9 Tick 读取实际隐匿，切换时取消旧行动。默认形态不攻击，显形后只对阻挡者物理近战，基础周期 30 Tick，Attack 原长 30 帧，第 18 帧命中，缩放上限 1。游走时的普攻触发器为 NeverTrigger。
+与[业余竞演者](amateur-performer.md)共用 [Holder 1779](../../research/evidence/enemy-e4-a-20261211/config.json#L20212) 的隐匿和同阵营禁选。受阻关闭，解阻立即恢复。隐匿免疫会在该被动存在期间派生同阵营禁选免疫。[模式检查](../../../packages/battle/src/content/enemies/mechanics/revealed-mode.ts)按 [Holder 1776](../../research/evidence/enemy-e4-a-20261211/config.json#L20163) 每 9 Tick 读取实际隐匿，切换时取消旧行动。默认形态不攻击，显形后只对阻挡者物理近战，基础周期 30 Tick，Attack 原长 30 帧，第 18 帧命中，缩放上限 1。游走时的普攻触发器为 NeverTrigger。
 
 ## 持续施放
 

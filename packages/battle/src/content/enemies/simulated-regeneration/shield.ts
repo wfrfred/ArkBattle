@@ -9,7 +9,7 @@ import { allowsRestrictions } from "../../../core/unit/capability/targetable/cap
 import { living } from "../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../core/unit/index.js";
 import { circle } from "../common/aura.js";
-import { propRebirth } from "../common/rebirth.js";
+import { propRebirth } from "../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
 
 const id = "enemy_acpupp[aura][interval]";

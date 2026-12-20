@@ -5,7 +5,7 @@ import type { EnemyData } from "../../../data/enemy-database.js";
 import { artsHitCount } from "../../common/effects/hit-count.js";
 import { readEnemyId, numeric, readTalentBlackboard } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
-import { readWaregeist } from "../common/waregeist.js";
+import { readWaregeist } from "../mechanics/waregeist/body.js";
 
 export const enemyId = "enemy_1203_sfhu";
 

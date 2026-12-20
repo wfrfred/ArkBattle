@@ -5,10 +5,10 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability, Skill } from "../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
-import { createMode, type Mode } from "../common/headshot.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { createMode, type Mode } from "../mechanics/pathfinder-shot.js";
 import { createAttacks } from "./action.js";
 import type { Parameters } from "./parameters.js";
 

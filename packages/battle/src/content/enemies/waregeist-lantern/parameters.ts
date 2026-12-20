@@ -10,7 +10,7 @@ import {
     readSingleSkill,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
-import { readWaregeist } from "../common/waregeist.js";
+import { readWaregeist } from "../mechanics/waregeist/body.js";
 import { enemyId as ironLampstandId } from "../iron-lampstand/parameters.js";
 
 export const enemyId = "enemy_1209_sfden";

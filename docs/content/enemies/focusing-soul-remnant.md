@@ -6,7 +6,7 @@
 
 [普攻](../../../packages/battle/src/content/enemies/focusing-soul-remnant/action.ts)按[同一主动与接战能力](../../research/evidence/enemy-e4-c-20261211/config.json#L10606)处理。基础间隔 4 秒，受阻时优先阻挡者，平时在半径 1.7 内按仇恨选一名地面普通目标。客户端 26-11-27 的 Attack 原长 33 帧，第 19 帧发射[法术追踪弹](../../research/evidence/enemy-e4-c-20261211/config.json#L5749)，速度和缩放上限均为 1。[弹速](../../research/evidence/enemy-e4-c-20261211/config.json#L17712)每秒 18 格，寿命 10 秒。
 
-[接触光环](../../research/evidence/enemy-e4-c-20261211/config.json#L6617)与[魂灵法骸](infused-soul-husk.md)共用[拾魂](../../../packages/battle/src/content/enemies/common/soul.ts)。本体在场时，半径 0.25 内新接触的同阵营地面[魂灵涡流](soul-vortex.md)须有生效标记。[未满三层](../../research/evidence/enemy-e4-c-20261211/config.json#L23143)才占用标记、增一层并以自身为击杀者直接处决，不结算伤害。满层时保留涡流，持续接触不重复触发。沉默不关闭光环。
+[接触光环](../../research/evidence/enemy-e4-c-20261211/config.json#L6617)与[魂灵法骸](infused-soul-husk.md)共用[拾魂](../../../packages/battle/src/content/enemies/mechanics/soul.ts)。本体在场时，半径 0.25 内新接触的同阵营地面[魂灵涡流](soul-vortex.md)须有生效标记。[未满三层](../../research/evidence/enemy-e4-c-20261211/config.json#L23143)才占用标记、增一层并以自身为击杀者直接处决，不结算伤害。满层时保留涡流，持续接触不重复触发。沉默不关闭光环。
 
 ## 巫术激流
 

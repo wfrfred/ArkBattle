@@ -4,8 +4,8 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { faceRouteOnEntry, innateImmunities } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { transport } from "../common/transport.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { transport } from "../mechanics/transport.js";
 import type { Parameters } from "./parameters.js";
 
 export type IlionWoodenBurdenbeast = Enemy & Blockable & Shiftable & Route & Presence;

@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readRebirth } from "../common/bloodline.js";
 import {
     readEnemyId,
     assertPrefab,
@@ -10,6 +9,7 @@ import {
     readTalentBlackboard,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readRebirth } from "../mechanics/bloodline/spawn.js";
 
 export const enemyId = "enemy_1222_dpvt";
 

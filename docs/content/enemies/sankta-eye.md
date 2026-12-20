@@ -6,7 +6,7 @@
 
 ## 战斗行为
 
-飞行、运动学刚体，沿路线移动。首次生命比例不高于一半时复用[萨科塔之翼的自惧](../../../packages/battle/src/content/enemies/common/self-fear.ts)，获得 5 秒可抵抗的恐惧和独立的 5 秒移速 ×1.5。回血后不会再次触发。
+飞行、运动学刚体，沿路线移动。首次生命比例不高于一半时复用[萨科塔之翼的自惧](../../../packages/battle/src/content/enemies/mechanics/self-fear.ts)，获得 5 秒可抵抗的恐惧和独立的 5 秒移速 ×1.5。回血后不会再次触发。
 
 [普通攻击](../../../packages/battle/src/content/enemies/sankta-eye/action.ts)与接战同用 RangedAttack，常规索敌半径 1.3，仅选地面。Attack 长 45 帧，第 23 帧出手，缩放上限 1。追踪弹 `projectile_enemy_hlegle` 速度 10，寿命 10 秒。命中时才读取对方当前激活，正余量 AMMO 优先消耗 1 发，通过同一激活引用报告扣弹并检查耗尽，不造成生命伤害。其余情况按 100% 攻击力造成远程物理伤害。原攻击倍率 0，伤害来自 Holder 1911 的后备分支。
 

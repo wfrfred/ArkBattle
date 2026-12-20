@@ -10,7 +10,7 @@ import {
     setContribution,
 } from "../../../core/unit/capability/vitality/index.js";
 import { all, compose, entered, ref, update } from "../../../core/unit/index.js";
-import { confinement, liberate, libertyAttack } from "../common/confinement.js";
+import { confinement, liberate, libertyAttack } from "../mechanics/confinement.js";
 import type { Parameters } from "./parameters.js";
 
 export function uprising(parameters: Parameters): Hooks {

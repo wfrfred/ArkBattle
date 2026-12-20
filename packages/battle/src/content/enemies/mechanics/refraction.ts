@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../core/battle/index.js";
 import { assertNonnegativeNumber } from "../../../core/common/assert.js";
 import { create as modifier } from "../../../core/common/modifier.js";
 import type { Ref } from "../../../core/common/ref.js";
-import { install, type Definition } from "../../../core/effect/index.js";
+import { install, type Definition, type Effect } from "../../../core/effect/index.js";
 import { silenceable } from "../../../core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../core/hook.js";
@@ -11,12 +11,21 @@ import { entered, ref, update, type Unit } from "../../../core/unit/index.js";
 import { value, type Blackboard } from "../../../data/blackboard.js";
 
 const id = "enemy/refraction";
+const groupId = "enemy_refracting";
 
 export function readRefractionResistance(board: Blackboard): number {
     const resistance = value(board, "refracting.magic_resistance");
     assertNonnegativeNumber(resistance, "refracting.magic_resistance");
 
     return resistance;
+}
+
+export function isRefraction(effect: Effect): boolean {
+    return effect.definition.id === id;
+}
+
+export function isInRefractionGroup(effect: Effect): boolean {
+    return effect.definition.group?.id === groupId;
 }
 
 export function isRefracting(battle: BattleState, host: Ref<Unit>): boolean {
@@ -26,7 +35,7 @@ export function isRefracting(battle: BattleState, host: Ref<Unit>): boolean {
 export function refraction(resistance: number): Hooks {
     const definition: Definition<object, Unit & vitality.Vitality> = {
         id,
-        group: { id: "enemy_refracting", type: "DEFAULT", priority: -1 },
+        group: { id: groupId, type: "DEFAULT", priority: -1 },
         initialize: () => ({}),
         onEnable: (battle, self) =>
             update(

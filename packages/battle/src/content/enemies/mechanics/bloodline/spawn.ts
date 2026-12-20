@@ -1,13 +1,13 @@
-import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
-import { Hooks } from "../../../core/hook.js";
-import { secondsToTicks } from "../../../core/tick.js";
-import { ref, removing } from "../../../core/unit/index.js";
-import { value, type Blackboard } from "../../../data/blackboard.js";
-import { nonemptyString } from "../../../data/json.js";
-import { isFalling } from "../../terrain/controller.js";
-import { bloodAmber } from "./bloodline/amber.js";
-import { bloodsucker } from "./bloodline/bloodsucker.js";
-import { origin, spawnAfter, summon, type Lookup, type Summon } from "./summon.js";
+import { assertPositiveSafeInteger } from "../../../../core/common/assert.js";
+import { Hooks } from "../../../../core/hook.js";
+import { secondsToTicks } from "../../../../core/tick.js";
+import { ref, removing } from "../../../../core/unit/index.js";
+import { value, type Blackboard } from "../../../../data/blackboard.js";
+import { nonemptyString } from "../../../../data/json.js";
+import { isFalling } from "../../../terrain/controller.js";
+import { origin, spawnAfter, summon, type Lookup, type Summon } from "../../common/summon.js";
+import { bloodAmber } from "./amber.js";
+import { bloodsucker } from "./bloodsucker.js";
 
 function childKey(board: Blackboard, prefix: string) {
     const key = `${prefix}.enemy_key`;

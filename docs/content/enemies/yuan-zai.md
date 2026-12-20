@@ -6,4 +6,4 @@
 
 持续背向每满 [30 秒](../../research/evidence/enemy-e6-c-20261211/tables.json#L8930)触发一次 Show。周期来自背向模式的天赋，Show 自身初冷及冷却均为零。触发时清除正在生效的麻痹动作限制，Special 动画持续 115 Tick，期间停步，切回顺向即终止表演并重置背向计时。
 
-[正面防护](../../../packages/battle/src/content/enemies/common/frontal-protection.ts)在普通接收时按伤害源和自身的当前格列判定，正面物法伤害减免 80%，同列和背后不减。列判定见[原生分支](../../research/evidence/enemy-e6-c-20261211/README.md)及[转向与停步回归](../../../packages/battle/test/content/enemies/yuan-zai.test.js)。活动抽选、替换与击杀奖励由模式负责。
+[正面防护](../../../packages/battle/src/content/enemies/mechanics/frontal-protection.ts)在普通接收时按伤害源和自身的当前格列判定，正面物法伤害减免 80%，同列和背后不减。列判定见[原生分支](../../research/evidence/enemy-e6-c-20261211/README.md)及[转向与停步回归](../../../packages/battle/test/content/enemies/yuan-zai.test.js)。活动抽选、替换与击杀奖励由模式负责。

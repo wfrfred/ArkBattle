@@ -8,7 +8,7 @@ import {
     readMassLevel,
     readTalentBlackboard,
     readWalkingSpeed,
-} from "../parameters.js";
+} from "../../common/parameters.js";
 
 export const enemyId = "enemy_1137_plasm";
 

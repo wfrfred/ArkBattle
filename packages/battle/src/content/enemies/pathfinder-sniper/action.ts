@@ -7,9 +7,9 @@ import { create, roundHit, type AttackDefinition } from "../../common/actions/at
 import { meleeOutput } from "../../common/actions/melee.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
 import { blockerStrike } from "../common/attack.js";
-import { sharePeriod, spendSp } from "../common/headshot.js";
 import { trackingOutput } from "../common/projectile.js";
 import { selectBlockerOrRangedTarget } from "../common/targeting.js";
+import { sharePeriod, spendSp } from "../mechanics/pathfinder-shot.js";
 import type { Parameters } from "./parameters.js";
 import type { PathfinderSniper } from "./unit.js";
 

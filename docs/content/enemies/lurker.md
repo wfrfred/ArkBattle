@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[开关](../../research/evidence/enemy-e4-a-20261211/config.json#L17920)同时配置攻击与受阻破隐。入场即隐匿，受阻时[撤销自身隐匿](../../../packages/battle/src/content/enemies/common/invisibility.ts)，解阻后等待 90 Tick。受伤、移动与沉默均不关闭隐匿，反隐不重置计时。
+[开关](../../research/evidence/enemy-e4-a-20261211/config.json#L17920)同时配置攻击与受阻破隐。入场即隐匿，受阻时[撤销自身隐匿](../../../packages/battle/src/content/enemies/mechanics/invisibility.ts)，解阻后等待 90 Tick。受伤、移动与沉默均不关闭隐匿，反隐不重置计时。
 
 客户端 26-11-27 的 `AdvancedCompoundToggleChecker._OnOutputDamage`（95713）检查攻击禁用位，关闭开关或刷新下一次可恢复时间。[攻击破隐](../../../packages/battle/src/content/enemies/lurker/invisibility.ts)按[来源伤害输出](../../research/cases/27-attack-additions-and-damage-events.md#L99)触发，早于目标接收。前摇中解阻，随后仍对原阻挡者输出时，从该笔输出重新等 90 Tick，即使后来伤害被抵挡。若目标已离场导致没有输出，就从解阻时算起。[验收](../../../packages/battle/test/content/enemies/lurker.test.js)覆盖解阻后命中延后恢复。
 

@@ -11,9 +11,9 @@ import type { ReplacementBehavior } from "../../common/actions/replacement.js";
 import * as singleTarget from "../../common/projectiles/single-target.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
-import { chargedStrike } from "../common/charged-strike.js";
 import { deal as elementalDamage } from "../common/elemental-damage.js";
 import { selectBlocker } from "../common/targeting.js";
+import { chargedStrike } from "../mechanics/charged-strike.js";
 import type { Parameters } from "./parameters.js";
 
 function select(battle: BattleState, self: Unit & Host) {

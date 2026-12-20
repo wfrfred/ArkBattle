@@ -7,7 +7,7 @@ import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import { contactAura } from "../../common/aura.js";
 import { auraOnEntry, circle } from "../common/aura.js";
-import { dealSpeedDamage } from "../common/charge.js";
+import { dealSpeedDamage } from "../mechanics/charge.js";
 
 export function crash(scale: number) {
     const contact: Definition<object, Unit & Vitality> = {

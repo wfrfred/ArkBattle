@@ -7,7 +7,7 @@ import { actionAttributes } from "../../common/capabilities.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 import { createNormal } from "./action.js";
 import { aura } from "./aura.js";
 import type { Parameters } from "./parameters.js";

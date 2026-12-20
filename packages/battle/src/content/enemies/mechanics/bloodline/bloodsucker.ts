@@ -25,9 +25,9 @@ import {
 import { value } from "../../../../data/blackboard.js";
 import type { EnemyData } from "../../../../data/enemy-database.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { createBlockerAttack } from "../attack.js";
-import { innateImmunities, faceRouteOnEntry, stopDuringAction } from "../hook.js";
-import { standardLocomotion, standardShiftable } from "../movement.js";
+import { createBlockerAttack } from "../../common/attack.js";
+import { innateImmunities, faceRouteOnEntry, stopDuringAction } from "../../common/hook.js";
+import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import {
     assertPrefab,
     readActionAttributes,
@@ -36,8 +36,8 @@ import {
     readMassLevel,
     readTalentBlackboard,
     readWalkingSpeed,
-} from "../parameters.js";
-import { baseUnit, type Enemy } from "../unit.js";
+} from "../../common/parameters.js";
+import { baseUnit, type Enemy } from "../../common/unit.js";
 
 const touchId = "enemy_1220_dzoms";
 const mercifulTouchId = "enemy_1220_dzoms_2";

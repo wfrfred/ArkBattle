@@ -5,7 +5,7 @@ import { resetCooldown } from "../../../core/unit/capability/action/index.js";
 import { all, ref } from "../../../core/unit/index.js";
 import { createPrepared, faceTarget } from "../../common/actions/attack.js";
 import type { Host } from "../common/attack.js";
-import { aim, hit, launch, type Aim } from "../common/cross-shot.js";
+import { aim, hit, launch, type Aim } from "../mechanics/cross-shot.js";
 import type { Parameters } from "./parameters.js";
 
 export function createShot({ cooldownTicks, radius, scale }: Parameters) {

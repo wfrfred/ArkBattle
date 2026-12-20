@@ -5,10 +5,10 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability } from "../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
-import { stunCombat } from "../common/charged-strike.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { stunCombat } from "../mechanics/charged-strike.js";
 import { drown } from "./drown.js";
 import type { Parameters } from "./parameters.js";
 

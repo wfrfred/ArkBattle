@@ -11,8 +11,8 @@ import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update, type Unit } from "../../../core/unit/index.js";
 import { create as createAttack, roundHit } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
-import { blockerStrike, type Host, type MeleeTiming } from "./attack.js";
-import { periodicPassive } from "./periodic.js";
+import { blockerStrike, type Host, type MeleeTiming } from "../common/attack.js";
+import { periodicPassive } from "../common/periodic.js";
 
 interface Parameters {
     readonly delayTicks: number;

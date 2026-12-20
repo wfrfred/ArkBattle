@@ -2,7 +2,7 @@ import { reconcile, type Definition } from "../../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { invisible } from "../../../core/effects/visibility.js";
 import type { Unit } from "../../../core/unit/index.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 
 export const combat: Definition<object, Unit> = {
     id: "simulated-spine/combat",

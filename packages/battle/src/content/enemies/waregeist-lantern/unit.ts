@@ -3,7 +3,7 @@ import { ref } from "../../../core/unit/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
 import { initialCooldown } from "../common/hook.js";
-import { body, deathSpawn, type Waregeist } from "../common/waregeist.js";
+import { body, deathSpawn, type Waregeist } from "../mechanics/waregeist/body.js";
 import { createShield } from "./shield.js";
 import type { Parameters } from "./parameters.js";
 

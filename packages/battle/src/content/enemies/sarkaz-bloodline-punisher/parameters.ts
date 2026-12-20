@@ -1,8 +1,6 @@
 import { secondsToTicks } from "../../../core/tick.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readRebirth } from "../common/bloodline.js";
-import { readChargedStrike } from "../common/charged-strike.js";
 import {
     readEnemyId,
     assertPrefab,
@@ -13,6 +11,8 @@ import {
     readTalentBlackboard,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readRebirth } from "../mechanics/bloodline/spawn.js";
+import { readChargedStrike } from "../mechanics/charged-strike.js";
 
 export const enemyId = "enemy_1362_dfat";
 

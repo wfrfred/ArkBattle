@@ -10,7 +10,7 @@ import { canReceiveHp, type Vitality } from "../../../core/unit/capability/vital
 import type { Unit } from "../../../core/unit/index.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
 import * as tracking from "../../common/projectiles/tracking.js";
-import { pollute } from "../common/pollution.js";
+import { pollute } from "../mechanics/pollution.js";
 import type { Parameters } from "./parameters.js";
 
 type Source = Unit & Offense & Sided;

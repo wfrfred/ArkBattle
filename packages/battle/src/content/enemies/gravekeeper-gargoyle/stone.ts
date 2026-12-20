@@ -13,8 +13,9 @@ import { compose, ref, update, type Unit } from "../../../core/unit/index.js";
 import { create as createAttack, faceTarget } from "../../common/actions/attack.js";
 import type { Host as Attacker } from "../common/attack.js";
 import { trackingOutput } from "../common/projectile.js";
-import { installPhase, rebirth, type Host } from "../common/rebirth.js";
 import { selectRangedTarget } from "../common/targeting.js";
+import { installPhase, rebirth, type Host } from "../mechanics/rebirth.js";
+import { isInRefractionGroup } from "../mechanics/refraction.js";
 import type { Parameters } from "./parameters.js";
 
 const id = "gravekeeper-gargoyle/stone";
@@ -117,7 +118,7 @@ export function stone({ stoneTicks, defenseBonus, resistanceBonus }: Parameters)
         ticks: 0,
         ratio: 0.2,
         rechargeRatio: 0,
-        retain: (effect) => effect.definition.group?.id === "enemy_refracting",
+        retain: isInRefractionGroup,
         onReturn: (battle, host) =>
             installPhase(battle, host, effects.composeEffect(statue, stationary), stoneTicks).state,
     });

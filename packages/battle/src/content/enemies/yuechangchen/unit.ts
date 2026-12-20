@@ -7,8 +7,8 @@ import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { transport } from "../common/transport.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { transport } from "../mechanics/transport.js";
 import type { Parameters } from "./parameters.js";
 
 export type Yuechangchen = Enemy &

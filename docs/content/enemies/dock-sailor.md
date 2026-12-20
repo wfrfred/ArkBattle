@@ -6,7 +6,7 @@
 
 ## 战斗行为
 
-两型仅近战攻击阻挡者。基础周期 105 Tick，初始 0 点技力，普通攻击每次释放回复 1 点，上限 3 点。[眩晕技能](../../research/evidence/enemy-e3-b-20261211/config.json#L3319)满足技力与冷却后[替代下一次普攻](../../../packages/battle/src/content/enemies/common/charged-strike.ts)，启动扣 3 点，打断不返还，本轮不攻回。[独立冷却](../../research/cases/08-action-eligibility-and-interruption.md#L75)在入场和每次施放结束后各计 30 Tick。沉默期间仍能普攻和攻回。
+两型仅近战攻击阻挡者。基础周期 105 Tick，初始 0 点技力，普通攻击每次释放回复 1 点，上限 3 点。[眩晕技能](../../research/evidence/enemy-e3-b-20261211/config.json#L3319)满足技力与冷却后[替代下一次普攻](../../../packages/battle/src/content/enemies/mechanics/charged-strike.ts)，启动扣 3 点，打断不返还，本轮不攻回。[独立冷却](../../research/cases/08-action-eligibility-and-interruption.md#L75)在入场和每次施放结束后各计 30 Tick。沉默期间仍能普攻和攻回。
 
 普通和强化都使用 Attack，原长 42 帧，第 20 帧释放，缩放上限 1。两者物理伤害均为攻击力的 100%，强化轮命中时先附加可抵抗的标准眩晕 7 秒。轮级失手跳过眩晕，后续闪避不撤销附件。
 

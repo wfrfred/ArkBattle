@@ -10,8 +10,8 @@ import * as singleTarget from "../../common/projectiles/single-target.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
 import { selectBlocker } from "../common/targeting.js";
+import { revealed } from "../mechanics/revealed-mode.js";
 import { combat } from "./invisibility.js";
-import { revealed } from "../common/revealed-mode.js";
 
 const launch = singleTarget.create<
     Unit & Host,

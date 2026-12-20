@@ -5,11 +5,11 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { createBlockerAttack } from "../common/attack.js";
-import { guardMask } from "../common/duo.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { refraction } from "../common/refraction.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { guardMask } from "../mechanics/dublinn-duo.js";
+import { refraction } from "../mechanics/refraction.js";
 import type { Parameters } from "./parameters.js";
 import { guardField } from "./talent.js";
 

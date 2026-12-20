@@ -10,7 +10,7 @@ import { allowsRestrictions } from "../../../core/unit/capability/targetable/cap
 import { canReceiveHp, living } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../core/unit/index.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
-import { deathProjectile } from "../common/death-projectile.js";
+import { deathProjectile } from "../mechanics/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
 interface Blast {

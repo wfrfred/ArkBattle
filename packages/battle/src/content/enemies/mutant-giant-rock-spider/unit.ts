@@ -15,9 +15,9 @@ import {
     innateImmunities,
     stopDuringAction,
 } from "../common/hook.js";
-import { splitOnDeath } from "../common/infestation.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { splitOnDeath } from "../mechanics/infestation/split.js";
 import { createNormal } from "./action.js";
 import type { Parameters } from "./parameters.js";
 import { createSkill } from "./skill.js";

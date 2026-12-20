@@ -10,7 +10,7 @@ import { allowsRestrictions } from "../../../core/unit/capability/targetable/cap
 import { living } from "../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update, type Unit } from "../../../core/unit/index.js";
 import { entryAura } from "../../common/aura.js";
-import { hasBloodsuckerMark } from "../common/bloodline/bloodsucker.js";
+import { hasBloodsuckerMark } from "../mechanics/bloodline/bloodsucker.js";
 import type { Parameters } from "./parameters.js";
 
 type Stack = effects.StackEffect<object, Unit & offense.Offense>;

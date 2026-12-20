@@ -4,4 +4,4 @@
 
 [原表](../../research/evidence/enemy-e4-b-20261211/tables.json#L1172)基础嘲讽等级 1，折射提供 70 法抗，沉默只暂停折射。[近战](../../research/evidence/enemy-e4-b-20261211/config.json#L1811)对阻挡者造成攻击力 100% 的物理伤害。周期 4 秒，客户端 26-11-27 的默认 Combat 绑定 Attack，原长 40 帧，第 18 帧释放，速度 1，缩放上限 1.1。数据库残留的 Flame 没有绑定到本体。
 
-[配对光环](../../research/evidence/enemy-e4-b-20261211/config.json#L2373)和[模板 946](../../research/evidence/enemy-e4-b-20261211/config.json#L35617)按双方标记工作。两型卫队均能与[影刃精英](dublinn-shadowblade.md)在 1.4 格内互相授予标记。只要有一名影刃提供标记，卫队就对自身 1.1 格内可选的地空普通敌对单位施加攻速 −30。多名卫队覆盖只减一次，离开范围或最后一个配对标记撤销时解除对应力场。[配对程序](../../../packages/battle/src/content/enemies/common/duo.ts)与[跨等级回归](../../../packages/battle/test/content/enemies/dublinn-guard.test.js)覆盖两侧效果。
+[配对光环](../../research/evidence/enemy-e4-b-20261211/config.json#L2373)和[模板 946](../../research/evidence/enemy-e4-b-20261211/config.json#L35617)按双方标记工作。两型卫队均能与[影刃精英](dublinn-shadowblade.md)在 1.4 格内互相授予标记。只要有一名影刃提供标记，卫队就对自身 1.1 格内可选的地空普通敌对单位施加攻速 −30。多名卫队覆盖只减一次，离开范围或最后一个配对标记撤销时解除对应力场。[配对程序](../../../packages/battle/src/content/enemies/mechanics/dublinn-duo.ts)与[跨等级回归](../../../packages/battle/test/content/enemies/dublinn-guard.test.js)覆盖两侧效果。

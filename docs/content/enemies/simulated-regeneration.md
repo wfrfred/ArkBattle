@@ -10,4 +10,4 @@
 
 [进入傀儡时](../../research/evidence/enemy-e1-a-20261211/holder.json#L3482)给半径 1.8 内其他敌人各授予[独立次数盾](../../../packages/battle/src/content/enemies/simulated-regeneration/shield.ts)。按 [Case109](../../research/cases/109-stronghold-enemy-mechanism-contracts.md) 使用私有 DEFAULT 组，不按来源分组。每份盾只在成功取消物理或法术伤害时消耗一次，第五次结束，真实伤害穿透。来源离场不撤销。
 
-[同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/simulated-regeneration.test.js)
+[同体复生](../../../packages/battle/src/content/enemies/mechanics/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/simulated-regeneration.test.js)

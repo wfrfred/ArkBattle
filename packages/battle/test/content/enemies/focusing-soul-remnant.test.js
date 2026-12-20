@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveAttack } from "../../../dist/core/unit/capability/offense/index.js";
 import * as effects from "../../../dist/core/effect/index.js";
-import { soulCount } from "../../../dist/content/enemies/common/soul.js";
+import { soulCount } from "../../../dist/content/enemies/mechanics/soul.js";
 import { battle } from "../../helpers/battle.js";
 import { spawnEnemy } from "../../helpers/enemy.js";
 import { advanceTo, target } from "../../helpers/scenario.js";

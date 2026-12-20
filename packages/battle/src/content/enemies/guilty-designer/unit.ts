@@ -2,10 +2,10 @@ import type { Blockable } from "../../../core/unit/capability/blocking/index.js"
 import type { Presence } from "../../../core/unit/capability/presence/index.js";
 import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
-import { frontalProtection } from "../common/frontal-protection.js";
 import { faceRouteOnEntry, innateImmunities } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { frontalProtection } from "../mechanics/frontal-protection.js";
 import type { Parameters } from "./parameters.js";
 import { neuralDamage } from "./talent.js";
 

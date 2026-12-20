@@ -2,8 +2,8 @@ import { create as modifier } from "../../../core/common/modifier.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../core/tick.js";
 import * as action from "../../../core/unit/capability/action/index.js";
 import { optional, update } from "../../../core/unit/index.js";
-import { duo, guardMask } from "../common/duo.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { duo, guardMask } from "../mechanics/dublinn-duo.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 import type { Parameters } from "./parameters.js";
 
 export const invisibility = createInvisibility(secondsToTicks(3));

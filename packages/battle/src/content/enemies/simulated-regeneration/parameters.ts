@@ -10,7 +10,7 @@ import {
     readWalkingSpeed,
     readTalentBlackboard,
 } from "../common/parameters.js";
-import { readProp } from "../common/rebirth.js";
+import { readProp } from "../mechanics/rebirth.js";
 
 export const enemyId = "enemy_9010_acpupp";
 

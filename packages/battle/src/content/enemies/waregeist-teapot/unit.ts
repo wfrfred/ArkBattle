@@ -1,5 +1,5 @@
 import { actionAttributes } from "../../common/capabilities.js";
-import { body, deathSpawn, type Waregeist } from "../common/waregeist.js";
+import { body, deathSpawn, type Waregeist } from "../mechanics/waregeist/body.js";
 import { createAttack } from "./action.js";
 import { explosion } from "./explosion.js";
 import type { Parameters } from "./parameters.js";

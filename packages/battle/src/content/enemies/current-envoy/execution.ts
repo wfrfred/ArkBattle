@@ -22,7 +22,7 @@ import {
 } from "../../../core/unit/capability/vitality/index.js";
 import { all, compose, ref, remove, update, type Unit } from "../../../core/unit/index.js";
 import { hatred } from "../../common/targeting.js";
-import { shellPassive } from "../nucleus-breeder/summons/shell.js";
+import { shellPassive } from "../mechanics/seaborn-shell.js";
 import type { Parameters } from "./parameters.js";
 import type { CurrentEnvoy } from "./unit.js";
 

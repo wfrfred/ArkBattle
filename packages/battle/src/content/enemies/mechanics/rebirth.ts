@@ -29,7 +29,7 @@ import { compose, ref, removeHook, setHook, update, type Unit } from "../../../c
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
 import { hitCount } from "../../common/effects/hit-count.js";
-import { readSingleSkill, readTalentBlackboard } from "./parameters.js";
+import { readSingleSkill, readTalentBlackboard } from "../common/parameters.js";
 
 export type Host = Unit &
     vitality.Vitality &

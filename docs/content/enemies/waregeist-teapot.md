@@ -8,7 +8,7 @@
 
 [BslimeTalent_1](../../research/evidence/enemy-e6-c-20261211/config.json#L5833) 在死亡时独立发射 projectile_enemy_sfhu_boom。沉默阻止爆炸，茶器照常出生。爆炸按死亡时攻击力取样，1 秒后在原位半径 1.25 内对地面目标造成等额法伤，可穿透迷彩。先附加可抵抗的 15 秒攻速降低，烹泉 −40、沏虹 −50。[Holder 849、850](../../research/evidence/enemy-e6-c-20261211/config.json#L27510) 立即生效，每 3 秒重建属性，当前增量为零。按独立来源处理重叠。
 
-[死亡派生](../../../packages/battle/src/content/enemies/common/waregeist.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
+[死亡派生](../../../packages/battle/src/content/enemies/mechanics/waregeist/body.ts)按 [Holder 847](../../research/evidence/enemy-e6-c-20261211/config.json#L27447) 执行，不受沉默影响。每个子体独立在 0 至 21 Tick 后接续母体路线和进度，落点以死亡位置为中心、每轴偏移不超过半格，出生时登记波次等待，漏怪扣血取子体资料。抵达终点、撤离或坠落不派生。坠落由[地穴控制器](../../../packages/battle/src/content/terrain/controller.ts)在移除期间标记。
 
 [次数生命](../../research/cases/114-enemy-devour-counted-damage-and-transfer.md#L17)按每笔准入负量实扣 1，不能恢复。伴生在地面步行，无普攻，也不会被普通阻挡。
 

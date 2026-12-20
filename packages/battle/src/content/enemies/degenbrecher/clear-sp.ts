@@ -8,7 +8,7 @@ import type { Sided } from "../../../core/unit/capability/classification/index.j
 import * as skills from "../../../core/unit/capability/skill/index.js";
 import { canReceiveHp, hpRatio, living } from "../../../core/unit/capability/vitality/index.js";
 import { all, ref, removeHook, setHook, update, type Unit } from "../../../core/unit/index.js";
-import type { Host } from "../common/rebirth.js";
+import type { Host } from "../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
 
 export function targets(battle: BattleState, source: Unit & Sided, radius: number) {

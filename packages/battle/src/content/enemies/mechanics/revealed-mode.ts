@@ -5,7 +5,7 @@ import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { invisible } from "../../../core/effects/visibility.js";
 import { cancelForUnit, hasAction } from "../../../core/unit/capability/action/index.js";
 import { ref, type Unit } from "../../../core/unit/index.js";
-import { periodicPassive } from "./periodic.js";
+import { periodicPassive } from "../common/periodic.js";
 
 const visibleMode: Definition<object, Unit> = {
     id: "enemy/revealed-mode",

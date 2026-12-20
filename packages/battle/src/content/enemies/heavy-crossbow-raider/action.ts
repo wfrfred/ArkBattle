@@ -5,8 +5,8 @@ import { secondsToTicks } from "../../../core/tick.js";
 import { resetCooldown } from "../../../core/unit/capability/action/index.js";
 import { createPrepared, faceTarget } from "../../common/actions/attack.js";
 import type { Host } from "../common/attack.js";
-import { aim, hit, launch, type Aim } from "../common/cross-shot.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { aim, hit, launch, type Aim } from "../mechanics/cross-shot.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 import type { Parameters } from "./parameters.js";
 
 export const invisibility = createInvisibility(secondsToTicks(3));

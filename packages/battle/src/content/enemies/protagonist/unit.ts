@@ -6,8 +6,8 @@ import type { Shiftable } from "../../../core/unit/capability/shifting/index.js"
 import { actionAttributes } from "../../common/capabilities.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { rebirth } from "../common/rebirth.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { rebirth } from "../mechanics/rebirth.js";
 import { createNormal } from "./action.js";
 import type { Parameters } from "./parameters.js";
 

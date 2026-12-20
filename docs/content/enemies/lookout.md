@@ -12,7 +12,7 @@
 
 [死亡事件](../../research/evidence/enemy-e3-c-20261211/config.json#L22028)只在未沉默时触发，抵达出口不触发。[暴露](../../../packages/battle/src/content/enemies/lookout/talent.ts)立即锁定死亡位置半径 1.7 内可选的对立阵营地空普通单位，逐个检查[封阻物标记](../../research/evidence/enemy-e3-c-20261211/config.json#L21892)。仅没有生效中 `trap_sheltr_mark` 的目标获得以下两项，各持续 8 秒，离开原区域仍有效。
 
-- `enemy_tgshd_exposed_mark` 与[重装侦察兵](heavy-scout.md)共用[暴露标记与脆弱](../../../packages/battle/src/content/enemies/common/exposure.ts)。
+- `enemy_tgshd_exposed_mark` 与[重装侦察兵](heavy-scout.md)共用[暴露标记与脆弱](../../../packages/battle/src/content/enemies/mechanics/exposure.ts)。
 - [`weak[limit]`](../../research/evidence/enemy-e3-c-20261211/tables.json#L7191)按[标准通用脆弱](../../../packages/battle/src/core/effects/damage.ts)使受到的物理、法术和真实伤害提高 20%，同组取最高比例。
 
 [本模式调查](../../research/evidence/enemy-e3-c-20261211/README.md)未发现封阻物来源。[回归](../../../packages/battle/test/content/enemies/lookout.test.js)用显式标记验证排除条件。本体不生产掩体，也不改变普通隐匿、迷彩或视线规则。

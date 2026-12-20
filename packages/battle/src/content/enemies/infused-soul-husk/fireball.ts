@@ -17,7 +17,7 @@ import { createRelease, roundHit } from "../../common/actions/attack.js";
 import * as projectileEvent from "../../common/projectiles/event.js";
 import { hatred } from "../../common/targeting.js";
 import type { Host } from "../common/attack.js";
-import { consumeSouls, soulCount } from "../common/soul.js";
+import { consumeSouls, soulCount } from "../mechanics/soul.js";
 import type { Parameters } from "./parameters.js";
 
 interface Orbit {

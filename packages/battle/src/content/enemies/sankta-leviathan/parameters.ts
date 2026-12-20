@@ -14,7 +14,7 @@ import {
     readSkillBlackboard,
     readTalentBlackboard,
 } from "../common/parameters.js";
-import { readSelfFear } from "../common/self-fear.js";
+import { readSelfFear } from "../mechanics/self-fear.js";
 
 export const enemyId = "enemy_10085_hllevi_2";
 

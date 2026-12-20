@@ -12,4 +12,4 @@
 
 [摄影区检查](../../research/evidence/enemy-e6-a-20261211/config.json#L34348)依赖外部 shooting 标记，read 绑定 NeverTrigger，卫戍未见该环境和反派标记生产者。此处只装配可达的默认模式，不自行触发读剧本、射程延长、反派优先与五倍伤害。
 
-[同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/protagonist.test.js)
+[同体复生](../../../packages/battle/src/content/enemies/mechanics/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/protagonist.test.js)

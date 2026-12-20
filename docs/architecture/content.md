@@ -27,7 +27,9 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 `content/operators/`、`content/enemies/` 和 `content/devices/` 分别组织干员、敌人和装置内容。干员按 `content/operators/{profession}/{subprofession}/{unit}/` 组织，以基础职业和子职业作为目录归属，额外职业不改变目录，也不因此自动获得行为。职业、子职业与干员名称遵循[内容命名约定](api-conventions.md#内容命名与构造入口)。独立特殊语义的干员测试保持相同职业和子职业层次，具体内容支持与验收见[子职业和单内容备忘](../README.md#内容备忘)及[测试规范](../../packages/battle/test/README.md#content-四层验收)。
 
-敌人按 `content/enemies/{family}/` 组织，按实际 ID 标明[支持范围与变体](../content/enemies/README.md)。同族仅数值不同的变体共享构造程序，能力差异在装配时选择。跨家族按共同战斗规则复用 `enemies/common/` 的程序。关卡出兵选择和模式抽选留给各自的调用方。
+敌人按 `content/enemies/{family}/` 组织，按实际 ID 标明[支持范围与变体](../content/enemies/README.md)。同族仅数值不同的变体共享构造程序，能力差异在装配时选择。关卡出兵选择和模式抽选留给各自的调用方。
+
+敌人基础装配和操作放在 [enemies/common/](../../packages/battle/src/content/enemies/common/)，如读取参数、按阻挡关系选敌和入场登记。跨家族的战斗规则与协作标记放在 [enemies/mechanics/](../../packages/battle/src/content/enemies/mechanics/)。同一规则的触发、状态、Effect 与清理放在一起，多文件时按机制建目录。家族按实际能力选用机制，机制可复用基础操作，两层均不依赖具体家族。派生独立敌人时，生产者可以直接引用子体的参数和构造入口。
 
 包含多个文件的具体单位使用独立目录。专属召唤物放在所属内容目录下的 `summons/`，如 `operators/{profession}/{subprofession}/{unit}/summons/`。专属召唤物按实际玩法装配职业（如 TOKEN）、阵营、阶级或标签等资料能力，目录归属不决定这些事实。地形是具体内容，归 `content/terrain/`；专属行动、效果和弹道留在各自内容中。
 

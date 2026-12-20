@@ -8,7 +8,7 @@
 
 [Default 模式](../../research/evidence/enemy-e6-c-20261211/config.json#L15106)绑定 [MeleeAttack](../../research/evidence/enemy-e6-c-20261211/config.json#L13618) `-2054562442576388439`，按[普通步行](README.md#普通步行)近战物理攻击阻挡者。基础周期 4 秒。客户端 26-11-27 的 Attack 原长 31 帧，第 14 帧触发，速度与缩放上限均为 1。
 
-[Holder 290](../../research/evidence/enemy-e6-c-20261211/config.json#L27151) 与[高能源石虫](infused-originium-slug.md)共用[死亡爆炸](../../../packages/battle/src/content/enemies/common/death-projectile.ts)。仅死亡触发，无需有效击杀者。沉默时撤销发射响应，解除后恢复。[projectile_lrboom](../../research/evidence/enemy-e6-c-20261211/config.json#L25424) 以死亡位置为中心独立留存 1 秒，再对[半径 1.3 格](../../research/evidence/enemy-e6-c-20261211/config.json#L25003)内[敌对地面 DEFAULT 目标](../../research/evidence/enemy-e6-c-20261211/config.json#L26711)结算一次物理溅射（SPLASH / NONE）。忽略迷彩，仍检查隐匿。伤害使用死时有效攻击力，来源为空，击杀归属保留原单位。
+[Holder 290](../../research/evidence/enemy-e6-c-20261211/config.json#L27151) 与[高能源石虫](infused-originium-slug.md)共用[死亡爆炸](../../../packages/battle/src/content/enemies/mechanics/death-projectile.ts)。仅死亡触发，无需有效击杀者。沉默时撤销发射响应，解除后恢复。[projectile_lrboom](../../research/evidence/enemy-e6-c-20261211/config.json#L25424) 以死亡位置为中心独立留存 1 秒，再对[半径 1.3 格](../../research/evidence/enemy-e6-c-20261211/config.json#L25003)内[敌对地面 DEFAULT 目标](../../research/evidence/enemy-e6-c-20261211/config.json#L26711)结算一次物理溅射（SPLASH / NONE）。忽略迷彩，仍检查隐匿。伤害使用死时有效攻击力，来源为空，击杀归属保留原单位。
 
 ## 污染地块边界
 

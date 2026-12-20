@@ -5,7 +5,7 @@ import { duration, install, setState, type Definition } from "../../../core/effe
 import * as action from "../../../core/unit/capability/action/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { ref, update, type Unit } from "../../../core/unit/index.js";
-import { deathBlast } from "../common/death-projectile.js";
+import { deathBlast } from "../mechanics/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
 interface Slow {

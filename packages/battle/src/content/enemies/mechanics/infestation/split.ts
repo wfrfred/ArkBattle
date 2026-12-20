@@ -1,8 +1,11 @@
-import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../../core/common/assert.js";
-import { install } from "../../../core/effect/index.js";
-import { silenceable } from "../../../core/effects/abnormal/index.js";
-import { Hooks } from "../../../core/hook.js";
-import { secondsToTicks } from "../../../core/tick.js";
+import {
+    assertNonnegativeNumber,
+    assertPositiveSafeInteger,
+} from "../../../../core/common/assert.js";
+import { install } from "../../../../core/effect/index.js";
+import { silenceable } from "../../../../core/effects/abnormal/index.js";
+import { Hooks } from "../../../../core/hook.js";
+import { secondsToTicks } from "../../../../core/tick.js";
 import {
     entered,
     ref,
@@ -11,14 +14,14 @@ import {
     setHook,
     update,
     type RemovingHook,
-} from "../../../core/unit/index.js";
-import { value, type Blackboard } from "../../../data/blackboard.js";
-import type { EnemyData } from "../../../data/enemy-database.js";
-import { isFalling } from "../../terrain/controller.js";
-import * as offspring from "./infestation/parameters.js";
-import { create } from "./infestation/unit.js";
-import { readTalentBlackboard } from "./parameters.js";
-import { spawnAfter, summon, walkableOrigin, type Lookup } from "./summon.js";
+} from "../../../../core/unit/index.js";
+import { value, type Blackboard } from "../../../../data/blackboard.js";
+import type { EnemyData } from "../../../../data/enemy-database.js";
+import { isFalling } from "../../../terrain/controller.js";
+import { readTalentBlackboard } from "../../common/parameters.js";
+import { spawnAfter, summon, walkableOrigin, type Lookup } from "../../common/summon.js";
+import * as offspring from "./parameters.js";
+import { create } from "./unit.js";
 
 export function readBrood(board: Blackboard, prefix: "" | "deathrattle.", lookup: Lookup) {
     const key = board.find((entry) => entry.key === `${prefix}enemy_key`)?.valueStr;

@@ -3,8 +3,8 @@ import { stun } from "../../../core/effects/abnormal/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { faceTarget, roundHit } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
-import { chargedStrike } from "../common/charged-strike.js";
 import { selectBlocker } from "../common/targeting.js";
+import { chargedStrike } from "../mechanics/charged-strike.js";
 import type { Parameters as Combat } from "./parameters.js";
 
 function swing(durationTicks: number, releaseTicks: number): Parameters<typeof chargedStrike>[2] {

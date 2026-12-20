@@ -6,7 +6,7 @@
 
 ## 战斗行为
 
-飞行，运动学刚体。首次生命比例不高于 50% 时，按 Holder 1917 复用[萨科塔之翼的自惧](../../../packages/battle/src/content/enemies/common/self-fear.ts)，给自身 5 秒可抵抗的恐惧和独立的 5 秒移速终乘 1.5。回血不重置触发资格。无普攻，受阻不另起近战。
+飞行，运动学刚体。首次生命比例不高于 50% 时，按 Holder 1917 复用[萨科塔之翼的自惧](../../../packages/battle/src/content/enemies/mechanics/self-fear.ts)，给自身 5 秒可抵抗的恐惧和独立的 5 秒移速终乘 1.5。回血不重置触发资格。无普攻，受阻不另起近战。
 
 [祈祷邀约](../../../packages/battle/src/content/enemies/sankta-leviathan/action.ts)由 AlwaysTrigger 驱动，无目标也会施放。沉默阻止起手，已启动的施法不因沉默中断。Roar 初冷 20 秒，`Skill` 固定 65 帧，第 30 帧按当时全场敌对地面普通目标施加攻速 −30，忽略迷彩。持续 15 秒，重复施加按 EXTEND 刷新，不叠加。已附着的效果独立存续，到期撤回攻速修正，后入场者不补挂。
 

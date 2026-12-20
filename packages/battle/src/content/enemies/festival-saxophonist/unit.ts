@@ -9,6 +9,7 @@ import type { Presence } from "../../../core/unit/capability/presence/index.js";
 import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
+import { createBlockerAttack } from "../common/attack.js";
 import {
     faceRouteOnEntry,
     initialCooldown,
@@ -16,11 +17,10 @@ import {
     stopDuringAction,
 } from "../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
-import { baseUnit, type Enemy } from "../common/unit.js";
-import { createBlockerAttack } from "../common/attack.js";
-import { invisibility } from "../common/festival-invisibility.js";
 import { selectRangedTarget } from "../common/targeting.js";
-import { modeHooks, revealed } from "../common/revealed-mode.js";
+import { baseUnit, type Enemy } from "../common/unit.js";
+import { invisibility } from "../mechanics/festival-invisibility.js";
+import { modeHooks, revealed } from "../mechanics/revealed-mode.js";
 import { createFire } from "./fire.js";
 import type { Parameters } from "./parameters.js";
 

@@ -19,8 +19,8 @@ import {
     setContribution,
 } from "../../../core/unit/capability/vitality/index.js";
 import { all, compose, entered, ref, update } from "../../../core/unit/index.js";
-import { liberate } from "../common/confinement.js";
-import { rebirth } from "../common/rebirth.js";
+import { liberate } from "../mechanics/confinement.js";
+import { rebirth } from "../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
 
 const id = "jesselton/enhance";

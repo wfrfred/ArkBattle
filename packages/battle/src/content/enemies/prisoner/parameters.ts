@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readConfinement } from "../common/confinement.js";
 import {
     assertPrefab,
     readActionAttributes,
@@ -9,6 +8,7 @@ import {
     readTalentBlackboard,
     readWalkingSpeed,
 } from "../common/parameters.js";
+import { readConfinement } from "../mechanics/confinement.js";
 
 export const enemyId = "enemy_1116_liprr";
 

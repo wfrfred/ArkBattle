@@ -3,7 +3,7 @@ import type { Sided } from "../../../core/unit/capability/classification/index.j
 import type { Offense } from "../../../core/unit/capability/offense/index.js";
 import { create as createAttack, faceTarget } from "../../common/actions/attack.js";
 import { selectBlockerOrRangedTarget } from "../common/targeting.js";
-import { launchShell } from "../tide-caster/projectile.js";
+import { launchShell } from "../mechanics/tide-shell.js";
 import type { Parameters } from "./parameters.js";
 
 export function createNormal(parameters: Parameters) {

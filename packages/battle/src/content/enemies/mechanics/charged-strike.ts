@@ -15,9 +15,9 @@ import type { EnemyData } from "../../../data/enemy-database.js";
 import { faceTarget, roundHit } from "../../common/actions/attack.js";
 import { meleeOutput } from "../../common/actions/melee.js";
 import * as replacement from "../../common/actions/replacement.js";
-import type { Host, MeleeTiming } from "./attack.js";
-import { numeric, readSingleSkill, readSkillBlackboard, readSpData } from "./parameters.js";
-import { selectBlocker } from "./targeting.js";
+import type { Host, MeleeTiming } from "../common/attack.js";
+import { numeric, readSingleSkill, readSkillBlackboard, readSpData } from "../common/parameters.js";
+import { selectBlocker } from "../common/targeting.js";
 
 export function readChargedStrike(enemy: EnemyData, key: string) {
     const data = readSpData(enemy);

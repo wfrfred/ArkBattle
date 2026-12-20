@@ -10,7 +10,7 @@ import { setCooldown } from "../../../core/unit/capability/action/index.js";
 import * as offense from "../../../core/unit/capability/offense/index.js";
 import { entered, ref, update, type Unit } from "../../../core/unit/index.js";
 import { polarityDamage, switchPolarity, yin, yang } from "../../terrain/yin-yang.js";
-import { installPhase, rebirth } from "../common/rebirth.js";
+import { installPhase, rebirth } from "../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
 
 function assign(battle: BattleState, host: Ref<Unit>, mode: typeof yin) {

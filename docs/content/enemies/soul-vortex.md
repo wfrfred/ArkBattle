@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-[入场标记](../../../packages/battle/src/content/enemies/soul-vortex/talent.ts)对应 [PassiveBuffAbility](../../research/evidence/enemy-e4-c-20261211/config.json#L7315) 的 `enemy_lrsoul[mark]`。它不受沉默影响，以[共享 `soul` 定义](../../../packages/battle/src/content/enemies/common/soul.ts)供[同阵营收集者](../../research/evidence/enemy-e4-c-20261211/config.json#L7985)识别。只在标记生效期间提供身份。涡流具有普通生命值，可以受伤、被阻挡和被击杀。[根节点命中圆](../../research/evidence/enemy-e4-c-20261211/config.json#L7272)半径为 0.25 格。
+[入场标记](../../../packages/battle/src/content/enemies/soul-vortex/talent.ts)对应 [PassiveBuffAbility](../../research/evidence/enemy-e4-c-20261211/config.json#L7315) 的 `enemy_lrsoul[mark]`。它不受沉默影响，以[共享 `soul` 定义](../../../packages/battle/src/content/enemies/mechanics/soul.ts)供[同阵营收集者](../../research/evidence/enemy-e4-c-20261211/config.json#L7985)识别。只在标记生效期间提供身份。涡流具有普通生命值，可以受伤、被阻挡和被击杀。[根节点命中圆](../../research/evidence/enemy-e4-c-20261211/config.json#L7272)半径为 0.25 格。
 
 [Default 的 Combat](../../research/evidence/enemy-e4-c-20261211/config.json#L5667) 按[普通步行近战](README.md#普通步行)攻击阻挡者，造成单体物理伤害。客户端 26-11-27 的 Attack 动画原长 36 帧，第 14 帧触发 OnAttack，映射速度 1，缩放上限 1。
 

@@ -1,6 +1,5 @@
 import { secondsToTicks } from "../../../core/tick.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readBrood, readDeathrattle } from "../common/infestation.js";
 import {
     assertPrefab,
     numeric,
@@ -13,6 +12,7 @@ import {
     readWalkingSpeed,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readBrood, readDeathrattle } from "../mechanics/infestation/split.js";
 
 export const enemyId = "enemy_1133_harchn";
 

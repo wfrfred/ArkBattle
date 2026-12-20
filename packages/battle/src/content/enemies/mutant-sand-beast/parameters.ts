@@ -1,5 +1,4 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readDeathrattle } from "../common/infestation.js";
 import {
     assertPrefab,
     readActionAttributes,
@@ -9,6 +8,7 @@ import {
     readWalkingSpeed,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readDeathrattle } from "../mechanics/infestation/split.js";
 
 export const enemyId = "enemy_1131_sbeast";
 

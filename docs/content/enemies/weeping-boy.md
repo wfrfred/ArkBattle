@@ -10,6 +10,6 @@
 
 ## 边界
 
-死亡日志和宝物奖励由模式层处理。受阻攻击沿用[公共隐匿开关](../../../packages/battle/src/content/enemies/common/invisibility.ts)，无脱离阻挡的额外攻击。
+死亡日志和宝物奖励由模式层处理。受阻攻击沿用[公共隐匿开关](../../../packages/battle/src/content/enemies/mechanics/invisibility.ts)，无脱离阻挡的额外攻击。
 
 [玩法回归](../../../packages/battle/test/content/enemies/weeping-boy.test.js)

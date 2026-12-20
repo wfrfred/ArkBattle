@@ -1,6 +1,5 @@
 import { assertNonnegativeNumber } from "../../../core/common/assert.js";
 import { value } from "../../../data/blackboard.js";
-import { readRefractionResistance } from "../common/refraction.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
 import {
     assertPrefab,
@@ -11,6 +10,7 @@ import {
     readTalentBlackboard,
     readWalkingSpeed,
 } from "../common/parameters.js";
+import { readRefractionResistance } from "../mechanics/refraction.js";
 
 export const enemyId = "enemy_9031_acrefd";
 

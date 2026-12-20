@@ -4,7 +4,7 @@ import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../core/hook.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import { entered, ref, update, type Unit } from "../../../core/unit/index.js";
-import { burnMark, canBurn } from "../scorching-vine/igniter.js";
+import { burnMark, canBurn } from "../mechanics/ignition.js";
 import { onFire } from "./projectile.js";
 
 export function ignition(scale: number) {

@@ -11,7 +11,7 @@ import { hasOffense, resolveAttack } from "../../../core/unit/capability/offense
 import { canReceiveHp, setContribution } from "../../../core/unit/capability/vitality/index.js";
 import { all, compose, ref, update } from "../../../core/unit/index.js";
 import { periodicFixedHpLoss } from "../../common/effects/hp-loss.js";
-import { rebirth, type Host } from "../common/rebirth.js";
+import { rebirth, type Host } from "../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
 
 function explosion({ scale, stunTicks }: Parameters["bomb"]): effects.Definition<object, Host> {

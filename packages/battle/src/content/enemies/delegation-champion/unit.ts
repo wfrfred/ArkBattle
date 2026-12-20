@@ -5,9 +5,9 @@ import type { Route } from "../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../common/capabilities.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
-import { createInvisibility } from "../common/invisibility.js";
 import { standardLocomotion, standardShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 import { createNormal } from "./action.js";
 import type { Parameters } from "./parameters.js";
 

@@ -11,7 +11,7 @@ import {
     numeric,
     readTalentBlackboard,
 } from "../common/parameters.js";
-import { readRefractionResistance } from "../common/refraction.js";
+import { readRefractionResistance } from "../mechanics/refraction.js";
 
 export const enemyId = "enemy_1172_dugago";
 

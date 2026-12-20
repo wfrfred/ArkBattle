@@ -1,6 +1,5 @@
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readAmber } from "../common/bloodline.js";
 import {
     readEnemyId,
     assertPrefab,
@@ -11,6 +10,7 @@ import {
     readTalentBlackboard,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readAmber } from "../mechanics/bloodline/spawn.js";
 
 export const enemyId = "enemy_1360_dfello";
 

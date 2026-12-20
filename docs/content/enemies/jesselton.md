@@ -6,7 +6,7 @@
 
 [Prefab](../../research/evidence/enemy-e2-b-20261211/prefabs.json) Default 967535573453298133 提升 50 法抗。首次致命伤触发 RebornTalent 7955708250921753045，同体等待 4 秒，全程插值回满。按 [Holder 388](../../research/evidence/enemy-e2-b-20261211/holder.json#L2520) 在等待开始时按容量扣除 100% 技力，切入 R（模式 1，−397826358296061483）。撤去法抗加成，攻击加 700（等级 1 加 800），防御加 1000，攻击间隔减 1.5 秒，移速加 0.3。
 
-模式 1 的 [Liberty](../../research/evidence/enemy-e2-b-20261211/prefabs.json#L8721) 经 [Holder 390](../../research/evidence/enemy-e2-b-20261211/holder.json#L2586) 触发 libertyothers 5840260839116429781。项目在切形当次对全场可选、在场、同侧且非自身的普通地空目标执行一次[解放](../../../packages/battle/src/content/enemies/common/confinement.ts)。仅已有活动禁锢（含预警阶段）者走自身解放逻辑，等待中后入场者不补发。原生 TriggerAbility 在同帧内的排队次序未核实。
+模式 1 的 [Liberty](../../research/evidence/enemy-e2-b-20261211/prefabs.json#L8721) 经 [Holder 390](../../research/evidence/enemy-e2-b-20261211/holder.json#L2586) 触发 libertyothers 5840260839116429781。项目在切形当次对全场可选、在场、同侧且非自身的普通地空目标执行一次[解放](../../../packages/battle/src/content/enemies/mechanics/confinement.ts)。仅已有活动禁锢（含预警阶段）者走自身解放逻辑，等待中后入场者不补发。原生 TriggerAbility 在同帧内的排队次序未核实。
 
 ## 攻击
 

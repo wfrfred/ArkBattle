@@ -1,5 +1,5 @@
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readCompanion } from "../common/waregeist/companion.js";
+import { readCompanion } from "../mechanics/waregeist/companion.js";
 
 export const enemyId = "enemy_1210_msfden_2";
 

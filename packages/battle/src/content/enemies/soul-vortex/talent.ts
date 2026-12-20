@@ -1,7 +1,7 @@
 import { install } from "../../../core/effect/index.js";
 import { Hooks } from "../../../core/hook.js";
 import { entered, ref } from "../../../core/unit/index.js";
-import { soul } from "../common/soul.js";
+import { soul } from "../mechanics/soul.js";
 
 export { soul };
 

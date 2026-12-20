@@ -6,7 +6,7 @@ import { side } from "../../../core/unit/capability/classification/index.js";
 import { living } from "../../../core/unit/capability/vitality/index.js";
 import { remove, type Unit } from "../../../core/unit/index.js";
 import { contactAura } from "../../common/aura.js";
-import { auraOnEntry, circle } from "./aura.js";
+import { auraOnEntry, circle } from "../common/aura.js";
 
 export const soul: effects.Definition<object, Unit> = {
     id: "soul-vortex/soul",

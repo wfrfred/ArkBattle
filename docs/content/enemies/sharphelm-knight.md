@@ -10,4 +10,4 @@
 
 [普攻与技能](../../../packages/battle/src/content/enemies/sharphelm-knight/action.ts)分别使用 Attack（60 帧，第 29 帧，缩放上限 1）和 Skill_1（45 帧，第 12 帧）。普攻在半径 1.3 内对地，按仇恨单选，直接造成法术伤害。AtkDesWeaken 优先于普攻，沉默时无法启动。释放前[重新选取](../../research/cases/33-targeting-and-targetable-pipeline.md#L319)全图空地中攻击力最高且没有任何来源同名弱化的敌对目标，最终攻击乘 0.5，持续 25 秒。学徒和白杨初始及结束后冷却分别为 25 和 10 秒。
 
-[同体复生](../../../packages/battle/src/content/enemies/common/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/sharphelm-knight.test.js)
+[同体复生](../../../packages/battle/src/content/enemies/mechanics/rebirth.ts) · [玩法回归](../../../packages/battle/test/content/enemies/sharphelm-knight.test.js)

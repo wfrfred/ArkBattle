@@ -6,7 +6,7 @@ import { ref } from "../../../core/unit/index.js";
 import { value, type Blackboard } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
 import { faceTarget, type AttackDefinition } from "../../common/actions/attack.js";
-import { numeric, readSpData } from "./parameters.js";
+import { numeric, readSpData } from "../common/parameters.js";
 
 export function readHeadshot(data: EnemyData, board: Blackboard) {
     const spData = readSpData(data);

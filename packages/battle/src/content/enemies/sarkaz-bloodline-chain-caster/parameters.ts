@@ -1,7 +1,6 @@
 import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
 import { value } from "../../../data/blackboard.js";
 import type { EnemyData } from "../../../data/enemy-database.js";
-import { readRebirth } from "../common/bloodline.js";
 import {
     readEnemyId,
     assertPrefab,
@@ -13,6 +12,7 @@ import {
     numeric,
 } from "../common/parameters.js";
 import type { Lookup } from "../common/summon.js";
+import { readRebirth } from "../mechanics/bloodline/spawn.js";
 
 export const enemyId = "enemy_1225_dkmage";
 

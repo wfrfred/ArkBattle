@@ -1,7 +1,7 @@
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import { applyColdForAlly } from "../../../core/effects/abnormal/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
-import { deathBlast } from "../common/death-projectile.js";
+import { deathBlast } from "../mechanics/death-projectile.js";
 import type { Parameters } from "./parameters.js";
 
 export function explosion({ blastScale, coldTicks }: Parameters) {

@@ -2,18 +2,13 @@ import { calculateOffset } from "../../../../core/battle/blocking/index.js";
 import { get } from "../../../../core/battlefield/map/map.js";
 import { at } from "../../../../core/battlefield/occupancy.js";
 import { Vec2 } from "../../../../core/common/vector.js";
-import { install, type Definition } from "../../../../core/effect/index.js";
+import { install } from "../../../../core/effect/index.js";
 import { Tile, World } from "../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../core/hook.js";
 import { blocker, sides } from "../../../../core/unit/capability/blocking/index.js";
-import { add, entered, initialize, ref, removing, type Unit } from "../../../../core/unit/index.js";
+import { add, entered, initialize, ref, removing } from "../../../../core/unit/index.js";
 import { targetable, vitality } from "../../../common/capabilities.js";
-
-export const shellPassive: Definition<object, Unit> = {
-    id: "trap_156_dsshell_passive",
-    group: null,
-    initialize: () => ({}),
-};
+import { shellPassive } from "../../mechanics/seaborn-shell.js";
 
 // Holder 4523 fixes the token at phase 0, level 1.
 const shell = {

@@ -1,6 +1,6 @@
 import { sourceOutput } from "../../../core/battle/resource/hp/damage/index.js";
 import { secondsToTicks } from "../../../core/tick.js";
-import { createInvisibility } from "../common/invisibility.js";
+import { createInvisibility } from "../mechanics/invisibility.js";
 
 const cloak = createInvisibility(secondsToTicks(3));
 

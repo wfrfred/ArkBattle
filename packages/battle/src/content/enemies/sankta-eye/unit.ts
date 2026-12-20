@@ -7,7 +7,7 @@ import { actionAttributes } from "../../common/capabilities.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../common/hook.js";
 import { standardLocomotion, kinematicShiftable } from "../common/movement.js";
 import { baseUnit, type Enemy } from "../common/unit.js";
-import { selfFear } from "../common/self-fear.js";
+import { selfFear } from "../mechanics/self-fear.js";
 import { createNormal } from "./action.js";
 import type { Parameters } from "./parameters.js";
 
