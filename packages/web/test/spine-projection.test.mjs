@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "arkbattle/core/battle/index.js";
+import { calculateOffset } from "arkbattle/core/battle/blocking/index.js";
+import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
 import { BattleProjection, projectSpineUnits } from "arkbattle-web/integration";
 import { Hooks } from "arkbattle/core/hook.js";
 import { unbalance } from "arkbattle/core/unit/capability/shifting/index.js";
@@ -9,7 +11,7 @@ import * as eyjafjalla from "arkbattle/content/operators/caster/core-caster/eyja
 import { resolve as resolveEyjafjalla } from "arkbattle/content/operators/caster/core-caster/eyjafjalla/parameters.js";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { spawnEnemy } from "../../battle/test/helpers/enemy.js";
-import { deployOperator, placeOperator } from "../../battle/test/helpers/scenario.js";
+import { deployOperator, placeOperator, target } from "../../battle/test/helpers/scenario.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
 import { attribute, vitality } from "../../battle/test/helpers/attribute.js";
 import { tables } from "../../battle/test/helpers/tables.js";
@@ -42,6 +44,53 @@ test("a newly spawned enemy walks without a deployment cue and stops walking whi
     const pushed = step(unbalance.applyImpulse(walking, slug.ref, [3, 0]).state, []);
     assert.notDeepEqual(slug.ref.get(pushed).position, slug.ref.get(walking).position);
     assert.equal(projectSpineUnits(pushed)[0].moving, false);
+});
+
+test("enemy playback follows the selected action, opening windup and mode across engagement", async (t) => {
+    const server = await createWebServer();
+    t.after(() => server.close());
+    const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
+
+    function engage(id) {
+        const guard = target(battle(), [1.1, 1], {
+            side: { value: "ALLY" },
+            blocker: { calculateOffset, capacity: 3, rule: blocker.ground, restrictions: [] },
+        });
+        const enemy = spawnEnemy(guard.state, id, "WALK");
+        const key = `unit:${enemy.ref.id}`;
+        const projection = new BattleProjection(enemy.state);
+        const played = [];
+        const animation = new ActorAnimation({
+            animationDuration: () => 1,
+            advance() {},
+            play(name, loop, speed) { played.push({ name, loop, speed }); return true; },
+        }, {});
+        const unit = { definitionId: id, deployDirection: null, statuses: [], skill: null };
+        const starts = [];
+        let state = enemy.state;
+        for (let i = 0; i < 70; i++) {
+            const previous = state;
+            state = step(state, []);
+            projection.ingest(state);
+            const frame = projection.spineFrame(previous, 0);
+            const meta = frame.units.find(u => u.unitKey === key);
+            animation.configure(unit, meta);
+            animation.advance(1 / 30);
+            for (const cue of frame.cues.filter(c => c.unitKey === key)) {
+                const index = played.length;
+                animation.cue(cue);
+                if (cue.type === "ATTACK_STARTED" || cue.type === "ACTION_STARTED") starts.push(played[index]);
+            }
+            animation.settle(unit, meta);
+        }
+        return starts;
+    }
+
+    assert.deepEqual(engage("enemy_1500_skulsr").map(s => s.name), ["Attack", "Combat_NoPre"]);
+    assert.deepEqual(engage("enemy_1010_demon").map(s => s.name), ["Attack", "Attack_NoPre"]);
+    assert.deepEqual(engage("enemy_1388_wingnt").map(s => s.name), ["A_Attack", "B_Attack"]);
+    assert.equal(engage("enemy_1325_cbgpro")[0].speed, 32 / 45);
+    assert.deepEqual(engage("enemy_10003_trwlpl_2")[1], { name: "Attack_Idle", loop: true, speed: 1 });
 });
 
 test("Ignition selects its skill animation and tracks one projectile from launch through impact", async (t) => {

@@ -54,6 +54,8 @@ Web 是可选表现层，不参与 Core 战斗规则。[Web README](README.md) �
 
 Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`startup`、`canActivate`、`trigger`，无技能或 SP／Activation 缺失分别以 `null` 表示；Core 的 CONTENT 调度在投影中继续显示为 AUTO，不作为手动发动资格；`EpView` 按 INJURY／BURST 区分实际数值与恢复预算。两个投影均不依赖渲染帧计时，动画消费的激活及开场状态也来自同一份 SkillView，开场 Begin 由开场事件驱动，正式发动不重播 Begin；[干员动作绑定](README.md#干员动作绑定)区分技能引导、模式待机和单轮攻击。攻击起手与主段分别采用行动模板实际采样的时长因子。Web 公共入口仍独立于 Core 模块，投影自身不要求 Core 为展示需求新增接口。
 
+[敌人动作绑定](README.md#敌人动作绑定)从持续形态选择待机与移动姿态，从行动事件选择单次攻击、施法与引导。即使一个绘制帧内先出手再切形，也按出手时记录的模式与变体播放。
+
 ## 4. 瞬时战斗反馈
 
 | 功能 | 实现目标 | 依据与状态 |

@@ -100,6 +100,21 @@ python3 -B packages/web/tools/spine/generate.py "/path/to/Arknights_Data/Streami
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；单位 HUD 锚定逻辑脚点，全图统一缩放。启用 `BoardOverlay.debugUnits` 后，名称和状态文字跟随模型头部。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 
+### 敌人动作绑定
+
+可选 Spine 入口同时包含[敌人动作表](src/spine/enemies.json)。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
+
+- `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用第一模式。一次性过渡由 `MODE_TRANSITION` 驱动，跳转后直接恢复持续姿态。
+- `ATTACK_STARTED` 与 `ACTION_STARTED` 按事件携带的模式、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。
+- 墓碑沿用战斗抽取的近战能力。测试用动力装甲的两个等价攻击在战斗中没有抽签，表现按攻击顺序交替。模型缺少对应移动片段时回退到素材清单，缺模型时沿用占位显示。
+
+更新绑定时在仓库根目录运行以下命令，资源要求与干员相同。
+
+```sh
+npm run build -w arkbattle
+python3 -B packages/web/tools/spine/enemies.py "/path/to/Arknights_Data/StreamingAssets/AB/Windows"
+```
+
 ## 弹道与可选特效
 
 `BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。发射事件提供发射者、时间和位置。活动目标由 `projectiles.resolveTarget` 读取，冷快照中的在途弹道从当前位置恢复。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。

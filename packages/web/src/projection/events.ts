@@ -12,11 +12,13 @@ import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.j
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
     actionBodyStarted,
+    actionStarted,
     attackStarted,
     skillStageStarted,
     skillStartupEnded,
     skillStartupStarted,
 } from "arkbattle/content/common/actions/event.js";
+import { modeTransition } from "arkbattle/content/common/mode.js";
 import {
     projectileImpact,
     projectileLaunched,
@@ -275,22 +277,46 @@ export function projectEvents(
                         position,
                         target: target && anchor(target, position),
                     });
-                } else if (isContentEvent(event, attackStarted)) {
-                    const { execution, normalAttack, beginUntilTick, timeFactor } = event.payload;
-                    animation?.attacks.set(execution.host, execution);
+                } else if (isContentEvent(event, modeTransition)) {
                     animation?.cues.push({
-                        type: "ATTACK_STARTED",
-                        normalAttack,
-                        hasBegin: beginUntilTick !== null,
+                        type: "MODE_TRANSITION",
+                        mode: event.payload.mode,
+                        unitKey: unitKeyForId(event.payload.host.id),
+                        timeSeconds,
+                    });
+                } else if (
+                    isContentEvent(event, attackStarted) ||
+                    isContentEvent(event, actionStarted)
+                ) {
+                    const { execution, actionId, mode, variant, timeFactor } = event.payload;
+                    if (!animation) {
+                        break;
+                    }
+                    animation.attacks.set(execution.host, execution);
+                    const start = {
+                        actionId,
+                        mode,
+                        variant,
                         timeFactor,
                         unitKey: unitKeyForId(execution.host.id),
                         timeSeconds,
-                    });
+                    };
+                    animation.cues.push(
+                        isContentEvent(event, attackStarted)
+                            ? {
+                                  ...start,
+                                  type: "ATTACK_STARTED",
+                                  normalAttack: event.payload.normalAttack,
+                                  hasBegin: event.payload.beginUntilTick !== null,
+                              }
+                            : { ...start, type: "ACTION_STARTED" },
+                    );
                 } else if (isContentEvent(event, actionBodyStarted)) {
-                    const { execution, normalAttack, timeFactor } = event.payload;
+                    const { execution, actionId, normalAttack, timeFactor } = event.payload;
                     if (animation?.attacks.get(execution.host) === execution) {
                         animation.cues.push({
                             type: "ATTACK_BODY_STARTED",
+                            actionId,
                             normalAttack,
                             unitKey: unitKeyForId(execution.host.id),
                             timeSeconds,

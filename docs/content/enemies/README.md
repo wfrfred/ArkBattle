@@ -14,6 +14,12 @@
 | [逐火者余烬](../../../packages/battle/src/content/enemies/mechanics/ember.ts) | [逐火战士](act22side/dublinn-flamechaser.md)和[逐火护卫](act22side/dublinn-flamechaser-guard.md)共用次数生命复生，各自提供上限。 |
 | [禁锢与解放](../../../packages/battle/src/content/enemies/mechanics/confinement.ts) | [杰斯顿](act15d0/jesselton.md)在切形时解放其他单位。[囚犯](act15d0/prisoner.md)与[重犯](act15d0/recidivist.md)各自装配解放后的能力。 |
 
+## 行动与形态
+
+[Web 绑定表](../../../packages/web/README.md#敌人动作绑定)从原生能力引用生成。敌人只提供[战斗事实](../../architecture/event.md#content-event)。有目标的攻击由模板报告行动 ID 和时长因子，多种招式共用执行时在准备阶段提供 `variant`。例如[墓碑](act12d6/tombstone.md)把战斗已抽出的近战能力交给投影，播放不再次抽签。独立施法在实际开始时报告，单纯更新技力无需派发。
+
+多形态敌人通过 `mode` 读取已有行动、效果或属性贡献。模式键对应预制体的 UnitMode，未提供查询时使用第一模式。持续形态可随时重读，带独立过渡的切换另由业务报告。接入新分支时同步核对原生模式、行动及变体，并重新生成绑定表。
+
 ## 首发目录
 
 按 [PRTS 敌人导航](https://prts.wiki/w/模板:敌人导航)的首次登场分组，用[图鉴](../../../assets/arknights-game-data/zh_CN/gamedata/excel/enemy_handbook_table.json)编号和名称核对。首列链接源码目录，家族名链接备忘。[目录命名](../../architecture/api-conventions.md#内容命名与构造入口)沿用家族第一次登场的篇章。入口与候选来源按实际接入范围填写。

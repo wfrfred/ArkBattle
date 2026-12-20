@@ -162,3 +162,14 @@ def read_switches(root: Path) -> dict:
                     if event["key"] == 0 and "+SwitchMode" in actions:
                         result[template["templateKey"]] = json.loads(actions)
     return result
+
+
+def read_enemies(root: Path, prefabs: set[str]) -> dict:
+    scripts = _script_names(root)
+    result = {}
+    for path in sorted((root / "battle").glob("enm_pfb_*.ab")):
+        for row in _components(path, scripts, prefabs):
+            result.setdefault(row["path"].partition("/")[0], []).append(row)
+    if missing := prefabs - result.keys():
+        raise ValueError("Missing enemy prefabs: " + ", ".join(sorted(missing)))
+    return result

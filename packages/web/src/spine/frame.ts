@@ -3,6 +3,7 @@ import type { UnitLayer, WorldCoord } from "../scene/index.js";
 /** Presentation-only inputs. Neither the renderer nor the resource loader depends on Core. */
 export interface SpineUnitFrame {
     readonly unitKey: string;
+    readonly mode?: string | null;
     readonly skillId?: string | null;
     readonly skillStage?: number;
     readonly attackIntervalSeconds: number | null;
@@ -17,6 +18,15 @@ interface CueTiming {
     readonly timeSeconds: number;
 }
 
+interface ActionStartCue {
+    readonly actionId?: string;
+    readonly mode?: string | null;
+    readonly variant?: string | null;
+    readonly normalAttack?: boolean;
+    readonly hasBegin?: boolean;
+    readonly timeFactor?: number;
+}
+
 export type SpineCue = CueTiming &
     (
         | {
@@ -28,14 +38,12 @@ export type SpineCue = CueTiming &
                   | "SKILL_STARTUP_ENDED"
                   | "SKILL_ACTIVATED";
           }
-        | {
-              readonly type: "ATTACK_STARTED";
-              readonly normalAttack?: boolean;
-              readonly hasBegin?: boolean;
-              readonly timeFactor?: number;
-          }
+        | (ActionStartCue & { readonly type: "ATTACK_STARTED" })
+        | (ActionStartCue & { readonly type: "ACTION_STARTED" })
+        | { readonly type: "MODE_TRANSITION"; readonly mode: string }
         | {
               readonly type: "ATTACK_BODY_STARTED";
+              readonly actionId: string;
               readonly normalAttack: boolean;
               readonly timeFactor: number;
           }

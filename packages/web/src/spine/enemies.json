@@ -1,0 +1,5892 @@
+{
+    "enemy_10001_trslim": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_A",
+                "move": "Move_A",
+                "actions": {
+                    "start-run": {
+                        "body": "Skill_Begin"
+                    },
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    }
+                }
+            },
+            {
+                "name": "Run",
+                "idle": "Idle_B",
+                "move": "Move_B",
+                "die": "Die_B",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10003_trwlpl_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_Begin"
+                    }
+                }
+            },
+            {
+                "name": "Eat",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Attack_Die",
+                "actions": {
+                    "Eat": {
+                        "body": "Attack_Idle",
+                        "end": "Attack_End",
+                        "channel": true
+                    }
+                }
+            },
+            {
+                "name": "EatInit",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Attack_Die"
+            }
+        ]
+    },
+    "enemy_1000_gopro": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Run_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_1000_gopro_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Run_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_10018_sgrobh": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack1"
+                    }
+                }
+            },
+            {
+                "name": "Global",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack2"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1001_bigbo": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack2"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 0.44999998807907104
+        }
+    },
+    "enemy_10027_vtsk": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    },
+                    "MultiCombat": {
+                        "body": "Skill_2"
+                    },
+                    "melee": {
+                        "body": "Attack_A"
+                    },
+                    "Appear": {
+                        "body": "Skill_1"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10031_cnvsld": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10034_cnvsax": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die_1"
+            },
+            {
+                "name": "Attack",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die_1",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "fire": {
+                        "begin": "Skill_Begin",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1003_ncbow": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Combat"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.399999976158142
+        }
+    },
+    "enemy_10040_cnvbln": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_10042_prtrop": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_A",
+                "move": "Move",
+                "die": "Die_A",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10042_prtrop_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_A",
+                "move": "Move",
+                "die": "Die_A",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10043_sailor": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "M1",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10044_wintun": {
+        "modes": [
+            {
+                "name": "M1",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "M2",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    },
+                    "BlockedBoom": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10045_parrot": {
+        "modes": [
+            {
+                "name": "Fly",
+                "idle": "Idle_A",
+                "move": "Move_A",
+                "stun": "Stun",
+                "die": "Die_A"
+            },
+            {
+                "name": "Fly2",
+                "idle": "Idle_B",
+                "move": "Move_B",
+                "stun": "Stun",
+                "die": "Die_B"
+            },
+            {
+                "name": "Stun",
+                "idle": "Idle_A",
+                "move": "Move_A",
+                "stun": "Stun",
+                "die": "Stun_Die"
+            }
+        ]
+    },
+    "enemy_10054_cjhot": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1005_yokai": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1005_yokai_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1005_yokai_3": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10065_ftzlc": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "onfire": {
+                        "body": "1to2"
+                    }
+                }
+            },
+            {
+                "name": "OnFire",
+                "idle": "2_Idle",
+                "move": "2_Move",
+                "die": "2_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "2_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10067_ftsjc": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1006_shield": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1006_shield_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 0.6499999761581421
+        }
+    },
+    "enemy_1006_shield_3": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 0.6499999761581421
+        }
+    },
+    "enemy_10073_mpcar": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10077_mpbarr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "Spawn": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1007_slime": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_10081_mpplai": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "variants": {
+                    "AVENGER": {
+                        "body": "A_Die_B"
+                    },
+                    "GHOST": {
+                        "body": "A_Die_C"
+                    },
+                    "CASTER": {
+                        "body": "A_Die_D"
+                    }
+                }
+            },
+            {
+                "name": "ModeB",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "avenger": {
+                        "body": "B_Attack"
+                    },
+                    "caster": {
+                        "body": "B_Attack"
+                    }
+                }
+            },
+            {
+                "name": "MoveC",
+                "idle": "C_Idle",
+                "move": "C_Move",
+                "die": "C_Die"
+            },
+            {
+                "name": "ModeD",
+                "idle": "D_Idle",
+                "move": "D_Move",
+                "die": "D_Die",
+                "actions": {
+                    "avenger": {
+                        "body": "D_Attack"
+                    },
+                    "caster": {
+                        "body": "D_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10083_hlbird": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_10084_hlegle": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10085_hllevi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "roar": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10087_hlchgr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "sanctuary-swordsman/forever-enhance": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10094_crstf": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10097_crshd": {
+        "modes": [
+            {
+                "name": "Shield",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "Shield_Back",
+                "idle": "Idle",
+                "move": "Move_2",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_10098_crhro": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Stun",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Shooting",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Stun",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_2"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10099_crvln": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Shooting",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1009_lurker": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.100000023841858
+        }
+    },
+    "enemy_1010_demon": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "variants": {
+                    "OPENING": {
+                        "body": "Attack",
+                        "end": "Attack_Idle"
+                    },
+                    "FOLLOW_UP": {
+                        "body": "Attack_NoPre",
+                        "end": "Attack_Idle"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.25
+        }
+    },
+    "enemy_1010_demon_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "variants": {
+                    "OPENING": {
+                        "body": "Attack",
+                        "end": "Attack_Idle"
+                    },
+                    "FOLLOW_UP": {
+                        "body": "Attack_NoPre",
+                        "end": "Attack_Idle"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.25
+        }
+    },
+    "enemy_10112_ymgds": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10116_ymgtop": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "transition": "Skill_End",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "M1",
+                "idle": "Skill_Loop",
+                "move": "Skill_Loop",
+                "die": "Die",
+                "transition": "Skill_Begin"
+            }
+        ]
+    },
+    "enemy_10118_ymgprc": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "PowerAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10122_uacann_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10123_uareap": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "F_Idle",
+                "move": "F_Move",
+                "die": "F_Die",
+                "actions": {
+                    "melee": {
+                        "body": "F_Combat"
+                    },
+                    "ranged": {
+                        "body": "F_Attack"
+                    },
+                    "sky-projectile": {
+                        "body": "F_Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10124_uashld_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10127_rkmbst_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "A_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "A_Attack"
+                    }
+                }
+            },
+            {
+                "name": "M1",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10138_xdsnow": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Unbalanced",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die_2"
+            }
+        ]
+    },
+    "enemy_10141_xdpeng_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "switch": {
+                        "body": "Die_3"
+                    }
+                }
+            },
+            {
+                "name": "Speed",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2"
+            }
+        ]
+    },
+    "enemy_10146_nscola": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10147_nsbomb": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10156_mncrer": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_10159_mntrjn": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_10162_mnctpt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1017_defdrn": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_10196_ubba": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Warning",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1019_jshoot": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2999999523162842
+        }
+    },
+    "enemy_1019_jshoot_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2999999523162842
+        }
+    },
+    "enemy_1021_bslime": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 2.700000047683716
+        }
+    },
+    "enemy_10229_agactr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1023_jmage": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1025_reveng": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1026_aghost": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ],
+        "speeds": {
+            "Move": 0.8999999761581421
+        }
+    },
+    "enemy_1040_bombd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "boomb": {
+                        "body": "Attack",
+                        "end": "Idle_2"
+                    }
+                }
+            },
+            {
+                "name": "S1",
+                "idle": "Idle_2",
+                "move": "Move_Loop_2",
+                "die": "Die_2",
+                "actions": {
+                    "boomb": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1041_lazerd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1041_lazerd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1042_frostd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1043_zomsbr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Run_Loop": 0.8999999761581421
+        }
+    },
+    "enemy_1045_hammer": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "stuncombat": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 0.6000000238418579
+        }
+    },
+    "enemy_1045_hammer_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "stuncombat": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 0.6000000238418579
+        }
+    },
+    "enemy_1046_agent": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1050_lslime": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2000000476837158
+        }
+    },
+    "enemy_1061_zomshd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1062_rager_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1064_snsbr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1067_snslime": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 2.700000047683716
+        }
+    },
+    "enemy_1067_snslime_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 2.700000047683716
+        }
+    },
+    "enemy_1069_icebrk_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2999999523162842
+        }
+    },
+    "enemy_1071_dftman": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1072_dlancer": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1081_sotisd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1092_mdgint": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1103_wdkght_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Rage",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1104_lfkght": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Stun",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "AtkDesWeaken": {
+                        "body": "Skill_1"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Attack": 1.399999976158142
+        }
+    },
+    "enemy_1104_lfkght_3": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Stun",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "AtkDesWeaken": {
+                        "body": "Skill_1"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Attack": 1.399999976158142
+        }
+    },
+    "enemy_1111_ucommd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idile",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Combat"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1112_emppnt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1112_emppnt_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1116_liprr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle3",
+                "move": "Move3",
+                "die": "Die3",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack3"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle2",
+                "move": "Move2",
+                "die": "Die2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack2"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1116_liprr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle3",
+                "move": "Move3",
+                "die": "Die3",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack3"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle2",
+                "move": "Move2",
+                "die": "Die2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack2"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1118_lidbox_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_grey",
+                "move": "Move_grey",
+                "die": "Die_grey",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_grey"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle_orange",
+                "move": "Move_orange",
+                "die": "Die_orange",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_orange"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle_red",
+                "move": "Move_red",
+                "die": "Die_red",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_red"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1119_vofsd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle2",
+                "move": "Move2",
+                "die": "Die2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack2"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle3",
+                "move": "Move3",
+                "die": "Die3",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack3"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1121_lifbos": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_grey",
+                "move": "Move_grey",
+                "die": "Die_grey",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_grey"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle_orange",
+                "move": "Move_orange",
+                "die": "Die_orange",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_orange"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle_red",
+                "move": "Move_red",
+                "die": "Die_red",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_red"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1121_lifbos_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_grey",
+                "move": "Move_grey",
+                "die": "Die_grey",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_grey"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "Idle_orange",
+                "move": "Move_orange",
+                "die": "Die_orange",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_orange"
+                    }
+                }
+            },
+            {
+                "name": "L",
+                "idle": "Idle_red",
+                "move": "Move_red",
+                "die": "Die_red",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_red"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1131_sbeast": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2000000476837158
+        }
+    },
+    "enemy_1131_sbeast_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2000000476837158
+        }
+    },
+    "enemy_1132_sarchn": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1132_sarchn_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1133_harchn": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "SummonToken": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1133_harchn_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "SummonToken": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1148_dssbr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1148_dssbr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1158_divman": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle01",
+                "move": "Move01",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack01"
+                    }
+                }
+            },
+            {
+                "name": "Swim",
+                "idle": "Idle02",
+                "move": "Move02",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack02"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1160_hvyslr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "stuncombat": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1160_hvyslr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "stuncombat": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1161_tidmag": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1161_tidmag_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1162_magmot": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1165_duhond": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Run_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_1165_duhond_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Run_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Run_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_1166_dusbr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1166_dusbr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1168_dumage": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1168_dumage_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1169_duphlx": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1169_duphlx_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1170_dushld": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1170_dushld_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1172_dugago": {
+        "modes": [
+            {
+                "name": "Walk",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "ground-attack": {
+                        "body": "Attack"
+                    },
+                    "flying-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Stone",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "Fly",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "ground-attack": {
+                        "body": "Attack_2"
+                    },
+                    "flying-attack": {
+                        "body": "Attack_2"
+                    }
+                }
+            },
+            {
+                "name": "NoReborn",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1172_dugago_2": {
+        "modes": [
+            {
+                "name": "Walk",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "ground-attack": {
+                        "body": "Attack"
+                    },
+                    "flying-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Stone",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "Fly",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "ground-attack": {
+                        "body": "Attack_2"
+                    },
+                    "flying-attack": {
+                        "body": "Attack_2"
+                    }
+                }
+            },
+            {
+                "name": "NoReborn",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1174_duholy": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1174_duholy_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1175_dushdo_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1183_mlasrt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "PowerAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.2999999523162842
+        }
+    },
+    "enemy_1191_krgrg": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1191_krgrg_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1195_sfyin": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1195_sfyin_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1197_sfshu": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1197_sfshu_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1199_sfjin": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1203_sfhu": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "C_Idle",
+                "move": "C_Move",
+                "die": "C_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "C_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1203_sfhu_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "C_Idle",
+                "move": "C_Move",
+                "die": "C_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "C_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1207_sfji": {
+        "modes": [
+            {
+                "name": "PowerUp",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1207_sfji_2": {
+        "modes": [
+            {
+                "name": "PowerUp",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1209_sfden": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "InvisibleShield": {
+                        "body": "Skill"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1209_sfden_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "InvisibleShield": {
+                        "body": "Skill"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1210_msfden_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move"
+            }
+        ]
+    },
+    "enemy_1213_mtrsnp": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "combat": {
+                        "body": "Attack_2"
+                    },
+                    "headshot": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "HeadShot",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "combat": {
+                        "body": "Attack"
+                    },
+                    "headshot": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1216_cansld": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    },
+                    "headshot": {
+                        "body": "Attack_A"
+                    }
+                }
+            },
+            {
+                "name": "HeadShot",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    },
+                    "headshot": {
+                        "body": "Attack_B"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1219_mtrbty": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    },
+                    "headshot": {
+                        "body": "Attack_A"
+                    }
+                }
+            },
+            {
+                "name": "HeadShot",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    },
+                    "headshot": {
+                        "body": "Attack_B"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1222_dpvt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1222_dpvt_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1223_dmech": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1223_dmech_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1224_dsuply": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1224_dsuply_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1225_dkmage": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1225_dkmage_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1226_dklord": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1226_dklord_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1229_darmy": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1229_darmy_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1234_dsubrl": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1234_dsubrl_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1249_lysdb_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1251_lysyta": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1251_lysyta_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1252_lysytb_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1254_lypa_2": {
+        "modes": [
+            {
+                "name": "Normal",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "variants": [
+                            {
+                                "body": "Attack_A"
+                            },
+                            {
+                                "body": "Attack_B"
+                            }
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1267_nhpbr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "F_Idle",
+                "move": "F_Move",
+                "die": "F_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "F_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1267_nhpbr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "F_Idle",
+                "move": "F_Move",
+                "die": "F_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "F_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1270_nhstlk": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1270_nhstlk_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1272_nhtank": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "polluted-ranged-attack": {
+                        "body": "Attack"
+                    },
+                    "melee": {
+                        "body": "Attack2"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1272_nhtank_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "polluted-ranged-attack": {
+                        "body": "Attack"
+                    },
+                    "melee": {
+                        "body": "Attack2"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1273_stmgun_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "Cannon": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1275_dwlock_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "death-eye": {
+                        "begin": "Skill_Begin",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1283_sgkill": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1283_sgkill_2": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1288_duskls": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Prop",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Idle_2"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Attack": 1.399999976158142
+        }
+    },
+    "enemy_1288_duskls_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Prop",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Idle_2"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Attack": 1.399999976158142
+        }
+    },
+    "enemy_1292_duskld": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Prop",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Idle_2"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Attack": 1.399999976158142
+        }
+    },
+    "enemy_1299_ymkilr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1299_ymkilr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1302_ymtro_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "ClosedBus",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1305_mhslim": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1305_mhslim_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1309_mhboar_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1320_wdrrl_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "AOEAttack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1321_wdarft": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "BornBugs": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1325_cbgpro": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1325_cbgpro_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1328_cbjedi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1329_cbshld": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1329_cbshld_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1355_mrfly": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1355_mrfly_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1360_dfello": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Combat"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1361_dthrow": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "combat": {
+                        "body": "Attack"
+                    },
+                    "attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1361_dthrow_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "combat": {
+                        "body": "Attack"
+                    },
+                    "attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1362_dfat": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "StunAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1362_dfat_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "StunAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1363_spnshd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1373_ltnhor": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-hornist/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "remnant-hornist/double-shot": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Enthu",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-hornist/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1373_ltnhor_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-hornist/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "remnant-hornist/double-shot": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Enthu",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-hornist/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1375_ltnclr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Depressed",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1375_ltnclr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Depressed",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1376_ltndru": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-drummer/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "remnant-drummer/pulse": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Enthu",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-drummer/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1376_ltndru_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-drummer/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "remnant-drummer/pulse": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Enthu",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "remnant-drummer/combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1381_winman": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1381_winman_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1385_winbom": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "begin": "Attack_Begin",
+                        "body": "Attack_Loop",
+                        "end": "Attack_End",
+                        "channel": true
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "normal-attack": {
+                            "begin": "Skill_Down_Begin",
+                            "body": "Skill_Down_Loop",
+                            "end": "Skill_Down_End",
+                            "channel": true
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "normal-attack": {
+                            "begin": "Skill_Up_Begin",
+                            "body": "Skill_Up_Loop",
+                            "end": "Skill_Up_End",
+                            "channel": true
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1385_winbom_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "begin": "Attack_Begin",
+                        "body": "Attack_Loop",
+                        "end": "Attack_End",
+                        "channel": true
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "normal-attack": {
+                            "begin": "Skill_Down_Begin",
+                            "body": "Skill_Down_Loop",
+                            "end": "Skill_Down_End",
+                            "channel": true
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "normal-attack": {
+                            "begin": "Skill_Up_Begin",
+                            "body": "Skill_Up_Loop",
+                            "end": "Skill_Up_End",
+                            "channel": true
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1387_winshd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Burn",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1388_wingnt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "A_Die",
+                "actions": {
+                    "melee": {
+                        "body": "A_Attack"
+                    },
+                    "snowball": {
+                        "body": "A_Attack"
+                    }
+                }
+            },
+            {
+                "name": "Normal",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "melee": {
+                        "body": "B_Attack"
+                    },
+                    "snowball": {
+                        "body": "B_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1388_wingnt_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "A_Die",
+                "actions": {
+                    "melee": {
+                        "body": "A_Attack"
+                    },
+                    "snowball": {
+                        "body": "A_Attack"
+                    }
+                }
+            },
+            {
+                "name": "Normal",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "melee": {
+                        "body": "B_Attack"
+                    },
+                    "snowball": {
+                        "body": "B_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1389_winbab_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1401_pogpro_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1402_tgshd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1403_gunsho": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "cross-attack": {
+                        "body": "Skill"
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "body": "Skill_Down"
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "body": "Skill_Up"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1403_gunsho_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "cross-attack": {
+                        "body": "Skill"
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "body": "Skill_Down"
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "body": "Skill_Up"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1404_msnip": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "cross-attack": {
+                        "begin": "Skill_Begin",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "begin": "Skill_Begin_Down",
+                            "body": "Skill_Loop_Down",
+                            "end": "Skill_End_Down",
+                            "channel": true
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-attack": {
+                            "begin": "Skill_Begin_Up",
+                            "body": "Skill_Loop_Up",
+                            "end": "Skill_End_Up",
+                            "channel": true
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1406_chghmr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1407_hummbd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1409_bdguad_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "cross-bomb": {
+                        "body": "Skill_1"
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-bomb": {
+                            "body": "Skill_1_Down"
+                        }
+                    }
+                },
+                "up": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "melee": {
+                            "body": "Attack"
+                        },
+                        "cross-bomb": {
+                            "body": "Skill_1_Up"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1413_mmstck": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1415_mmkabi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die_1",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Stun",
+                "idle": "Skill_Loop",
+                "move": "Move",
+                "die": "Die_1"
+            }
+        ]
+    },
+    "enemy_1422_lrsldr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Originium",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1422_lrsldr_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Originium",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1424_lrboom": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1425_lrcmra": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_1",
+                "move": "Move_1",
+                "die": "Die_1",
+                "actions": {
+                    "physical": {
+                        "body": "Attack_1"
+                    },
+                    "arts": {
+                        "body": "Attack_1"
+                    },
+                    "triggerAnim": {
+                        "body": "Skill"
+                    }
+                }
+            },
+            {
+                "name": "Originium",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "physical": {
+                        "body": "Attack_2"
+                    },
+                    "arts": {
+                        "body": "Attack_2"
+                    },
+                    "triggerAnim": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1425_lrcmra_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_1",
+                "move": "Move_1",
+                "die": "Die_1",
+                "actions": {
+                    "physical": {
+                        "body": "Attack_1"
+                    },
+                    "arts": {
+                        "body": "Attack_1"
+                    },
+                    "triggerAnim": {
+                        "body": "Skill"
+                    }
+                }
+            },
+            {
+                "name": "Originium",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "die": "Die_2",
+                "actions": {
+                    "physical": {
+                        "body": "Attack_2"
+                    },
+                    "arts": {
+                        "body": "Attack_2"
+                    },
+                    "triggerAnim": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1427_lrnazg": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Originium",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1428_lrsoul": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1429_lrwzrd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "Laser": {
+                        "begin": "Skill_Begin",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1429_lrwzrd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "Laser": {
+                        "begin": "Skill_Begin",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1430_lrrook": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1431_lrmzrd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "summonFireball": {
+                        "body": "Skill"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1431_lrmzrd_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "summonFireball": {
+                        "body": "Skill"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1433_dsbasi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1433_dsbasi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1435_dsflys": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1436_dsdivi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "split": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1436_dsdivi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "split": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1437_dsfull": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1437_dsfull_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1438_dspred": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "execute-shell": {
+                        "body": "Skill"
+                    }
+                }
+            },
+            {
+                "name": "1",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1439_dslntf": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "1",
+                "idle": "Skill_Idle",
+                "move": "Skill_Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Skill_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1439_dslntf_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "1",
+                "idle": "Skill_Idle",
+                "move": "Skill_Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Skill_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1500_skulsr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_02",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Combat_NoPre",
+                        "end": "Combat_End"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Ignite",
+                "idle": "Idle",
+                "move": "Move_01",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Combat_NoPre",
+                        "end": "Combat_End"
+                    },
+                    "ranged": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1501_demonk": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move_Loop": 1.2000000476837158
+        }
+    },
+    "enemy_1502_crowns": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.8329999446868896
+        }
+    },
+    "enemy_1504_cqbw": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Die_2",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "C4": {
+                        "body": "Skill"
+                    }
+                }
+            },
+            {
+                "name": "T1",
+                "idle": "Idle",
+                "move": "Move",
+                "stun": "Die_2",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "C4": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.7000000476837158
+        }
+    },
+    "enemy_1509_mousek": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "DriftSand": {
+                        "body": "Skill_1"
+                    },
+                    "SandStorm": {
+                        "body": "Skill_2"
+                    }
+                }
+            },
+            {
+                "name": "NoShield",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "DriftSand": {
+                        "body": "Skill_1"
+                    },
+                    "SandStorm": {
+                        "body": "Skill_2"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 1.7000000476837158
+        }
+    },
+    "enemy_1512_mcmstr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle_1",
+                "move": "Move_1",
+                "stun": "Stun_1",
+                "die": "Die",
+                "actions": {
+                    "ranged-attack": {
+                        "body": "Attack_2"
+                    },
+                    "normal-attack": {
+                        "body": "Attack_1"
+                    },
+                    "cuttree": {
+                        "body": "Skill"
+                    }
+                },
+                "down": {
+                    "idle": "Idle_1",
+                    "move": "Move_1",
+                    "stun": "Stun_1",
+                    "die": "Die",
+                    "actions": {
+                        "ranged-attack": {
+                            "body": "Attack_2_Down"
+                        },
+                        "normal-attack": {
+                            "body": "Attack_1_Down"
+                        },
+                        "cuttree": {
+                            "body": "Skill_Down"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Bird",
+                "idle": "Idle_2",
+                "move": "Move_2",
+                "stun": "Stun_2",
+                "die": "Die"
+            }
+        ]
+    },
+    "enemy_1513_dekght": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "ChargeAttack": {
+                        "begin": "Skill_Start",
+                        "body": "Skill_Loop",
+                        "end": "Skill_End",
+                        "channel": true
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1513_dekght_2": {
+        "modes": [
+            {
+                "name": "Mode",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "TripleAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ],
+        "speeds": {
+            "Move": 0.75
+        }
+    },
+    "enemy_1516_jakill": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "C1_Idle",
+                "move": "C1_Move",
+                "die": "C2_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "C1_Attack"
+                    }
+                },
+                "variants": {
+                    "jesselton/charged-strike": {
+                        "body": "C1_Skill"
+                    }
+                }
+            },
+            {
+                "name": "R",
+                "idle": "C2_Idle",
+                "move": "C2_Move",
+                "die": "C2_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "C2_Attack"
+                    }
+                },
+                "variants": {
+                    "jesselton/charged-strike": {
+                        "body": "C2_Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1517_xi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_01"
+                    },
+                    "CrossAttack": {
+                        "body": "Skill_01"
+                    },
+                    "ShieldBurst": {
+                        "body": "Skill_02_Loop",
+                        "end": "Skill_02_End",
+                        "channel": true
+                    }
+                }
+            },
+            {
+                "name": "Reborn",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_02"
+                    },
+                    "CrossAttack": {
+                        "body": "Skill_01_02"
+                    },
+                    "ShieldBurstReborn": {
+                        "body": "Skill_02_Loop",
+                        "end": "Skill_02_End",
+                        "channel": true
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1525_blkswb": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "A_Attack"
+                    },
+                    "CircleAttack": {
+                        "body": "A_Skill2"
+                    }
+                }
+            },
+            {
+                "name": "Reborn",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    },
+                    "CircleAttack2": {
+                        "body": "B_Skill2"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1535_wlfmster": {
+        "modes": [
+            {
+                "name": "M1",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "A_revive_1",
+                "actions": {
+                    "normal-attack": {
+                        "body": "A_Attack"
+                    },
+                    "FearCage": {
+                        "begin": "A_Skill_Begin",
+                        "body": "A_Skill_Loop",
+                        "end": "A_Skill_End",
+                        "channel": true
+                    }
+                }
+            },
+            {
+                "name": "M2",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    },
+                    "WildCalling": {
+                        "begin": "B_Skill_Begin",
+                        "body": "B_Skill_Loop",
+                        "end": "B_Skill_End",
+                        "channel": true
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_1539_reid": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "Rush": {
+                        "body": "Skill_Begin"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Default_Rush",
+                "idle": "Idle",
+                "move": "Skill_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Reborn",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "Rush": {
+                        "body": "Skill_Begin"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Reborn_Rush",
+                "idle": "Idle",
+                "move": "Skill_Loop",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2001_duckmi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "Run",
+                "idle": "Idle",
+                "move": "Run",
+                "die": "Die"
+            }
+        ],
+        "speeds": {
+            "Move": 0.699999988079071
+        }
+    },
+    "enemy_2001_duckmi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die"
+            },
+            {
+                "name": "Run",
+                "idle": "Idle",
+                "move": "Run",
+                "die": "Die"
+            }
+        ],
+        "speeds": {
+            "Move": 0.699999988079071
+        }
+    },
+    "enemy_2002_bearmi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2002_bearmi_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2003_rockman": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack"
+                    },
+                    "StunAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2004_balloon": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move_01",
+                "die": "Die_01",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            },
+            {
+                "name": "Fly",
+                "idle": "Idle",
+                "move": "Move_02",
+                "die": "Die_02"
+            }
+        ]
+    },
+    "enemy_2005_axetro": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Attack_2"
+                    },
+                    "ranged": {
+                        "body": "Attack_1"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2008_flking": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "ranged-attack": {
+                        "body": "Attack_1"
+                    },
+                    "refreshshield": {
+                        "body": "Skill"
+                    }
+                },
+                "variants": {
+                    "Combat1": {
+                        "body": "Attack_3"
+                    },
+                    "Combat2": {
+                        "body": "Attack_2"
+                    }
+                }
+            },
+            {
+                "name": "Ignite",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "ranged-attack": {
+                        "body": "Attack_1"
+                    },
+                    "refreshshield": {
+                        "body": "Skill"
+                    }
+                },
+                "variants": {
+                    "Combat1": {
+                        "body": "Attack_3"
+                    },
+                    "Combat2": {
+                        "body": "Attack_2"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2009_csaudc": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2021_syfish": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2025_syufo": {
+        "modes": [
+            {
+                "name": "Fly",
+                "idle": "Idle_01",
+                "move": "Move_01",
+                "stun": "Die_01",
+                "die": "Die_01",
+                "actions": {
+                    "flight-attack": {
+                        "body": "Attack_01"
+                    },
+                    "normal-attack": {
+                        "body": "Attack_01"
+                    }
+                }
+            },
+            {
+                "name": "Normal",
+                "idle": "Idle_02",
+                "move": "Move_02",
+                "stun": "Die_01",
+                "die": "Die_02",
+                "actions": {
+                    "flight-attack": {
+                        "body": "Attack_02"
+                    },
+                    "normal-attack": {
+                        "body": "Attack_02"
+                    },
+                    "RecoverAnim": {
+                        "body": "Change"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2034_sythef": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2034_sythef_2": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2048_smgrd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "melee": {
+                        "body": "Combat"
+                    },
+                    "attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2050_smsha": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    },
+                    "ChainBuff": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2052_smgia": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "variants": {
+                    "StunAttack": {
+                        "body": "Skill"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2085_skzjxd": {
+        "modes": [
+            {
+                "name": "Shield",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "show": {
+                        "body": "Special"
+                    }
+                }
+            },
+            {
+                "name": "Shield_Back",
+                "idle": "Idle",
+                "move": "Move_2",
+                "die": "Die",
+                "actions": {
+                    "show": {
+                        "body": "Special"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2085_skzjxd_2": {
+        "modes": [
+            {
+                "name": "Shield",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "show": {
+                        "body": "Special"
+                    }
+                }
+            },
+            {
+                "name": "Shield_Back",
+                "idle": "Idle",
+                "move": "Move_2",
+                "die": "Die",
+                "actions": {
+                    "show": {
+                        "body": "Special"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2124_dyjsfg": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "CombatAoe": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_2135_shkrbt": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9006_actoxi": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9007_acelem": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "transition": "Start"
+            },
+            {
+                "name": "Parasitic",
+                "idle": "Idle_2",
+                "move": "Move",
+                "die": "Die",
+                "transition": "Parasitic"
+            }
+        ]
+    },
+    "enemy_9008_acbunn": {
+        "modes": [
+            {
+                "name": "Horror",
+                "idle": "Idle_A",
+                "move": "Move_A",
+                "die": "Die_A",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    }
+                }
+            },
+            {
+                "name": "Cute",
+                "idle": "Idle_B",
+                "move": "Move_B",
+                "die": "Die_B",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9009_acfort": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "FireWeapon": {
+                        "body": "Skill_2"
+                    },
+                    "KillOthers": {
+                        "begin": "Skill_1_Begin",
+                        "body": "Skill_1_Loop",
+                        "end": "Skill_1_End",
+                        "channel": true
+                    },
+                    "combat": {
+                        "body": "Attack"
+                    },
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9010_acpupp": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "A_Attack"
+                    }
+                }
+            },
+            {
+                "name": "Prop",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die"
+            }
+        ]
+    },
+    "enemy_9011_acrefr": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "A_Idle",
+                "move": "A_Move",
+                "actions": {
+                    "normal-attack": {
+                        "body": "A_Attack"
+                    }
+                }
+            },
+            {
+                "name": "NoRef",
+                "idle": "B_Idle",
+                "move": "B_Move",
+                "die": "B_Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "B_Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9023_acdums": {
+        "modes": [
+            {
+                "name": "Passion",
+                "idle": "Idle_A",
+                "move": "Move_A",
+                "die": "Die_A",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    }
+                },
+                "variants": {
+                    "PassionSkill": {
+                        "body": "Skill_A"
+                    },
+                    "DepassionSkill": {
+                        "body": "Skill_B"
+                    }
+                }
+            },
+            {
+                "name": "Depression",
+                "idle": "Idle_B",
+                "move": "Move_B",
+                "die": "Die_B",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_B"
+                    }
+                },
+                "variants": {
+                    "PassionSkill": {
+                        "body": "Skill_A"
+                    },
+                    "DepassionSkill": {
+                        "body": "Skill_B"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9030_acpara": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9031_acrefd": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9034_acblk": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                },
+                "down": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die",
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_Down"
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9039_acrefm": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack"
+                    }
+                }
+            }
+        ]
+    },
+    "enemy_9040_accrit": {
+        "modes": [
+            {
+                "name": "Default",
+                "idle": "Idle",
+                "move": "Move",
+                "die": "Die",
+                "actions": {
+                    "normal-attack": {
+                        "body": "Attack_A"
+                    },
+                    "Critical": {
+                        "body": "Attack_B"
+                    }
+                }
+            }
+        ]
+    }
+}

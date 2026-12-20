@@ -2,6 +2,7 @@ import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { currentAttack } from "arkbattle/content/common/actions/attack.js";
 import { currentSkillStage } from "arkbattle/content/common/actions/event.js";
+import { currentMode } from "arkbattle/content/common/mode.js";
 import { all as allUnits, ref } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
@@ -26,8 +27,10 @@ export function projectSpineUnits(
         }
         const skill = hasSkill(unit) ? unit.skill : null;
         const skillId = skill?.definition.id ?? null;
+        const mode = currentMode(current, unit);
         result.push({
             unitKey: unitKeyForId(unit.ref.id),
+            ...(mode !== null && { mode }),
             attackIntervalSeconds: hasAction(unit)
                 ? resolveAttackPeriod(unit) / TICKS_PER_SECOND
                 : null,

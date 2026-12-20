@@ -100,7 +100,15 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     let events = emitContentEvent({ ...next, events: [] }, skillStartupStarted, { execution: startup });
     events = { ...events, events: [...events.events, { type: "SKILL_ACTIVATED", activation, skillId, position, tick }] };
     events = emitContentEvent(events, skillStartupEnded, { execution: startup });
-    events = emitContentEvent(events, attackStarted, { execution, target: operator.ref, normalAttack: true, beginUntilTick: null, timeFactor: 1 });
+    const action = { actionId: "attack", mode: null, variant: null };
+    events = emitContentEvent(events, attackStarted, {
+        ...action,
+        execution,
+        target: operator.ref,
+        normalAttack: true,
+        beginUntilTick: null,
+        timeFactor: 1,
+    });
     events = emitContentEvent(events, defineContentEvent(attackStarted.id), {});
     events = { ...events, events: [...events.events,
         { type: "ACTION_RELEASED", execution, triggerIndex: 0, tick },
@@ -116,7 +124,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
             { type: "SKILL_STARTUP_STARTED" },
             { type: "SKILL_ACTIVATED" },
             { type: "SKILL_STARTUP_ENDED" },
-            { type: "ATTACK_STARTED", normalAttack: true, hasBegin: false, timeFactor: 1 },
+            { type: "ATTACK_STARTED", ...action, normalAttack: true, hasBegin: false, timeFactor: 1 },
             { type: "SKILL_ENDED", end: "FINISHED" },
             { type: "ACTION_CANCELLED" },
         ].map((cue) => ({ ...cue, unitKey, timeSeconds: eventTime }))
