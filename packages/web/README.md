@@ -144,6 +144,8 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 - 弹道特效实例创建成功后，在其存活期间由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解、扭曲、权重和叠乘图保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
+- [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)同时供本地素材构建和 `projectUnitAppearance` 使用。已核实由常驻特效构成本体的单位在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。同一实例同一预制体只绘制一次，单位消失或离场时回收。
+- `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
 - `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使弹道在发射当 Tick 就结束，也能从结束事件恢复弹道 ID 和定义 ID。各次接触保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
 

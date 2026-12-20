@@ -93,6 +93,7 @@ export interface UnitSnapshot {
     readonly hp: HpView | null;
     readonly skill: SkillView | null;
     readonly ep: EpView | null;
+    readonly bodyEffect?: string;
     readonly loopEffects?: readonly string[];
     readonly statuses: readonly UnitStatus[];
     readonly draggable: boolean;

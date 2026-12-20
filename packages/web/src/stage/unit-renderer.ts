@@ -30,6 +30,7 @@ export interface UnitRenderer extends UnitMounts {
         /** Camera-aware bodies may orient their meshes without owning a camera. */
         camera?: THREE.Camera,
     ): void;
+    hideBodyMarker?(key: string): void;
     pickUnit(raycaster: THREE.Raycaster): string | null;
     headHeightOffset(unit: UnitView): number;
     /** Optional camera-aware HUD anchor for screen-facing visual bodies. */
@@ -207,19 +208,17 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 if (alternate !== null) {
                     visual.bodyGroup.add(alternate);
                 }
-                visual.bodyMesh.visible = alternate === null;
-                visual.headMesh.visible =
-                    alternate === null && !isStaticDeviceKind(unit.visualKind);
             }
+            const figure = alternate === null && !unit.bodyEffect;
+            visual.bodyMesh.visible = figure;
+            visual.headMesh.visible = figure && !isStaticDeviceKind(unit.visualKind);
 
             const baseY =
                 unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
                 supportLift(unit, this.supportTiles);
             const facingAngle = directionAngleY(unit.deployDirection, unit.horizontalFacing);
             const lunge =
-                alternate === null && unit.attackPulse > 0
-                    ? Math.sin(unit.attackPulse * Math.PI) * 0.16
-                    : 0;
+                figure && unit.attackPulse > 0 ? Math.sin(unit.attackPulse * Math.PI) * 0.16 : 0;
 
             visual.root.position.set(
                 unit.position[0] + Math.cos(facingAngle) * lunge,
@@ -234,7 +233,7 @@ export class TacticalUnitRenderer implements UnitRenderer {
                 visual.bodyGroup.position.copy(FIGURE_OFFSET);
             } else {
                 const bob =
-                    alternate !== null || isStaticDeviceKind(unit.visualKind)
+                    !figure || isStaticDeviceKind(unit.visualKind)
                         ? 0
                         : Math.sin(visual.phase) * (unit.layer === "AIR" ? 0.06 : 0.02);
                 visual.bodyGroup.position.set(0, bob, 0);
@@ -244,8 +243,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
             visual.root.visible = unit.present;
             const ghost = unit.preview === "GHOST";
             visual.hitProxy.visible = unit.present && !ghost;
-            visual.baseRing.visible = !ghost;
-            visual.chevron.visible = !ghost && !isStaticDeviceKind(unit.visualKind);
+            visual.baseRing.visible = !ghost || !!unit.bodyEffect;
+            visual.chevron.visible =
+                !ghost && !unit.bodyEffect && !isStaticDeviceKind(unit.visualKind);
             if (!unit.present) {
                 continue;
             }
@@ -303,6 +303,13 @@ export class TacticalUnitRenderer implements UnitRenderer {
             if (!activeKeys.has(key)) {
                 this.removeVisual(key, visual);
             }
+        }
+    }
+
+    hideBodyMarker(key: string): void {
+        const visual = this.visuals.get(key);
+        if (visual) {
+            visual.baseRing.visible = false;
         }
     }
 

@@ -25,6 +25,10 @@ interface PendingHit {
 
 const MAX_EFFECTS = 160;
 
+function unitLoopKey(key: string, effect: string): string {
+    return `unit-loop:${key.length}:${key}:${effect}`;
+}
+
 function unitRoot(unit: UnitAnchor, baseY: number): Root {
     // Unit prefabs are authored upright with their origin at the feet.
     return {
@@ -72,6 +76,7 @@ function advance(instance: FxInstance, dt: number): void {
 
 export class FxRenderer implements EffectRenderer {
     readonly group = new THREE.Group();
+    readonly drawnBodies = new Set<string>();
     private readonly assets: FxAssets;
     private readonly live = new Map<FxInstance, { id: string; drawn: boolean }>();
     private readonly failed = new Set<string>();
@@ -141,12 +146,21 @@ export class FxRenderer implements EffectRenderer {
             unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
             supportLift(unit, (supports ??= supportTileKeys(scene.units)));
         for (const unit of scene.units) {
-            if (!unit.present || unit.preview || !unit.loopEffects?.length) {
+            if (!unit.present || unit.preview || (!unit.bodyEffect && !unit.loopEffects?.length)) {
                 continue;
             }
             const root = unitRoot(unit, baseY(unit));
-            for (const id of unit.loopEffects) {
-                const key = `unit-loop:${unit.key.length}:${unit.key}:${id}`;
+            if (unit.bodyEffect) {
+                this.attach(
+                    next,
+                    unitLoopKey(unit.key, unit.bodyEffect),
+                    unit.bodyEffect,
+                    "loop",
+                    root,
+                );
+            }
+            for (const id of unit.loopEffects ?? []) {
+                const key = unitLoopKey(unit.key, id);
                 if (!next.has(key)) {
                     this.attach(next, key, id, "loop", root);
                 }
@@ -194,6 +208,15 @@ export class FxRenderer implements EffectRenderer {
             this.live.delete(instance);
         }
 
+        this.drawnBodies.clear();
+        for (const unit of scene.units) {
+            if (unit.bodyEffect) {
+                const body = next.get(unitLoopKey(unit.key, unit.bodyEffect));
+                if (body && this.live.has(body)) {
+                    this.drawnBodies.add(unit.key);
+                }
+            }
+        }
         const claimed = new Set<string>();
         for (const shot of shots) {
             const instance = this.attached.get(shot.key);
@@ -338,6 +361,7 @@ export class FxRenderer implements EffectRenderer {
         this.group.clear();
         this.live.clear();
         this.attached.clear();
+        this.drawnBodies.clear();
         this.pending = [];
         this.lastImpacts = undefined;
     }

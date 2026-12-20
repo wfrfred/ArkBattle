@@ -55,6 +55,7 @@ import {
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles, resolveTarget } from "arkbattle/core/projectile/index.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
+import { unitBodies } from "../fx/bindings.js";
 import type { ContentPresentation } from "./events.js";
 import { displayAmount } from "./amount.js";
 import type {
@@ -126,10 +127,12 @@ function unitRole(definition: UnitDefinition): UnitRole {
 
 export function projectUnitAppearance(
     definition: UnitDefinition,
-): Pick<UnitSnapshot, "role" | "visualKind" | "profession" | "rank"> {
+): Pick<UnitSnapshot, "role" | "visualKind" | "profession" | "rank" | "bodyEffect"> {
     const role = unitRole(definition);
+    const bodyEffect = unitBodies.get(definition.id);
     return {
         role,
+        ...(bodyEffect && { bodyEffect }),
         visualKind: role === "DEVICE" ? (DEVICE_VISUAL_KINDS[definition.id] ?? "DEVICE") : role,
         profession:
             role === "OPERATOR" && hasProfessionDefinition(definition)

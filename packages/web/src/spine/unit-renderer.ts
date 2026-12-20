@@ -224,7 +224,7 @@ export class SpineUnitRenderer implements UnitRenderer {
             frame?.units.map((unit) => [unit.unitKey, unit]),
         );
         for (const unit of present.values()) {
-            const resource = modelFor(this.resources!, unit);
+            const resource = unit.bodyEffect ? undefined : modelFor(this.resources!, unit);
             const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);
             if (
@@ -332,6 +332,10 @@ export class SpineUnitRenderer implements UnitRenderer {
         }
         this.shell.sync(units, surfaceHeightAt, dtSeconds);
         this.runtime!.render(camera);
+    }
+
+    hideBodyMarker(key: string): void {
+        this.shell.hideBodyMarker(key);
     }
 
     pickUnit(raycaster: THREE.Raycaster): string | null {

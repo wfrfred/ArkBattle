@@ -23,7 +23,7 @@ const texture = {
 test("FX serves selected prefabs and original textures with relative URLs", async (t) => {
     const { root, fx } = fixture(t);
     const prefabs = {};
-    for (const id of ["grass", "impact", "trail", "unused"]) {
+    for (const id of ["grass", "impact", "trail", "sbell2_tile_frozen", "sbell2_tile_defrost", "unused"]) {
         prefabs[id] = { file: `prefabs/${id}.json` };
         put(fx, prefabs[id].file, "{}");
     }
@@ -78,6 +78,7 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
         tiles: { GRASSLAND: "grass" },
         hits: { PHYSICAL: "impact" },
         projectiles: { arrow: "trail", burst: "impact" },
+        unitEffects: { token_10058_sbell2_icetgt: ["sbell2_tile_frozen"] },
         unitProjectiles: { char_a: ["arrow"], char_b: ["arrow"], enemy_a: ["arrow"], enemy_a_2: ["burst"] },
         skillProjectiles: {
             skchr_a_1: ["arrow", "burst"], skchr_a_2: ["burst"],
@@ -87,6 +88,7 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
             grass: "prefabs/grass.json",
             impact: "prefabs/impact.json",
             trail: "prefabs/trail.json",
+            sbell2_tile_frozen: "prefabs/sbell2_tile_frozen.json",
         },
         textures: { a: { ...texture, file: "tex/a%20b.webp" } },
     });

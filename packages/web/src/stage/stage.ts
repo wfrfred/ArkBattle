@@ -11,6 +11,8 @@ import { TacticalUnitRenderer, type UnitMounts, type UnitRenderer } from "./unit
 
 export interface EffectRenderer {
     readonly group: THREE.Group;
+    /** Unit keys whose body effects were drawn by the most recent sync. */
+    readonly drawnBodies?: ReadonlySet<string>;
     /** Return projectile keys that suppress fallback meshes, including during delays and trail startup. */
     sync(
         scene: BoardScene,
@@ -152,6 +154,7 @@ export class BoardStage {
             camera,
             this.unitRenderer,
         );
+        this.effects?.drawnBodies?.forEach((key) => this.unitRenderer.hideBodyMarker?.(key));
         this.overlays.sync(
             scene.overlay,
             scene.units,

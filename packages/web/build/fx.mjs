@@ -1,3 +1,4 @@
+import { unitBodies } from "../dist/lib/fx-bindings.js";
 import {
     directory,
     fileWithin,
@@ -147,6 +148,9 @@ export function createLocalFxAssets(mediaRoot) {
         if (ids.length) projectileHits.set(key, ids);
     }
     const unitEffects = new Map();
+    for (const [unit, body] of unitBodies) {
+        if (selectPrefab(body)) unitEffects.set(unit, [body]);
+    }
     const shield = list(index.units?.char_311_mudrok?.talents?.[1]?.effects).filter(selectPrefab);
     if (shield.length) unitEffects.set("char_311_mudrok", shield);
 

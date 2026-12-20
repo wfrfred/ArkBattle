@@ -42,8 +42,8 @@
         "test:only": "node --test test/*.test.mjs",
         "lint": "eslint src --max-warnings=0",
         "typecheck": "tsc -p tsconfig.json --noEmit",
-        "format": "prettier --write src build ../../assets/spine-bindings \"*.mjs\" vite.config.ts package.json tsconfig.json",
-        "format:check": "prettier --check src build ../../assets/spine-bindings \"*.mjs\" vite.config.ts package.json tsconfig.json",
+        "format": "prettier --write src build ../../assets/{spine,fx}-bindings \"*.mjs\" vite.config.ts package.json tsconfig.json",
+        "format:check": "prettier --check src build ../../assets/{spine,fx}-bindings \"*.mjs\" vite.config.ts package.json tsconfig.json",
         "check": "npm test && npm run lint && npm run format:check"
     },
     "peerDependencies": {

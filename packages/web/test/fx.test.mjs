@@ -4,7 +4,8 @@ import { setImmediate } from "node:timers/promises";
 import * as THREE from "three";
 import { BoardPresentation, EMPTY_OVERLAY } from "arkbattle-web";
 import { FxRenderer } from "arkbattle-web/fx";
-import { extractSceneEvents } from "arkbattle-web/integration";
+import { SpineUnitRenderer } from "arkbattle-web/spine";
+import { extractSceneEvents, projectUnitAppearance } from "arkbattle-web/integration";
 import { step } from "arkbattle/core/battle/index.js";
 import { relocate, remove, setPosition, update } from "arkbattle/core/unit/index.js";
 import { appear, disappear } from "arkbattle/core/unit/capability/presence/index.js";
@@ -54,9 +55,13 @@ test("the last jump bounds interpolation only in its own interval", () => {
 function fixture(t, projectile = {}) {
     const manifest = {
         meshes: { shield: "shield.json" },
-        unitEffects: { guard: ["shield1", "shield2", "flash"] },
+        unitEffects: { guard: ["shield1", "shield2", "flash"], token_10039_ulpia_block: ["token_ulpia_buff_01"] },
         projectileHits: { shell: ["flash", "tile"], bomb: ["other"] },
-        prefabs: { shield1: "one.json", shield2: "two.json", flash: "flash.json", tile: "tile.json", shot: "shot.json", burst: "burst.json", other: "other.json", trail: "trail.json" },
+        prefabs: {
+            shield1: "one.json", shield2: "two.json", flash: "flash.json", tile: "tile.json",
+            shot: "shot.json", burst: "burst.json", other: "other.json", trail: "trail.json",
+            token_ulpia_buff_01: "two.json",
+        },
         tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other", dart: "trail" }, hits: { HEAL: "burst" },
         unitProjectiles: { caster: ["bomb"], gunner: ["shell"], scout: ["dart"] }, skillProjectiles: { s2: ["arrow"] },
         textures: { white: { file: "white.webp", wrapU: "repeat", wrapV: "repeat" } },
@@ -253,6 +258,45 @@ test("ground and unit contacts preserve order, sampled anchors and independent H
     assert.deepEqual([vertex(0).getX(0), vertex(0).getY(0), vertex(0).getZ(0)], [3, 0.5, -2]);
     assert.equal(vertex(3).getX(0), 1.75);
     assert.equal(vertex(5).getX(0), 1.75);
+});
+
+test("an effect body replaces its ground marker without losing selection or leaking across removal", async t => {
+    const fx = fixture(t);
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "https://spine.invalid/",
+        loadResources: async () => { throw new Error("no models"); },
+    });
+    t.after(() => renderer.dispose());
+    const definitionId = "token_10039_ulpia_block";
+    const unit = {
+        ...projectUnitAppearance({ id: definitionId, profession: { base: "TOKEN" } }),
+        key: "unit:1", definitionId, present: true, position: [2, 1], statuses: [],
+        side: "ALLY", skill: null, layer: "GROUND", hitFlash: 0, attackPulse: 0,
+    };
+    const visible = () => {
+        const meshes = [];
+        renderer.group.traverseVisible(node => {
+            if (node.isMesh && node.material.visible) meshes.push(node.geometry.type);
+        });
+        return meshes;
+    };
+    const camera = new THREE.PerspectiveCamera();
+    const draw = units => {
+        renderer.sync(units, () => 0, 0, camera);
+        fx.sync({ tick: 1, alpha: 0, units, map: { tiles: [] } }, [], () => 0, camera);
+        for (const key of fx.drawnBodies) renderer.hideBodyMarker(key);
+    };
+    draw([unit]);
+    assert.deepEqual(visible(), ["RingGeometry"]);
+    await fx.preload({ unitIds: [definitionId], skillIds: [], terrains: [] });
+    draw([unit]);
+    assert.deepEqual(visible(), []);
+    assert.equal(fx.group.children.length, 1);
+    renderer.group.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster(new THREE.Vector3(2, 3, -1), new THREE.Vector3(0, -1, 0));
+    assert.equal(renderer.pickUnit(ray), unit.key);
+    draw([]);
+    assert.equal(fx.group.children.length, 0);
 });
 
 test("cold snapshots restore multiple distinct loops, reuse survivors and remove stale layers", async t => {
