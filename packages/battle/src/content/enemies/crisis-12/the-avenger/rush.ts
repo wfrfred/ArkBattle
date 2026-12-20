@@ -21,14 +21,22 @@ import type { Parameters } from "./parameters.js";
 type Host = route.Route & Sided;
 
 function rushRoute(self: Unit & Host) {
-    const context = route.activeContext(self);
+    const context = route.ordinaryContext(self);
+    if (context.ref !== route.activeContext(self).ref) {
+        return null;
+    }
 
     return context.plan.checkpoints.some((cp) => cp.type === "GOTO") ? null : context;
 }
 
 function select(battle: BattleState, self: Unit & Host, radius: number) {
+    const context = rushRoute(self);
+    if (context === null) {
+        return null;
+    }
+
     const movement = route.movementTarget(battle, ref(self));
-    if (movement === null || rushRoute(self) === null) {
+    if (movement === null) {
         return null;
     }
 
@@ -49,7 +57,9 @@ function select(battle: BattleState, self: Unit & Host, radius: number) {
                 ) !== null,
         );
 
-    return topK(candidates, 1, targeting.distance(self.position))[0] ?? null;
+    const target = topK(candidates, 1, targeting.distance(self.position))[0];
+
+    return target ? { target: ref(target), context: ref(context) } : null;
 }
 
 function insert(context: route.Context, position: TilePosition) {
@@ -101,7 +111,7 @@ export function createRush({
     speedBonus,
 }: Parameters): actions.Definition<
     { readonly reborn: boolean },
-    { readonly target: Ref<Unit> },
+    { readonly target: Ref<Unit>; readonly context: Ref<route.Context> },
     Host
 > {
     const mode = rushing(speedBonus);
@@ -117,9 +127,7 @@ export function createRush({
                 return { state, value: null };
             }
 
-            const target = select(state, host.get(state)!, radius);
-
-            return { state, value: target === null ? null : { target: ref(target) } };
+            return { state, value: select(state, host.get(state)!, radius) };
         },
         onStart(battle, host, self, action) {
             if (!action.get(battle)!.state.reborn) {
@@ -148,7 +156,7 @@ export function createRush({
 
             const target = self.state.target.get(battle);
             const context = rushRoute(owner);
-            if (target && living(target) && context) {
+            if (target && living(target) && context?.ref === self.state.context) {
                 battle = update(battle, host, insert(context, World.toTile(target.position)));
             }
             if (host.get(battle)?.lifecycle !== "ACTIVE") {

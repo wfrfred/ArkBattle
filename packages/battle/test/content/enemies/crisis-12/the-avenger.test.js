@@ -6,7 +6,7 @@ import { parseRouteDefinition } from "../../../../dist/content/level/route.js";
 import { calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
 import { applyAdjustment } from "../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { duration, install } from "../../../../dist/core/effect/index.js";
-import { stun } from "../../../../dist/core/effects/abnormal/index.js";
+import { createAttract, stun } from "../../../../dist/core/effects/abnormal/index.js";
 import { resolve } from "../../../../dist/core/unit/attribute.js";
 import { blocker } from "../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveAttack } from "../../../../dist/core/unit/capability/offense/index.js";
@@ -77,6 +77,19 @@ test("rune_14-01 Rush selects a tile on the current leg, then resumes the origin
     const ended = advanceTo(last, last.tick + 1);
     near(speed(ended, ref), 0.65);
     assert.equal(ref.get(ended).action.actions.get("Rush").cooldown.readyAtTick, last.tick + 150);
+});
+
+test("Rush neither selects along an attraction route nor redirects it during windup", () => {
+    const { state, ref } = avenger([10, 5], 1);
+    const lure = s => install(s, ref, createAttract([10, 6]), effectInitial).state;
+    const bait = target(lure(state), [10, 6], ally);
+    near(speed(advanceTo(bait.state, 21), ref), 0.65);
+
+    const ahead = target(state, [10, 4], ally);
+    const rushing = advanceTo(lure(advanceTo(ahead.state, 5)), 21);
+    near(speed(rushing, ref), 1.95);
+    assert.ok(ref.get(rushing).position[1] > 5);
+    assert.deepEqual(ref.get(rushing).route.main.plan.checkpoints, plan.checkpoints);
 });
 
 test("only the reborn Avenger can complete Rush through stun during windup", () => {
