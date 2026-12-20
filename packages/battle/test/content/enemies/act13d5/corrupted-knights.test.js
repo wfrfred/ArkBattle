@@ -1,13 +1,17 @@
 // Contract: [腐败骑士与凋零骑士](../../../../../../docs/content/enemies/act13d5/corrupted-knights.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
+import { attackStarted } from "../../../../dist/content/common/actions/event.js";
+import { isContentEvent } from "../../../../dist/core/battle/index.js";
+import { acquire, calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
 import { create as modifier } from "../../../../dist/core/common/modifier.js";
+import * as projectiles from "../../../../dist/core/projectile/index.js";
 import { resolve } from "../../../../dist/core/unit/attribute.js";
 import { resolveSpeed } from "../../../../dist/core/unit/capability/action/index.js";
 import { blocker } from "../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveAttack, setHitRateContribution } from "../../../../dist/core/unit/capability/offense/index.js";
 import { remove, update } from "../../../../dist/core/unit/index.js";
+import { attribute } from "../../../helpers/attribute.js";
 import { battle } from "../../../helpers/battle.js";
 import { spawnEnemy } from "../../../helpers/enemy.js";
 import { advanceTo, near, target } from "../../../helpers/scenario.js";
@@ -49,6 +53,25 @@ test("the hammer splashes once around its blocker and charges before the triple 
     const charging = advanceTo(diagonal.state, 780);
     assert.deepEqual(health(charging), [8800, 8800, 10000]);
     assert.deepEqual(health(advanceTo(charging, 850)), [5200, 5200, 10000]);
+});
+
+test("the archer faces its blocker but replaces only the last arrow with it", () => {
+    const unit = {
+        ...ally,
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
+    };
+    const guard = target(battle(), [1.5, 1], {
+        ...unit, blocker: { capacity: 1, rule: blocker.ground, calculateOffset, restrictions: [] },
+    });
+    const middle = target(guard.state, [1, 2], unit);
+    const left = target(middle.state, [0, 1], unit);
+    const enemy = knight(left.state, bow);
+    const start = advanceTo(acquire(enemy.state, guard.ref, enemy.ref), 1);
+    assert.equal(start.events.find(event => isContentEvent(event, attackStarted)).payload.target, guard.ref);
+    assert.equal(enemy.ref.get(start).facing.direction, "RIGHT");
+    const launch = advanceTo(start, 31);
+    const arrows = Array.from(projectiles.all(launch), arrow => projectiles.resolveTarget(launch, arrow));
+    assert.deepEqual(arrows, [left.ref, guard.ref]);
 });
 
 test("two ordinary arrows give way to three overlapping bombs that require a living archer", () => {

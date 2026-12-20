@@ -1,3 +1,4 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
@@ -13,12 +14,7 @@ import {
     type Vitality,
 } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
-import {
-    create,
-    faceTarget,
-    roundHit,
-    type AttackDefinition,
-} from "../../../common/actions/attack.js";
+import { create, createPrepared, faceTarget, roundHit } from "../../../common/actions/attack.js";
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred, retainPrimary } from "../../../common/targeting.js";
 import { selectBlocker } from "../../common/targeting.js";
@@ -27,6 +23,8 @@ import { splash } from "./splash.js";
 import type { CorruptedKnight } from "./unit.js";
 
 type Bow = Extract<Parameters, { id: typeof witheredId }>;
+
+type Targets = readonly Ref<Unit & Vitality>[];
 
 const flight = { speedPerSecond: 10, lifetimeTicks: secondsToTicks(5) };
 const arrow = singleTarget.create<
@@ -104,32 +102,19 @@ function explosiveArrow({ delayTicks, bombScale }: Bow) {
     );
 }
 
-function select(radius: number, limit: 2 | 3): AttackDefinition<CorruptedKnight>["select"] {
-    return (battle, host) => {
-        const source = host.get(battle)!;
-        const candidates = all(battle)
-            .filter(targeting.damage(source)(battle))
-            .filter(targeting.inCategories(["DEFAULT"]))
-            .filter(targeting.inLayers(["GROUND", "AIR"]))
-            .filter(
-                targeting.inRange(source.position, [{ type: "CIRCLE", offset: [0, 0], radius }]),
-            );
-        const selected: readonly Ref<Unit & Vitality>[] = topK(
-            candidates,
-            limit,
-            hatred(battle),
-        ).map(ref);
-        if (limit === 3 || source.blockable.relation === null) {
-            return { state: battle, value: selected };
-        }
+function select(
+    battle: BattleState,
+    source: CorruptedKnight,
+    radius: number,
+    limit: 2 | 3,
+): Targets {
+    const candidates = all(battle)
+        .filter(targeting.damage(source)(battle))
+        .filter(targeting.inCategories(["DEFAULT"]))
+        .filter(targeting.inLayers(["GROUND", "AIR"]))
+        .filter(targeting.inRange(source.position, [{ type: "CIRCLE", offset: [0, 0], radius }]));
 
-        const primary = selectBlocker(battle, source)[0];
-
-        return {
-            state: battle,
-            value: primary === undefined ? [] : retainPrimary(battle, selected, primary),
-        };
-    };
+    return topK(candidates, limit, hatred(battle)).map(ref);
 }
 
 export function bow(p: Bow) {
@@ -147,19 +132,39 @@ export function bow(p: Bow) {
             maxScale: 1,
         },
     } as const;
-    const attack = create<CorruptedKnight>({
-        ...common,
+    const attack = createPrepared<object, Targets, CorruptedKnight>({
+        applyWay: common.applyWay,
+        onStart: common.onStart,
         id: "normal-attack",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
-        select: select(p.rangeRadius, 2),
+        initialize: (state) => ({ state, value: {} }),
+        prepare(battle, host) {
+            const source = host.get(battle)!;
+            const selected = select(battle, source, p.rangeRadius, 2);
+            const input =
+                source.blockable.relation === null ? selected[0] : selectBlocker(battle, source)[0];
+            if (input === undefined) {
+                return { state: battle, value: null };
+            }
+
+            return {
+                state: battle,
+                value: {
+                    targets: [input],
+                    data: retainPrimary(battle, selected, input),
+                    hitType: common.hitType,
+                    timing: common.timing,
+                },
+            };
+        },
         output(battle, host, self) {
             const shot = {
                 power: resolveAttack(battle, host.get(battle)!),
                 attackHit: roundHit(self.state.round),
             };
 
-            for (const target of self.state.round.targets) {
+            for (const target of self.state.round.data) {
                 battle = arrow(battle, host, target, shot);
             }
 
@@ -171,7 +176,10 @@ export function bow(p: Bow) {
         id: "TripleAttack",
         normalAttack: false,
         period: { type: "TIME_RATE", mode: "DELTA", ticks: p.cooldownTicks },
-        select: select(p.rangeRadius, 3),
+        select: (battle, host) => ({
+            state: battle,
+            value: select(battle, host.get(battle)!, p.rangeRadius, 3),
+        }),
         output(battle, host, self) {
             for (const target of self.state.round.targets) {
                 battle = launch(battle, host, target, {});
