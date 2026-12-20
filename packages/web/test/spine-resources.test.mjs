@@ -20,7 +20,7 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
         assert.equal(url, base + "manifest.json");
         return Response.json({
             units: {
-                fixture: { front: model },
+                fixture: { front: model, binding: "../outside.json" },
                 scaled: { front: { ...model, modelScale: 0.7, modelScaleY: 1.26 } },
                 invalidScale: { front: { ...model, modelScale: 0, modelScaleY: "1.26" } },
                 incomplete: { front: { ...model, textures: [] } },
@@ -60,4 +60,19 @@ test("external Spine manifest loader resolves complete exact-ID resources relati
         throw new Error("offline");
     });
     assert.equal(failed.resolve("fixture"), undefined);
+});
+
+test("a failed binding leaves the model usable and can be retried on the next deployment", async () => {
+    const front = { skeleton: "a.skel", atlas: "a.atlas", textures: ["a.png"] };
+    const binding = { operator: { modes: { Default: { idle: "Idle" } }, skills: {} } };
+    const responses = [
+        Response.json({ units: { op: { front, binding: "bindings/op.json" } } }),
+        new Response(null, { status: 503 }),
+        Response.json(binding),
+    ];
+    const resources = await loadSpineResources("https://example.test/", async () => responses.shift());
+    const model = resources.resolve("op");
+    assert.equal(await model.loadBinding(), undefined);
+    assert.equal(model.front.skeleton, "https://example.test/a.skel");
+    assert.deepEqual(await model.loadBinding(), binding);
 });

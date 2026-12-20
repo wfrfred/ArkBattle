@@ -332,6 +332,17 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
     const root = mkdtempSync(path.join(os.tmpdir(), "ark-media-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));
     const output = path.join(root, "site");
+    const bindings = path.join(root, "bindings");
+    const operator = { modes: { Default: { idle: "Idle" } }, skills: {} };
+    const enemy = { modes: [{ name: "Default", move: "Move" }] };
+    put(
+        bindings,
+        "spine-bindings/operators.json",
+        JSON.stringify({ a: operator, b: operator, "../escape": operator }),
+    );
+    put(bindings, "spine-bindings/enemies.json", JSON.stringify({ enemy_a: enemy }));
+    const bodies = { token_a: "body", token_missing: "missing" };
+    put(bindings, "fx-bindings/unit-bodies.json", JSON.stringify(bodies));
     const front = model(root, "spine/测试 #1%20");
     put(root, "public/assets/char/avatar/a.png", "avatar");
     put(root, "public/assets/unlisted.png");
@@ -341,9 +352,12 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
         "data/assets.json",
         JSON.stringify({
             chars: {
-                a: { spine: { front }, avatar: "/assets/char/avatar/a.png" },
+                a: { spine: { front, back: front }, avatar: "/assets/char/avatar/a.png" },
                 b: { avatar: "/assets/char/avatar/b.png" },
+                unbound: { spine: { front } },
+                "../escape": { spine: { front } },
             },
+            enemies: { enemy_a: { spine: front } },
         }),
     );
     const fx = path.join(root, "public/assets/local/fx");
@@ -352,16 +366,21 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
         "index.json",
         JSON.stringify({
             generic: { hit: { phys: "hit" } },
-            prefabs: { hit: { file: "prefabs/hit.json" }, unused: { file: "prefabs/unused.json" } },
+            prefabs: {
+                hit: { file: "prefabs/hit.json" },
+                body: { file: "prefabs/body.json" },
+                unused: { file: "prefabs/unused.json" },
+            },
         }),
     );
     put(fx, "prefabs/hit.json", "{}");
+    put(fx, "prefabs/body.json", "{}");
     put(fx, "prefabs/unused.json");
 
-    await exportMedia(root, output);
+    await exportMedia(root, output, bindings);
     const read = (url) => readFileSync(path.join(output, decodeURIComponent(url)), "utf8");
-    const spine = createSpineAssetMiddleware(root);
-    const effects = createFxAssetMiddleware(root);
+    const spine = createSpineAssetMiddleware(root, bindings);
+    const effects = createFxAssetMiddleware(root, bindings);
     for (const [middleware, url] of [
         [spine, "/__arkbattle-spine/manifest.json"],
         [spine, "/__arkbattle-spine/artwork.json"],
@@ -370,7 +389,29 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
         assert.equal(read(url), (await request(middleware, url)).body);
     }
 
-    const view = JSON.parse(read("/__arkbattle-spine/manifest.json")).units.a.front;
+    const { units } = JSON.parse(read("/__arkbattle-spine/manifest.json"));
+    for (const [id, document] of [
+        ["a", { operator }],
+        ["enemy_a", { enemy }],
+    ]) {
+        assert.equal(units[id].binding, `bindings/${id}.json`);
+        const url = SPINE_ASSET_PREFIX + units[id].binding;
+        assert.equal(read(url), (await request(spine, url)).body);
+        assert.deepEqual(JSON.parse(read(url)), document);
+    }
+    assert.deepEqual(units.a.back, units.a.front);
+    assert.deepEqual(units.unbound, { front: units.a.front });
+    assert.equal(units["../escape"].binding, undefined);
+    assert.equal((await request(spine, SPINE_ASSET_PREFIX + "bindings/b.json")).status, 404);
+    assert.deepEqual(readdirSync(path.join(output, "__arkbattle-spine/bindings")).sort(), [
+        "a.json",
+        "enemy_a.json",
+    ]);
+    assert.deepEqual(JSON.parse(read("/unit-bodies.json")), bodies);
+    assert.deepEqual(JSON.parse(read("/__arkbattle-fx/manifest.json")).unitEffects, {
+        token_a: ["body"],
+    });
+    const view = units.a.front;
     for (const file of [view.skeleton, view.atlas, ...view.textures]) {
         assert.equal(read("/__arkbattle-spine/" + file), "fixture");
     }
@@ -378,7 +419,10 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
     assert.deepEqual(artwork.avatar, { a: "char/avatar/a.png" });
     assert.equal(read("/__arkbattle-spine/" + artwork.avatar.a), "avatar");
     assert.deepEqual(readdirSync(path.join(output, "__arkbattle-spine/char/avatar")), ["a.png"]);
-    assert.deepEqual(readdirSync(path.join(output, "__arkbattle-fx/prefabs")), ["hit.json"]);
+    assert.deepEqual(readdirSync(path.join(output, "__arkbattle-fx/prefabs")).sort(), [
+        "body.json",
+        "hit.json",
+    ]);
     assert.equal(read("/__arkbattle-fx/prefabs/hit.json"), "{}");
     await assert.rejects(exportMedia(root, output), { code: "EEXIST" });
 });

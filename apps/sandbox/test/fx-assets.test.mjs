@@ -71,7 +71,14 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
     );
     put(fx, texture.file);
     put(fx, "tex/half/a.webp");
-    const middleware = createFxAssetMiddleware(root);
+    const bindings = path.join(root, "bindings");
+    put(bindings, "fx-bindings/unit-bodies.json", JSON.stringify({
+        token_10058_sbell2_icetgt: "sbell2_tile_frozen",
+        token_missing: "missing",
+    }));
+    const unbound = await request(createFxAssetMiddleware(root), FX_ASSET_PREFIX + "manifest.json");
+    assert.equal(JSON.parse(unbound.body).unitEffects, undefined);
+    const middleware = createFxAssetMiddleware(root, bindings);
     const get = (url, method) => request(middleware, FX_ASSET_PREFIX + url, method);
     const response = await get("manifest.json");
     assert.deepEqual(JSON.parse(response.body), {

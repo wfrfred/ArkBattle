@@ -37,6 +37,7 @@ import {
 type Anchor = (unit: Ref<Unit>, position: WorldCoord) => UnitAnchor;
 
 export interface ContentPresentation {
+    readonly bodyEffects?: ReadonlyMap<string, string>;
     readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
     readonly alwaysShowHp?: ReadonlySet<string>;
     readonly spAsAmmo?: ReadonlySet<string>;

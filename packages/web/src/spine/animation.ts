@@ -1,5 +1,11 @@
 import type { UnitView } from "../scene/index.js";
-import { transition, resolveAction, resolveBindings, type AttackBinding } from "./bindings.js";
+import {
+    transition,
+    resolveAction,
+    resolveBindings,
+    type AttackBinding,
+    type SpineBinding,
+} from "./bindings.js";
 import type { SpineCue, SpineUnitFrame } from "./frame.js";
 import type { SpineActor } from "./runtime.js";
 import type { SpineAnimation, SpineAnimationSequence, SpineAnimations } from "./resources.js";
@@ -41,13 +47,14 @@ export class ActorAnimation {
     constructor(
         private readonly actor: SpineActor,
         private readonly roles: SpineAnimations,
+        private readonly binding?: SpineBinding,
     ) {}
 
     configure(unit: UnitView, frame: SpineUnitFrame | undefined): void {
         this.down = unit.deployDirection === "DOWN";
         this.attackInterval = frame?.attackIntervalSeconds ?? null;
         this.bindings = resolveBindings(
-            unit.definitionId,
+            this.binding,
             frame?.skillId,
             unit.deployDirection,
             frame?.mode,

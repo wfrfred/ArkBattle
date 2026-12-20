@@ -1,8 +1,12 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 
+export function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 export function record(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+    return isRecord(value) ? value : {};
 }
 
 export function readJson(file) {
@@ -18,6 +22,12 @@ export function readJson(file) {
 
 export function publicAssetDirectory(mediaRoot) {
     return directory(path.join(mediaRoot, "public/assets"));
+}
+
+export function readBindingTable(bindingsRoot, relative) {
+    const root = bindingsRoot && directory(bindingsRoot);
+    const table = root && readJson(fileWithin(root, relative));
+    return isRecord(table) ? table : undefined;
 }
 
 export function directory(file, relative) {

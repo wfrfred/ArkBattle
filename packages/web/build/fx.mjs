@@ -1,9 +1,9 @@
-import { unitBodies } from "../dist/lib/fx-bindings.js";
 import {
     directory,
     fileWithin,
     localAsset,
     publicAssetDirectory,
+    readBindingTable,
     readJson,
     record,
 } from "./local-assets.mjs";
@@ -93,7 +93,15 @@ function projectileGroups(index, projectiles, projectileHits) {
     };
 }
 
-export function createLocalFxAssets(mediaRoot) {
+export function readUnitBodies(bindingsRoot) {
+    return readBindingTable(bindingsRoot, "fx-bindings/unit-bodies.json");
+}
+
+export function createLocalFxAssets(mediaRoot, bindingsRoot) {
+    return buildFxAssets(mediaRoot, readUnitBodies(bindingsRoot));
+}
+
+export function buildFxAssets(mediaRoot, unitBodies) {
     const assets = publicAssetDirectory(mediaRoot);
     const root = assets && directory(assets, "local/fx");
     const index = root && readJson(fileWithin(root, "index.json"));
@@ -148,7 +156,7 @@ export function createLocalFxAssets(mediaRoot) {
         if (ids.length) projectileHits.set(key, ids);
     }
     const unitEffects = new Map();
-    for (const [unit, body] of unitBodies) {
+    for (const [unit, body] of Object.entries(unitBodies ?? {})) {
         if (selectPrefab(body)) unitEffects.set(unit, [body]);
     }
     const shield = list(index.units?.char_311_mudrok?.talents?.[1]?.effects).filter(selectPrefab);

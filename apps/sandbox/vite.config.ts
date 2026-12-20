@@ -6,14 +6,16 @@ import { sandboxDataPlugin } from "./sandbox-data-plugin.mjs";
 import { spineAssetsPlugin } from "./spine-assets-plugin.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
+const bindingsRoot = path.join(repoRoot, "assets");
 const mediaRoot = path.join(repoRoot, "assets/media");
 
 export default defineConfig({
+    publicDir: path.join(bindingsRoot, "fx-bindings"),
     plugins: [
         preact(),
         sandboxDataPlugin(repoRoot),
-        spineAssetsPlugin(mediaRoot),
-        fxAssetsPlugin(mediaRoot),
+        spineAssetsPlugin(mediaRoot, bindingsRoot),
+        fxAssetsPlugin(mediaRoot, bindingsRoot),
     ],
     resolve: { dedupe: ["three", "arkbattle"] },
     server: {

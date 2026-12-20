@@ -269,7 +269,9 @@ test("an effect body replaces its ground marker without losing selection or leak
     t.after(() => renderer.dispose());
     const definitionId = "token_10039_ulpia_block";
     const unit = {
-        ...projectUnitAppearance({ id: definitionId, profession: { base: "TOKEN" } }),
+        ...projectUnitAppearance({ id: definitionId, profession: { base: "TOKEN" } }, {
+            bodyEffects: new Map([[definitionId, "token_ulpia_buff_01"]]),
+        }),
         key: "unit:1", definitionId, present: true, position: [2, 1], statuses: [],
         side: "ALLY", skill: null, layer: "GROUND", hitFlash: 0, attackPulse: 0,
     };

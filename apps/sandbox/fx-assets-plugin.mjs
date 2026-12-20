@@ -3,8 +3,8 @@ import { assetMiddleware } from "./local-assets.mjs";
 
 export { createLocalFxAssets, FX_ASSET_PREFIX };
 
-export function createFxAssetMiddleware(mediaRoot) {
-    const source = createLocalFxAssets(mediaRoot);
+export function createFxAssetMiddleware(mediaRoot, bindingsRoot) {
+    const source = createLocalFxAssets(mediaRoot, bindingsRoot);
     return assetMiddleware(
         FX_ASSET_PREFIX,
         source?.files,
@@ -12,9 +12,9 @@ export function createFxAssetMiddleware(mediaRoot) {
     );
 }
 
-export function fxAssetsPlugin(mediaRoot) {
+export function fxAssetsPlugin(mediaRoot, bindingsRoot) {
     const configure = (server) => {
-        server.middlewares.use(createFxAssetMiddleware(mediaRoot));
+        server.middlewares.use(createFxAssetMiddleware(mediaRoot, bindingsRoot));
     };
     return {
         name: "arkbattle-local-fx-assets",

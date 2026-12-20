@@ -34,13 +34,16 @@ Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和
 ```js
 import { exportMedia } from "arkbattle-web/build/media";
 
-await exportMedia("/path/to/Stronghold-Protocol", "./site-media");
+await exportMedia("/path/to/Stronghold-Protocol", "./site-media", "./assets");
 ```
 
 输出目录的父目录须已存在，目标目录须全新。将输出目录作为站点根目录托管，保留以下路径和原始文件名。清单中的相对 URL 已按路径段编码。
 
-- `/__arkbattle-spine/manifest.json`、`/__arkbattle-spine/artwork.json` 和对应模型、图片。
+- `/__arkbattle-spine/manifest.json`、`/__arkbattle-spine/artwork.json`、`/__arkbattle-spine/bindings/<id>.json` 和对应模型、图片。
 - `/__arkbattle-fx/manifest.json` 和对应预制体、网格、纹理。
+- `/unit-bodies.json` 是单位定义 ID 到本体特效键的映射，包含暂缺素材的单位。
+
+`exportMedia` 的第三个参数 `bindingsRoot` 指向包含 `spine-bindings/` 和 `fx-bindings/` 的目录。也可分别传给 `createLocalSpineAssets(mediaRoot, includeArtwork, bindingsRoot)` 和 `createLocalFxAssets(mediaRoot, bindingsRoot)`。仅提供素材包时沿用旧清单，省略独立绑定文件。Web 包不内置这些数据。
 
 导出沿用沙盒的白名单，只生成有可读索引的部分。两类索引都不可用时调用失败。请在调用成功后再托管，写入中断时可能留下不完整目录。
 
@@ -83,7 +86,11 @@ stage.render(scene, dtSeconds);
 
 ### 干员动作绑定
 
-可选的 `arkbattle-web/spine` 入口包含[默认皮肤动作表](../../assets/spine-bindings/operators.json)。`SpineUnitFrame.skillId` 与 Unit 的 `definitionId` 一起定位绑定，部署朝向决定方向变体。缺少绑定或只提供旧版 `skillSlot` 时沿用素材清单。原有 Stronghold 资源目录无需改动，运行沙盒无需安装游戏客户端。
+构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，对应 `SpineBinding`。
+
+`loadSpineResources` 仅解析索引。预加载该单位或首次创建模型时按需调用可选的 `SpineUnitResources.loadBinding()`。绑定与模型并行加载，等待期间保留行动提示。内置加载器复用在途请求和成功结果，单次绑定请求限时 10 秒，失败后下次加载可重试。
+
+`SpineUnitFrame.skillId` 指定技能，部署朝向决定方向变体。未配置绑定、加载失败或干员只提供旧版 `skillSlot` 时沿用素材清单。旧格式无法可靠区分持续姿态与单次攻击。原有 Stronghold 资源目录无需改动。
 
 - 模式的 Idle 和 Attack 分别由模式配置与攻击能力指定。空的 `attack: {}` 表示该模式的攻击没有单独动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
 - [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的真实时点。攻击播速为默认皮肤配置速度除以当前段的时长因子，持续姿态使用自身速度。暂停、倍速和逐帧推进都跟随模拟时钟。引导结束与攻击重合时先播收尾，再从攻击已经经过的时间接入。
@@ -106,7 +113,7 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 ### 敌人动作绑定
 
-可选 Spine 入口同时包含[敌人动作表](../../assets/spine-bindings/enemies.json)。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
+[敌人动作表](../../assets/spine-bindings/enemies.json)采用同一套单单位加载流程。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
 
 - `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用第一模式。一次性过渡由 `MODE_TRANSITION` 驱动，跳转后直接恢复持续姿态。
 - `ATTACK_STARTED` 与 `ACTION_STARTED` 按事件携带的模式、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。
@@ -144,7 +151,7 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 - 弹道特效实例创建成功后，在其存活期间由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解、扭曲、权重和叠乘图保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
-- [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)同时供本地素材构建和 `projectUnitAppearance` 使用。已核实由常驻特效构成本体的单位在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。同一实例同一预制体只绘制一次，单位消失或离场时回收。
+- [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。同一实例同一预制体只绘制一次，单位消失或离场时回收。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
 - `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使弹道在发射当 Tick 就结束，也能从结束事件恢复弹道 ID 和定义 ID。各次接触保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
 - 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。

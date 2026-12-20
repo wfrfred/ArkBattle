@@ -2,7 +2,7 @@ import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import { hasSideDefinition } from "arkbattle/core/unit/capability/classification/index.js";
 import type { BoardScene, FacingDirection, TileCoord, UnitView, WorldCoord } from "arkbattle-web";
-import { projectUnitAppearance } from "arkbattle-web/integration";
+import { projectUnitAppearance, type ContentPresentation } from "arkbattle-web/integration";
 import { findCard, type Formation } from "./formation.js";
 
 function previewUnit(
@@ -12,6 +12,7 @@ function previewUnit(
     tile: TileCoord | null,
     position: WorldCoord,
     preview: "PLAN" | "GHOST",
+    content?: ContentPresentation,
 ): UnitView {
     return {
         key: "plan:" + definition.id,
@@ -19,7 +20,7 @@ function previewUnit(
         definitionId: definition.id,
         label,
         preview,
-        ...projectUnitAppearance(definition),
+        ...projectUnitAppearance(definition, content),
         side: hasSideDefinition(definition) ? definition.side.value : "NEUTRAL",
         occupancySlot: definition.occupancy.slot,
         layer: "GROUND",
@@ -45,6 +46,7 @@ export function previewScene(
     formation: Formation,
     labels: (id: string) => string,
     ghost: { definition: UnitDefinition; direction: FacingDirection | null } | null,
+    content?: ContentPresentation,
 ): BoardScene {
     if (formation.length === 0 && ghost === null) {
         return scene;
@@ -57,7 +59,17 @@ export function previewScene(
         }
         const card = findCard(battle, id);
         if (card !== undefined) {
-            units.push(previewUnit(card.unitDefinition, labels(id), direction, tile, tile, "PLAN"));
+            units.push(
+                previewUnit(
+                    card.unitDefinition,
+                    labels(id),
+                    direction,
+                    tile,
+                    tile,
+                    "PLAN",
+                    content,
+                ),
+            );
         }
     }
 
@@ -73,6 +85,7 @@ export function previewScene(
                     drag.tile,
                     position,
                     "GHOST",
+                    content,
                 ),
             );
         }

@@ -31,6 +31,7 @@ import {
     projectRangeTiles,
     BattleProjection,
     unitKeyForId,
+    type ContentPresentation,
     type PlaybackSpeed,
 } from "arkbattle-web/integration";
 import { SpineUnitRenderer, type SpinePreload } from "arkbattle-web/spine";
@@ -110,6 +111,7 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
 export class SandboxController {
     private readonly runner: BattleRunner;
     private readonly presentation = new BoardPresentation();
+    private readonly content: ContentPresentation;
     private readonly projection: BattleProjection;
     private scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
@@ -138,9 +140,14 @@ export class SandboxController {
     private issue = "";
     private routePreview: readonly TileCoord[] = [];
 
-    constructor(scenario: SandboxScenario, onUiChange: (snapshot: UiSnapshot) => void) {
+    constructor(
+        scenario: SandboxScenario,
+        onUiChange: (snapshot: UiSnapshot) => void,
+        content: ContentPresentation = contentPresentation,
+    ) {
         this.scenario = scenario;
         this.onUiChange = onUiChange;
+        this.content = content;
         this.runner = new BattleRunner(scenario.createInitialState(), (battle) =>
             this.scenario.options.manual ? [] : manualSkillRequests(battle),
         );
@@ -148,7 +155,7 @@ export class SandboxController {
         this.projection = new BattleProjection(
             this.runner.currentState(),
             (id, skill) => this.scenario.resolveSpineSkillSlot?.(id, skill) ?? null,
-            contentPresentation,
+            this.content,
         );
         this.lastRevision = this.runner.timelineRevision();
         this.prepareBoard(false);
@@ -357,6 +364,7 @@ export class SandboxController {
                     formation,
                     this.scenario.resolveLabel,
                     definition ? { definition, direction } : null,
+                    this.content,
                 ),
                 dt,
             );

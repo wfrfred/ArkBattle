@@ -17,6 +17,7 @@ import {
     type SpineMount,
     type SpineResource,
     type SpineResources,
+    type SpineUnitResources,
 } from "./resources.js";
 
 export interface SpineRendererOptions {
@@ -49,14 +50,10 @@ interface DepartingActor {
 }
 
 function modelFor(
-    resources: SpineResources,
-    unit: Pick<UnitAnchor, "definitionId" | "deployDirection">,
-): SpineResource | undefined {
-    const variants = unit.definitionId && resources.resolve(unit.definitionId);
-    if (!variants) {
-        return undefined;
-    }
-    return unit.deployDirection === "UP" ? (variants.back ?? variants.front) : variants.front;
+    views: SpineUnitResources,
+    direction: FacingDirection | null | undefined,
+): SpineResource {
+    return direction === "UP" ? (views.back ?? views.front) : views.front;
 }
 
 function deathOffset(
@@ -126,24 +123,26 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     async preload(units: readonly SpinePreload[]): Promise<void> {
         await this.ready;
-        if (!this.runtime?.preload || !this.resources) {
+        if (!this.runtime || !this.resources) {
             return;
         }
         try {
             const models = new Set<SpineResource>();
+            const bindings = new Set<Promise<unknown>>();
             for (const unit of units) {
-                const model = modelFor(this.resources, unit);
-                if (model) {
-                    models.add(model);
+                const views = this.resources.resolve(unit.definitionId);
+                if (!views) {
+                    continue;
                 }
-                if (unit.deployDirection === undefined) {
-                    const back = this.resources.resolve(unit.definitionId)?.back;
-                    if (back) {
-                        models.add(back);
-                    }
+                if (views.loadBinding) {
+                    bindings.add(views.loadBinding());
+                }
+                models.add(modelFor(views, unit.deployDirection));
+                if (unit.deployDirection === undefined && views.back) {
+                    models.add(views.back);
                 }
             }
-            await this.runtime.preload([...models]);
+            await Promise.allSettled([...bindings, this.runtime.preload?.([...models])]);
         } catch {
             // A custom backend may still be able to create individual actors.
         }
@@ -224,18 +223,21 @@ export class SpineUnitRenderer implements UnitRenderer {
             frame?.units.map((unit) => [unit.unitKey, unit]),
         );
         for (const unit of present.values()) {
-            const resource = unit.bodyEffect ? undefined : modelFor(this.resources!, unit);
+            const views = unit.bodyEffect ? undefined : this.resources!.resolve(unit.definitionId);
+            const resource = views && modelFor(views, unit.deployDirection);
             const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);
             if (
                 entry !== undefined &&
-                (entry.resource !== resource || (entry.unit.preview !== undefined) !== preview)
+                (entry.unit.definitionId !== unit.definitionId ||
+                    entry.resource !== resource ||
+                    (entry.unit.preview !== undefined) !== preview)
             ) {
                 this.remove(unit.key, entry);
                 entry = undefined;
             }
-            if (entry === undefined && resource !== undefined) {
-                entry = this.create(unit, resource);
+            if (entry === undefined && views && resource) {
+                entry = this.create(unit, resource, views);
             } else if (entry !== undefined) {
                 entry.unit = unit;
             }
@@ -370,7 +372,9 @@ export class SpineUnitRenderer implements UnitRenderer {
 
     hitAnchor(unit: UnitAnchor, baseY: number): THREE.Vector3 | null {
         const entry = unit.key === undefined ? undefined : this.actors.get(unit.key);
-        const resource = entry?.resource ?? (this.resources && modelFor(this.resources, unit));
+        const views =
+            !entry && unit.definitionId ? this.resources?.resolve(unit.definitionId) : undefined;
+        const resource = entry?.resource ?? (views && modelFor(views, unit.deployDirection));
         const point = resource?.mounts?.hit;
         return resource && point
             ? mountPosition(unit, baseY, resource, point, entry?.actor, "current")
@@ -421,7 +425,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         return this.disposed;
     }
 
-    private create(unit: UnitView, resource: SpineResource): ActorEntry {
+    private create(unit: UnitView, resource: SpineResource, views: SpineUnitResources): ActorEntry {
         const key = unit.key;
         const entry: ActorEntry = {
             resource,
@@ -433,8 +437,9 @@ export class SpineUnitRenderer implements UnitRenderer {
             pending: [],
         };
         this.actors.set(key, entry);
-        void this.runtime!.create(resource)
-            .then((actor) => {
+        const binding = views.loadBinding?.();
+        void Promise.all([this.runtime!.create(resource), binding?.catch(() => undefined)])
+            .then(([actor, binding]) => {
                 entry.loading = false;
                 if (this.disposed || this.actors.get(key) !== entry) {
                     actor.dispose();
@@ -451,7 +456,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                         return;
                     }
                     entry.actor = actor;
-                    entry.animation = new ActorAnimation(actor, resource.animations);
+                    entry.animation = new ActorAnimation(actor, resource.animations, binding);
                 } catch {
                     actor.dispose();
                     entry.pending.length = 0;

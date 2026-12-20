@@ -2,8 +2,10 @@ import path from "node:path";
 import {
     directory,
     fileWithin,
+    isRecord,
     localAsset,
     publicAssetDirectory,
+    readBindingTable,
     readJson,
     record,
 } from "./local-assets.mjs";
@@ -199,11 +201,24 @@ function attachMounts(units, fx) {
     }
 }
 
-/**
- * Normalize only skeleton, atlas, texture, animation, mount and model-scale metadata from the
- * supplied local manifests. No resource is copied and unrelated data is excluded.
- */
-export function createLocalSpineAssets(mediaRoot, includeArtwork = false) {
+function attachBindings(units, bindingsRoot) {
+    const bindings = new Map();
+    for (const [kind, filename] of [
+        ["operator", "operators.json"],
+        ["enemy", "enemies.json"],
+    ]) {
+        const table = readBindingTable(bindingsRoot, `spine-bindings/${filename}`);
+        for (const [id, entry] of Object.entries(table ?? {})) {
+            const unit = units.get(id);
+            if (!unit || !/^[a-zA-Z0-9_-]+$/.test(id) || !isRecord(entry)) continue;
+            unit.binding = `bindings/${id}.json`;
+            bindings.set(unit.binding, { [kind]: entry });
+        }
+    }
+    return bindings;
+}
+
+export function createLocalSpineAssets(mediaRoot, includeArtwork = false, bindingsRoot) {
     const root = publicAssetDirectory(mediaRoot);
     const data = directory(path.join(mediaRoot, "data"));
     if (!data) return undefined;
@@ -242,6 +257,7 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false) {
     }
     attachMounts(units, readJson(fileWithin(root, "local/fx/index.json")));
     return {
+        bindings: attachBindings(units, bindingsRoot),
         artwork: includeArtwork ? artwork(source, root, files) : undefined,
         manifest: {
             units: Object.fromEntries(units),

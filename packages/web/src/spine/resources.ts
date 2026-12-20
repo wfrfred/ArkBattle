@@ -1,4 +1,5 @@
 import { resourceBase, resourceUrl } from "../resource-url.js";
+import type { SpineBinding } from "./bindings.js";
 
 export interface SpineAnimationSequence {
     readonly begin?: string;
@@ -63,6 +64,7 @@ export interface SpineResource {
 export interface SpineUnitResources {
     readonly front: SpineResource;
     readonly back?: SpineResource;
+    loadBinding?(): Promise<SpineBinding | undefined>;
 }
 
 export interface SpineResources {
@@ -227,6 +229,119 @@ function resource(base: URL, value: unknown): SpineResource | undefined {
 
 const emptyResources: SpineResources = { resolve: () => undefined };
 
+function entriesMatch(value: unknown, accepts: (entry: unknown) => boolean): boolean {
+    const entries = record(value);
+    return entries !== undefined && Object.values(entries).every(accepts);
+}
+
+function isClip(value: unknown): boolean {
+    const clip = record(value);
+    return (
+        !!clip &&
+        [clip.begin, clip.body, clip.end].every(
+            (name) => name === undefined || typeof name === "string",
+        )
+    );
+}
+
+function isStrike(value: unknown): boolean {
+    const strike = record(value);
+    if (strike?.variants === undefined) {
+        return isClip(strike);
+    }
+    return (
+        Array.isArray(strike.variants) &&
+        strike.variants.length > 0 &&
+        strike.variants.every(isClip)
+    );
+}
+
+function isAttack(value: unknown): boolean {
+    const attack = record(value);
+    if (attack?.byAction !== undefined) {
+        return entriesMatch(attack.byAction, isClip);
+    }
+    if (attack?.byVariant !== undefined) {
+        return entriesMatch(attack.byVariant, isClip);
+    }
+    return isStrike(value);
+}
+
+function isDirectional(value: unknown): boolean {
+    const item = record(value);
+    if (!item) {
+        return false;
+    }
+    return [item, item.up, item.down].every((view) => {
+        if (view === undefined) {
+            return true;
+        }
+        const part = record(view);
+        return (
+            !!part &&
+            (part.attack === undefined || isAttack(part.attack)) &&
+            (part.cast === undefined || (Array.isArray(part.cast) && part.cast.every(isClip))) &&
+            [part.actions, part.variants, part.attackByMode].every(
+                (group) => group === undefined || entriesMatch(group, isStrike),
+            )
+        );
+    });
+}
+
+function isBinding(value: unknown): value is SpineBinding {
+    const data = record(value);
+    if (!data || ("operator" in data && "enemy" in data)) {
+        return false;
+    }
+    const entry = record(data.operator ?? data.enemy);
+    if (
+        !entry ||
+        (entry.speeds !== undefined &&
+            !entriesMatch(
+                entry.speeds,
+                (speed) => typeof speed === "number" && Number.isFinite(speed) && speed > 0,
+            ))
+    ) {
+        return false;
+    }
+    if ("operator" in data) {
+        return (
+            entriesMatch(entry.modes, isDirectional) && entriesMatch(entry.skills, isDirectional)
+        );
+    }
+    return (
+        Array.isArray(entry.modes) &&
+        entry.modes.every((mode) => typeof record(mode)?.name === "string" && isDirectional(mode))
+    );
+}
+
+const BINDING_TIMEOUT_MS = 10_000;
+
+function bindingLoader(url: string, fetcher: typeof fetch) {
+    let pending: Promise<SpineBinding | undefined> | undefined;
+    async function load(): Promise<SpineBinding | undefined> {
+        const response = await fetcher(url, { signal: AbortSignal.timeout(BINDING_TIMEOUT_MS) });
+        if (response.ok) {
+            const data: unknown = await response.json();
+            if (isBinding(data)) {
+                return data;
+            }
+        }
+        return undefined;
+    }
+    return () => {
+        pending ??= load()
+            .catch(() => undefined)
+            .then((binding) => {
+                if (!binding) {
+                    pending = undefined;
+                }
+                return binding;
+            });
+        return pending;
+    };
+}
+
 /**
  * Load a normalized Spine manifest supplied by the caller. An unavailable or
  * incomplete asset source leaves the tactical renderer available.
@@ -250,7 +365,12 @@ export async function loadSpineResources(
                 continue;
             }
             const back = resource(base, variants?.back);
-            units.set(id, { front, ...(back === undefined ? {} : { back }) });
+            const url = resourceUrl(base, variants?.binding);
+            units.set(id, {
+                front,
+                ...(back === undefined ? {} : { back }),
+                ...(url && { loadBinding: bindingLoader(url, fetcher) }),
+            });
         }
         return { resolve: (id) => units.get(id) };
     } catch {

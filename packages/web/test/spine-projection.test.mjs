@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { step } from "arkbattle/core/battle/index.js";
 import { calculateOffset } from "arkbattle/core/battle/blocking/index.js";
@@ -17,6 +18,10 @@ import { spawn } from "../../battle/test/helpers/unit.js";
 import { attribute, vitality } from "../../battle/test/helpers/attribute.js";
 import { tables } from "../../battle/test/helpers/tables.js";
 import { createWebServer } from "./web-server.mjs";
+
+const bindings = name => JSON.parse(readFileSync(new URL(`../../../assets/spine-bindings/${name}.json`, import.meta.url)));
+const operators = bindings("operators");
+const enemies = bindings("enemies");
 
 const ignition = resolveEyjafjalla({
     elite: 1, level: 60, skillIndex: 1, skillLevel: 7, potential: 1, trust: 0, module: null,
@@ -65,7 +70,7 @@ test("enemy playback follows the selected action, opening windup and mode across
             animationDuration: () => 1,
             advance() {},
             play(name, loop, speed) { played.push({ name, loop, speed }); return true; },
-        }, {});
+        }, {}, { enemy: enemies[id] });
         const unit = { definitionId: id, deployDirection: null, statuses: [], skill: null };
         const starts = [];
         let state = enemy.state;
@@ -151,7 +156,7 @@ async function nativeActor(t) {
                 played.push(offset ? [name, loop, speed, offset] : [name, loop, speed]);
                 return true;
             },
-        }, { idle: "Idle", attack: "Attack" });
+        }, { idle: "Idle", attack: "Attack" }, { operator: operators[definitionId] });
         animation.configure({ definitionId, deployDirection }, { skillId, mode });
         animation.reset(false);
         return { animation, played, cue: (type, data) => animation.cue({ type, ...data }) };

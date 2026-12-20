@@ -1,7 +1,5 @@
 import type { ActionStartCue } from "./frame.js";
 import type { FacingDirection } from "../scene/index.js";
-import operatorBindings from "../../../../assets/spine-bindings/operators.json";
-import enemyBindings from "../../../../assets/spine-bindings/enemies.json";
 
 export interface AttackBinding {
     readonly channel?: boolean;
@@ -52,8 +50,6 @@ interface Operator {
     readonly speeds?: Readonly<Record<string, number>>;
 }
 
-const operators: Readonly<Record<string, Operator>> = operatorBindings;
-
 interface EnemyMode extends Mode {
     readonly actions?: Readonly<Record<string, Strike>>;
     readonly variants?: Readonly<Record<string, Strike>>;
@@ -64,7 +60,7 @@ interface Enemy {
     readonly speeds?: Readonly<Record<string, number>>;
 }
 
-const enemies: Readonly<Record<string, Enemy>> = enemyBindings;
+export type SpineBinding = { readonly operator: Operator } | { readonly enemy: Enemy };
 
 function facing<T>(
     value: Directional<T> | undefined,
@@ -97,13 +93,16 @@ function operatorMode(
 }
 
 export function resolveBindings(
-    id: string,
+    binding: SpineBinding | undefined,
     skillId: string | null | undefined,
     direction: FacingDirection | null,
     mode?: string | null,
 ) {
-    const enemy = enemies[id];
-    if (enemy) {
+    if (!binding) {
+        return undefined;
+    }
+    if ("enemy" in binding) {
+        const { enemy } = binding;
         const base = enemyMode(enemy, mode, direction);
         return {
             base,
@@ -117,8 +116,8 @@ export function resolveBindings(
             direction,
         };
     }
-    const operator = id && operators[id];
-    if (!operator || skillId === undefined || (skillId && !operator.skills[skillId])) {
+    const { operator } = binding;
+    if (skillId === undefined || (skillId && !operator.skills[skillId])) {
         return undefined;
     }
     const skill = facing<Skill>(skillId ? operator.skills[skillId] : undefined, direction);

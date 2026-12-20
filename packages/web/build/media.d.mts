@@ -11,6 +11,7 @@ export interface LocalAssets {
 }
 
 export interface LocalSpineAssets extends LocalAssets {
+    readonly bindings: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
     readonly artwork: Readonly<Record<string, unknown>> | undefined;
 }
 
@@ -19,7 +20,15 @@ export const FX_ASSET_PREFIX: "/__arkbattle-fx/";
 export function createLocalSpineAssets(
     mediaRoot: string,
     includeArtwork?: boolean,
+    bindingsRoot?: string,
 ): LocalSpineAssets | undefined;
-export function createLocalFxAssets(mediaRoot: string): LocalAssets | undefined;
+export function createLocalFxAssets(
+    mediaRoot: string,
+    bindingsRoot?: string,
+): LocalAssets | undefined;
 export function fileWithin(root: string, relative: string): string | undefined;
-export function exportMedia(mediaRoot: string, outputDirectory: string): Promise<void>;
+export function exportMedia(
+    mediaRoot: string,
+    outputDirectory: string,
+    bindingsRoot?: string,
+): Promise<void>;

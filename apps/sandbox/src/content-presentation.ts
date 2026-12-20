@@ -8,6 +8,20 @@ import { shieldLayers } from "arkbattle/content/operators/defender/juggernaut/mu
 import { MACHINE_SHIELD } from "arkbattle/content/operators/supporter/artificer/roberta/summons/machine/effect.js";
 import type { ContentPresentation } from "arkbattle-web/integration";
 
+export async function loadBodyEffects(): Promise<ReadonlyMap<string, string>> {
+    try {
+        const response = await fetch("/unit-bodies.json", { signal: AbortSignal.timeout(10_000) });
+        const bindings: unknown = response.ok ? await response.json() : null;
+        if (!bindings || typeof bindings !== "object" || Array.isArray(bindings)) {
+            return new Map();
+        }
+        const entries = Object.entries(bindings);
+        return entries.every(([, key]) => typeof key === "string") ? new Map(entries) : new Map();
+    } catch {
+        return new Map();
+    }
+}
+
 const enemiesWithHpAndAmmo = new Set([
     "enemy_10087_hlchgr",
     "enemy_10088_hlsnip",

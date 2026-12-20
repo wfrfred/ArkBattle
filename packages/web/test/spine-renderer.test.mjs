@@ -147,6 +147,44 @@ test("Spine preloads the planned view or both if facing is undecided, without cr
     renderer.dispose();
 });
 
+test("the first attack waits for its unit binding shared with preload and both views", async t => {
+    const runtime = fakeRuntime();
+    const pending = Promise.withResolvers();
+    const requests = [];
+    const resources = await loadSpineResources("https://example.test/", async url => {
+        if (url.endsWith("/manifest.json")) {
+            return Response.json({ units: {
+                model: { front: resource, back: otherResource, binding: "bindings/model.json" },
+                bench: { front: resource, binding: "bindings/bench.json" },
+            } });
+        }
+        requests.push(url);
+        return pending.promise;
+    });
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused", loadResources: async () => resources, loadRuntime: () => runtime,
+    });
+    t.after(() => renderer.dispose());
+    const preload = renderer.preload([{ definitionId: "model" }]);
+    await flush();
+    assert.deepEqual(requests, ["https://example.test/bindings/model.json"]);
+    const units = [unit()];
+    frame(renderer, units, 0, [{ type: "ATTACK_STARTED", actionId: "cast" }]);
+    await flush();
+    frame(renderer, units, 0.1);
+    assert.equal(runtime.actors.flatMap(actor => actor.log).length, 0);
+    pending.resolve(Response.json({ enemy: { modes: [
+        { name: "Default", idle: "idle", actions: { cast: { body: "skill" } } },
+    ] } }));
+    await preload;
+    await flush();
+    frame(renderer, units, 0.2);
+    assert.equal(runtime.actors[0].log.at(-1)[0], "skill");
+    frame(renderer, [unit("u:1", "model", { deployDirection: "UP" })], 0.3);
+    await flush();
+    assert.equal(requests.length, 1);
+});
+
 test("optional Spine renderer retains tactical picking with missing art or failed model", async () => {
     const emptyRuntime = fakeRuntime();
     const fallback = new SpineUnitRenderer({
