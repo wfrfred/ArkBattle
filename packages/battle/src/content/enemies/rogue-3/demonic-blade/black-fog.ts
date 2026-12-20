@@ -3,7 +3,6 @@ import { sourceFormula } from "../../../../core/battle/resource/hp/damage/index.
 import { inCategories, inLayers } from "../../../../core/battle/targeting/index.js";
 import { get } from "../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
 import * as effects from "../../../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
@@ -18,6 +17,7 @@ import { living } from "../../../../core/unit/capability/vitality/index.js";
 import { all, entered, ref, update, type Unit } from "../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
+const trailId = "demonic-blade/trail";
 const markId = "demonic-blade/black-fog";
 
 function mark(speed: number): effects.Definition<object, Unit> {
@@ -56,7 +56,7 @@ function mark(speed: number): effects.Definition<object, Unit> {
 }
 
 interface Fog {
-    readonly source: Ref<Unit>;
+    readonly source: Unit;
     readonly mark: effects.Definition<object, Unit>;
 }
 
@@ -76,9 +76,13 @@ function contact(battle: BattleState, target: Unit, tiles: Field["tiles"]) {
     }
 
     const fog = tiles.get(World.toTile(target.position).toString());
-    const source = fog?.source.get(battle);
+    if (!fog) {
+        return undefined;
+    }
 
-    return source && !allowsRestrictions(battle, source)(target) ? undefined : fog;
+    const source = ref(fog.source).get(battle) ?? fog.source;
+
+    return allowsRestrictions(battle, source)(target) ? fog : undefined;
 }
 
 const field: effects.Definition<Field, null> = {
@@ -107,8 +111,9 @@ const field: effects.Definition<Field, null> = {
             if (current && !fog) {
                 battle = effects.remove(battle, ref(current));
             } else if (fog && !current) {
+                const source = ref(fog.source);
                 battle = effects.install(battle, host, fog.mark, {
-                    source: fog.source.get(battle)?.lifecycle === "ACTIVE" ? fog.source : null,
+                    source: source.get(battle)?.lifecycle === "ACTIVE" ? source : null,
                     scopes: [ref(self)],
                     expiration: { type: "INFINITE" },
                     enabled: true,
@@ -146,10 +151,9 @@ function spread(battle: BattleState, [col, row]: TilePosition, fog: Fog) {
         : effects.setState(battle, ref(current), { ...current.state, tiles });
 }
 
-export function blackFog({ speed, attackScale }: Parameters): Hooks {
-    const marker = mark(speed);
-    const trail: effects.Definition<{ readonly tile: string | null }, Unit> = {
-        id: "demonic-blade/trail",
+function trail(fog: Fog): effects.Definition<{ readonly tile: string | null }, Unit> {
+    return {
+        id: trailId,
         group: null,
         initialize: () => ({ tile: null }),
         onTick(battle, self) {
@@ -161,16 +165,21 @@ export function blackFog({ speed, attackScale }: Parameters): Hooks {
 
             battle = effects.setState(battle, ref(self), { tile: tile.toString() });
 
-            return spread(battle, tile, { source: self.ref.host, mark: marker });
+            return spread(battle, tile, fog);
         },
     };
+}
+
+export function blackFog({ speed, attackScale }: Parameters): Hooks {
+    const marker = mark(speed);
 
     return Hooks.empty()
         .set(entered, {
-            id: trail.id,
+            id: trailId,
             priority: 0,
             invoke(battle, self) {
                 const host = ref(self);
+                const fog: Fog = { source: self, mark: marker };
                 const initial: effects.Initial = {
                     source: host,
                     scopes: [],
@@ -179,15 +188,12 @@ export function blackFog({ speed, attackScale }: Parameters): Hooks {
                     resistable: false,
                     durable: true,
                 };
-                battle = effects.install(battle, host, trail, initial).state;
+                battle = effects.install(battle, host, trail(fog), initial).state;
                 battle = effects.install(battle, null, field, { ...initial, source: null }).state;
 
                 const unit = host.get(battle);
                 if (unit?.lifecycle === "ACTIVE" && isPresent(unit)) {
-                    battle = spread(battle, World.toTile(unit.position), {
-                        source: host,
-                        mark: marker,
-                    });
+                    battle = spread(battle, World.toTile(unit.position), fog);
                 }
 
                 return { state: battle, value: undefined };
