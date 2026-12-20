@@ -88,7 +88,11 @@ function fixture(t) {
             uv0: [0,0, 1,0, 0,1], submeshes: [[0,1,2]],
         },
     };
-    documents["/shot.json"].materials[0].textures._DissolveTex = { tex: "white" };
+    const shot = documents["/shot.json"].materials[0];
+    shot.floats = { _IntensityU: 0.1 };
+    shot.textures._DissolveTex = { tex: "white" };
+    shot.textures._DisturbTex = { tex: "white" };
+    shot.textures._WeightTex = { tex: "white" };
     documents["/trail.json"].nodes[0].behaviours = [{ fields: { _delayToPlay: 0.02 } }];
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.TextureLoader.prototype, "loadAsync", async () => new THREE.Texture());
@@ -109,10 +113,12 @@ test("preloading a battle draws its first projectile and hit without fetching un
     const requests = fetch.mock.calls.map(call => new URL(call.arguments[0]).pathname);
     assert.deepEqual(requests.sort(), ["/burst.json", "/manifest.json", "/shield.json", "/shot.json", "/tile.json"]);
     assert.equal(THREE.TextureLoader.prototype.loadAsync.mock.callCount(), 1);
-    const { uMain, uDiss } = fx.group.children[1].children[0].material.uniforms;
+    const { uMain, uDiss, uDist, uAux } = fx.group.children[1].children[0].material.uniforms;
     assert.equal(uMain.value.source, uDiss.value.source);
     assert.equal(uMain.value.premultiplyAlpha, true);
     assert.equal(uDiss.value.premultiplyAlpha, false);
+    assert.equal(uDist.value, uDiss.value);
+    assert.equal(uAux.value, uDiss.value);
 });
 
 test("a delayed trail suppresses the fallback while waiting and collecting its first point", async t => {

@@ -1,7 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import {
     type Fields,
-    type Vec4,
     record,
     list,
     enabled,
@@ -13,56 +12,9 @@ import {
     startColor,
     canEmit,
 } from "./fields.js";
+import { material, bindMaterial } from "./material.js";
 import { type Mesh, resolveMesh } from "./mesh.js";
 import { transform } from "./transform.js";
-
-function tiling(value: unknown): Vec4 {
-    return isVec4(value) ? value : [1, 1, 0, 0];
-}
-
-function material(renderer: Fields, materials: unknown[]) {
-    const m = record(materials[num(list(renderer.materials)[0], -1)]);
-    const textures = record(m.textures);
-    const main = record(textures._MainTex);
-    if (typeof main.tex !== "string" || !main.tex) {
-        return null;
-    }
-    const colors = record(m.colors);
-    const color = colors._MainColor ?? colors._TintColor ?? colors._Color;
-    const [r, g, b, a] = isVec4(color) ? color : [1, 1, 1, 1];
-    const floats = record(m.floats);
-    const destination = list(record(list(m.passes)[0]).blend)[1] ?? floats._DstBlend;
-    const mask = record(textures._DissolveTex);
-    const useMask = floats._UseDissolveTex !== 0 && floats._ToggleUseDissolve !== 0;
-    const diss =
-        useMask && typeof mask.tex === "string" && mask.tex
-            ? {
-                  tex: mask.tex,
-                  st: tiling(mask.st),
-                  amount: num(floats._DissolveIntensity ?? floats._Amount),
-                  border: Math.max(0.0001, num(floats._BorderWidth, 0.1)),
-                  vc: typeof m.shader === "string" && m.shader.includes("VertexColor Major"),
-              }
-            : undefined;
-    const st = tiling(main.st);
-    const speed = isVec4(colors._UVTween)
-        ? colors._UVTween
-        : [
-              num(floats._MainUSpeed),
-              num(floats._MainVSpeed),
-              num(floats._DissolveUSpeed),
-              num(floats._DissolveVSpeed),
-          ];
-    return {
-        tex: main.tex,
-        blend: destination === "One" || destination === 1 ? "add" : "alpha",
-        tint: [r, g, b, a * num(floats._Opacity, 1)],
-        // AUE takes the plain-particle brightness path only without UV overrides.
-        uvst: st[0] === 1 && st[1] === 1 && !st[2] && !st[3] ? undefined : st,
-        uvspd: speed.some(Boolean) ? speed : undefined,
-        diss,
-    };
-}
 
 function shape(module: Fields | undefined) {
     if (!module) {
@@ -243,14 +195,14 @@ export function convertPrefab(
         const mesh = enabled(node.meshRenderer);
         const geometry = resolveMesh(node.meshFilter, meshes);
         if (mesh && geometry) {
-            const mat = material(mesh, materials);
+            const mat = material(mesh, materials, node);
             if (mat) {
                 mr.push({ ...transform(matrix), ...mat, mesh: geometry });
             }
         }
         const trail = enabled(node.trailRenderer);
         if (trail && trail.m_Emitting !== false && num(trail.m_Time) > 0) {
-            const mat = material(trail, materials);
+            const mat = material(trail, materials, node);
             const params = record(trail.m_Parameters);
             const width = num(params.widthMultiplier, 1);
             if (mat && width > 0) {
@@ -269,7 +221,7 @@ export function convertPrefab(
         const renderer = enabled(node.particleSystemRenderer);
         if (system && renderer) {
             const p = particles(system, renderer, meshes);
-            const mat = p && material(renderer, materials);
+            const mat = p && material(renderer, materials, node);
             if (p && mat) {
                 ps.push({ ...transform(matrix), ls, ...mat, ...p });
             }
@@ -285,10 +237,7 @@ export function convertPrefab(
     }
 
     for (const item of [...ps, ...tr, ...mr]) {
-        item.tex = bind(item.tex, "color");
-        if (item.diss) {
-            item.diss.tex = bind(item.diss.tex, "mask");
-        }
+        bindMaterial(item, bind);
     }
     if (!textures.size) {
         return null;
