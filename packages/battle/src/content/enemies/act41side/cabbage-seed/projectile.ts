@@ -22,6 +22,12 @@ interface Blast {
     readonly expiresAt: number;
 }
 
+const onFireId = "cabbage-seed/on-fire";
+
+export function isOnFire(self: Unit) {
+    return self.hooks.find(removing, onFireId) !== undefined;
+}
+
 export function onFire(multiplier: number) {
     const definition: projectiles.Definition<Blast> = {
         id: "projectile_enemy_ftzlc",
@@ -73,7 +79,7 @@ export function onFire(multiplier: number) {
         },
     };
     const hook: RemovingHook = {
-        id: "cabbage-seed/on-fire",
+        id: onFireId,
         priority: 0,
         invoke(battle, { unit, reason }) {
             if (reason === "DEATH" && hasSide(unit) && hasOffense(unit)) {

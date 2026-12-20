@@ -20,6 +20,7 @@ import { appear, disappear, isPresent } from "../../../../core/unit/capability/p
 import { shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import { compose, entered, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import type { Parameters } from "./parameters.js";
 import type { TranslationSubstrate } from "./unit.js";
 
@@ -55,6 +56,7 @@ export function transformation(parameters: Parameters) {
             value: self.state.next === null ? null : { form: self.state.next },
         }),
         onStart(battle, host, self) {
+            battle = reportAction(battle, self, 1, self.state.form);
             const options = {
                 source: host,
                 scopes: [ref(self)],

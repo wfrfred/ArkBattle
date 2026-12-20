@@ -9,6 +9,7 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
+import { mode } from "../../../common/mode.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import {
     faceRouteOnEntry,
@@ -43,6 +44,9 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<FestivalSaxophonist>((battle, self) =>
+            revealed(battle, ref(self)) ? "Attack" : "Default",
+        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

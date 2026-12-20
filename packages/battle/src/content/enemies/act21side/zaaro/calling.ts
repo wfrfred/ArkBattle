@@ -10,7 +10,7 @@ import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { allowsRestrictions } from "../../../../core/unit/capability/targetable/capability.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 
@@ -117,6 +117,7 @@ export function wildCalling({ cooldownTicks, durationTicks, sp }: Parameters["ca
                       },
             };
         },
+        onStart: reportStart,
         onTrigger(battle, host, self, _action, _trigger, index) {
             if (interrupted(battle, host)) {
                 return actions.cancel(battle, ref(self), "VG_AURA");

@@ -14,7 +14,7 @@ import { hasOffense, resolveAttack } from "../../../../core/unit/capability/offe
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
-import { create as timed } from "../../../common/actions/timed.js";
+import { create as timed, reportStart } from "../../../common/actions/timed.js";
 import { periodicPassive } from "../../common/periodic.js";
 import type { Parameters } from "./parameters.js";
 
@@ -101,6 +101,7 @@ export function combatAoe(combat: Parameters["combat"]) {
                 },
             },
         }),
+        onStart: reportStart,
         onTrigger(battle, host) {
             return effects.install(battle, host, shockwave, {
                 source: host,

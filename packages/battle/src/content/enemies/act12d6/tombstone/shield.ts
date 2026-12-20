@@ -29,6 +29,7 @@ export function refreshShield({ cooldownTicks, hpRatio }: Parameters["shield"]) 
                 },
             },
         }),
+        onStart: timed.reportStart,
         onTrigger(battle, host, _self, action) {
             const unit = host.get(battle)!;
             const amount = resolveMaxHp(unit.definition.vitality, unit.vitality) * hpRatio;

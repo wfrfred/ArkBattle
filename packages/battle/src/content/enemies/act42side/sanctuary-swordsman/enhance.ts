@@ -12,7 +12,7 @@ import {
 } from "../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { compose, ref, update } from "../../../../core/unit/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = skills.SkillCapability & Locomotion & Offense;
@@ -50,6 +50,7 @@ export function enhance(parameters: Parameters) {
             };
         },
         onStart(battle, host, self) {
+            battle = reportStart(battle, host, self);
             battle = actions.cancelForUnit(
                 battle,
                 host,

@@ -7,11 +7,12 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { compose, update } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
+import { mode } from "../../../common/mode.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
-import { confinement, libertyAttack } from "../../mechanics/confinement.js";
+import { confinement, confinementMode, libertyAttack } from "../../mechanics/confinement.js";
 import type { Parameters } from "./parameters.js";
 
 export type BoxerPrisoner = Enemy &
@@ -41,6 +42,7 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<BoxerPrisoner>(confinementMode),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

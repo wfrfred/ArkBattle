@@ -8,6 +8,7 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
+import { mode } from "../../../common/mode.js";
 import { actionAttributes } from "../../../common/capabilities.js";
 import {
     faceRouteOnEntry,
@@ -20,7 +21,7 @@ import { baseUnit, type Enemy } from "../../common/unit.js";
 import { melee, ranged } from "./action.js";
 import type { Parameters } from "./parameters.js";
 import { candidates, cutTree } from "./cut-tree.js";
-import { eject } from "./rebirth.js";
+import { eject, isBird } from "./rebirth.js";
 
 export type BigUglyThing = Enemy &
     Blockable &
@@ -37,6 +38,7 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<BigUglyThing>((_battle, self) => (isBird(self) ? "Bird" : "Default")),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

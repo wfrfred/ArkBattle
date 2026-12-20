@@ -45,6 +45,12 @@ export function isFlying(battle: BattleState, self: Unit) {
     return hasEffectiveEffect(battle, ref(self), flight);
 }
 
+export function isStone(battle: BattleState, self: Unit) {
+    const host = ref(self);
+
+    return hasEffectiveEffect(battle, host, { id }) || hasEffectiveEffect(battle, host, takeoff);
+}
+
 const takeoff: effects.Definition<object, Host> = {
     id: "gravekeeper-gargoyle/takeoff",
     group: null,

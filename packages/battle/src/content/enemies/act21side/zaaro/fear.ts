@@ -19,7 +19,7 @@ import {
     update,
     type Unit,
 } from "../../../../core/unit/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import { contactAura } from "../../../common/aura.js";
 import { hatred } from "../../../common/targeting.js";
 import { circle } from "../../common/aura.js";
@@ -262,6 +262,7 @@ export function fearCage({ cage, capacity }: Parameters) {
                         : null,
             };
         },
+        onStart: reportStart,
         onTrigger(battle, host) {
             const owner = host.get(battle)!;
             const targets = topK(candidates(battle, owner), cage.targets, hatred(battle)).map(ref);

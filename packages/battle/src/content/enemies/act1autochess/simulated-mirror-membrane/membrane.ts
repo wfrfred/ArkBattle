@@ -1,13 +1,20 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { install, remove, type Definition } from "../../../../core/effect/index.js";
 import { isSilenced, silenceable } from "../../../../core/effects/abnormal/index.js";
+import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as action from "../../../../core/unit/capability/action/index.js";
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update, type Unit } from "../../../../core/unit/index.js";
 
+const id = "simulated-mirror-membrane/max-hp";
+
+export function hasMembrane(battle: BattleState, self: Unit) {
+    return hasEffectiveEffect(battle, ref(self), { id });
+}
+
 export function membrane(maxHp: number): Hooks {
-    const id = "simulated-mirror-membrane/max-hp";
     const boost: Definition<object, Unit & vitality.Vitality> = {
         id,
         group: null,

@@ -10,6 +10,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update } from "../../../../core/unit/index.js";
 import { createRelease } from "../../../common/actions/attack.js";
+import { reportStart } from "../../../common/actions/timed.js";
 import type { Host } from "../../common/attack.js";
 import { selectBlocker } from "../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
@@ -92,8 +93,11 @@ export function createSpecial(parameters: Parameters) {
                             : null,
                 };
             },
-            onStart: (battle, _host, _self, action) =>
-                setState(battle, action, { barrel: "SPENT" }),
+            onStart(battle, host, self, action) {
+                battle = reportStart(battle, host, self);
+
+                return setState(battle, action, { barrel: "SPENT" });
+            },
             output(battle, host) {
                 const source = host.get(battle)!;
                 const tile = World.toTile(source.position);

@@ -6,6 +6,7 @@ import { setSpeedContribution } from "../../../../core/unit/capability/locomotio
 import * as route from "../../../../core/unit/capability/route/index.js";
 import { hpRatio, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { ref, update } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import type { Parameters } from "./parameters.js";
 
 function skipStops(context: route.Context) {
@@ -45,6 +46,7 @@ export function startRun({
                         : {},
             };
         },
+        onStart: (battle, _host, self) => reportAction(battle, self),
         onTick: (battle, _host, self) =>
             battle.tick - self.startedAtTick >= 30 ? action.finish(battle, ref(self)) : battle,
         onEnd(battle, host, _execution, ability, end) {

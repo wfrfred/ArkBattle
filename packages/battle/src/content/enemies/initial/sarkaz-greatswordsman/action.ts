@@ -30,6 +30,7 @@ export function createNormal() {
                 state: opening ? actions.setState(battle, actions.ref(self), { relation }) : battle,
                 value: {
                     targets,
+                    variant: opening ? "OPENING" : "FOLLOW_UP",
                     hitType: "PHYSICAL",
                     data: {},
                     timing: {

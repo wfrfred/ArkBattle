@@ -11,8 +11,15 @@ import {
     type Shiftable,
 } from "../../../../core/unit/capability/shifting/index.js";
 import { compose, ref, removeHook, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 
 type Host = Unit & Shiftable & action.ActionCapability;
+
+const speedId = "frost-featherbeast/speed";
+
+export function inSpeedMode(self: Host) {
+    return self.action.restrictions.some((restriction) => restriction.id === speedId);
+}
 
 export function speedMode(scale: number): action.Definition<object, object, Shiftable> {
     return {
@@ -25,7 +32,9 @@ export function speedMode(scale: number): action.Definition<object, object, Shif
             state,
             value: shiftable.isUnbalanced(host.get(state)!) ? null : {},
         }),
-        onStart(battle, host) {
+        onStart(battle, host, self) {
+            battle = reportAction(battle, self);
+
             return action.cancelForUnit(
                 battle,
                 host,
@@ -40,17 +49,20 @@ export function speedMode(scale: number): action.Definition<object, object, Shif
                 return battle;
             }
 
-            const id = "frost-featherbeast/speed";
             battle = update(
                 battle,
                 host,
                 compose(
                     setSpeedContribution({
-                        id,
+                        id: speedId,
                         group: null,
                         value: [modifier({ finalScaler: scale })],
                     }),
-                    action.setRestriction({ id, group: null, value: { allows: () => false } }),
+                    action.setRestriction({
+                        id: speedId,
+                        group: null,
+                        value: { allows: () => false },
+                    }),
                 ),
             );
 

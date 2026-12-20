@@ -29,11 +29,7 @@ interface Mode {
     readonly ignite: boolean;
 }
 
-interface Strike {
-    readonly animation: "Attack_3" | "Attack_2";
-}
-
-export const melee = createPrepared<Mode, Strike, Host>({
+export const melee = createPrepared<Mode, object, Host>({
     id: "normal-attack",
     normalAttack: true,
     applyWay: "MELEE",
@@ -45,14 +41,15 @@ export const melee = createPrepared<Mode, Strike, Host>({
             return { state: battle, value: null };
         }
 
-        const choice = pick<Strike["animation"]>(battle, ["Attack_3", "Attack_2"]);
+        const choice = pick(battle, ["Combat1", "Combat2"]);
 
         return {
             state: choice.state,
             value: {
                 targets,
                 hitType: "PHYSICAL",
-                data: { animation: choice.value },
+                variant: choice.value,
+                data: {},
                 timing: {
                     type: "SCALED",
                     beginTicks: 0,

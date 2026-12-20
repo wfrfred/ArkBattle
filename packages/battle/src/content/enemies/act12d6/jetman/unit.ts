@@ -9,6 +9,7 @@ import type { Blockable } from "../../../../core/unit/capability/blocking/index.
 import type { Presence } from "../../../../core/unit/capability/presence/index.js";
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
+import { mode } from "../../../common/mode.js";
 import { actionAttributes } from "../../../common/capabilities.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import {
@@ -20,7 +21,7 @@ import {
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
 import type { Parameters } from "./parameters.js";
-import { takeOff } from "./take-off.js";
+import { isFlying, takeOff } from "./take-off.js";
 
 export type Jetman = Enemy & Blockable & Shiftable & Route & Presence & ActionCapability<Jetman>;
 
@@ -36,6 +37,7 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<Jetman>((_battle, self) => (isFlying(self) ? "Fly" : "Default")),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

@@ -7,6 +7,7 @@ import { side, type Sided } from "../../../../core/unit/capability/classificatio
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { deal } from "../../common/elemental-damage.js";
 import { periodicPassive } from "../../common/periodic.js";
 import { enemyId, type Parameters } from "./parameters.js";
@@ -75,6 +76,14 @@ export function ensemble({
         period: { type: "FIXED", ticks: 0 },
         initialize: (state) => ({ state, value: { passion: true, hits: 0, retaliating: false } }),
         prepare: (state) => ({ state, value: {} }),
+        onStart(battle, _host, self, ability) {
+            return reportAction(
+                battle,
+                self,
+                1,
+                ability.get(battle)!.state.passion ? "PassionSkill" : "DepassionSkill",
+            );
+        },
         onTick(battle, host, self, ability) {
             const source = host.get(battle)!;
             const { passion } = ability.get(battle)!.state;

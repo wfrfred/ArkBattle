@@ -11,9 +11,15 @@ import {
 import { hpRatio, living } from "../../../../core/unit/capability/vitality/index.js";
 import { ref, tick, update, type Unit } from "../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
+import type { Skullshatterer } from "./unit.js";
+
+const id = "skullshatterer/ignite";
+
+export function isIgnited(self: Skullshatterer) {
+    return self.offense.attack.contributions.some((entry) => entry.id === id);
+}
 
 export function talent({ threshold, attackBonus }: Parameters) {
-    const id = "skullshatterer/ignite";
     const ignite: effects.Definition<object, Unit & Offense> = {
         id,
         group: null,

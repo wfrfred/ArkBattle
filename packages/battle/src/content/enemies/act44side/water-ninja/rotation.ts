@@ -11,6 +11,7 @@ import * as locomotion from "../../../../core/unit/capability/locomotion/index.j
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { shiftable, unbalance } from "../../../../core/unit/capability/shifting/index.js";
 import { all, ref, removeHook, setHook, update } from "../../../../core/unit/index.js";
+import { reportTransition } from "../../../common/mode.js";
 import type { Parameters } from "./parameters.js";
 import type { WaterNinja } from "./unit.js";
 
@@ -35,7 +36,7 @@ const transition: effects.Definition<object, WaterNinja> = {
 const animation = effects.composeEffect(transition, [disarm, forceDisarm]);
 
 function animate(battle: BattleState, host: Ref<WaterNinja>, ticks: number) {
-    return effects.install(battle, host, animation, {
+    return effects.install(reportTransition(battle, host), host, animation, {
         source: host,
         scopes: [],
         expiration: effects.duration(ticks),
@@ -195,5 +196,5 @@ export function rotation(parameters: Parameters) {
         };
     }
 
-    return { start, select };
+    return { start, select, spin };
 }

@@ -268,6 +268,13 @@ export function readProp(data: EnemyData) {
 }
 
 const propId = "enemy/rebirth/prop";
+
+export function isProp(battle: BattleState, self: Unit) {
+    return effects
+        .forHost(battle, ref(self))
+        .some((entry) => entry.definition.id === propId && entry.lifecycle === "ACTIVE");
+}
+
 const born: effects.Definition<object, Host> = {
     id: "enemy/rebirth/born",
     group: null,

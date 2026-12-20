@@ -31,8 +31,13 @@ const slow: effects.Definition<object, Jetman> = {
 };
 const landing = effects.composeEffect({ ...slow, id: "jetman/landing" }, [blockFree]);
 
+const id = "jetman/flight";
+
+export function isFlying(self: Jetman) {
+    return self.layer.contributions.some((entry) => entry.id === id);
+}
+
 function flight(speedBonus: number) {
-    const id = "jetman/flight";
     const airborne: effects.Definition<object, Jetman> = {
         id,
         group: null,

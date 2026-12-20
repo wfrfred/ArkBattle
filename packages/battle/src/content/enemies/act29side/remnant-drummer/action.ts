@@ -6,7 +6,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import * as skill from "../../../../core/unit/capability/skill/index.js";
 import { all, ref } from "../../../../core/unit/index.js";
 import { create as createAttack, faceTarget } from "../../../common/actions/attack.js";
-import { create as createTimed } from "../../../common/actions/timed.js";
+import { create as createTimed, reportStart } from "../../../common/actions/timed.js";
 import type { Host } from "../../common/attack.js";
 import { trackingOutput } from "../../common/projectile.js";
 import { selectBlockerOrRangedTarget } from "../../common/targeting.js";
@@ -66,6 +66,7 @@ export function createSpecial({ spCost }: Parameters) {
                         : null,
             };
         },
+        onStart: reportStart,
         onTrigger(battle, host) {
             const source = host.get(battle)!;
             const targets = all(battle)

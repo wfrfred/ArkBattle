@@ -15,6 +15,7 @@ import {
     type Offense,
 } from "../../../../core/unit/capability/offense/index.js";
 import { ref, update } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { periodicPassive } from "../../common/periodic.js";
 import { mark, type originiumAura } from "./aura.js";
 
@@ -31,6 +32,7 @@ export function conversion(aura: Aura, attackBoost: number) {
         initialize: (state) => ({ state, value: {} }),
         prepare: (state) => ({ state, value: {} }),
         onStart(battle, host, self) {
+            battle = reportAction(battle, self);
             battle = action.cancelForUnit(
                 battle,
                 host,

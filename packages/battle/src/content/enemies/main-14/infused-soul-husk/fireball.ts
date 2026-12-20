@@ -14,6 +14,7 @@ import { sign, type Facing } from "../../../../core/unit/capability/facing/index
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../common/actions/attack.js";
+import { reportStart } from "../../../common/actions/timed.js";
 import * as projectileEvent from "../../../common/projectiles/event.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Host } from "../../common/attack.js";
@@ -132,6 +133,7 @@ export function createSummon({ limit, scale, cooldownTicks }: Parameters) {
                           },
             };
         },
+        onStart: reportStart,
         onRelease: (battle, host) => consumeSouls(battle, host, 1),
         output(battle, host, self) {
             const source = host.get(battle)!;

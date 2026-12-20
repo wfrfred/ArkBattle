@@ -5,7 +5,7 @@ import {
     resolveAttackPeriod,
 } from "../../../../core/unit/capability/action/index.js";
 import type { Route } from "../../../../core/unit/capability/route/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import { origin, spawnAfter } from "../../common/summon.js";
 import type { Parameters } from "./parameters.js";
 
@@ -31,6 +31,7 @@ export function createSkill({ cooldownTicks, seed }: Parameters) {
                 },
             },
         }),
+        onStart: reportStart,
         onTrigger(battle, host) {
             const from = origin(host.get(battle)!);
 

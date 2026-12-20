@@ -177,5 +177,11 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
             },
         });
 
-    return { attack, hooks };
+    function isRaging(battle: BattleState, self: Unit) {
+        return effects
+            .forHost(battle, ref(self))
+            .some((effect) => effect.definition === mode && effect.lifecycle === "ACTIVE");
+    }
+
+    return { attack, hooks, isRaging };
 }

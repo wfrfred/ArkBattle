@@ -12,6 +12,7 @@ import {
     type Definition,
 } from "../../../../core/effect/index.js";
 import { selfBind } from "../../../../core/effects/abnormal/index.js";
+import { isEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { World } from "../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
@@ -32,6 +33,7 @@ import {
     update,
     type Unit,
 } from "../../../../core/unit/index.js";
+import { reportTransition } from "../../../common/mode.js";
 import type { Parameters } from "./parameters.js";
 
 const cross = fromTiles(
@@ -80,7 +82,7 @@ const reborn: Definition<object, Unit & locomotion.Locomotion> = {
     initialize: () => ({}),
     onEnable: (battle, self) =>
         update(
-            battle,
+            reportTransition(battle, self.ref.host),
             self.ref.host,
             locomotion.setRestriction({
                 id: `@effect/${self.id}/reborn`,
@@ -93,6 +95,17 @@ const reborn: Definition<object, Unit & locomotion.Locomotion> = {
 };
 
 const attachmentId = "simulated-parasite/attachment";
+
+export function isParasitic(battle: BattleState, self: Unit) {
+    const source = ref(self);
+
+    return forHost(battle, source).some(
+        (effect) =>
+            effect.source === source &&
+            effect.definition.id === selfBind.id &&
+            isEffectiveEffect(battle, effect),
+    );
+}
 
 function attachment(
     source: Ref<Unit & Blockable>,
@@ -126,6 +139,7 @@ function attachment(
                 return battle;
             }
 
+            battle = reportTransition(battle, source);
             const id = `@effect/${self.id}/parasite`;
 
             return update(

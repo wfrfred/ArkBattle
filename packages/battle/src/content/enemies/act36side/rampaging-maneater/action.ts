@@ -14,6 +14,7 @@ import * as actions from "../../../../core/unit/capability/action/index.js";
 import { shiftable, type Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref, update, type Unit } from "../../../../core/unit/index.js";
 import { create as createAttack } from "../../../common/actions/attack.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { selectRangedTarget } from "../../common/targeting.js";
 import { devour, meal } from "./devour.js";
 import type { Parameters } from "./parameters.js";
@@ -89,6 +90,12 @@ const attack = createAttack<RampagingManeater>({
     },
 });
 
+export function digestingMeal(battle: BattleState, self: RampagingManeater) {
+    return (
+        self.action.actions.get(attack)!.execution === null && meal(battle, ref(self)) !== undefined
+    );
+}
+
 export function createActions({ digestionTicks }: Parameters) {
     const eat: actions.Definition<
         object,
@@ -105,7 +112,11 @@ export function createActions({ digestionTicks }: Parameters) {
 
             return { state: battle, value: held ? { holder: ref(held) } : null };
         },
-        onStart: (battle, host, self) => protect(battle, host, ref(self), digesting),
+        onStart(battle, host, self) {
+            battle = reportAction(battle, self);
+
+            return protect(battle, host, ref(self), digesting);
+        },
         onTick(battle, _host, self) {
             if (self.state.holder.get(battle)?.lifecycle !== "ACTIVE") {
                 return actions.cancel(battle, ref(self), "INTERRUPTED");

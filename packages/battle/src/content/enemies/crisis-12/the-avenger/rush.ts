@@ -16,6 +16,7 @@ import {
 import * as route from "../../../../core/unit/capability/route/index.js";
 import { living } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import type { Parameters } from "./parameters.js";
 
 type Host = route.Route & Sided;
@@ -75,11 +76,19 @@ function insert(context: route.Context, position: TilePosition) {
     return route.reassign(route.ref(context), { ...plan, checkpoints }, index);
 }
 
+const rushId = "the-avenger/rush";
+
+export function isRushing(battle: BattleState, self: Unit) {
+    return effects
+        .forHost(battle, ref(self))
+        .some((effect) => effect.definition.id === rushId && effect.lifecycle === "ACTIVE");
+}
+
 function rushing(
     speedBonus: number,
 ): effects.Definition<object, Unit & route.Route & actions.ActionCapability> {
     return {
-        id: "the-avenger/rush",
+        id: rushId,
         group: null,
         initialize: () => ({}),
         onEnable: (battle, self) =>
@@ -130,6 +139,8 @@ export function createRush({
             return { state, value: select(state, host.get(state)!, radius) };
         },
         onStart(battle, host, self, action) {
+            battle = reportAction(battle, self);
+
             if (!action.get(battle)!.state.reborn) {
                 return battle;
             }

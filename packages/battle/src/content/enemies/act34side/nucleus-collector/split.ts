@@ -6,6 +6,7 @@ import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { hpRatio, living, resolveMaxHp } from "../../../../core/unit/capability/vitality/index.js";
 import { ref } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { origin, spawn } from "../../common/summon.js";
 import type { Division } from "./parameters.js";
 
@@ -18,6 +19,7 @@ export function split({ child, radius, threshold }: Division) {
         initialize: (state) => ({ state, value: { spent: false } }),
         prepare: (state) => ({ state, value: { remaining: 55 } }),
         onStart(battle, host, self) {
+            battle = reportAction(battle, self);
             battle = actions.cancelForUnit(
                 battle,
                 host,

@@ -106,6 +106,7 @@ export function createGrab({
             };
         },
         onStart(battle, host, self) {
+            battle = timed.reportStart(battle, host, self);
             const source = host.get(battle)!;
             const target = self.state.round.targets[0].get(battle)!;
             const direction = fromVector(Vec2.sub(target.position, source.position));

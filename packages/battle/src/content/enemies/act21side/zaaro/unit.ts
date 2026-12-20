@@ -19,6 +19,7 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import { compose, optional, ref, update } from "../../../../core/unit/index.js";
+import { mode } from "../../../common/mode.js";
 import { createPrepared, faceTarget } from "../../../common/actions/attack.js";
 import { meleeOutput } from "../../../common/actions/melee.js";
 import { actionAttributes } from "../../../common/capabilities.js";
@@ -145,6 +146,9 @@ export function create(p: Parameters): Definition {
 
     return {
         ...baseUnit(p),
+        ...mode<Zaaro>((_battle, self) =>
+            self.action.actions.get(attack)!.state.second ? "M2" : "M1",
+        ),
         hooks: innateImmunities(p.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

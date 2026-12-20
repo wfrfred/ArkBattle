@@ -22,7 +22,7 @@ import {
     update,
     type Unit,
 } from "../../../../core/unit/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import { contactAura } from "../../../common/aura.js";
 import { circle } from "../../common/aura.js";
 import type { Parameters } from "./parameters.js";
@@ -103,6 +103,7 @@ export function createShield({ cooldownTicks, durationTicks }: Parameters) {
                 },
             },
         }),
+        onStart: reportStart,
         onTrigger: (battle, host) =>
             install(battle, host, aura, {
                 source: host,

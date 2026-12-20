@@ -1,8 +1,9 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
 import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import * as effects from "../../../../core/effect/index.js";
 import { isFrozen, stun, suppressWhile } from "../../../../core/effects/abnormal/index.js";
-import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
+import { hasEffectiveEffect, isEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../../core/hook.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { blockable } from "../../../../core/unit/capability/blocking/index.js";
@@ -24,6 +25,17 @@ type Host = Unit & layer.Layer & Shiftable & blockable.Blockable;
 const id = "auspicious-parrot/flight";
 const speedId = "auspicious-parrot/speed";
 const interval = secondsToTicks(0.05);
+
+export function grounded(battle: BattleState, self: Unit) {
+    return effects
+        .forHost(battle, ref(self))
+        .some(
+            (effect) =>
+                effect.definition.id === id &&
+                effect.lifecycle === "ACTIVE" &&
+                !isEffectiveEffect(battle, effect),
+        );
+}
 
 function airborne(stunTicks: number): effects.Definition<object, Host> {
     const definition: effects.Definition<object, Host> = {

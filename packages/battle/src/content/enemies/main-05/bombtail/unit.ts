@@ -4,6 +4,7 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
+import { mode } from "../../../common/mode.js";
 import {
     faceRouteOnEntry,
     initialCooldown,
@@ -29,6 +30,11 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<Bombtail>((_battle, self) => {
+            const bomb = self.action.actions.get(skill)!;
+
+            return bomb.state.spent && bomb.execution === null ? "S1" : "Default";
+        }),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

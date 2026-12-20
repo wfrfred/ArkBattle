@@ -4,10 +4,11 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
+import { mode } from "../../../common/mode.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
-import { createActions } from "./action.js";
+import { createActions, digestingMeal } from "./action.js";
 import type { Parameters } from "./parameters.js";
 
 export type RampagingManeater = Enemy &
@@ -22,6 +23,9 @@ export type Definition = RampagingManeater["definition"];
 export function create(parameters: Parameters): Definition {
     return {
         ...baseUnit(parameters),
+        ...mode<RampagingManeater>((battle, self) =>
+            digestingMeal(battle, self) ? "Eat" : "Default",
+        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry),

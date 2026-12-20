@@ -3,6 +3,7 @@ import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../../cor
 import { create as modifier } from "../../../core/common/modifier.js";
 import type { Ref } from "../../../core/common/ref.js";
 import {
+    forHost,
     install,
     remove,
     removeMatching,
@@ -42,6 +43,17 @@ export function readConfinement(board: Blackboard) {
     assertNonnegativeNumber(attackBonus, "liberty.atk");
 
     return { attacks, speed, attackBonus };
+}
+
+export function confinementMode(battle: BattleState, self: Unit) {
+    const effect = forHost(battle, ref(self)).find(
+        (entry) => entry.definition.id === id && entry.lifecycle === "ACTIVE",
+    );
+    if (!effect) {
+        return "L";
+    }
+
+    return "remaining" in effect.state && effect.state.remaining === 1 ? "R" : "Default";
 }
 
 export function liberate(battle: BattleState, host: Ref<Unit>): BattleState {

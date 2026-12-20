@@ -21,6 +21,7 @@ import {
     living,
 } from "../../../../core/unit/capability/vitality/index.js";
 import { all, compose, ref, remove, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { hatred } from "../../../common/targeting.js";
 import { shellPassive } from "../../mechanics/seaborn-shell.js";
 import type { Parameters } from "./parameters.js";
@@ -101,6 +102,7 @@ export function execution(parameters: Parameters, attack: string) {
             return { state, value: target ? { target: ref(target), remaining: 78 } : null };
         },
         onStart(battle, host, self, action) {
+            battle = reportAction(battle, self);
             battle = actions.setState(battle, action, { spent: true });
             battle = actions.cancelForUnit(
                 battle,
@@ -180,5 +182,5 @@ export function execution(parameters: Parameters, attack: string) {
         return { state: battle, value: actions.hasExecution(battle, host, null) ? [] : [attack] };
     };
 
-    return { cast, select };
+    return { cast, select, enhanced: mode };
 }

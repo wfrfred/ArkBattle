@@ -47,6 +47,7 @@ export function cutTree(ticks: number) {
             };
         },
         onStart(battle, host, self) {
+            battle = timed.reportStart(battle, host, self);
             const tree = self.state.round.tree.get(battle)!;
             const direction = fromVector(Vec2.sub(tree.position, host.get(battle)!.position));
 

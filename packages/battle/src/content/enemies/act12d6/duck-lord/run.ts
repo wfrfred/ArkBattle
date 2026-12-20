@@ -6,9 +6,15 @@ import {
     setSpeedContribution,
 } from "../../../../core/unit/capability/locomotion/index.js";
 import { compose, ref, removeHook, update } from "../../../../core/unit/index.js";
+import type { DuckLord } from "./unit.js";
+
+const id = "duck-lord/run";
+
+export function isRunning(self: DuckLord) {
+    return self.locomotion.speed.contributions.some((entry) => entry.id === id);
+}
 
 export function run(speedBonus: number) {
-    const id = "duck-lord/run";
     const start = compose(
         removeHook(receiving, id),
         setSpeedContribution({ id, group: null, value: [modifier({ multiplier: speedBonus })] }),

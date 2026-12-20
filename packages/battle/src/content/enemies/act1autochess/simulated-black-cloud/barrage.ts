@@ -10,6 +10,7 @@ import { resolveAttack, type Offense } from "../../../../core/unit/capability/of
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import { createRelease, roundHit, type AttackTiming } from "../../../common/actions/attack.js";
+import { reportStart } from "../../../common/actions/timed.js";
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import type { Parameters } from "./parameters.js";
 
@@ -96,6 +97,7 @@ export function createBarrage({ fireCooldown, scale }: Parameters) {
                 value: { data: {}, timing: timing(remaining), hitType: "PHYSICAL" },
             };
         },
+        onStart: reportStart,
         output(battle, host, self) {
             const source = host.get(battle)!;
             const selected = rng.sample(battle, candidates(battle, source), 1);

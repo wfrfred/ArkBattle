@@ -4,6 +4,7 @@ import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { entered, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 import { burnMark, canBurn } from "../../mechanics/ignition.js";
 import { onFire } from "./projectile.js";
 
@@ -17,6 +18,7 @@ export function ignition(scale: number) {
         initialize: (state) => ({ state, value: {} }),
         prepare: (state) => ({ state, value: {} }),
         onStart(battle, host, self) {
+            battle = reportAction(battle, self);
             battle = actions.cancelForUnit(
                 battle,
                 host,

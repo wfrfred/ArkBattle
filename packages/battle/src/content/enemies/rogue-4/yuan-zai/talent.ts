@@ -17,6 +17,7 @@ import {
 } from "../../../../core/unit/capability/locomotion/index.js";
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import { all, entered, ref, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 
 type Host = Unit & Sided & Facing & Locomotion & action.ActionCapability;
 
@@ -27,6 +28,7 @@ export const show: action.Definition = {
     period: { type: "TIME_RATE", mode: "DELTA", ticks: 0 },
     initialize: (state) => ({ state, value: {} }),
     prepare: (state) => ({ state, value: {} }),
+    onStart: (battle, _host, self) => reportAction(battle, self),
     onTick: (battle, _host, self) =>
         battle.tick - self.startedAtTick >= 115 ? action.finish(battle, ref(self)) : battle,
 };
@@ -108,7 +110,7 @@ export function directionListener(intervalTicks: number) {
         },
     };
 
-    return Hooks.empty().set(entered, {
+    const hooks = Hooks.empty().set(entered, {
         id: listener.id,
         priority: 0,
         invoke(battle, self) {
@@ -127,6 +129,16 @@ export function directionListener(intervalTicks: number) {
             return { state: battle, value: undefined };
         },
     });
+
+    function walkingBackwards(battle: BattleState, self: Unit) {
+        return effects.forHost(battle, ref(self)).some((effect) => {
+            const watch = effects.get(battle, ref(effect), listener);
+
+            return watch !== undefined && watch.state.showAt !== null;
+        });
+    }
+
+    return { hooks, walkingBackwards };
 }
 
 function hasActionHost(self: Unit): self is Host {

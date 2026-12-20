@@ -5,6 +5,7 @@ import * as action from "../../../../core/unit/capability/action/index.js";
 import * as layer from "../../../../core/unit/capability/layer/index.js";
 import { shiftable, type Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { compose, entered, ref, update, type Unit } from "../../../../core/unit/index.js";
+import { reportAction } from "../../../common/actions/event.js";
 
 type Host = Unit & layer.Layer & Shiftable & action.ActionCapability;
 
@@ -78,7 +79,11 @@ export const recovery: action.Definition<{ spent: boolean }> = {
     period: { type: "FIXED", ticks: 0 },
     initialize: (state) => ({ state, value: { spent: false } }),
     prepare: (state, _host, self) => ({ state, value: self.state.spent ? null : {} }),
-    onStart: (battle, _host, _self, ability) => action.setState(battle, ability, { spent: true }),
+    onStart(battle, _host, self, ability) {
+        battle = reportAction(battle, self);
+
+        return action.setState(battle, ability, { spent: true });
+    },
     onTick: (battle, _host, self) =>
         battle.tick - self.startedAtTick >= 20 ? action.finish(battle, ref(self)) : battle,
 };

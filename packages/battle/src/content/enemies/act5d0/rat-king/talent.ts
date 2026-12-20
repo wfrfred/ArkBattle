@@ -7,16 +7,21 @@ import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update } from "../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
+const defenseId = "rat-king/defense";
+
+export function hasShield(self: vitality.Vitality) {
+    return self.vitality.defense.contributions.some((entry) => entry.id === defenseId);
+}
+
 export function shield({ capacity, defenseBonus }: Parameters) {
     const layer = barrier(capacity, true, 0, ["ARTS"]);
-    const id = "rat-king/defense";
     const last: typeof layer = {
         ...layer,
         onEnd(battle, self, reason) {
             battle = layer.onEnd?.(battle, self, reason) ?? battle;
 
             return reason === "DEPLETED"
-                ? update(battle, self.ref.host, vitality.removeContribution("defense", id))
+                ? update(battle, self.ref.host, vitality.removeContribution("defense", defenseId))
                 : battle;
         },
     };
@@ -31,7 +36,7 @@ export function shield({ capacity, defenseBonus }: Parameters) {
                     battle,
                     host,
                     vitality.setContribution("defense", {
-                        id,
+                        id: defenseId,
                         group: null,
                         value: [modifier({ addition: defenseBonus })],
                     }),

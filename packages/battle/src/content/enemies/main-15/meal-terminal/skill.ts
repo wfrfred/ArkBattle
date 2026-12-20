@@ -2,7 +2,7 @@ import { Vec2 } from "../../../../core/common/vector.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import { resetCooldown } from "../../../../core/unit/capability/action/index.js";
 import type { Route } from "../../../../core/unit/capability/route/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import { origin, spawn } from "../../common/summon.js";
 import type { Parameters } from "./parameters.js";
 
@@ -25,6 +25,7 @@ export function createSkill({ cooldownTicks, assistant }: Parameters) {
                 },
             },
         }),
+        onStart: reportStart,
         onTrigger(battle, host) {
             const parent = host.get(battle)!;
             const from = origin(parent);

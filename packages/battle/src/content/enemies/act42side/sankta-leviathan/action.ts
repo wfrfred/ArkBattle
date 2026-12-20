@@ -6,7 +6,7 @@ import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import * as action from "../../../../core/unit/capability/action/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { all, ref, update, type Unit } from "../../../../core/unit/index.js";
-import { create } from "../../../common/actions/timed.js";
+import { create, reportStart } from "../../../common/actions/timed.js";
 import type { Parameters } from "./parameters.js";
 
 export function createRoar({ cooldownTicks, durationTicks, speedDown }: Parameters) {
@@ -46,6 +46,7 @@ export function createRoar({ cooldownTicks, durationTicks, speedDown }: Paramete
                 },
             },
         }),
+        onStart: reportStart,
         onTrigger(battle, host) {
             const targets = all(battle)
                 .filter(

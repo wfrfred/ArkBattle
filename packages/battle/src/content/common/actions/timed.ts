@@ -3,15 +3,17 @@ import {
     type State as BattleState,
     type Result,
 } from "../../../core/battle/index.js";
+import type { Ref } from "../../../core/common/ref.js";
 import type { Unit } from "../../../core/unit/index.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type {
     ActionCapability,
     ActionCallback,
     Definition,
+    Execution,
     ExecutionCallback,
 } from "../../../core/unit/capability/action/index.js";
-import { actionBodyStarted } from "./event.js";
+import { actionBodyStarted, reportAction } from "./event.js";
 import * as timeline from "./timeline.js";
 import type { FixedTiming, Timing, Sample } from "./timeline.js";
 
@@ -30,6 +32,14 @@ export interface Clock<K extends string> {
 export interface State<R extends object, K extends string> {
     readonly clock: Clock<K>;
     readonly round: R;
+}
+
+export function reportStart(
+    battle: BattleState,
+    _host: Ref<Unit>,
+    self: Execution<State<object, string>>,
+): BattleState {
+    return reportAction(battle, self, self.state.clock.timing.timeFactor);
 }
 
 export interface Prepared<R extends object, K extends string> {
@@ -158,6 +168,7 @@ export function create<P extends object, R extends object, H extends object, K e
                     });
                     battle = emitContentEvent(battle, actionBodyStarted, {
                         execution: identity,
+                        actionId: definition.id,
                         normalAttack: definition.normalAttack,
                         timeFactor: body.timeFactor,
                     });

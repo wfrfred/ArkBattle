@@ -39,6 +39,7 @@ import { record } from "../../../data/json.js";
 import * as timeline from "./timeline.js";
 import * as timed from "./timed.js";
 import type { ActionHeader, ActionSlot } from "./timed.js";
+import { currentMode } from "../mode.js";
 import { attackStarted } from "./event.js";
 
 export type AttackTriggerType = "RELEASE" | "OUTPUT";
@@ -152,6 +153,7 @@ export interface AttackRound<
     T extends Unit = Unit & Vitality,
 > extends ReleaseRound<E> {
     readonly targets: readonly [Ref<T>, ...Ref<T>[]];
+    readonly variant?: string;
 }
 
 export type ReleaseState<E extends object = object> = timed.State<
@@ -174,6 +176,7 @@ export interface Prepared<
     E extends object,
     T extends Unit = Unit & Vitality,
 > extends ReleasePrepared<E> {
+    readonly variant?: string;
     readonly targets: readonly Ref<T>[];
 }
 
@@ -311,6 +314,9 @@ export function createPrepared<
                 const { beginUntilTick, timeFactor } = self.state.clock.timing;
                 battle = emitContentEvent(battle, attackStarted, {
                     execution: ref(self),
+                    actionId: definition.id,
+                    mode: currentMode(battle, host.get(battle)!),
+                    variant: self.state.round.variant ?? null,
                     target: self.state.round.targets[0],
                     normalAttack: definition.normalAttack,
                     beginUntilTick,
@@ -320,7 +326,7 @@ export function createPrepared<
                 return definition.onStart?.(battle, host, self, action) ?? battle;
             },
         },
-        ({ data, hitType, targets: [target, ...others] }, previousReadyAtTick) =>
+        ({ data, hitType, variant, targets: [target, ...others] }, previousReadyAtTick) =>
             target === undefined
                 ? null
                 : {
@@ -329,6 +335,7 @@ export function createPrepared<
                       hitType,
                       attackHit: undefined,
                       targets: [target, ...others],
+                      ...(variant !== undefined && { variant }),
                   },
     );
     const attack = { ...program, [targetedAttack]: true };

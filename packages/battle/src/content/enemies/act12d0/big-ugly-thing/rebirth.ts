@@ -13,6 +13,7 @@ import { all, compose, ref, update } from "../../../../core/unit/index.js";
 import { periodicFixedHpLoss } from "../../../common/effects/hp-loss.js";
 import { rebirth, type Host } from "../../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
+import type { BigUglyThing } from "./unit.js";
 
 function explosion({ scale, stunTicks }: Parameters["bomb"]): effects.Definition<object, Host> {
     return {
@@ -72,8 +73,13 @@ function explosion({ scale, stunTicks }: Parameters["bomb"]): effects.Definition
     };
 }
 
+const id = "big-ugly-thing/bird";
+
+export function isBird(self: BigUglyThing) {
+    return self.locomotion.speed.contributions.some((entry) => entry.id === id);
+}
+
 export function eject({ rebirthTicks, bomb, bird }: Parameters) {
-    const id = "big-ugly-thing/bird";
     const restriction = { id, group: null, value: { allows: () => false } };
     const bonus = (addition: number) => ({ id, group: null, value: [modifier({ addition })] });
     const run = compose(

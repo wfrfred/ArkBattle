@@ -1,10 +1,15 @@
-import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import {
+    hasExecution,
+    ref,
+    type ActionCapability,
+} from "../../../../core/unit/capability/action/index.js";
 import type { Blockable } from "../../../../core/unit/capability/blocking/index.js";
 import type { Presence } from "../../../../core/unit/capability/presence/index.js";
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability, Skill } from "../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
+import { mode } from "../../../common/mode.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
@@ -28,6 +33,9 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
+        ...mode<PathfinderBreaker>((battle, self) =>
+            hasExecution(battle, ref(self), "headshot") ? "HeadShot" : "Default",
+        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry),
