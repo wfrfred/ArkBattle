@@ -4,12 +4,14 @@ import { test } from "node:test";
 import { acquire, calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
 import { createRequest, deal } from "../../../../dist/core/battle/resource/hp/damage/index.js";
 import { damage } from "../../../../dist/core/battle/targeting/index.js";
-import { forHost, install, remove } from "../../../../dist/core/effect/index.js";
-import { isBlockFree, isForceDisarmed } from "../../../../dist/core/effects/abnormal/index.js";
+import { forHost, install, remove, setStartedHook } from "../../../../dist/core/effect/index.js";
+import { createAttract, isBlockFree, isForceDisarmed } from "../../../../dist/core/effects/abnormal/index.js";
 import { invincibleRestriction } from "../../../../dist/core/effects/protection/index.js";
 import { blocker } from "../../../../dist/core/unit/capability/blocking/index.js";
 import { resolveAttack } from "../../../../dist/core/unit/capability/offense/index.js";
+import { activeContext, reassign } from "../../../../dist/core/unit/capability/route/index.js";
 import { modify } from "../../../../dist/core/unit/capability/skill/index.js";
+import { update } from "../../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../../helpers/attribute.js";
 import { battle } from "../../../helpers/battle.js";
 import { effectInitial } from "../../../helpers/effect.js";
@@ -71,6 +73,36 @@ test("both blinks leave delayed damage on the actual blocker and the second rest
     assert.equal(hp(again, next.ref), 8300);
     assert.equal(visible(advanceTo(again, 251)), true);
     assert.equal(visible(advanceTo(again, 252)), false);
+});
+
+test("a blink can advance only the route plan sampled before the blocker receives the mark", () => {
+    const { state, ref } = boss([7, 1]);
+    const main = ref.get(state).route.main;
+    const checkpoints = [[1, 1], [2, 1]].map(position => ({
+        type: "MOVE", position, offset: [0, 0], randomizeOffset: false,
+    }));
+    const routed = update(state, ref, reassign(main.ref, { ...main.plan, checkpoints }));
+    const guard = target(routed, [1, 1], defender);
+    const listener = install(guard.state, guard.ref, {
+        id: "test/redirect", group: null, initialize: () => ({}),
+    }, effectInitial);
+    function reactToMark(react) {
+        const ready = setStartedHook(listener.state, listener.value, {
+            id: "test/redirect", priority: 0,
+            accepts: (s, incoming) => incoming.get(s).definition.id === "degenbrecher/blink-damage",
+            invoke: s => ({ state: react(s), value: undefined }),
+        });
+        return advanceTo(acquire(ready, guard.ref, ref), 1);
+    }
+    const blink = reactToMark(s => install(s, ref, createAttract([0, 1]), effectInitial).state);
+    const owner = ref.get(blink);
+    near(owner.position[0], 2.5, 0.03);
+    assert.equal(owner.route.main.index, 2);
+    assert.deepEqual(activeContext(owner).current.position, [0, 1]);
+
+    const replaced = reactToMark(s => update(s, ref, reassign(main.ref, main.plan)));
+    near(ref.get(replaced).position[0], 1, 0.03);
+    assert.equal(hp(advanceTo(replaced, 10), guard.ref), 9050);
 });
 
 test("normal and circular strikes penetrate only the current blocker and both double after rebirth", () => {

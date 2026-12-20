@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { effectiveMap, path } from "../../../../core/battlefield/navigation/query.js";
+import type { Ref } from "../../../../core/common/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import * as effects from "../../../../core/effect/index.js";
 import { blockFree, silenceableAction } from "../../../../core/effects/abnormal/index.js";
@@ -20,6 +21,8 @@ import { compose, ref, update, type Unit } from "../../../../core/unit/index.js"
 import type { Mode } from "./parameters.js";
 
 interface Landing {
+    readonly context: Ref<route.Context>;
+    readonly plan: route.Plan;
     readonly position: WorldPosition;
     readonly index: number;
 }
@@ -82,7 +85,7 @@ export function landing(
 
     return !Vec2.equal(point, start) &&
         effectiveMap(navigation, mode).get(World.toTile(position))?.passable
-        ? { position, index }
+        ? { context: ref(context), plan, position, index }
         : null;
 }
 
@@ -160,15 +163,19 @@ export function blinkAttack(blink: Mode["blink"]) {
                 return battle;
             }
 
-            const context = route.activeContext(owner);
-            const { position, index } = self.state;
+            const { context, plan, position, index } = self.state;
+            const current = context.get(battle);
+            if (current?.plan !== plan) {
+                return battle;
+            }
+
             const move = appear(position);
             battle = update(
                 battle,
                 host,
-                index === context.index
+                index === current.index
                     ? move
-                    : compose(move, route.reassign(ref(context), context.plan, index)),
+                    : compose(move, route.reassign(context, plan, index)),
             );
 
             if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {

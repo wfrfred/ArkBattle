@@ -17,6 +17,8 @@
 - 肆虐风雪（−1396436364162764342、−110968478419586614）初冷和结束后冷却各 15 秒。半径 1.5 内有地空可选普通目标即有资格。A_Skill2、B_Skill2 均 62 Tick，第 19、20 Tick 首段前按选择时点 1、3 重新取范围名单，每段 1 倍近战物伤。第二形态普攻及范围攻击均 additionalTimes=1、triggerDelta=0，同一释放连打两次，沿用首段名单和轮命中样本。
 - [速杀](../../../../packages/battle/src/content/enemies/act14side/degenbrecher/blink.ts)初冷 0，冷却 30 秒。受阻且可沿路线前进时，按[弑君者落点规则](../initial/crownslayer.md#闪现)闪现 1.5 格、禁挡 1 秒（−9035493912348659254、−5668164160754028086）。[ActionToOwner 5512163486475416010](../../../research/evidence/enemy-e2-b-20261211/prefabs.json#L19278)和[二形 −6342740214295432758](../../../research/evidence/enemy-e2-b-20261211/prefabs.json#L4780) 在移动前给实际阻挡者分别挂一份、两份独立标记。每份[Holder 995](../../../research/evidence/enemy-e2-b-20261211/holder.json#L860) 在 0.3 秒后到期，按当时攻击力造成 1.5 倍近战物伤。两击分别结算防御。只处理已证阻挡者，未证沿途额外目标、提前清洗或来源离场后伤害。两技能同优先级，均可用时抽选，技能优先于普攻。
 
+速杀起手时确定落点和应跨过的路点。安装标记期间若同步触发吸引等[路线覆盖](../../../architecture/navigation.md#控制选择与计时)，闪现仍沿原计划落地，只推进原路线，覆盖路线保留自己的进度。若原路线已被移除或计划已替换，则放弃这次移动，已安装的伤害标记照常结算。
+
 ## 降雪边界
 
 [AtkUp 5447954933825073610](../../../research/evidence/enemy-e2-b-20261211/prefabs.json#L19056)、2811511848047997386 按 [Holder 996](../../../research/evidence/enemy-e2-b-20261211/holder.json#L54) 在形态启用时及此后每 0.3 秒检查自身有效 Effect 的 id 是否为 `blizzard_s[mark]`，有标记时攻击力加 30% / 50%。[两台暴雪设备](../../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act14side/level_act14side_08.json#L1904)尚无地形生产者。测试手动注入标记，仅验证加攻、清洗保留和撤销，未联动设备、天气时段或地形。
