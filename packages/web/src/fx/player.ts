@@ -182,19 +182,14 @@ export class FxRenderer implements EffectRenderer {
             this.live.delete(instance);
         }
 
-        const rendered = new Set<string>();
+        const claimed = new Set<string>();
         for (const shot of shots) {
             const instance = this.attached.get(shot.key);
-            if (
-                instance &&
-                this.live.has(instance) &&
-                instance.group.visible &&
-                instance.group.children.some((child) => child.visible)
-            ) {
-                rendered.add(shot.key);
+            if (instance && this.live.has(instance)) {
+                claimed.add(shot.key);
             }
         }
-        return rendered;
+        return claimed;
     }
 
     private hits(

@@ -11,7 +11,7 @@ import { TacticalUnitRenderer, type UnitMounts, type UnitRenderer } from "./unit
 
 export interface EffectRenderer {
     readonly group: THREE.Group;
-    /** Return the keys of projectiles drawn this frame to suppress their fallback meshes. */
+    /** Return projectile keys that suppress fallback meshes, including during delays and trail startup. */
     sync(
         scene: BoardScene,
         shots: readonly ProjectilePose[],
@@ -145,7 +145,7 @@ export class BoardStage {
         const camera = this.camera.camera;
         this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, camera);
         const shots = this.projectiles.place(scene, surfaceHeightAt, camera, this.unitRenderer);
-        const rendered = this.effects?.sync(
+        const claimed = this.effects?.sync(
             scene,
             shots,
             surfaceHeightAt,
@@ -155,7 +155,7 @@ export class BoardStage {
         this.overlays.sync(
             scene.overlay,
             scene.units,
-            rendered?.size ? shots.filter((shot) => !rendered.has(shot.key)) : shots,
+            claimed?.size ? shots.filter((shot) => !claimed.has(shot.key)) : shots,
             (tile) => this.surface.tileTopHeight(tile),
             surfaceHeightAt,
             dtSeconds,

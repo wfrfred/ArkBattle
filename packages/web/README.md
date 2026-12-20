@@ -87,7 +87,8 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
 - 可选的 `unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。`preload` 等待清单、通用伤疗、本局地块和关联弹道的预制体转换及纹理加载。预加载和按需绘制共用在途请求。未列出的弹道仍在首次出现时加载。
-- 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。支持清单提供的 fx-mesh v2 首个子网格。动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。只有特效实际绘制的弹道会替换程序化模型。
+- 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和溶解。支持清单提供的 fx-mesh v2 首个子网格。动画片段及部分 Unity 模块暂不支持，复杂素材可能只显示部分内容。
+- 弹道特效实例创建成功后，在其存活期间由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解遮罩保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒已接入泥岩补盾、抵挡及各层常驻特效。
 - `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使弹道在发射当 Tick 就结束，也能从结束事件恢复弹道 ID 和定义 ID。各次接触保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。

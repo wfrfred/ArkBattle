@@ -56,9 +56,9 @@ function fixture(t) {
         meshes: { shield: "shield.json" },
         unitEffects: { guard: ["shield1", "shield2", "flash"] },
         projectileHits: { shell: ["flash", "tile"], bomb: ["other"] },
-        prefabs: { shield1: "one.json", shield2: "two.json", flash: "flash.json", tile: "tile.json", shot: "shot.json", burst: "burst.json", other: "other.json" },
-        tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other" }, hits: { HEAL: "burst" },
-        unitProjectiles: { caster: ["bomb"], gunner: ["shell"] }, skillProjectiles: { s2: ["arrow"] },
+        prefabs: { shield1: "one.json", shield2: "two.json", flash: "flash.json", tile: "tile.json", shot: "shot.json", burst: "burst.json", other: "other.json", trail: "trail.json" },
+        tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other", dart: "trail" }, hits: { HEAL: "burst" },
+        unitProjectiles: { caster: ["bomb"], gunner: ["shell"], scout: ["dart"] }, skillProjectiles: { s2: ["arrow"] },
         textures: { white: { file: "white.webp", wrapU: "repeat", wrapV: "repeat" } },
     };
     const quad = { meshFilter: "builtin:Quad", meshRenderer: { materials: [0] } };
@@ -80,6 +80,7 @@ function fixture(t) {
     const documents = {
         "/manifest.json": manifest, "/tile.json": prefab(quad), "/shot.json": prefab(quad),
         "/burst.json": prefab(burst), "/flash.json": prefab(quad),
+        "/trail.json": prefab({ trailRenderer: { materials: [0], m_Time: 1 } }),
         "/one.json": { ...prefab({ ...quad, meshFilter: "shield" }), meshes: ["shield"] },
         "/two.json": prefab(quad),
         "/shield.json": {
@@ -88,6 +89,7 @@ function fixture(t) {
         },
     };
     documents["/shot.json"].materials[0].textures._DissolveTex = { tex: "white" };
+    documents["/trail.json"].nodes[0].behaviours = [{ fields: { _delayToPlay: 0.02 } }];
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.TextureLoader.prototype, "loadAsync", async () => new THREE.Texture());
     const fx = new FxRenderer({ resourceBaseUrl: "https://fx.invalid/", ticksPerSecond: 30 });
@@ -110,6 +112,21 @@ test("preloading a battle draws its first projectile and hit without fetching un
     assert.equal(uMain.value.source, uDiss.value.source);
     assert.equal(uMain.value.premultiplyAlpha, true);
     assert.equal(uDiss.value.premultiplyAlpha, false);
+});
+
+test("a delayed trail suppresses the fallback while waiting and collecting its first point", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["scout"], skillIds: [], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const frame = { alpha: 0, map: { tiles: [] }, units: [], impacts: [] };
+    for (const tick of [1, 2, 3]) {
+        const dart = { key: "proj:1", kind: "dart", position: new THREE.Vector3(tick, 0, 0), heading: 0 };
+        const claimed = fx.sync({ ...frame, tick }, [dart], () => 0, camera);
+        assert.ok(claimed.has(dart.key));
+        const visible = [];
+        fx.group.traverseVisible(object => { if (object.isMesh) visible.push(object); });
+        assert.equal(visible.length, tick === 3 ? 1 : 0);
+    }
 });
 
 test("a failed texture falls back for this battle and can load on the next preload", async t => {
