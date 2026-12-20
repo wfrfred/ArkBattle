@@ -21,12 +21,17 @@
             "types": "./dist/lib/spine.d.ts",
             "import": "./dist/lib/spine.js"
         },
+        "./build/media": {
+            "node": "./build/media.mjs"
+        },
         "./fx": {
             "types": "./dist/lib/fx.d.ts",
             "import": "./dist/lib/fx.js"
         }
     },
     "files": [
+        "build/*.mjs",
+        "build/media.d.mts",
         "dist/lib"
     ],
     "scripts": {
@@ -37,8 +42,8 @@
         "test:only": "node --test test/*.test.mjs",
         "lint": "eslint src --max-warnings=0",
         "typecheck": "tsc -p tsconfig.json --noEmit",
-        "format": "prettier --write src \"*.mjs\" vite.config.ts package.json tsconfig.json",
-        "format:check": "prettier --check src \"*.mjs\" vite.config.ts package.json tsconfig.json",
+        "format": "prettier --write src build \"*.mjs\" vite.config.ts package.json tsconfig.json",
+        "format:check": "prettier --check src build \"*.mjs\" vite.config.ts package.json tsconfig.json",
         "check": "npm test && npm run lint && npm run format:check"
     },
     "peerDependencies": {

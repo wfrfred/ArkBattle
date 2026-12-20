@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { exportMedia } from "arkbattle-web/build/media";
+import { createFxAssetMiddleware } from "../fx-assets-plugin.mjs";
 import { put, request } from "./asset-fixture.mjs";
 import { test } from "node:test";
 import {
@@ -335,4 +337,59 @@ test("FX v3 mounts use face-specific root offsets and only declared projectile o
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
+});
+
+test("static media serves the same manifests and URL paths as the sandbox", async (t) => {
+    const root = mkdtempSync(path.join(os.tmpdir(), "ark-media-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const output = path.join(root, "site");
+    const front = model(root, "spine/测试 #1%20");
+    put(root, "public/assets/char/avatar/a.png", "avatar");
+    put(root, "public/assets/unlisted.png");
+    symlinkSync(path.join(root, "public/assets/unlisted.png"), path.join(root, "public/assets/char/avatar/b.png"));
+    put(
+        root,
+        "data/assets.json",
+        JSON.stringify({
+            chars: {
+                a: { spine: { front }, avatar: "/assets/char/avatar/a.png" },
+                b: { avatar: "/assets/char/avatar/b.png" },
+            },
+        }),
+    );
+    const fx = path.join(root, "public/assets/local/fx");
+    put(
+        fx,
+        "index.json",
+        JSON.stringify({
+            generic: { hit: { phys: "hit" } },
+            prefabs: { hit: { file: "prefabs/hit.json" }, unused: { file: "prefabs/unused.json" } },
+        }),
+    );
+    put(fx, "prefabs/hit.json", "{}");
+    put(fx, "prefabs/unused.json");
+
+    await exportMedia(root, output);
+    const read = (url) => readFileSync(path.join(output, decodeURIComponent(url)), "utf8");
+    const spine = createSpineAssetMiddleware(root);
+    const effects = createFxAssetMiddleware(root);
+    for (const [middleware, url] of [
+        [spine, "/__arkbattle-spine/manifest.json"],
+        [spine, "/__arkbattle-spine/artwork.json"],
+        [effects, "/__arkbattle-fx/manifest.json"],
+    ]) {
+        assert.equal(read(url), (await request(middleware, url)).body);
+    }
+
+    const view = JSON.parse(read("/__arkbattle-spine/manifest.json")).units.a.front;
+    for (const file of [view.skeleton, view.atlas, ...view.textures]) {
+        assert.equal(read("/__arkbattle-spine/" + file), "fixture");
+    }
+    const artwork = JSON.parse(read("/__arkbattle-spine/artwork.json"));
+    assert.deepEqual(artwork.avatar, { a: "char/avatar/a.png" });
+    assert.equal(read("/__arkbattle-spine/" + artwork.avatar.a), "avatar");
+    assert.deepEqual(readdirSync(path.join(output, "__arkbattle-spine/char/avatar")), ["a.png"]);
+    assert.deepEqual(readdirSync(path.join(output, "__arkbattle-fx/prefabs")), ["hit.json"]);
+    assert.equal(read("/__arkbattle-fx/prefabs/hit.json"), "{}");
+    await assert.rejects(exportMedia(root, output), { code: "EEXIST" });
 });

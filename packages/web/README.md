@@ -25,7 +25,24 @@ npm run build:libs
 
 Web 构建只引用固定版本 AUE v0.1.4 的 `packages/spine/src/index.js` 和 `packages/render/src/spine.js`，无需安装其工作区。引擎已构建时可单独运行 `npm run build -w arkbattle-web`。完整测试还需初始化 `assets/arknights-game-data`。`npm test -w arkbattle-web` 会先构建引擎和表现库，再验证公共包消费、渲染与集成。
 
-[单场沙盒](../../apps/sandbox/README.md) 是独立应用。它消费本库的四个入口，自行负责 Preact、选人、自动战斗及开发服务器的资源插件。
+[单场沙盒](../../apps/sandbox/README.md) 是独立应用。它使用本库的四个浏览器入口，开发服务器与静态素材导出共用 Node.js 入口提供的索引。Preact、选人和自动战斗由沙盒负责。
+
+## 可选静态素材导出
+
+在 Node.js 中显式调用 `arkbattle-web/build/media`，从[沙盒使用的 Stronghold Protocol 素材包](../../apps/sandbox/README.md#可选本地素材)生成静态文件。默认构建不导出素材。
+
+```js
+import { exportMedia } from "arkbattle-web/build/media";
+
+await exportMedia("/path/to/Stronghold-Protocol", "./site-media");
+```
+
+输出目录的父目录须已存在，目标目录须全新。将输出目录作为站点根目录托管，保留以下路径和原始文件名。清单中的相对 URL 已按路径段编码。
+
+- `/__arkbattle-spine/manifest.json`、`/__arkbattle-spine/artwork.json` 和对应模型、图片。
+- `/__arkbattle-fx/manifest.json` 和对应预制体、网格、纹理。
+
+导出沿用沙盒的白名单，只生成有可读索引的部分。两类索引都不可用时调用失败。请在调用成功后再托管，写入中断时可能留下不完整目录。
 
 ## 可选 Spine 3.8 显示
 

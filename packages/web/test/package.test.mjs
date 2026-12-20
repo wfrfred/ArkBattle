@@ -106,7 +106,6 @@ test("standalone and integrated consumers resolve actual public package exports 
     const consumerModules = path.join(consumer, "node_modules");
     try {
         const web = installBuiltPackage(webRoot, consumerModules);
-        assert.deepEqual(web.files, ["dist/lib"]);
         assert.equal(web.dependencies?.three, undefined);
         assert.ok(web.peerDependencies.three);
         assert.equal(web.devDependencies.three, web.peerDependencies.three);
@@ -142,6 +141,8 @@ test("standalone and integrated consumers resolve actual public package exports 
 
         // External adapters use Three.js types directly through the Stage API.
         typecheck(consumer, `
+            import { exportMedia } from "arkbattle-web/build/media";
+            export const publish: (from: string, to: string) => Promise<void> = exportMedia;
             import { Group } from "three";
             import { BoardStage, type BoardSurface, type UnitRenderer } from "arkbattle-web";
             import { SpineUnitRenderer } from "arkbattle-web/spine";
@@ -168,6 +169,8 @@ test("standalone and integrated consumers resolve actual public package exports 
             import * as stage from "arkbattle-web";
             import * as spine from "arkbattle-web/spine";
             import * as fx from "arkbattle-web/fx";
+            import { exportMedia } from "arkbattle-web/build/media";
+            assert.equal(typeof exportMedia, "function");
             assert.equal(typeof stage.BoardStage, "function");
             assert.equal(typeof stage.BoardPresentation, "function");
             assert.equal("BattleRunner" in stage, false);
