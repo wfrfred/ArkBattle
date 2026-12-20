@@ -103,6 +103,7 @@ export function shooting<H extends Hunter>(
                     magazine.available(battle, unit) && magazine.canShoot(battle, unit)
                         ? {
                               hitType: "PHYSICAL",
+                              ...(mode !== "REPLACEMENT" && { variant: mode }),
                               targets: targets(battle, unit),
                               timing: {
                                   ...timing,

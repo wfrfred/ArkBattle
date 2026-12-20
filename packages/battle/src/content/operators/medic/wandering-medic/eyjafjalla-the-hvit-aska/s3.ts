@@ -6,6 +6,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
+import { reportAction } from "../../../../common/actions/event.js";
 import * as startup from "../../../../common/actions/startup.js";
 import type { receive } from "../healing.js";
 import { orderedTargets } from "../targeting.js";
@@ -14,6 +15,8 @@ import type { Parameters } from "./parameters.js";
 import type { Eyjafjalla } from "./unit.js";
 
 type Skill = Extract<Parameters["skill"], { type: "S3" }>;
+
+export const closingId = "eyjafjalla-the-hvit-aska/skill-end";
 
 interface Round {
     readonly healed: readonly Ref<Unit>[];
@@ -82,7 +85,7 @@ export function createS3(skill: Skill, parameters: Parameters, direct: typeof re
     const global = createField(parameters.ash!, parameters.injurySpeed, skill.talentScale);
     const closing: actions.Definition<object, { readonly field: Ref<effects.Effect> }, Eyjafjalla> =
         {
-            id: "eyjafjalla-the-hvit-aska/skill-end",
+            id: closingId,
             normalAttack: false,
             period: { type: "FIXED", ticks: 0 },
             applyWay: "NONE",
@@ -94,6 +97,7 @@ export function createS3(skill: Skill, parameters: Parameters, direct: typeof re
 
                 return { state: battle, value: field ? { field: ref(field) } : null };
             },
+            onStart: (battle, _host, self) => reportAction(battle, self),
             onTick: (battle, _host, self) =>
                 battle.tick >= self.startedAtTick + 10 ? actions.finish(battle, ref(self)) : battle,
             onEnd: (battle, _host, self, _action, end) =>

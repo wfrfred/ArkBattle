@@ -21,6 +21,7 @@ import { createPrepared } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { normalMeleeSlot } from "../../../../common/attack.js";
 import { createNormal, normalTiming, strike } from "../attack.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import type { Journey, Pursuit } from "../card.js";
 import type { Parameters, S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
@@ -84,7 +85,7 @@ function returnHome(
         }).state;
     }
 
-    return battle;
+    return reportTransition(battle, host, "RETURN");
 }
 
 function resume(battle: State, host: Ref<Bellone>, self: skills.Activation<Pursuit>, skill: S3) {

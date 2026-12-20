@@ -20,6 +20,7 @@ import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/in
 import { all } from "../../../../../../core/unit/index.js";
 import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
+import * as timed from "../../../../../common/actions/timed.js";
 import { towards } from "../../../../../common/projectiles/motion.js";
 import type { Operator } from "../../../../common/unit.js";
 import { timing } from "../attack.js";
@@ -209,8 +210,15 @@ export function createBomb(parameters: Bomb, regular: string) {
                         : { timing: timing(54, 1), hitType: "PHYSICAL", data: { destination } },
             };
         },
-        onStart: (battle, host) =>
-            turn(battle, host, host.get(battle)!.occupancy.direction === "LEFT" ? "LEFT" : "RIGHT"),
+        onStart(battle, host, self) {
+            battle = timed.reportStart(battle, host, self);
+
+            return turn(
+                battle,
+                host,
+                host.get(battle)!.occupancy.direction === "LEFT" ? "LEFT" : "RIGHT",
+            );
+        },
         output(battle, host, self) {
             const source = host.get(battle)!;
             const initialized = projectiles.initialize<Flight, Capabilities, Projectile>(battle, {

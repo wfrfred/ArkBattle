@@ -68,6 +68,14 @@ interface Recovery {
 
 type Form = effects.Effect<Recovery, Host>;
 
+export function rebornMode(battle: State, self: Unit) {
+    const form = effects.forHost(battle, ref(self)).find((e): e is Form => e.definition.id === id);
+
+    return form?.lifecycle === "ACTIVE" && battle.tick >= form.state.enteredAt + enterTicks
+        ? "Reborn"
+        : null;
+}
+
 function protect(battle: State, self: Form, ticks: number) {
     for (const definition of [undead, invincible]) {
         battle = effects.install<object, Host>(battle, self.ref.host, definition, {

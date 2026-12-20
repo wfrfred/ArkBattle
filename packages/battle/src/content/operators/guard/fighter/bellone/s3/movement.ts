@@ -23,6 +23,7 @@ import { pending, record, type Journey, type Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import { spawn } from "../summons/bond/unit.js";
 import type { Bellone } from "../unit.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
 
 function permits(battle: State, unit: Bellone, tile: TilePosition, returning: boolean) {
@@ -212,12 +213,14 @@ export function restore(battle: State, host: Ref<Bellone>, self: skills.Skill<ob
     }
 
     if (!saved.resume) {
-        return battle;
+        return reportTransition(battle, host, "S3_Restore");
     }
 
     const resumed = skills.resume(battle, ref(self), saved.resume);
 
-    return resumed.value ? resumed.state : dismiss(resumed.state, saved.resume.state.bond);
+    return resumed.value
+        ? reportTransition(resumed.state, host)
+        : dismiss(resumed.state, saved.resume.state.bond);
 }
 
 export function anchor(

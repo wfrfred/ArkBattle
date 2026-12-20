@@ -2,9 +2,11 @@ import { install } from "../../../../../core/effect/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { ref } from "../../../../../core/unit/index.js";
+import { standMode } from "../mode.js";
 import { formHooks, phase } from "../trait.js";
 import { createDoll, createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -30,6 +32,7 @@ export function create(parameters: Parameters): Kazemaru["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "SPECIALIST", sub: "DOLLKEEPER" }, parameters),
+        ...mode<Kazemaru>(standMode),
         hooks: formHooks({
             durationTicks: parameters.durationTicks,
             range: parameters.area,

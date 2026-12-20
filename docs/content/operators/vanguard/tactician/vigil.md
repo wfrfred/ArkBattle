@@ -14,7 +14,7 @@
 - **S2 领袖的馈赠**。狼群存在且未持有强化时自动施放，立即获得 2 DP。狼群下一次对目标施法时按自身生命上限治疗一次，本轮每影物伤获得倍率，击倒该目标另得 1 DP。已使用的强化随本轮行动结束清除。依据 `skchr_vigil_2`、`vigil_wolf_s_2` 和 `vigil_wolf_s_2[mark_finish]`。
 - **S3 领袖的尊严**。手动启动，15 秒内按 `interval` 逐次产费。伺夜同次释放三发追踪弹。[每发命中](../../../../research/cases/27-attack-additions-and-damage-events.md)先由 `vigil_s_3[buff]` 检查己方狼群阻挡，符合时先结算远程法伤，再对仍存活的目标结算物伤。法伤也享受特性倍率。
 - **狼群 S3**。近战附件 `vigil_wolf_s_3` 一次检查技能标记和自身阻挡，按当时影数逐笔施加 `vigil_wolf_s_3[damage]`。随后结算近战主物伤，再由 `ON_ABILITY_CAST_ON_TARGET` 触发剩余额外狼影的物伤。见[近战调用顺序](../../../../research/evidence/pioneer-context-20261211/vulpis-native.json)（#64589）和[伤害模板](../../../../research/evidence/tactician-support-and-copy-20261211/tables.json)。双方附段各按自己的倍率读取伺夜当前攻击力，狼群保留近战来源。各自沿用所属物理轮的[命中样本](../../../../research/cases/38-damage-classification-and-permissions.md)。
-- **时序**。普通形象伺夜首次起手 1T，主段 30T、第 8T 发射 `projectile_chr_vigil`。狼群主段 38T、第 14T 施法。S1/S2 为独立 30T 动作，`AnimatedActionToOwnerAbility` 在开始时授予效果。S3 开场 1T，A/B/C 主段均 30T。`MultiRangedAttack` 的 `additionalTimes=2`、`triggerDelta=0` 且不逐发等事件，第 1T 同发 `projectile_chr_vigil_s3_1/2/3`。伺夜普攻及 S3 的 [ThreePart](../../../../research/cases/07-action-timing-and-animation.md) 按整轮攻击周期缩放，无额外上下限。四种弹道速度均为每秒 10 格。
+- **时序**。普通形象伺夜首次起手 1T，主段 30T、第 8T 发射 `projectile_chr_vigil`。狼群主段 38T、第 14T 施法。S1/S2 为独立 30T 动作，`AnimatedActionToOwnerAbility` 在开始时授予效果。S3 开场 1T，每次激活从 A 开始，按 A、B、C 顺序循环。每次成功起手推进一次并上报本轮分支，三个主段均为 30T。`MultiRangedAttack` 的 `additionalTimes=2`、`triggerDelta=0` 且不逐发等事件，第 1T 同发 `projectile_chr_vigil_s3_1/2/3`。伺夜普攻及 S3 的 [ThreePart](../../../../research/cases/07-action-timing-and-animation.md) 按整轮攻击周期缩放，无额外上下限。四种弹道速度均为每秒 10 格。
 
 ## 取舍与未核实项
 

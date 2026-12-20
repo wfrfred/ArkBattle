@@ -12,6 +12,7 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import { rank } from "../../../../../../core/unit/capability/classification/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hasVitality } from "../../../../../../core/unit/capability/vitality/index.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import type { Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
@@ -115,7 +116,9 @@ export function beginFlight(
         }),
     );
 
-    return actions.cancelForUnit(battle, host, "MODE_CHANGED");
+    battle = actions.cancelForUnit(battle, host, "MODE_CHANGED");
+
+    return reportTransition(battle, host, "FLIGHT");
 }
 
 export function advance(

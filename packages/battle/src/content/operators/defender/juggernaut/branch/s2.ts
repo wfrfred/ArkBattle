@@ -5,6 +5,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { createRelease, resetAttack } from "../../../../common/actions/attack.js";
+import * as timed from "../../../../common/actions/timed.js";
 import { applyTremble } from "../../../../common/effects/tremble.js";
 import { hatred } from "../../../../common/targeting.js";
 import { createGroupAttack } from "../../../common/group-attack.js";
@@ -57,7 +58,9 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
                 },
             };
         },
-        onStart(battle, _host, self, action) {
+        onStart(battle, host, self, action) {
+            battle = timed.reportStart(battle, host, self);
+
             return actions.setState(battle, action, { consumed: self.state.round.data.activation });
         },
         output(battle, host, self) {

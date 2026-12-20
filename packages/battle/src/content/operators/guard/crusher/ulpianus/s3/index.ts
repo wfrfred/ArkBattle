@@ -18,6 +18,7 @@ import { invincible } from "../../../../../../core/effects/protection/index.js";
 import { compose, removeHook, setHook, update } from "../../../../../../core/unit/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import { createNormal, createAttack } from "../../attack.js";
 import { timing, enhance, clear } from "../combat.js";
@@ -150,7 +151,7 @@ export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook
                     }).state;
                 }
 
-                return battle;
+                return reportTransition(battle, host, "RETURN");
             },
         },
     };

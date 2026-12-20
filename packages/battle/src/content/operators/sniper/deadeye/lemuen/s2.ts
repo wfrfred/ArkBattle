@@ -98,6 +98,7 @@ function createAttack(skill: Skill) {
                 return {
                     state: battle,
                     value: {
+                        variant: "NORMAL",
                         timing: session.timing(self.state, { ...first, maxScale: 1 }),
                         targets: topK(candidates(battle, unit), 1, compare(battle)).map(ref),
                         hitType: "PHYSICAL",
@@ -109,6 +110,7 @@ function createAttack(skill: Skill) {
             return {
                 state: battle,
                 value: {
+                    variant: "AIM",
                     timing: {
                         type: "FIXED",
                         durationTicks: beginTicks,

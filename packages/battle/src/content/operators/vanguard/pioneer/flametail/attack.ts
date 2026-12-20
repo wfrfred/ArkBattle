@@ -58,6 +58,7 @@ export function createAttack(
             return {
                 state: battle,
                 value: {
+                    variant: scale === null ? "ATTACK" : "COUNTER",
                     timing,
                     targets: melee(battle, source, resolveRange(source), count),
                     data: { counterScale: scale },

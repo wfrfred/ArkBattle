@@ -55,6 +55,7 @@ export function createS3(skill: Skill, normal: Normal) {
                 },
             },
         }),
+        onStart: timed.reportStart,
         onTrigger(battle, host, _self, action) {
             const { marks } = action.get(battle)!.state;
             battle = actions.setState(battle, action, { ...empty, closing: true });
@@ -196,5 +197,5 @@ export function createS3(skill: Skill, normal: Normal) {
         return { state: battle, value: self.skill.activation ? [lock.id] : null };
     }
 
-    return { definition, actions: [opening, lock, closing], select };
+    return { definition, actions: [opening, lock, closing], closing, select };
 }

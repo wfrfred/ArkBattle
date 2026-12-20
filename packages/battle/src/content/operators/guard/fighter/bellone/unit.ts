@@ -1,6 +1,7 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
-import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
+import type { Skill, SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { moduleYHooks } from "../module.js";
@@ -8,7 +9,7 @@ import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3/index.js";
-import { withReturn } from "./card.js";
+import { withReturn, type Pursuit } from "./card.js";
 import { hooks } from "./talent.js";
 
 export type Bellone = Operator & ActionCapability<Bellone> & SkillCapability<Bellone>;
@@ -34,6 +35,19 @@ export function create(parameters: Parameters): Bellone["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "GUARD", sub: "FIGHTER" }, parameters),
+        ...mode<Bellone>((_battle, self) => {
+            if (parameters.skill.type !== "S3") {
+                return null;
+            }
+
+            const { activation } = self.skill as Skill<object, Pursuit>;
+
+            return activation?.lifecycle === "ACTIVE" &&
+                activation.state.first !== self.ref &&
+                !activation.state.flight
+                ? "S3_Resapwn"
+                : null;
+        }),
         hooks: hooks(parameters).merge(moduleYHooks(parameters.speed)),
         action: {
             engagementAttack: null,

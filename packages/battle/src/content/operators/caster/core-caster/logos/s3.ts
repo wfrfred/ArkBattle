@@ -67,6 +67,7 @@ const ending = timed.create<object, object, Logos, "ELIMINATE">({
             },
         },
     }),
+    onStart: timed.reportStart,
     onTrigger(battle, host, self) {
         const unit = host.get(battle)!;
         const range = resolveRange(unit);

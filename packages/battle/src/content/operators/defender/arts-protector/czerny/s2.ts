@@ -18,6 +18,7 @@ import {
     type Unit,
 } from "../../../../../core/unit/index.js";
 import { createRelease, resetAttack, roundHit } from "../../../../common/actions/attack.js";
+import * as timed from "../../../../common/actions/timed.js";
 import { createStrike } from "../attack.js";
 import type { ModuleReflection } from "../trait.js";
 import type { Parameters } from "./parameters.js";
@@ -75,6 +76,7 @@ export function createS2(
                 },
             };
         },
+        onStart: timed.reportStart,
         output(battle, host, self) {
             for (const target of self.state.round.data.targets) {
                 if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {

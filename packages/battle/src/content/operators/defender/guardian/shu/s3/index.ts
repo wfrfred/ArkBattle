@@ -36,6 +36,7 @@ export function createS3(skill: Skill, normal: string, cross: Farm["cross"]) {
                     state: battle,
                     value: {
                         hitType: "PHYSICAL",
+                        variant: "ATTACK",
                         timing: attackTiming,
                         targets: enemies,
                         data: { mode: "ATTACK" },
@@ -47,6 +48,7 @@ export function createS3(skill: Skill, normal: string, cross: Farm["cross"]) {
                 state: battle,
                 value: {
                     hitType: null,
+                    variant: "HEAL",
                     timing: healingTiming,
                     targets: lowestHp(battle, wounded(battle, source, skill.range), 1),
                     data: { mode: "HEAL" },

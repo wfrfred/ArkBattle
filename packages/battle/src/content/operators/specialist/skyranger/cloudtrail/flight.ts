@@ -12,6 +12,7 @@ import {
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";
+import { reportAction } from "../../../../common/actions/event.js";
 import { createNormal, type ranged } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Cloudtrail } from "./unit.js";
@@ -60,6 +61,7 @@ export function createFlight(
                 state: battle,
                 value: mode(host.get(battle)!).phase === start ? {} : null,
             }),
+            onStart: (battle, _host, execution) => reportAction(battle, execution),
             onTick: (battle, _host, self) =>
                 battle.tick >= self.startedAtTick + transitionTicks
                     ? actions.finish(battle, ref(self))

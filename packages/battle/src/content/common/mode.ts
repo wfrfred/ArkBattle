@@ -9,7 +9,7 @@ import type { Unit } from "../../core/unit/index.js";
 const key = Symbol("unit.mode");
 
 interface Mode<H extends Unit> {
-    readonly [key]: (battle: BattleState, self: H) => string;
+    readonly [key]: (battle: BattleState, self: H) => string | null;
 }
 
 export function mode<H extends Unit>(read: Mode<H>[typeof key]): Mode<H> {
@@ -27,9 +27,13 @@ export const modeTransition = defineContentEvent<{
     readonly mode: string;
 }>("mode.transition");
 
-export function reportTransition(battle: BattleState, host: Ref<Unit>): BattleState {
+export function reportTransition(
+    battle: BattleState,
+    host: Ref<Unit>,
+    target?: string,
+): BattleState {
     const self = host.get(battle);
-    const mode = self && currentMode(battle, self);
+    const mode = self?.lifecycle === "ACTIVE" && (target ?? currentMode(battle, self));
 
     return mode ? emitContentEvent(battle, modeTransition, { host, mode }) : battle;
 }

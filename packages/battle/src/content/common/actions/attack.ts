@@ -285,8 +285,10 @@ export function createRelease<P extends object, E extends object, H extends obje
 
 const targetedAttack = Symbol("targeted attack");
 
-export function currentAttack(unit: Unit & ActionCapability): Execution | undefined {
-    let current: Execution | undefined;
+export function currentAttack(
+    unit: Unit & ActionCapability,
+): Execution<State<object, Unit>> | undefined {
+    let current: Execution<State<object, Unit>> | undefined;
 
     for (const { definition, execution } of unit.action.actions.values()) {
         if (
@@ -294,7 +296,7 @@ export function currentAttack(unit: Unit & ActionCapability): Execution | undefi
             targetedAttack in definition &&
             (!current || execution.id > current.id)
         ) {
-            current = execution;
+            current = execution as Execution<State<object, Unit>>;
         }
     }
 

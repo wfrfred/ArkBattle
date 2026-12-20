@@ -7,6 +7,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { ref, update, type Change } from "../../../../../core/unit/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { resetAttack, type Attack } from "../../../../common/actions/attack.js";
+import { reportAction } from "../../../../common/actions/event.js";
 import type { Parameters } from "./parameters.js";
 import type { Taraxacum } from "./unit.js";
 
@@ -53,6 +54,7 @@ export function createFlight(
                 value: host.get(state)!.skill.state.phase === phase ? {} : null,
             }),
             onStart(battle, host, execution) {
+                battle = reportAction(battle, execution);
                 const self = host.get(battle)!;
                 if (phase !== "TAKEOFF" || self.skill.state.flight !== null) {
                     return battle;

@@ -28,6 +28,7 @@ import {
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
 import type { S3 } from "../parameters.js";
 import { initialize as initializeMarker } from "../summons/direction/unit.js";
@@ -263,5 +264,9 @@ export function restore(
         }).state;
     }
 
-    return saved.resume ? skills.resume(battle, ref(self), saved.resume).state : battle;
+    if (saved.resume) {
+        battle = skills.resume(battle, ref(self), saved.resume).state;
+    }
+
+    return reportTransition(battle, host);
 }

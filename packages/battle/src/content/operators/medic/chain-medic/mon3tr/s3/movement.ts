@@ -16,6 +16,7 @@ import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hpRatio, resolveMaxHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { add, remove, removing, setHook, update } from "../../../../../../core/unit/index.js";
+import { reportTransition } from "../../../../../common/mode.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
 import type { Parameters } from "../parameters.js";
 import { checkRange } from "../summons/card.js";
@@ -207,7 +208,11 @@ export function restore(battle: State, host: Ref<Mon3tr>, self: skills.Skill<obj
         return battle;
     }
 
-    return saved.resume
-        ? skills.resume(battle, ref(self), saved.resume).state
-        : checkRange(battle, host);
+    if (!saved.resume) {
+        battle = reportTransition(battle, host, "S3_Restore");
+
+        return checkRange(battle, host);
+    }
+
+    return reportTransition(skills.resume(battle, ref(self), saved.resume).state, host);
 }

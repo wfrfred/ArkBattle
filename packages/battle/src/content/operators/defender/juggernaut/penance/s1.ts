@@ -22,6 +22,12 @@ interface Charge {
 const chargedTiming = timing(35, 9);
 const id = "penance/charged-strike";
 
+export function isCharged(activation: skills.Activation | null) {
+    const state = activation?.state;
+
+    return state !== undefined && "charged" in state && state.charged === true;
+}
+
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const amplify = setHook(damage.sourceFormula, {
         id,
@@ -43,8 +49,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         host,
     ) => {
         const source = host.get(battle)!;
-        const state = source.skill.activation?.state;
-        const charged = state !== undefined && "charged" in state && state.charged === true;
+        const charged = isCharged(source.skill.activation);
 
         return {
             state: battle,

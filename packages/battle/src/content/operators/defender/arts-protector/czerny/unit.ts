@@ -2,6 +2,7 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createMeleeAttack } from "../attack.js";
@@ -64,6 +65,14 @@ export function create(parameters: Parameters): Czerny["definition"] {
 
     return {
         ...base,
+        ...mode<Czerny>((battle, self) => {
+            const active = self.skill.activation;
+
+            return active?.lifecycle === "ACTIVE" &&
+                battle.tick - active.startedAtTick >= skill.finalDelay
+                ? "Empty"
+                : null;
+        }),
         action: {
             ...action,
             definitions: [normal, special, selected.final],

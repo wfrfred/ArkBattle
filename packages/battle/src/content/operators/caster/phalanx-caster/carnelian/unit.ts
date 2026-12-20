@@ -2,6 +2,7 @@ import { Hooks } from "../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { mode } from "../../../../common/mode.js";
 import { createWithTalent } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { initialDefenses } from "../trait.js";
@@ -28,11 +29,23 @@ function createMode(parameters: Parameters) {
 }
 
 export function create(parameters: Parameters): Carnelian["definition"] {
-    const { attributes } = parameters;
+    const { attributes, skill } = parameters;
     const { attack, definition } = createMode(parameters);
 
     return {
         ...baseUnit(operatorId, { base: "CASTER", sub: "PHALANX_CASTER" }, parameters),
+        ...mode<Carnelian>((_battle, self) => {
+            const { activation } = self.skill;
+            if (activation?.lifecycle !== "ACTIVE") {
+                return null;
+            }
+
+            const { state } = activation;
+
+            return "charged" in state && state.charged === true
+                ? `${skill.type}_Enhance`
+                : skill.type;
+        }),
         hooks: Hooks.empty(),
         skill: { definition },
         action: {

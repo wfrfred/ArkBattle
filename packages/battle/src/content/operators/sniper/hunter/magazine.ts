@@ -2,6 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { allows } from "../../../../core/restriction.js";
+import { reportAction } from "../../../common/actions/event.js";
 import * as timed from "../../../common/actions/timed.js";
 import type { Operator } from "../../common/unit.js";
 import { targets } from "./targeting.js";
@@ -58,7 +59,11 @@ export function createMagazine<H extends Hunter>({ capacity, extraOnEmpty }: Par
                         : null,
             };
         },
-        onStart: (battle, host) => enter(battle, host, "RELOAD"),
+        onStart(battle, host, self) {
+            const variant = continues(host.get(battle)!, "RELOAD") ? "RELOAD_NEXT" : "RELOAD";
+
+            return enter(reportAction(battle, self, 1, variant), host, "RELOAD");
+        },
         onTrigger(battle, _host, _self, action) {
             const state = action.get(battle)!.state;
 

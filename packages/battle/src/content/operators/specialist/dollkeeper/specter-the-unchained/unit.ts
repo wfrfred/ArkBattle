@@ -5,9 +5,11 @@ import {
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
+import { mode } from "../../../../common/mode.js";
 import { createMeleeAttack } from "../../../common/attack.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
+import { standMode } from "../mode.js";
 import { phase } from "../trait.js";
 import { hooks } from "./doll.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -66,6 +68,17 @@ export function create(parameters: Parameters): Specter["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "SPECIALIST", sub: "DOLLKEEPER" }, parameters),
+        ...mode<Specter>((battle, self) => {
+            if (
+                selected.type === "S1" &&
+                self.skill.activation?.lifecycle === "ACTIVE" &&
+                phase(battle, ref(self)) === "BODY"
+            ) {
+                return hasExecution(battle, ref(self), selected.cast.id) ? "Empty" : "S1";
+            }
+
+            return standMode(battle, self);
+        }),
         hooks: hooks(parameters),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

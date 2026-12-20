@@ -4,6 +4,7 @@ import type { AttackHit, ApplyWay } from "../../../../../core/battle/resource/da
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
+import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
     hasOffense,
     resolveAttack,
@@ -12,11 +13,7 @@ import {
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";
-import {
-    create as createAttack,
-    faceTarget,
-    resetAttack,
-} from "../../../../common/actions/attack.js";
+import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { activeOwner, type Owner } from "../../../common/summon-owner.js";
@@ -85,25 +82,35 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
             },
         ),
     );
-    const volley = createAttack<Vigil>({
+    const next = { A: "B", B: "C", C: "A" } as const;
+    const volley = createPrepared<{ readonly ability: keyof typeof next }, object, Vigil>({
         id: "vigil/s3-attack",
-        hitType: "PHYSICAL",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "RANGED",
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 30,
-            minScale: 0,
-            maxScale: null,
-            triggers: [{ type: "RELEASE", offsetTicks: 1 }],
-        },
-        select: (battle, host) => ({
+        initialize: (state) => ({ state, value: { ability: "A" } }),
+        prepare: (battle, host, self) => ({
             state: battle,
-            value: attackTargets(battle, host.get(battle)!),
+            value: {
+                variant: self.state.ability,
+                hitType: "PHYSICAL",
+                targets: attackTargets(battle, host.get(battle)!),
+                timing: {
+                    type: "SCALED",
+                    beginTicks: 0,
+                    durationTicks: 30,
+                    minScale: 0,
+                    maxScale: null,
+                    triggers: [{ type: "RELEASE", offsetTicks: 1 }],
+                },
+                data: {},
+            },
         }),
-        onStart: faceTarget,
+        onStart(battle, host, self, action) {
+            const ability = next[action.get(battle)!.state.ability];
+
+            return faceTarget(actions.setState(battle, action, { ability }), host, self);
+        },
         output(battle, host, self) {
             const { round } = self.state;
             const shot = shotSnapshot(battle, host.get(battle)!, round);
@@ -193,7 +200,15 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
                 state: { next: battle.tick + skill.intervalTicks },
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
-            onStart: (battle, host) => resetAttack(battle, host, volley),
+            onStart(battle, host) {
+                const action = host.get(battle)!.action.actions.get(volley)!;
+
+                return resetAttack(
+                    actions.setState(battle, ref(action), { ability: "A" }),
+                    host,
+                    volley,
+                );
+            },
             onTick: (battle, _host, active) => income(battle, active),
             onEnd(battle, host, active, _skill, end) {
                 if (end.type === "FINISHED") {

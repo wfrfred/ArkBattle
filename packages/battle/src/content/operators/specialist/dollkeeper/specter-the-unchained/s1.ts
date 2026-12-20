@@ -20,6 +20,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { all, removeHook, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { reportAction } from "../../../../common/actions/event.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Specter } from "./unit.js";
@@ -88,6 +89,7 @@ function exchange(
             };
         },
         onStart(battle, host, self) {
+            battle = reportAction(battle, self);
             const source = host.get(battle)!;
             const allies = all(battle)
                 .filter(targeting.inCategories(["DEFAULT"]))
