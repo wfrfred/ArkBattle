@@ -7,12 +7,10 @@ function sequence(value: SpineAnimation | undefined): SpineAnimationSequence {
     return typeof value === "string" ? { loop: value } : (value ?? {});
 }
 
-type Mode = "rest" | "attack" | "skill" | "startup" | "castBegin" | "cast" | "deploy" | "die";
-
 /** Cosmetic playback, deliberately independent of simulation/action timing internals. */
 export class ActorAnimation {
     private clip: string | null = null;
-    private mode: Mode = "rest";
+    private mode: "rest" | "attack" | "skill" | "startup" | "deploy" | "die" = "rest";
     private remaining = 0;
     private skillActive = false;
     private skillStartup = false;
@@ -57,11 +55,7 @@ export class ActorAnimation {
         }
     }
 
-    reset(
-        skillActive: boolean,
-        skillStartup = false,
-        resume?: { afterStartup: boolean; elapsedSeconds: number },
-    ): void {
+    reset(skillActive: boolean, skillStartup = false): void {
         this.attacks = 0;
         this.firstLaunch = null;
         this.skillActive = skillActive;
@@ -70,11 +64,6 @@ export class ActorAnimation {
         this.stunned = false;
         this.clip = null;
         this.mode = "rest";
-        if (skillActive && resume && this.loopRole !== "attack") {
-            this.activateSkill(resume.afterStartup);
-            this.advance(resume.elapsedSeconds);
-            return;
-        }
         this.rest();
     }
 
@@ -105,15 +94,17 @@ export class ActorAnimation {
                 }
                 break;
             case "SKILL_ACTIVATED":
-                this.activateSkill();
+                this.skillActive = true;
+                if (this.skillStartup) {
+                    this.skillStartup = false;
+                    this.rest();
+                } else if (this.skill.via !== "attack") {
+                    this.play(this.skill.begin ?? this.skill.loop, "skill");
+                }
                 break;
             case "SKILL_ENDED":
                 this.skillActive = false;
-                if (this.loopRole === "cast") {
-                    if (cue.end === "CANCELLED") {
-                        this.rest();
-                    }
-                } else if (this.skill.end !== undefined) {
+                if (this.skill.end !== undefined) {
                     this.play(this.skill.end, "skill");
                 } else if (this.mode === "rest") {
                     this.rest();
@@ -129,23 +120,18 @@ export class ActorAnimation {
         if (this.stunned && this.mode !== "die" && sequence(this.roles.stun).loop === undefined) {
             return;
         }
-        while (Number.isFinite(this.remaining) && this.remaining <= seconds) {
-            this.actor.advance(this.remaining);
-            seconds -= this.remaining;
-            this.remaining = 0;
-            if (this.mode === "die" || this.mode === "startup") {
-                return;
-            }
-            if (this.mode === "castBegin" && this.play(this.skill.loop, "cast")) {
-                continue;
-            }
-            if (this.mode === "cast" && this.play(this.skill.end, "skill")) {
-                continue;
-            }
-            this.rest();
+        if (!Number.isFinite(this.remaining) || this.remaining > seconds) {
+            this.actor.advance(seconds);
+            this.remaining -= seconds;
+            return;
         }
-        this.actor.advance(seconds);
-        this.remaining -= seconds;
+        const consumed = Math.max(0, this.remaining);
+        this.actor.advance(consumed);
+        this.remaining = 0;
+        if (this.mode !== "die" && this.mode !== "startup") {
+            this.rest();
+            this.actor.advance(seconds - consumed);
+        }
     }
 
     die(): boolean {
@@ -169,41 +155,6 @@ export class ActorAnimation {
         return time === this.firstLaunch ? "strike" : "current";
     }
 
-    private get loopRole(): NonNullable<SpineAnimationSequence["loopRole"]> {
-        const { begin, loop, idle, via, loopRole } = this.skill;
-        if (loopRole !== undefined) {
-            return loopRole;
-        }
-        if (via === "attack" || idle !== undefined || begin === undefined || loop === undefined) {
-            return "attack";
-        }
-        // A marker at zero alone also occurs on sustained channeling poses.
-        return this.actor.animationHits?.(loop).some((time) => time > 0) ? "attack" : "sustain";
-    }
-
-    private activateSkill(openingPlayed = this.skillStartup): void {
-        this.skillStartup = false;
-        this.skillActive = true;
-        if (this.loopRole === "cast") {
-            if (!openingPlayed && this.play(this.skill.begin, "castBegin")) {
-                return;
-            }
-            if (this.play(this.skill.loop, "cast")) {
-                return;
-            }
-        } else if (!openingPlayed) {
-            const { via, begin, loop, loopRole, idle } = this.skill;
-            if (via === "attack") {
-                return;
-            }
-            const standalone = loopRole === undefined && idle === undefined ? loop : undefined;
-            if (this.play(begin ?? standalone, "skill")) {
-                return;
-            }
-        }
-        this.rest();
-    }
-
     private attack(): void {
         this.attacks++;
         this.firstLaunch = null;
@@ -212,9 +163,6 @@ export class ActorAnimation {
         }
         // Control can end and resume between rendered frames. settle() restores the final pose.
         this.stunned = false;
-        if (this.skillActive && this.loopRole !== "attack") {
-            return;
-        }
         const normal = sequence(
             this.down ? (this.roles.attackDown ?? this.roles.attack) : this.roles.attack,
         );
@@ -237,7 +185,8 @@ export class ActorAnimation {
         const idle = sequence(this.roles.idle).loop;
         const skillIdle =
             this.skillActive && this.skill.via !== "attack"
-                ? (this.skill.idle ?? (this.loopRole === "sustain" ? this.skill.loop : undefined))
+                ? (this.skill.idle ??
+                  (this.skill.begin !== undefined ? this.skill.loop : undefined))
                 : undefined;
         const preferred = this.stunned
             ? (sequence(this.roles.stun).loop ?? idle)
@@ -248,18 +197,19 @@ export class ActorAnimation {
             preferred !== undefined && this.actor.animationDuration(preferred) !== undefined
                 ? preferred
                 : idle;
-        if (
-            clip !== undefined &&
-            (this.mode !== "rest" || this.clip !== clip) &&
-            this.play(clip, "rest")
-        ) {
-            return;
+        if (clip !== undefined && (this.mode !== "rest" || this.clip !== clip)) {
+            this.play(clip, "rest");
+        } else {
+            this.mode = "rest";
+            this.remaining = Infinity;
         }
-        this.mode = "rest";
-        this.remaining = Infinity;
     }
 
-    private play(clip: string | undefined, mode: Mode, interval: number | null = null): boolean {
+    private play(
+        clip: string | undefined,
+        mode: typeof this.mode,
+        interval: number | null = null,
+    ): boolean {
         if (clip === undefined) {
             return false;
         }

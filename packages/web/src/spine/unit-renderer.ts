@@ -247,8 +247,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                     entry.animation?.advance(Math.max(0, dtSeconds));
                     continue;
                 }
-                const unitFrame = metadata.get(unit.key);
-                entry.animation?.configure(unit, unitFrame);
+                entry.animation?.configure(unit, metadata.get(unit.key));
                 if (reset || !entry.initialized) {
                     entry.initialized = true;
                     const cues = [...entry.pending, ...(frame?.cues ?? [])];
@@ -265,9 +264,6 @@ export class SpineUnitRenderer implements UnitRenderer {
                             (cue.type === "SKILL_STARTUP_STARTED" ||
                                 cue.type === "SKILL_STARTUP_ENDED"),
                     );
-                    const activation =
-                        firstSkillCue === undefined ? unitFrame?.skillActivation : undefined;
-                    const start = entry.pending[0]?.timeSeconds ?? this.lastTime ?? time;
                     entry.animation?.reset(
                         firstSkillCue === undefined
                             ? unit.skill !== null && unit.skill.activation !== null
@@ -275,10 +271,6 @@ export class SpineUnitRenderer implements UnitRenderer {
                         firstStartupCue === undefined
                             ? (unit.skill?.startup ?? false)
                             : firstStartupCue.type === "SKILL_STARTUP_ENDED",
-                        activation && {
-                            afterStartup: activation.afterStartup,
-                            elapsedSeconds: Math.max(0, start - activation.startedAtSeconds),
-                        },
                     );
                 }
                 if (entry.animation !== null && entry.pending.length > 0) {

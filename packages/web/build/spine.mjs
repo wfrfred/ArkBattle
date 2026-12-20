@@ -11,14 +11,6 @@ import {
 export const SPINE_ASSET_PREFIX = "/__arkbattle-spine/";
 
 const roles = ["idle", "deploy", "attack", "attackDown", "skill", "die", "move", "stun"];
-// These clips contain OnAttack events but are driven by the skill timeline.
-const skillLoopRoles = new Map([
-    ["char_322_lmlee/Skill_2_Attack", "cast"],
-    ["char_4009_irene/Skill_3_Attack", "cast"],
-    ["char_4116_blkkgt/Skill_3_Loop", "cast"],
-    ["char_358_lisa/Skill3_Loop", "sustain"],
-    ["char_391_rosmon/Skill_3_Loop", "sustain"],
-]);
 const types = {
     ".skel": "application/octet-stream",
     ".atlas": "text/plain; charset=utf-8",
@@ -230,22 +222,15 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false) {
             continue;
         }
         const back = model(root, variants.back, files);
-        for (const view of [front, back]) {
-            if (!view) continue;
-            const { skill, skills } = view.animations;
-            for (const clip of [skill, ...Object.values(skills ?? {})]) {
-                const role = skillLoopRoles.get(`${id}/${clip?.loop}`);
-                if (role) clip.loopRole = role;
-            }
+        if (id === "char_311_mudrok") {
             // Mudrock has no S1 animation. The legacy manifest lists S2 and S3 one slot early.
-            if (
-                id === "char_311_mudrok" &&
-                skills?.[0]?.loop === "Skill_1" &&
-                skills[1]?.loop === "Skill_2_Attack"
-            ) {
-                skills[2] = skills[1];
-                skills[1] = skills[0];
-                delete skills[0];
+            for (const view of [front, back]) {
+                const skills = view?.animations.skills;
+                if (skills?.[0]?.loop === "Skill_1" && skills[1]?.loop === "Skill_2_Attack") {
+                    skills[2] = skills[1];
+                    skills[1] = skills[0];
+                    delete skills[0];
+                }
             }
         }
         units.set(id, { front, ...(back ? { back } : {}) });

@@ -81,7 +81,7 @@ stage.render(scene, dtSeconds);
 
 单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
-现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。见 [Spine 技能动画](UI.md#spine-技能动画)。自定义 `SpineActor` 可实现 `animationHits(name)` 返回按秒计的攻击事件时间。未提供时，缺少独立待机的开场加循环组合默认持续播放，可用 `SpineAnimationSequence.loopRole` 覆盖。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；单位 HUD 锚定逻辑脚点，全图统一缩放。启用 `BoardOverlay.debugUnits` 后，名称和状态文字跟随模型头部。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 

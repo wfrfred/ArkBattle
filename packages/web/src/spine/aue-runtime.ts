@@ -278,11 +278,6 @@ class AueActor implements SpineActor {
         return this.animations.has(name) ? this.figure.duration(name) : undefined;
     }
 
-    animationHits(name: string): readonly number[] {
-        this.times ??= animationTimes(this.skeleton);
-        return this.times[name]?.hits ?? [];
-    }
-
     play(name: string, loop: boolean, timeScale = 1, startAtSeconds = 0): boolean {
         if (this.disposed || !this.animations.has(name)) {
             return false;

@@ -3,7 +3,6 @@ import { resourceBase, resourceUrl } from "../resource-url.js";
 export interface SpineAnimationSequence {
     readonly begin?: string;
     readonly loop?: string;
-    readonly loopRole?: "attack" | "sustain" | "cast";
     readonly end?: string;
     readonly idle?: string;
     readonly via?: "attack";
@@ -100,13 +99,9 @@ function animation(value: unknown): SpineAnimation | undefined {
         return typeof clip === "string" && clip.length > 0 ? [[key, clip] as const] : [];
     });
 
-    const { loopRole } = source;
     return entries.length > 0
         ? {
               ...Object.fromEntries(entries),
-              ...(loopRole === "attack" || loopRole === "sustain" || loopRole === "cast"
-                  ? { loopRole }
-                  : {}),
               ...(source.via === "attack" ? { via: "attack" as const } : {}),
           }
         : undefined;

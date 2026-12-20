@@ -109,17 +109,12 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     ] };
     events = units.remove(events, operator.ref, { reason: "DEATH", killer: null });
     assert.ok(projection.ingest(events).some(event => event.tone === "SKILL"));
-    const timing = { unitKey, timeSeconds: eventTime };
-    assert.deepEqual(projection.spineFrame(deployed, 0.5).cues, [
-        { ...timing, type: "SKILL_STARTUP_STARTED" },
-        { ...timing, type: "SKILL_ACTIVATED" },
-        { ...timing, type: "SKILL_STARTUP_ENDED" },
-        { ...timing, type: "ATTACK_STARTED" },
-        { ...timing, type: "SKILL_ENDED", end: "FINISHED" },
-        { ...timing, type: "ACTION_CANCELLED" },
-        { ...timing, type: "REMOVED", death: true, definitionId: operator.definition.id,
-            position, layer: hasLayer(operator) ? resolveType(operator) : null },
-    ]);
+    assert.deepEqual(
+        projection.spineFrame(deployed, 0.5).cues,
+        ["SKILL_STARTUP_STARTED", "SKILL_ACTIVATED", "SKILL_STARTUP_ENDED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]
+            .map((type) => ({ type, unitKey, timeSeconds: eventTime }))
+            .concat([{ type: "REMOVED", unitKey, timeSeconds: eventTime, death: true, definitionId: operator.definition.id, position, layer: hasLayer(operator) ? resolveType(operator) : null }]),
+    );
     assert.deepEqual(projection.spineFrame(deployed, 0.5).cues, []);
 
     projection.reset(events);
