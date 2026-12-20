@@ -24,6 +24,7 @@ import {
     createMireEffect,
     createSpeedupContact,
 } from "./effects.js";
+import { tileContact, switchContact } from "./yin-yang.js";
 import { grasslandContact } from "./grassland.js";
 
 const enemySide = side("ENEMY");
@@ -251,6 +252,7 @@ function createContinuousController<P extends object, S extends object, T extend
     definition: Terrain<P>["definition"],
     select: (unit: Unit) => (Unit & T) | undefined,
     createEffect: (params: P) => EffectDefinition<S, Unit & T>,
+    continuity: "TILE" | "PARAMETERS",
 ): TerrainControllerDefinition {
     return {
         id,
@@ -292,7 +294,7 @@ function createContinuousController<P extends object, S extends object, T extend
                     }
 
                     const tile = battle.battlefield.map.tiles.get(previous.index, definition);
-                    if (tile?.definition.terrain.params === params) {
+                    if (continuity === "PARAMETERS" && tile?.definition.terrain.params === params) {
                         battle = setContact(battle, controller, host, { ...previous, index });
                         continue;
                     }
@@ -408,7 +410,32 @@ export function createTerrainEffect(
             terrain.speedup,
             selectSpeedupUnit,
             createSpeedupContact,
+            "PARAMETERS",
         );
+    }
+    if (definition === terrain.yinYang || definition === terrain.yinYangSwitch) {
+        const ordinary = inCategories(["DEFAULT"]);
+        const character = (unit: Unit) =>
+            allySide(unit) && ordinary(unit) ? selectGroundUnit(unit) : undefined;
+        const enemy = (unit: Unit) => (ordinary(unit) ? selectGroundEnemy(unit) : undefined);
+
+        return definition === terrain.yinYang
+            ? createContinuousController(
+                  "terrain/yin-yang/controller",
+                  indices,
+                  terrain.yinYang,
+                  character,
+                  tileContact,
+                  "TILE",
+              )
+            : createContinuousController(
+                  "terrain/yin-yang-switch/controller",
+                  indices,
+                  terrain.yinYangSwitch,
+                  enemy,
+                  () => switchContact,
+                  "TILE",
+              );
     }
     if (definition === terrain.grassland) {
         return createContinuousController(
@@ -417,6 +444,7 @@ export function createTerrainEffect(
             terrain.grassland,
             selectGrasslandUnit,
             () => grasslandContact,
+            "PARAMETERS",
         );
     }
     if (definition === terrain.mire) {
@@ -426,6 +454,7 @@ export function createTerrainEffect(
             terrain.mire,
             selectGroundUnit,
             createMireEffect,
+            "PARAMETERS",
         );
     }
     if (definition === terrain.deepsea) {
@@ -435,6 +464,7 @@ export function createTerrainEffect(
             terrain.deepsea,
             selectGroundEnemy,
             createDeepseaEffect,
+            "PARAMETERS",
         );
     }
     if (definition === terrain.smog) {
@@ -446,6 +476,7 @@ export function createTerrainEffect(
             terrain.smog,
             (unit) => (allySide(unit) && inDefaultCategory(unit) ? unit : undefined),
             () => invisible,
+            "PARAMETERS",
         );
     }
     if (definition === terrain.hole) {

@@ -15,6 +15,12 @@ export interface InfectionParams {
     readonly durationTicks: number;
 }
 
+export interface YinYangParams {
+    readonly yang: boolean;
+    readonly same: number;
+    readonly different: number;
+}
+
 export interface SpeedupParams {
     readonly attackSpeedBonus: number;
     readonly moveSpeedMultiplier: number;
@@ -52,6 +58,15 @@ export const normal = define<EmptyParams>("normal", () => undefined);
 export const hole = define<EmptyParams>("hole", () => undefined);
 
 export const smog = define<EmptyParams>("smog", () => undefined);
+
+export const woodenWall = define<EmptyParams>("wooden-wall", () => undefined);
+
+export const yinYang = define<YinYangParams>("yin-yang", (params) => {
+    assertNonnegativeNumber(params.same, "same polarity damage scale");
+    assertNonnegativeNumber(params.different, "opposite polarity damage scale");
+});
+
+export const yinYangSwitch = define<EmptyParams>("yin-yang-switch", () => undefined);
 
 export const grassland = define<EmptyParams>("grassland", () => undefined);
 

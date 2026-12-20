@@ -31,6 +31,9 @@ Runtime 统一在 Effect 阶段推进所有 Effect，该阶段早于 Movement；
 walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定 1,000,000，不用任意 max 叠加或 hole-like 状态替代地穴身份；导航与部署统一消费当前属性。原件和推导见[地形研究](../research/03-space-units-and-mechanisms.md)。
 
 - 活性源石每次入格尝试安装独立 Effect，安装失败时同格不重试。相邻同参数格也分别登记，离格保留。绝对期限从入格算起，被覆盖仍流逝，停留到期不重装。同组优先级为 `roundToEven(1000 × (attackBonusRatio + attackSpeedBonus))`，高者生效，同级先安装者生效。[周期计时器](effect.md#周期与世界时间)仅在 ACTIVE 时以步长 1 推进，首次等待一秒，被覆盖时暂停周期，恢复沿用余量且不补发。
+- [晦明地块](../../packages/battle/src/content/terrain/yin-yang.ts)的 `dynamic` 取 0 为阴、1 为阳。地面、DEFAULT 类我方单位入格获得该身份，离格撤销。双方均有身份时，来源按该格黑板的同色或异色倍率修改公式威力。[“自在”](../content/enemies/free.md)先结算十字伤害，再翻转格子。全场 Effect 仅记录相对初值反转的格子索引，空格也可翻转。当前接触者同步换色，后入场者读取翻转结果。
+- [晦明切换格](../research/evidence/enemy-e2-b-20261211/holder.json#L773)只在普通地面敌人入格时反转已有身份，无色者不变。两类晦明控制器均逐格判断进入，即使相邻地块共用参数。客户端 26-11-27 的 `[uc]tiles.d4e70e.ab` 中，路、高台和切换格对应组件 690007160556006390、563965075028570071、−1939815130672209711。
+- [巨蕈](../../assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json#L435980)占用木墙格，按[技能表](../../assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json#L369849)给十字相邻的普通我方单位增加 150 防御。项目按同组不叠加处理。[砍伐](../../packages/battle/src/content/devices/wooden-wall.ts)使巨蕈死亡，清除防御光环，空出的格子由[木桩](../../assets/arknights-game-data/zh_CN/gamedata/excel/token_table.json#L121)占据。两者均为不可撤退的装置。客户端 `btl_pfb_tokens_0.d11d90.ab` 的 Trap 组件分别为 −7404270890182184810、−6745629713687645861。
 - 烟雾为受选类别为 DEFAULT 的我方单位安装标准隐匿，离开撤销；阻挡不破隐，也没有三秒恢复延迟，空中同样受益。
 - [隐匿模块](../../assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json#L405088)（`tile_duel_grassland`）为双方具有受选能力的步行单位提供标准隐匿。没有移动能力时按地面资格判定。敌人被阻挡期间获得[隐匿免疫](../../assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json#L405383)，解除阻挡立即恢复隐匿。我方阻挡不破隐。离格撤销地块提供的效果。
 - [优化模块](../../assets/arknights-game-data/zh_CN/gamedata/battle/buff_template_data.json#L404893)（`tile_speedup`）为存活的地面干员和召唤物增加攻速，为存活的地面敌人乘算最终移速。装置不享受加速。M12 的[黑板值](../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_m12/level_act3autochess_m12_sub_01.json#L766)分别为 +25 和 ×1.5。进格安装独立、无限期、不叠加的加速。模板中两项均为 `_isDerivedBuff=false` 且 `_finishDerivedBuffIfParentFinish=false`，所以离格只结束接触，保留加速。重入后原地清洗，下次接触轮询仍能重新获得加速。
@@ -38,7 +41,7 @@ walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定
 - 原生沼泽 0.1 秒清理检查和深水 0.2 秒资格扫描不作为独立周期或离格保留期限。宿主 Effect 在自身 `initialize(battle)` 读取当前 Tick，初始化周期起点；沼泽一秒叠层、深水一秒伤害的真实输出周期均保留。沼泽的重量门槛与叠层周期是独立参数，重型敌人按内容取得双层。沼泽宿主 Effect 停用时撤销修正，不清除已累积层数或下一次计时；重新启用时立刻按已累积层数恢复修正，沿用原有计时。
 - 活性源石 HP 周期伤害为 ENVIRONMENT，敌方深水为 DAMAGE；均禁本笔 HIT 而保留正常接收／Applied，不把地形、无来源或周期一概等同流失，见 [Resource](resource.md)。
 - 子 Effect 因 `CLEARED` 结束时，控制器只撤销指向该实例的接触记录；下次 Tick 若仍满足地形接触资格便重新安装，重置实例状态、计时。普通净化（PURIFIED／Anti）、自然到期及其他结束原因不自动撤销接触记录，连续的同参数接触不重新施加已经结束的子项；新的实际接触仍按地形原规则处理。不重播 Unit 入场或新增 Core 通知。
-- 停用控制器时，`onDisable` 清除接触记录并撤销烟雾、隐匿模块、优化模块、沼泽与深水的接触 Effect。接触 Effect 还绑定控制器 Lifetime，控制器移除时仍存续的依赖在依赖结算阶段结束。活性源石的 Effect 与优化模块发放的加速不绑定控制器 Lifetime，离格、控制器停用或移除后保留，按自身期限结束。
+- 停用控制器时，`onDisable` 清除接触记录并撤销烟雾、隐匿模块、优化模块、晦明地块、切换格、沼泽与深水的接触 Effect。接触 Effect 还绑定控制器 Lifetime，控制器移除时仍存续的依赖在依赖结算阶段结束。活性源石的 Effect 与优化模块发放的加速不绑定控制器 Lifetime，离格、控制器停用或移除后保留，按自身期限结束。
 - 地穴由内容判断坠落资格并完整移除 Unit，空地变化在后续接触轮询重判。控制器只在同步移除期间登记当前坠落者的接触。死亡派生在 removing 中用 [isFalling](../../packages/battle/src/content/terrain/controller.ts) 区分坠落与同格的其他死亡，不按击杀者推断。
 
 各地形的进入、周期与资格调用链见[原生短链](../research/03-space-units-and-mechanisms.md#51-进入周期与资格的原生短链2026-11-10-补核)。当前支持和更多地形缺口见 [Tactical 语义](semantics.md)，独立结果的集中验收见 [Verification](verification.md)。

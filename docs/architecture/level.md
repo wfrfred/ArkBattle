@@ -17,7 +17,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 `createLevel` 只装配关卡自身的输入，不接收或解析编队。Sources 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
 
-地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
+地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。`tile_yinyang_road` 和 `tile_yinyang_wall` 共用晦明控制器，`tile_yinyang_switch` 单独安装切换控制器。`tile_wooden_wall` 只提供地形身份，巨蕈由预置装置提供。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
 
 ## 出兵随机组与 Pack
 
@@ -34,7 +34,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 ## 标准组合与外部调用
 
-标准组合支持[已接入敌人](../content/enemies/README.md)与阻隔工事、射击台、沼泽和深水控制器的开场预置。选中但尚未接入的身份由解析入口拒绝。其他玩法可以复用敌人解析器编译指定动作，或独立提供 resolver 与预置输入。单项出兵可用时，整关仍需满足地图、预置和模式规则的校验。
+标准组合支持[已接入敌人](../content/enemies/README.md)与阻隔工事、射击台、巨蕈、沼泽和深水控制器的开场预置。选中但尚未接入的身份由解析入口拒绝。其他玩法可以复用敌人解析器编译指定动作，或独立提供 resolver 与预置输入。单项出兵可用时，整关仍需满足地图、预置和模式规则的校验。
 
 关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。不在 Level 或 Content 建立普通干员 ID 到构造工厂的中心映射，序列化还原和阵容选择属于调用者。
 

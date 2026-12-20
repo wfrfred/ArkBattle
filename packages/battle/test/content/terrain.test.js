@@ -8,6 +8,7 @@ import { Hooks } from "../../dist/core/hook.js";
 import * as terrain from "../../dist/content/terrain/definition.js";
 import { createTerrainEffect } from "../../dist/content/terrain/controller.js";
 import { createDeepseaEffect, createInfectionEffect, createMireEffect } from "../../dist/content/terrain/effects.js";
+import { flip, yang } from "../../dist/content/terrain/yin-yang.js";
 import * as effects from "../../dist/core/effect/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as hpDamage from "../../dist/core/battle/resource/hp/damage/index.js";
@@ -29,7 +30,7 @@ import * as presence from "../../dist/core/unit/capability/presence/index.js";
 import { setContribution } from "../../dist/core/unit/capability/layer/index.js";
 import { shiftable, unbalance } from "../../dist/core/unit/capability/shifting/index.js";
 import { create as createModifier } from "../../dist/core/common/modifier.js";
-import { battleEffectInitial } from "../helpers/effect.js";
+import { battleEffectInitial, effectInitial } from "../helpers/effect.js";
 import { emptyDeployment } from "../helpers/battle.js";
 
 const infectionParams = (damage = 80) => ({
@@ -110,6 +111,36 @@ function until(battle, tick) {
     while (battle.tick < tick) battle = step(battle, []);
     return battle;
 }
+
+test("yin-yang follows individual tiles and a switch reverses only an existing enemy mark", () => {
+    const field = terrain.yinYang.create({ yang: true, same: 0.6, different: 1.4 });
+    const gate = terrain.yinYangSwitch.create({});
+    const actor = {
+        ...combat, layer: { type: "GROUND" },
+        targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
+    };
+    const enemy = { ...actor, side: { value: "ENEMY" } };
+    const { battle } = setup([field, field, gate, gate], [
+        unit(0, { ...actor, side: { value: "ALLY" } }), unit(2, enemy), unit(3, enemy),
+    ], [terrain.yinYang, terrain.yinYangSwitch]);
+    const source = units.ref(current(battle));
+    const marked = units.ref(current(battle, 1));
+    const plain = units.ref(current(battle, 2));
+    const placed = effects.install(battle, marked, yang, effectInitial).state;
+    const first = step(flip(placed, [1, 0]), []);
+    function hit(state, target) {
+        const dealt = hpDamage.deal(state, hpDamage.createRequest({
+            source, target, attackHit: null, applyWay: "NONE",
+            parameters: { type: "PHYSICAL", attack: { power: 100 } },
+        }));
+        return target.get(dealt.state).vitality.health.hp;
+    }
+    assert.equal(hit(first, marked), 860);
+    assert.equal(hit(first, plain), 900);
+    const second = step(move(first, 0, 1), []);
+    assert.equal(hit(second, marked), 940);
+    assert.equal(hit(step(move(second, 1, 3), []), marked), 860);
+});
 
 test("after denied admission mire retries in place, but infection waits for a new tile", () => {
     const ore = terrain.infection.create(infectionParams());

@@ -18,7 +18,8 @@ import type { Tables } from "../../data/tables.js";
 import { parseTilePosition } from "../../data/level.js";
 import * as crate from "../devices/crate.js";
 import * as platform from "../devices/shooting-platform.js";
-import type { Configuration } from "../devices/parameters.js";
+import * as woodenWall from "../devices/wooden-wall.js";
+import { resolveParameters, type Configuration } from "../devices/parameters.js";
 import { createTerrainEffect } from "../terrain/controller.js";
 import { deepsea, mire, type DeepseaParams, type MireParams } from "../terrain/definition.js";
 
@@ -267,6 +268,31 @@ export function parsePredefined(
     validateCustomization(instance);
 
     switch (id) {
+        case woodenWall.treeId: {
+            const character = tableRecord(tables.characters, id, "predefined character");
+            const board = skillBlackboard(
+                instance,
+                character,
+                tables.skills,
+                "sktok_tree",
+                "sktok_tree",
+            );
+            const defense = consumeNumber(board, "def");
+            rejectUnconsumed(board);
+            const definition = woodenWall.create(resolveParameters(config, character, id), defense);
+            const tile = parseTilePosition(instance.position, "predefined position");
+
+            return {
+                type: "UNIT",
+                unit: initialUnit<woodenWall.Definition>({
+                    definition,
+                    position: Tile.center(tile),
+                    hooks: Hooks.empty(),
+                    initial: { occupancy: { tile, direction: null } },
+                }),
+            };
+        }
+
         case "trap_1105_accrate": {
             const character = tableRecord(tables.characters, id, "predefined character");
             const skillId = "sktok_accrate";

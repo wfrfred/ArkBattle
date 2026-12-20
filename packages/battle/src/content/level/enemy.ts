@@ -25,6 +25,8 @@ import * as barrierDroneParameters from "../enemies/barrier-drone/parameters.js"
 import * as barrierDrone from "../enemies/barrier-drone/unit.js";
 import * as bigBobParameters from "../enemies/big-bob/parameters.js";
 import * as bigBob from "../enemies/big-bob/unit.js";
+import * as bigUglyThingParameters from "../enemies/big-ugly-thing/parameters.js";
+import * as bigUglyThing from "../enemies/big-ugly-thing/unit.js";
 import * as blazingOriginiumSlugParameters from "../enemies/blazing-originium-slug/parameters.js";
 import * as blazingOriginiumSlug from "../enemies/blazing-originium-slug/unit.js";
 import * as boilbloodKnightParameters from "../enemies/boilblood-knight/parameters.js";
@@ -139,6 +141,8 @@ import * as focusingSoulRemnantParameters from "../enemies/focusing-soul-remnant
 import * as focusingSoulRemnant from "../enemies/focusing-soul-remnant/unit.js";
 import * as forsakenParameters from "../enemies/forsaken/parameters.js";
 import * as forsaken from "../enemies/forsaken/unit.js";
+import * as freeParameters from "../enemies/free/parameters.js";
+import * as free from "../enemies/free/unit.js";
 import * as frontlinePusherParameters from "../enemies/frontline-pusher/parameters.js";
 import * as frontlinePusher from "../enemies/frontline-pusher/unit.js";
 import * as frostDroneParameters from "../enemies/frost-drone/parameters.js";
@@ -475,6 +479,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case bigBobParameters.enemyId:
             return bigBob.create(bigBobParameters.resolve(data));
 
+        case bigUglyThingParameters.enemyId:
+            return bigUglyThing.create(bigUglyThingParameters.resolve(data));
+
         case blazingOriginiumSlugParameters.enemyId:
         case blazingOriginiumSlugParameters.flamingId:
             return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
@@ -668,6 +675,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case forsakenParameters.enemyId:
             return forsaken.create(forsakenParameters.resolve(data));
+
+        case freeParameters.enemyId:
+            return free.create(freeParameters.resolve(data));
 
         case frontlinePusherParameters.enemyId:
             return frontlinePusher.create(frontlinePusherParameters.resolve(data));

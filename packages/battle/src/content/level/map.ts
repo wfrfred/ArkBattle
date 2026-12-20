@@ -15,6 +15,9 @@ import type { Terrain } from "../../core/battlefield/map/terrain.js";
 import { Tiles } from "../../core/battlefield/map/tiles.js";
 import {
     normal,
+    woodenWall,
+    yinYang,
+    yinYangSwitch,
     hole,
     infection,
     grassland,
@@ -259,6 +262,28 @@ function parseTile(
     }
 
     switch (tileKey) {
+        case "tile_wooden_wall":
+            return finish(woodenWall.create({}));
+
+        case "tile_yinyang_switch":
+            return finish(yinYangSwitch.create({}));
+
+        case "tile_yinyang_road":
+        case "tile_yinyang_wall": {
+            const dynamic = parameter("dynamic");
+            if (dynamic !== 0 && dynamic !== 1) {
+                throw new RangeError("expected a yin-yang mode of zero or one");
+            }
+
+            return finish(
+                yinYang.create({
+                    yang: dynamic === 1,
+                    same: parameter("buff_yinyang[same].atk_scale"),
+                    different: parameter("buff_yinyang[diff].atk_scale"),
+                }),
+            );
+        }
+
         case "tile_duel_grassland":
             return finish(grassland.create({}));
 

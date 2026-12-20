@@ -139,8 +139,10 @@
 | [弑君者](crownslayer.md) | `enemy_1502_crowns` | `main_01-08` 波次出兵 |
 | [W](w.md) | `enemy_1504_cqbw` | `main_01-11` 波次出兵 |
 | [鼠王](rat-king.md) | `enemy_1509_mousek` | `memory_christ_1` 波次出兵 |
+| [“巨大的丑东西”](big-ugly-thing.md) | `enemy_1512_mcmstr` | `act12d0_08` 波次出兵 |
 | [腐败骑士、凋零骑士](corrupted-knights.md) | `enemy_1513_dekght`、`enemy_1513_dekght_2` | `camp_r_01` 波次出兵 |
 | [杰斯顿·威廉姆斯](jesselton.md) | `enemy_1516_jakill` | `memory_demkni_1` 波次出兵 |
+| [“自在”](free.md) | `enemy_1517_xi` | `act16d5_ex08` 波次出兵 |
 | [锏](degenbrecher.md) | `enemy_1525_blkswb` | `act14side_08` 波次出兵 |
 | [扎罗，“狼之主”](zaaro.md) | `enemy_1535_wlfmster` | `rogue6_c-6` 波次出兵 |
 | [“复仇者”](the-avenger.md) | `enemy_1539_reid` | `rune_14-01` 波次出兵 |
@@ -256,7 +258,7 @@
 
 ### 普通关卡与集成战略
 
-下列 19 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。22 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+下列 21 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。24 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
 
 | 原表 | 波次 / 片段 / 动作 | 敌人 |
 | --- | --- | --- |
@@ -279,8 +281,12 @@
 | [rune_14-01](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/rune/level_rune_14-01.json) | 0/5/3 | “复仇者” |
 | [act14side_08](../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act14side/level_act14side_08.json) | 0/0/0 | 锏 |
 | [rogue6_c-6](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro6/level_rogue6_c-6.json) | 0/1/0 | 扎罗，“狼之主” |
+| [act12d0_08](../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act12d0/level_act12d0_08.json) | 0/4/0 | “巨大的丑东西” |
+| [act16d5_ex08](../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act16d5/level_act16d5_ex08.json) | 1/0/0 | “自在” |
 
-出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
+出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具默认跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
+
+其中 `act12d0_08` 保留原图 10 株巨蕈，“巨大的丑东西”出生后再推进 80 秒，剩余 8 株巨蕈和 2 个木桩。`act16d5_ex08` 保留 13 个晦明地块及切换格。`act14side_08` 的冰面按普通格处理，暴雪设备与 `rogue6_c-6` 的血债控制器未装配。锏和扎罗各自的联动通过独立注入标记或装置验证。
 
 ### 卫戍协议历史样本
 
