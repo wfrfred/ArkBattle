@@ -121,6 +121,7 @@
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../packages/battle/test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../packages/battle/test/content/enemies/parameters.test.js) |
 | [敌人装配](../content/enemies/README.md) | 出兵保留变体身份，普通步行、接战、行动切换与恢复行进 | [步行敌人](../../packages/battle/test/content/enemies.test.js) |
+| [内容构建](build.md) | 按需加载的关卡、干员与编队效果能共同开局，关卡覆写引入的派生敌人可实际生成 | [生成包接入](../../packages/battle/test/content/level/create.test.js) |
 | [Level](level.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../packages/battle/test/content/level/create.test.js)、[预置](../../packages/battle/test/content/level/predefined.test.js)、[路线调度](../../packages/battle/test/content/level/route-schedule.test.js) |
 | [公共配方](../content/common/README.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药名义计数与同步命中后免耗抽样 | [Timeline](../../packages/battle/test/content/actions/timeline.test.js)、[Timed](../../packages/battle/test/content/actions/timed.test.js)、[Attack](../../packages/battle/test/content/actions/attack.test.js)、[攻击时序](../../packages/battle/test/content/actions/attack-timing.test.js)、[攻击会话](../../packages/battle/test/content/actions/session.test.js)、[Ammo](../../packages/battle/test/content/actions/ammo.test.js) |
 | [公共配方](../content/common/README.md)、[Skill](skill.md) | 未支付开场同步取消并禁止常规攻击，结束解锁，不派发攻击释放 | [Startup](../../packages/battle/test/content/actions/startup.test.js) |

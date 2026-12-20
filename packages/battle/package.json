@@ -6,6 +6,7 @@
     "license": "GPL-3.0-or-later",
     "type": "module",
     "exports": {
+        "./build/*": "./dist/build/*",
         "./core/*": "./dist/core/*",
         "./content/*": "./dist/content/*",
         "./data/*": "./dist/data/*"

@@ -163,7 +163,11 @@ function enemyReference(level: JsonObject, id: string): EnemyReference {
         throw new RangeError(`level.enemyDbRefs has duplicate enemy ${id}`);
     }
 
-    const reference = record(matches[0], `enemy reference ${id}`);
+    return parseEnemyReference(record(matches[0], `enemy reference ${id}`));
+}
+
+export function parseEnemyReference(reference: JsonObject): EnemyReference {
+    const id = nonemptyString(reference.id, "enemy reference id");
     if (reference.useDb !== true) {
         throw new TypeError(`enemy reference ${id}.useDb=false is not supported`);
     }

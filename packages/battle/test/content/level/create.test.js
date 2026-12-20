@@ -1,7 +1,11 @@
 // Contract: [Level](../../../../../docs/architecture/level.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { writeContent } from "../../../dist/build/content.js";
+import { prepareLevel } from "../../../dist/build/level.js";
 import { createLevel } from "../../../dist/content/level/create.js";
 import { createEnemyResolver } from "../../../dist/content/enemies/catalog.js";
 import { enemyDatabase } from "../../helpers/enemy-database.js";
@@ -9,7 +13,7 @@ import { initialize, initialCard, step } from "../../../dist/core/battle/index.j
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../dist/core/battle/deployment/index.js";
 import { at } from "../../../dist/core/battlefield/occupancy.js";
-import { all } from "../../../dist/core/unit/index.js";
+import { all, remove } from "../../../dist/core/unit/index.js";
 import { tables } from "../../helpers/tables.js";
 import { resolve } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
 import { create, createCard } from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
@@ -134,4 +138,42 @@ test("adding a separately built roster retains the RNG advanced by wave selectio
     assert.equal(composed.execution.rngState, input.rngState);
     assert.equal(composed.statistics.total, levelOnly.statistics.total);
     assert.ok([1, 2].includes(composed.statistics.total));
+});
+
+// Contract: [Content build](../../../../../docs/architecture/build.md).
+test("a generated application loads its level, roster effect and overridden death summon", async (t) => {
+    const { level, sources, configuration, action } = scenario();
+    action.key = "enemy_1132_sarchn";
+    level.enemyDbRefs = [{
+        id: action.key, useDb: true, level: 0,
+        overwrittenData: {
+            talentBlackboard: [{ key: "deathrattle.enemy_key", value: 0, valueStr: "enemy_1138_tumor" }],
+        },
+    }];
+    const cache = join(import.meta.dirname, "../../../.cache");
+    mkdirSync(cache, { recursive: true });
+    const output = mkdtempSync(join(cache, "content-"));
+    t.after(() => rmSync(output, { recursive: true, force: true }));
+    const version = await writeContent(output, {
+        tables, database: enemyDatabase,
+        operatorIds: ["char_180_amgoat"], enemyIds: [action.key],
+        levels: new Map([["stage", prepareLevel(level, sources)]]),
+    });
+    const { content } = await import(pathToFileURL(join(output, "index.mjs")));
+    content.assertVersion(version);
+    const stage = await content.loadLevel("stage");
+    const resolveEnemy = await content.loadEnemies([action.key]);
+    const input = createLevel(stage.level, { ...stage.sources, resolveEnemy }, configuration);
+    const operator = await content.loadOperator("char_180_amgoat");
+    const { card, effects } = operator.resolve({
+        elite: 2, level: 90, potential: 1, trust: 200, skillIndex: 1, skillLevel: 10,
+        module: { id: "uniequip_002_amgoat", level: 3 },
+    });
+    assert.equal(effects.length, 1);
+    let battle = initialize({ ...input, initialCards: [card], initialEffects: [...input.initialEffects, ...effects] });
+    battle = step(battle, []);
+    const spider = all(battle).find(unit => unit.definition.id === action.key);
+    battle = remove(battle, spider.ref, { reason: "DEATH", killer: null });
+    while (battle.tick < 8) battle = step(battle, []);
+    assert.ok(all(battle).some(unit => unit.definition.id === "enemy_1138_tumor"));
 });

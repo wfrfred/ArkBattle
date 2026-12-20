@@ -30,6 +30,7 @@
 | 阻挡、占格、部署 | [Blocking](blocking.md)、[Occupancy](occupancy.md)、[Deployment](deployment.md) |
 | 出兵与等待、个体结算计数、关卡生命值、地形与非空间机制 | [Schedule](schedule.md)、[Statistics](statistics.md)、[Life Points](life-points.md)、[Terrain](terrain.md) |
 | 静态资料、具体行为接入与关卡转换 | [Data](data.md)、[Content](content.md)、[Level](level.md) |
+| 外部项目构建、按需加载与版本匹配 | [内容构建](build.md) |
 | 当前支持与真实缺口 | [战术机制支持边界](semantics.md)、[核心契约缺口总账](gaps.md) |
 
 已确认的领域契约与支持边界在各专题维护；[Content 公共配方](../content/common/README.md)及子职业备忘记录共享内容行为，不另维护一套领域协议。原生问题及证据见[研究入口](../research/00-INDEX.md)。

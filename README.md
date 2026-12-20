@@ -41,6 +41,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 | 目录 | 职责 |
 | --- | --- |
 | [`packages/battle/`](packages/battle/) | `arkbattle` 战斗引擎及其[语义测试](packages/battle/test/)与[性能基准](packages/battle/bench/) |
+| [`packages/battle/src/build/`](packages/battle/src/build/) | 用 Node.js 生成[按需加载的干员、敌人和关卡](docs/architecture/build.md) |
 | [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine、FX 渲染 |
 | [`apps/sandbox/`](apps/sandbox/) | 通过两个库的公开入口组合单场演示、选人布阵与调试 |
 | [`assets/`](assets/) | 固定的游戏数据子模块与可选本地素材目录 |
@@ -50,7 +51,7 @@ Core 只负责推进战斗状态；驱动循环、胜负裁决与外层玩法（
 
 ## 使用方式
 
-仓库使用 npm workspaces，在根目录维护一份锁文件。两个库均为本地私有包。外部项目可安装两个包的[打包产物](packages/web/README.md#打包)。引擎公开 `arkbattle/core/*`、`arkbattle/content/*` 和 `arkbattle/data/*`，包名和子路径保持稳定。
+仓库使用 npm workspaces，在根目录维护一份锁文件。两个库均为本地私有包。外部项目可安装两个包的[打包产物](packages/web/README.md#打包)。引擎公开 `arkbattle/core/*`、`arkbattle/content/*`、`arkbattle/data/*` 和构建用的 `arkbattle/build/*`，包名和子路径保持稳定。
 
 Core 接收由 Content 或调用者装配的战斗输入，通过 `initialize` 构造初态，再由 `step` 推进单个 30 Hz 逻辑 Tick：
 

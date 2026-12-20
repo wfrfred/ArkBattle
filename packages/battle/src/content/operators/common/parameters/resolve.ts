@@ -19,6 +19,8 @@ export function parsePlacement(value: unknown): Placement {
     return value;
 }
 
+export class UnsupportedModuleError extends RangeError {}
+
 export function resolveStandard(
     operatorId: string,
     configuration: Configuration & SkillSelection,
@@ -27,7 +29,7 @@ export function resolveStandard(
 ) {
     const selection = configuration.module;
     if (selection !== null && !supportedModules.includes(selection.id)) {
-        throw new RangeError(`unsupported module ${selection.id} for ${operatorId}`);
+        throw new UnsupportedModuleError(`unsupported module ${selection.id} for ${operatorId}`);
     }
 
     const character = record(tables.characters[operatorId], "operator record");
