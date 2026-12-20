@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { resourceBase, resourceUrl } from "../resource-url.js";
 import type { TerrainKind } from "../scene/index.js";
-import { convertMesh, convertPrefab } from "./convert.js";
+import { convertPrefab } from "./convert.js";
+import { convertMesh, type Mesh } from "./mesh.js";
 
 export interface FxPreload {
     readonly unitIds: readonly string[];
@@ -63,7 +64,7 @@ export class FxAssets {
     private readonly controller = new AbortController();
     private readonly loader = new THREE.TextureLoader();
     private readonly images = new Map<string, Promise<ImageTextures>>();
-    private readonly meshes = new Map<string, Promise<ReturnType<typeof convertMesh>>>();
+    private readonly meshes = new Map<string, Promise<Mesh | undefined>>();
     private readonly ready: Promise<void>;
     private readonly prepared = new Map<string, Prefab | null>();
     private readonly pending = new Map<string, Promise<void>>();
@@ -184,7 +185,7 @@ export class FxAssets {
             return null;
         }
         const data: unknown = await response.json();
-        const meshes = new Map<string, NonNullable<ReturnType<typeof convertMesh>>>();
+        const meshes = new Map<string, Mesh>();
         if (
             this.manifest?.meshes &&
             typeof data === "object" &&

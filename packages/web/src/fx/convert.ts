@@ -1,111 +1,20 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-
-type Fields = Record<string, unknown>;
-type Vec4 = [number, number, number, number];
-
-const quad = {
-    v: [-0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0],
-    uv: [0, 0, 1, 0, 0, 1, 1, 1],
-    f: [0, 2, 1, 1, 2, 3],
-};
-
-function record(value: unknown): Fields {
-    return typeof value === "object" && value !== null && !Array.isArray(value)
-        ? (value as Fields)
-        : {};
-}
-
-function list(value: unknown): unknown[] {
-    return Array.isArray(value) ? value : [];
-}
-
-function enabled(value: unknown): Fields | undefined {
-    const fields = record(value);
-    if (value && fields.enabled !== false && fields.m_Enabled !== false) {
-        return fields;
-    }
-    return undefined;
-}
-
-function num(value: unknown, fallback = 0): number {
-    return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function vec3(value: unknown, fallback = 0) {
-    const [x, y, z] = list(value);
-    return [num(x, fallback), num(y, fallback), num(z, fallback)];
-}
-
-function isVec4(value: unknown): value is Vec4 {
-    return Array.isArray(value) && value.length === 4 && value.every(Number.isFinite);
-}
-
-function keys(value: unknown): Vec4[] {
-    return list(value).map((key) => {
-        const [time, v, incoming, outgoing] = list(key);
-        // Unity's infinite tangents are null in JSON. AUE holds the key at slopes >= 1e29.
-        return [num(time), num(v), num(incoming, 1e30), num(outgoing, 1e30)];
-    });
-}
-
-function curve(value: unknown, fallback = 0) {
-    const m = record(value);
-    if (Array.isArray(m.curve)) {
-        return { st: 1, sc: num(m.scalar, 1), cx: keys(m.curve) };
-    }
-    if (Array.isArray(m.maxCurve)) {
-        return {
-            st: 2,
-            sc: num(m.scalar, 1),
-            cx: keys(m.maxCurve),
-            cn: keys(m.minCurve),
-        };
-    }
-    if (typeof m.max === "number") {
-        return { st: 3, sc: num(m.max), mn: num(m.min) };
-    }
-    return { st: 0, sc: num(value, fallback) };
-}
-
-function canEmit(m: ReturnType<typeof curve>) {
-    if (!m.cx) {
-        return m.sc > 0 || (m.mn ?? 0) > 0;
-    }
-    return (
-        m.sc !== 0 &&
-        [...m.cx, ...(m.cn ?? [])].some(
-            ([, v, i, o]) =>
-                v !== 0 || (i !== 0 && Math.abs(i) < 1e29) || (o !== 0 && Math.abs(o) < 1e29),
-        )
-    );
-}
-
-function gradient(value: unknown) {
-    const source = record(value);
-    // Prefab keys start with time. AUE interpolates the channels preceding the time.
-    const c = list(source.color)
-        .filter(isVec4)
-        .map(([t, r, g, b]) => [r, g, b, t]);
-    const a = list(source.alpha).map((key) => {
-        const [t, alpha] = list(key);
-        return [num(alpha, 1), num(t)];
-    });
-    return c.length && a.length ? { c, a } : undefined;
-}
-
-function startColor(value: unknown) {
-    const m = record(value);
-    if (isVec4(m.min) && isVec4(m.max)) {
-        return { st: 2, cmin: m.min, cmax: m.max };
-    }
-    if (m.maxGradient) {
-        return { st: 3, gmin: gradient(m.minGradient), gmax: gradient(m.maxGradient) };
-    }
-    if (m.gradient || m.random) {
-        return { st: m.random ? 4 : 1, gmax: gradient(m.gradient ?? m.random) };
-    }
-    return { st: 0, cmax: isVec4(value) ? value : [1, 1, 1, 1] };
-}
+import {
+    type Fields,
+    type Vec4,
+    record,
+    list,
+    enabled,
+    num,
+    vec3,
+    isVec4,
+    curve,
+    gradient,
+    startColor,
+    canEmit,
+} from "./fields.js";
+import { type Mesh, resolveMesh } from "./mesh.js";
+import { transform } from "./transform.js";
 
 function tiling(value: unknown): Vec4 {
     return isVec4(value) ? value : [1, 1, 0, 0];
@@ -186,16 +95,7 @@ function motion(module: Fields | undefined) {
     );
 }
 
-function resolveMesh(reference: unknown, meshes?: ReadonlyMap<string, typeof quad>) {
-    const source = record(reference);
-    if (reference === "builtin:Quad" || source.builtin === "Quad") {
-        return quad;
-    }
-    const key = typeof reference === "string" ? reference : source.mesh;
-    return typeof key === "string" ? meshes?.get(key) : undefined;
-}
-
-function particles(system: Fields, renderer: Fields, meshes?: ReadonlyMap<string, typeof quad>) {
+function particles(system: Fields, renderer: Fields, meshes?: ReadonlyMap<string, Mesh>) {
     const initial = enabled(system.InitialModule);
     const emission = enabled(system.EmissionModule);
     const mode = num(renderer.m_RenderMode);
@@ -292,45 +192,6 @@ function particles(system: Fields, renderer: Fields, meshes?: ReadonlyMap<string
     };
 }
 
-function transform(matrix: Matrix4) {
-    // Normalize the columns separately to preserve shear from rotated, nonuniform parents.
-    const x = new Vector3().setFromMatrixColumn(matrix, 0);
-    const y = new Vector3().setFromMatrixColumn(matrix, 1);
-    const z = new Vector3().setFromMatrixColumn(matrix, 2);
-    const scl = [x.length(), y.length(), z.length()];
-    x.normalize();
-    y.normalize();
-    z.normalize();
-    return {
-        pos: new Vector3().setFromMatrixPosition(matrix).toArray(),
-        M: [x.x, y.x, z.x, x.y, y.y, z.y, x.z, y.z, z.z],
-        scl,
-    };
-}
-
-export function convertMesh(input: unknown): typeof quad | undefined {
-    const data = record(input);
-    const v = list(data.positions);
-    const uv = list(data.uv0);
-    const f = list(list(data.submeshes)[0]);
-    const count = v.length / 3;
-    if (
-        data.format !== "fx-mesh" ||
-        data.version !== 2 ||
-        !Number.isInteger(count) ||
-        !count ||
-        uv.length !== count * 2 ||
-        !f.length ||
-        f.length % 3 ||
-        !v.every(Number.isFinite) ||
-        !uv.every(Number.isFinite) ||
-        !f.every((i) => typeof i === "number" && Number.isInteger(i) && i >= 0 && i < count)
-    ) {
-        return undefined;
-    }
-    return { v, uv, f } as typeof quad;
-}
-
 interface TextureBinding {
     readonly key: string;
     readonly usage: "color" | "mask";
@@ -338,7 +199,7 @@ interface TextureBinding {
 
 export function convertPrefab(
     input: unknown,
-    meshes?: ReadonlyMap<string, typeof quad>,
+    meshes?: ReadonlyMap<string, Mesh>,
 ): {
     readonly effect: object;
     readonly textures: ReadonlyMap<string, TextureBinding>;
