@@ -9,6 +9,8 @@ import { createNormal } from "./attack.js";
 import { createS2 } from "./s2.js";
 import { operatorId, type Parameters } from "./parameters.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Andreana = Operator & ActionCapability<Andreana> & SkillCapability<Andreana>;
 
 function combat(parameters: Parameters): Pick<Andreana["definition"], "action" | "skill"> {

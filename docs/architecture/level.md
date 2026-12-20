@@ -47,7 +47,7 @@ const input = createLevel(level, { tables, tileDeploymentPrefabs, resolveEnemy }
 
 按需加载时，调用者先准备所需的家族工厂和数据库记录，再用 [createSpawnResolver(database, factory)](../../packages/battle/src/content/enemies/resolver.ts) 构造同一签名的解析器。两种入口共享[资料分层与派生查询规则](data.md#敌人静态资料)。关卡根据出兵动作的 ID 从 `enemyDbRefs` 取得等级和覆写，再用解析器返回的 Unit Definition、计数与出口扣血参数编译出兵动作。
 
-关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。不在 Level 或 Content 建立普通干员 ID 到构造工厂的中心映射，序列化还原和阵容选择属于调用者。
+关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。调用者可用[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)按 ID 构造编队成员。Level 不引用该目录，阵容选择和玩法存档归调用者。
 
 未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
 

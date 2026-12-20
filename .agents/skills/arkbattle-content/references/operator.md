@@ -38,7 +38,7 @@
 
 ## 4. Card、编队和召唤物
 
-1. 由同一份 Parameters 分别生成 `create(parameters)` 与 `createCard(parameters)`，供合法 Battle 初始配对入口使用。普通 Card 表达实际部署资格、费用、冷却；专属规则归所属 Card 模块或内容配方。
+1. 在 [干员构造目录](../../../../packages/battle/src/content/operators/catalog.ts) 配对登记本人的 `parameters.ts` 和 `unit.ts`。有编队初始效果时从 `unit.ts` 导出 `createRosterEffects`。由同一份 Parameters 分别生成 `create(parameters)` 与 `createCard(parameters)`，供合法 Battle 初始配对入口使用。普通 Card 表达实际部署资格、费用、冷却；专属规则归所属 Card 模块或内容配方。
 2. 场下采样与正式部署共享的属性贡献走 [Card 初始化快照](../../../../docs/architecture/deployment.md#初始化快照)。参与采样的固有天赋可用 [createWithTalent](../../../../packages/battle/src/content/operators/common/card.ts) 在卡定义中预装。编队增益在真实战斗中判定资格。资格由卡定义稳定决定时，优先用 [roster.ts](../../../../packages/battle/src/content/operators/common/roster.ts) 覆盖存量和后加的牌、已部署单位及撤销。初始化程序可捕获已确定的值、静态定义和不可变操作，不能捕获真实战斗中的实例或 Ref。
 3. 一次性部署增益在 `card.beforeDeploy` 消费，本次部署仍使用此前固定的快照。部署伤害、召唤等实际入场业务放在 `entered`。场下查询跳过这两个时点。
 4. 专属召唤物放在 `summons/`，明确 TOKEN/TRAP 等实际身份，核实属性实时/历史继承、合法格子、费用/部署位、库存/冷却、主人、终结及返费规则。区分稳定 Card 主人身份和当次部署 Unit Ref，将依赖绑定到实际需结束的单位或 Activation。供给与主人查询先查共享目录和分支。

@@ -15,6 +15,8 @@ import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Specter = Operator & ActionCapability<Specter> & SkillCapability<Specter>;
 
 function createNormal() {

@@ -13,6 +13,8 @@ import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 import { createCenter, isFriend, type OnMark } from "./summons/unit.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Closure = Operator & ActionCapability<Closure> & SkillCapability<Closure>;
 
 export function create(parameters: Parameters): Closure["definition"] {

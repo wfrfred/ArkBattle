@@ -46,7 +46,7 @@
 
 普通攻击与普通治疗的标准 Action ID 分别为 `normal-attack`、`normal-heal`；Content 自定义 Action、Effect、Hook ID 采用 `{unit-or-branch}/{mechanism}`（lower kebab-case），Effect 派生的 Hook 使用 `@effect/${self.id}/...` 绑定具体实例。标准接口约定的 ID、原表 SkillID、逻辑 Projectile ID 保持原契约。已有分组 ID 随其所属机制维护，不因命名改动改变叠加语义。
 
-具体单位通过 `resolve` 解析本次配置与原始资料得到 Parameters，再通过对应构造入口消费具名参数。干员的 `resolve(configuration, tables)` 使用共享 Configuration，无模组时 module 为 null；有技能时还要求 SkillSelection，tables 为 Data 提供的完整原表。普通干员统一导出 `create(parameters)` 与 `createCard(parameters)`，分别返回 Unit Definition 与 Card Definition；有实际编队级行为时提供对应初始效果入口（如 `createRosterEffects(parameters)`）。不同静态分支在 `unit.ts` 明确选择对应工厂；模组阶段、技能槽和天赋解锁在构造时确定。仅数值不同的行为复用参数化工厂，不在运行态重派发静态配置。
+具体单位通过 `resolve` 解析本次配置与原始资料得到 Parameters，再通过对应构造入口消费具名参数。干员的 `resolve(configuration, tables)` 使用共享 Configuration，无模组时 module 为 null；有技能时还要求 SkillSelection。tables 可传完整原表或保留该干员所需记录的同版本资料。普通干员在 `unit.ts` 导出 `create(parameters)` 与 `createCard(parameters)`，分别返回 Unit Definition 与 Card Definition。有编队级行为时在同一入口导出 `createRosterEffects(parameters)`，实现可留在 `talent.ts`。不同静态分支在 `unit.ts` 明确选择对应工厂；模组阶段、技能槽和天赋解锁在构造时确定。仅数值不同的行为复用参数化工厂，不在运行态重派发静态配置。
 
 多技能干员的 `Parameters["skill"]` 以 `type: "S1" | "S2" | "S3"` 区分已实现技能，分支仅保留相应行为所需的配置；不以可空参数或固定机制布尔值反推技能身份。原表 SkillID 保留具名身份；技能模块及对外构造入口按槽位命名，私有程序、状态及参数类型可按机制命名。仅实现单一技能的干员不必添加冗余判别字段。
 

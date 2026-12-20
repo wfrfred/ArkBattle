@@ -21,7 +21,9 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 ### 关卡装配
 
-`content/level/` 只装配关卡自身的 Core 输入；地图、路线、调度和预置入口可独立调用。关卡与编队是平级输入，外部调用者选择并组合后交给 Core，不在 Content 建立普通干员 ID 到构造工厂的中心映射。具体入口、参数及支持边界见 [Level](level.md)。
+`content/level/` 只装配关卡自身的 Core 输入；地图、路线、调度和预置入口可独立调用。关卡与编队是平级输入，外部调用者选择并组合后交给 Core。具体入口、参数及支持边界见 [Level](level.md)。
+
+[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)提供可选的同步入口 `createOperatorResolver(tables)(id, configuration)`。每个 ID 登记同一干员的参数解析与单位构造模块。[工厂](../../packages/battle/src/content/operators/resolver.ts)用一次解析结果生成配对的初始牌 `card` 与编队初始效果 `effects`。选人、出场顺序和跨干员规则由调用者负责。直接按目录导入具体干员仍可独立使用。
 
 ### 单位内容的归属
 

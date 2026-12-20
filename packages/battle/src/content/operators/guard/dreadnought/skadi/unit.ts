@@ -11,6 +11,8 @@ import { operatorId, type Parameters } from "./parameters.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Skadi = Operator & ActionCapability<Skadi> & SkillCapability<Skadi>;
 
 export function create(parameters: Parameters): Skadi["definition"] {

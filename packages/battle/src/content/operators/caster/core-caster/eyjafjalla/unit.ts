@@ -11,6 +11,8 @@ import { operatorId, type Parameters } from "./parameters.js";
 import { talentHooks } from "./talent.js";
 import { createS3 } from "./s3.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Eyjafjalla = Operator & ActionCapability<Eyjafjalla> & SkillCapability<Eyjafjalla>;
 
 export type Definition = Eyjafjalla["definition"];

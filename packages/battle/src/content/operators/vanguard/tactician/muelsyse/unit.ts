@@ -14,6 +14,8 @@ import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 import { createFlow } from "./summons/unit.js";
 
+export { createRosterEffects } from "./talent.js";
+
 export type Muelsyse = Operator & ActionCapability<Muelsyse> & SkillCapability<Muelsyse>;
 
 function selectSkill(skill: Parameters["skill"]) {
