@@ -13,9 +13,9 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 | [enemy.ts](../../packages/battle/src/content/level/enemy.ts) | `createEnemyResolver(database)` 对选中的引用做一次[资料分层](data.md#敌人静态资料)，分别构造 Unit Definition、读取计数与出口扣血参数，向调度返回这三项。数据库记录的 Key 须与请求 ID 一致，同族变体也逐一匹配。 |
 | [schedule.ts](../../packages/battle/src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../packages/battle/src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
-| [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input，而不是运行 Battle。 |
+| [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input。自带出兵规则的玩法可直接调用 `createField(level, sources)` 取得调度和随机种子以外的关卡输入。 |
 
-`createLevel` 只装配关卡自身的输入，不接收或解析编队。Sources 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）、已索引的 enemyDatabase 和原始 tileDeploymentPrefabs；Configuration 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
+`createLevel` 只装配关卡自身的输入，不接收或解析编队。`FieldSources` 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）和原始 tileDeploymentPrefabs。`Sources` 另需传入同步的 `resolveEnemy: EnemyResolver`，完整目录可用 `createEnemyResolver(enemyDatabase)`。只导入关卡装配入口不会加载敌人家族。`Configuration` 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
 
 地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。`tile_yinyang_road` 和 `tile_yinyang_wall` 共用晦明控制器，`tile_yinyang_switch` 单独安装切换控制器。`tile_wooden_wall` 只提供地形身份，巨蕈由预置装置提供。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
 

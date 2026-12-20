@@ -1,4 +1,4 @@
-import { createLevel } from "arkbattle/content/level/create.js";
+import { createField } from "arkbattle/content/level/create.js";
 import type { Route } from "arkbattle/content/level/route.js";
 import { initialize, type State as BattleState } from "arkbattle/core/battle/index.js";
 import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
@@ -168,7 +168,7 @@ export function configureScenario(
             skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
         }
     }
-    const field = createLevel(
+    const field = createField(
         {
             mapData: plan.map.mapData,
             predefines: plan.map.predefines,
@@ -182,20 +182,17 @@ export function configureScenario(
                 steeringEnabled: true,
                 functionDisableMask: "NONE",
             },
-            waves: [],
-            branches: null,
         },
         {
             tables: sandboxData.tables,
-            enemyDatabase: sandboxData.database,
             tileDeploymentPrefabs: [],
         },
-        { schedule: { actions: [], branches: [] }, rngState: plan.battleSeed },
     );
 
     const createInitialState = () => {
         const battle = initialize({
             ...field,
+            rngState: plan.battleSeed,
             initialCards: plan.squad.map((entry) => entry.card),
             initialEffects: [
                 ...field.initialEffects,

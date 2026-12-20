@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createLevel } from "../../../dist/content/level/create.js";
+import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
 import { enemyDatabase } from "../../helpers/enemy-database.js";
 import { initialize, initialCard, step } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
@@ -22,7 +23,7 @@ function scenario() {
     );
     const sources = {
         tables,
-        enemyDatabase,
+        resolveEnemy: createEnemyResolver(enemyDatabase),
         tileDeploymentPrefabs: [
             { prefabKey: "tile_floor", components: [{ fields: { _tileKey: "tile_floor", _advancedBuildableMask: 1 } }] },
             { prefabKey: "tile_floor", components: null },

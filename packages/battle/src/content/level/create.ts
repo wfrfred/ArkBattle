@@ -25,13 +25,15 @@ import {
 } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
 import { parsePredefined } from "./predefined.js";
-import { createEnemyResolver } from "./enemy.js";
-import { compileSpawnSchedule, type Selection } from "./schedule.js";
+import { compileSpawnSchedule, type EnemyResolver, type Selection } from "./schedule.js";
 
-export interface Sources {
+export interface FieldSources {
     readonly tables: Pick<Tables, "characters" | "skills">;
-    readonly enemyDatabase: ReadonlyMap<string, JsonObject>;
     readonly tileDeploymentPrefabs: readonly JsonObject[];
+}
+
+export interface Sources extends FieldSources {
+    readonly resolveEnemy: EnemyResolver;
 }
 
 export interface Configuration {
@@ -88,11 +90,10 @@ function options(
     };
 }
 
-export function createLevel(
+export function createField(
     level: JsonObject,
-    sources: Sources,
-    configuration: Configuration,
-): BattleInput {
+    sources: FieldSources,
+): Omit<BattleInput, "schedule" | "rngState"> {
     requireEmpty(level.runes, "level runes");
     requireEmpty(level.globalBuffs, "level global buffs");
     requireEmpty(level.tilesDisallowToLocate, "level tile location restrictions");
@@ -166,20 +167,21 @@ export function createLevel(
         }
     }
 
+    return { ...rules, map, initialCards: [], initialUnits, initialEffects };
+}
+
+export function createLevel(
+    level: JsonObject,
+    sources: Sources,
+    configuration: Configuration,
+): BattleInput {
+    const field = createField(level, sources);
     const { schedule, rngState } = compileSpawnSchedule(
         level,
         configuration.schedule,
-        createEnemyResolver(sources.enemyDatabase),
+        sources.resolveEnemy,
         configuration.rngState,
     );
 
-    return {
-        ...rules,
-        map,
-        schedule,
-        initialCards: [],
-        initialUnits,
-        initialEffects,
-        rngState,
-    };
+    return { ...field, schedule, rngState };
 }
