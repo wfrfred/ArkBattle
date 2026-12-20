@@ -1,4 +1,4 @@
-// Contract: [ThreePart attack session](../../../../../docs/research/cases/07-action-timing-and-animation.md), [Melantha](../../../../../docs/content/operators/guard/dreadnought/melantha.md).
+// Contract: [ThreePart attack session](../../../../../docs/research/cases/07-action-timing-and-animation.md), [Melantha](../../../../../docs/content/operators/guard/dreadnought/melantha.md), [Content Event](../../../../../docs/architecture/event.md#content-event).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
@@ -28,15 +28,20 @@ function setup() {
 function nextRelease(state) {
     const started = advanceUntil(state, current => current.events.some(event => isContentEvent(event, attackStarted)), 100);
     const released = advanceUntil(started, current => current.events.some(event => event.type === "DAMAGE"), 100);
-    return { state: released, windup: released.tick - started.tick };
+    const start = started.events.find(event => isContentEvent(event, attackStarted));
+    return { state: released, start, windup: released.tick - started.tick };
 }
 
 test("ThreePart attack session pays Begin after entry, target gaps and interruption, not during a continuous session", () => {
     const { state, host, enemy } = setup();
     const first = nextRelease(state);
+    assert.equal(first.start.payload.beginUntilTick, first.start.tick + 15);
+    assert.equal(first.start.payload.timeFactor, 1);
     assert.equal(first.windup, 29);
 
     const continuous = nextRelease(first.state);
+    assert.equal(continuous.start.payload.beginUntilTick, null);
+    assert.equal(continuous.start.payload.timeFactor, 1.5);
     assert.equal(continuous.windup, 21);
 
     const hidden = install(continuous.state, enemy, invisible, effectInitial);

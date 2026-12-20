@@ -1,4 +1,8 @@
-import type { State as BattleState, Result } from "../../../core/battle/index.js";
+import {
+    emitContentEvent,
+    type State as BattleState,
+    type Result,
+} from "../../../core/battle/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type {
@@ -7,6 +11,7 @@ import type {
     Definition,
     ExecutionCallback,
 } from "../../../core/unit/capability/action/index.js";
+import { actionBodyStarted } from "./event.js";
 import * as timeline from "./timeline.js";
 import type { FixedTiming, Timing, Sample } from "./timeline.js";
 
@@ -141,17 +146,20 @@ export function create<P extends object, R extends object, H extends object, K e
                         return battle;
                     }
 
+                    const body = timeline.advance(
+                        timing,
+                        definition.scalePeriod!(battle, unit),
+                        current.startedAtTick,
+                        battle.tick,
+                    );
                     battle = actions.setExecutionState(battle, identity, {
                         ...current.state,
-                        clock: {
-                            ...clock,
-                            timing: timeline.advance(
-                                timing,
-                                definition.scalePeriod!(battle, unit),
-                                current.startedAtTick,
-                                battle.tick,
-                            ),
-                        },
+                        clock: { ...clock, timing: body },
+                    });
+                    battle = emitContentEvent(battle, actionBodyStarted, {
+                        execution: identity,
+                        normalAttack: definition.normalAttack,
+                        timeFactor: body.timeFactor,
                     });
                     continue;
                 }

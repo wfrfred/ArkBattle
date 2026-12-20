@@ -1,6 +1,10 @@
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
-import type { State as BattleState } from "../../../../../../core/battle/state.js";
+import {
+    emitContentEvent,
+    type State as BattleState,
+} from "../../../../../../core/battle/index.js";
+import { skillStage, skillStageStarted } from "../../../../../common/actions/event.js";
 import { resetAttack } from "../../../../../common/actions/attack.js";
 import { createGroupAttack } from "../../../../common/group-attack.js";
 import { all, compose, ref, update } from "../../../../../../core/unit/index.js";
@@ -25,9 +29,12 @@ import type { createNormal } from "../attack.js";
 import type { Mudrock } from "../unit.js";
 import { createShelter } from "./shelter.js";
 
+const shelterStage = 0;
+const awakeStage = 1;
+
 type S3State =
-    | { readonly phase: "SHELTER"; readonly effect: Ref<Effect> | null }
-    | { readonly phase: "AWAKE" };
+    | { readonly [skillStage]: typeof shelterStage; readonly effect: Ref<Effect> | null }
+    | { readonly [skillStage]: typeof awakeStage };
 
 export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
@@ -92,7 +99,7 @@ export function createS3(
             requirement: cost,
             cost,
             initialize: () => ({
-                state: { phase: "SHELTER", effect: null },
+                state: { [skillStage]: shelterStage, effect: null },
                 duration: { type: "TIME", durationTicks },
             }),
             onStart(battle, host, self) {
@@ -109,21 +116,25 @@ export function createS3(
 
                 return identity.get(battle)?.lifecycle === "ACTIVE"
                     ? setActivationState(battle, identity, {
-                          phase: "SHELTER",
+                          [skillStage]: shelterStage,
                           effect: installed.value,
                       })
                     : battle;
             },
             onTick(battle, host, self) {
                 if (
-                    self.state.phase !== "SHELTER" ||
+                    self.state[skillStage] !== shelterStage ||
                     battle.tick < self.startedAtTick + shelterTicks
                 ) {
                     return battle;
                 }
 
                 const identity = ref(self);
-                battle = setActivationState(battle, identity, { phase: "AWAKE" });
+                battle = setActivationState(battle, identity, { [skillStage]: awakeStage });
+                battle = emitContentEvent(battle, skillStageStarted, {
+                    activation: identity,
+                    index: awakeStage,
+                });
 
                 if (self.state.effect !== null) {
                     battle = remove(battle, self.state.effect);
@@ -181,7 +192,7 @@ export function createS3(
                 return battle;
             },
             onEnd(battle, host, self) {
-                if (self.state.phase === "AWAKE") {
+                if (self.state[skillStage] === awakeStage) {
                     return resetAttack(update(battle, host, clear), host, normal);
                 }
 
@@ -204,8 +215,8 @@ export function createS3(
                 value:
                     self.skill.definition === definition &&
                     active.lifecycle === "ACTIVE" &&
-                    "phase" in active.state &&
-                    active.state.phase === "AWAKE"
+                    skillStage in active.state &&
+                    active.state[skillStage] === awakeStage
                         ? [special.id]
                         : [],
             };

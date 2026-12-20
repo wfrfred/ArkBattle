@@ -280,19 +280,41 @@ export function createRelease<P extends object, E extends object, H extends obje
     );
 }
 
+const targetedAttack = Symbol("targeted attack");
+
+export function currentAttack(unit: Unit & ActionCapability): Execution | undefined {
+    let current: Execution | undefined;
+
+    for (const { definition, execution } of unit.action.actions.values()) {
+        if (
+            execution?.lifecycle === "ACTIVE" &&
+            targetedAttack in definition &&
+            (!current || execution.id > current.id)
+        ) {
+            current = execution;
+        }
+    }
+
+    return current;
+}
+
 export function createPrepared<
     P extends object,
     E extends object,
     H extends object,
     T extends Unit = Unit & Vitality,
 >(definition: PreparedAttackDefinition<P, E, H, T>): Attack<P, E, H, T> {
-    return createReleaseProgram<P, AttackRound<E, T>, H, Prepared<E, T>>(
+    const program = createReleaseProgram<P, AttackRound<E, T>, H, Prepared<E, T>>(
         {
             ...definition,
             onStart(battle, host, self, action) {
+                const { beginUntilTick, timeFactor } = self.state.clock.timing;
                 battle = emitContentEvent(battle, attackStarted, {
                     execution: ref(self),
                     target: self.state.round.targets[0],
+                    normalAttack: definition.normalAttack,
+                    beginUntilTick,
+                    timeFactor,
                 });
 
                 return definition.onStart?.(battle, host, self, action) ?? battle;
@@ -309,6 +331,9 @@ export function createPrepared<
                       targets: [target, ...others],
                   },
     );
+    const attack = { ...program, [targetedAttack]: true };
+
+    return attack;
 }
 
 export function create<H extends object = object, T extends Unit = Unit & Vitality>(

@@ -39,6 +39,7 @@ export type Timing<K extends string> = FixedTiming<K> | ScaledTiming<K>;
 
 export interface Sample<K extends string> {
     readonly definition: Timing<K>;
+    readonly timeFactor: number;
     readonly budgetTicks: number;
     readonly beginUntilTick: number | null;
     readonly schedule: Schedule<K> | null;
@@ -127,6 +128,7 @@ export function sample<K extends string>(
 
         return {
             definition,
+            timeFactor: 1,
             budgetTicks: definition.durationTicks,
             beginUntilTick: null,
             schedule: schedule(definition.triggers, 1, tickOrPeriod, finishAtTick),
@@ -142,6 +144,7 @@ export function sample<K extends string>(
 
     return {
         definition,
+        timeFactor: factor,
         budgetTicks,
         beginUntilTick,
         schedule:
@@ -171,12 +174,15 @@ export function advance<K extends string>(
         return current;
     }
 
+    const timeFactor = scale(current.definition, periodTicks);
+
     return {
         ...current,
+        timeFactor,
         beginUntilTick: null,
         schedule: schedule(
             current.definition.triggers,
-            scale(current.definition, periodTicks),
+            timeFactor,
             tick,
             startedAtTick + wait(current.budgetTicks),
         ),

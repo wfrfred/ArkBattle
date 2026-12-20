@@ -1,4 +1,4 @@
-import type { State } from "../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { sample } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
@@ -13,6 +13,7 @@ import { resolveAttack, sampleHit } from "../../../../../core/unit/capability/of
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import * as projectileEvents from "../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
+import { skillStageStarted } from "../../../../common/actions/event.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";
 import { castSlot, clearNormalCooldown, manualCast, type Cast } from "../cast.js";
 import { strike } from "./attack.js";
@@ -149,6 +150,10 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
 
             let attackHit = round.data.shotHit;
             if (attackHit === null) {
+                battle = emitContentEvent(battle, skillStageStarted, {
+                    activation: round.data.activation,
+                    index: 1,
+                });
                 const hit = sampleHit(battle, source, "PHYSICAL");
                 attackHit = hit.value;
                 battle = actions.setExecutionState(hit.state, ref(self), {

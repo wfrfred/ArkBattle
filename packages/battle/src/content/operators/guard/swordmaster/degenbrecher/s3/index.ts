@@ -1,3 +1,4 @@
+import { emitContentEvent } from "../../../../../../core/battle/index.js";
 import type { AttackHit } from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
@@ -17,6 +18,7 @@ import { hasOffense, sampleHit } from "../../../../../../core/unit/capability/of
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
+import { skillStageStarted } from "../../../../../common/actions/event.js";
 import { endActivation } from "../../../../../common/actions/paid-cast.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { hasMelee, hatred, melee } from "../../../../../common/targeting.js";
@@ -94,6 +96,10 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
                 });
             }
             if (kind === "END") {
+                battle = emitContentEvent(battle, skillStageStarted, {
+                    activation: round.data.activation,
+                    index: 1,
+                });
                 const hit = sampleHit(battle, source, "PHYSICAL");
 
                 return setExecutionState(hit.state, ref(self), {

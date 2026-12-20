@@ -1,6 +1,8 @@
-// Contract: [Action](../../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动).
+// Contract: [Action](../../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动), [Content Event](../../../../../docs/architecture/event.md#content-event).
 import test from "node:test";
 import assert from "node:assert/strict";
+import { isContentEvent } from "../../../dist/core/battle/index.js";
+import { actionBodyStarted } from "../../../dist/content/common/actions/event.js";
 import { create } from "../../../dist/content/common/actions/timed.js";
 import { Hooks } from "../../../dist/core/hook.js";
 import * as units from "../../../dist/core/unit/index.js";
@@ -168,6 +170,10 @@ test("scaled actions sample the latest host after preparation, then resample onl
     assert.notEqual(execution.get(next), undefined);
     next = advance(next, execution, 20);
     assert.equal(execution.get(next), undefined);
+    const bodies = next.events.filter(event => isContentEvent(event, actionBodyStarted));
+    assert.deepEqual(bodies.map(event => event.tick), [7]);
+    assert.equal(bodies[0].payload.execution, execution);
+    assert.equal(bodies[0].payload.timeFactor, 1 / 3);
 });
 
 test("timed completion waits for all triggers, the sampled deadline and the completion condition", () => {

@@ -1,4 +1,4 @@
-// Contract: [action](../../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动).
+// Contract: [action](../../../../../docs/architecture/action.md#8-普通攻击释放-hook-与移动), [Content Event](../../../../../docs/architecture/event.md#content-event).
 import { attribute, vitality } from "../../helpers/attribute.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -116,6 +116,8 @@ test("prepared attack preserves selection state and the selected targets receive
     const start = state.events.find(event => isContentEvent(event, attackStarted)).payload;
     assert.equal(start.execution, started.value);
     assert.equal(start.target, selected.value[0]);
+    assert.equal(start.beginUntilTick, null);
+    assert.equal(start.timeFactor, 1);
     state = actions.advance({ ...state, tick: 3 }, started.value);
     assert.deepEqual(targets.map(ref => ref.get(state).vitality.health.hp),
         targets.map(ref => selected.value.includes(ref) ? 93 : 100));

@@ -39,7 +39,9 @@
 
 用 `defineContentEvent<P>(id)` 声明 Key，`emitContentEvent(battle, key, payload)` 按 Key 校验对象载荷。队列中 `CONTENT` 的载荷类型为 `unknown`，用 `isContentEvent(event, key)` 恢复类型。[匹配依据](../../packages/battle/src/core/battle/event.ts)是 Key 对象身份，同名 Key 独立，字符串 ID 仅供诊断。调用方像其他 State 数据一样交付不可变的值。载荷公开为只读，写入不会深拷贝对象或冻结外部传入的引用。
 
-- [行动模板](../../packages/battle/src/content/common/actions/event.ts)用 `attackStarted` 记录本轮执行和首个目标。技能开场的 `skillStartupStarted` 与 `skillStartupEnded` 也指向执行，技能激活另按 Activation 配对。
+- [行动模板](../../packages/battle/src/content/common/actions/event.ts)用 `attackStarted` 记录本轮执行 `execution`、首个目标 `target`、是否为普通攻击 `normalAttack`、起手结束的绝对 Tick `beginUntilTick` 和首次采样的 `timeFactor`。无起手段时 `beginUntilTick` 为 `null`，主段直接使用这次采样。
+- 带起手段的定时行动在进入主段时派发一次 `actionBodyStarted`，记录同一 `execution`、`normalAttack` 和主段重新采样的 `timeFactor`，先于同 Tick 的主段触发点。投影按执行关联。跳转后通过 [currentAttack](../../packages/battle/src/content/common/actions/attack.ts) 找回仍在进行的有目标攻击，同时存在多次执行时取最新一轮。`timeFactor` 是缩放后时长与原始时长之比，固定时序为 1，缩放时序取应用上下限后、等待取整前的因子，可为 0。
+- 技能开场的 `skillStartupStarted` 与 `skillStartupEnded` 也指向执行，技能激活另按 Activation 配对。分段技能在实际切换时用 `skillStageStarted` 记录 `activation` 和从零开始的阶段序号 `index`。激活即进入第 0 段，无需重复派发。锏的终结攻击、艾丽妮的齐射和泥岩的苏醒均进入第 1 段。需要在跳转后持续生效的阶段在 Activation State 上用 `[skillStage]` 标识，例如泥岩由庇护切换到苏醒。`currentSkillStage` 读取这一序号，未声明时返回 0。仅由事件触发的一次性动作在跳转时不补播。
 - [弹道模板](../../packages/battle/src/content/common/projectiles/event.ts)用 `projectileLaunched` 记录来源，用 `projectileImpact` 记录命中目标，两者对应的单位均可为空。结束原因不能推导命中。
 - [泥岩护盾](../../packages/battle/src/content/operators/defender/juggernaut/mudrock/event.ts)用 `shieldRecharged`、`shieldConsumed` 记录单位、位置与变化后的 `remaining`。当前有效层数查 [shieldLayers(battle, host)](../../packages/battle/src/content/operators/defender/juggernaut/mudrock/talent.ts)，无有效护盾时为零。
 
