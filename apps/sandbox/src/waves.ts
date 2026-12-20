@@ -1,4 +1,5 @@
-import { createEnemyResolver } from "arkbattle/content/level/enemy.js";
+import { loaders } from "virtual:sandbox-enemies";
+import type { EnemyResolver } from "arkbattle/content/level/schedule.js";
 import { parseRouteDefinition, type Route } from "arkbattle/content/level/route.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { path } from "arkbattle/core/battlefield/navigation/query.js";
@@ -26,7 +27,6 @@ export interface CustomWave {
 }
 
 export const enemies = new Map(sandboxData.enemies.map((enemy) => [enemy.id, enemy]));
-const resolveEnemy = createEnemyResolver(sandboxData.database);
 
 export function compatible(template: Template, group: EnemyGroup): boolean {
     return group.firstHalf ? template.round <= 7 : template.round > 7;
@@ -168,20 +168,48 @@ export function rowIssue(row: WaveRow, routes: readonly Route[]): string | null 
     return null;
 }
 
-export function expandRows(rows: readonly WaveRow[], routes: readonly Route[]): Spawn[] {
+async function loadEnemies(rows: readonly WaveRow[], routes: readonly Route[]) {
     if (rows.length === 0) {
         throw new Error("出怪表至少需要一组敌人");
     }
+    let count = 0;
+    for (const [order, row] of rows.entries()) {
+        count += row.count;
+        const issue =
+            rowIssue(row, routes) ?? (count > 10000 ? "单场沙盒最多展开 10000 名敌人" : null);
+        if (issue) {
+            throw new Error(`第 ${order + 1} 组 · ${issue}`);
+        }
+    }
+
+    const ids = new Set(rows.map((row) => row.enemyId));
+    const resolvers = new Map<string, EnemyResolver>();
+    await Promise.all(
+        Array.from(ids, async (id) => {
+            const load = loaders.get(id);
+            if (!load) {
+                throw new Error(`未知敌人 ${id}`);
+            }
+            try {
+                const { resolveEnemy } = await load();
+                resolvers.set(id, resolveEnemy);
+            } catch (cause) {
+                throw new Error(`加载敌人失败 · ${enemies.get(id)!.label} (${id})`, { cause });
+            }
+        }),
+    );
+    return resolvers;
+}
+
+export async function expandRows(
+    rows: readonly WaveRow[],
+    routes: readonly Route[],
+): Promise<Spawn[]> {
+    const resolvers = await loadEnemies(rows, routes);
     const entries: Spawn[] = [];
     for (const [order, row] of rows.entries()) {
         try {
-            const issue = rowIssue(row, routes);
-            if (issue) {
-                throw new Error(issue);
-            }
-            if (entries.length + row.count > 10000) {
-                throw new Error("单场沙盒最多展开 10000 名敌人");
-            }
+            const resolveEnemy = resolvers.get(row.enemyId)!;
             const { mode, plan, spawnOffset, spawnRandomRange } = routes[row.routeIndex]!;
             const { definition, notCountInTotal, lifePointLoss } = resolveEnemy({
                 id: row.enemyId,

@@ -4,11 +4,38 @@ import { pathToFileURL } from "node:url";
 import { prepareOperators } from "./operator-catalog.mjs";
 
 const DATA = "virtual:sandbox-data";
+const ENEMIES = "virtual:sandbox-enemies";
 const OPERATORS = "virtual:sandbox-operators";
 const SHARED = `${OPERATORS}/shared`;
 
 function isSandboxModule(id) {
-    return id === DATA || id === OPERATORS || id.startsWith(`${OPERATORS}/`);
+    return (
+        id === DATA ||
+        id === ENEMIES ||
+        id.startsWith(`${ENEMIES}/`) ||
+        id === OPERATORS ||
+        id.startsWith(`${OPERATORS}/`)
+    );
+}
+
+function enemyModules(modules, families) {
+    const loaders = [];
+    for (const { specifier, ids, records } of families) {
+        const source = `${ENEMIES}/${ids[0]}`;
+        for (const id of ids) {
+            loaders.push(`[${JSON.stringify(id)}, () => import(${JSON.stringify(source)})]`);
+        }
+        const data = JSON.stringify([...records]);
+        modules.set(
+            source,
+            `import { createSpawnResolver } from "arkbattle/content/level/resolver.js";\n` +
+                `import { resolve } from "${specifier}/parameters.js";\n` +
+                `import { create } from "${specifier}/unit.js";\n` +
+                `const database = new Map(JSON.parse(${JSON.stringify(data)}));\n` +
+                `export const resolveEnemy = createSpawnResolver(database, (data, lookup) => create(resolve(data, lookup)));\n`,
+        );
+    }
+    modules.set(ENEMIES, `export const loaders = new Map([\n${loaders.join(",\n")}\n]);\n`);
 }
 
 function operatorIndex(operators) {
@@ -70,21 +97,19 @@ async function resolveSandboxData(repoRoot) {
     ]);
 
     const { prepareSandbox } = await import("./sandbox-prepare.mjs");
-    const [data, operators] = await Promise.all([
+    const [{ data, families }, operators] = await Promise.all([
         prepareSandbox(excelUrl, tables, enemyDb),
         prepareOperators(tables),
     ]);
     const modules = new Map([
-        [
-            DATA,
-            `export const sandboxData = { ...${JSON.stringify(data)}, database: new Map(${JSON.stringify([...enemyDb])}) };\n`,
-        ],
+        [DATA, `export const sandboxData = ${JSON.stringify(data)};\n`],
         [OPERATORS, operatorIndex(operators)],
         [
             SHARED,
             `export const ranges = ${JSON.stringify(tables.ranges)};\nexport const favor = ${JSON.stringify(tables.favor)};\n`,
         ],
     ]);
+    enemyModules(modules, families);
     for (const [id, operator] of operators) {
         modules.set(`${OPERATORS}/${id}`, operatorModule(operator));
     }

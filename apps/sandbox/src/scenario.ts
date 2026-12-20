@@ -32,24 +32,31 @@ export interface SandboxScenarioOptions {
     readonly custom?: CustomWave | null;
 }
 
-export interface BattlePlan {
+export interface PreviewPlan {
     readonly version: string;
     readonly map: SandboxMap;
     readonly template: Template;
     readonly group: EnemyGroup;
     readonly routes: readonly Route[];
     readonly rows: readonly WaveRow[];
-    readonly entries: readonly Spawn[];
     readonly squad: readonly OperatorEntry[];
     readonly battleSeed: number;
 }
 
-export interface SandboxScenario {
+export interface BattlePlan extends PreviewPlan {
+    readonly entries: readonly Spawn[];
+}
+
+export interface ScenarioPreview {
+    readonly plan: PreviewPlan;
+    readonly createInitialState: () => BattleState;
+}
+
+export interface SandboxScenario extends ScenarioPreview {
     readonly options: SandboxScenarioOptions & { readonly seed: number };
     readonly plan: BattlePlan;
     readonly title: string;
     readonly subtitle: string;
-    readonly createInitialState: () => BattleState;
     readonly resolveLabel: (definitionId: string) => string;
     readonly resolveSpineSkillSlot?: SpineSkillSlotResolver;
     readonly skillPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
@@ -86,7 +93,7 @@ function choose<T extends { readonly id: string; readonly weight: number }>(
 function resolvePlan(
     options: SandboxScenario["options"],
     squad: readonly OperatorEntry[],
-): BattlePlan {
+): PreviewPlan {
     const { seed, custom } = options;
     const templateId = custom?.templateId ?? options.templateId;
     const groupId = custom?.groupId ?? options.groupId;
@@ -120,7 +127,6 @@ function resolvePlan(
         routes,
         rows,
         squad,
-        entries: expandRows(rows, routes),
         battleSeed: rng.int(squadSeed.state, 2 ** 32).value,
     };
 }
@@ -145,29 +151,7 @@ export async function createSandboxScenario(
     return configureScenario({ ...options, seed }, squad);
 }
 
-export function configureScenario(
-    selection: SandboxScenarioOptions & { readonly seed: number },
-    squad: readonly OperatorEntry[],
-): SandboxScenario {
-    const options = { ...selection, squad: squad.map((entry) => entry.selection) };
-    const plan = resolvePlan(options, squad);
-    const labels: Record<string, string> = {
-        trap_1105_accrate: "阻隔工事",
-        trap_1106_achplat: "射击台",
-    };
-    const skillPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
-    const effectPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
-    const byId = new Map(squad.map((entry) => [entry.id, entry]));
-    for (const entry of squad) {
-        labels[entry.id] = entry.label;
-        Object.assign(labels, entry.extraLabels);
-        for (const [id, range] of entry.effectPreviews ?? []) {
-            effectPreviewsByUnitDefId.set(id, range);
-        }
-        if (entry.skillPreview !== undefined) {
-            skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
-        }
-    }
+function stateFactory(plan: PreviewPlan, entries: readonly Spawn[]) {
     const field = createField(
         {
             mapData: plan.map.mapData,
@@ -189,7 +173,7 @@ export function configureScenario(
         },
     );
 
-    const createInitialState = () => {
+    return () => {
         const battle = initialize({
             ...field,
             rngState: plan.battleSeed,
@@ -204,7 +188,7 @@ export function configureScenario(
                         preDelayTicks: 0,
                         postDelayTicks: 0,
                         maxWaitingTicks: null,
-                        fragments: [{ preDelayTicks: 0, entries: plan.entries }],
+                        fragments: [{ preDelayTicks: 0, entries }],
                     },
                 ],
                 branches: {},
@@ -216,13 +200,47 @@ export function configureScenario(
         }
         return battle;
     };
+}
 
+export function previewScenario(
+    selection: SandboxScenario["options"],
+    squad: readonly OperatorEntry[],
+): ScenarioPreview {
+    const plan = resolvePlan(selection, squad);
+    return { plan, createInitialState: stateFactory(plan, []) };
+}
+
+export async function configureScenario(
+    selection: SandboxScenario["options"],
+    squad: readonly OperatorEntry[],
+): Promise<SandboxScenario> {
+    const options = { ...selection, squad: squad.map((entry) => entry.selection) };
+    const preview = resolvePlan(options, squad);
+    const entries = await expandRows(preview.rows, preview.routes);
+    const plan = { ...preview, entries };
+    const labels: Record<string, string> = {
+        trap_1105_accrate: "阻隔工事",
+        trap_1106_achplat: "射击台",
+    };
+    const skillPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
+    const effectPreviewsByUnitDefId = new Map<string, readonly TilePosition[]>();
+    const byId = new Map(squad.map((entry) => [entry.id, entry]));
+    for (const entry of squad) {
+        labels[entry.id] = entry.label;
+        Object.assign(labels, entry.extraLabels);
+        for (const [id, range] of entry.effectPreviews ?? []) {
+            effectPreviewsByUnitDefId.set(id, range);
+        }
+        if (entry.skillPreview !== undefined) {
+            skillPreviewsByUnitDefId.set(entry.id, entry.skillPreview);
+        }
+    }
     return {
         options,
         plan,
         title: "ArkBattle",
         subtitle: plan.map.label,
-        createInitialState,
+        createInitialState: stateFactory(plan, entries),
         resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
         resolveSpineSkillSlot: (definitionId, skillId) => {
             const entry = byId.get(definitionId);

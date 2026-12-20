@@ -2,6 +2,15 @@ declare module "virtual:sandbox-data" {
     export const sandboxData: import("./data.js").SandboxData;
 }
 
+declare module "virtual:sandbox-enemies" {
+    import type { EnemyResolver } from "arkbattle/content/level/schedule.js";
+
+    export const loaders: ReadonlyMap<
+        string,
+        () => Promise<{ readonly resolveEnemy: EnemyResolver }>
+    >;
+}
+
 declare module "virtual:sandbox-operators" {
     import type { Tables } from "arkbattle/data/tables.js";
     import type { InitialEffect } from "arkbattle/core/battle/index.js";

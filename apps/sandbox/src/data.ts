@@ -7,7 +7,6 @@ export interface SandboxData {
     readonly templates: readonly Template[];
     readonly groups: readonly EnemyGroup[];
     readonly enemies: readonly EnemyOption[];
-    readonly database: ReadonlyMap<string, JsonObject>;
     readonly tables: Pick<Tables, "characters" | "skills">;
     readonly power: Readonly<Record<string, number>>;
     readonly factors: Readonly<Record<string, number>>;

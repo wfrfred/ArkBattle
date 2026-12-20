@@ -694,6 +694,25 @@ test("editing a row locks the wave, preserves its neighbors and respects row ord
     }), /第 2 组.*飞行路线/);
 });
 
+test("a custom wave loads a lantern variant with its summon without listing the summon", async () => {
+    const { createSandboxScenario, previewScenario } = await loadSandbox("scenario.ts");
+    const { enemies } = await loadSandbox("waves.ts");
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { all, remove } = await import("arkbattle/core/unit/index.js");
+    const { templateId, groupId } = sandboxOptions;
+    const [ground] = previewScenario(sandboxOptions, []).plan.rows;
+    const row = { ...ground, enemyId: "enemy_1209_sfden_2", count: 1, time: 0 };
+    const scenario = await createSandboxScenario({
+        ...sandboxOptions, squad: [], custom: { templateId, groupId, rows: [row] },
+    });
+    let battle = step(scenario.createInitialState(), []);
+    const lantern = all(battle).find(unit => unit.definition.id === row.enemyId);
+    battle = remove(battle, lantern.ref, { reason: "DEATH", killer: null });
+    for (let i = 0; i < 24; i++) battle = step(battle, []);
+    assert.ok(all(battle).some(unit => unit.definition.id === "enemy_1210_msfden_2"));
+    assert.equal(enemies.has("enemy_1210_msfden_2"), false);
+});
+
 test("the sandbox accepts a single selected operator and more than twelve without padding or truncation", async () => {
     const { catalog } = await loadSandbox("operators.ts");
     const { createSandboxScenario, randomSquad } = await loadSandbox("scenario.ts");

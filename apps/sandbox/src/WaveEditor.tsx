@@ -1,10 +1,10 @@
 import { useMemo, useState } from "preact/hooks";
 import { effectiveMap } from "arkbattle/core/battlefield/navigation/query.js";
 import { sandboxData } from "virtual:sandbox-data";
-import type { SandboxScenario } from "./scenario.js";
+import type { ScenarioPreview } from "./scenario.js";
 import { enemies, routeLabel, routePoints, rowIssue, type WaveRow } from "./waves.js";
 
-function RoutePreview({ scenario, index }: { scenario: SandboxScenario; index: number }) {
+function RoutePreview({ scenario, index }: { scenario: ScenarioPreview; index: number }) {
     const battle = useMemo(() => scenario.createInitialState(), [scenario]);
     const route = scenario.plan.routes[index]!;
     const map = effectiveMap(battle.battlefield.navigation, "WALK");
@@ -54,7 +54,7 @@ export function WaveEditor({
     update,
     restore,
 }: {
-    scenario: SandboxScenario;
+    scenario: ScenarioPreview;
     rows: readonly WaveRow[];
     edited: boolean;
     update: (rows: WaveRow[]) => void;

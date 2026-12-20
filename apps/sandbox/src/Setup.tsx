@@ -1,13 +1,67 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { sandboxData } from "virtual:sandbox-data";
 import { Artwork } from "./Artwork.js";
 import type { SandboxController } from "./controller.js";
-import { configureScenario, randomSeed, type SandboxScenario } from "./scenario.js";
+import {
+    configureScenario,
+    previewScenario,
+    randomSeed,
+    type SandboxScenario,
+} from "./scenario.js";
 import { compatible, enemies, routeLabel, routeTiles, type WaveRow } from "./waves.js";
 import { WaveEditor } from "./WaveEditor.js";
 
 const pages = { scene: "场景", waves: "出怪表" };
 export type SetupPage = keyof typeof pages;
+
+function useScenarioLoad(scenario: SandboxScenario, apply: (next: SandboxScenario) => void) {
+    const pending = useRef<symbol | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    useLayoutEffect(() => {
+        setLoading(false);
+        setError("");
+        return () => {
+            pending.current = null;
+        };
+    }, [scenario]);
+
+    function clear() {
+        pending.current = null;
+        setLoading(false);
+        setError("");
+    }
+
+    async function load(options: SandboxScenario["options"]) {
+        if (pending.current) {
+            return;
+        }
+        setLoading(true);
+        setError("");
+        const request = Symbol();
+        pending.current = request;
+        try {
+            const next = await configureScenario(options, scenario.plan.squad);
+            if (pending.current === request) {
+                apply(next);
+            }
+        } catch (cause) {
+            if (pending.current === request) {
+                setError(
+                    (cause instanceof Error ? cause.message : String(cause)) || "场景加载失败",
+                );
+            }
+        } finally {
+            if (pending.current === request) {
+                pending.current = null;
+                setLoading(false);
+            }
+        }
+    }
+
+    return { loading, error, clear, load };
+}
 
 function Composition({ rows }: { rows: readonly WaveRow[] }) {
     const counts = new Map<string, number>();
@@ -42,6 +96,17 @@ export function Briefing({
     const { options, plan } = scenario;
     const { map, template, group, rows, routes } = plan;
     const [highlight, setHighlight] = useState<number | null>(null);
+    const dialog = useRef<HTMLDialogElement>(null);
+    const { loading, error, clear, load } = useScenarioLoad(scenario, replace);
+
+    useLayoutEffect(() => {
+        if (loading) {
+            dialog.current?.showModal();
+        } else {
+            dialog.current?.close();
+        }
+    }, [loading]);
+
     const used = Array.from(new Set(rows.map((row) => row.routeIndex)));
 
     function showRoute(index: number | null) {
@@ -111,13 +176,30 @@ export function Briefing({
                 <button
                     class="ark-link"
                     onClick={() => {
-                        replace(configureScenario({ ...options, seed: randomSeed() }, plan.squad));
+                        void load({ ...options, seed: randomSeed() });
                     }}
                 >
                     重新随机场景
                 </button>
                 <b title="开局种子">{options.seed}</b>
             </div>
+            <dialog
+                class="ark-setup ark-loading"
+                ref={dialog}
+                aria-label="重新随机场景"
+                onCancel={clear}
+            >
+                <div class="ark-setup-body">
+                    <strong>正在加载随机场景…</strong>
+                    <progress aria-label="场景加载" />
+                </div>
+                <footer>
+                    <button class="ark-btn" onClick={clear}>
+                        取消
+                    </button>
+                </footer>
+            </dialog>
+            {error && <span role="alert">{error}</span>}
             <p class="ark-guidance">
                 {options.manual
                     ? "调试模式下，开战后手动部署和使用技能。"
@@ -141,7 +223,7 @@ export function Setup({
     const dialog = useRef<HTMLDialogElement>(null);
     const [tab, setTab] = useState(page);
     const [draft, setDraft] = useState(scenario.options);
-    const [error, setError] = useState("");
+    const { loading, error, clear, load } = useScenarioLoad(scenario, apply);
     useEffect(() => {
         dialog.current?.showModal();
     }, []);
@@ -153,7 +235,7 @@ export function Setup({
     const previewSeed = validSeed ? seed : scenario.options.seed;
     const reference = useMemo(
         () =>
-            configureScenario(
+            previewScenario(
                 {
                     seed: previewSeed,
                     mapId: mapId ?? null,
@@ -168,15 +250,12 @@ export function Setup({
 
     function change(patch: Partial<typeof draft>) {
         setDraft({ ...draft, ...patch });
-        setError("");
+        clear();
     }
 
-    function confirm() {
-        try {
-            apply(configureScenario(draft, scenario.plan.squad));
-        } catch (cause) {
-            setError(cause instanceof Error ? cause.message : String(cause));
-        }
+    function close() {
+        clear();
+        cancel();
     }
 
     return (
@@ -184,7 +263,7 @@ export function Setup({
             class="ark-setup"
             ref={dialog}
             aria-label="战斗配置"
-            onCancel={cancel}
+            onCancel={close}
             onKeyDown={(event) => {
                 if (event.key === "Escape") {
                     event.stopPropagation();
@@ -205,7 +284,7 @@ export function Setup({
                         {label}
                     </button>
                 ))}
-                <button class="ark-link" aria-label="关闭" onClick={cancel}>
+                <button class="ark-link" aria-label="关闭" onClick={close}>
                     ✕
                 </button>
             </header>
@@ -349,11 +428,15 @@ export function Setup({
                 <span role="alert">
                     {validSeed ? error : "种子须为 0 到 4294967295 之间的整数"}
                 </span>
-                <button class="ark-btn" onClick={cancel}>
+                <button class="ark-btn" onClick={close}>
                     取消
                 </button>
-                <button class="ark-btn ark-btn-primary" disabled={!validSeed} onClick={confirm}>
-                    应用并返回预览
+                <button
+                    class="ark-btn ark-btn-primary"
+                    disabled={!validSeed || loading}
+                    onClick={() => void load(draft)}
+                >
+                    {loading ? "加载中…" : "应用并返回预览"}
                 </button>
             </footer>
         </dialog>

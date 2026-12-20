@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readJson } from "arkbattle/data/load.js";
 import { selectEnemyData } from "arkbattle/data/enemy-database.js";
-import { createEnemyResolver } from "arkbattle/content/level/enemy.js";
+import { prepareEnemies } from "./enemy-catalog.mjs";
 
 const mode = "mode_multi_abyss";
 const notes = {
@@ -115,39 +115,6 @@ function parameters(database, ids, attr, c) {
     return { power, factors };
 }
 
-function enemyOptions(database, attr, required) {
-    const resolve = createEnemyResolver(database);
-    const enemies = [];
-    const available = new Set();
-    for (const [id, record] of database) {
-        // Iron lampstand has a resolver for the lantern's death spawn, but no independent spawn.
-        if (id === "enemy_1210_msfden_2") continue;
-        const levels = [];
-        const { fields } = selectEnemyData(record, 0);
-        const fly = attr[id]?.isFlyEnemy ?? fields.motion === "FLY";
-        for (const { level } of record.Value) {
-            try {
-                resolve({ id, level, overwrittenData: null });
-                levels.push(level);
-            } catch (error) {
-                if (
-                    error instanceof RangeError &&
-                    error.message === `unsupported enemy content ${id}`
-                )
-                    continue;
-                throw new Error(`${id} level ${level}: ${error.message}`, { cause: error });
-            }
-        }
-        if (!levels.length) continue;
-        assert(typeof fields.name === "string" && fields.name.length, `${id}: missing name`);
-        if (fields.motion != null) assert.equal(fields.motion, fly ? "FLY" : "WALK", id);
-        enemies.push({ id, label: fields.name, fly, levels: levels.sort((a, b) => a - b) });
-        if (levels.includes(0)) available.add(id);
-    }
-    for (const id of required) assert(available.has(id), `${id}: missing preset level 0`);
-    return enemies;
-}
-
 export async function prepareSandbox(excel, source, database) {
     const activity = await readJson(new URL("activity_table.json", excel));
     const season = activity.activity?.AUTOCHESS?.act3autochess?.V3_1_1;
@@ -216,8 +183,8 @@ export async function prepareSandbox(excel, source, database) {
             return { id, label, weight, firstHalf, normal, elite, fly };
         });
     assert.equal(new Set(groups.map((x) => x.id)).size, groups.length, "duplicate enemy group");
-    const enemies = enemyOptions(database, attr, required);
-    return {
+    const { enemies, families } = await prepareEnemies(database, attr, required);
+    const data = {
         version: "act3autochess/V3_1_1/mode_multi_abyss",
         maps,
         templates,
@@ -226,4 +193,5 @@ export async function prepareSandbox(excel, source, database) {
         tables,
         ...parameters(database, new Set([...required, ...slots.keys()]), attr, c),
     };
+    return { data, families };
 }

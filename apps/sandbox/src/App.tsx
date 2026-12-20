@@ -82,7 +82,8 @@ export function App({ initial }: { initial: SandboxScenario }) {
 
     const view = ui ?? controller.readUiSnapshot();
 
-    const preview = !controller.hasStarted();
+    const started = controller.hasStarted();
+    const preview = !started;
     const manual = scenario.options.manual ?? false;
     const formation = controller.placements();
     const squad = scenario.plan.squad;
@@ -99,6 +100,9 @@ export function App({ initial }: { initial: SandboxScenario }) {
     }
 
     function replace(next: SandboxScenario) {
+        if (controller.currentScenario() !== scenario || controller.hasStarted() !== started) {
+            return;
+        }
         controller.reset(next);
         setSetup(null);
     }
