@@ -73,6 +73,8 @@ import * as defenseCrusherParameters from "../enemies/defense-crusher/parameters
 import * as defenseCrusher from "../enemies/defense-crusher/unit.js";
 import * as defenseDroneParameters from "../enemies/defense-drone/parameters.js";
 import * as defenseDrone from "../enemies/defense-drone/unit.js";
+import * as degenbrecherParameters from "../enemies/degenbrecher/parameters.js";
+import * as degenbrecher from "../enemies/degenbrecher/unit.js";
 import * as delegationChampionParameters from "../enemies/delegation-champion/parameters.js";
 import * as delegationChampion from "../enemies/delegation-champion/unit.js";
 import * as delegationShieldbearerParameters from "../enemies/delegation-shieldbearer/parameters.js";
@@ -417,6 +419,8 @@ import * as yuanZaiParameters from "../enemies/yuan-zai/parameters.js";
 import * as yuanZai from "../enemies/yuan-zai/unit.js";
 import * as yuechangchenParameters from "../enemies/yuechangchen/parameters.js";
 import * as yuechangchen from "../enemies/yuechangchen/unit.js";
+import * as zaaroParameters from "../enemies/zaaro/parameters.js";
+import * as zaaro from "../enemies/zaaro/unit.js";
 import type { EnemyResolver } from "./schedule.js";
 
 export function readSpawnFacts(fields: JsonObject) {
@@ -550,6 +554,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case defenseDroneParameters.enemyId:
             return defenseDrone.create(defenseDroneParameters.resolve(data));
+
+        case degenbrecherParameters.enemyId:
+            return degenbrecher.create(degenbrecherParameters.resolve(data));
 
         case delegationChampionParameters.enemyId:
             return delegationChampion.create(delegationChampionParameters.resolve(data));
@@ -1149,6 +1156,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case yuechangchenParameters.enemyId:
             return yuechangchen.create(yuechangchenParameters.resolve(data));
+
+        case zaaroParameters.enemyId:
+            return zaaro.create(zaaroParameters.resolve(data));
 
         default:
             throw new RangeError(`unsupported enemy content ${data.id}`);
