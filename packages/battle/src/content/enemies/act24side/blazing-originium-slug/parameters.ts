@@ -16,8 +16,10 @@ export const enemyId = "enemy_1305_mhslim";
 
 export const flamingId = "enemy_1305_mhslim_2";
 
+export const enemyIds = [enemyId, flamingId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, flamingId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const epDamageRatio = value(readTalentBlackboard(data), "EpDamage.attack@ep_damage_ratio");
     assertNonnegativeNumber(epDamageRatio, "EpDamage.attack@ep_damage_ratio");

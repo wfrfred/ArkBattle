@@ -19,8 +19,10 @@ export const enemyId = "enemy_1104_lfkght";
 
 export const captainId = "enemy_1104_lfkght_3";
 
+export const enemyIds = [enemyId, captainId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, captainId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const skill = readSingleSkill(data, "AtkDesWeaken");
     const board = readSkillBlackboard(skill);

@@ -15,8 +15,10 @@ export const enemyId = "enemy_1403_gunsho";
 
 export const advancedId = "enemy_1403_gunsho_2";
 
+export const enemyIds = [enemyId, advancedId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, advancedId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const skill = readSingleSkill(data, "CrossAttack");
     if (skill.spCost !== 0) {

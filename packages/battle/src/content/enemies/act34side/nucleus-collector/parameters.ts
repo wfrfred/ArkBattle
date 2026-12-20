@@ -20,8 +20,10 @@ export const enemyId = "enemy_1436_dsdivi";
 
 export const iridescentId = "enemy_1436_dsdivi_2";
 
+export const enemyIds = [enemyId, iridescentId] as const;
+
 function body(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, iridescentId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     return {

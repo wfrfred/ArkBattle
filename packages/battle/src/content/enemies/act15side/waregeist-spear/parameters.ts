@@ -9,8 +9,10 @@ export const enemyId = "enemy_1207_sfji";
 
 export const advancedId = "enemy_1207_sfji_2";
 
+export const enemyIds = [enemyId, advancedId] as const;
+
 export function resolve(data: EnemyData, lookup: Lookup) {
-    const id = readEnemyId(data.id, [enemyId, advancedId]);
+    const id = readEnemyId(data.id, enemyIds);
     const parameters = readWaregeist(
         data,
         lookup,

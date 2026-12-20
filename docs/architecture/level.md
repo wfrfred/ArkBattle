@@ -10,7 +10,8 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 | --- | --- |
 | [map.ts](../../packages/battle/src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；`parseSiteCondition(value, name)` 将无特殊条件的 0 转为 null，将已支持的单一高级部署条件掩码转为 SiteCondition，拒绝未知或多重条件；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
 | [route.ts](../../packages/battle/src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
-| [enemy.ts](../../packages/battle/src/content/level/enemy.ts) | `createEnemyResolver(database)` 对选中的引用做一次[资料分层](data.md#敌人静态资料)，分别构造 Unit Definition、读取计数与出口扣血参数，向调度返回这三项。数据库记录的 Key 须与请求 ID 一致，同族变体也逐一匹配。 |
+| [resolver.ts](../../packages/battle/src/content/level/resolver.ts) | `createSpawnResolver(database, factory)` 对选中的引用做一次[资料分层](data.md#敌人静态资料)，调用工厂构造 Unit Definition，读取计数与出口扣血参数。数据库记录的 Key 须与请求 ID 一致。派生查询固定读取对应 ID 的 0 级原表，不继承父级覆写。 |
+| [enemy.ts](../../packages/battle/src/content/level/enemy.ts) | `enemyFactories` 按完整 ID 登记家族工厂。`createEnemyResolver(database)` 是包含全部已登记家族的同步入口，复用上述资料解析和出兵规则。 |
 | [schedule.ts](../../packages/battle/src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../packages/battle/src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input。自带出兵规则的玩法可直接调用 `createField(level, sources)` 取得调度和随机种子以外的关卡输入。 |

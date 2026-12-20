@@ -14,8 +14,10 @@ export const enemyId = "enemy_2001_duckmi";
 
 export const bandId = "enemy_2001_duckmi_2";
 
+export const enemyIds = [enemyId, bandId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, bandId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, enemyId);
     const board = readTalentBlackboard(data);
     const speedBonus = value(board, "run.attack@move_speed");

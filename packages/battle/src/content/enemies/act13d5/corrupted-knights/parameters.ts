@@ -18,6 +18,8 @@ export const corruptedId = "enemy_1513_dekght";
 
 export const witheredId = "enemy_1513_dekght_2";
 
+export const enemyIds = [corruptedId, witheredId] as const;
+
 function crossScale(board: Blackboard, prefix: string) {
     if (board.find((entry) => entry.key === prefix + ".range_id")?.valueStr !== "x-5") {
         throw new TypeError("expected knight cross range");
@@ -27,7 +29,7 @@ function crossScale(board: Blackboard, prefix: string) {
 }
 
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [corruptedId, witheredId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const talent = readTalentBlackboard(data);
     const skill = readSingleSkill(data, id === corruptedId ? "ChargeAttack" : "TripleAttack");

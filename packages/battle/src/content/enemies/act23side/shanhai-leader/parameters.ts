@@ -16,8 +16,10 @@ export const enemyId = "enemy_1299_ymkilr";
 
 export const proId = "enemy_1299_ymkilr_2";
 
+export const enemyIds = [enemyId, proId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, proId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const entry = readSingleSkill(data, "InvisibleCombat");

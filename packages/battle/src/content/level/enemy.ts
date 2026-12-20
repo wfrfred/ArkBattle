@@ -1,8 +1,7 @@
 import type { UnitDefinition } from "../../core/battle/schedule/index.js";
-import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
-import { boolean, type JsonObject } from "../../data/json.js";
+import type { EnemyData } from "../../data/enemy-database.js";
+import type { JsonObject } from "../../data/json.js";
 import type { Lookup } from "../enemies/common/summon.js";
-import { readLifePointLoss } from "../enemies/common/parameters.js";
 import * as aberrantBeastParameters from "../enemies/main-16/aberrant-beast/parameters.js";
 import * as aberrantBeast from "../enemies/main-16/aberrant-beast/unit.js";
 import * as adventureSailorParameters from "../enemies/act39side/adventure-sailor/parameters.js";
@@ -425,775 +424,249 @@ import * as yuechangchenParameters from "../enemies/act23side/yuechangchen/param
 import * as yuechangchen from "../enemies/act23side/yuechangchen/unit.js";
 import * as zaaroParameters from "../enemies/act21side/zaaro/parameters.js";
 import * as zaaro from "../enemies/act21side/zaaro/unit.js";
+import { createSpawnResolver, supportedIds, type EnemyFactory, type EnemyIds } from "./resolver.js";
 import type { EnemyResolver } from "./schedule.js";
 
-export function readSpawnFacts(fields: JsonObject) {
-    const notCountInTotal = fields.notCountInTotal;
+export { readSpawnFacts } from "./resolver.js";
 
-    return {
-        notCountInTotal:
-            notCountInTotal === undefined
-                ? false
-                : boolean(notCountInTotal, "enemy notCountInTotal"),
-        lifePointLoss: readLifePointLoss(fields),
-    };
-}
+const factories = new Map<string, EnemyFactory>();
 
-function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
-    switch (data.id) {
-        case aberrantBeastParameters.enemyId:
-            return aberrantBeast.create(aberrantBeastParameters.resolve(data));
+function register<P>(
+    parameters: EnemyIds & { readonly resolve: (data: EnemyData, lookup: Lookup) => P },
+    unit: { readonly create: (parameters: P) => UnitDefinition },
+): void {
+    const factory: EnemyFactory = (data, lookup) => unit.create(parameters.resolve(data, lookup));
 
-        case adventureSailorParameters.enemyId:
-            return adventureSailor.create(adventureSailorParameters.resolve(data));
+    for (const id of supportedIds(parameters)) {
+        if (factories.has(id)) {
+            throw new RangeError(`duplicate enemy content ${id}`);
+        }
 
-        case amateurPerformerParameters.enemyId:
-            return amateurPerformer.create(amateurPerformerParameters.resolve(data));
-
-        case arcGuardParameters.enemyId:
-            return arcGuard.create(arcGuardParameters.resolve(data));
-
-        case arcMirrorGuardParameters.enemyId:
-        case arcMirrorGuardParameters.leaderId:
-            return arcMirrorGuard.create(arcMirrorGuardParameters.resolve(data));
-
-        case armorlessUnionCleanupSquadParameters.enemyId:
-            return armorlessUnionCleanupSquad.create(
-                armorlessUnionCleanupSquadParameters.resolve(data),
-            );
-
-        case artsMasterParameters.enemyId:
-        case artsMasterParameters.advancedId:
-            return artsMaster.create(artsMasterParameters.resolve(data));
-
-        case auspiciousParrotParameters.enemyId:
-            return auspiciousParrot.create(auspiciousParrotParameters.resolve(data));
-
-        case avengerParameters.enemyId:
-            return avenger.create(avengerParameters.resolve(data));
-
-        case barrierDroneParameters.enemyId:
-        case barrierDroneParameters.proId:
-            return barrierDrone.create(barrierDroneParameters.resolve(data));
-
-        case bigBobParameters.enemyId:
-            return bigBob.create(bigBobParameters.resolve(data));
-
-        case bigUglyThingParameters.enemyId:
-            return bigUglyThing.create(bigUglyThingParameters.resolve(data));
-
-        case blazingOriginiumSlugParameters.enemyId:
-        case blazingOriginiumSlugParameters.flamingId:
-            return blazingOriginiumSlug.create(blazingOriginiumSlugParameters.resolve(data));
-
-        case boilbloodKnightParameters.enemyId:
-            return boilbloodKnight.create(boilbloodKnightParameters.resolve(data));
-
-        case boilingPointParameters.enemyId:
-            return boilingPoint.create(boilingPointParameters.resolve(data));
-
-        case bombtailParameters.enemyId:
-            return bombtail.create(bombtailParameters.resolve(data));
-
-        case boneSeaDrifterParameters.enemyId:
-            return boneSeaDrifter.create(boneSeaDrifterParameters.resolve(data));
-
-        case bountyHunterKnightParameters.enemyId:
-            return bountyHunterKnight.create(bountyHunterKnightParameters.resolve(data));
-
-        case boxerPrisonerParameters.enemyId:
-            return boxerPrisoner.create(boxerPrisonerParameters.resolve(data));
-
-        case bridgeBoatmanParameters.enemyId:
-        case bridgeBoatmanParameters.veteranId:
-            return bridgeBoatman.create(bridgeBoatmanParameters.resolve(data));
-
-        case brinePeddlerParameters.enemyId:
-            return brinePeddler.create(brinePeddlerParameters.resolve(data));
-
-        case cabbageSeedParameters.enemyId:
-            return cabbageSeed.create(cabbageSeedParameters.resolve(data));
-
-        case carrionHoundParameters.enemyId:
-        case carrionHoundParameters.proId:
-            return carrionHound.create(carrionHoundParameters.resolve(data));
-
-        case casterSpeedboatParameters.enemyId:
-            return casterSpeedboat.create(casterSpeedboatParameters.resolve(data, lookup));
-
-        case catapultParameters.enemyId:
-        case catapultParameters.advancedId:
-            return catapult.create(catapultParameters.resolve(data));
-
-        case chillOriginiumSlugParameters.enemyId:
-        case chillOriginiumSlugParameters.alphaId:
-            return chillOriginiumSlug.create(chillOriginiumSlugParameters.resolve(data));
-
-        case cityBreakerParameters.enemyId:
-            return cityBreaker.create(cityBreakerParameters.resolve(data));
-
-        case coalitionHoundParameters.enemyId:
-            return coalitionHound.create(coalitionHoundParameters.resolve(data));
-
-        case corruptedKnightsParameters.corruptedId:
-        case corruptedKnightsParameters.witheredId:
-            return corruptedKnights.create(corruptedKnightsParameters.resolve(data));
-
-        case crossbowmanParameters.enemyId:
-            return crossbowman.create(crossbowmanParameters.resolve(data));
-
-        case crownslayerParameters.enemyId:
-            return crownslayer.create(crownslayerParameters.resolve(data));
-
-        case currentEnvoyParameters.enemyId:
-            return currentEnvoy.create(currentEnvoyParameters.resolve(data));
-
-        case dazzlingChefParameters.enemyId:
-            return dazzlingChef.create(dazzlingChefParameters.resolve(data));
-
-        case deepSeaSliderParameters.enemyId:
-        case deepSeaSliderParameters.enrichedId:
-            return deepSeaSlider.create(deepSeaSliderParameters.resolve(data));
-
-        case defenseCrusherParameters.enemyId:
-        case defenseCrusherParameters.advancedId:
-            return defenseCrusher.create(defenseCrusherParameters.resolve(data));
-
-        case defenseDroneParameters.enemyId:
-            return defenseDrone.create(defenseDroneParameters.resolve(data));
-
-        case degenbrecherParameters.enemyId:
-            return degenbrecher.create(degenbrecherParameters.resolve(data));
-
-        case delegationChampionParameters.enemyId:
-            return delegationChampion.create(delegationChampionParameters.resolve(data));
-
-        case delegationShieldbearerParameters.enemyId:
-            return delegationShieldbearer.create(delegationShieldbearerParameters.resolve(data));
-
-        case delegationSoldierParameters.enemyId:
-        case delegationSoldierParameters.veteranId:
-            return delegationSoldier.create(delegationSoldierParameters.resolve(data));
-
-        case demonicBladeParameters.enemyId:
-            return demonicBlade.create(demonicBladeParameters.resolve(data));
-
-        case desperateBreadwinnerParameters.enemyId:
-            return desperateBreadwinner.create(desperateBreadwinnerParameters.resolve(data));
-
-        case diverParameters.enemyId:
-            return diver.create(diverParameters.resolve(data));
-
-        case docileArmedBurdenbeastParameters.enemyId:
-            return docileArmedBurdenbeast.create(docileArmedBurdenbeastParameters.resolve(data));
-
-        case dockSailorParameters.enemyId:
-        case dockSailorParameters.advancedId:
-            return dockSailor.create(dockSailorParameters.resolve(data));
-
-        case domesticatedOriginiumSlugParameters.enemyId:
-            return domesticatedOriginiumSlug.create(
-                domesticatedOriginiumSlugParameters.resolve(data),
-            );
-
-        case dorFailureParameters.enemyId:
-        case dorFailureParameters.alphaId:
-            return dorFailure.create(dorFailureParameters.resolve(data));
-
-        case dorReplicaParameters.enemyId:
-            return dorReplica.create(dorReplicaParameters.resolve(data));
-
-        case dublinnFlamechaserParameters.enemyId:
-        case dublinnFlamechaserParameters.advancedId:
-            return dublinnFlamechaser.create(dublinnFlamechaserParameters.resolve(data));
-
-        case dublinnFlamechaserGuardParameters.enemyId:
-            return dublinnFlamechaserGuard.create(dublinnFlamechaserGuardParameters.resolve(data));
-
-        case dublinnGuardParameters.enemyId:
-        case dublinnGuardParameters.proId:
-            return dublinnGuard.create(dublinnGuardParameters.resolve(data));
-
-        case dublinnHeavyDefenderParameters.enemyId:
-        case dublinnHeavyDefenderParameters.leaderId:
-            return dublinnHeavyDefender.create(dublinnHeavyDefenderParameters.resolve(data));
-
-        case dublinnHoundParameters.enemyId:
-        case dublinnHoundParameters.proId:
-            return dublinnHound.create(dublinnHoundParameters.resolve(data));
-
-        case dublinnPhalanxParameters.enemyId:
-        case dublinnPhalanxParameters.proId:
-            return dublinnPhalanx.create(dublinnPhalanxParameters.resolve(data));
-
-        case dublinnScoutParameters.enemyId:
-        case dublinnScoutParameters.leaderId:
-            return dublinnScout.create(dublinnScoutParameters.resolve(data));
-
-        case dublinnShadowCasterParameters.enemyId:
-        case dublinnShadowCasterParameters.leaderId:
-            return dublinnShadowCaster.create(dublinnShadowCasterParameters.resolve(data));
-
-        case dublinnShadowbladeParameters.enemyId:
-            return dublinnShadowblade.create(dublinnShadowbladeParameters.resolve(data));
-
-        case duckLordParameters.enemyId:
-        case duckLordParameters.bandId:
-            return duckLord.create(duckLordParameters.resolve(data));
-
-        case enragedPossessedLeaderParameters.enemyId:
-            return enragedPossessedLeader.create(enragedPossessedLeaderParameters.resolve(data));
-
-        case entangledVinesParameters.enemyId:
-            return entangledVines.create(entangledVinesParameters.resolve(data));
-
-        case fallenSnowpriestParameters.enemyId:
-            return fallenSnowpriest.create(fallenSnowpriestParameters.resolve(data));
-
-        case famigliaCleanerParameters.enemyId:
-        case famigliaCleanerParameters.shadowId:
-            return famigliaCleaner.create(famigliaCleanerParameters.resolve(data));
-
-        case festivalBalloonParameters.enemyId:
-            return festivalBalloon.create(festivalBalloonParameters.resolve(data));
-
-        case festivalSaxophonistParameters.enemyId:
-            return festivalSaxophonist.create(festivalSaxophonistParameters.resolve(data));
-
-        case fieldArmyHeavyArtilleryParameters.enemyId:
-            return fieldArmyHeavyArtillery.create(fieldArmyHeavyArtilleryParameters.resolve(data));
-
-        case fieldArmyShieldguardParameters.enemyId:
-            return fieldArmyShieldguard.create(fieldArmyShieldguardParameters.resolve(data));
-
-        case flyingToasterParameters.enemyId:
-            return flyingToaster.create(flyingToasterParameters.resolve(data));
-
-        case focusingSoulRemnantParameters.enemyId:
-        case focusingSoulRemnantParameters.proId:
-            return focusingSoulRemnant.create(focusingSoulRemnantParameters.resolve(data));
-
-        case forsakenParameters.enemyId:
-            return forsaken.create(forsakenParameters.resolve(data));
-
-        case freeParameters.enemyId:
-            return free.create(freeParameters.resolve(data));
-
-        case frontlinePusherParameters.enemyId:
-            return frontlinePusher.create(frontlinePusherParameters.resolve(data));
-
-        case frostDroneParameters.enemyId:
-            return frostDrone.create(frostDroneParameters.resolve(data));
-
-        case frostFeatherbeastParameters.enemyId:
-            return frostFeatherbeast.create(frostFeatherbeastParameters.resolve(data));
-
-        case ghostLeaderParameters.enemyId:
-            return ghostLeader.create(ghostLeaderParameters.resolve(data));
-
-        case gopnikParameters.enemyId:
-        case gopnikParameters.enhancedId:
-            return gopnik.create(gopnikParameters.resolve(data));
-
-        case gravekeeperGargoyleParameters.enemyId:
-        case gravekeeperGargoyleParameters.advancedId:
-            return gravekeeperGargoyle.create(gravekeeperGargoyleParameters.resolve(data));
-
-        case guerrillaShieldguardParameters.enemyId:
-            return guerrillaShieldguard.create(guerrillaShieldguardParameters.resolve(data));
-
-        case guiltyDesignerParameters.enemyId:
-            return guiltyDesigner.create(guiltyDesignerParameters.resolve(data));
-
-        case hardenedPrisonerParameters.enemyId:
-            return hardenedPrisoner.create(hardenedPrisonerParameters.resolve(data));
-
-        case heavyCrossbowRaiderParameters.enemyId:
-            return heavyCrossbowRaider.create(heavyCrossbowRaiderParameters.resolve(data));
-
-        case heavyDefenderParameters.enemyId:
-        case heavyDefenderParameters.leaderId:
-        case heavyDefenderParameters.centurionId:
-            return heavyDefender.create(heavyDefenderParameters.resolve(data));
-
-        case heavyScoutParameters.enemyId:
-            return heavyScout.create(heavyScoutParameters.resolve(data));
-
-        case houndParameters.enemyId:
-        case houndParameters.proId:
-            return hound.create(houndParameters.resolve(data));
-
-        case icefieldArtsGuardParameters.enemyId:
-        case icefieldArtsGuardParameters.proId:
-            return icefieldArtsGuard.create(icefieldArtsGuardParameters.resolve(data));
-
-        case ilionWoodenBurdenbeastParameters.enemyId:
-            return ilionWoodenBurdenbeast.create(ilionWoodenBurdenbeastParameters.resolve(data));
-
-        case imperialArmorParameters.enemyId:
-            return imperialArmor.create(imperialArmorParameters.resolve(data));
-
-        case imperialArtilleryParameters.enemyId:
-        case imperialArtilleryParameters.advancedId:
-            return imperialArtillery.create(imperialArtilleryParameters.resolve(data));
-
-        case infantryParameters.enemyId:
-            return infantry.create(infantryParameters.resolve(data));
-
-        case infusedSlugParameters.enemyId:
-            return infusedSlug.create(infusedSlugParameters.resolve(data));
-
-        case infusedSoulHuskParameters.enemyId:
-        case infusedSoulHuskParameters.proId:
-            return infusedSoulHusk.create(infusedSoulHuskParameters.resolve(data));
-
-        case invisibleCasterParameters.enemyId:
-            return invisibleCaster.create(invisibleCasterParameters.resolve(data));
-
-        case invisibleCrossbowmanParameters.enemyId:
-        case invisibleCrossbowmanParameters.leaderId:
-            return invisibleCrossbowman.create(invisibleCrossbowmanParameters.resolve(data));
-
-        case ironLampstandParameters.enemyId:
-            return ironLampstand.create(ironLampstandParameters.resolve(data));
-
-        case jesseltonParameters.enemyId:
-            return jesselton.create(jesseltonParameters.resolve(data));
-
-        case jetCanisterParameters.enemyId:
-        case jetCanisterParameters.advancedId:
-            return jetCanister.create(jetCanisterParameters.resolve(data));
-
-        case jetmanParameters.enemyId:
-            return jetman.create(jetmanParameters.resolve(data));
-
-        case juBeastParameters.enemyId:
-            return juBeast.create(juBeastParameters.resolve(data));
-
-        case laughingSpectatorParameters.enemyId:
-            return laughingSpectator.create(laughingSpectatorParameters.resolve(data));
-
-        case londiniumArtilleryParameters.enemyId:
-            return londiniumArtillery.create(londiniumArtilleryParameters.resolve(data));
-
-        case lookoutParameters.enemyId:
-            return lookout.create(lookoutParameters.resolve(data));
-
-        case lostColossusParameters.enemyId:
-            return lostColossus.create(lostColossusParameters.resolve(data));
-
-        case lurkerParameters.enemyId:
-            return lurker.create(lurkerParameters.resolve(data));
-
-        case makeshiftCatapultParameters.enemyId:
-            return makeshiftCatapult.create(makeshiftCatapultParameters.resolve(data));
-
-        case mateoGuardParameters.enemyId:
-            return mateoGuard.create(mateoGuardParameters.resolve(data));
-
-        case mealTerminalParameters.enemyId:
-            return mealTerminal.create(mealTerminalParameters.resolve(data, lookup));
-
-        case militaryHoundParameters.enemyId:
-        case militaryHoundParameters.advancedId:
-            return militaryHound.create(militaryHoundParameters.resolve(data));
-
-        case mioParameters.enemyId:
-            return mio.create(mioParameters.resolve(data));
-
-        case mirrorEyeParameters.enemyId:
-            return mirrorEye.create(mirrorEyeParameters.resolve(data));
-
-        case mudrockColossusParameters.enemyId:
-            return mudrockColossus.create(mudrockColossusParameters.resolve(data));
-
-        case pathfinderBreakerParameters.enemyId:
-            return pathfinderBreaker.create(pathfinderBreakerParameters.resolve(data));
-
-        case pathfinderMessengerParameters.enemyId:
-            return pathfinderMessenger.create(pathfinderMessengerParameters.resolve(data));
-
-        case pathfinderSniperParameters.enemyId:
-            return pathfinderSniper.create(pathfinderSniperParameters.resolve(data));
-
-        case penitentChaliceParameters.enemyId:
-            return penitentChalice.create(penitentChaliceParameters.resolve(data));
-
-        case pompeiiParameters.enemyId:
-            return pompeii.create(pompeiiParameters.resolve(data));
-
-        case possessedHeavyDefenderParameters.enemyId:
-            return possessedHeavyDefender.create(possessedHeavyDefenderParameters.resolve(data));
-
-        case possessedSoldierParameters.enemyId:
-            return possessedSoldier.create(possessedSoldierParameters.resolve(data));
-
-        case prisonerParameters.enemyId:
-        case prisonerParameters.experiencedId:
-            return prisoner.create(prisonerParameters.resolve(data));
-
-        case protagonistParameters.enemyId:
-            return protagonist.create(protagonistParameters.resolve(data));
-
-        case ragingBoarParameters.enemyId:
-            return ragingBoar.create(ragingBoarParameters.resolve(data));
-
-        case rampagingManeaterParameters.enemyId:
-            return rampagingManeater.create(rampagingManeaterParameters.resolve(data));
-
-        case rapidCrossbowmanParameters.enemyId:
-        case rapidCrossbowmanParameters.advancedId:
-            return rapidCrossbowman.create(rapidCrossbowmanParameters.resolve(data));
-
-        case ratKingParameters.enemyId:
-            return ratKing.create(ratKingParameters.resolve(data));
-
-        case recidivistParameters.enemyId:
-        case recidivistParameters.legendaryId:
-            return recidivist.create(recidivistParameters.resolve(data));
-
-        case recklessUnderlingParameters.enemyId:
-            return recklessUnderling.create(recklessUnderlingParameters.resolve(data));
-
-        case remnantDrummerParameters.enemyId:
-        case remnantDrummerParameters.proId:
-            return remnantDrummer.create(remnantDrummerParameters.resolve(data));
-
-        case remnantHornistParameters.enemyId:
-        case remnantHornistParameters.proId:
-            return remnantHornist.create(remnantHornistParameters.resolve(data));
-
-        case repairAssistantParameters.enemyId:
-            return repairAssistant.create(repairAssistantParameters.resolve(data));
-
-        case reverberationParameters.enemyId:
-            return reverberation.create(reverberationParameters.resolve(data));
-
-        case rhineDefenseMemberParameters.enemyId:
-            return rhineDefenseMember.create(rhineDefenseMemberParameters.resolve(data));
-
-        case sanctuarySwordsmanParameters.enemyId:
-            return sanctuarySwordsman.create(sanctuarySwordsmanParameters.resolve(data));
-
-        case sanktaEyeParameters.enemyId:
-            return sanktaEye.create(sanktaEyeParameters.resolve(data));
-
-        case sanktaLeviathanParameters.enemyId:
-            return sanktaLeviathan.create(sanktaLeviathanParameters.resolve(data));
-
-        case sanktaWingParameters.enemyId:
-            return sanktaWing.create(sanktaWingParameters.resolve(data));
-
-        case sarkazBloodlineArtisanParameters.enemyId:
-        case sarkazBloodlineArtisanParameters.advancedId:
-            return sarkazBloodlineArtisan.create(
-                sarkazBloodlineArtisanParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlineBombardierParameters.enemyId:
-        case sarkazBloodlineBombardierParameters.advancedId:
-            return sarkazBloodlineBombardier.create(
-                sarkazBloodlineBombardierParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlineChainCasterParameters.enemyId:
-        case sarkazBloodlineChainCasterParameters.advancedId:
-            return sarkazBloodlineChainCaster.create(
-                sarkazBloodlineChainCasterParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlineHatredParameters.enemyId:
-        case sarkazBloodlineHatredParameters.advancedId:
-            return sarkazBloodlineHatred.create(
-                sarkazBloodlineHatredParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlineParasiteParameters.enemyId:
-            return sarkazBloodlineParasite.create(
-                sarkazBloodlineParasiteParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlinePunisherParameters.enemyId:
-        case sarkazBloodlinePunisherParameters.advancedId:
-            return sarkazBloodlinePunisher.create(
-                sarkazBloodlinePunisherParameters.resolve(data, lookup),
-            );
-
-        case sarkazBloodlineWarriorParameters.enemyId:
-        case sarkazBloodlineWarriorParameters.advancedId:
-            return sarkazBloodlineWarrior.create(
-                sarkazBloodlineWarriorParameters.resolve(data, lookup),
-            );
-
-        case sarkazBoneGuardLeaderParameters.enemyId:
-            return sarkazBoneGuardLeader.create(
-                sarkazBoneGuardLeaderParameters.resolve(data, lookup),
-            );
-
-        case sarkazCenturionParameters.enemyId:
-            return sarkazCenturion.create(sarkazCenturionParameters.resolve(data));
-
-        case sarkazDecayedVanguardParameters.enemyId:
-        case sarkazDecayedVanguardParameters.proId:
-            return sarkazDecayedVanguard.create(sarkazDecayedVanguardParameters.resolve(data));
-
-        case sarkazGreatswordsmanParameters.enemyId:
-        case sarkazGreatswordsmanParameters.leaderId:
-            return sarkazGreatswordsman.create(sarkazGreatswordsmanParameters.resolve(data));
-
-        case sarkazLancerParameters.enemyId:
-            return sarkazLancer.create(sarkazLancerParameters.resolve(data));
-
-        case sarkazParadoxBruteParameters.enemyId:
-            return sarkazParadoxBrute.create(sarkazParadoxBruteParameters.resolve(data));
-
-        case sarkazRoyalCasterParameters.enemyId:
-            return sarkazRoyalCaster.create(sarkazRoyalCasterParameters.resolve(data));
-
-        case sarkazRoyalWarriorParameters.enemyId:
-        case sarkazRoyalWarriorParameters.eliteId:
-            return sarkazRoyalWarrior.create(sarkazRoyalWarriorParameters.resolve(data));
-
-        case sarkazSupplyCartParameters.enemyId:
-        case sarkazSupplyCartParameters.proId:
-            return sarkazSupplyCart.create(sarkazSupplyCartParameters.resolve(data));
-
-        case sarkazSwordsmanParameters.enemyId:
-            return sarkazSwordsman.create(sarkazSwordsmanParameters.resolve(data));
-
-        case sarkazWitheredTankParameters.enemyId:
-        case sarkazWitheredTankParameters.proId:
-            return sarkazWitheredTank.create(sarkazWitheredTankParameters.resolve(data));
-
-        case sarkazWitheredWarriorParameters.enemyId:
-        case sarkazWitheredWarriorParameters.proId:
-            return sarkazWitheredWarrior.create(sarkazWitheredWarriorParameters.resolve(data));
-
-        case scorchingVineParameters.enemyId:
-            return scorchingVine.create(scorchingVineParameters.resolve(data));
-
-        case seaSkimmerParameters.enemyId:
-            return seaSkimmer.create(seaSkimmerParameters.resolve(data));
-
-        case seabornPredatorParameters.enemyId:
-        case seabornPredatorParameters.iridescentId:
-            return seabornPredator.create(seabornPredatorParameters.resolve(data));
-
-        case mutantGiantRockSpiderParameters.enemyId:
-        case mutantGiantRockSpiderParameters.alphaId:
-            return mutantGiantRockSpider.create(
-                mutantGiantRockSpiderParameters.resolve(data, lookup),
-            );
-
-        case mutantRockSpiderParameters.enemyId:
-        case mutantRockSpiderParameters.alphaId:
-            return mutantRockSpider.create(mutantRockSpiderParameters.resolve(data, lookup));
-
-        case mutantSandBeastParameters.enemyId:
-        case mutantSandBeastParameters.alphaId:
-            return mutantSandBeast.create(mutantSandBeastParameters.resolve(data, lookup));
-
-        case netherseaSwarmcallerParameters.enemyId:
-        case netherseaSwarmcallerParameters.proId:
-            return netherseaSwarmcaller.create(netherseaSwarmcallerParameters.resolve(data));
-
-        case newbornBloodlineParameters.enemyId:
-            return newbornBloodline.create(newbornBloodlineParameters.resolve(data, lookup));
-
-        case novicePriestParameters.enemyId:
-            return novicePriest.create(novicePriestParameters.resolve(data));
-
-        case nucleusBreederParameters.enemyId:
-        case nucleusBreederParameters.iridescentId:
-            return nucleusBreeder.create(nucleusBreederParameters.resolve(data, lookup));
-
-        case nucleusBroodlingParameters.enemyId:
-        case nucleusBroodlingParameters.proId:
-            return nucleusBroodling.create(nucleusBroodlingParameters.resolve(data));
-
-        case nucleusCollectorParameters.enemyId:
-        case nucleusCollectorParameters.iridescentId:
-            return nucleusCollector.create(nucleusCollectorParameters.resolve(data, lookup));
-
-        case nucleusDrifterParameters.enemyId:
-            return nucleusDrifter.create(nucleusDrifterParameters.resolve(data));
-
-        case slugParameters.enemyId:
-            return slug.create(slugParameters.resolve(data));
-
-        case shanhaiLeaderParameters.enemyId:
-        case shanhaiLeaderParameters.proId:
-            return shanhaiLeader.create(shanhaiLeaderParameters.resolve(data));
-
-        case sharphelmKnightParameters.enemyId:
-        case sharphelmKnightParameters.captainId:
-            return sharphelmKnight.create(sharphelmKnightParameters.resolve(data));
-
-        case simulatedBlackCloudParameters.enemyId:
-            return simulatedBlackCloud.create(simulatedBlackCloudParameters.resolve(data));
-
-        case simulatedCorrosionParameters.enemyId:
-            return simulatedCorrosion.create(simulatedCorrosionParameters.resolve(data));
-
-        case simulatedMirrorMembraneParameters.enemyId:
-            return simulatedMirrorMembrane.create(simulatedMirrorMembraneParameters.resolve(data));
-
-        case simulatedMirrorWaveParameters.enemyId:
-            return simulatedMirrorWave.create(simulatedMirrorWaveParameters.resolve(data));
-
-        case simulatedParasiteParameters.enemyId:
-            return simulatedParasite.create(simulatedParasiteParameters.resolve(data));
-
-        case simulatedRegenerationParameters.enemyId:
-            return simulatedRegeneration.create(simulatedRegenerationParameters.resolve(data));
-
-        case simulatedShadowParameters.enemyId:
-            return simulatedShadow.create(simulatedShadowParameters.resolve(data));
-
-        case simulatedSpineParameters.enemyId:
-            return simulatedSpine.create(simulatedSpineParameters.resolve(data));
-
-        case simulatedThicketParameters.enemyId:
-            return simulatedThicket.create(simulatedThicketParameters.resolve(data));
-
-        case sinfulChimeraParameters.enemyId:
-        case sinfulChimeraParameters.proId:
-            return sinfulChimera.create(sinfulChimeraParameters.resolve(data));
-
-        case skullshattererParameters.enemyId:
-            return skullshatterer.create(skullshattererParameters.resolve(data));
-
-        case snowChildParameters.enemyId:
-            return snowChild.create(snowChildParameters.resolve(data));
-
-        case sodaBottleParameters.enemyId:
-            return sodaBottle.create(sodaBottleParameters.resolve(data));
-
-        case soulVortexParameters.enemyId:
-            return soulVortex.create(soulVortexParameters.resolve(data));
-
-        case spiritVeilParameters.enemyId:
-            return spiritVeil.create(spiritVeilParameters.resolve(data));
-
-        case taintedOriginiumSlugParameters.enemyId:
-            return taintedOriginiumSlug.create(taintedOriginiumSlugParameters.resolve(data));
-
-        case temporarySoundEngineerParameters.enemyId:
-            return temporarySoundEngineer.create(temporarySoundEngineerParameters.resolve(data));
-
-        case testPowerArmorParameters.enemyId:
-            return testPowerArmor.create(testPowerArmorParameters.resolve(data));
-
-        case theAvengerParameters.enemyId:
-            return theAvenger.create(theAvengerParameters.resolve(data));
-
-        case tideCasterParameters.enemyId:
-        case tideCasterParameters.proId:
-            return tideCaster.create(tideCasterParameters.resolve(data));
-
-        case tombstoneParameters.enemyId:
-            return tombstone.create(tombstoneParameters.resolve(data));
-
-        case translationSubstrateParameters.enemyId:
-            return translationSubstrate.create(translationSubstrateParameters.resolve(data));
-
-        case unicycleToyParameters.enemyId:
-            return unicycleToy.create(unicycleToyParameters.resolve(data));
-
-        case ursusRaiderParameters.enemyId:
-            return ursusRaider.create(ursusRaiderParameters.resolve(data));
-
-        case villainParameters.enemyId:
-            return villain.create(villainParameters.resolve(data));
-
-        case wParameters.enemyId:
-            return w.create(wParameters.resolve(data));
-
-        case waregeistLanternParameters.enemyId:
-        case waregeistLanternParameters.advancedId:
-            return waregeistLantern.create(waregeistLanternParameters.resolve(data, lookup));
-
-        case waregeistMirrorParameters.enemyId:
-            return waregeistMirror.create(waregeistMirrorParameters.resolve(data, lookup));
-
-        case waregeistScrollParameters.enemyId:
-        case waregeistScrollParameters.advancedId:
-            return waregeistScroll.create(waregeistScrollParameters.resolve(data, lookup));
-
-        case waregeistSealParameters.enemyId:
-        case waregeistSealParameters.advancedId:
-            return waregeistSeal.create(waregeistSealParameters.resolve(data, lookup));
-
-        case waregeistSpearParameters.enemyId:
-        case waregeistSpearParameters.advancedId:
-            return waregeistSpear.create(waregeistSpearParameters.resolve(data, lookup));
-
-        case waregeistTeapotParameters.enemyId:
-        case waregeistTeapotParameters.advancedId:
-            return waregeistTeapot.create(waregeistTeapotParameters.resolve(data, lookup));
-
-        case waterNinjaParameters.enemyId:
-            return waterNinja.create(waterNinjaParameters.resolve(data));
-
-        case weepingBoyParameters.enemyId:
-        case weepingBoyParameters.proId:
-            return weepingBoy.create(weepingBoyParameters.resolve(data));
-
-        case windInstrumentalistParameters.enemyId:
-        case windInstrumentalistParameters.witchKingId:
-            return windInstrumentalist.create(windInstrumentalistParameters.resolve(data));
-
-        case windListenerParameters.enemyId:
-            return windListener.create(windListenerParameters.resolve(data));
-
-        case witheredApostleParameters.enemyId:
-            return witheredApostle.create(witheredApostleParameters.resolve(data, lookup));
-
-        case yetiIcecleaverParameters.enemyId:
-            return yetiIcecleaver.create(yetiIcecleaverParameters.resolve(data));
-
-        case yetiSquadronParameters.enemyId:
-            return yetiSquadron.create(yetiSquadronParameters.resolve(data));
-
-        case yokaiParameters.enemyId:
-        case yokaiParameters.mk2Id:
-        case yokaiParameters.eliteId:
-            return yokai.create(yokaiParameters.resolve(data));
-
-        case yuanZaiParameters.enemyId:
-        case yuanZaiParameters.proId:
-            return yuanZai.create(yuanZaiParameters.resolve(data));
-
-        case yuechangchenParameters.enemyId:
-            return yuechangchen.create(yuechangchenParameters.resolve(data));
-
-        case zaaroParameters.enemyId:
-            return zaaro.create(zaaroParameters.resolve(data));
-
-        default:
-            throw new RangeError(`unsupported enemy content ${data.id}`);
+        factories.set(id, factory);
     }
 }
+
+register(aberrantBeastParameters, aberrantBeast);
+register(adventureSailorParameters, adventureSailor);
+register(amateurPerformerParameters, amateurPerformer);
+register(arcGuardParameters, arcGuard);
+register(arcMirrorGuardParameters, arcMirrorGuard);
+register(armorlessUnionCleanupSquadParameters, armorlessUnionCleanupSquad);
+register(artsMasterParameters, artsMaster);
+register(auspiciousParrotParameters, auspiciousParrot);
+register(avengerParameters, avenger);
+register(barrierDroneParameters, barrierDrone);
+register(bigBobParameters, bigBob);
+register(bigUglyThingParameters, bigUglyThing);
+register(blazingOriginiumSlugParameters, blazingOriginiumSlug);
+register(boilbloodKnightParameters, boilbloodKnight);
+register(boilingPointParameters, boilingPoint);
+register(bombtailParameters, bombtail);
+register(boneSeaDrifterParameters, boneSeaDrifter);
+register(bountyHunterKnightParameters, bountyHunterKnight);
+register(boxerPrisonerParameters, boxerPrisoner);
+register(bridgeBoatmanParameters, bridgeBoatman);
+register(brinePeddlerParameters, brinePeddler);
+register(cabbageSeedParameters, cabbageSeed);
+register(carrionHoundParameters, carrionHound);
+register(casterSpeedboatParameters, casterSpeedboat);
+register(catapultParameters, catapult);
+register(chillOriginiumSlugParameters, chillOriginiumSlug);
+register(cityBreakerParameters, cityBreaker);
+register(coalitionHoundParameters, coalitionHound);
+register(corruptedKnightsParameters, corruptedKnights);
+register(crossbowmanParameters, crossbowman);
+register(crownslayerParameters, crownslayer);
+register(currentEnvoyParameters, currentEnvoy);
+register(dazzlingChefParameters, dazzlingChef);
+register(deepSeaSliderParameters, deepSeaSlider);
+register(defenseCrusherParameters, defenseCrusher);
+register(defenseDroneParameters, defenseDrone);
+register(degenbrecherParameters, degenbrecher);
+register(delegationChampionParameters, delegationChampion);
+register(delegationShieldbearerParameters, delegationShieldbearer);
+register(delegationSoldierParameters, delegationSoldier);
+register(demonicBladeParameters, demonicBlade);
+register(desperateBreadwinnerParameters, desperateBreadwinner);
+register(diverParameters, diver);
+register(docileArmedBurdenbeastParameters, docileArmedBurdenbeast);
+register(dockSailorParameters, dockSailor);
+register(domesticatedOriginiumSlugParameters, domesticatedOriginiumSlug);
+register(dorFailureParameters, dorFailure);
+register(dorReplicaParameters, dorReplica);
+register(dublinnFlamechaserParameters, dublinnFlamechaser);
+register(dublinnFlamechaserGuardParameters, dublinnFlamechaserGuard);
+register(dublinnGuardParameters, dublinnGuard);
+register(dublinnHeavyDefenderParameters, dublinnHeavyDefender);
+register(dublinnHoundParameters, dublinnHound);
+register(dublinnPhalanxParameters, dublinnPhalanx);
+register(dublinnScoutParameters, dublinnScout);
+register(dublinnShadowCasterParameters, dublinnShadowCaster);
+register(dublinnShadowbladeParameters, dublinnShadowblade);
+register(duckLordParameters, duckLord);
+register(enragedPossessedLeaderParameters, enragedPossessedLeader);
+register(entangledVinesParameters, entangledVines);
+register(fallenSnowpriestParameters, fallenSnowpriest);
+register(famigliaCleanerParameters, famigliaCleaner);
+register(festivalBalloonParameters, festivalBalloon);
+register(festivalSaxophonistParameters, festivalSaxophonist);
+register(fieldArmyHeavyArtilleryParameters, fieldArmyHeavyArtillery);
+register(fieldArmyShieldguardParameters, fieldArmyShieldguard);
+register(flyingToasterParameters, flyingToaster);
+register(focusingSoulRemnantParameters, focusingSoulRemnant);
+register(forsakenParameters, forsaken);
+register(freeParameters, free);
+register(frontlinePusherParameters, frontlinePusher);
+register(frostDroneParameters, frostDrone);
+register(frostFeatherbeastParameters, frostFeatherbeast);
+register(ghostLeaderParameters, ghostLeader);
+register(gopnikParameters, gopnik);
+register(gravekeeperGargoyleParameters, gravekeeperGargoyle);
+register(guerrillaShieldguardParameters, guerrillaShieldguard);
+register(guiltyDesignerParameters, guiltyDesigner);
+register(hardenedPrisonerParameters, hardenedPrisoner);
+register(heavyCrossbowRaiderParameters, heavyCrossbowRaider);
+register(heavyDefenderParameters, heavyDefender);
+register(heavyScoutParameters, heavyScout);
+register(houndParameters, hound);
+register(icefieldArtsGuardParameters, icefieldArtsGuard);
+register(ilionWoodenBurdenbeastParameters, ilionWoodenBurdenbeast);
+register(imperialArmorParameters, imperialArmor);
+register(imperialArtilleryParameters, imperialArtillery);
+register(infantryParameters, infantry);
+register(infusedSlugParameters, infusedSlug);
+register(infusedSoulHuskParameters, infusedSoulHusk);
+register(invisibleCasterParameters, invisibleCaster);
+register(invisibleCrossbowmanParameters, invisibleCrossbowman);
+register(ironLampstandParameters, ironLampstand);
+register(jesseltonParameters, jesselton);
+register(jetCanisterParameters, jetCanister);
+register(jetmanParameters, jetman);
+register(juBeastParameters, juBeast);
+register(laughingSpectatorParameters, laughingSpectator);
+register(londiniumArtilleryParameters, londiniumArtillery);
+register(lookoutParameters, lookout);
+register(lostColossusParameters, lostColossus);
+register(lurkerParameters, lurker);
+register(makeshiftCatapultParameters, makeshiftCatapult);
+register(mateoGuardParameters, mateoGuard);
+register(mealTerminalParameters, mealTerminal);
+register(militaryHoundParameters, militaryHound);
+register(mioParameters, mio);
+register(mirrorEyeParameters, mirrorEye);
+register(mudrockColossusParameters, mudrockColossus);
+register(pathfinderBreakerParameters, pathfinderBreaker);
+register(pathfinderMessengerParameters, pathfinderMessenger);
+register(pathfinderSniperParameters, pathfinderSniper);
+register(penitentChaliceParameters, penitentChalice);
+register(pompeiiParameters, pompeii);
+register(possessedHeavyDefenderParameters, possessedHeavyDefender);
+register(possessedSoldierParameters, possessedSoldier);
+register(prisonerParameters, prisoner);
+register(protagonistParameters, protagonist);
+register(ragingBoarParameters, ragingBoar);
+register(rampagingManeaterParameters, rampagingManeater);
+register(rapidCrossbowmanParameters, rapidCrossbowman);
+register(ratKingParameters, ratKing);
+register(recidivistParameters, recidivist);
+register(recklessUnderlingParameters, recklessUnderling);
+register(remnantDrummerParameters, remnantDrummer);
+register(remnantHornistParameters, remnantHornist);
+register(repairAssistantParameters, repairAssistant);
+register(reverberationParameters, reverberation);
+register(rhineDefenseMemberParameters, rhineDefenseMember);
+register(sanctuarySwordsmanParameters, sanctuarySwordsman);
+register(sanktaEyeParameters, sanktaEye);
+register(sanktaLeviathanParameters, sanktaLeviathan);
+register(sanktaWingParameters, sanktaWing);
+register(sarkazBloodlineArtisanParameters, sarkazBloodlineArtisan);
+register(sarkazBloodlineBombardierParameters, sarkazBloodlineBombardier);
+register(sarkazBloodlineChainCasterParameters, sarkazBloodlineChainCaster);
+register(sarkazBloodlineHatredParameters, sarkazBloodlineHatred);
+register(sarkazBloodlineParasiteParameters, sarkazBloodlineParasite);
+register(sarkazBloodlinePunisherParameters, sarkazBloodlinePunisher);
+register(sarkazBloodlineWarriorParameters, sarkazBloodlineWarrior);
+register(sarkazBoneGuardLeaderParameters, sarkazBoneGuardLeader);
+register(sarkazCenturionParameters, sarkazCenturion);
+register(sarkazDecayedVanguardParameters, sarkazDecayedVanguard);
+register(sarkazGreatswordsmanParameters, sarkazGreatswordsman);
+register(sarkazLancerParameters, sarkazLancer);
+register(sarkazParadoxBruteParameters, sarkazParadoxBrute);
+register(sarkazRoyalCasterParameters, sarkazRoyalCaster);
+register(sarkazRoyalWarriorParameters, sarkazRoyalWarrior);
+register(sarkazSupplyCartParameters, sarkazSupplyCart);
+register(sarkazSwordsmanParameters, sarkazSwordsman);
+register(sarkazWitheredTankParameters, sarkazWitheredTank);
+register(sarkazWitheredWarriorParameters, sarkazWitheredWarrior);
+register(scorchingVineParameters, scorchingVine);
+register(seaSkimmerParameters, seaSkimmer);
+register(seabornPredatorParameters, seabornPredator);
+register(mutantGiantRockSpiderParameters, mutantGiantRockSpider);
+register(mutantRockSpiderParameters, mutantRockSpider);
+register(mutantSandBeastParameters, mutantSandBeast);
+register(netherseaSwarmcallerParameters, netherseaSwarmcaller);
+register(newbornBloodlineParameters, newbornBloodline);
+register(novicePriestParameters, novicePriest);
+register(nucleusBreederParameters, nucleusBreeder);
+register(nucleusBroodlingParameters, nucleusBroodling);
+register(nucleusCollectorParameters, nucleusCollector);
+register(nucleusDrifterParameters, nucleusDrifter);
+register(slugParameters, slug);
+register(shanhaiLeaderParameters, shanhaiLeader);
+register(sharphelmKnightParameters, sharphelmKnight);
+register(simulatedBlackCloudParameters, simulatedBlackCloud);
+register(simulatedCorrosionParameters, simulatedCorrosion);
+register(simulatedMirrorMembraneParameters, simulatedMirrorMembrane);
+register(simulatedMirrorWaveParameters, simulatedMirrorWave);
+register(simulatedParasiteParameters, simulatedParasite);
+register(simulatedRegenerationParameters, simulatedRegeneration);
+register(simulatedShadowParameters, simulatedShadow);
+register(simulatedSpineParameters, simulatedSpine);
+register(simulatedThicketParameters, simulatedThicket);
+register(sinfulChimeraParameters, sinfulChimera);
+register(skullshattererParameters, skullshatterer);
+register(snowChildParameters, snowChild);
+register(sodaBottleParameters, sodaBottle);
+register(soulVortexParameters, soulVortex);
+register(spiritVeilParameters, spiritVeil);
+register(taintedOriginiumSlugParameters, taintedOriginiumSlug);
+register(temporarySoundEngineerParameters, temporarySoundEngineer);
+register(testPowerArmorParameters, testPowerArmor);
+register(theAvengerParameters, theAvenger);
+register(tideCasterParameters, tideCaster);
+register(tombstoneParameters, tombstone);
+register(translationSubstrateParameters, translationSubstrate);
+register(unicycleToyParameters, unicycleToy);
+register(ursusRaiderParameters, ursusRaider);
+register(villainParameters, villain);
+register(wParameters, w);
+register(waregeistLanternParameters, waregeistLantern);
+register(waregeistMirrorParameters, waregeistMirror);
+register(waregeistScrollParameters, waregeistScroll);
+register(waregeistSealParameters, waregeistSeal);
+register(waregeistSpearParameters, waregeistSpear);
+register(waregeistTeapotParameters, waregeistTeapot);
+register(waterNinjaParameters, waterNinja);
+register(weepingBoyParameters, weepingBoy);
+register(windInstrumentalistParameters, windInstrumentalist);
+register(windListenerParameters, windListener);
+register(witheredApostleParameters, witheredApostle);
+register(yetiIcecleaverParameters, yetiIcecleaver);
+register(yetiSquadronParameters, yetiSquadron);
+register(yokaiParameters, yokai);
+register(yuanZaiParameters, yuanZai);
+register(yuechangchenParameters, yuechangchen);
+register(zaaroParameters, zaaro);
+
+export const enemyFactories: ReadonlyMap<string, EnemyFactory> = factories;
 
 export function createEnemyResolver(database: ReadonlyMap<string, JsonObject>): EnemyResolver {
-    function record(id: string): JsonObject {
-        const raw = database.get(id);
-        if (raw === undefined) {
-            throw new RangeError(`missing enemy database record ${id}`);
+    return createSpawnResolver(database, (data, lookup) => {
+        const factory = enemyFactories.get(data.id);
+        if (!factory) {
+            throw new RangeError(`unsupported enemy content ${data.id}`);
         }
 
-        if (raw.Key !== id) {
-            throw new TypeError(`enemy database record does not match requested ID ${id}`);
-        }
-
-        return raw;
-    }
-
-    const lookup: Lookup = (id) => selectEnemyData(record(id), 0);
-
-    return ({ id, level, overwrittenData }) => {
-        const data = selectEnemyData(record(id), level, overwrittenData);
-
-        return { definition: createDefinition(data, lookup), ...readSpawnFacts(data.fields) };
-    };
+        return factory(data, lookup);
+    });
 }

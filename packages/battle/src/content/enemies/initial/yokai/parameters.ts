@@ -15,8 +15,10 @@ export const mk2Id = "enemy_1005_yokai_2";
 
 export const eliteId = "enemy_1005_yokai_3";
 
+export const enemyIds = [enemyId, mk2Id, eliteId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, mk2Id, eliteId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const base = {

@@ -14,8 +14,10 @@ export const enemyId = "enemy_1116_liprr";
 
 export const experiencedId = "enemy_1116_liprr_2";
 
+export const enemyIds = [enemyId, experiencedId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, experiencedId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const board = readTalentBlackboard(data);

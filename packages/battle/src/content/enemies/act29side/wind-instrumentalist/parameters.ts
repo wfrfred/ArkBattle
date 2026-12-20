@@ -18,8 +18,10 @@ export const enemyId = "enemy_1375_ltnclr";
 
 export const witchKingId = "enemy_1375_ltnclr_2";
 
+export const enemyIds = [enemyId, witchKingId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, witchKingId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const board = readTalentBlackboard(data);
     const attackPerStack = value(board, "atkboostCore.atk");

@@ -18,8 +18,10 @@ export const enemyId = "enemy_1362_dfat";
 
 export const advancedId = "enemy_1362_dfat_2";
 
+export const enemyIds = [enemyId, advancedId] as const;
+
 export function resolve(data: EnemyData, lookup: Lookup) {
-    const id = readEnemyId(data.id, [enemyId, advancedId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const board = readTalentBlackboard(data);
     const { strike, board: skill } = readChargedStrike(data, "StunAttack");

@@ -18,8 +18,10 @@ export const enemyId = "enemy_1133_harchn";
 
 export const alphaId = "enemy_1133_harchn_2";
 
+export const enemyIds = [enemyId, alphaId] as const;
+
 export function resolve(data: EnemyData, lookup: Lookup) {
-    const id = readEnemyId(data.id, [enemyId, alphaId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const skill = readSingleSkill(data, "SummonToken");
     if (skill.spCost !== 0) {

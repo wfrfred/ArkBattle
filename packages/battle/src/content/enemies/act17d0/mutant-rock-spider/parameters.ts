@@ -14,8 +14,10 @@ export const enemyId = "enemy_1132_sarchn";
 
 export const alphaId = "enemy_1132_sarchn_2";
 
+export const enemyIds = [enemyId, alphaId] as const;
+
 export function resolve(data: EnemyData, lookup: Lookup) {
-    const id = readEnemyId(data.id, [enemyId, alphaId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     return {

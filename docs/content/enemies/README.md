@@ -236,7 +236,7 @@
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜眼](act3autochess/mirror-eye.md) | `enemy_9039_acrefm` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：丛生](act3autochess/simulated-thicket.md) | `enemy_9040_accrit` | h08_05 等波次、特殊敌候选 |
 
-[关卡解析器](../../../packages/battle/src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
+[关卡解析器](../../../packages/battle/src/content/level/enemy.ts)按实际 ID 选择对应家族的参数和 Unit 工厂。单一 ID 家族在 `parameters.ts` 导出 `enemyId`，多变体家族导出完整 `enemyIds`，并将同一列表交给 `readEnemyId` 校验。[supportedIds](../../../packages/battle/src/content/level/resolver.ts) 供全量登记和按需装配读取这份声明。关卡出兵、其他玩法选择及技能派生分别负责本次出生的条件、路线和登记。卫戍协议在这里仅验证选中的出兵动作和单位行为，完整玩法与自动投放仍由外部提供。
 
 卫戍协议的动态入口按 `activity_table.json` 中 `AUTOCHESS.act3autochess.V3_1_1` 的非教学配置核对。特殊敌权重及随队槽位查 `specialEnemyInfoDict`，禁用名单查 `modeDataDict`，悬赏查 `effectBuffInfoDataDict`。表中的候选、随队和悬赏只确认了配置来源及指定 ID 后的本体行为，实际抽选、投放和奖励结算尚未接入。
 

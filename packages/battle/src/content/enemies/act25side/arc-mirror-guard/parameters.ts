@@ -15,8 +15,10 @@ export const enemyId = "enemy_1329_cbshld";
 
 export const leaderId = "enemy_1329_cbshld_2";
 
+export const enemyIds = [enemyId, leaderId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, leaderId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const board = readTalentBlackboard(data);

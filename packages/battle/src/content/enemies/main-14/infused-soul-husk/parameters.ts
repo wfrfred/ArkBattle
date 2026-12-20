@@ -18,8 +18,10 @@ export const enemyId = "enemy_1431_lrmzrd";
 
 export const proId = "enemy_1431_lrmzrd_2";
 
+export const enemyIds = [enemyId, proId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, proId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const skill = readSingleSkill(data, "summonFireball");

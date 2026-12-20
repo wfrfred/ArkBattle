@@ -16,8 +16,10 @@ export const enemyId = "enemy_1067_snslime";
 
 export const alphaId = "enemy_1067_snslime_2";
 
+export const enemyIds = [enemyId, alphaId] as const;
+
 export function resolve(data: EnemyData) {
-    const id = readEnemyId(data.id, [enemyId, alphaId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
     const board = readTalentBlackboard(data);
     const cold = value(board, "boom.freeze");

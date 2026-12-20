@@ -23,6 +23,8 @@ export const enemyId = "enemy_1437_dsfull";
 
 export const iridescentId = "enemy_1437_dsfull_2";
 
+export const enemyIds = [enemyId, iridescentId] as const;
+
 function probability(p: number) {
     assert(p >= 0 && p <= 1, "invalid offspring probability", RangeError);
 
@@ -30,7 +32,7 @@ function probability(p: number) {
 }
 
 export function resolve(data: EnemyData, lookup: Lookup) {
-    const id = readEnemyId(data.id, [enemyId, iridescentId]);
+    const id = readEnemyId(data.id, enemyIds);
     assertPrefab(data.fields, id);
 
     const board = readTalentBlackboard(data);
