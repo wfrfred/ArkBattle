@@ -246,7 +246,7 @@ export function Setup({
             ),
         [previewSeed, mapId, templateId, groupId, scenario.plan.squad],
     );
-    const { map, template, group, rows } = reference.plan;
+    const { map, template, group, rows } = reference;
 
     function change(patch: Partial<typeof draft>) {
         setDraft({ ...draft, ...patch });
@@ -404,13 +404,13 @@ export function Setup({
                                     <option value="manual">调试 · 手动部署</option>
                                 </select>
                             </label>
-                            <small>{reference.plan.version}</small>
+                            <small>{sandboxData.version}</small>
                         </section>
                     </div>
                 )}
                 {tab === "waves" && (
                     <WaveEditor
-                        scenario={reference}
+                        plan={reference}
                         rows={custom?.rows ?? rows}
                         edited={!!custom}
                         update={(next) => {

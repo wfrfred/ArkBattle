@@ -700,7 +700,7 @@ test("a custom wave loads a lantern variant with its summon without listing the 
     const { step } = await import("arkbattle/core/battle/index.js");
     const { all, remove } = await import("arkbattle/core/unit/index.js");
     const { templateId, groupId } = sandboxOptions;
-    const [ground] = previewScenario(sandboxOptions, []).plan.rows;
+    const [ground] = previewScenario(sandboxOptions, []).rows;
     const row = { ...ground, enemyId: "enemy_1209_sfden_2", count: 1, time: 0 };
     const scenario = await createSandboxScenario({
         ...sandboxOptions, squad: [], custom: { templateId, groupId, rows: [row] },

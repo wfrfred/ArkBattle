@@ -1,6 +1,3 @@
-import { existsSync, globSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import {
     isUnlocked,
     parseUnlock,
@@ -51,16 +48,7 @@ function moduleOption(id, tables) {
     };
 }
 
-function captureReads(source, records) {
-    return new Proxy(source, {
-        get(target, key) {
-            records[key] = target[key];
-            return target[key];
-        },
-    });
-}
-
-function prepareOperator({ operatorId: id, resolve }, tables) {
+function operatorOption(id, moduleIds, tables) {
     const character = tables.characters[id];
     const maxLevels = character.phases.map((phase) => phase.maxLevel);
     const skills = character.skills.map((slot) => skillOption(character, slot, tables));
@@ -76,80 +64,29 @@ function prepareOperator({ operatorId: id, resolve }, tables) {
         skillLevel: skills[skillIndex].levels.length,
     };
 
-    // Token characters and their skills can be selected by content code outside the owner's slots.
-    const characters = {};
-    const skillRecords = {};
-    const traced = {
-        ...tables,
-        characters: captureReads(tables.characters, characters),
-        skills: captureReads(tables.skills, skillRecords),
-    };
-    for (const [index, skill] of skills.entries()) {
-        resolve({ ...initial, skillIndex: index, skillLevel: skill.levels.length }, traced);
-    }
-
     const modules = [];
-    const equipDict = {};
-    const battleEquipment = {};
     for (const key of tables.equipment.charEquip[id] ?? []) {
         if (!tables.battleEquipment[key]?.phases.length) continue;
-        const option = moduleOption(key, tables);
-        const module = { id: key, level: option.trust.length };
-        try {
-            resolve({ ...initial, trust: 200, module }, traced);
-        } catch (error) {
-            if (!(
-                error instanceof RangeError &&
-                error.message === `unsupported module ${key} for ${id}`
-            )) {
-                throw error;
-            }
-            modules.push({ ...option, supported: false });
-            continue;
-        }
-        modules.push({ ...option, supported: true });
-        equipDict[key] = tables.equipment.equipDict[key];
-        battleEquipment[key] = tables.battleEquipment[key];
+        modules.push({ ...moduleOption(key, tables), supported: moduleIds.includes(key) });
     }
 
     const { profession: professionId, subProfessionId: branchId } = character;
     return {
-        option: {
-            id,
-            name: character.name,
-            professionId,
-            branchId,
-            profession: professions[professionId],
-            branch: tables.equipment.subProfDict[branchId].subProfessionName,
-            rarity: Number(character.rarity.slice("TIER_".length)),
-            maxLevels,
-            maxPotential: character.potentialRanks.length + 1,
-            skills,
-            modules,
-            initial,
-        },
-        tables: { characters, skills: skillRecords, equipment: { equipDict }, battleEquipment },
+        id,
+        name: character.name,
+        professionId,
+        branchId,
+        profession: professions[professionId],
+        branch: tables.equipment.subProfDict[branchId].subProfessionName,
+        rarity: Number(character.rarity.slice("TIER_".length)),
+        maxLevels,
+        maxPotential: character.potentialRanks.length + 1,
+        skills,
+        modules,
+        initial,
     };
 }
 
-export async function prepareOperators(tables) {
-    const root = fileURLToPath(import.meta.resolve("arkbattle/content/operators"));
-    const operators = new Map();
-    for (const file of globSync("*/*/*/unit.js", { cwd: root }).sort()) {
-        const directory = path.dirname(file);
-        const specifier = "arkbattle/content/operators/" + directory.split(path.sep).join("/");
-        const parameters = await import(`${specifier}/parameters.js`);
-        const { operatorId: id, tokenId } = parameters;
-        if (operators.has(id)) throw new Error(`Duplicate operator ${id}`);
-        const talent = existsSync(path.join(root, directory, "talent.js"))
-            ? await import(`${specifier}/talent.js`)
-            : undefined;
-        operators.set(id, {
-            ...prepareOperator(parameters, tables),
-            specifier,
-            tokenId,
-            hasRosterEffects: typeof talent?.createRosterEffects === "function",
-        });
-    }
-    return operators;
+export function operatorCatalog(tables, operatorModules) {
+    return [...operatorModules].map(([id, modules]) => operatorOption(id, modules, tables));
 }

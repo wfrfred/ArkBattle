@@ -1,8 +1,9 @@
-import { initialCard, type InitialCard, type InitialEffect } from "arkbattle/core/battle/index.js";
+import type { InitialCard, InitialEffect } from "arkbattle/core/battle/index.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { selectRange } from "arkbattle/content/operators/common/parameters/range.js";
 import { selectSkill } from "arkbattle/content/operators/common/parameters/skill.js";
 import { nonemptyString, record } from "arkbattle/data/json.js";
-import { catalog, loaders } from "virtual:sandbox-operators";
+import { catalog, content } from "virtual:arkbattle-content";
 import type { OperatorSelection } from "./catalog.js";
 
 export { catalog };
@@ -21,25 +22,24 @@ export interface OperatorEntry {
 
 export async function loadOperator(selection: OperatorSelection): Promise<OperatorEntry> {
     const { id } = selection;
-    const load = loaders.get(id);
-    if (!load) {
-        throw new RangeError(`未知干员 ${id}`);
-    }
-    const content = await load();
-    const { tables, tokenId } = content;
-    const params = content.resolve(selection, tables);
+    const operator = await content.loadOperator(id);
+    const { tables } = operator;
+    const { card, effects } = operator.resolve(selection);
     const character = record(tables.characters[id], id);
     const skill = selectSkill(character, tables, selection);
     const extraLabels: Record<string, string> = {};
-    for (const [key, token] of Object.entries(tables.characters)) {
-        if (key !== id) {
-            extraLabels[key] = nonemptyString(record(token, key).name, key);
-        }
-    }
     const effectPreviews = new Map<string, readonly TilePosition[]>();
-    if (params.machine && tokenId) {
-        extraLabels[tokenId] = "造型仪";
-        effectPreviews.set(tokenId, params.machine.range);
+    for (const [key, token] of Object.entries(tables.characters)) {
+        if (key === id) {
+            continue;
+        }
+        const entry = record(token, key);
+        if (key === "token_10018_robrta_mach") {
+            extraLabels[key] = "造型仪";
+            effectPreviews.set(key, selectRange(entry, tables.ranges, selection.elite));
+        } else {
+            extraLabels[key] = nonemptyString(entry.name, key);
+        }
     }
 
     return {
@@ -47,11 +47,8 @@ export async function loadOperator(selection: OperatorSelection): Promise<Operat
         label: nonemptyString(character.name, id),
         selection,
         skillId: skill.id,
-        card: initialCard({
-            definition: content.createCard(params),
-            unitDefinition: content.create(params),
-        }),
-        effects: content.createRosterEffects?.(params) ?? [],
+        card,
+        effects,
         ...(skill.level.range === null ? {} : { skillPreview: skill.level.range }),
         extraLabels,
         effectPreviews,

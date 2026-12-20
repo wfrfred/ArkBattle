@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readJson } from "arkbattle/data/load.js";
 import { selectEnemyData } from "arkbattle/data/enemy-database.js";
-import { prepareEnemies } from "./enemy-catalog.mjs";
+import { buildContent } from "arkbattle/build/content.js";
+import { prepareLevel } from "arkbattle/build/level.js";
+import { enemyCatalog } from "./enemy-catalog.mjs";
 
+const deploymentLimit = 8;
 const mode = "mode_multi_abyss";
 const notes = {
     m05: ["未模拟风机效果"],
@@ -10,7 +13,7 @@ const notes = {
 };
 const skipped = new Set(["trap_1112_acblzd", "trap_013_blower", "trap_196_cnnon"]);
 
-function crop({ stageId, weight }, raw, source, tables) {
+function crop({ stageId, weight }, raw, source, levels) {
     const id = stageId.slice(-3);
     const { mapData, predefines } = raw;
     assert.equal(mapData.map.length, 7, id);
@@ -29,21 +32,32 @@ function crop({ stageId, weight }, raw, source, tables) {
         const key = instance.inst.characterKey;
         if (col < 2 || col > 10 || row < 2 || row > 6 || instance.hidden || skipped.has(key))
             continue;
-        const character = source.characters[key];
-        const skill = character?.skills[instance.skillIndex]?.skillId;
-        assert(skill && source.skills[skill], `${id}: missing device or skill for ${key}`);
-        tables.characters[key] = character;
-        tables.skills[skill] = source.skills[skill];
         tokenInsts.push({ ...instance, position: { col: col - 2, row: row - 2 } });
     }
+    const level = prepareLevel(
+        {
+            mapData: { ...mapData, map, tiles },
+            predefines: { ...predefines, characterInsts: [], tokenInsts },
+            options: {
+                initialCost: 36,
+                maxCost: 99,
+                costIncreaseTime: 1,
+                characterLimit: deploymentLimit,
+                maxLifePoint: 3,
+                moveMultiplier: 0.5,
+                steeringEnabled: true,
+                functionDisableMask: "NONE",
+            },
+        },
+        { tables: source, tileDeploymentPrefabs: [] },
+    );
+    levels.set(id, level);
     return {
         id,
         stageId,
         label: `战场 #${id.slice(1)}`,
         weight,
         notes: notes[id] ?? [],
-        mapData: { ...mapData, map, tiles },
-        predefines: { ...predefines, characterInsts: [], tokenInsts },
     };
 }
 
@@ -120,7 +134,7 @@ export async function prepareSandbox(excel, source, database) {
     const season = activity.activity?.AUTOCHESS?.act3autochess?.V3_1_1;
     assert(season?.battleDataDict?.[mode], `missing act3autochess V3_1_1 ${mode}`);
     const { randomEnemyAttributeDict: attr, constData: c } = activity.autoChessData;
-    const tables = { characters: {}, skills: {} };
+    const levels = new Map();
     const read = (path) => readJson(new URL(`../levels/${path.toLowerCase()}.json`, excel));
     const stages = Object.values(season.stageDatasDict).filter((stage) =>
         stage.mode.includes(mode),
@@ -131,7 +145,7 @@ export async function prepareSandbox(excel, source, database) {
             return read(`activities/act3autochess/${name}/${name}_sub_01`);
         }),
     );
-    const maps = stages.map((stage, i) => crop(stage, sublevels[i], source, tables));
+    const maps = stages.map((stage, i) => crop(stage, sublevels[i], source, levels));
     const slots = new Map();
     for (const type of ["Normal", "Elite", "Special"]) {
         for (const suffix of ["", "Fly"]) {
@@ -183,15 +197,16 @@ export async function prepareSandbox(excel, source, database) {
             return { id, label, weight, firstHalf, normal, elite, fly };
         });
     assert.equal(new Set(groups.map((x) => x.id)).size, groups.length, "duplicate enemy group");
-    const { enemies, families } = await prepareEnemies(database, attr, required);
+    const build = await buildContent({ tables: source, database, levels });
     const data = {
+        deploymentLimit,
+        contentVersion: build.version,
         version: "act3autochess/V3_1_1/mode_multi_abyss",
         maps,
         templates,
         groups,
-        enemies,
-        tables,
+        enemies: enemyCatalog(database, build.enemyLevels, attr, required),
         ...parameters(database, new Set([...required, ...slots.keys()]), attr, c),
     };
-    return { data, families };
+    return { data, build };
 }

@@ -1,14 +1,40 @@
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { effectiveMap } from "arkbattle/core/battlefield/navigation/query.js";
 import { sandboxData } from "virtual:sandbox-data";
-import type { ScenarioPreview } from "./scenario.js";
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import { previewBattle, type PreviewPlan } from "./scenario.js";
 import { enemies, routeLabel, routePoints, rowIssue, type WaveRow } from "./waves.js";
 
-function RoutePreview({ scenario, index }: { scenario: ScenarioPreview; index: number }) {
-    const battle = useMemo(() => scenario.createInitialState(), [scenario]);
-    const route = scenario.plan.routes[index]!;
-    const map = effectiveMap(battle.battlefield.navigation, "WALK");
-    const tiles = routePoints(battle, route);
+function RoutePreview({ plan, index }: { plan: PreviewPlan; index: number }) {
+    const [preview, setPreview] = useState<BattleState | string | null>(null);
+    useEffect(() => {
+        let active = true;
+        setPreview(null);
+        void previewBattle(plan).then(
+            (state) => {
+                if (active) {
+                    setPreview(state);
+                }
+            },
+            (error: unknown) => {
+                if (active) {
+                    setPreview(error instanceof Error ? error.message : String(error));
+                }
+            },
+        );
+        return () => {
+            active = false;
+        };
+    }, [plan]);
+    if (preview === null) {
+        return <span>加载地图…</span>;
+    }
+    if (typeof preview === "string") {
+        return <span role="alert">{preview}</span>;
+    }
+    const route = plan.routes[index]!;
+    const map = effectiveMap(preview.battlefield.navigation, "WALK");
+    const tiles = routePoints(preview, route);
     return (
         <svg viewBox={`0 0 ${map.columns} ${map.rows}`} aria-label={routeLabel(route, index)}>
             {map.cells.map((cell, i) => (
@@ -48,19 +74,19 @@ const fields = [
 ] as const;
 
 export function WaveEditor({
-    scenario,
+    plan,
     rows,
     edited,
     update,
     restore,
 }: {
-    scenario: ScenarioPreview;
+    plan: PreviewPlan;
     rows: readonly WaveRow[];
     edited: boolean;
     update: (rows: WaveRow[]) => void;
     restore: () => void;
 }) {
-    const { routes, template, group } = scenario.plan;
+    const { routes, template, group } = plan;
     const [active, setActive] = useState(rows[0]?.id);
     const [query, setQuery] = useState("");
     const current = rows.find((row) => row.id === active) ?? rows[0];
@@ -94,7 +120,9 @@ export function WaveEditor({
     return (
         <section class="ark-editor">
             <div class="ark-editor-tools">
-                {current && <RoutePreview scenario={scenario} index={current.routeIndex} />}
+                {current && (
+                    <RoutePreview key={plan.map.id} plan={plan} index={current.routeIndex} />
+                )}
                 <div>
                     <strong>
                         {edited ? "自定义 · 已锁定" : "参考波次"} · {rows.length} 组
