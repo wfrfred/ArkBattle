@@ -75,6 +75,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
         {
             unitKey,
             skillSlot: 0,
+            skillId: operator.skill.definition.id,
             attackIntervalSeconds: resolveAttackPeriod(operator) / TICKS_PER_SECOND,
             moving: false,
         },
@@ -99,7 +100,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     let events = emitContentEvent({ ...next, events: [] }, skillStartupStarted, { execution: startup });
     events = { ...events, events: [...events.events, { type: "SKILL_ACTIVATED", activation, skillId, position, tick }] };
     events = emitContentEvent(events, skillStartupEnded, { execution: startup });
-    events = emitContentEvent(events, attackStarted, { execution, target: operator.ref });
+    events = emitContentEvent(events, attackStarted, { execution, target: operator.ref, normalAttack: true, beginUntilTick: null, timeFactor: 1 });
     events = emitContentEvent(events, defineContentEvent(attackStarted.id), {});
     events = { ...events, events: [...events.events,
         { type: "ACTION_RELEASED", execution, triggerIndex: 0, tick },
@@ -111,8 +112,14 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     assert.ok(projection.ingest(events).some(event => event.tone === "SKILL"));
     assert.deepEqual(
         projection.spineFrame(deployed, 0.5).cues,
-        ["SKILL_STARTUP_STARTED", "SKILL_ACTIVATED", "SKILL_STARTUP_ENDED", "ATTACK_STARTED", "SKILL_ENDED", "ACTION_CANCELLED"]
-            .map((type) => ({ type, unitKey, timeSeconds: eventTime }))
+        [
+            { type: "SKILL_STARTUP_STARTED" },
+            { type: "SKILL_ACTIVATED" },
+            { type: "SKILL_STARTUP_ENDED" },
+            { type: "ATTACK_STARTED", normalAttack: true, hasBegin: false, timeFactor: 1 },
+            { type: "SKILL_ENDED", end: "FINISHED" },
+            { type: "ACTION_CANCELLED" },
+        ].map((cue) => ({ ...cue, unitKey, timeSeconds: eventTime }))
             .concat([{ type: "REMOVED", unitKey, timeSeconds: eventTime, death: true, definitionId: operator.definition.id, position, layer: hasLayer(operator) ? resolveType(operator) : null }]),
     );
     assert.deepEqual(projection.spineFrame(deployed, 0.5).cues, []);

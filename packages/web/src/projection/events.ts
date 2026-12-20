@@ -11,7 +11,9 @@ import { ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
+    actionBodyStarted,
     attackStarted,
+    skillStageStarted,
     skillStartupEnded,
     skillStartupStarted,
 } from "arkbattle/content/common/actions/event.js";
@@ -208,13 +210,11 @@ export function projectEvents(
                 const host = event.execution.host;
                 if (animation?.attacks.get(host) === event.execution) {
                     animation.attacks.delete(host);
-                    if (event.type === "ACTION_CANCELLED") {
-                        animation.cues.push({
-                            type: event.type,
-                            unitKey: unitKeyForId(host.id),
-                            timeSeconds,
-                        });
-                    }
+                    animation.cues.push({
+                        type: event.type,
+                        unitKey: unitKeyForId(host.id),
+                        timeSeconds,
+                    });
                 }
                 break;
             }
@@ -222,6 +222,7 @@ export function projectEvents(
             case "SKILL_ENDED":
                 animation?.cues.push({
                     type: event.type,
+                    ...(event.type === "SKILL_ENDED" && { end: event.end }),
                     unitKey: unitKeyForId(event.activation.host.id),
                     timeSeconds,
                 });
@@ -275,11 +276,33 @@ export function projectEvents(
                         target: target && anchor(target, position),
                     });
                 } else if (isContentEvent(event, attackStarted)) {
-                    const { execution } = event.payload;
+                    const { execution, normalAttack, beginUntilTick, timeFactor } = event.payload;
                     animation?.attacks.set(execution.host, execution);
                     animation?.cues.push({
                         type: "ATTACK_STARTED",
+                        normalAttack,
+                        hasBegin: beginUntilTick !== null,
+                        timeFactor,
                         unitKey: unitKeyForId(execution.host.id),
+                        timeSeconds,
+                    });
+                } else if (isContentEvent(event, actionBodyStarted)) {
+                    const { execution, normalAttack, timeFactor } = event.payload;
+                    if (animation?.attacks.get(execution.host) === execution) {
+                        animation.cues.push({
+                            type: "ATTACK_BODY_STARTED",
+                            normalAttack,
+                            unitKey: unitKeyForId(execution.host.id),
+                            timeSeconds,
+                            timeFactor,
+                        });
+                    }
+                } else if (isContentEvent(event, skillStageStarted)) {
+                    const { activation, index } = event.payload;
+                    animation?.cues.push({
+                        type: "SKILL_STAGE_STARTED",
+                        index,
+                        unitKey: unitKeyForId(activation.host.id),
                         timeSeconds,
                     });
                 } else if (

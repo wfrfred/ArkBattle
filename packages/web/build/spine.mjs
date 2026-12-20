@@ -222,17 +222,6 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false) {
             continue;
         }
         const back = model(root, variants.back, files);
-        if (id === "char_311_mudrok") {
-            // Mudrock has no S1 animation. The legacy manifest lists S2 and S3 one slot early.
-            for (const view of [front, back]) {
-                const skills = view?.animations.skills;
-                if (skills?.[0]?.loop === "Skill_1" && skills[1]?.loop === "Skill_2_Attack") {
-                    skills[2] = skills[1];
-                    skills[1] = skills[0];
-                    delete skills[0];
-                }
-            }
-        }
         units.set(id, { front, ...(back ? { back } : {}) });
     }
     for (const [category, isEnemy] of [

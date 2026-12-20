@@ -63,7 +63,7 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 
 已知参战单位时，可提前调用 `await renderer.preload([{ definitionId, deployDirection }])`。按部署朝向准备模型，尚未选定朝向时省略 `deployDirection` 可准备正反两面。内置运行时会保留解码结果，创建角色时复用。再次调用会替换预加载名单，仍在场的角色继续持有自己的模型。自定义 `SpineRuntime` 可以实现可选的 `preload(resources)`。
 
-使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影只按执行 Ref 取消正在显示的攻击。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
+使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影按执行 Ref 关联攻击起手、主段、完成与中断。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
 
 ```ts
 const projection = new BattleProjection(initial, resolveSkillSlot, contentPresentation);
@@ -81,7 +81,22 @@ stage.render(scene, dtSeconds);
 
 单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
-现版本支持基础待机、移动、部署、攻击、技能、受控和死亡动画。基于素材自带动画名与时长进行表现，不保证每种独立技能和动画事件帧都逐帧一致。暂停、倍速和逐步运行使用动画的逻辑时间而非实际墙钟时间。
+### 干员动作绑定
+
+可选的 `arkbattle-web/spine` 入口包含[默认皮肤动作表](src/spine/bindings.json)。`SpineUnitFrame.skillId` 与 Unit 的 `definitionId` 一起定位绑定，部署朝向决定方向变体。缺少绑定或只提供旧版 `skillSlot` 时沿用素材清单。原有 Stronghold 资源目录无需改动，运行沙盒无需安装游戏客户端。
+
+- 模式的 Idle 和 Attack 分别由模式配置与攻击能力指定。空的 `attack: {}` 表示该模式的攻击没有单独动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
+- [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的真实时点。攻击播速为默认皮肤配置速度除以当前段的时长因子，持续姿态使用自身速度。暂停、倍速和逐帧推进都跟随模拟时钟。引导结束与攻击重合时先播收尾，再从攻击已经经过的时间接入。
+- 跳转时恢复持续阶段和仍在执行的攻击关联，旧的一次性提示不重播。当前只收录已登记干员的默认皮肤。条件分支不能静态确定时保留基础模式。多个随机攻击片段按攻击次序轮换，不消耗战斗随机数。混合施法序列中缺少对应事件的子动作暂不播放，例如歌蕾蒂娅 S3 的末段捕网。
+
+仅更新绑定数据时需要本地 Windows 客户端资源目录、仓库中的原表及 Python 3.11 以上版本。在仓库根目录完成依赖安装后运行以下命令。
+
+```sh
+npm run build -w arkbattle
+python3 -B packages/web/tools/spine/generate.py "/path/to/Arknights_Data/StreamingAssets/AB/Windows"
+```
+
+[离线工具](tools/spine/generate.py)按干员目录及技能预制体引用解析角色模式、`AnimatorHooker`、能力组件、`SwitchMode` 和默认皮肤映射。它复用仓库归档的 Unity 类型树读取器。更新客户端时应核对 [Bundle 入口](tools/spine/bundles.py)的脚本包路径和字段布局。只提交生成的绑定元数据，骨骼、贴图和客户端文件由使用者保管。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；单位 HUD 锚定逻辑脚点，全图统一缩放。启用 `BoardOverlay.debugUnits` 后，名称和状态文字跟随模型头部。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 

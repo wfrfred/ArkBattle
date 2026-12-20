@@ -52,7 +52,7 @@ Web 是可选表现层，不参与 Core 战斗规则。[Web README](README.md) �
 - **技能图标**由宿主提供 CSS 变量 `--ark-skill-ready-icon`，值为 `url(...)`。沙盒通过本地美术清单加载 `battleUi/skill_ready`，成功后再替换默认黄色菱形。Web 包不分发贴图。
 - **调试文字**由 `BoardOverlay.debugUnits` 开启。沙盒仅在手动调试时启用。名称、英文状态、`STARTUP`、`SHIELD` 和 `BARRIER:n` 跟随模型头部，给就绪图标留出空间。眩晕环、盾环、泥岩专属 FX 和选中详情独立显示。
 
-Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`startup`、`canActivate`、`trigger`，无技能或 SP／Activation 缺失分别以 `null` 表示；Core 的 CONTENT 调度在投影中继续显示为 AUTO，不作为手动发动资格；`EpView` 按 INJURY／BURST 区分实际数值与恢复预算。两个投影均不依赖渲染帧计时，动画消费的激活及开场状态也来自同一份 SkillView，开场 Begin 由开场事件驱动，正式发动不重播 Begin；播放倍率仍属表现层，不保证每个素材的 Begin 恰好覆盖实际开场预算。Web 公共入口仍独立于 Core 模块，投影自身不要求 Core 为展示需求新增接口。
+Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`startup`、`canActivate`、`trigger`，无技能或 SP／Activation 缺失分别以 `null` 表示；Core 的 CONTENT 调度在投影中继续显示为 AUTO，不作为手动发动资格；`EpView` 按 INJURY／BURST 区分实际数值与恢复预算。两个投影均不依赖渲染帧计时，动画消费的激活及开场状态也来自同一份 SkillView，开场 Begin 由开场事件驱动，正式发动不重播 Begin；[干员动作绑定](README.md#干员动作绑定)区分技能引导、模式待机和单轮攻击。攻击起手与主段分别采用行动模板实际采样的时长因子。Web 公共入口仍独立于 Core 模块，投影自身不要求 Core 为展示需求新增接口。
 
 ## 4. 瞬时战斗反馈
 
@@ -62,7 +62,7 @@ Scene 中 `UnitSnapshot.skill` 包含 `sp`、`activation`、`startup`、`canActi
 | 红字、MISS 等特殊数字 | 仅在已知相应显示资格与实际结算原因时显示。 | 待核实。现有 DAMAGE Event 的零值不区分取消或其原因，只能作中性数值等回退，不能擅自标为 MISS、暴击或 BLOCKED。 |
 | 元素损伤／恢复数字 | 如需辅助观察，读 EP Event 的实际变化，区别于元素 HP 伤害。 | 自定义，当前 `EP ±n` 文本；不要求常驻。 |
 | 技能发动、元素爆发 | 实际发生时的动画、声音或特效；爆发表现区分类型。 | 参考 AUE、Stronghold。仅友方发动技能时显示 `SKILL` 浮字，元素爆发保留 `… BURST`。 |
-| 泥岩 S2 | 正面和背面均播放[原生旋转动作 `Skill_1`](../../docs/research/evidence/action-timing-20261014/records.json#L31857)。 | 本地 Spine 清单适配时纠正误指向 S3 的旧映射，保留 S2 技能槽与结算时序。 |
+| 泥岩 S2 | 正面和背面均播放[原生旋转动作 `Skill_1`](../../docs/research/evidence/action-timing-20261014/records.json#L31857)。 | 按技能 ID 和施法组件读取动作，保留 S2 技能槽与结算时序。S3 在苏醒事件后退出睡眠，跳转时读取当前阶段。 |
 | 攻击、弹道与命中 | 按实际 Action、Projectile、Event 表现；发生时点与持续的状态分开。 | 无对应模型／特效时使用简单几何动画或闪色。[弹道与可选特效](README.md#弹道与可选特效)已接入弹道主体、通用受击及治疗。实际零损失保留闪白，取消时显示明确原因，两者都不触发伤疗粒子。专属命中与伤疗独立。 |
 
 HP 和 EP 飘字读取 Event 实际变化量。小于 1 的正值保留两位有效数字，避免与零值混淆。其余正值按整数显示，零值伤害显示中性的 `0`。

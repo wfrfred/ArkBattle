@@ -3,21 +3,13 @@ import type { UnitLayer, WorldCoord } from "../scene/index.js";
 /** Presentation-only inputs. Neither the renderer nor the resource loader depends on Core. */
 export interface SpineUnitFrame {
     readonly unitKey: string;
+    readonly skillId?: string | null;
+    readonly skillStage?: number;
     readonly attackIntervalSeconds: number | null;
     /** Zero-based index in the local asset manifest, when known by the caller. */
     readonly skillSlot: number | null;
     readonly moving: boolean;
 }
-
-export type SpineCueType =
-    | "ATTACK_STARTED"
-    | "ACTION_CANCELLED"
-    | "SKILL_STARTUP_STARTED"
-    | "SKILL_STARTUP_ENDED"
-    | "SKILL_ACTIVATED"
-    | "SKILL_ENDED"
-    | "DEPLOYED"
-    | "REMOVED";
 
 interface CueTiming {
     readonly unitKey: string;
@@ -27,7 +19,28 @@ interface CueTiming {
 
 export type SpineCue = CueTiming &
     (
-        | { readonly type: Exclude<SpineCueType, "REMOVED"> }
+        | {
+              readonly type:
+                  | "DEPLOYED"
+                  | "ACTION_CANCELLED"
+                  | "ACTION_FINISHED"
+                  | "SKILL_STARTUP_STARTED"
+                  | "SKILL_STARTUP_ENDED"
+                  | "SKILL_ACTIVATED";
+          }
+        | {
+              readonly type: "ATTACK_STARTED";
+              readonly normalAttack?: boolean;
+              readonly hasBegin?: boolean;
+              readonly timeFactor?: number;
+          }
+        | {
+              readonly type: "ATTACK_BODY_STARTED";
+              readonly normalAttack: boolean;
+              readonly timeFactor: number;
+          }
+        | { readonly type: "SKILL_STAGE_STARTED"; readonly index: number }
+        | { readonly type: "SKILL_ENDED"; readonly end?: "FINISHED" | "CANCELLED" }
         | {
               readonly type: "REMOVED";
               readonly death: boolean;
@@ -36,6 +49,8 @@ export type SpineCue = CueTiming &
               readonly layer: UnitLayer | null;
           }
     );
+
+export type SpineCueType = SpineCue["type"];
 
 export interface SpineFrame {
     readonly timeSeconds: number;

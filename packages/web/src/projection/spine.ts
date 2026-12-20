@@ -1,6 +1,8 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
-import { all as allUnits } from "arkbattle/core/unit/index.js";
+import { currentAttack } from "arkbattle/content/common/actions/attack.js";
+import { currentSkillStage } from "arkbattle/content/common/actions/event.js";
+import { all as allUnits, ref } from "arkbattle/core/unit/index.js";
 import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
 import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
@@ -22,12 +24,15 @@ export function projectSpineUnits(
         if (unit.lifecycle !== "ACTIVE") {
             continue;
         }
-        const skillId = hasSkill(unit) ? unit.skill.definition.id : null;
+        const skill = hasSkill(unit) ? unit.skill : null;
+        const skillId = skill?.definition.id ?? null;
         result.push({
             unitKey: unitKeyForId(unit.ref.id),
             attackIntervalSeconds: hasAction(unit)
                 ? resolveAttackPeriod(unit) / TICKS_PER_SECOND
                 : null,
+            skillId,
+            ...(skill?.activation && { skillStage: currentSkillStage(skill.activation) }),
             skillSlot: skillId === null ? null : resolveSkillSlot(unit.definition.id, skillId),
             moving: hasLocomotion(unit) && isPresent(unit) && isMoving(current, unit),
         });
@@ -49,12 +54,26 @@ export class BattleProjection {
     ) {
         this.tick = initial.tick;
         this.units = projectSpineUnits(initial, resolveSkillSlot);
+        this.restoreAttacks(initial);
+    }
+
+    private restoreAttacks(state: BattleState): void {
+        this.animation.attacks.clear();
+        for (const unit of allUnits(state)) {
+            if (!hasAction(unit)) {
+                continue;
+            }
+            const execution = currentAttack(unit);
+            if (execution) {
+                this.animation.attacks.set(ref(unit), ref(execution));
+            }
+        }
     }
 
     reset(state: BattleState): void {
         this.tick = state.tick;
         this.units = projectSpineUnits(state, this.resolveSkillSlot);
-        this.animation.attacks.clear();
+        this.restoreAttacks(state);
         this.animation.cues.length = 0;
         this.revision += 1;
     }

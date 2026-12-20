@@ -86,3 +86,68 @@ test("Ignition selects its skill animation and tracks one projectile from launch
     assert.equal(flight[0].sourceKey, key);
     assert.equal(new Set(flight.map(event => event.projectileKey)).size, 1);
 });
+
+test("native bindings keep the same Loop key on its owning mode, attack or skill stage", async (t) => {
+    const server = await createWebServer();
+    t.after(() => server.close());
+    const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
+
+    function actor(definitionId, skillId) {
+        const played = [];
+        const animation = new ActorAnimation({
+            animationDuration: () => 1,
+            advance() {},
+            play(name, loop, speed, offset) {
+                played.push(offset ? [name, loop, speed, offset] : [name, loop, speed]);
+                return true;
+            },
+        }, { idle: "Idle", attack: "Attack" });
+        animation.configure({ definitionId, deployDirection: "RIGHT" }, { skillId });
+        animation.reset(false);
+        return { animation, played, cue: (type, data) => animation.cue({ type, ...data }) };
+    }
+
+    const theatre = actor("char_1042_phatm2", "skchr_phatm2_3");
+    theatre.cue("SKILL_ACTIVATED");
+    theatre.cue("ATTACK_STARTED", { timeFactor: 0.5 });
+    theatre.cue("ACTION_FINISHED");
+    theatre.cue("ATTACK_STARTED", { timeFactor: 0.5 });
+    assert.deepEqual(theatre.played, [["Idle", true, 1], ["Skill_3_Loop", true, 1]]);
+
+    const slash = actor("char_188_helage", "skchr_helage_3");
+    slash.cue("SKILL_ACTIVATED");
+    assert.deepEqual(slash.played, [["Idle", true, 1]]);
+    slash.cue("ATTACK_STARTED", { hasBegin: true, timeFactor: 0.5 });
+    slash.cue("ATTACK_BODY_STARTED", { timeFactor: 2 });
+    slash.cue("ACTION_FINISHED");
+    slash.cue("ATTACK_STARTED", { hasBegin: false, timeFactor: 1 });
+    assert.deepEqual(slash.played.slice(1), [
+        ["Skill_3_Begin", false, 2], ["Skill_3_Loop", false, 0.5],
+        ["Skill_3_End", false, 1], ["Skill_3_Loop", false, 1],
+    ]);
+
+    const cast = actor("char_4116_blkkgt", "skchr_blkkgt_3");
+    cast.cue("SKILL_STARTUP_STARTED");
+    cast.cue("SKILL_ACTIVATED");
+    cast.cue("SKILL_STARTUP_ENDED");
+    cast.cue("SKILL_STAGE_STARTED", { index: 1 });
+    cast.cue("SKILL_ENDED", { end: "FINISHED" });
+    assert.deepEqual(cast.played.map(([name]) => name), [
+        "Idle", "Skill_3_Begin", "Skill_3_Loop", "Skill_3_End",
+    ]);
+
+    const spin = actor("char_311_mudrok", "skchr_mudrok_2");
+    spin.cue("SKILL_ACTIVATED");
+    assert.deepEqual(spin.played.at(-1), ["Skill_1", false, 1]);
+
+    const shelter = actor("char_311_mudrok", "skchr_mudrok_3");
+    shelter.animation.reset(true);
+    shelter.cue("SKILL_STAGE_STARTED", { index: 1 });
+    shelter.cue("ATTACK_STARTED", { normalAttack: true, timeFactor: 2 });
+    shelter.animation.advance(1);
+    assert.deepEqual(shelter.played.slice(-3), [
+        ["Skill_2_Sleep", true, 1], ["Skill_2_Awake", false, 1], ["Skill_2_Attack", false, 0.5, 0.5],
+    ]);
+    shelter.animation.reset(true, false, 1);
+    assert.equal(shelter.played.at(-1)[0], "Skill_2_Idle");
+});

@@ -20,7 +20,7 @@ import {
 } from "./resources.js";
 
 export interface SpineRendererOptions {
-    /** Caller-hosted normalized manifest and assets; nothing is bundled by ArkBattle. */
+    /** Caller-hosted normalized manifest, skeletons and textures. */
     readonly resourceBaseUrl: string;
     /** Optional injection for hosts with their own compatible runtime. */
     readonly loadRuntime?: () => SpineRuntime | Promise<SpineRuntime>;
@@ -271,6 +271,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                         firstStartupCue === undefined
                             ? (unit.skill?.startup ?? false)
                             : firstStartupCue.type === "SKILL_STARTUP_ENDED",
+                        metadata.get(unit.key)?.skillStage,
                     );
                 }
                 if (entry.animation !== null && entry.pending.length > 0) {

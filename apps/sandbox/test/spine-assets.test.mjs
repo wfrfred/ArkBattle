@@ -89,14 +89,7 @@ test("local Spine normalization and serving only include complete manifest-liste
             bounds: { x: -4, y: 0, width: 80, height: 100 },
         });
         const back = model(root, "spine/op/char-fixture/back");
-        const mudrock = model(root, "spine/op/char_311_mudrok/front", {
-            anims: {
-                skills: {
-                    0: { loop: "Skill_1" },
-                    1: { begin: "Skill_2_Begin", loop: "Skill_2_Attack", end: "Skill_2_End" },
-                },
-            },
-        });
+        const mudrock = model(root, "spine/op/char_311_mudrok/front");
         const enemy = model(root, "spine/enemy/enemy-fixture");
         const token = model(root, "local/spine/token/token-fixture");
         const external = model(root, "spine/escape");
@@ -184,10 +177,6 @@ test("local Spine normalization and serving only include complete manifest-liste
             bounds: { x: -4, y: 0, width: 80, height: 100 },
         });
         assert.equal(char.back.skeleton, "spine/op/char-fixture/back/skeleton.skel");
-        assert.deepEqual(source.manifest.units.char_311_mudrok.front.animations.skills[1], {
-            loop: "Skill_1",
-        });
-        assert.equal(source.manifest.units.char_311_mudrok.front.animations.skills[2].loop, "Skill_2_Attack");
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScale, 0.7);
         assert.equal(source.manifest.units["enemy-fixture"].front.modelScaleY, 1.26);
         assert.equal(source.manifest.units["enemy-fixture"].front.stats, undefined);
