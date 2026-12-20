@@ -22,13 +22,21 @@ export function projectSpineUnits(
         if (unit.lifecycle !== "ACTIVE") {
             continue;
         }
-        const skillId = hasSkill(unit) ? unit.skill.definition.id : null;
+        const skill = hasSkill(unit) ? unit.skill : null;
+        const activation = skill?.activation;
         result.push({
             unitKey: unitKeyForId(unit.ref.id),
             attackIntervalSeconds: hasAction(unit)
                 ? resolveAttackPeriod(unit) / TICKS_PER_SECOND
                 : null,
-            skillSlot: skillId === null ? null : resolveSkillSlot(unit.definition.id, skillId),
+            skillSlot:
+                skill === null ? null : resolveSkillSlot(unit.definition.id, skill.definition.id),
+            ...(activation?.lifecycle === "ACTIVE" && {
+                skillActivation: {
+                    startedAtSeconds: activation.startedAtTick / TICKS_PER_SECOND,
+                    afterStartup: skill?.definition.activation?.startup != null,
+                },
+            }),
             moving: hasLocomotion(unit) && isPresent(unit) && isMoving(current, unit),
         });
     }

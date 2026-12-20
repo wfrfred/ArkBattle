@@ -86,3 +86,59 @@ test("Ignition selects its skill animation and tracks one projectile from launch
     assert.equal(flight[0].sourceKey, key);
     assert.equal(new Set(flight.map(event => event.projectileKey)).size, 1);
 });
+
+// Contract: [skill playback](../UI.md#spine-技能动画).
+async function skillPlayback(t, skill, hits, duration, interval) {
+    const server = await createWebServer();
+    t.after(() => server.close());
+    const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
+    const played = [];
+    const animation = new ActorAnimation({
+        animationDuration: name => name === skill.loop ? duration : 0.25,
+        animationHits: () => hits,
+        play(...args) { played.push(args); return true; },
+        advance() {},
+    }, { idle: "idle", skill });
+    animation.configure({}, { attackIntervalSeconds: interval });
+    return { played, animation };
+}
+
+test("a sustained pose survives attacks during its opening and loop at the original speed", async (t) => {
+    const { animation, played } = await skillPlayback(t, { begin: "begin", loop: "music" }, [0], 10, 1.6);
+    animation.cue({ type: "SKILL_ACTIVATED" });
+    animation.cue({ type: "ATTACK_STARTED" });
+    animation.advance(1.6);
+    animation.cue({ type: "ATTACK_STARTED" });
+    assert.deepEqual(played, [["begin", false, 1], ["music", true, 1]]);
+});
+
+test("a skill strike only plays on attack and returns to idle between targets", async (t) => {
+    const { animation, played } = await skillPlayback(t, { begin: "begin", loop: "slash" }, [0, 0.333], 1.25, 1);
+    animation.cue({ type: "SKILL_ACTIVATED" });
+    animation.advance(4);
+    animation.cue({ type: "ATTACK_STARTED" });
+    animation.advance(2);
+    assert.deepEqual(played, [
+        ["begin", false, 1], ["idle", true, 1], ["slash", false, 1.25], ["idle", true, 1],
+    ]);
+});
+
+test("one-shot casts cross clip boundaries once even when no attack starts", async (t) => {
+    const skill = { begin: "begin", loop: "salvo", end: "end", loopRole: "cast" };
+    const { animation, played } = await skillPlayback(t, skill, [0.1, 0.3], 1, 0.5);
+    animation.cue({ type: "SKILL_ACTIVATED" });
+    animation.advance(1.5);
+    animation.cue({ type: "SKILL_ENDED", end: "FINISHED" });
+    assert.deepEqual(played, [
+        ["begin", false, 1], ["salvo", false, 1], ["end", false, 1], ["idle", true, 1],
+    ]);
+});
+
+test("seeking into a cast after startup resumes its remaining clips until cancellation", async (t) => {
+    const skill = { begin: "begin", loop: "salvo", end: "end", loopRole: "cast" };
+    const { animation, played } = await skillPlayback(t, skill, [0.1], 1, 0.5);
+    animation.reset(true, false, { afterStartup: true, elapsedSeconds: 0.9 });
+    animation.advance(0.15);
+    animation.cue({ type: "SKILL_ENDED", end: "CANCELLED" });
+    assert.deepEqual(played.map(([name]) => name), ["salvo", "end", "idle"]);
+});

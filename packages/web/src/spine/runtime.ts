@@ -8,6 +8,8 @@ export interface SpineActor {
     /** World-space bone origin after render(camera), at playback time or the clip's first hit. */
     bonePosition?(name: string, pose: "current" | "strike"): THREE.Vector3 | null;
     animationDuration(name: string): number | undefined;
+    /** OnAttack event times in seconds, including events at the start of the clip. */
+    animationHits?(name: string): readonly number[];
     play(name: string, loop: boolean, timeScale?: number, startAtSeconds?: number): boolean;
     advance(deltaSeconds: number): void;
     setFacing(mirror: boolean): void;

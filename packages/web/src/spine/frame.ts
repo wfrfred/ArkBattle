@@ -6,6 +6,11 @@ export interface SpineUnitFrame {
     readonly attackIntervalSeconds: number | null;
     /** Zero-based index in the local asset manifest, when known by the caller. */
     readonly skillSlot: number | null;
+    /** For seeking into a skill whose opening may have played before activation. */
+    readonly skillActivation?: {
+        readonly startedAtSeconds: number;
+        readonly afterStartup: boolean;
+    };
     readonly moving: boolean;
 }
 
@@ -27,7 +32,8 @@ interface CueTiming {
 
 export type SpineCue = CueTiming &
     (
-        | { readonly type: Exclude<SpineCueType, "REMOVED"> }
+        | { readonly type: Exclude<SpineCueType, "REMOVED" | "SKILL_ENDED"> }
+        | { readonly type: "SKILL_ENDED"; readonly end?: "FINISHED" | "CANCELLED" }
         | {
               readonly type: "REMOVED";
               readonly death: boolean;

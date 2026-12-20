@@ -222,6 +222,7 @@ export function projectEvents(
             case "SKILL_ENDED":
                 animation?.cues.push({
                     type: event.type,
+                    ...(event.type === "SKILL_ENDED" ? { end: event.end } : {}),
                     unitKey: unitKeyForId(event.activation.host.id),
                     timeSeconds,
                 });
