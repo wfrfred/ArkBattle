@@ -1,6 +1,6 @@
 import type { FacingDirection } from "../scene/index.js";
-import bindings from "./bindings.json";
-import enemyBindings from "./enemies.json";
+import operatorBindings from "../../../../assets/spine-bindings/operators.json";
+import enemyBindings from "../../../../assets/spine-bindings/enemies.json";
 
 export interface AttackBinding {
     readonly channel?: boolean;
@@ -41,7 +41,7 @@ interface Operator {
     readonly speeds?: Readonly<Record<string, number>>;
 }
 
-const operators: Readonly<Record<string, Operator>> = bindings;
+const operators: Readonly<Record<string, Operator>> = operatorBindings;
 
 interface EnemyMode extends Mode {
     readonly transition?: string;

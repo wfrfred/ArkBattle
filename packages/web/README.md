@@ -83,7 +83,7 @@ stage.render(scene, dtSeconds);
 
 ### 干员动作绑定
 
-可选的 `arkbattle-web/spine` 入口包含[默认皮肤动作表](src/spine/bindings.json)。`SpineUnitFrame.skillId` 与 Unit 的 `definitionId` 一起定位绑定，部署朝向决定方向变体。缺少绑定或只提供旧版 `skillSlot` 时沿用素材清单。原有 Stronghold 资源目录无需改动，运行沙盒无需安装游戏客户端。
+可选的 `arkbattle-web/spine` 入口包含[默认皮肤动作表](../../assets/spine-bindings/operators.json)。`SpineUnitFrame.skillId` 与 Unit 的 `definitionId` 一起定位绑定，部署朝向决定方向变体。缺少绑定或只提供旧版 `skillSlot` 时沿用素材清单。原有 Stronghold 资源目录无需改动，运行沙盒无需安装游戏客户端。
 
 - 模式的 Idle 和 Attack 分别由模式配置与攻击能力指定。空的 `attack: {}` 表示该模式的攻击没有单独动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
 - [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的真实时点。攻击播速为默认皮肤配置速度除以当前段的时长因子，持续姿态使用自身速度。暂停、倍速和逐帧推进都跟随模拟时钟。引导结束与攻击重合时先播收尾，再从攻击已经经过的时间接入。
@@ -102,7 +102,7 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 ### 敌人动作绑定
 
-可选 Spine 入口同时包含[敌人动作表](src/spine/enemies.json)。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
+可选 Spine 入口同时包含[敌人动作表](../../assets/spine-bindings/enemies.json)。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
 
 - `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用第一模式。一次性过渡由 `MODE_TRANSITION` 驱动，跳转后直接恢复持续姿态。
 - `ATTACK_STARTED` 与 `ACTION_STARTED` 按事件携带的模式、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。

@@ -8,7 +8,7 @@ from pathlib import Path
 from bundles import read_bindings, read_switches
 
 EXCEL = Path("assets/arknights-game-data/zh_CN/gamedata/excel")
-OUTPUT = Path("packages/web/src/spine/bindings.json")
+OUTPUT = Path("assets/spine-bindings/operators.json")
 
 
 def prefab_key(slot, skill_table):

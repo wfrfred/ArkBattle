@@ -44,7 +44,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 | [`packages/battle/src/build/`](packages/battle/src/build/) | 用 Node.js 生成[按需加载的干员、敌人和关卡](docs/architecture/build.md) |
 | [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine、FX 渲染 |
 | [`apps/sandbox/`](apps/sandbox/) | 通过两个库的公开入口组合单场演示、选人布阵与调试 |
-| [`assets/`](assets/) | 固定的游戏数据子模块与可选本地素材目录 |
+| [`assets/`](assets/) | 固定的游戏数据子模块、[Spine 动作绑定表](assets/spine-bindings/)与可选本地素材目录 |
 | [`docs/`](docs/) | 架构、原生机制研究、内容备忘与性能报告 |
 
 Core 只负责推进战斗状态；驱动循环、胜负裁决与外层玩法（含 Meta）由单向依赖 ArkBattle 的外部调用者负责。详见[总体架构](docs/architecture/ARCHITECTURE.md)。

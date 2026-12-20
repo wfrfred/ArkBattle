@@ -8,7 +8,7 @@ from pathlib import Path
 from bundles import read_enemies
 from generate import Prefab, channel_clips, directional, fields
 
-OUTPUT = Path("packages/web/src/spine/enemies.json")
+OUTPUT = Path("assets/spine-bindings/enemies.json")
 
 # Content action IDs that differ from the EnemySkill on the prefab.
 SKILLS = {
