@@ -322,12 +322,17 @@ export function convertMesh(input: unknown): typeof quad | undefined {
     return { v, uv, f } as typeof quad;
 }
 
+interface TextureBinding {
+    readonly key: string;
+    readonly usage: "color" | "mask";
+}
+
 export function convertPrefab(
     input: unknown,
     meshes?: ReadonlyMap<string, typeof quad>,
 ): {
     readonly effect: object;
-    readonly textures: readonly string[];
+    readonly textures: ReadonlyMap<string, TextureBinding>;
 } | null {
     const prefab = record(input);
     if (prefab.format !== "fx-prefab" || prefab.version !== 1) {
@@ -406,16 +411,23 @@ export function convertPrefab(
         }
     }
 
-    const textures = new Set<string>();
+    const textures = new Map<string, TextureBinding>();
+    function bind(key: string, usage: TextureBinding["usage"]) {
+        const id = `${usage}:${key}`;
+        textures.set(id, { key, usage });
+
+        return id;
+    }
+
     for (const item of [...ps, ...tr, ...mr]) {
-        textures.add(item.tex);
+        item.tex = bind(item.tex, "color");
         if (item.diss) {
-            textures.add(item.diss.tex);
+            item.diss.tex = bind(item.diss.tex, "mask");
         }
     }
     if (!textures.size) {
         return null;
     }
     const d = num(record(prefab.stats).duration, 1);
-    return { effect: { w, d, ps, tr, mr }, textures: [...textures] };
+    return { effect: { w, d, ps, tr, mr }, textures };
 }

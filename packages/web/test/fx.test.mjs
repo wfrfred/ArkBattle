@@ -87,6 +87,7 @@ function fixture(t) {
             uv0: [0,0, 1,0, 0,1], submeshes: [[0,1,2]],
         },
     };
+    documents["/shot.json"].materials[0].textures._DissolveTex = { tex: "white" };
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.TextureLoader.prototype, "loadAsync", async () => new THREE.Texture());
     const fx = new FxRenderer({ resourceBaseUrl: "https://fx.invalid/", ticksPerSecond: 30 });
@@ -105,6 +106,10 @@ test("preloading a battle draws its first projectile and hit without fetching un
     const requests = fetch.mock.calls.map(call => new URL(call.arguments[0]).pathname);
     assert.deepEqual(requests.sort(), ["/burst.json", "/manifest.json", "/shot.json", "/tile.json"]);
     assert.equal(THREE.TextureLoader.prototype.loadAsync.mock.callCount(), 1);
+    const { uMain, uDiss } = fx.group.children[1].children[0].material.uniforms;
+    assert.equal(uMain.value.source, uDiss.value.source);
+    assert.equal(uMain.value.premultiplyAlpha, true);
+    assert.equal(uDiss.value.premultiplyAlpha, false);
 });
 
 test("a failed texture falls back for this battle and can load on the next preload", async t => {

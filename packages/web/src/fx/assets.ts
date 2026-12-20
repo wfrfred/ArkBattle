@@ -16,6 +16,11 @@ interface TextureEntry {
     readonly filter: string;
 }
 
+interface ImageTextures {
+    readonly color: THREE.Texture;
+    mask?: THREE.Texture;
+}
+
 interface Manifest {
     readonly tiles: Readonly<Record<string, string>>;
     readonly projectiles: Readonly<Record<string, string>>;
@@ -34,6 +39,14 @@ interface Prefab {
     readonly textures: Map<string, THREE.Texture>;
 }
 
+function maskTexture(image: ImageTextures): THREE.Texture {
+    if (!image.mask) {
+        image.mask = image.color.clone();
+        image.mask.premultiplyAlpha = false;
+    }
+    return image.mask;
+}
+
 function wrapping(value: string): THREE.Wrapping {
     switch (value) {
         case "repeat":
@@ -49,7 +62,7 @@ export class FxAssets {
     private readonly base: URL;
     private readonly controller = new AbortController();
     private readonly loader = new THREE.TextureLoader();
-    private readonly images = new Map<string, Promise<THREE.Texture>>();
+    private readonly images = new Map<string, Promise<ImageTextures>>();
     private readonly meshes = new Map<string, Promise<ReturnType<typeof convertMesh>>>();
     private readonly ready: Promise<void>;
     private readonly prepared = new Map<string, Prefab | null>();
@@ -210,7 +223,7 @@ export class FxAssets {
         }
         const textures = new Map<string, THREE.Texture>();
         await Promise.all(
-            prefab.textures.map(async (key) => {
+            [...prefab.textures].map(async ([binding, { key, usage }]) => {
                 let pending = this.images.get(key);
                 if (!pending) {
                     pending = this.loadTexture(key).catch((error: unknown) => {
@@ -219,34 +232,37 @@ export class FxAssets {
                     });
                     this.images.set(key, pending);
                 }
-                textures.set(key, await pending);
+                const image = await pending;
+                textures.set(binding, usage === "color" ? image.color : maskTexture(image));
             }),
         );
         return { effect: prefab.effect, textures };
     }
 
-    private async loadTexture(key: string): Promise<THREE.Texture> {
+    private async loadTexture(key: string): Promise<ImageTextures> {
         const entry = this.manifest?.textures?.[key];
         const url = resourceUrl(this.base, entry?.file);
         if (!entry || !url) {
             throw new Error(`Missing effect texture ${key}`);
         }
-        // AUE's particle shader samples the authored channels directly.
         const texture = await this.loader.loadAsync(url);
+        // AUE unpremultiplies the main sample, but reads mask channels directly.
+        texture.premultiplyAlpha = true;
         texture.wrapS = wrapping(entry.wrapU);
         texture.wrapT = wrapping(entry.wrapV);
         if (entry.filter === "point") {
             texture.magFilter = texture.minFilter = THREE.NearestFilter;
         }
-        return texture;
+        return { color: texture };
     }
 
     dispose(): void {
         this.controller.abort();
         for (const image of this.images.values()) {
             void image.then(
-                (texture) => {
-                    texture.dispose();
+                ({ color, mask }) => {
+                    color.dispose();
+                    mask?.dispose();
                 },
                 () => undefined,
             );
