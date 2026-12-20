@@ -63,7 +63,7 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 
 已知参战单位时，可提前调用 `await renderer.preload([{ definitionId, deployDirection }])`。按部署朝向准备模型，尚未选定朝向时省略 `deployDirection` 可准备正反两面。内置运行时会保留解码结果，创建角色时复用。再次调用会替换预加载名单，仍在场的角色继续持有自己的模型。自定义 `SpineRuntime` 可以实现可选的 `preload(resources)`。
 
-使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影按执行 Ref 关联攻击起手、主段、完成与中断。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
+使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影按执行 Ref 关联攻击起手、主段、释放、完成与中断。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
 
 ```ts
 const projection = new BattleProjection(initial, resolveSkillSlot, contentPresentation);
@@ -87,7 +87,11 @@ stage.render(scene, dtSeconds);
 
 - 模式的 Idle 和 Attack 分别由模式配置与攻击能力指定。空的 `attack: {}` 表示该模式的攻击没有单独动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
 - [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的真实时点。攻击播速为默认皮肤配置速度除以当前段的时长因子，持续姿态使用自身速度。暂停、倍速和逐帧推进都跟随模拟时钟。引导结束与攻击重合时先播收尾，再从攻击已经经过的时间接入。
-- 跳转时恢复持续阶段和仍在执行的攻击关联，旧的一次性提示不重播。当前只收录已登记干员的默认皮肤。条件分支不能静态确定时保留基础模式。多个随机攻击片段按攻击次序轮换，不消耗战斗随机数。混合施法序列中缺少对应事件的子动作暂不播放，例如歌蕾蒂娅 S3 的末段捕网。
+- 模式表以角色预制体的模式名为键。技能的基础模式和确定的开技切换由生成器解析。替身、蓄力、飞行、返场及独立收尾由 Content 的 `currentMode` 提供。待机读取当前帧的模式，攻击读取起手事件中的模式，事件明确传入 `null` 时使用该技能的静态配置。
+- 非等价攻击分支按本轮的 `actionId` 或 `variant` 选择。黍 S3 按攻击与治疗分支播放，涤火杰西卡 S3 区分额外炮弹与常规射击。未登记的异构攻击组会令生成失败。已绑定的干员缺少对应分支时跳过该次动作，避免误播普通攻击。
+- 蕾缪安 S2 瞄准在匹配的 `ACTION_RELEASED` 收尾，命中等待仍由战斗处理。普通三段攻击的连续会话只控制是否省略起手。[父能力的施放结束动画](../../docs/research/cases/07-action-timing-and-animation.md)仍按单轮正常完成播放，可被下一轮覆盖。
+- 跳转时恢复持续阶段、仍在执行的攻击关联及释放前的攻击分支，旧的一次性提示不重播。伺夜 S3 由当前行动记录下一次选用的子能力，每次激活从 A 开始。随机攻击片段仍按播放次序轮换，跳转后重新计数，不消耗战斗随机数。
+- 精度边界包括默认皮肤以外的映射、缺少对应事件的混合施法子动作（如歌蕾蒂娅 S3 末段捕网），以及部署朝向与开技实际面向不同的情形。乌尔比安 S3 使用落地模式的待机和攻击，返程播放离场和回场。原生 `ulpia_respawn_in_place` 的正值条件尚未确认，落地过渡保留部署动作，暂不选择 ReStart A/B。
 
 仅更新绑定数据时需要本地 Windows 客户端资源目录、仓库中的原表及 Python 3.11 以上版本。在仓库根目录完成依赖安装后运行以下命令。
 

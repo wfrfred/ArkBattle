@@ -1,7 +1,7 @@
 {
     "char_002_amiya": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -11,30 +11,30 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_magic_rage[3]": {},
             "skchr_amiya_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill"
                 }
             },
             "skchr_amiya_3": {
-                "mode": 2,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2",
@@ -44,49 +44,49 @@
         }
     },
     "char_1012_skadi2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_skadi2_1": {
-                "mode": 1,
+                "mode": "S1",
                 "channel": {
                     "begin": "Skill_1_Begin",
                     "body": "Skill_1_Loop"
                 }
             },
             "skchr_skadi2_2": {
-                "mode": 2,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop"
                 }
             },
             "skchr_skadi2_3": {
-                "mode": 3,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_3_Begin",
                     "body": "Skill_3_Loop"
@@ -95,15 +95,15 @@
         }
     },
     "char_1014_nearl2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -117,7 +117,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_Loop"
@@ -125,7 +125,7 @@
                 "stun": "Die",
                 "die": "Skill_2_Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3"
@@ -139,53 +139,53 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_nearl2_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_nearl2_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_nearl2_3": {
-                "mode": 3
+                "mode": "S3"
             }
         }
     },
     "char_1016_agoat2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3_End": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_End"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_agoat2_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_agoat2_2": {
@@ -196,21 +196,21 @@
                 ]
             },
             "skchr_agoat2_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1019_siege2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -224,14 +224,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_siege2_1": {
                 "attack": {
@@ -240,49 +240,55 @@
                 }
             },
             "skchr_siege2_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_siege2_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1023_ghost2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Stand": {
                 "idle": "Idle_B",
                 "attack": {},
                 "die": "Die_B_2"
             },
-            {
+            "Empty": {
                 "idle": "Idle",
-                "attack": {},
+                "attack": {
+                    "byAction": {
+                        "specter-the-unchained/exchange": {
+                            "body": "Skill_1"
+                        }
+                    }
+                },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack"
@@ -296,30 +302,30 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_ghost2_1": {
-                "mode": 2
+                "mode": "Empty"
             },
             "skchr_ghost2_2": {
-                "mode": 4
+                "mode": "S2"
             },
             "skchr_ghost2_3": {
-                "mode": 5,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1027_greyy2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_greyy2_2": {
@@ -333,50 +339,52 @@
         }
     },
     "char_1031_slent2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
-            "skchr_slent2_1": {},
+            "skchr_slent2_1": {
+                "mode": "S1"
+            },
             "skchr_slent2_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_slent2_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_1034_jesca2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -390,7 +398,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -404,7 +412,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -418,58 +426,95 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
+                "attack": {
+                    "byAction": {
+                        "jessica-the-liberated/extra-bomb": {
+                            "body": "Skill_3_Skill"
+                        },
+                        "jessica-the-liberated/s3-attack": {
+                            "body": "Skill_3_Loop"
+                        }
+                    }
+                },
                 "die": "Die"
             },
-            {
+            "S3[D]": {
                 "idle": "Skill_Down_3_Idle",
-                "die": "Die"
+                "attack": {
+                    "byAction": {
+                        "jessica-the-liberated/extra-bomb": {
+                            "body": "Skill_Down_3_Skill"
+                        },
+                        "jessica-the-liberated/s3-attack": {
+                            "body": "Skill_Down_3_Loop"
+                        }
+                    }
+                },
+                "die": "Die",
+                "up": {
+                    "idle": "Skill_Down_3_Idle",
+                    "attack": {
+                        "byAction": {
+                            "jessica-the-liberated/extra-bomb": {
+                                "body": "Skill_Down_3_Skill"
+                            },
+                            "jessica-the-liberated/s3-attack": {
+                                "body": "Skill_3_Loop",
+                                "end": "Skill_3_Idle"
+                            }
+                        }
+                    },
+                    "die": "Die"
+                }
             }
-        ],
+        },
         "skills": {
             "skchr_jesca2_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_jesca2_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_jesca2_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin",
                 "down": {
-                    "mode": 4,
+                    "mode": "S3[D]",
                     "begin": "Skill_Down_3_Begin"
                 }
             }
         }
     },
     "char_1036_fang2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die",
+                "transition": "Start_2",
                 "down": {
                     "idle": "Skill_2_Idle",
                     "attack": {
                         "body": "Skill_Down_2_Loop"
                     },
-                    "die": "Die"
+                    "die": "Die",
+                    "transition": "Start_2"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_fang2_1": {
                 "attack": {
@@ -477,40 +522,42 @@
                     "end": "Idle"
                 }
             },
-            "skchr_fang2_2": {}
+            "skchr_fang2_2": {
+                "mode": "S2"
+            }
         }
     },
     "char_1037_amiya3": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Loop",
                 "attack": {
                     "body": "Skill_1_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Loop",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_amiya3_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_amiya3_2": {
-                "mode": 2,
+                "mode": "S2",
                 "cast": [
                     {
                         "body": "Skill_2_Begin",
@@ -521,51 +568,51 @@
         }
     },
     "char_1038_whitw2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_whitw2_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_whitw2_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_whitw2_3": {
-                "mode": 3
+                "mode": "S3"
             }
         }
     },
     "char_1039_thorn2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -573,15 +620,16 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "stun": "Stun",
-                "die": "Die"
+                "die": "Die",
+                "transition": "Start_2"
             }
-        ],
+        },
         "skills": {
             "skchr_thorn2_1": {
                 "attack": {
@@ -598,7 +646,7 @@
                 ]
             },
             "skchr_thorn2_3": {
-                "base": 1,
+                "base": "S3",
                 "cast": [
                     {
                         "body": "Skill_3_Loop",
@@ -609,32 +657,32 @@
         }
     },
     "char_1040_blaze2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Reborn": {
                 "idle": "Revive_Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Loop",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_blaze2_1": {
                 "cast": [
@@ -644,37 +692,37 @@
                 ]
             },
             "skchr_blaze2_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_blaze2_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1042_phatm2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop_1"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Loop",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_phatm2_1": {
                 "attack": {
@@ -683,17 +731,17 @@
                 }
             },
             "skchr_phatm2_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_phatm2_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_1045_svash2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -716,14 +764,14 @@
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Combat"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_svash2_1": {
                 "cast": [
@@ -742,33 +790,33 @@
                 ]
             },
             "skchr_svash2_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1046_sbell2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack_A"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_sbell2_1": {
                 "cast": [
@@ -778,41 +826,42 @@
                 ]
             },
             "skchr_sbell2_2": {
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_sbell2_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1047_halo2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_halo2_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_halo2_2": {
                 "attack": {
@@ -821,41 +870,41 @@
                 }
             },
             "skchr_halo2_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_1051_headb2": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "s2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_headb2_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_headb2_2": {
-                "mode": 2,
+                "mode": "s2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_headb2_3": {
@@ -868,8 +917,8 @@
         }
     },
     "char_113_cqbw": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -877,7 +926,7 @@
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_cqbw_1": {
                 "cast": [
@@ -903,37 +952,37 @@
         }
     },
     "char_127_estell": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[2]": {},
             "skchr_estell_2": {}
         }
     },
     "char_129_bluep": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_bluep_1": {
                 "attack": {
@@ -941,27 +990,27 @@
                 }
             },
             "skchr_bluep_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_135_halo": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_halo_1": {
                 "attack": {
@@ -970,68 +1019,68 @@
                 }
             },
             "skchr_halo_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_140_whitew": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_whitew_1": {},
             "skchr_whitew_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_143_ghost": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[3]": {},
             "skchr_ghost_2": {}
         }
     },
     "char_150_snakek": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_def_up[2]": {},
             "skchr_snakek_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill_Loop",
@@ -1041,15 +1090,15 @@
         }
     },
     "char_171_bldsk": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_bldsk_1": {
                 "attack": {
@@ -1068,23 +1117,23 @@
         }
     },
     "char_174_slbell": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1-2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_slbell_1": {
-                "mode": 1,
+                "mode": "S1-2",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -1092,7 +1141,7 @@
                 }
             },
             "skchr_slbell_2": {
-                "mode": 1,
+                "mode": "S1-2",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -1102,22 +1151,22 @@
         }
     },
     "char_179_cgbird": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_heal_up[3]": {},
             "skchr_cgbird_2": {
@@ -1127,25 +1176,25 @@
                 }
             },
             "skchr_cgbird_3": {
-                "mode": 1
+                "mode": "S3"
             }
         }
     },
     "char_180_amgoat": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_amgoat_1": {},
             "skchr_amgoat_2": {
@@ -1155,7 +1204,7 @@
                 }
             },
             "skchr_amgoat_3": {
-                "mode": 1,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -1165,24 +1214,24 @@
         }
     },
     "char_183_skgoat": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[2]": {},
             "skchr_skgoat_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill_Loop",
@@ -1192,37 +1241,37 @@
         }
     },
     "char_185_frncat": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_frncat_1": {},
             "skchr_frncat_2": {}
         }
     },
     "char_188_helage": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Skill_3_Begin",
@@ -1231,7 +1280,7 @@
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_helage_1": {
                 "attack": {
@@ -1239,30 +1288,30 @@
                 }
             },
             "skchr_helage_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_helage_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_193_frostl": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_frostl_1": {
                 "attack": {
@@ -1270,13 +1319,13 @@
                 }
             },
             "skchr_frostl_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_194_leto": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -1290,7 +1339,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
@@ -1304,33 +1353,33 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_leto_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_195_glassb": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_glassb_1": {},
             "skchr_glassb_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -1340,42 +1389,42 @@
         }
     },
     "char_199_yak": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_yak_1": {},
             "skchr_yak_2": {}
         }
     },
     "char_2015_dusk": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill3_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_dusk_1": {
                 "attack": {
@@ -1384,7 +1433,7 @@
                 }
             },
             "skchr_dusk_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill2_Begin",
                     "body": "Skill2_Loop",
@@ -1392,31 +1441,41 @@
                 }
             },
             "skchr_dusk_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_2025_shu": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
+                "attack": {
+                    "byVariant": {
+                        "ATTACK": {
+                            "body": "Skill_3_Attack_1"
+                        },
+                        "HEAL": {
+                            "body": "Skill_3_Attack_2"
+                        }
+                    }
+                },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_shu_1": {
                 "attack": {
@@ -1425,52 +1484,52 @@
                 }
             },
             "skchr_shu_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_shu_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_2026_yu": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_yu_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_yu_2": {
-                "mode": 2,
+                "mode": "S2",
                 "cast": [
                     {
                         "body": "Skill_2"
@@ -1478,6 +1537,7 @@
                 ]
             },
             "skchr_yu_3": {
+                "mode": "S3",
                 "cast": [
                     {
                         "body": "Skill_3_Begin",
@@ -1488,20 +1548,20 @@
         }
     },
     "char_202_demkni": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_demkni_1": {
                 "attack": {
@@ -1517,7 +1577,7 @@
                 ]
             },
             "skchr_demkni_3": {
-                "mode": 1,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill_Loop",
@@ -1527,30 +1587,20 @@
         }
     },
     "char_206_gnosis": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
-                "idle": "Idle",
-                "attack": {},
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {},
-                "die": "Die"
-            },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_gnosis_1": {
                 "attack": {
@@ -1565,7 +1615,7 @@
                 ]
             },
             "skchr_gnosis_3": {
-                "mode": 3,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_4_Begin",
                     "body": "Skill_4_Loop",
@@ -1575,8 +1625,8 @@
         }
     },
     "char_208_melan": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Start",
@@ -1585,32 +1635,32 @@
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[1]": {}
         }
     },
     "char_218_cuttle": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill2_Idle",
                 "attack": {
                     "body": "Skill2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[3]": {},
             "skchr_cuttle_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill2_Begin"
             }
         },
@@ -1619,15 +1669,15 @@
         }
     },
     "char_219_meteo": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_meteo_1": {
                 "attack": {
@@ -1646,85 +1696,85 @@
         }
     },
     "char_237_gravel": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_gravel_1": {},
             "skchr_gravel_2": {}
         }
     },
     "char_249_mlyss": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mlyss_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_mlyss_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_mlyss_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_258_podego": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_podego_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_podego_2": {
                 "cast": [
@@ -1737,8 +1787,8 @@
         }
     },
     "char_263_skadi": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -1747,7 +1797,7 @@
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -1756,7 +1806,7 @@
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -1765,20 +1815,20 @@
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_skadi_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_skadi_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_264_f12yin": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -1795,21 +1845,21 @@
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_f12yin_1": {
                 "attack": {
@@ -1818,79 +1868,79 @@
                 }
             },
             "skchr_f12yin_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_f12yin_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_274_astesi": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_astesi_1": {},
             "skchr_astesi_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_291_aglina": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Disarmed": {
                 "idle": "Idle_Charge",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_aglina_1": {
-                "mode": 2
+                "mode": "S1"
             },
             "skchr_aglina_2": {
-                "base": 1,
-                "mode": 3,
+                "base": "Disarmed",
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill1_Begin",
                     "body": "Skill1_Loop",
@@ -1898,8 +1948,8 @@
                 }
             },
             "skchr_aglina_3": {
-                "base": 1,
-                "mode": 4,
+                "base": "Disarmed",
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill1_Begin",
                     "body": "Skill2_Loop",
@@ -1909,31 +1959,31 @@
         }
     },
     "char_293_thorns": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_2"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill2_2"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[3]": {},
             "skchr_thorns_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill1_1",
                     "body": "Skill1_2",
@@ -1941,13 +1991,13 @@
                 }
             },
             "skchr_thorns_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_308_swire": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -1968,7 +2018,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -1989,7 +2039,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -2010,33 +2060,33 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_swire_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_swire_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_311_mudrok": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_def_up[3]": {},
             "skchr_mudrok_2": {
@@ -2047,7 +2097,7 @@
                 ]
             },
             "skchr_mudrok_3": {
-                "mode": 1,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Sleep",
@@ -2057,52 +2107,52 @@
         }
     },
     "char_322_lmlee": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_lmlee_1": {},
             "skchr_lmlee_2": {
                 "begin": "Skill_2_Start"
             },
             "skchr_lmlee_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill_3_Start"
             }
         }
     },
     "char_325_bison": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_def_up[3]": {},
             "skchr_bison_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill",
@@ -2112,54 +2162,47 @@
         }
     },
     "char_328_cammou": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
-                "idle": "Idle",
-                "attack": {
-                    "body": "Attack"
-                },
-                "die": "Die"
-            },
-            {
+            "S2": {
                 "idle": "Skill2_Idle",
                 "attack": {
                     "body": "Skill2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[2]": {},
             "skchr_cammou_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill2_Begin"
             }
         }
     },
     "char_332_archet": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_archet_1": {
                 "attack": {
@@ -2174,61 +2217,61 @@
                 ]
             },
             "skchr_archet_3": {
-                "mode": 1
+                "mode": "S3"
             }
         }
     },
     "char_333_sidero": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_heal_self[3]": {},
             "skchr_sidero_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_337_utage": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_utage_1": {
-                "mode": 1,
+                "mode": "S1",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -2236,29 +2279,29 @@
                 }
             },
             "skchr_utage_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_341_sntlla": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_sntlla_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Begin",
                     "body": "Skill_Loop",
@@ -2268,32 +2311,32 @@
         }
     },
     "char_346_aosta": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_aosta_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_347_jaksel": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -2309,14 +2352,14 @@
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_jaksel_1": {
                 "attack": {
@@ -2325,7 +2368,7 @@
                 }
             },
             "skchr_jaksel_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_Start",
                 "channel": {
                     "body": "Skill_Idle",
@@ -2335,15 +2378,15 @@
         }
     },
     "char_350_surtr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
@@ -2357,14 +2400,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_surtr_1": {
                 "attack": {
@@ -2372,10 +2415,10 @@
                 }
             },
             "skchr_surtr_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_surtr_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         },
@@ -2384,67 +2427,67 @@
         }
     },
     "char_355_ethan": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_ethan_1": {
-                "base": 1
+                "base": "S1"
             },
             "skchr_ethan_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_358_lisa": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill2"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_lisa_1": {},
             "skchr_lisa_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_lisa_3": {
-                "mode": 2,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill3_Begin",
                     "body": "Skill3_Loop",
@@ -2457,8 +2500,8 @@
         }
     },
     "char_367_swllow": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -2467,14 +2510,14 @@
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_swllow_1": {
                 "attack": {
@@ -2482,14 +2525,14 @@
                 }
             },
             "skchr_swllow_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_381_bubble": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -2497,17 +2540,17 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_def_up[2]": {},
             "skchr_bubble_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_Start",
                     "body": "Skill_Loop",
@@ -2517,8 +2560,8 @@
         }
     },
     "char_391_rosmon": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -2535,7 +2578,7 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
@@ -2543,13 +2586,13 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun_Skill_3",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_rosmon_1": {
                 "attack": {
@@ -2558,10 +2601,10 @@
                 }
             },
             "skchr_rosmon_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_rosmon_3": {
-                "mode": 2,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_3_Begin",
                     "body": "Skill_3_Loop",
@@ -2571,15 +2614,15 @@
         }
     },
     "char_4009_irene": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_irene_1": {
                 "attack": {
@@ -2606,15 +2649,15 @@
         }
     },
     "char_400_weedy": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
@@ -2628,7 +2671,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_weedy_1": {
                 "attack": {
@@ -2636,7 +2679,7 @@
                 }
             },
             "skchr_weedy_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_weedy_3": {
@@ -2658,20 +2701,20 @@
         }
     },
     "char_4010_etlchi": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "variants": [
@@ -2685,7 +2728,7 @@
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_etlchi_1": {
                 "attack": {
@@ -2693,7 +2736,7 @@
                 }
             },
             "skchr_etlchi_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
@@ -2701,60 +2744,60 @@
                 }
             },
             "skchr_etlchi_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4013_kjera": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_atk_up[3]": {},
             "skchr_kjera_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_Begin"
             }
         }
     },
     "char_4016_kazema": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Stand": {
                 "idle": "Idle_B",
                 "attack": {
                     "body": "Attack_B"
                 },
                 "die": "Die_B"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill2"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_kazema_1": {
                 "attack": {
@@ -2762,34 +2805,34 @@
                 }
             },
             "skchr_kazema_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_4026_vulpis": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3_Down": {
                 "idle": "Skill_Down_3_Idle",
                 "attack": {
                     "body": "Skill_Down_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_vulpis_1": {
                 "attack": {
@@ -2806,35 +2849,37 @@
                 ]
             },
             "skchr_vulpis_3": {
+                "mode": "S3",
                 "begin": "Skill_3_Begin",
                 "down": {
+                    "mode": "S3_Down",
                     "begin": "Skill_Down_3_Begin"
                 }
             }
         }
     },
     "char_4027_heyak": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_heyak_1": {
                 "attack": {
@@ -2843,7 +2888,7 @@
                 }
             },
             "skchr_heyak_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
@@ -2851,21 +2896,21 @@
                 }
             },
             "skchr_heyak_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4031_liesel": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_liesel_1": {
                 "attack": {
@@ -2884,8 +2929,8 @@
         }
     },
     "char_4037_demetr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -2899,14 +2944,14 @@
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "variants": [
@@ -2920,7 +2965,7 @@
                 },
                 "die": "Die"
             },
-            {
+            "S3_Resapwn": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "variants": [
@@ -2932,14 +2977,16 @@
                         }
                     ]
                 },
-                "die": "Die"
+                "die": "Die",
+                "transition": "Skill_3_ReStart_End"
             },
-            {
+            "S3_Restore": {
                 "idle": "Idle",
                 "attack": {},
-                "die": "Die"
+                "die": "Die",
+                "transition": "Skill_3_Back"
             }
-        ],
+        },
         "skills": {
             "skchr_demetr_1": {
                 "attack": {
@@ -2947,26 +2994,30 @@
                 }
             },
             "skchr_demetr_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_demetr_3": {
-                "base": 2,
-                "mode": 3,
+                "base": "S3",
+                "mode": "S3_Resapwn",
                 "begin": "Skill_3_Begin"
             }
+        },
+        "transitions": {
+            "FLIGHT": "Skill_3_ReStart_Begin",
+            "RETURN": "Skill_3_ReStart_Begin"
         }
     },
     "char_4041_chnut": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill2_Idle",
                 "idleOnce": true,
                 "attack": {
@@ -2982,7 +3033,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2(Down)": {
                 "idle": "Skill2_Down_Idle",
                 "attack": {
                     "body": "Skill2_Attack"
@@ -2996,7 +3047,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_chnut_1": {
                 "cast": [
@@ -3007,30 +3058,30 @@
                 ]
             },
             "skchr_chnut_2": {
-                "mode": 1,
+                "mode": "S2",
                 "down": {
-                    "mode": 2
+                    "mode": "S2(Down)"
                 }
             }
         }
     },
     "char_4042_lumen": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_lumen_1": {
                 "attack": {
@@ -3047,38 +3098,38 @@
                 ]
             },
             "skchr_lumen_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4046_ebnhlz": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3_A"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_ebnhlz_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_ebnhlz_2": {
@@ -3088,58 +3139,64 @@
                 }
             },
             "skchr_ebnhlz_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_4047_pianst": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Empty": {
                 "idle": "Idle",
-                "attack": {},
+                "attack": {
+                    "byAction": {
+                        "czerny/final-attack": {
+                            "body": "Skill_2_End"
+                        }
+                    }
+                },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_pianst_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_pianst_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_4054_malist": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {},
             "skchr_malist_2": {
@@ -3150,8 +3207,8 @@
         }
     },
     "char_4055_bgsnow": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -3169,7 +3226,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -3183,7 +3240,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
@@ -3197,10 +3254,10 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_bgsnow_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_bgsnow_2": {
@@ -3218,35 +3275,35 @@
                 }
             },
             "skchr_bgsnow_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4058_pepe": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop_A"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_pepe_1": {
                 "attack": {
@@ -3254,64 +3311,64 @@
                 }
             },
             "skchr_pepe_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_pepe_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4064_mlynar": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Idle_2"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mlynar_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Start"
             },
             "skchr_mlynar_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Start"
             },
             "skchr_mlynar_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Start"
             }
         }
     },
     "char_4065_judge": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -3325,14 +3382,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1_Charge": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack"
@@ -3346,12 +3403,12 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_judge_1": {
                 "attack": {
@@ -3366,7 +3423,7 @@
                 }
             },
             "skchr_judge_2": {
-                "mode": 3,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
@@ -3374,28 +3431,28 @@
                 }
             },
             "skchr_judge_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4066_highmo": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_highmo_1": {
                 "attack": {
@@ -3404,55 +3461,57 @@
                 }
             },
             "skchr_highmo_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4072_ironmn": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_ironmn_1": {
-                "mode": 1
+                "mode": "S1"
             },
-            "skchr_ironmn_2": {},
+            "skchr_ironmn_2": {
+                "mode": "S2"
+            },
             "skchr_ironmn_3": {
-                "mode": 3
+                "mode": "S3"
             }
         }
     },
     "char_4078_bdhkgt": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -3466,7 +3525,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -3480,25 +3539,25 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Skill_2_Die"
             }
-        ],
+        },
         "skills": {
             "skchr_bdhkgt_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_bdhkgt_2": {
-                "mode": 2,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
                     "end": "Skill_2_End"
                 },
                 "down": {
-                    "mode": 2,
+                    "mode": "S2",
                     "channel": {
                         "begin": "Skill_Down_2_Begin",
                         "body": "Skill_Down_2_Loop",
@@ -3509,29 +3568,29 @@
         }
     },
     "char_4082_qiubai": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_qiubai_1": {
                 "attack": {
@@ -3539,7 +3598,7 @@
                 }
             },
             "skchr_qiubai_2": {
-                "mode": 1,
+                "mode": "S2",
                 "cast": [
                     {
                         "body": "Skill_2"
@@ -3547,27 +3606,27 @@
                 ]
             },
             "skchr_qiubai_3": {
-                "mode": 2
+                "mode": "S3"
             }
         }
     },
     "char_4088_hodrer": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
@@ -3581,7 +3640,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_hodrer_1": {
                 "attack": {
@@ -3590,18 +3649,18 @@
                 }
             },
             "skchr_hodrer_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_hodrer_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4098_vvana": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -3615,7 +3674,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Attack"
@@ -3629,14 +3688,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3_1": {
                 "idle": "Skill_3_Idle_A",
                 "attack": {
                     "body": "Skill_3_Attack_A"
@@ -3650,18 +3709,38 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3_2": {
                 "idle": "Skill_3_Idle_B",
                 "attack": {
                     "body": "Skill_3_Attack_B"
                 },
-                "die": "Die"
+                "die": "Die",
+                "begin": "Skill_3_Begin_B"
             }
-        ],
+        },
         "skills": {
-            "skchr_vvana_1": {},
+            "skchr_vvana_1": {
+                "attack": {
+                    "body": "Attack"
+                },
+                "attackByMode": {
+                    "S1": {
+                        "body": "Skill_1_Attack"
+                    }
+                },
+                "down": {
+                    "attack": {
+                        "body": "Attack_Down"
+                    },
+                    "attackByMode": {
+                        "S1": {
+                            "body": "Skill_1_Attack"
+                        }
+                    }
+                }
+            },
             "skchr_vvana_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_vvana_3": {
@@ -3670,46 +3749,40 @@
         }
     },
     "char_4114_harold": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_heal_up[3]": {},
             "skchr_harold_2": {
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4116_blkkgt": {
-        "modes": [
-            {
-                "idle": "Idle",
-                "attack": {
-                    "body": "Attack"
-                },
-                "die": "Die"
-            },
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_blkkgt_1": {
                 "attack": {
@@ -3744,55 +3817,55 @@
         }
     },
     "char_4133_logos": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_1"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3_End": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3_End"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_logos_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_logos_2": {
-                "mode": 2,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
                     "end": "Skill_2_End"
                 },
                 "down": {
-                    "mode": 2,
+                    "mode": "S2",
                     "channel": {
                         "begin": "Skill_Down_2_Begin",
                         "body": "Skill_Down_2_Loop",
@@ -3801,41 +3874,41 @@
                 }
             },
             "skchr_logos_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4134_cetsyr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Loop",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {},
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_cetsyr_1": {
-                "mode": 1,
+                "mode": "S1",
                 "channel": {
                     "begin": "Skill_1_Begin",
                     "body": "Skill_1_Loop",
@@ -3843,10 +3916,10 @@
                 }
             },
             "skchr_cetsyr_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_cetsyr_3": {
-                "mode": 3,
+                "mode": "S3",
                 "channel": {
                     "begin": "Skill_3_Begin",
                     "body": "Skill_3_Loop",
@@ -3856,8 +3929,8 @@
         }
     },
     "char_4137_udflow": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -3871,7 +3944,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -3885,7 +3958,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2_Down": {
                 "idle": "Skill_Down_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -3899,34 +3972,34 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_udflow_1": {},
             "skchr_udflow_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin",
                 "down": {
-                    "mode": 2,
+                    "mode": "S2_Down",
                     "begin": "Skill_Down_2_Begin"
                 }
             }
         }
     },
     "char_4139_papyrs": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_papyrs_1": {
                 "attack": {
@@ -3935,7 +4008,7 @@
                 }
             },
             "skchr_papyrs_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop"
@@ -3944,41 +4017,42 @@
         }
     },
     "char_4145_ulpia": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Skill_2_Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3_Respawn_A": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3_Restore": {
                 "idle": "Idle",
                 "attack": {},
-                "die": "Die"
+                "die": "Die",
+                "transition": "Skill_3_Back"
             }
-        ],
+        },
         "skills": {
             "skchr_ulpia_1": {
                 "channel": {
@@ -3995,18 +4069,18 @@
                 }
             },
             "skchr_ulpia_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_ulpia_3": {
-                "base": 2,
+                "base": "S3",
                 "cast": [
                     {
                         "body": "Skill_3_Begin"
                     }
                 ],
                 "down": {
-                    "base": 2,
+                    "base": "S3",
                     "cast": [
                         {
                             "body": "Skill_3_Begin_Down"
@@ -4014,35 +4088,38 @@
                     ]
                 }
             }
+        },
+        "transitions": {
+            "RETURN": "Skill_3_End"
         }
     },
     "char_4146_nymph": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_nymph_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_nymph_2": {
                 "cast": [
@@ -4053,28 +4130,28 @@
                 ]
             },
             "skchr_nymph_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4147_mitm": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "Skill": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mitm_1": {
                 "cast": [
@@ -4084,21 +4161,21 @@
                 ]
             },
             "skchr_mitm_2": {
-                "mode": 1,
+                "mode": "Skill",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4151_tinman": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_tinman_1": {
                 "attack": {
@@ -4117,52 +4194,54 @@
         }
     },
     "char_4162_cathy": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Loop",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
-            "skchr_cathy_1": {},
+            "skchr_cathy_1": {
+                "base": "S1"
+            },
             "skchr_cathy_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4163_rosesa": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_rosesa_1": {
                 "attack": {
@@ -4171,28 +4250,28 @@
                 }
             },
             "skchr_rosesa_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4165_ctrail": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1_TakeOff": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_Begin"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
@@ -4206,21 +4285,21 @@
                     "die": "Skill_Die"
                 }
             },
-            {
+            "S1_Landing": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_End"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S2_TakeOff": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2_Begin"
                 },
                 "die": "Skill_2_Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -4234,34 +4313,34 @@
                     "die": "Skill_2_Die"
                 }
             },
-            {
+            "S2_Landing": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_End"
                 },
                 "die": "Skill_2_Die"
             },
-            {
+            "Default_S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_ctrail_1": {
-                "base": 7,
-                "mode": 1
+                "base": "Default_S1",
+                "mode": "S1_TakeOff"
             },
             "skchr_ctrail_2": {
-                "mode": 4
+                "mode": "S2_TakeOff"
             }
         }
     },
     "char_4166_varkis": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -4275,14 +4354,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_varkis_1": {
                 "attack": {
@@ -4291,28 +4370,28 @@
                 }
             },
             "skchr_varkis_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4169_caledo": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_caledo_1": {
                 "attack": {
@@ -4321,28 +4400,28 @@
                 }
             },
             "skchr_caledo_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_416_zumama": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -4356,14 +4435,14 @@
                     "die": "Skill_2_Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_zumama_1": {},
             "skchr_zumama_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_zumama_3": {
-                "mode": 2,
+                "mode": "S3",
                 "cast": [
                     {
                         "body": "Skill_2_Begin"
@@ -4373,8 +4452,8 @@
         }
     },
     "char_4177_brigid": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -4388,7 +4467,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -4402,7 +4481,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_brigid_1": {
                 "attack": {
@@ -4417,49 +4496,51 @@
                 }
             },
             "skchr_brigid_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_4179_monstr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3_Restore": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
-                "die": "Die"
+                "die": "Die",
+                "transition": "Skill_3_Back"
             },
-            {
+            "S3_Reborn": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "stun": "Die",
-                "die": "Skill_3_End"
+                "die": "Skill_3_End",
+                "transition": "Skill_3_ReStart"
             }
-        ],
+        },
         "skills": {
             "skchr_monstr_1": {
                 "attack": {
@@ -4468,11 +4549,11 @@
                 }
             },
             "skchr_monstr_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_monstr_3": {
-                "base": 2,
+                "base": "S3",
                 "cast": [
                     {
                         "body": "Skill_3_Begin"
@@ -4482,8 +4563,8 @@
         }
     },
     "char_4193_lemuen": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -4499,7 +4580,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -4513,63 +4594,99 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
-                "die": "Die"
+                "attack": {
+                    "byVariant": {
+                        "AIM": {
+                            "begin": "Skill_2_Begin",
+                            "body": "Skill_2_Idle",
+                            "end": "Skill_2_End",
+                            "channel": true,
+                            "endOnRelease": true
+                        },
+                        "NORMAL": {
+                            "begin": "Attack_Begin",
+                            "body": "Attack_Loop"
+                        }
+                    }
+                },
+                "die": "Die",
+                "down": {
+                    "idle": "Idle",
+                    "attack": {
+                        "byVariant": {
+                            "AIM": {
+                                "begin": "Skill_2_Begin",
+                                "body": "Skill_2_Idle",
+                                "end": "Skill_2_End",
+                                "channel": true,
+                                "endOnRelease": true
+                            },
+                            "NORMAL": {
+                                "begin": "Attack_Down_Begin",
+                                "body": "Attack_Down_Loop"
+                            }
+                        }
+                    },
+                    "die": "Die"
+                }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3_End": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3_End"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_lemuen_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_lemuen_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_lemuen_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4198_christ": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
-            "skchr_christ_1": {},
+            "skchr_christ_1": {
+                "mode": "S1"
+            },
             "skchr_christ_2": {
-                "mode": 2,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill_2_Begin",
                     "body": "Skill_2_Loop",
@@ -4579,54 +4696,54 @@
         }
     },
     "char_4202_haruka": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop_A"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_haruka_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_Begin"
             },
             "skchr_haruka_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_haruka_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4203_kichi": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -4640,7 +4757,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -4654,7 +4771,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -4668,40 +4785,40 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_kichi_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_kichi_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4204_mantra": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Loop",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mantra_1": {
                 "attack": {
@@ -4710,53 +4827,73 @@
                 }
             },
             "skchr_mantra_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin",
                 "channel": {
                     "body": "Skill_2_Loop"
                 }
             },
             "skchr_mantra_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4207_branch": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
+                "attack": {
+                    "byAction": {
+                        "branch/s2-opening": {
+                            "body": "Skill_2_Begin"
+                        },
+                        "branch/s2-group": {
+                            "body": "Skill_2_Loop"
+                        }
+                    }
+                },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_branch_1": {},
             "skchr_branch_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_420_flamtl": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_2_Idle",
+                "attack": {
+                    "byVariant": {
+                        "COUNTER": {
+                            "body": "Skill_2_Attack_2"
+                        },
+                        "ATTACK": {
+                            "body": "Skill_2_Loop"
+                        }
+                    }
+                },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_flamtl_1": {},
             "skchr_flamtl_2": {
@@ -4767,18 +4904,60 @@
                 ]
             },
             "skchr_flamtl_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4211_snhunt": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
-                "die": "Die"
+                "attack": {
+                    "byVariant": {
+                        "ATTACK": {
+                            "begin": "Attack_Begin",
+                            "body": "Attack_Loop"
+                        },
+                        "RELOAD_ATTACK": {
+                            "begin": "Reload_Break",
+                            "body": "Attack_Loop"
+                        },
+                        "RELOAD": {
+                            "begin": "Reload_Begin",
+                            "body": "Reload_Loop"
+                        },
+                        "RELOAD_NEXT": {
+                            "body": "Reload_Loop"
+                        }
+                    }
+                },
+                "die": "Die",
+                "down": {
+                    "idle": "Idle",
+                    "attack": {
+                        "byVariant": {
+                            "ATTACK": {
+                                "begin": "Attack_Down_Begin",
+                                "body": "Attack_Down_Loop"
+                            },
+                            "RELOAD_ATTACK": {
+                                "begin": "Reload_Down_Break",
+                                "body": "Attack_Down_Loop"
+                            },
+                            "RELOAD": {
+                                "begin": "Reload_Down_Begin",
+                                "body": "Reload_Down_Loop"
+                            },
+                            "RELOAD_NEXT": {
+                                "body": "Reload_Down_Loop"
+                            }
+                        }
+                    },
+                    "die": "Die"
+                }
             }
-        ],
+        },
         "skills": {
             "skchr_snhunt_1": {
                 "attack": {
@@ -4805,84 +4984,84 @@
         }
     },
     "char_4222_taraxa": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1_FlyStart": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1_Begin"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S1_FlyLoop": {
                 "idle": "Skill_1_Loop",
                 "attack": {},
                 "die": "Skill_Die"
             },
-            {
+            "S1_FlyEnd": {
                 "idle": "Skill_1_Loop",
                 "attack": {
                     "body": "Skill_1_End"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S2_FlyStart": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2_Begin"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S2_FlyLoop": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Skill_Die"
             },
-            {
+            "S2_FlyEnd": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_End"
                 },
                 "die": "Skill_Die"
             }
-        ],
+        },
         "skills": {
             "skchr_taraxa_1": {
-                "mode": 1
+                "mode": "S1_FlyStart"
             },
             "skchr_taraxa_2": {
-                "mode": 4
+                "mode": "S2_FlyStart"
             }
         }
     },
     "char_4224_turdus": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_turdus_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_turdus_2": {
@@ -4896,54 +5075,54 @@
         }
     },
     "char_4226_veen": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Attack"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_veen_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_1_Begin"
             },
             "skchr_veen_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             },
             "skchr_veen_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4228_closur": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -4959,56 +5138,58 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die",
                 "down": {
-                    "idle": "Skill_2_Idle",
+                    "idle": "Skill_Down_2_Idle",
                     "attack": {
-                        "body": "Skill_Down_2_Loop",
-                        "end": "Skill_Down_2_Idle"
+                        "body": "Skill_Down_2_Loop"
                     },
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die",
                 "down": {
-                    "idle": "Skill_3_Idle",
+                    "idle": "Skill_Down_3_Idle",
                     "attack": {
-                        "body": "Skill_Down_3_Loop",
-                        "end": "Skill_Down_3_Idle"
+                        "body": "Skill_Down_3_Loop"
                     },
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_closur_1": {},
             "skchr_closur_2": {
+                "mode": "S2",
                 "begin": "Skill_2_Begin",
                 "down": {
+                    "mode": "S2",
                     "begin": "Skill_Down_2_Begin"
                 }
             },
             "skchr_closur_3": {
+                "mode": "S3",
                 "begin": "Skill_3_Begin",
                 "down": {
+                    "mode": "S3",
                     "begin": "Skill_Down_3_Begin"
                 }
             }
         }
     },
     "char_422_aurora": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5016,7 +5197,7 @@
                 "stun": "Die",
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
@@ -5024,7 +5205,7 @@
                 "stun": "Die",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -5032,21 +5213,21 @@
                 "stun": "Die",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_aurora_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_Begin"
             },
             "skchr_aurora_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin"
             }
         }
     },
     "char_4230_mcnist": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_A"
@@ -5060,7 +5241,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
@@ -5074,84 +5255,84 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2_Down": {
                 "idle": "Skill_Down_2_Idle",
                 "attack": {
                     "body": "Skill_Down_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mcnist_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_mcnist_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_Begin",
                 "down": {
-                    "mode": 3,
+                    "mode": "S2_Down",
                     "begin": "Skill_Down_2_Begin"
                 }
             },
             "skchr_mcnist_3": {
-                "mode": 4,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4231_clemnt": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2[Down]": {
                 "idle": "Skill_Down_2_Idle",
                 "attack": {
                     "body": "Skill_Down_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3[Down]": {
                 "idle": "Skill_Down_3_Idle",
                 "attack": {
                     "body": "Skill_Down_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_clemnt_1": {
                 "attack": {
@@ -5159,26 +5340,26 @@
                 }
             },
             "skchr_clemnt_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Begin",
                 "down": {
-                    "mode": 2,
+                    "mode": "S2[Down]",
                     "begin": "Skill_Down_2_Begin"
                 }
             },
             "skchr_clemnt_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill_3_Begin",
                 "down": {
-                    "mode": 4,
+                    "mode": "S3[Down]",
                     "begin": "Skill_Down_3_Begin"
                 }
             }
         }
     },
     "char_4232_hbound": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5192,7 +5373,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_hbound_1": {
                 "cast": [
@@ -5213,8 +5394,8 @@
         }
     },
     "char_423_blemsh": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5228,7 +5409,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5242,28 +5423,14 @@
                     "die": "Die"
                 }
             },
-            {
-                "idle": "Idle",
-                "attack": {
-                    "body": "Attack"
-                },
-                "die": "Die",
-                "down": {
-                    "idle": "Idle",
-                    "attack": {
-                        "body": "Attack_Down"
-                    },
-                    "die": "Die"
-                }
-            },
-            {
+            "S3": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_3"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_blemsh_1": {
                 "attack": {
@@ -5272,7 +5439,7 @@
                 }
             },
             "skchr_blemsh_2": {
-                "mode": 2,
+                "mode": "S2",
                 "cast": [
                     {
                         "body": "Skill_2"
@@ -5280,13 +5447,13 @@
                 ]
             },
             "skchr_blemsh_3": {
-                "mode": 3
+                "mode": "S3"
             }
         }
     },
     "char_4244_tocka": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -5304,14 +5471,14 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Idle",
                 "attack": {
                     "body": "Skill_3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_tocka_1": {
                 "cast": [
@@ -5328,14 +5495,14 @@
                 ]
             },
             "skchr_tocka_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill_3_Begin"
             }
         }
     },
     "char_4245_alga": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5349,7 +5516,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "Skill2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
@@ -5363,7 +5530,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_alga_1": {
                 "attack": {
@@ -5378,25 +5545,25 @@
                 }
             },
             "skchr_alga_2": {
-                "mode": 1
+                "mode": "Skill2"
             }
         }
     },
     "char_4247_oxi": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S3NoAttack": {
                 "idle": "Skill_3_Loop",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_oxi_1": {
                 "cast": [
@@ -5413,60 +5580,60 @@
                 ]
             },
             "skchr_oxi_3": {
-                "mode": 1
+                "mode": "S3NoAttack"
             }
         }
     },
     "char_426_billro": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {},
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S1_Enhance": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2_Enhance": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S3_Enhance": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_billro_1": {},
             "skchr_billro_2": {},
@@ -5474,8 +5641,8 @@
         }
     },
     "char_427_vigil": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "begin": "Attack_Begin",
@@ -5493,11 +5660,27 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill3_Idle",
+                "attack": {
+                    "byVariant": {
+                        "A": {
+                            "body": "Skill3_Attack_A",
+                            "end": "Skill3_ABC_Idle_Into"
+                        },
+                        "B": {
+                            "body": "Skill3_Attack_B",
+                            "end": "Skill3_ABC_Idle_Into"
+                        },
+                        "C": {
+                            "body": "Skill3_Attack_C",
+                            "end": "Skill3_ABC_Idle_Into"
+                        }
+                    }
+                },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_vigil_1": {
                 "attack": {
@@ -5510,14 +5693,14 @@
                 }
             },
             "skchr_vigil_3": {
-                "mode": 1,
+                "mode": "S3",
                 "begin": "Skill3_Begin"
             }
         }
     },
     "char_430_fartth": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_Loop"
@@ -5531,7 +5714,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_Loop"
@@ -5545,7 +5728,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack_Loop"
@@ -5559,58 +5742,51 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill3_Idle",
                 "attack": {
                     "body": "Skill3_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_quickattack[3]": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_fartth_2": {
-                "mode": 2
+                "mode": "S2"
             },
             "skchr_fartth_3": {
-                "mode": 3,
+                "mode": "S3",
                 "begin": "Skill3_Begin"
             }
         }
     },
     "char_437_mizuki": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
-                "idle": "Idle",
-                "attack": {
-                    "body": "Attack"
-                },
-                "die": "Die"
-            },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_1"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_mizuki_1": {
                 "attack": {
@@ -5619,51 +5795,24 @@
                 }
             },
             "skchr_mizuki_2": {
-                "mode": 2
+                "mode": "S1"
             },
             "skchr_mizuki_3": {
-                "mode": 3,
+                "mode": "S2",
                 "begin": "Skill_2_Start"
             }
         }
     },
     "char_469_indigo": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {
-                    "body": "Attack"
-                },
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {},
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {},
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {},
-                "die": "Die"
-            },
-            {
-                "idle": "Idle",
-                "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_indigo_1": {
                 "channel": {
@@ -5682,22 +5831,22 @@
         }
     },
     "char_472_pasngr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill2_Idle",
                 "attack": {
                     "body": "Skill2"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_pasngr_1": {
                 "attack": {
@@ -5706,7 +5855,7 @@
                 }
             },
             "skchr_pasngr_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_pasngr_3": {
                 "cast": [
@@ -5719,15 +5868,15 @@
         }
     },
     "char_474_glady": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "begin": "Skill_2_Begin",
@@ -5737,12 +5886,12 @@
                 },
                 "die": "Die"
             },
-            {
+            "S3": {
                 "idle": "Skill_3_Chant",
                 "attack": {},
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_glady_1": {
                 "channel": {
@@ -5752,11 +5901,11 @@
                 }
             },
             "skchr_glady_2": {
-                "mode": 1,
+                "mode": "S2",
                 "begin": "Skill_2_Startup"
             },
             "skchr_glady_3": {
-                "mode": 2,
+                "mode": "S3",
                 "cast": [
                     {
                         "body": "Skill_3_Startup"
@@ -5766,26 +5915,26 @@
         }
     },
     "char_484_robrta": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Skill2_Die"
             }
-        ],
+        },
         "skills": {
             "skchr_robrta_1": {},
             "skchr_robrta_2": {
-                "mode": 1,
+                "mode": "S2",
                 "channel": {
                     "begin": "Skill2_Begin",
                     "body": "Skill2_Loop",
@@ -5795,8 +5944,8 @@
         }
     },
     "char_485_pallas": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5810,7 +5959,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_02"
@@ -5824,7 +5973,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S3": {
                 "idle": "Skill_03_Idle",
                 "attack": {
                     "body": "Skill_03_Loop"
@@ -5838,7 +5987,7 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_pallas_1": {
                 "attack": {
@@ -5853,76 +6002,76 @@
                 }
             },
             "skchr_pallas_2": {
-                "mode": 1
+                "mode": "S2"
             },
             "skchr_pallas_3": {
-                "mode": 2,
+                "mode": "S3",
                 "begin": "Skill_03_Begin"
             }
         }
     },
     "char_488_buildr": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skcom_charge_cost[3]": {},
             "skchr_buildr_2": {
-                "mode": 1
+                "mode": "S2"
             }
         }
     },
     "char_492_quercu": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
                 },
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
                 },
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_2_Idle",
                 "attack": {
                     "body": "Skill_2_Loop"
                 },
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_quercu_1": {
-                "mode": 1,
+                "mode": "S1",
                 "begin": "Skill_begin"
             },
             "skchr_quercu_2": {
-                "mode": 2,
+                "mode": "S2",
                 "begin": "Skill_2_begin"
             }
         }
     },
     "char_496_wildmn": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5936,7 +6085,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S1": {
                 "idle": "Skill_1_Idle",
                 "attack": {
                     "body": "Skill_1_Loop"
@@ -5950,7 +6099,7 @@
                     "die": "Die"
                 }
             },
-            {
+            "S2": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill_2"
@@ -5964,19 +6113,19 @@
                     "die": "Die"
                 }
             }
-        ],
+        },
         "skills": {
             "skchr_wildmn_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_wildmn_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_499_kaitou": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5984,7 +6133,7 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -5992,7 +6141,7 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "S2": {
                 "idle": "Skill_Idle",
                 "attack": {
                     "body": "Skill_Loop"
@@ -6000,19 +6149,19 @@
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
             "skchr_kaitou_1": {
-                "mode": 1
+                "mode": "S1"
             },
             "skchr_kaitou_2": {
-                "mode": 2
+                "mode": "S2"
             }
         }
     },
     "char_618_acrbot": {
-        "modes": [
-            {
+        "modes": {
+            "Default": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Attack"
@@ -6020,7 +6169,7 @@
                 "stun": "Stun",
                 "die": "Die"
             },
-            {
+            "Sk1": {
                 "idle": "Idle",
                 "attack": {
                     "body": "Skill"
@@ -6028,9 +6177,11 @@
                 "stun": "Stun",
                 "die": "Die"
             }
-        ],
+        },
         "skills": {
-            "skchr_acrbot_1": {}
+            "skchr_acrbot_1": {
+                "mode": "Sk1"
+            }
         }
     }
 }

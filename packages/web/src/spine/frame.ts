@@ -6,6 +6,7 @@ export interface SpineUnitFrame {
     readonly mode?: string | null;
     readonly skillId?: string | null;
     readonly skillStage?: number;
+    readonly pendingAttack?: { readonly actionId: string; readonly variant: string };
     readonly attackIntervalSeconds: number | null;
     /** Zero-based index in the local asset manifest, when known by the caller. */
     readonly skillSlot: number | null;
@@ -18,7 +19,7 @@ interface CueTiming {
     readonly timeSeconds: number;
 }
 
-interface ActionStartCue {
+export interface ActionStartCue {
     readonly actionId?: string;
     readonly mode?: string | null;
     readonly variant?: string | null;
@@ -32,6 +33,7 @@ export type SpineCue = CueTiming &
         | {
               readonly type:
                   | "DEPLOYED"
+                  | "ACTION_RELEASED"
                   | "ACTION_CANCELLED"
                   | "ACTION_FINISHED"
                   | "SKILL_STARTUP_STARTED"

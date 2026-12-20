@@ -272,6 +272,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                             ? (unit.skill?.startup ?? false)
                             : firstStartupCue.type === "SKILL_STARTUP_ENDED",
                         metadata.get(unit.key)?.skillStage,
+                        metadata.get(unit.key)?.pendingAttack,
                     );
                 }
                 if (entry.animation !== null && entry.pending.length > 0) {

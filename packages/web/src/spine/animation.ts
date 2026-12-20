@@ -1,5 +1,5 @@
 import type { UnitView } from "../scene/index.js";
-import { enemyMode, resolveBindings, resolveEnemyAction, type AttackBinding } from "./bindings.js";
+import { transition, resolveAction, resolveBindings, type AttackBinding } from "./bindings.js";
 import type { SpineCue, SpineUnitFrame } from "./frame.js";
 import type { SpineActor } from "./runtime.js";
 import type { SpineAnimation, SpineAnimationSequence, SpineAnimations } from "./resources.js";
@@ -12,6 +12,7 @@ type Playback =
     | "rest"
     | "attackBegin"
     | "attack"
+    | "actionBegin"
     | "action"
     | "skill"
     | "startup"
@@ -65,7 +66,10 @@ export class ActorAnimation {
     }
 
     private get unitMode() {
-        return this.skillActive ? this.bindings?.active : this.bindings?.base;
+        return (
+            this.bindings?.current ??
+            (this.skillActive ? this.bindings?.active : this.bindings?.base)
+        );
     }
 
     private get opening() {
@@ -73,7 +77,7 @@ export class ActorAnimation {
             return this.legacySkill.begin;
         }
         const skill = this.bindings.skill;
-        return skill?.begin ?? skill?.channel?.begin;
+        return this.bindings.current?.begin ?? skill?.begin ?? skill?.channel?.begin;
     }
 
     settle(unit: UnitView, frame: SpineUnitFrame | undefined): void {
@@ -91,10 +95,17 @@ export class ActorAnimation {
         }
     }
 
-    reset(skillActive: boolean, skillStartup = false, stage = 0): void {
+    reset(
+        skillActive: boolean,
+        skillStartup = false,
+        stage = 0,
+        pending?: SpineUnitFrame["pendingAttack"],
+    ): void {
         this.attacks = 0;
         this.firstLaunch = null;
-        this.strike = undefined;
+        const strike =
+            pending && this.bindings && resolveAction(this.bindings, skillActive, pending);
+        this.strike = strike && !("variants" in strike) ? strike : undefined;
         this.deferred = undefined;
         this.stage = stage;
         this.skillActive = skillActive;
@@ -115,9 +126,17 @@ export class ActorAnimation {
                 this.play(sequence(this.roles.deploy).loop, "deploy");
                 break;
             case "MODE_TRANSITION":
-                if (this.bindings?.enemy) {
-                    const mode = enemyMode(this.bindings.enemy, cue.mode, this.bindings.direction);
-                    this.play(mode?.transition, "skill");
+                if (this.bindings) {
+                    this.play(transition(this.bindings, cue.mode), "skill");
+                }
+                break;
+            case "ACTION_RELEASED":
+                if (this.strike?.endOnRelease) {
+                    const { end } = this.strike;
+                    this.strike = undefined;
+                    if (!this.play(end, "skill")) {
+                        this.rest();
+                    }
                 }
                 break;
             case "ACTION_STARTED":
@@ -150,6 +169,7 @@ export class ActorAnimation {
                 if (
                     this.mode === "attack" ||
                     this.mode === "attackBegin" ||
+                    this.mode === "actionBegin" ||
                     this.mode === "rest" ||
                     (this.mode === "action" && cue.type === "ACTION_CANCELLED")
                 ) {
@@ -213,7 +233,7 @@ export class ActorAnimation {
         const consumed = Math.max(0, this.remaining);
         this.actor.advance(consumed);
         this.remaining = 0;
-        if (this.mode === "transition" && this.deferred) {
+        if ((this.mode === "transition" || this.mode === "actionBegin") && this.deferred) {
             const { factor, elapsed } = this.deferred;
             this.deferred = undefined;
             if (this.play(this.strike?.body, "attack", factor, elapsed)) {
@@ -297,15 +317,7 @@ export class ActorAnimation {
             }
         }
         const binding = this.bindings;
-        const attackBinding = binding?.enemy
-            ? resolveEnemyAction(
-                  binding.enemy,
-                  cue.mode === undefined ? binding.mode : cue.mode,
-                  binding.direction,
-                  cue.actionId,
-                  cue.variant,
-              )
-            : (skill?.attack ?? this.unitMode?.attack);
+        const attackBinding = binding && resolveAction(binding, this.skillActive, cue);
         const strike =
             attackBinding && "variants" in attackBinding
                 ? attackBinding.variants[this.attackIndex % attackBinding.variants.length]
@@ -319,7 +331,11 @@ export class ActorAnimation {
                 return;
             }
             if (cue.type === "ACTION_STARTED") {
-                this.play(strike.body, "action", cue.timeFactor);
+                if (this.play(strike.begin, "actionBegin", cue.timeFactor)) {
+                    this.deferred = { factor: cue.timeFactor ?? 1, elapsed: 0 };
+                } else {
+                    this.play(strike.body, "action", cue.timeFactor);
+                }
                 return;
             }
             if (cue.hasBegin) {
@@ -332,19 +348,16 @@ export class ActorAnimation {
             return;
         }
 
-        if (binding?.enemy || cue.type === "ACTION_STARTED") {
+        if (binding || cue.type === "ACTION_STARTED") {
             return;
         }
         const normal = sequence(
             this.down ? (this.roles.attackDown ?? this.roles.attack) : this.roles.attack,
         );
         const attack =
-            !this.bindings && this.skillActive && this.legacySkill.loop !== undefined
+            this.skillActive && this.legacySkill.loop !== undefined
                 ? this.legacySkill.loop
                 : (normal.loop ?? normal.begin);
-        if (this.bindings && cue.hasBegin) {
-            return;
-        }
         const duration = attack && this.actor.animationDuration(attack);
         const factor =
             this.attackInterval && duration ? Math.min(1, this.attackInterval / duration) : 1;

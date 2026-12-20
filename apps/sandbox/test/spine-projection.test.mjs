@@ -125,6 +125,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
             { type: "SKILL_ACTIVATED" },
             { type: "SKILL_STARTUP_ENDED" },
             { type: "ATTACK_STARTED", ...action, normalAttack: true, hasBegin: false, timeFactor: 1 },
+            { type: "ACTION_RELEASED" },
             { type: "SKILL_ENDED", end: "FINISHED" },
             { type: "ACTION_CANCELLED" },
         ].map((cue) => ({ ...cue, unitKey, timeSeconds: eventTime }))

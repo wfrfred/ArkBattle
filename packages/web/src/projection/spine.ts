@@ -3,8 +3,12 @@ import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { currentAttack } from "arkbattle/content/common/actions/attack.js";
 import { currentSkillStage } from "arkbattle/content/common/actions/event.js";
 import { currentMode } from "arkbattle/content/common/mode.js";
-import { all as allUnits, ref } from "arkbattle/core/unit/index.js";
-import { hasAction, resolveAttackPeriod } from "arkbattle/core/unit/capability/action/index.js";
+import { all as allUnits, ref, type Unit } from "arkbattle/core/unit/index.js";
+import {
+    hasAction,
+    resolveAttackPeriod,
+    type ActionCapability,
+} from "arkbattle/core/unit/capability/action/index.js";
 import { hasLocomotion, isMoving } from "arkbattle/core/unit/capability/locomotion/index.js";
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
@@ -15,7 +19,18 @@ import { projectEvents, type AnimationTrack, type ContentPresentation } from "./
 
 export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => number | null;
 
-/** Only the optional Spine presentation consumes these additional unit facts. */
+function pendingVariant(unit: Unit & ActionCapability): SpineUnitFrame["pendingAttack"] {
+    const attack = currentAttack(unit);
+    if (attack === undefined) {
+        return undefined;
+    }
+    const { variant, attackHit } = attack.state.round;
+    if (variant === undefined || attackHit !== undefined) {
+        return undefined;
+    }
+    return { actionId: unit.action.actions.getByExecution(ref(attack))!.definition.id, variant };
+}
+
 export function projectSpineUnits(
     current: BattleState,
     resolveSkillSlot: SpineSkillSlotResolver = () => null,
@@ -28,9 +43,11 @@ export function projectSpineUnits(
         const skill = hasSkill(unit) ? unit.skill : null;
         const skillId = skill?.definition.id ?? null;
         const mode = currentMode(current, unit);
+        const pendingAttack = hasAction(unit) ? pendingVariant(unit) : undefined;
         result.push({
             unitKey: unitKeyForId(unit.ref.id),
             ...(mode !== null && { mode }),
+            ...(pendingAttack && { pendingAttack }),
             attackIntervalSeconds: hasAction(unit)
                 ? resolveAttackPeriod(unit) / TICKS_PER_SECOND
                 : null,

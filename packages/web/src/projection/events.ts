@@ -202,6 +202,13 @@ export function projectEvents(
                 });
                 break;
             case "ACTION_RELEASED":
+                if (animation?.attacks.get(event.execution.host) === event.execution) {
+                    animation.cues.push({
+                        type: "ACTION_RELEASED",
+                        unitKey: unitKeyForId(event.execution.host.id),
+                        timeSeconds,
+                    });
+                }
                 scene.push({
                     type: "UNIT_ACTION_RELEASED",
                     unitKey: unitKeyForId(event.execution.host.id),

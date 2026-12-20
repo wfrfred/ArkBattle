@@ -109,7 +109,7 @@
 | 单位与弹道同 Tick 注销后，发射、接触和结束仍能按同一弹道配对并保留各自坐标。致死命中能恢复飞行敌人的角色、平台占格、部署方向和水平朝向。 | [Web 投影](../../packages/web/test/projection.test.mjs) |
 | 攻击开始、释放和结束指向同一执行，释放保留触发序号。同宿主连续激活按各自 ActivationRef 区分。 | [Action](../../packages/battle/test/core/action.test.js)、[Skill](../../packages/battle/test/core/skill.test.js) |
 | 敌人按本轮行动、攻击变体与模式播放。碎骨切近战、大剑手续击、投石机投后换形、猎狗拉伸与食人花持续消化分别验证这些选择。 | [敌人动作投影](../../packages/web/test/spine-projection.test.mjs) |
-| 同会话续击省略起手，主段在实际切入时重新采样。相同的动画名可对应持续待机、逐击或分段施法，各自响应对应的战斗事实。 | [连续攻击](../../packages/battle/test/content/actions/session.test.js)、[分段计时](../../packages/battle/test/content/actions/timed.test.js)、[Spine](../../packages/web/test/spine-projection.test.mjs) |
+| 同会话续击省略起手，主段在实际切入时重新采样。攻击按起手时的模式和实际分支播放，待机按当前模式恢复。瞄准跟随本次释放收尾，连续会话的单轮收尾可被续击覆盖。 | [连续攻击](../../packages/battle/test/content/actions/session.test.js)、[分段计时](../../packages/battle/test/content/actions/timed.test.js)、[Spine](../../packages/web/test/spine-projection.test.mjs) |
 | 屏障吸收按 BarrierEffect Ref 与本次吸收量核对。泥岩护盾按专属 Key 核对层数变化，旧版本仍能查询当时有效层数。 | [Protection](../../packages/battle/test/core/effects/protection.test.js)、[泥岩](../../packages/battle/test/content/operators/defender/juggernaut/mudrock.test.js) |
 
 [回环射手](../../packages/battle/test/content/operators/sniper/loopshooter/loopshooter.test.js)覆盖去程命中、返程重新指向宿主、消除只结束和同 Tick 发射与注销。[弹道](../../packages/battle/test/core/projectile.test.js)覆盖入场同步注销和结束回调写入最终位置。

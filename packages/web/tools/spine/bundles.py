@@ -159,8 +159,11 @@ def read_switches(root: Path) -> dict:
             for template in _value(data, obj, layouts)["_templates"]["Array"]:
                 for event in template["eventToActions"]["_items"]["Array"]:
                     actions = event["value"]["SerializedState"]
-                    if event["key"] == 0 and "+SwitchMode" in actions:
-                        result[template["templateKey"]] = json.loads(actions)
+                    key = template["templateKey"]
+                    # Yu switches mode when her opening cast removes this buff.
+                    trigger = 1 if key == "yu_s_3[mode_restart]" else 0
+                    if event["key"] == trigger and "+SwitchMode" in actions:
+                        result[key] = json.loads(actions)
     return result
 
 
