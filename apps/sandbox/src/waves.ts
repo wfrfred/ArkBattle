@@ -1,5 +1,5 @@
 import { loaders } from "virtual:sandbox-enemies";
-import type { EnemyResolver } from "arkbattle/content/level/schedule.js";
+import type { EnemyResolver } from "arkbattle/content/enemies/resolver.js";
 import { parseRouteDefinition, type Route } from "arkbattle/content/level/route.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { path } from "arkbattle/core/battlefield/navigation/query.js";

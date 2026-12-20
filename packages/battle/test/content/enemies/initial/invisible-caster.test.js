@@ -1,7 +1,7 @@
 // Contract: [Invisible Caster](../../../../../../docs/content/enemies/initial/invisible-caster.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
 import { step } from "../../../../dist/core/battle/index.js";
 import { damage } from "../../../../dist/core/battle/targeting/index.js";

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { globSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { enemyFactories } from "arkbattle/content/level/enemy.js";
-import { createSpawnResolver, supportedIds } from "arkbattle/content/level/resolver.js";
+import { enemyFactories } from "arkbattle/content/enemies/catalog.js";
+import { createSpawnResolver, supportedIds } from "arkbattle/content/enemies/resolver.js";
 import { selectEnemyData } from "arkbattle/data/enemy-database.js";
 
 async function familyModules() {

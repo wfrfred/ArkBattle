@@ -1,7 +1,7 @@
 // Contract: [Imperial Artillery](../../../../../../docs/content/enemies/main-08/imperial-artillery.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { step } from "../../../../dist/core/battle/index.js";
 import { receiving } from "../../../../dist/core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../dist/core/common/modifier.js";

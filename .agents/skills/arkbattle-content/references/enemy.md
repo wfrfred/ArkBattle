@@ -10,7 +10,7 @@
 
 1. 入口用 `selectEnemyData(raw, level, overwrittenData)` 合并等级 0、指定等级和关卡覆写。家族的 `resolve(data: EnemyData)` 从 `fields` 和 `attributes` 读取合并结果，按需从 `layers` 核对 `skills`、`talentBlackboard` 和 `spData`。
 2. 家族用 `readEnemyId` 校验支持的完整 ID，用 `assertPrefab` 校验该变体实际绑定的 Prefab，两者可能异名。用 `readBaseParameters` 读取基础属性，按实际能力选用 `readWalkingSpeed`、`readMassLevel` 和 `readActionAttributes`。攻击力和攻击时钟分别读取。核实免疫如何生效，明确拒绝未支持的配置。
-3. `Parameters` 只保存构造本体所需的事实。关卡用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 和 `lifePointLoss`，交给出兵入口。
+3. `Parameters` 只保存构造本体所需的事实。[敌人解析器](../../../../packages/battle/src/content/enemies/resolver.ts)用 `readSpawnFacts(data.fields)` 取得 `notCountInTotal` 和 `lifePointLoss`，交给出兵入口。
 
 **高频误区**　用家族名推断支持的变体，或把原始技能数组当作本次启用的行动列表。
 
@@ -19,7 +19,7 @@
 1. 同一家族的变体放在 `enemies/<debut>/<family>/`。复刻、后续活动新增变体和模式复用沿用原目录。`parameters.ts` 声明支持的 ID，`unit.ts` 的 `create(parameters)` 保留本次实际 ID。仅数值不同的变体共用构造程序，能力差异在家族内装配。
 2. 独有的攻击放在 `action.ts`，专属弹道放在 `projectile.ts`，技能或阶段按独立机制拆分。只供一种攻击使用的选敌逻辑留在该攻击内。直接装配已有程序时省去转发文件。提取跨家族程序前按[批次分工](../SKILL.md#组织接入批次)核对适用范围和反例。
 3. 基础操作查 `enemies/common/`，完整战斗规则和跨家族标记查 `enemies/mechanics/`。按实际绑定区分施加者、受益者与只查询标记的单位。核对同组反例和组外使用者，例如影刃参与伙友配对，镜眼使用折射。专属收益留在各家族。
-4. 在[关卡或玩法](../../../../docs/architecture/level.md#标准组合与外部调用)的 `EnemyResolver` 中选择已支持的构造入口。关卡的抽选、投放条件和覆盖由各自入口处理。
+4. 在[敌人构造目录](../../../../packages/battle/src/content/enemies/catalog.ts)登记家族的参数和 Unit 工厂。[关卡或玩法](../../../../docs/architecture/level.md#标准组合与外部调用)通过 `EnemyResolver` 使用这些工厂，各自处理抽选、投放条件和覆写。
 
 **高频误区**　放宽参数解析后仍把基础型 ID 写入 Definition，或让敌人自己判断来自哪个关卡池。
 

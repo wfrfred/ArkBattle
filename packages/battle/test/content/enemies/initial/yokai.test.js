@@ -1,7 +1,7 @@
 // Contract: [Yokai](../../../../../../docs/content/enemies/initial/yokai.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { receiving } from "../../../../dist/core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../dist/core/hook.js";
 import { resolveApplyWay } from "../../../../dist/core/unit/capability/action/index.js";

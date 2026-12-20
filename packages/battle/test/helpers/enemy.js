@@ -1,4 +1,4 @@
-import { createEnemyResolver } from "../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../dist/content/enemies/catalog.js";
 import { enemyDatabase } from "./enemy-database.js";
 import { spawn } from "./unit.js";
 

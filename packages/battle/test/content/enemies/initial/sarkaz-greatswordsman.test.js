@@ -1,7 +1,7 @@
 // Contract: [Sarkaz Greatswordsman](../../../../../../docs/content/enemies/initial/sarkaz-greatswordsman.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { acquire, calculateOffset, relations, release } from "../../../../dist/core/battle/blocking/index.js";
 import { step } from "../../../../dist/core/battle/index.js";
 import { hasExecution } from "../../../../dist/core/unit/capability/action/index.js";

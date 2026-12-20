@@ -3,7 +3,7 @@ declare module "virtual:sandbox-data" {
 }
 
 declare module "virtual:sandbox-enemies" {
-    import type { EnemyResolver } from "arkbattle/content/level/schedule.js";
+    import type { EnemyResolver } from "arkbattle/content/enemies/resolver.js";
 
     export const loaders: ReadonlyMap<
         string,

@@ -10,13 +10,11 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 | --- | --- |
 | [map.ts](../../packages/battle/src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；`parseSiteCondition(value, name)` 将无特殊条件的 0 转为 null，将已支持的单一高级部署条件掩码转为 SiteCondition，拒绝未知或多重条件；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
 | [route.ts](../../packages/battle/src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
-| [resolver.ts](../../packages/battle/src/content/level/resolver.ts) | `createSpawnResolver(database, factory)` 对选中的引用做一次[资料分层](data.md#敌人静态资料)，调用工厂构造 Unit Definition，读取计数与出口扣血参数。数据库记录的 Key 须与请求 ID 一致。派生查询固定读取对应 ID 的 0 级原表，不继承父级覆写。 |
-| [enemy.ts](../../packages/battle/src/content/level/enemy.ts) | `enemyFactories` 按完整 ID 登记家族工厂。`createEnemyResolver(database)` 是包含全部已登记家族的同步入口，复用上述资料解析和出兵规则。 |
 | [schedule.ts](../../packages/battle/src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../packages/battle/src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input。自带出兵规则的玩法可直接调用 `createField(level, sources)` 取得调度和随机种子以外的关卡输入。 |
 
-`createLevel` 只装配关卡自身的输入，不接收或解析编队。`FieldSources` 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）和原始 tileDeploymentPrefabs。`Sources` 另需传入同步的 `resolveEnemy: EnemyResolver`，完整目录可用 `createEnemyResolver(enemyDatabase)`。只导入关卡装配入口不会加载敌人家族。`Configuration` 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
+`createLevel` 只装配关卡自身的输入，不接收或解析编队。`FieldSources` 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）和原始 tileDeploymentPrefabs。`Sources` 另需传入同步的 `resolveEnemy: EnemyResolver`。关卡只引用[敌人解析器](../../packages/battle/src/content/enemies/resolver.ts)的类型，导入关卡装配入口不会加载敌人家族。`Configuration` 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
 
 地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。`tile_yinyang_road` 和 `tile_yinyang_wall` 共用晦明控制器，`tile_yinyang_switch` 单独安装切换控制器。`tile_wooden_wall` 只提供地形身份，巨蕈由预置装置提供。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
 
@@ -36,6 +34,18 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 ## 标准组合与外部调用
 
 标准组合支持[已接入敌人](../content/enemies/README.md)与阻隔工事、射击台、巨蕈、沼泽和深水控制器的开场预置。选中但尚未接入的身份由解析入口拒绝。其他玩法可以复用敌人解析器编译指定动作，或独立提供 resolver 与预置输入。单项出兵可用时，整关仍需满足地图、预置和模式规则的校验。
+
+调用者可从[敌人构造目录](../../packages/battle/src/content/enemies/catalog.ts)取得完整的同步解析器，传给关卡装配入口。
+
+```ts
+import { createEnemyResolver } from "arkbattle/content/enemies/catalog.js";
+import { createLevel } from "arkbattle/content/level/create.js";
+
+const resolveEnemy = createEnemyResolver(enemyDatabase);
+const input = createLevel(level, { tables, tileDeploymentPrefabs, resolveEnemy }, configuration);
+```
+
+按需加载时，调用者先准备所需的家族工厂和数据库记录，再用 [createSpawnResolver(database, factory)](../../packages/battle/src/content/enemies/resolver.ts) 构造同一签名的解析器。两种入口共享[资料分层与派生查询规则](data.md#敌人静态资料)。关卡根据出兵动作的 ID 从 `enemyDbRefs` 取得等级和覆写，再用解析器返回的 Unit Definition、计数与出口扣血参数编译出兵动作。
 
 关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。不在 Level 或 Content 建立普通干员 ID 到构造工厂的中心映射，序列化还原和阵容选择属于调用者。
 

@@ -1,7 +1,7 @@
 // Contract: [Sankta Wing](../../../../../../docs/content/enemies/act42side/sankta-wing.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { step } from "../../../../dist/core/battle/index.js";
 import { applyAdjustment } from "../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { install } from "../../../../dist/core/effect/index.js";

@@ -28,7 +28,7 @@ function enemyModules(modules, families) {
         const data = JSON.stringify([...records]);
         modules.set(
             source,
-            `import { createSpawnResolver } from "arkbattle/content/level/resolver.js";\n` +
+            `import { createSpawnResolver } from "arkbattle/content/enemies/resolver.js";\n` +
                 `import { resolve } from "${specifier}/parameters.js";\n` +
                 `import { create } from "${specifier}/unit.js";\n` +
                 `const database = new Map(JSON.parse(${JSON.stringify(data)}));\n` +

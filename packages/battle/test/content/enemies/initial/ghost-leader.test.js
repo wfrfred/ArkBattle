@@ -1,7 +1,7 @@
 // Contract: [Ghost Leader](../../../../../../docs/content/enemies/initial/ghost-leader.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
 import { resolveApplyWay } from "../../../../dist/core/unit/capability/action/index.js";
 import { blocker } from "../../../../dist/core/unit/capability/blocking/index.js";

@@ -13,7 +13,7 @@ import { enemyDatabase as database } from '../helpers/enemy-database.js';
 import { selectEnemyData } from '../../dist/data/enemy-database.js';
 import { loadLevel } from '../../dist/data/load.js';
 import { compileSpawnSchedule } from '../../dist/content/level/schedule.js';
-import { createEnemyResolver } from '../../dist/content/level/enemy.js';
+import { createEnemyResolver } from '../../dist/content/enemies/catalog.js';
 import { resolve as resolveHound } from '../../dist/content/enemies/initial/hound/parameters.js';
 import { create as createHound } from '../../dist/content/enemies/initial/hound/unit.js';
 import { spawn } from "../helpers/unit.js";

@@ -19,6 +19,7 @@ import {
     string,
     type JsonObject,
 } from "../../data/json.js";
+import type { EnemyReference, EnemyResolver } from "../enemies/resolver.js";
 import { parseRouteDefinition, type Route } from "./route.js";
 import { secondsToTicks } from "../../core/tick.js";
 
@@ -32,18 +33,6 @@ export interface Selection {
     readonly actions: readonly ActionSelection[];
     readonly branches: readonly string[];
 }
-
-export interface EnemyReference {
-    readonly id: string;
-    readonly level: number;
-    readonly overwrittenData: JsonObject | null;
-}
-
-export type EnemyResolver = (reference: EnemyReference) => {
-    readonly definition: Spawn["definition"];
-    readonly notCountInTotal: boolean;
-    readonly lifePointLoss: number;
-};
 
 type RouteResolver = (raw: unknown) => Route;
 

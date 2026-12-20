@@ -1,9 +1,20 @@
 import type { UnitDefinition } from "../../core/battle/schedule/index.js";
 import { selectEnemyData, type EnemyData } from "../../data/enemy-database.js";
 import { boolean, type JsonObject } from "../../data/json.js";
-import type { Lookup } from "../enemies/common/summon.js";
-import { readLifePointLoss } from "../enemies/common/parameters.js";
-import type { EnemyResolver } from "./schedule.js";
+import type { Lookup } from "./common/summon.js";
+import { readLifePointLoss } from "./common/parameters.js";
+
+export interface EnemyReference {
+    readonly id: string;
+    readonly level: number;
+    readonly overwrittenData: JsonObject | null;
+}
+
+export type EnemyResolver = (reference: EnemyReference) => {
+    readonly definition: UnitDefinition;
+    readonly notCountInTotal: boolean;
+    readonly lifePointLoss: number;
+};
 
 export type EnemyIds = { readonly enemyId: string } | { readonly enemyIds: readonly string[] };
 

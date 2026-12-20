@@ -42,7 +42,7 @@
 
 敌人源码、备忘和独立测试共用 `enemies/{debut}/` 层级和同一个 lower kebab-case 家族名。`debut` 按[首发目录](../content/enemies/README.md#首发目录)取值。初始敌人用 `initial`，主线用 `main-09` 这样的两位章号，活动沿用[原表](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json)首次开放的活动 ID。集成战略主题和危机合约赛季分别用 `rogue-1`、`crisis-12` 这样的原表主题编号或赛季号。复刻与再登场沿用原目录。
 
-`parameters.ts` 的 `resolve(data: EnemyData)` 按完整敌人 ID 解析变体与所需能力参数，`unit.ts` 的 `create(parameters)` 在 `baseUnit` 上组合本体。出生事实由[关卡解析器](level.md#独立转换入口)单独读取。独立的攻击与弹道分别放在 `action.ts` 和 `projectile.ts`，专属技能按机制命名。直接采用公共程序时省去转发文件。
+`parameters.ts` 的 `resolve(data: EnemyData)` 按完整敌人 ID 解析变体与所需能力参数，`unit.ts` 的 `create(parameters)` 在 `baseUnit` 上组合本体。出生事实由[敌人解析器](../../packages/battle/src/content/enemies/resolver.ts)单独读取。独立的攻击与弹道分别放在 `action.ts` 和 `projectile.ts`，专属技能按机制命名。直接采用公共程序时省去转发文件。
 
 普通攻击与普通治疗的标准 Action ID 分别为 `normal-attack`、`normal-heal`；Content 自定义 Action、Effect、Hook ID 采用 `{unit-or-branch}/{mechanism}`（lower kebab-case），Effect 派生的 Hook 使用 `@effect/${self.id}/...` 绑定具体实例。标准接口约定的 ID、原表 SkillID、逻辑 Projectile ID 保持原契约。已有分组 ID 随其所属机制维护，不因命名改动改变叠加语义。
 

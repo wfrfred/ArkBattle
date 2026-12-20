@@ -13,6 +13,7 @@ import type { Seed } from "../../core/common/rng.js";
 import { secondsToTicks } from "../../core/tick.js";
 import { boolean, denseArray, record, type JsonObject } from "../../data/json.js";
 import type { Tables } from "../../data/tables.js";
+import type { EnemyResolver } from "../enemies/resolver.js";
 import { createTerrainEffect } from "../terrain/controller.js";
 import {
     infection,
@@ -25,7 +26,7 @@ import {
 } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
 import { parsePredefined } from "./predefined.js";
-import { compileSpawnSchedule, type EnemyResolver, type Selection } from "./schedule.js";
+import { compileSpawnSchedule, type Selection } from "./schedule.js";
 
 export interface FieldSources {
     readonly tables: Pick<Tables, "characters" | "skills">;

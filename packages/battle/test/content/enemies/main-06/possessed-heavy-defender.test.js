@@ -1,6 +1,6 @@
 // Contract: [Possessed Heavy Defender](../../../../../../docs/content/enemies/main-06/possessed-heavy-defender.md).
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { battle } from "../../../helpers/battle.js";
 import { enemyDatabase } from "../../../helpers/enemy-database.js";
 import { advanceTo, near } from "../../../helpers/scenario.js";

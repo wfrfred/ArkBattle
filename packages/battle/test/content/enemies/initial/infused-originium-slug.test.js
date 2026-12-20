@@ -1,7 +1,7 @@
 // Contract: [Infused Originium Slug](../../../../../../docs/content/enemies/initial/infused-originium-slug.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createEnemyResolver } from "../../../../dist/content/level/enemy.js";
+import { createEnemyResolver } from "../../../../dist/content/enemies/catalog.js";
 import { step } from "../../../../dist/core/battle/index.js";
 import { install } from "../../../../dist/core/effect/index.js";
 import { silence } from "../../../../dist/core/effects/abnormal/index.js";
