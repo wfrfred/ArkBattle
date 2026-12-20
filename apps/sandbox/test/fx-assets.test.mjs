@@ -140,16 +140,15 @@ test("FX omits missing and unsafe references and rejects an escaped index", asyn
     assert.equal((await manifest()).status, 404);
 });
 
-test("FX selects ordered contact-only effects and the shield talent's referenced meshes", async t => {
+test("FX preserves contact order and includes only meshes declared by selected prefabs", async t => {
     const { root, fx } = fixture(t);
     const prefabs = {};
     for (const id of ["flash", "spark", "shield", "unused"]) {
         prefabs[id] = { file: `prefabs/${id}.json` };
-        put(fx, prefabs[id].file, id === "shield" ? JSON.stringify({
-            nodes: [{ meshRenderer: {}, meshFilter: "shell" }],
-        }) : "{}");
+        put(fx, prefabs[id].file, JSON.stringify({ meshes: [id === "shield" ? "shell" : id] }));
     }
     put(fx, "mesh/shell.json", "{}");
+    put(fx, "mesh/spark.json", "{}");
     put(fx, "mesh/unused.json", "{}");
     put(fx, "index.json", JSON.stringify({
         prefabs,
@@ -165,7 +164,7 @@ test("FX selects ordered contact-only effects and the shield talent's referenced
     assert.deepEqual(manifest.projectileHits, { bomb: ["spark", "flash"] });
     assert.deepEqual(manifest.unitProjectiles, { gunner: ["bomb"] });
     assert.deepEqual(manifest.unitEffects, { char_311_mudrok: ["shield"] });
-    assert.deepEqual(manifest.meshes, { shell: "mesh/shell.json" });
+    assert.deepEqual(manifest.meshes, { shell: "mesh/shell.json", spark: "mesh/spark.json" });
     assert.equal((await get("mesh/shell.json")).status, 200);
     assert.equal((await get("mesh/unused.json")).status, 404);
     assert.equal((await get("prefabs/unused.json")).status, 404);

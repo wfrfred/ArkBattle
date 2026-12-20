@@ -63,7 +63,7 @@ function fixture(t) {
     };
     const quad = { meshFilter: "builtin:Quad", meshRenderer: { materials: [0] } };
     const burst = {
-        particleSystemRenderer: { materials: [0] },
+        particleSystemRenderer: { materials: [0], m_RenderMode: 4, m_Mesh: { mesh: "shield" } },
         particleSystem: {
             InitialModule: { startLifetime: 0.1 },
             EmissionModule: { m_Bursts: [{ time: 0, countCurve: 1 }] },
@@ -79,7 +79,7 @@ function fixture(t) {
     });
     const documents = {
         "/manifest.json": manifest, "/tile.json": prefab(quad), "/shot.json": prefab(quad),
-        "/burst.json": prefab(burst), "/flash.json": prefab(quad),
+        "/burst.json": { ...prefab(burst), meshes: ["shield"] }, "/flash.json": prefab(quad),
         "/trail.json": prefab({ trailRenderer: { materials: [0], m_Time: 1 } }),
         "/one.json": { ...prefab({ ...quad, meshFilter: "shield" }), meshes: ["shield"] },
         "/two.json": prefab(quad),
@@ -105,8 +105,9 @@ test("preloading a battle draws its first projectile and hit without fetching un
     const frame = { tick: 1, alpha: 0, map, impacts: [{ type: "IMPACT", kind: "HEAL", target: { position: [3, 1] } }], units: [] };
     assert.deepEqual([...fx.sync(frame, [shot], () => 0, new THREE.PerspectiveCamera())], ["proj:1"]);
     assert.equal(fx.group.children.length, 3, "terrain, shot and hit on the first frame");
+    assert.equal(fx.group.children[2].children[0].geometry.drawRange.count, 3, "burst uses the supplied triangle");
     const requests = fetch.mock.calls.map(call => new URL(call.arguments[0]).pathname);
-    assert.deepEqual(requests.sort(), ["/burst.json", "/manifest.json", "/shot.json", "/tile.json"]);
+    assert.deepEqual(requests.sort(), ["/burst.json", "/manifest.json", "/shield.json", "/shot.json", "/tile.json"]);
     assert.equal(THREE.TextureLoader.prototype.loadAsync.mock.callCount(), 1);
     const { uMain, uDiss } = fx.group.children[1].children[0].material.uniforms;
     assert.equal(uMain.value.source, uDiss.value.source);

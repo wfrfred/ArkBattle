@@ -152,16 +152,10 @@ export function createLocalFxAssets(mediaRoot) {
     if (shield.length) unitEffects.set("char_311_mudrok", shield);
 
     const meshes = new Map();
-    for (const id of shield) {
+    for (const id of prefabs.keys()) {
         const prefab = readJson(fileWithin(root, definitions[id].file));
-        for (const node of list(prefab?.nodes)) {
-            const key = node?.meshFilter;
-            if (
-                !node?.meshRenderer ||
-                typeof key !== "string" ||
-                !/^[^/]+$/.test(key) ||
-                meshes.has(key)
-            ) {
+        for (const key of list(prefab?.meshes)) {
+            if (typeof key !== "string" || !/^[^/]+$/.test(key) || meshes.has(key)) {
                 continue;
             }
             const mesh = localAsset(root, `mesh/${key}.json`, "application/json; charset=utf-8");

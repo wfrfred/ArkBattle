@@ -186,11 +186,20 @@ function motion(module: Fields | undefined) {
     );
 }
 
-function particles(system: Fields, renderer: Fields) {
+function resolveMesh(reference: unknown, meshes?: ReadonlyMap<string, typeof quad>) {
+    const source = record(reference);
+    if (reference === "builtin:Quad" || source.builtin === "Quad") {
+        return quad;
+    }
+    const key = typeof reference === "string" ? reference : source.mesh;
+    return typeof key === "string" ? meshes?.get(key) : undefined;
+}
+
+function particles(system: Fields, renderer: Fields, meshes?: ReadonlyMap<string, typeof quad>) {
     const initial = enabled(system.InitialModule);
     const emission = enabled(system.EmissionModule);
     const mode = num(renderer.m_RenderMode);
-    const mesh = mode === 4 && record(renderer.m_Mesh).builtin === "Quad" ? quad : undefined;
+    const mesh = mode === 4 ? resolveMesh(renderer.m_Mesh, meshes) : undefined;
     if (
         !initial ||
         !emission ||
@@ -371,12 +380,7 @@ export function convertPrefab(
         matrices.set(node.id, matrix);
 
         const mesh = enabled(node.meshRenderer);
-        const geometry =
-            node.meshFilter === "builtin:Quad"
-                ? quad
-                : typeof node.meshFilter === "string"
-                  ? meshes?.get(node.meshFilter)
-                  : undefined;
+        const geometry = resolveMesh(node.meshFilter, meshes);
         if (mesh && geometry) {
             const mat = material(mesh, materials);
             if (mat) {
@@ -403,7 +407,7 @@ export function convertPrefab(
         const system = enabled(node.particleSystem);
         const renderer = enabled(node.particleSystemRenderer);
         if (system && renderer) {
-            const p = particles(system, renderer);
+            const p = particles(system, renderer, meshes);
             const mat = p && material(renderer, materials);
             if (p && mat) {
                 ps.push({ ...transform(matrix), ls, ...mat, ...p });
