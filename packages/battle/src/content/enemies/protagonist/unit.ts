@@ -28,7 +28,7 @@ export function create(parameters: Parameters): Definition {
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)
-            .merge(rebirth({ ticks: parameters.rebornTicks, ratio: 1 })),
+            .merge(rebirth({ ticks: parameters.rebornTicks, ratio: 1, rechargeRatio: 1 })),
         layer: { type: "GROUND" },
         locomotion: standardLocomotion(parameters.moveSpeedPerSecond),
         shiftable: standardShiftable(parameters.massLevel),

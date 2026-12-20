@@ -1,6 +1,11 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { applyAdjustment } from "../../../core/battle/resource/hp/adjustment/index.js";
-import { assertPositiveSafeInteger } from "../../../core/common/assert.js";
+import {
+    assertNonnegativeNumber,
+    assertNonnegativeSafeInteger,
+    assertPositiveNumber,
+    assertPositiveSafeInteger,
+} from "../../../core/common/assert.js";
 import { create as modifier } from "../../../core/common/modifier.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { expired } from "../../../core/effect/expiration.js";
@@ -180,11 +185,26 @@ const protection = [invincible, blockFree, unbalanceImmunity, stopMovement] as c
 interface Rebirth {
     readonly ticks: number;
     readonly ratio: number;
+    readonly rechargeRatio: number;
+    readonly onStart?: (
+        battle: BattleState,
+        host: Ref<Host>,
+        scope: Ref<effects.Effect>,
+    ) => BattleState;
     readonly retain?: (effect: effects.Effect) => boolean;
     readonly onReturn?: Transition;
 }
 
-export function rebirth({ ticks, ratio, retain, onReturn }: Rebirth) {
+export function rebirth({ ticks, ratio, rechargeRatio, retain, onStart, onReturn }: Rebirth) {
+    assertNonnegativeSafeInteger(ticks, "rebirth duration");
+    assertPositiveNumber(ratio, "rebirth health ratio");
+    assertNonnegativeNumber(rechargeRatio, "rebirth recharge ratio");
+
+    if (ratio > 1 || rechargeRatio > 1) {
+        throw new RangeError("rebirth ratios must not exceed one");
+    }
+
+    const rechargeTicks = ticks * rechargeRatio;
     const hook = intercept((battle, host) => {
         const end = battle.tick + ticks;
 
@@ -208,9 +228,12 @@ export function rebirth({ ticks, ratio, retain, onReturn }: Rebirth) {
             onEnable: (state) => update(state, host, actions.setRestriction(noAction)),
             onDisable: (state) => update(state, host, actions.removeRestriction(id)),
             onTick(state) {
-                const progress = ratio - (end - state.tick) / ticks;
+                const remaining = end - state.tick;
+                if (remaining >= rechargeTicks) {
+                    return state;
+                }
 
-                return progress > 0 ? recover(state, host, progress) : state;
+                return recover(state, host, ratio * (1 - remaining / rechargeTicks));
             },
             onEnd: (state, _self, reason) =>
                 reason === "EXPIRED" && host.get(state)?.lifecycle === "ACTIVE"
@@ -218,7 +241,16 @@ export function rebirth({ ticks, ratio, retain, onReturn }: Rebirth) {
                     : state,
         };
 
-        return installPhase(battle, host, effects.composeEffect(waiting, protection), ticks).state;
+        const { state, value: scope } = installPhase(
+            battle,
+            host,
+            effects.composeEffect(waiting, protection),
+            ticks,
+        );
+
+        return onStart && scope?.get(state)?.lifecycle === "ACTIVE"
+            ? onStart(state, host, scope)
+            : state;
     }, retain);
 
     return Hooks.empty().set(vitality.lossCommitting, hook);

@@ -183,6 +183,8 @@ import * as invisibleCrossbowmanParameters from "../enemies/invisible-crossbowma
 import * as invisibleCrossbowman from "../enemies/invisible-crossbowman/unit.js";
 import * as ironLampstandParameters from "../enemies/iron-lampstand/parameters.js";
 import * as ironLampstand from "../enemies/iron-lampstand/unit.js";
+import * as jesseltonParameters from "../enemies/jesselton/parameters.js";
+import * as jesselton from "../enemies/jesselton/unit.js";
 import * as jetCanisterParameters from "../enemies/jet-canister/parameters.js";
 import * as jetCanister from "../enemies/jet-canister/unit.js";
 import * as jetmanParameters from "../enemies/jetman/parameters.js";
@@ -367,6 +369,8 @@ import * as temporarySoundEngineerParameters from "../enemies/temporary-sound-en
 import * as temporarySoundEngineer from "../enemies/temporary-sound-engineer/unit.js";
 import * as testPowerArmorParameters from "../enemies/test-power-armor/parameters.js";
 import * as testPowerArmor from "../enemies/test-power-armor/unit.js";
+import * as theAvengerParameters from "../enemies/the-avenger/parameters.js";
+import * as theAvenger from "../enemies/the-avenger/unit.js";
 import * as tideCasterParameters from "../enemies/tide-caster/parameters.js";
 import * as tideCaster from "../enemies/tide-caster/unit.js";
 import * as tombstoneParameters from "../enemies/tombstone/parameters.js";
@@ -736,6 +740,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
         case ironLampstandParameters.enemyId:
             return ironLampstand.create(ironLampstandParameters.resolve(data));
 
+        case jesseltonParameters.enemyId:
+            return jesselton.create(jesseltonParameters.resolve(data));
+
         case jetCanisterParameters.enemyId:
         case jetCanisterParameters.advancedId:
             return jetCanister.create(jetCanisterParameters.resolve(data));
@@ -1059,6 +1066,9 @@ function createDefinition(data: EnemyData, lookup: Lookup): UnitDefinition {
 
         case testPowerArmorParameters.enemyId:
             return testPowerArmor.create(testPowerArmorParameters.resolve(data));
+
+        case theAvengerParameters.enemyId:
+            return theAvenger.create(theAvengerParameters.resolve(data));
 
         case tideCasterParameters.enemyId:
         case tideCasterParameters.proId:

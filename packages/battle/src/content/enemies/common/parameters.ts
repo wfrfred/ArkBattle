@@ -174,6 +174,26 @@ export function readSingleSkill({ layers }: EnemyData, key: string): JsonObject 
     return skill;
 }
 
+export function readNamedSkill({ layers }: EnemyData, key: string): JsonObject {
+    for (const layer of [...layers].reverse()) {
+        if (layer.skills == null) {
+            continue;
+        }
+
+        const matches = denseArray(layer.skills, "enemy skills")
+            .map((entry) => record(entry, "enemy skill"))
+            .filter((skill) => skill.prefabKey === key);
+        if (matches.length > 1) {
+            throw new TypeError(`ambiguous enemy skill ${key}`);
+        }
+        if (matches.length === 1) {
+            return matches[0]!;
+        }
+    }
+
+    throw new TypeError(`missing enemy skill ${key}`);
+}
+
 export function readSpData({ layers }: EnemyData): JsonObject {
     const layer = [...layers].reverse().find((entry) => entry.spData != null);
 

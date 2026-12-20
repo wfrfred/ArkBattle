@@ -140,6 +140,8 @@
 | [W](w.md) | `enemy_1504_cqbw` | `main_01-11` 波次出兵 |
 | [鼠王](rat-king.md) | `enemy_1509_mousek` | `memory_christ_1` 波次出兵 |
 | [腐败骑士、凋零骑士](corrupted-knights.md) | `enemy_1513_dekght`、`enemy_1513_dekght_2` | `camp_r_01` 波次出兵 |
+| [杰斯顿·威廉姆斯](jesselton.md) | `enemy_1516_jakill` | `memory_demkni_1` 波次出兵 |
+| [“复仇者”](the-avenger.md) | `enemy_1539_reid` | `rune_14-01` 波次出兵 |
 | [鸭爵](duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [高普尼克](gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
 | [迷路的巨像](lost-colossus.md) | `enemy_2003_rockman` | `rogue3_ev-9` 波次出兵 |
@@ -252,7 +254,7 @@
 
 ### 普通关卡与集成战略
 
-下列 15 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。18 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
+下列 17 张图各选指定波次动作独立编译，索引从 0 起算，随机种子 1。20 个动作各实际出生 1 个对应 ID 的步行单位。大鲍勃另在出生点接战，无防御阻挡者受到 1,900 点物理伤害。
 
 | 原表 | 波次 / 片段 / 动作 | 敌人 |
 | --- | --- | --- |
@@ -271,6 +273,8 @@
 | [rogue3_b-1](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-1.json) | 0/3/0 | “邪魔的利刃” |
 | [rogue3_b-2](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-2.json) | 0/1/0 | 陷落雪祀 |
 | [rogue3_b-3](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/roguelike/ro3/level_rogue3_b-3.json) | 0/2/0 | 纠缠藤蔓 |
+| [memory_demkni_1](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/memory/level_memory_demkni_1.json) | 0/0/0 | 杰斯顿·威廉姆斯 |
+| [rune_14-01](../../../assets/arknights-game-data/zh_CN/gamedata/levels/obt/rune/level_rune_14-01.json) | 0/5/3 | “复仇者” |
 
 出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
 

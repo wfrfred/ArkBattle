@@ -45,6 +45,7 @@ export function create(parameters: Parameters): Definition {
                 rebirth({
                     ticks: parameters.rebornTicks,
                     ratio: 0.2,
+                    rechargeRatio: 0.2,
                     onReturn(battle, host) {
                         const action = host.get(battle)!.action.actions.get(skill.id)!;
 

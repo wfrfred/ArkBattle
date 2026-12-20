@@ -116,6 +116,7 @@ export function stone({ stoneTicks, defenseBonus, resistanceBonus }: Parameters)
     return rebirth({
         ticks: 0,
         ratio: 0.2,
+        rechargeRatio: 0,
         retain: (effect) => effect.definition.group?.id === "enemy_refracting",
         onReturn: (battle, host) =>
             installPhase(battle, host, effects.composeEffect(statue, stationary), stoneTicks).state,
