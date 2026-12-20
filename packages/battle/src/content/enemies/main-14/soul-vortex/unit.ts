@@ -1,0 +1,49 @@
+import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import type { Blockable } from "../../../../core/unit/capability/blocking/index.js";
+import type { Presence } from "../../../../core/unit/capability/presence/index.js";
+import type { Route } from "../../../../core/unit/capability/route/index.js";
+import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
+import { actionAttributes } from "../../../common/capabilities.js";
+import { createBlockerAttack } from "../../common/attack.js";
+import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
+import { standardLocomotion, standardShiftable } from "../../common/movement.js";
+import { baseUnit, type Enemy } from "../../common/unit.js";
+import type { Parameters } from "./parameters.js";
+import { soulMark } from "./talent.js";
+
+export type SoulVortex = Enemy &
+    Blockable &
+    Shiftable &
+    Route &
+    Presence &
+    ActionCapability<SoulVortex>;
+
+export type Definition = SoulVortex["definition"];
+
+export function create(parameters: Parameters): Definition {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
+        durationTicks: 36,
+        releaseTicks: 14,
+        maxScale: 1,
+    });
+
+    return {
+        ...baseUnit(parameters),
+        hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
+        hooks: innateImmunities(parameters.immunities)
+            .merge(stopDuringAction)
+            .merge(faceRouteOnEntry)
+            .merge(soulMark),
+        layer: { type: "GROUND" },
+        locomotion: standardLocomotion(parameters.moveSpeedPerSecond),
+        shiftable: standardShiftable(parameters.massLevel),
+        route: { alwaysCheckCurrentPoint: false },
+        presence: {},
+        blockable: { volume: 1, restrictions: [] },
+        action: {
+            engagementAttack: attack.id,
+            ...actionAttributes(parameters.attackSpeed, parameters.baseAttackTime),
+            definitions: [attack],
+        },
+    };
+}

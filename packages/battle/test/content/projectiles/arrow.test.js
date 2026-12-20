@@ -11,7 +11,7 @@ import { remove as removeUnit, update as updateUnits } from '../../../dist/core/
 import { appear, disappear } from '../../../dist/core/unit/capability/presence/index.js';
 import * as projectiles from '../../../dist/core/projectile/index.js';
 import { advance } from '../../../dist/core/projectile/operations.js';
-import { createArrow } from '../../../dist/content/enemies/crossbowman/projectile.js';
+import { createArrow } from '../../../dist/content/enemies/initial/crossbowman/projectile.js';
 import { targetApplied } from '../../../dist/core/battle/resource/hp/damage/index.js';
 import { setAttackContribution } from '../../../dist/core/unit/capability/offense/index.js';
 import { create as modifier } from '../../../dist/core/common/modifier.js';

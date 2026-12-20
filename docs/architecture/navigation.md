@@ -182,7 +182,7 @@ Locomotion 保存历史 velocity、当前 mode（WALK／FLY）、target（`Movem
 
 结束请求立即使段的依赖引用不可用，随后发布 `ENDING` 并请求依赖本段的牵引等实例结束。依赖清理完成、旧段注销前，宿主同步派发一次 `unbalance.ended`，携带该段 Ref 和结束原因。即使首次位移前结束也会通知，同段连续受力只通知一次。监听者自行检查宿主是否仍可执行后继。牵引清理或通知中均可开始新段，收尾只注销旧引用。
 
-[原生事件 39](../research/evidence/enemy-e6-a-20261211/tables.json#L11054) 位于 [OnExit 内物理重置之后](../research/evidence/forced-motion-20261118/state/native-state.json#L16406)。项目统一报告所有结束原因，[冒失的小弟](../content/enemies/reckless-underling.md)只在仍在场时自晕。宿主退场时原生通知与被动卸载的相对顺序尚未确认。
+[原生事件 39](../research/evidence/enemy-e6-a-20261211/tables.json#L11054) 位于 [OnExit 内物理重置之后](../research/evidence/forced-motion-20261118/state/native-state.json#L16406)。项目统一报告所有结束原因，[冒失的小弟](../content/enemies/act44side/reckless-underling.md)只在仍在场时自晕。宿主退场时原生通知与被动卸载的相对顺序尚未确认。
 
 Movement 先推进所有已有阻挡偏移，再按阶段入口的 Unit 候选逐一推进：先 Route，然后对仍有效的 Locomotion 调用一次 advance（包括无 Route 的单位），最后推进该单位已有的 active Unbalance。自主运动在失衡结束前已经完成资格检查，避免状态结束当 Tick 再做自主积分。随后由 Blocking 结算阻挡。地形控制器在下一次 Effect 扫描时读取当前位置。
 

@@ -26,6 +26,8 @@
 
 共享机制由一个代表场景验收，不要求逐消费者验证装配。Roster 统一承担内容接入冒烟，公共解析验证配置契约；全量数据兼容性审计另按实际需要组织。
 
+敌人独立测试放在 `test/content/enemies/{debut}/{family}.test.js`，与[家族备忘](../../../docs/content/enemies/README.md#首发目录)同名。跨家族场景按所保护的语义选一个家族承载，公共装配与资料契约仍在 `test/content/enemies.test.js` 和 `test/content/enemies/parameters.test.js` 验收。
+
 单干员测试仅验收干员文档中的核心特殊语义，每项核心特性或技能主语义选择一个代表场景。模组仅验收干员独有的机制；无独立特殊语义的技能不另设用例。不为普通配置值、公共时序、实现细节或潜在代码错误单独建立测试。
 
 ## 场景与资料

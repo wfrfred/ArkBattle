@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createEnemyResolver } from "../../../dist/content/level/enemy.js";
 import { selectEnemyData } from "../../../dist/data/enemy-database.js";
-import { resolve as resolveHound } from "../../../dist/content/enemies/hound/parameters.js";
-import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/crossbowman/parameters.js";
+import { resolve as resolveHound } from "../../../dist/content/enemies/initial/hound/parameters.js";
+import { resolve as resolveCrossbowman } from "../../../dist/content/enemies/initial/crossbowman/parameters.js";
 
 import { enemyDatabase as database } from "../../helpers/enemy-database.js";
 

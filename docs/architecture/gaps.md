@@ -206,7 +206,7 @@ Batch 3 补发现的[空间消失通知](presence.md#消失通知)已落地，�
 
 - **契约**　[Deck 全序](deployment.md#待部署区顺序)保留所有登记牌，稳定排序与写回职责不变。[选卡资格](deployment.md#选卡资格)按默认供给、UNIQUE 使用中状态和独立的 `SelectionRestriction` 即时判断，不另存手牌集合。公共门禁只复用 IN_HAND 的外部限制，报价和其他部署限制仍独立。
 - **已接入**　工匠和战术家的召唤牌依赖当前主人，主人离场保留未用库存。野鬃只给在手近卫减费。
-- **适用场景**　[凛御银灰及策士 X](../content/operators/vanguard/strategist/README.md) 已按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。[暴走食人花](../content/enemies/rampaging-maneater.md) 用部署限制和 `card.tick` 控制再部署，保留手牌资格。松桐另行接入。
+- **适用场景**　[凛御银灰及策士 X](../content/operators/vanguard/strategist/README.md) 已按选择目的、职业和位置组合查询。外部隐藏、排除出战和永久不列出由内容按来源写入选卡限制。[暴走食人花](../content/enemies/act36side/rampaging-maneater.md) 用部署限制和 `card.tick` 控制再部署，保留手牌资格。松桐另行接入。
 - **依据**　[Case 24 三种选卡条件](../research/cases/24-deployment-cost-and-supply.md#2026-12-13-三个选卡条件与外部隐藏)、[Case 55](../research/cases/55-tactician-support-and-copy.md)、[Case 74](../research/cases/74-sentry-shield-facing-and-rush.md)、[Case 86](../research/cases/86-nightingale-arts-barrier-and-cage.md)、[Case 98](../research/cases/98-bard-inspiration-seaborn-and-dust.md)、[Case 114](../research/cases/114-enemy-devour-counted-damage-and-transfer.md)。
 
 #### #2 `Card` 场下有效属性（已落地）

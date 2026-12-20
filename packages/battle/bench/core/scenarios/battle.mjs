@@ -13,16 +13,16 @@ import * as skill from "../../../dist/core/unit/capability/skill/index.js";
 import { normal } from "../../../dist/content/terrain/definition.js";
 import { selectEnemyData } from "../../../dist/data/enemy-database.js";
 import { loadTables, loadEnemyDatabase } from "../../../dist/data/load.js";
-import { create as createHound } from "../../../dist/content/enemies/hound/unit.js";
+import { create as createHound } from "../../../dist/content/enemies/initial/hound/unit.js";
 import {
     resolve as resolveHound,
     enemyId as houndId,
-} from "../../../dist/content/enemies/hound/parameters.js";
-import { create as createCrossbowman } from "../../../dist/content/enemies/crossbowman/unit.js";
+} from "../../../dist/content/enemies/initial/hound/parameters.js";
+import { create as createCrossbowman } from "../../../dist/content/enemies/initial/crossbowman/unit.js";
 import {
     resolve as resolveCrossbowman,
     enemyId as crossbowmanId,
-} from "../../../dist/content/enemies/crossbowman/parameters.js";
+} from "../../../dist/content/enemies/initial/crossbowman/parameters.js";
 import { create as createMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/unit.js";
 import { resolve as resolveMudrock } from "../../../dist/content/operators/defender/juggernaut/mudrock/parameters.js";
 import { create as createBubble } from "../../../dist/content/operators/defender/protector/bubble/unit.js";

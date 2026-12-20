@@ -31,7 +31,7 @@ Runtime 统一在 Effect 阶段推进所有 Effect，该阶段早于 Movement；
 walkCost 是最终有效代价。普通装置阻碍为 1000，真实地穴固定 1,000,000，不用任意 max 叠加或 hole-like 状态替代地穴身份；导航与部署统一消费当前属性。原件和推导见[地形研究](../research/03-space-units-and-mechanisms.md)。
 
 - 活性源石每次入格尝试安装独立 Effect，安装失败时同格不重试。相邻同参数格也分别登记，离格保留。绝对期限从入格算起，被覆盖仍流逝，停留到期不重装。同组优先级为 `roundToEven(1000 × (attackBonusRatio + attackSpeedBonus))`，高者生效，同级先安装者生效。[周期计时器](effect.md#周期与世界时间)仅在 ACTIVE 时以步长 1 推进，首次等待一秒，被覆盖时暂停周期，恢复沿用余量且不补发。
-- [晦明地块](../../packages/battle/src/content/terrain/yin-yang.ts)的 `dynamic` 取 0 为阴、1 为阳。地面、DEFAULT 类我方单位入格获得该身份，离格撤销。双方均有身份时，来源按该格黑板的同色或异色倍率修改公式威力。[“自在”](../content/enemies/free.md)先结算十字伤害，再翻转格子。全场 Effect 仅记录相对初值反转的格子索引，空格也可翻转。当前接触者同步换色，后入场者读取翻转结果。
+- [晦明地块](../../packages/battle/src/content/terrain/yin-yang.ts)的 `dynamic` 取 0 为阴、1 为阳。地面、DEFAULT 类我方单位入格获得该身份，离格撤销。双方均有身份时，来源按该格黑板的同色或异色倍率修改公式威力。[“自在”](../content/enemies/act16d5/free.md)先结算十字伤害，再翻转格子。全场 Effect 仅记录相对初值反转的格子索引，空格也可翻转。当前接触者同步换色，后入场者读取翻转结果。
 - [晦明切换格](../research/evidence/enemy-e2-b-20261211/holder.json#L773)只在普通地面敌人入格时反转已有身份，无色者不变。两类晦明控制器均逐格判断进入，即使相邻地块共用参数。客户端 26-11-27 的 `[uc]tiles.d4e70e.ab` 中，路、高台和切换格对应组件 690007160556006390、563965075028570071、−1939815130672209711。
 - [巨蕈](../../assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json#L435980)占用木墙格，按[技能表](../../assets/arknights-game-data/zh_CN/gamedata/excel/skill_table.json#L369849)给十字相邻的普通我方单位增加 150 防御。项目按同组不叠加处理。[砍伐](../../packages/battle/src/content/devices/wooden-wall.ts)使巨蕈死亡，清除防御光环，空出的格子由[木桩](../../assets/arknights-game-data/zh_CN/gamedata/excel/token_table.json#L121)占据。两者均为不可撤退的装置。客户端 `btl_pfb_tokens_0.d11d90.ab` 的 Trap 组件分别为 −7404270890182184810、−6745629713687645861。
 - 烟雾为受选类别为 DEFAULT 的我方单位安装标准隐匿，离开撤销；阻挡不破隐，也没有三秒恢复延迟，空中同样受益。

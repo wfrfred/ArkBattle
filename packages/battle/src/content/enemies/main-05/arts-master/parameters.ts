@@ -1,0 +1,30 @@
+import type { EnemyData } from "../../../../data/enemy-database.js";
+import {
+    assertPrefab,
+    numeric,
+    readActionAttributes,
+    readBaseParameters,
+    readEnemyId,
+    readFlyingSpeed,
+    readMassLevel,
+} from "../../common/parameters.js";
+
+export const enemyId = "enemy_1041_lazerd";
+
+export const advancedId = "enemy_1041_lazerd_2";
+
+export function resolve(data: EnemyData) {
+    const id = readEnemyId(data.id, [enemyId, advancedId]);
+    assertPrefab(data.fields, id);
+
+    return {
+        id,
+        ...readBaseParameters(data),
+        moveSpeedPerSecond: readFlyingSpeed(data),
+        massLevel: readMassLevel(data.attributes),
+        ...readActionAttributes(data.attributes),
+        rangeRadius: numeric(data.fields, "rangeRadius"),
+    };
+}
+
+export type Parameters = ReturnType<typeof resolve>;

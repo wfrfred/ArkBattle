@@ -1,7 +1,0 @@
-# 萨卡兹百夫长
-
-[参数](../../../packages/battle/src/content/enemies/sarkaz-centurion/parameters.ts)和[本体](../../../packages/battle/src/content/enemies/sarkaz-centurion/unit.ts)仅支持[原表等级 0、1](../../research/evidence/enemy-e2-a-20261211/tables.json#L1528) 的 `enemy_1501_demonk`。[普通步行](README.md#普通步行)，[主动和接战入口](../../research/evidence/enemy-e2-a-20261211/config.json#L3496)共用 [MeleeAttack `-3713984388123432798`](../../research/evidence/enemy-e2-a-20261211/config.json#L3878)。虽原表标为 RANGED，实际直接结算法术伤害，无弹道。周期 5 秒，客户端 26-11-27 的 `Attack` 原长 105 帧，第 34 帧释放，速度和缩放上限均为 1；等待动画事件，不另加预延迟。
-
-[普攻](../../../packages/battle/src/content/enemies/sarkaz-centurion/action.ts)未受阻时由 [Trigger `3842018541434005666`](../../research/evidence/enemy-e2-a-20261211/config.json#L5170) 的[选择器 `2476508291046336674`](../../research/evidence/enemy-e2-a-20261211/config.json#L5081)按仇恨取一名范围内的普通地面目标；受阻时改以阻挡者为输入。随后在起手时以本体为圆心，由[选择器 `-4223052394288224094`](../../research/evidence/enemy-e2-a-20261211/config.json#L3612)按仇恨重新取至多两人。按[输入补入规则](../../research/cases/33-targeting-and-targetable-pipeline.md#L312)，存活输入若落选则替换末位，空名单直接补入，不额外增加名额，也不强制排首位。
-
-**项目取舍**：[两处](../../research/evidence/enemy-e2-a-20261211/config.json#L3063)[静态圆](../../research/evidence/enemy-e2-a-20261211/config.json#L3815)半径为 2.10，本片两次选择均取合并后的 `rangeRadius`（默认 2.35），未证实原生运行时如何覆盖静态圆。组件 `_selectTargetTiming=0`，按[普通时序](../../research/cases/33-targeting-and-targetable-pipeline.md#L318)在起手锁定名单，前摇中新进入范围的单位不参与本击。见[回归](../../../packages/battle/test/content/enemies/sarkaz-centurion.test.js)。

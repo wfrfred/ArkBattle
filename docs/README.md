@@ -25,7 +25,7 @@
 
 ### 单内容备忘
 
-每项独立内容对应一篇 Markdown。例如 `packages/battle/src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。具体内容的接入与机制修改同步维护该备忘。
+每项独立内容对应一篇 Markdown。例如 `packages/battle/src/content/operators/{profession}/{subprofession}/{unit}/` 对应 `docs/content/operators/{profession}/{subprofession}/{unit}.md`。敌人家族的 `packages/battle/src/content/enemies/{debut}/{family}/` 对应 `docs/content/enemies/{debut}/{family}.md`，按[首发目录](content/enemies/README.md#首发目录)查找。具体内容的接入与机制修改同步维护该备忘。
 
 每篇建议 20～40 行，机制简单时可以更短。统一使用以下三个二级标题（没有额外取舍时简短说明，不为凑篇幅补造结论）：
 

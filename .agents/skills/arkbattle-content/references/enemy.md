@@ -2,11 +2,11 @@
 
 按问题查[职责归属](../../../../docs/architecture/content.md#单位内容的归属)、[命名与构造入口](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)或[敌人资料](../../../../docs/architecture/data.md#敌人静态资料)。
 
-只核对敌人本体时从对应的 `parameters.ts` 和 `unit.ts` 读起。需要确认某关实际出现的配置时，从出兵动作或派生来源反查。
+从[首发目录](../../../../docs/content/enemies/README.md#首发目录)定位家族，核对本体时从 `parameters.ts` 和 `unit.ts` 读起。需要确认某关实际出现的配置时，从出兵动作或派生来源反查。
 
 ## 1. 从资料到明确的构造配置
 
-批量接入时先按完整敌人 ID 对齐名单和原表。逐个核对等级、覆盖、Prefab、模式及实际绑定的能力，标出同族差异和跨家族的派生关系。按同一战斗规则查找可复用的程序。
+批量接入先按完整敌人 ID 对齐名单和原表。新家族按图鉴编号与名称核对 [PRTS 登场活动](https://prts.wiki/w/模板:敌人导航)，沿用[目录命名](../../../../docs/architecture/api-conventions.md#内容命名与构造入口)。共用图鉴只确认家族归属。逐个核对等级、覆盖、Prefab、模式及实际绑定的能力，标出同族差异和跨家族的派生关系。按同一战斗规则查找可复用的程序。
 
 1. 入口用 `selectEnemyData(raw, level, overwrittenData)` 合并等级 0、指定等级和关卡覆写。家族的 `resolve(data: EnemyData)` 从 `fields` 和 `attributes` 读取合并结果，按需从 `layers` 核对 `skills`、`talentBlackboard` 和 `spData`。
 2. 家族用 `readEnemyId` 校验支持的完整 ID，用 `assertPrefab` 校验该变体实际绑定的 Prefab，两者可能异名。用 `readBaseParameters` 读取基础属性，按实际能力选用 `readWalkingSpeed`、`readMassLevel` 和 `readActionAttributes`。攻击力和攻击时钟分别读取。核实免疫如何生效，明确拒绝未支持的配置。
@@ -16,9 +16,10 @@
 
 ## 2. 划分文件与构造期分派
 
-1. 同一家族的变体放在 `enemies/<family>/`。`parameters.ts` 声明支持的 ID，`unit.ts` 的 `create(parameters)` 保留本次实际 ID。仅数值不同的变体共用构造程序，能力差异在家族内装配。
+1. 同一家族的变体放在 `enemies/<debut>/<family>/`。复刻、后续活动新增变体和模式复用沿用原目录。`parameters.ts` 声明支持的 ID，`unit.ts` 的 `create(parameters)` 保留本次实际 ID。仅数值不同的变体共用构造程序，能力差异在家族内装配。
 2. 独有的攻击放在 `action.ts`，专属弹道放在 `projectile.ts`，技能或阶段按独立机制拆分。只供一种攻击使用的选敌逻辑留在该攻击内。直接装配已有程序时省去转发文件。提取跨家族程序前按[批次分工](../SKILL.md#组织接入批次)核对适用范围和反例。
-3. 在[关卡或玩法](../../../../docs/architecture/level.md#标准组合与外部调用)的 `EnemyResolver` 中选择已支持的构造入口。关卡的抽选、投放条件和覆盖由各自入口处理。
+3. 基础操作查 `enemies/common/`，完整战斗规则和跨家族标记查 `enemies/mechanics/`。按实际绑定区分施加者、受益者与只查询标记的单位。核对同组反例和组外使用者，例如影刃参与伙友配对，镜眼使用折射。专属收益留在各家族。
+4. 在[关卡或玩法](../../../../docs/architecture/level.md#标准组合与外部调用)的 `EnemyResolver` 中选择已支持的构造入口。关卡的抽选、投放条件和覆盖由各自入口处理。
 
 **高频误区**　放宽参数解析后仍把基础型 ID 写入 Definition，或让敌人自己判断来自哪个关卡池。
 
@@ -40,7 +41,7 @@
 
 ## 5. 交付检查
 
-1. 在[单内容备忘](../../../../docs/README.md#单内容备忘)列出已支持的 ID、配置边界和已验证的出生路径。按实际入口区分可构造、可出生和整关可运行。
+1. 家族备忘与独立测试沿用源码的首发目录和家族名。同步首发目录，在[单内容备忘](../../../../docs/README.md#单内容备忘)列出已支持的 ID、配置边界和已验证的出生路径。按实际入口区分可构造、可出生和整关可运行。
 2. 按[四层验收](../../../../packages/battle/test/README.md#content-四层验收)对照已有覆盖。共享规则在所属层验证，变体只补会改变战斗结果的独立场景。
 3. 接入出兵时从实际选中的动作或派生来源推进至出生，核对进入战斗的身份与关键行为。存在模式限制时，分别说明候选资格和实际触发条件。
 

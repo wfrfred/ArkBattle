@@ -94,11 +94,11 @@ Content 关卡装配合并 Action／Enemy 的 notCountInTotal 后，按以下优
 
 ## 外部清场判胜
 
-`isCompleted` 表示当前调度状态，后续可以从 true 变回 false。例如[变异沙地兽](../content/enemies/mutant-sand-beast.md#三种变异母体的共同规则)死亡后，子体延迟 0.2 秒入场，届时才登记等待。
+`isCompleted` 表示当前调度状态，后续可以从 true 变回 false。例如[变异沙地兽](../content/enemies/act17d0/mutant-sand-beast.md#三种变异母体的共同规则)死亡后，子体延迟 0.2 秒入场，届时才登记等待。
 
 以清场为胜利条件时，外部调用者用 **1 秒战斗时间** 近似原生回收延迟。每次 `step` 返回后检查 `isCompleted` 及模式要求的其他胜利条件。首次全部满足时记下 `battle.tick`，继续正常推进。期间任一条件失效就清除起点，下次满足时重新计时。
 
-计满 [`TICKS_PER_SECOND`](../../packages/battle/src/core/tick.ts)（30 Tick）的那一拍也要先推进再检查。若从 Tick 3 开始满足，最早在 Tick 33 返回后确认。若[大君造物](../content/enemies/sarkaz-bloodline-warrior.md#大君造物)恰在这一拍入场并登记等待，本次判胜取消。该延迟只用于外部清场判胜，换波、Branch 调度和失败判定沿用各自规则。
+计满 [`TICKS_PER_SECOND`](../../packages/battle/src/core/tick.ts)（30 Tick）的那一拍也要先推进再检查。若从 Tick 3 开始满足，最早在 Tick 33 返回后确认。若[大君造物](../content/enemies/main-10/sarkaz-bloodline-warrior.md#大君造物)恰在这一拍入场并登记等待，本次判胜取消。该延迟只用于外部清场判胜，换波、Branch 调度和失败判定沿用各自规则。
 
 ## 领域边界
 

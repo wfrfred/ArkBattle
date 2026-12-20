@@ -230,7 +230,7 @@ ThreePartOneshot 用参与本轮的段长总和计算 `a=T/total`，不是复用
 
 静态客户端中 `AbstractAnimatedAbility.OnCastStart`（94905）遇空键跳过自身播放。动画由 `NoPreOneshotAnimation.UpdatePlaybackSpeed`（97256）按 `firstAttack` 选择，协程 97266 负责播放与收尾。`Enemy.CombatState.OnEnter`（78958）在进入时尝试首击，`OnTick`（78959）和 `CombatFinishCallback`（79140）发起的攻击使用短前摇。进入时若冷却未完，稍后就绪也使用短前摇。
 
-[项目实现](../../content/enemies/sarkaz-greatswordsman.md)以新阻挡关系的首次行动选择近似进入接战。基础周期保持 60 Tick，正常续击相对起手早 12 Tick 命中。尚未实机核对强制状态切换时的接战重入。
+[项目实现](../../content/enemies/initial/sarkaz-greatswordsman.md)以新阻挡关系的首次行动选择近似进入接战。基础周期保持 60 Tick，正常续击相对起手早 12 Tick 命中。尚未实机核对强制状态切换时的接战重入。
 
 ## 6. 能天使：多段发射有自己的时间链
 

@@ -10,13 +10,13 @@ description: 新增或修改 ArkBattle 的具体战斗内容（干员、敌人�
 先确定对象、配置和待核实的行为。已有内容从[对应备忘](../../../docs/README.md#单内容备忘)查已闭合结论。按当前决定选读下列章节，按机制名检索[公共设施目录](../../../docs/content/common/README.md)和[领域契约](../../../docs/architecture/README.md)。只在证据不足或冲突时沿调用链扩大范围。
 
 - 干员先查 `docs/content/operators/{profession}/{subprofession}/README.md`。参考[干员装配](references/operator.md)的参数、槽位、能力、编队或召唤物章节。首次接入新分支时先建立分支契约。
-- 敌人按完整 ID 查[家族与已验证入口](../../../docs/content/enemies/README.md)，按需阅读[敌人装配](references/enemy.md)的变体、参数、行动选择或派生章节。涉及实际出兵时对照[关卡装配](../../../docs/architecture/level.md)与[出生登记](../../../docs/architecture/schedule.md#从-spawn-到-unit)。
+- 敌人按首发篇章或完整 ID 查[家族与已验证入口](../../../docs/content/enemies/README.md)，按需阅读[敌人装配](references/enemy.md)的变体、参数、行动选择或派生章节。涉及实际出兵时对照[关卡装配](../../../docs/architecture/level.md)与[出生登记](../../../docs/architecture/schedule.md#从-spawn-到-unit)。
 - 附着效果、异常、光环、周期推进查 [Effect 编写](references/effect.md)。攻击、施法、伤疗、弹道查[行动与输出](references/action-and-output.md)。
 - 装置查[单位归属](../../../docs/architecture/content.md#单位内容的归属)。地形、关卡分别查 [Terrain](../../../docs/architecture/terrain.md)、[关卡装配](../../../docs/architecture/level.md)。
 
 ### 组织接入批次
 
-1. **按批查共性。** 有批次调查时，从总览定位相关记录，先核对版本和已落地的接口。干员按[子职业](references/operator.md#1-从资料到明确的构造配置)核对普攻、特性、技能与模组。敌人按[实际变体](references/enemy.md#1-从资料到明确的构造配置)核对行动绑定和派生关系。跨批检索相同机制的实现。
+1. **按批查共性。** 有批次调查时，从总览定位相关记录，先核对版本和已落地的接口。干员按[子职业](references/operator.md#1-从资料到明确的构造配置)核对普攻、特性、技能与模组。敌人按首发活动或主线章梳理家族，区分新敌人、沿用家族和关卡覆写。按[实际变体](references/enemy.md#1-从资料到明确的构造配置)核对行动绑定和派生关系。跨批检索相同机制的实现。
 2. **定复用边界。** 提取前说清共同的战斗规则，举一个规则变化，判断哪些调用者应当一起改变。对照已有调用点及尚未接入的已知消费者和反例。代码结构、模组名称或数值门槛相同不足以共享。跨内容共享的程序按实际机制归属。
 3. **按边界分工。** 复用已有批次记录，交接只补共享入口与边界、命名示例、证据位置、未决项、文件归属和验收分工。每个共享文件由一人负责。按独立业务并行，紧密耦合的小改动集中处理。各实现者只读本片相关材料，回传差异、验证结果和疑点，长日志留在本地。
 4. **集中集成。** 对照实际调用方检查只服务单个对象的开关、回调或额外状态。个体规则由所属内容组合。公共契约或配方变化时，按原机制和旧入口追查存量消费者，检查是否漏迁。主 Agent 统一核对跨组命名、状态归属、接入清单及验收覆盖。
