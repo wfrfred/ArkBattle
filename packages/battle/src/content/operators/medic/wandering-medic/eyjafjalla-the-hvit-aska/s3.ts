@@ -8,7 +8,7 @@ import type { Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import { reportAction } from "../../../../common/actions/event.js";
 import * as startup from "../../../../common/actions/startup.js";
-import type { receive } from "../healing.js";
+import { healDirectly, type receive } from "../healing.js";
 import { orderedTargets } from "../targeting.js";
 import { createField } from "./field.js";
 import type { Parameters } from "./parameters.js";
@@ -70,11 +70,18 @@ function createEchoes(skill: Skill, ratio: number, direct: typeof receive) {
                 round: { ...round, data: { healed: [...healed, target] } },
             });
 
-            return direct(battle, host, target, {
-                attack: resolveAttack(battle, source),
-                scale: skill.healScale,
-                ratio,
-            });
+            return healDirectly(
+                battle,
+                host,
+                ref(self),
+                target,
+                {
+                    attack: resolveAttack(battle, source),
+                    scale: skill.healScale,
+                    ratio,
+                },
+                direct,
+            );
         },
     });
 }

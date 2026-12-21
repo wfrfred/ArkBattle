@@ -2,6 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { createRequest, deal } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
+import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
@@ -11,6 +12,7 @@ import { all, type Unit } from "../../../../core/unit/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { hatred } from "../../../common/targeting.js";
 import { roundHit, type ReleaseRound } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 
 type Caster = Unit & Sided & Occupancy & Range;
 
@@ -34,6 +36,7 @@ export function selectPrimary(battle: BattleState, host: Ref<Caster>) {
 export function hit(
     battle: BattleState,
     host: Ref<Unit & Offense>,
+    execution: ExecutionRef,
     target: Target,
     round: ReleaseRound<object>,
     scale: number,
@@ -44,7 +47,7 @@ export function hit(
     }
 
     return deal(
-        battle,
+        reportAttackImpact(battle, execution, target),
         createRequest({
             source: host,
             target,

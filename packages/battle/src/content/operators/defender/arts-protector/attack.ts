@@ -9,6 +9,7 @@ import {
 } from "../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
+import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import { hasSkill } from "../../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
@@ -20,6 +21,7 @@ import {
     roundHit,
     type AttackTiming,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import { melee } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 import { artsDamageWithoutSourceFormula } from "./trait.js";
@@ -74,6 +76,7 @@ export function createStrike(
     return (
         battle: BattleState,
         host: Ref<Operator>,
+        execution: ExecutionRef,
         target: Ref<Unit & Vitality>,
         attackHit: AttackHit,
     ): BattleState => {
@@ -92,6 +95,8 @@ export function createStrike(
                 attack: { power: resolveAttack(battle, source), multiplier },
             },
         });
+
+        battle = reportAttackImpact(battle, execution, target);
 
         return settle(battle, request, source);
     };
@@ -120,7 +125,7 @@ export function createMeleeAttack(parameters: MeleeAttackParameters) {
         output(battle, host, self) {
             const target = self.state.round.targets[0];
 
-            return strike(battle, host, target, roundHit(self.state.round));
+            return strike(battle, host, ref(self), target, roundHit(self.state.round));
         },
     });
 }

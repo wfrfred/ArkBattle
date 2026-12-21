@@ -69,7 +69,14 @@ function createNormal() {
         },
         onStart: faceTarget,
         output: (battle, host, self) =>
-            artsHit(battle, host, self.state.round.targets[0], 1, roundHit(self.state.round)),
+            artsHit(
+                battle,
+                host,
+                ref(self),
+                self.state.round.targets[0],
+                1,
+                roundHit(self.state.round),
+            ),
     });
 }
 

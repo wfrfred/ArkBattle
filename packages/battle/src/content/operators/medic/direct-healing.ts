@@ -14,6 +14,7 @@ import {
     type SingleScaledAttackTiming,
     type State,
 } from "../../common/actions/attack.js";
+import { reportHealingImpact } from "../../common/actions/event.js";
 import { hatred } from "../../common/targeting.js";
 import type { Operator } from "../common/unit.js";
 
@@ -57,6 +58,7 @@ function heal<E extends object>(
             target,
             parameters: { power: resolveAttack(battle, source), multiplier: scale },
         };
+        battle = reportHealingImpact(battle, ref(execution), target);
         battle = healing.heal(battle, request).state;
     }
 

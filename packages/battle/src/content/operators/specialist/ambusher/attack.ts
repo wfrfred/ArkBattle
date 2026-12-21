@@ -10,6 +10,7 @@ import {
     type SingleScaledAttackTiming,
     type State,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 
 export function timing(durationTicks: number, offsetTicks: number): SingleScaledAttackTiming {
     return {
@@ -48,6 +49,8 @@ export function strike(
             attack: { power: resolveAttack(battle, source), multiplier: scale },
         },
     });
+
+    battle = reportAttackImpact(battle, ref(self), target);
 
     return deal(battle, request).state;
 }

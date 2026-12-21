@@ -92,7 +92,7 @@ export function createS2(
                     break;
                 }
 
-                battle = strike(battle, host, target, roundHit(self.state.round));
+                battle = strike(battle, host, ref(self), target, roundHit(self.state.round));
             }
 
             return battle;

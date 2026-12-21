@@ -41,6 +41,8 @@
 
 - [行动模板](../../packages/battle/src/content/common/actions/event.ts)在攻击起手时发出 `attackStarted`。独立施法、消化等程序按需调用 `reportAction` 发出 `actionStarted`，定时行动可用 `timed.reportStart`。同一次执行只发其中一种。二者共享 `ActionStart`，记录执行引用 `execution`、行动 ID `actionId`、本轮变体 `variant` 和首次采样的 `timeFactor`。变体由行动在选招时确定，例如大剑手的首击或续击、强力击实际激活的技能 ID、黍 S3 的攻击或治疗。没有显式变体时 `variant` 为 `null`。同 Tick 可能结束行动或切换形态，需要区分的选招事实随起手事件保留。
 - `attackStarted` 另记首个目标 `target`、是否为普通攻击 `normalAttack` 和起手结束的绝对 Tick `beginUntilTick`。无起手段时 `beginUntilTick` 为 `null`，主段直接使用首次采样。
+- 公共直接输出用 `attackImpact` 和 `healingImpact` 分别记录攻击与治疗接触。两者共享 `Impact`，包含 `execution`、`actionId`、实际接收者 `target` 和接触时的 `position`。独立行动也能由 ID 识别，不要求先有 `attackStarted`。
+- 配方在该次输出有效、实际目标确定后，首笔结算前调用 `reportAttackImpact` 或 `reportHealingImpact`。每个目标的每次接触各报一次。附加伤害、同次 HP 和元素损伤治疗共享一次接触。接触不保证资源变化，伤疗结果仍由资源事件表达。弹道使用自己的 `projectileImpact`。
 - [Web 投影](../../packages/web/src/projection/animation.ts)用专属模块的 `actionMode(start)` 从起手事实选择表现形态。返回 `null` 时使用静态绑定，未提供或返回 `undefined` 时才查询当前形态。快照只能提供该版本的状态。
 - 独立变化由 Content 记录业务事件，例如[贝洛内 S3](../../packages/battle/src/content/operators/guard/fighter/bellone/s3/event.ts) 的 `flightStarted`、`returnStarted` 和 `returnedHome`。[表现模块](../../packages/web/src/projection/content/operators/bellone.ts)将这些事件映射为一次性演出。`MODE_TRANSITION` 只存在于 Web 动画提示中。
 - [连续攻击会话](../../packages/battle/src/content/common/actions/session.ts)的 `reset` 在退出有效会话时发出 `attackSessionEnded`，记录 `host` 和 `actionId`。单轮正常完成可继续会话。取消时清除会话标记，由 `ACTION_CANCELLED` 标识被取消的执行。

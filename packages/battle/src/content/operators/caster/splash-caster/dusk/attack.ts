@@ -47,7 +47,8 @@ export function createNormal(token: Parameters["freeling"]) {
             NORMAL_SPLASH_RADIUS,
             selectPrimary,
             "PRIMARY_FIRST",
-            (battle, host, target, hit) => artsHit(battle, host, target, 1, hit),
+            (battle, host, execution, target, hit) =>
+                artsHit(battle, host, execution, target, 1, hit),
         ),
         token,
     );

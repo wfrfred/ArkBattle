@@ -2,16 +2,33 @@ import type { State } from "../../../../core/battle/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import * as ep from "../../../../core/battle/resource/ep/healing/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
+import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import { hasElemental } from "../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
-import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
+import { reportHealingImpact } from "../../../common/actions/event.js";
 import type { Operator } from "../../common/unit.js";
 
 export interface Snapshot {
     readonly attack: number;
     readonly scale: number;
     readonly ratio: number;
+}
+
+export function healDirectly(
+    battle: State,
+    source: Ref<Operator>,
+    execution: ExecutionRef,
+    target: Ref<Unit & Vitality>,
+    data: Snapshot,
+    apply: typeof receive,
+) {
+    if (canReceiveHp(battle, target)) {
+        battle = reportHealingImpact(battle, execution, target);
+    }
+
+    return apply(battle, source, target, data);
 }
 
 export function receive(

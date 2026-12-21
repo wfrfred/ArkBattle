@@ -17,6 +17,7 @@ import {
     type PreparedAttackDefinition,
     type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
 
@@ -156,6 +157,7 @@ export function createPreparedAttack<P extends object, E extends object, H exten
                     },
                 });
 
+                battle = reportAttackImpact(battle, identity, target);
                 battle = damage.deal(battle, request).state;
             }
 

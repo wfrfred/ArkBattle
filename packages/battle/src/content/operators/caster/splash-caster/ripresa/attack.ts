@@ -18,7 +18,7 @@ export function directAttack(
         radius,
         selectPrimary,
         "HATRED",
-        (battle, host, target, attackHit, count) =>
+        (battle, host, _execution, target, attackHit, count) =>
             damage(battle, host, target, "MELEE", scale, count, attackHit),
     );
 }

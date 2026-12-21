@@ -1,9 +1,11 @@
 import {
     defineContentEvent,
     emitContentEvent,
+    type ContentEventKey,
     type State as BattleState,
 } from "../../../core/battle/index.js";
 import { ref, type Ref } from "../../../core/common/ref.js";
+import type { WorldPosition } from "../../../core/geometry/coordinate.js";
 import type { Execution, ExecutionRef } from "../../../core/unit/capability/action/index.js";
 import type { Activation, ActivationRef } from "../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../core/unit/index.js";
@@ -42,6 +44,39 @@ export const attackStarted = defineContentEvent<
         readonly beginUntilTick: number | null;
     }
 >("attack.started");
+
+export interface Impact {
+    readonly actionId: string;
+    readonly execution: ExecutionRef;
+    readonly target: Ref<Unit>;
+    readonly position: WorldPosition;
+}
+
+export const attackImpact = defineContentEvent<Impact>("attack.impact");
+
+export const healingImpact = defineContentEvent<Impact>("healing.impact");
+
+function reportImpact(key: ContentEventKey<Impact>) {
+    return (battle: BattleState, execution: ExecutionRef, target: Ref<Unit>): BattleState => {
+        const owner = execution.host.get(battle);
+        const action = owner?.action.actions.getByExecution(execution);
+        const recipient = target.get(battle);
+        if (action?.execution.lifecycle !== "ACTIVE" || recipient?.lifecycle !== "ACTIVE") {
+            return battle;
+        }
+
+        return emitContentEvent(battle, key, {
+            execution,
+            actionId: action.definition.id,
+            target,
+            position: recipient.position,
+        });
+    };
+}
+
+export const reportAttackImpact = reportImpact(attackImpact);
+
+export const reportHealingImpact = reportImpact(healingImpact);
 
 export const actionBodyStarted = defineContentEvent<{
     readonly execution: ExecutionRef;

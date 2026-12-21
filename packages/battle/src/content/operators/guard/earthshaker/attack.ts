@@ -24,6 +24,7 @@ import {
 } from "../../../../core/unit/index.js";
 import { value, type Blackboard } from "../../../../data/blackboard.js";
 import * as attack from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import { melee } from "../../../common/targeting.js";
 import { normalMeleeSlot } from "../../common/attack.js";
 
@@ -216,6 +217,7 @@ export function splash(trait: Trait, scale: number): attack.AttackDefinition<Hos
         for (const target of targets) {
             const request = strike.request(battle, target);
             if (request !== null) {
+                battle = reportAttackImpact(battle, ref(self), target);
                 battle = damage.deal(battle, request).state;
             }
         }

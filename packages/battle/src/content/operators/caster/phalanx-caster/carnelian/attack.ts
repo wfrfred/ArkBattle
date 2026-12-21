@@ -80,7 +80,7 @@ export function createAttack(
                     }
                 }
 
-                battle = hit(battle, host, target, self.state.round, 1);
+                battle = hit(battle, host, execution, target, self.state.round, 1);
             }
 
             return battle;

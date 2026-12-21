@@ -17,6 +17,7 @@ import {
     type ScaledAttackTiming,
     type State as AttackState,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import type { ReplacementBehavior } from "../../../common/actions/replacement.js";
 import { melee } from "../../../common/targeting.js";
 import type { Operator } from "../../common/unit.js";
@@ -49,6 +50,7 @@ export function dealArts(
                 attack: { power: resolveAttack(battle, attacker), multiplier },
             },
         });
+        battle = reportAttackImpact(battle, execution, target);
         battle = damage.deal(battle, request).state;
     }
 

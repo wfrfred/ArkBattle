@@ -15,7 +15,8 @@ export function createS1(
         1.7,
         selectPrimary,
         "PRIMARY_FIRST",
-        (battle, host, target, hit) => artsHit(battle, host, target, skill.scale, hit),
+        (battle, host, execution, target, hit) =>
+            artsHit(battle, host, execution, target, skill.scale, hit),
     );
 
     return replacement.create<object, Round, Dusk>({

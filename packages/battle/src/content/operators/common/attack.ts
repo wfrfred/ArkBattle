@@ -20,6 +20,7 @@ import {
     type SingleScaledAttackTiming,
     type State as AttackState,
 } from "../../common/actions/attack.js";
+import { reportAttackImpact } from "../../common/actions/event.js";
 import { meleeOutput, type MeleeDamageType } from "../../common/actions/melee.js";
 import { sample } from "../../common/actions/timeline.js";
 import type { ActionSlot } from "../../common/actions/timed.js";
@@ -92,6 +93,7 @@ export function strikeTargets(
                 attack: { power: resolveAttack(battle, source), multiplier: scale },
             },
         });
+        battle = reportAttackImpact(battle, execution, target);
         battle = deal(battle, request).state;
     }
 

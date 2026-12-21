@@ -14,7 +14,7 @@ import { setHook, removeHook, update, type Unit } from "../../../../../core/unit
 import { createRelease } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { contactAura } from "../../../../common/aura.js";
-import type { receive } from "../healing.js";
+import { healDirectly, type receive } from "../healing.js";
 import { orderedTargets } from "../targeting.js";
 import { nearby, eligible } from "./field.js";
 import type { Parameters } from "./parameters.js";
@@ -179,11 +179,18 @@ export function createS2(skill: Skill, ratio: number, direct: typeof receive) {
                     break;
                 }
 
-                battle = direct(battle, host, target, {
-                    attack: resolveAttack(battle, source),
-                    scale: 1,
-                    ratio,
-                });
+                battle = healDirectly(
+                    battle,
+                    host,
+                    ref(self),
+                    target,
+                    {
+                        attack: resolveAttack(battle, source),
+                        scale: 1,
+                        ratio,
+                    },
+                    direct,
+                );
             }
 
             return battle;

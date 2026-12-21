@@ -50,14 +50,15 @@ export function createS2(
             };
         },
         output(battle, host, self) {
+            const execution = ref(self);
             const round = self.state.round;
 
             for (const target of round.targets) {
-                if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
+                if (execution.get(battle)?.lifecycle !== "ACTIVE") {
                     break;
                 }
 
-                battle = artsHit(battle, host, target, 1, roundHit(round));
+                battle = artsHit(battle, host, execution, target, 1, roundHit(round));
             }
 
             return battle;

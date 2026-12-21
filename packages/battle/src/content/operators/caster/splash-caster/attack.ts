@@ -2,7 +2,10 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { ref, type Ref } from "../../../../core/common/ref.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";
-import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
+import type {
+    ActionCapability,
+    ExecutionRef,
+} from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import {
     isAlive,
@@ -16,6 +19,7 @@ import {
     type PreparedAttackDefinition,
     type ScaledAttackTiming,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import type { Operator } from "../../common/unit.js";
 import { directSplashTargets, selectPrimary } from "./targeting.js";
 
@@ -37,6 +41,7 @@ type Target = Ref<Unit & Vitality>;
 export function artsHit(
     battle: BattleState,
     host: Ref<Unit & Offense & Vitality>,
+    execution: ExecutionRef,
     target: Target,
     scale: number,
     attackHit: damage.AttackHit,
@@ -46,19 +51,19 @@ export function artsHit(
         return battle;
     }
 
-    return damage.deal(
-        battle,
-        damage.createRequest({
-            source: host,
-            target,
-            attackHit,
-            applyWay: "MELEE",
-            parameters: {
-                type: "ARTS",
-                attack: { power: resolveAttack(battle, source), multiplier: scale },
-            },
-        }),
-    ).state;
+    const request = damage.createRequest({
+        source: host,
+        target,
+        attackHit,
+        applyWay: "MELEE",
+        parameters: {
+            type: "ARTS",
+            attack: { power: resolveAttack(battle, source), multiplier: scale },
+        },
+    });
+    battle = reportAttackImpact(battle, execution, target);
+
+    return damage.deal(battle, request).state;
 }
 
 export function directAttack<H extends Operator>(
@@ -69,6 +74,7 @@ export function directAttack<H extends Operator>(
     hit: (
         battle: BattleState,
         host: Ref<Unit & ActionCapability & H>,
+        execution: ExecutionRef,
         target: Target,
         attackHit: damage.AttackHit,
         count: number,
@@ -94,6 +100,7 @@ export function directAttack<H extends Operator>(
             };
         },
         output(battle, host, self) {
+            const execution = ref(self);
             const round = self.state.round;
             const main = round.targets[0];
             const targets = directSplashTargets(
@@ -109,11 +116,11 @@ export function directAttack<H extends Operator>(
                     : targets;
 
             for (const target of ordered) {
-                if (ref(self).get(battle)?.lifecycle !== "ACTIVE") {
+                if (execution.get(battle)?.lifecycle !== "ACTIVE") {
                     break;
                 }
 
-                battle = hit(battle, host, target, roundHit(round), targets.length);
+                battle = hit(battle, host, execution, target, roundHit(round), targets.length);
             }
 
             return battle;

@@ -5,7 +5,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { create as createAttack, faceTarget } from "../../../../common/actions/attack.js";
 import { targets } from "../targeting.js";
-import { receive } from "../healing.js";
+import { healDirectly, receive } from "../healing.js";
 import { outputHooks } from "./talent.js";
 import type { Parameters } from "./parameters.js";
 import type { Chestnut } from "./unit.js";
@@ -44,15 +44,24 @@ export function createS1(
         onStart: faceTarget,
         output(battle, host, cast) {
             const target = cast.state.round.targets[0];
+            if (target.get(battle)?.lifecycle !== "ACTIVE") {
+                return battle;
+            }
+
             const source = host.get(battle)!;
 
-            return target.get(battle)?.lifecycle === "ACTIVE"
-                ? receive(battle, host, target, {
-                      attack: resolveAttack(battle, source),
-                      ratio: parameters.ratio,
-                      scale: 1,
-                  })
-                : battle;
+            return healDirectly(
+                battle,
+                host,
+                ref(cast),
+                target,
+                {
+                    attack: resolveAttack(battle, source),
+                    ratio: parameters.ratio,
+                    scale: 1,
+                },
+                receive,
+            );
         },
         onEnd(battle, host, _cast, _action, end) {
             const active = host.get(battle)?.skill.activation;

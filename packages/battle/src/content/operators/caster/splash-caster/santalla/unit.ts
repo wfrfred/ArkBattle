@@ -20,7 +20,8 @@ function createNormal() {
             NORMAL_SPLASH_RADIUS,
             selectPrimary,
             "HATRED",
-            (battle, host, target, hit) => artsHit(battle, host, target, 1, hit),
+            (battle, host, execution, target, hit) =>
+                artsHit(battle, host, execution, target, 1, hit),
         ),
     );
 }

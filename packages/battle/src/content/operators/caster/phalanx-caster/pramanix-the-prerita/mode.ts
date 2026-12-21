@@ -56,7 +56,7 @@ export function sustained(
                     break;
                 }
 
-                battle = hit(battle, host, target, self.state.round, skill.scale);
+                battle = hit(battle, host, execution, target, self.state.round, skill.scale);
             }
 
             return battle;

@@ -11,6 +11,7 @@ import type { Occupancy } from "../../../../core/unit/capability/occupancy/index
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
+import { reportHealingImpact } from "../../../common/actions/event.js";
 import { hatred } from "../../../common/targeting.js";
 
 export function wounded(
@@ -47,6 +48,7 @@ export function heal(
         }
 
         if (canReceiveHp(battle, target)) {
+            battle = reportHealingImpact(battle, ref(self), target);
             battle = healing.heal(battle, {
                 source: host,
                 target,

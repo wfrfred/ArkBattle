@@ -15,6 +15,7 @@ import {
     type AttackDefinition,
     type SingleScaledAttackTiming,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 import * as projectileEvents from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import { hatred } from "../../../common/targeting.js";
@@ -81,7 +82,15 @@ type Output = (
     attackHit: AttackHit,
 ) => BattleState;
 
-function forTargets(hit: ReturnType<typeof artsHit>): Output {
+function forTargets(
+    hit: (
+        battle: BattleState,
+        host: Ref<Operator>,
+        target: Ref<Target>,
+        shot: Shot,
+        execution: ExecutionRef,
+    ) => BattleState,
+): Output {
     return (battle, host, execution, targets, attackHit) => {
         for (const target of targets) {
             const owner = host.get(battle);
@@ -89,10 +98,8 @@ function forTargets(hit: ReturnType<typeof artsHit>): Output {
                 break;
             }
             if (canReceiveHp(battle, target)) {
-                battle = hit(battle, host, target, {
-                    power: resolveAttack(battle, owner),
-                    attackHit,
-                });
+                const shot = { power: resolveAttack(battle, owner), attackHit };
+                battle = hit(battle, host, target, shot, execution);
             }
         }
 
@@ -101,7 +108,13 @@ function forTargets(hit: ReturnType<typeof artsHit>): Output {
 }
 
 export function directAttack(multiplier: number, attach: Attachment): Output {
-    return forTargets(artsHit("MELEE", multiplier, attach));
+    const hit = artsHit("MELEE", multiplier, attach);
+
+    return forTargets((battle, host, target, shot, execution) => {
+        battle = reportAttackImpact(battle, execution, target);
+
+        return hit(battle, host, target, shot);
+    });
 }
 
 export function projectile(

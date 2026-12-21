@@ -4,7 +4,7 @@ import type { Result, State as BattleState } from "../../../../core/battle/index
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
-import type { Vitality } from "../../../../core/unit/capability/vitality/index.js";
+import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type {
     ActionCapability,
     ExecutionRef,
@@ -17,6 +17,7 @@ import {
     type PreparedAttackDefinition,
     type AttackTiming,
 } from "../../../common/actions/attack.js";
+import { reportAttackImpact } from "../../../common/actions/event.js";
 
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";
@@ -153,13 +154,11 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
         onStart: faceTarget,
         output(battle, host, execution) {
             const swing = execution.state.round.data;
+            const current = ref(execution);
 
             for (const target of execution.state.round.targets) {
                 const source = host.get(battle);
-                if (
-                    source?.lifecycle !== "ACTIVE" ||
-                    ref(execution).get(battle)?.lifecycle !== "ACTIVE"
-                ) {
+                if (source?.lifecycle !== "ACTIVE" || current.get(battle)?.lifecycle !== "ACTIVE") {
                     break;
                 }
                 if (target.get(battle)?.lifecycle !== "ACTIVE") {
@@ -173,10 +172,17 @@ export function definition<H extends Operator, E extends Swing, S extends Hit>(i
                     type: input.type,
                     power: resolveAttack(battle, source),
                 });
-                battle =
-                    swing.way === "MELEE"
-                        ? input.impact(sampled.state, host, target, sampled.value, ref(execution))
-                        : input.launch(sampled.state, host, target, sampled.value);
+                battle = sampled.state;
+
+                if (swing.way === "MELEE") {
+                    if (canReceiveHp(battle, target)) {
+                        battle = reportAttackImpact(battle, current, target);
+                    }
+
+                    battle = input.impact(battle, host, target, sampled.value, current);
+                } else {
+                    battle = input.launch(battle, host, target, sampled.value);
+                }
             }
 
             return battle;

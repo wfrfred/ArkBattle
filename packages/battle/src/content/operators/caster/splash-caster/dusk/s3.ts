@@ -46,7 +46,7 @@ export function createS3(
         1.7,
         unblockedFirst,
         "PRIMARY_FIRST",
-        (battle, host, target, hit) => artsHit(battle, host, target, 1, hit),
+        (battle, host, execution, target, hit) => artsHit(battle, host, execution, target, 1, hit),
     );
     const attack: Attack = {
         ...splash,
