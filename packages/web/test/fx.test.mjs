@@ -174,6 +174,32 @@ async function projectileFrames(t, prefab) {
     };
 }
 
+test("static and animated tints use the same particle shader colour convention", async t => {
+    const color = [0.25, 0.5, 0.75, 0.5];
+    const materials = [
+        { shader: "Torappu/Particles/Additive", colors: { _TintColor: color } },
+        { shader: "Torappu/Particles/Ram/Disturb(CustomData)", colors: { _MainColor: color }, floats: { _Opacity: 0.5 } },
+        { shader: "Torappu/Particles/Dissolve/Dissolve AB (VertexColor Major)", colors: { _TintColor: color } },
+        { shader: "Particles/Standard Unlit", colors: { _Color: color } },
+    ];
+    const draw = await projectileFrames(t, {
+        materials: materials.map(m => ({ ...m, textures: { _MainTex: { tex: "white" } } })),
+        nodes: [
+            { id: 0, parent: null, animator: { default: 0 } },
+            ...materials.map((_, i) => ({
+                id: i + 1, parent: 0, meshFilter: "builtin:Quad", meshRenderer: { materials: [i] },
+            })),
+        ],
+        clips: [{ length: 1, sampleRate: 30, curves: [
+            { node: 2, type: "MeshRenderer", property: "material._MainColor.a", keys: [[0, 0.5, 0.5, 0.5], [1, 1, 0.5, 0.5]] },
+            { node: 3, type: "MeshRenderer", property: "material._TintColor.r", keys: [[0, 0, 1, 1], [1, 1, 1, 1]] },
+        ] }],
+    });
+    draw(0);
+    const tints = draw(15).map(g => Array.from(g.attributes.tint.array.slice(0, 4)));
+    assert.deepEqual(tints, [[0.5, 1, 1.5, 1], [0.5, 1, 1.5, 0.75], [2, 2, 2, 0.5], color]);
+});
+
 test("catch-up emits a delayed burst even when the emitter ends between frames", async t => {
     const draw = await projectileFrames(t, {
         nodes: [{

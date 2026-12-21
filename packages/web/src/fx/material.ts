@@ -1,5 +1,6 @@
 import type { Animation } from "./animation.js";
 import { curve, enabled, type Fields, isVec4, list, num, record, type Vec4 } from "./fields.js";
+import { materialTint } from "./tint.js";
 
 function on(value: unknown) {
     return value === true || num(value) > 0.5;
@@ -119,8 +120,7 @@ export function material(renderer: Fields, source: MaterialSource, slot = 0) {
     }
 
     const colors = record(m.colors);
-    const color = colors._MainColor ?? colors._TintColor ?? colors._Color;
-    const [r, g, b, a] = isVec4(color) ? color : [1, 1, 1, 1];
+    const tint = materialTint(m);
     const floats = record(m.floats);
     const destination = list(record(list(m.passes)[0]).blend)[1] ?? floats._DstBlend;
     const keywords = list(m.keywords);
@@ -135,7 +135,7 @@ export function material(renderer: Fields, source: MaterialSource, slot = 0) {
         ...mask,
         amount: num(floats._DissolveIntensity ?? floats._Amount),
         border: Math.max(0.0001, num(floats._BorderWidth, 0.1)),
-        vc: typeof m.shader === "string" && m.shader.includes("VertexColor Major"),
+        vc: tint.vertexColorMajor,
         cd: stream,
     };
 
@@ -174,7 +174,7 @@ export function material(renderer: Fields, source: MaterialSource, slot = 0) {
     return {
         tex: main.tex,
         blend: destination === "One" || destination === 1 ? "add" : "alpha",
-        tint: [r, g, b, a * num(floats._Opacity, 1)],
+        tint: tint.resolve(),
         // AUE takes the plain-particle brightness path only without UV overrides.
         uvst: st[0] === 1 && st[1] === 1 && !st[2] && !st[3] ? undefined : st,
         uvspd: speed.main.some(Boolean) ? speed.main : undefined,

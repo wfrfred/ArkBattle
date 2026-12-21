@@ -217,6 +217,7 @@ const projection = new BattleProjection(initial, presentation, {
 - 根据预制体的默认自动播放片段，按绑定的节点 ID 采样层级变换、显隐、材质及拖尾宽度。根节点由场景定位，根延迟推迟整个特效，子节点的 `FxDelay` 仅推迟本分支的启用。循环片段在隐藏期间保留实例，直到再次启用或特效停止。每个渲染层共用一条时间轴，混合循环与一次性片段时保留后者的结束状态。未定位的轨道、蒙皮和发射率动画暂不还原。
 - `projectiles[id] === null` 表示明确无飞行主体，跳过默认弹丸，仍播放其他时点的特效。未知 ID 保留默认弹丸。有主体的弹道在特效实例创建成功后由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解、扭曲、权重和叠乘图保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
+- [材质颜色](src/fx/tint.ts)在静态读取和动画逐帧采样后共用同一次换算。常规 Torappu 粒子将 RGBA 乘 2，Alpha 再计入 `_Opacity`。Disturb Origin 和 Anchor 还按当前材质 Alpha 调节四个通道。VertexColor Major 的 RGB 直接取 2，保留材质 Alpha。Legacy Premultiply 与 Standard Unlit 维持原倍率。颜色不在转换时截断。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
 - [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。每个挂载位置独立维护实例，同一位置的有限特效播完后不会反复启动。单位消失或离场时回收挂载。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。

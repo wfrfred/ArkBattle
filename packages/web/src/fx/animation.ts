@@ -1,6 +1,7 @@
 import { evalKeys } from "@aue/fx-curves";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { enabled, type Fields, isVec4, keys, list, num, record, type Vec4 } from "./fields.js";
+import { materialTint } from "./tint.js";
 import { delayTime, localTransform, transform } from "./transform.js";
 
 type Track = "tint" | "ust" | "dst" | "amt" | "bw" | "xst" | "xi" | "wid";
@@ -174,7 +175,7 @@ function hierarchy(
 }
 
 function rendererTracks(node: Fields, curves: Curves, materials: unknown[], clips: Set<Clip>) {
-    const tracks = new Map<Track, ((time: number) => number)[]>();
+    const tracks = new Map<Track, (time: number) => number[]>();
     const type = node.meshRenderer
         ? "MeshRenderer"
         : node.trailRenderer
@@ -182,7 +183,7 @@ function rendererTracks(node: Fields, curves: Curves, materials: unknown[], clip
           : "ParticleSystemRenderer";
     const renderer = record(node.meshRenderer ?? node.trailRenderer ?? node.particleSystemRenderer);
     const material = record(materials[num(list(renderer.materials)[0], -1)]);
-    const colors = record(material.colors);
+    const tint = materialTint(material);
     const floats = record(material.floats);
     const textures = record(material.textures);
     function add(track: Track, property: string, base: number[], suffixes = [""]) {
@@ -190,22 +191,19 @@ function rendererTracks(node: Fields, curves: Curves, materials: unknown[], clip
         if (!channels.some(Boolean)) {
             return;
         }
-        tracks.set(
-            track,
-            base.map((value, i) => {
-                const channel = channels[i];
-                const factor = track === "tint" && i === 3 ? num(floats._Opacity, 1) : 1;
-                if (!channel) {
-                    return () => value * factor;
-                }
+        for (const channel of channels) {
+            if (channel) {
                 clips.add(channel.clip);
-                return (t) => sample(channel, t) * factor;
-            }),
-        );
+            }
+        }
+        tracks.set(track, (time) => {
+            const values = channels.map((channel, i) =>
+                channel ? sample(channel, time) : base[i]!,
+            );
+            return track === "tint" ? tint.resolve(...values) : values;
+        });
     }
-    const color = colors._MainColor ? "_MainColor" : colors._TintColor ? "_TintColor" : "_Color";
-    const tint = colors[color];
-    add("tint", "material." + color, isVec4(tint) ? tint : [1, 1, 1, 1], [".r", ".g", ".b", ".a"]);
+    add("tint", "material." + tint.property, tint.base, [".r", ".g", ".b", ".a"]);
     function tiling(track: Track, texture: string) {
         const st = record(textures[texture]).st;
         add(track, `material.${texture}_ST`, isVec4(st) ? st : [1, 1, 0, 0], [
@@ -290,11 +288,8 @@ export function createAnimations(
             }
             an.on?.push(state.active.every((b) => sample(b, time) > 0.5) ? 1 : 0);
             if (tracks) {
-                for (const [track, channels] of tracks) {
-                    const data = (an[track] ??= []);
-                    for (const channel of channels) {
-                        data.push(channel(time));
-                    }
+                for (const [track, read] of tracks) {
+                    (an[track] ??= []).push(...read(time));
                 }
             }
         }
