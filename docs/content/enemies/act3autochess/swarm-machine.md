@@ -8,6 +8,8 @@
 
 按 [4400](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1082) 和 [Case 31](../../../research/cases/31-route-operations-and-state.md)，新生根列在父械左侧取 left_acfncb，同列或右侧取 right_acfncb。只读首个 Spawn 的已合并定义和路线，缺模板不出生。先 MOVE 至受击者实际位置，再走原路线至左 (1,0) 或右 (15,0) 出口，坐标按列、行。按 [Case 109](../../../research/cases/109-stronghold-enemy-mechanism-contracts.md) 分开处理登记，分支不激活，子体不等待波次或终局，不计击杀和完成数，漏怪扣 1。回归以双侧短程漏怪和洪流逆出口趋近验证。
 
+自定义分支含巡逻时，Core 的 `GOTO.index` 是从 0 开始的检查点绝对下标。前插 MOVE 后仅将子体路线中的跳转下标加 1，原分支不变，巡逻不再经过这次趋近。
+
 不可直达时采用距目标最近的可达格中心，等距按行、列递增取首个。此为项目取舍，原生平局与不可达回退未独证。高台场景验证出生落点、后续离场与洪流缺格。
 
 ## 接战与首击

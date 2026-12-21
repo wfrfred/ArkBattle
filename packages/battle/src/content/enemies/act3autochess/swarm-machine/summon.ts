@@ -67,7 +67,11 @@ function enter(battle: BattleState, owner: Unit, tile: TilePosition, target: Wor
                     : [0, 0],
                 randomizeOffset: false,
             },
-            ...entry.plan.checkpoints,
+            ...entry.plan.checkpoints.map((checkpoint) =>
+                checkpoint.type === "GOTO"
+                    ? { ...checkpoint, index: checkpoint.index + 1 }
+                    : checkpoint,
+            ),
         ],
     };
 

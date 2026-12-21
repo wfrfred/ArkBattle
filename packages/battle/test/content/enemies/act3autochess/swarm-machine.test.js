@@ -20,7 +20,7 @@ import { advanceTo, target } from "../../../helpers/scenario.js";
 
 const children = state => all(state).filter(unit => unit.definition.id === "enemy_9028_acfncb").toArray();
 
-async function arena(stage) {
+async function arena(stage, leftCheckpoints) {
     const level = await loadLevel(new URL(
         `../../../../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_${stage}.json`,
         import.meta.url,
@@ -28,6 +28,10 @@ async function arena(stage) {
     const { schedule, rngState } = compileSpawnSchedule(level, {
         actions: [], branches: ["left_acfncb", "right_acfncb"],
     }, createEnemyResolver(enemyDatabase), 7);
+    if (leftCheckpoints) {
+        const entry = schedule.branches.left_acfncb.phases[0].entries[0];
+        entry.plan = { ...entry.plan, checkpoints: leftCheckpoints };
+    }
     const parent = target(battle([], {
         rows: 6, columns: 17, schedule, rngState, lifePoints: { balance: 5, temporary: 0 },
     }), [8, 2]);
@@ -46,6 +50,16 @@ test("hits spawn at the victim, preserve both branch exits and cost life without
     assert.equal(gone.lifePoints.balance, 3);
     assert.equal(gone.statistics.finished, 0);
     assert.equal(children(spawn(battle(), owner, [1, 1])).length, 0);
+});
+
+test("the approach move stays outside the branch patrol loop", async () => {
+    const patrol = { type: "MOVE", position: [3, 1], offset: [0, 0], randomizeOffset: false };
+    const turn = { ...patrol, position: [4, 1] };
+    const loop = { type: "GOTO", index: 0 };
+    const { state, owner } = await arena("h07_08", [patrol, turn, loop]);
+    const [child] = children(spawn(state, owner, [2, 1]));
+    assert.deepEqual(child.route.main.plan.checkpoints.slice(1), [patrol, turn, { type: "GOTO", index: 1 }]);
+    assert.equal(loop.index, 0);
 });
 
 test("flood uses four distinct neighbors, approaches the struck position before following the exit", async () => {
