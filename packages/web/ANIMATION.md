@@ -2,7 +2,7 @@
 
 本文约定下一版绑定的职责和数据语义。当前加载格式见 [Web 使用说明](README.md#干员动作绑定)和 [SpineBinding](src/spine/bindings.ts)。本文的类型与 JSON 用于说明目标设计，尚未发布。
 
-**表现层单向读取 Battle 的 State 和 Event。** Integration 解释战斗事实，Binding 把表现需求映射到指定皮肤的动画片段，Player 管理播放进度和切换。
+**表现层单向读取 Battle 的 State 和 Event。** Integration 解释战斗事实，Binding 提供指定皮肤的播放键和播放配置，Player 管理播放进度和切换。
 
 ## 从战斗事实到画面
 
@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | Battle | 维护业务状态，提供只读查询，按发生顺序记录事件 | 傀儡师特性维护阶段，[phase](../battle/src/content/operators/specialist/dollkeeper/trait.ts) 返回 `DOLL` |
 | [Integration](src/projection/index.ts) | 读取当前事实和事件发生时的事实，选择姿态或发出演出命令 | 选择 `Stand` 形态下的待机姿态 |
-| Binding | 按形态、方向和实际分支查静态映射 | `Stand` 的待机片段为 `Idle_B` |
-| Player | 按模拟时钟执行请求，处理覆盖、中断和衔接 | 切入 `Idle_B`，后续相同姿态保持播放进度 |
+| Binding | 按形态、方向和实际分支选择播放键 | `Stand` 的待机键为 `Idle_B` |
+| Player | 查播放配置，按模拟时钟处理覆盖、中断和衔接 | 按 `clips["Idle_B"]` 循环播放，后续相同姿态保持进度 |
 
 Integration 不向 Battle 登记表现 Hook，不回写状态。Core 无须增加 `UnitMode`。Content 保留决定战斗行为的查询和事件，无须认识 `Stand`、`Idle_B` 或任何播放命令。
 
@@ -83,75 +83,98 @@ Web 与 [Battle 构建工具](../battle/src/build/content.ts)各自独立，双�
 
 ## Binding 保存什么
 
+每份 Binding 包含四张表。播放键 `animKey` 在当前皮肤内标识一份播放配置。只有 `clips` 保存 Spine 片段名，其他三张表中的动画引用统一使用播放键。
+
 | 数据 | 查找依据 | 保存的结果 |
 | --- | --- | --- |
-| 持续姿态 `poses` | 形态、方向、技能及所处阶段 | 基础和激活形态的静态选择，以及待机、移动、眩晕、持续引导等姿态对应的片段 |
-| 事件演出 `animations` | 演出键，按需细分形态、方向、技能 ID、行动 ID、阶段和变体 | 部署、攻击、施法、起飞、返程、死亡等演出使用的片段和必要的衔接条件 |
-| 切换规则 `transitions` | 当前实际片段名、目标片段名 | 直接切换、禁止切换或插播一个过渡片段。保留皮肤默认值和模式局部覆盖 |
+| 播放配置 `clips` | 播放键 | Spine 片段名、循环标志和基础播速 |
+| 持续姿态 `poses` | 形态、方向、技能及所处阶段 | 基础和激活形态的静态选择，以及待机、移动、眩晕、持续引导等姿态的播放键 |
+| 事件演出 `animations` | 演出键，按需细分形态、方向、技能 ID、行动 ID、阶段和变体 | 部署、攻击、施法、起飞、返程、死亡等演出各段的播放键和必要的衔接条件 |
+| 切换规则 `transitions` | 当前播放键、目标播放键 | 过渡播放键或禁切标记 `null`。缺项时直接切换 |
 
 每份 Binding 只保存一个单位在指定皮肤下的静态数据。沿用[按单位加载](README.md#可选静态素材导出)，正背面共用一份绑定，方向有差异时才记录变体。形态是查表条件。技能、行动和独立事件共用演出表，只保留区分实际分支所需的索引。敌人可直接按行动 ID 选招，无须虚构技能槽。
 
-### 片段
+### 播放键与配置
 
 ```ts
+type AnimKey = string;
+
 interface Clip {
     readonly name: string;
     readonly loop: boolean;
     readonly speed: number;
 }
+
+type ClipTable = Readonly<Record<AnimKey, Clip>>;
 ```
 
-所有播放位置最终指向完整的 `Clip`。三个字段必填。`name` 是骨骼资源中的实际片段名，`loop` 和 `speed` 属于这次静态绑定。同名片段允许有不同参数。例如真言的默认皮肤有两条映射。
+`Clip` 的三个字段必填。播放器提交给 Spine 时读取 `clips[key]`，片段时长由实际模型提供。同一播放键可以被多个姿态或动作引用。同一片段也可以有多份配置，例如真言默认皮肤的两个播放键。
 
 | 原生播放键 | name | loop | speed |
 | --- | --- | --- | --- |
 | `Skill_2_Loop` | `Skill_2_Loop` | true | 1 |
 | `Skill_2_Attack` | `Skill_2_Loop` | false | 1 |
 
-[干员生成器](tools/spine/generate.py)和[敌人生成器](tools/spine/enemies.py)在离线阶段应用模式的键替换和排除规则，再解析皮肤映射。保留绑定位置上的结果，不能只按片段名合并。移除按名称另查的 `speeds` 和待机特例 `idleOnce`。片段时长由实际模型提供。
+播放器从 `Skill_2_Loop` 切到 `Skill_2_Attack` 时要应用新的循环设置。即使片段名相同，也不能据此忽略请求或反推当前播放键。
 
 ### 选招与缺省
 
 - 形态优先采用 Integration 从业务状态得出的动态选择。否则按 `poses` 中技能对应的基础或激活形态选择，再回退到单位默认形态。被动技能可以改变基础形态。激活只改变姿态的技能无需配置开技演出。
 - 演出按起手时的形态、行动 ID 和变体选择。黍 S3 的攻击与治疗由战斗实际选招区分。只有表现等价的候选才允许表现层自行轮换，不消耗战斗随机数。
 - `attack: {}` 明确表示该行动没有独立动画，维持当前演出。显式排除的播放键也不发起播放请求。省略某一段只跳过该段。已绑定的异构分支缺失时应在生成时报告，运行时遇到未知分支跳过，避免误播普攻。
-- `loop` 只决定片段在轨道内如何播放。起手、主体、收尾可分别绑定片段。按需记录持续引导、释放时收尾等静态约定。是否省略本轮起手、何时释放或结束由实际事件决定。禁止按片段名称、长度或命中帧猜测用途。
+- `loop` 只决定片段在轨道内如何播放。起手、主体、收尾可分别指定播放键。按需记录持续引导、释放时收尾等静态约定。是否省略本轮起手、何时释放或结束由实际事件决定。禁止按片段名称、长度或命中帧猜测用途。
 
 ### 切换表
 
 ```ts
 type TransitionTable = {
-    readonly [from: string]: {
-        readonly [to: string]: Clip | null;
+    readonly [from in AnimKey]?: {
+        readonly [to in AnimKey]?: AnimKey | null;
     };
 };
 ```
 
-按 `transitions[from]?.[to]` 查询。先查当前模式的局部规则，仅在缺项时再查皮肤规则。`null` 明确禁止切换，用 `??` 回退会丢失这条规则。
+按 `transitions[from]?.[to]` 查询。`from` 是轨道正在播放的键，`to` 是本次请求的目标键。先查当前模式的局部规则，仅在结果为 `undefined` 时再查皮肤规则。`null` 明确禁止切换，用 `??` 回退会丢失这条规则。空轨道直接播放目标。
 
 | 最终结果 | 对本次请求的处理 |
 | --- | --- |
-| 缺项，查询得到 `undefined` | 直接提交目标片段，按请求决定是否重播 |
+| 缺项，查询得到 `undefined` | 直接提交 `clips[to]`，按请求决定是否重播 |
 | `null` | 拒绝切换，保留当前播放和已安排的后继 |
-| `Clip` | 先播放过渡，再接入原请求的目标片段，保留目标的播放参数 |
+| 过渡播放键 `via` | 先播放 `clips[via]`，再按原请求播放 `clips[to]`，保留目标的播放参数 |
 
-原生 `_mixSettings` 提供皮肤过渡，`_disableSwitchSettings` 提供模式禁切。后者按处理后的目标键检查，离线转换时要核实它对应的实际片段。若同名目标的不同播放键有不同禁切规则，须保留绑定位置的区别，不能合并为全皮肤禁切。
+过渡期间当前键为 `via`。新的外部请求从 `via` 查表。过渡正常播完时直接接入已安排的目标，不递归查表。
 
-以酒神 S3 为例，下面节选三张表中从待机开技、维持演奏和回到待机所需的数据。
+### 离线生成
+
+[干员生成器](tools/spine/generate.py)和[敌人生成器](tools/spine/enemies.py)负责将原生数据转换为统一的播放键引用。
+
+1. 按原生 `animKey` 建立 `clips`。生成姿态和演出时应用模式的键替换和排除规则，保留替换后的键。即使两份配置内容相同，也保留各自的键。
+2. 原生 `_mixSettings` 按实际片段名匹配两端。生成器把两端分别展开到所有引用该片段的播放键，为每个组合写入相同的过渡键。例如真言的 `Skill_2_Loop` 和 `Skill_2_Attack` 回到 `Idle` 都经过 `Skill_2_End`。
+3. 过渡片段优先复用配置相符的键。缺少配置时，在该皮肤的 `clips` 中补一个不冲突的键，使用过渡片段名、`loop: false` 和 `speed: 1`。当前样本有老鲤的 `Skill_End`、逻各斯的 `Skill_1_End` 和喷气人的 `Land`。
+4. 原生 `_disableSwitchSettings` 只按实际片段名展开来源，目标保留经过模式替换的精确播放键。在所属模式中写入 `null`，不影响同名片段的其他键或其他模式。
+5. 所有输出的播放键都必须能在同一份 `clips` 中解析。生成器报告无法匹配的来源或目标，跳过这些规则。同一作用域内重复的相同规则可合并，冲突的规则须报告并停止该绑定的生成。
+
+本次核对的 146 份干员默认皮肤和 281 个敌人 Prefab 共含 382 条过渡规则。其中 8 条共用上述 3 个需要补键的过渡片段。另有 5 条找不到来源片段对应的播放键，1 条目标名为空。后六条缺少切换端点，不能靠补充过渡片段恢复。
+
+### 酒神 S3 示例
+
+下面节选四张表中从待机开技、维持演奏和回到待机所需的数据。`S3` 是形态名，`Skill_3_Loop` 是该形态的待机播放键。
 
 ```json
 {
+    "clips": {
+        "Idle": { "name": "Idle", "loop": true, "speed": 1 },
+        "Skill_3_Begin": { "name": "Skill_3_Begin", "loop": false, "speed": 1 },
+        "Skill_3_Loop": { "name": "Skill_3_Loop", "loop": true, "speed": 1 },
+        "Skill_3_End": { "name": "Skill_3_End", "loop": false, "speed": 1 }
+    },
     "poses": {
         "skills": {
             "skchr_phatm2_3": { "active": "S3" }
         },
         "modes": {
-            "Default": {
-                "idle": { "name": "Idle", "loop": true, "speed": 1 }
-            },
-            "S3": {
-                "idle": { "name": "Skill_3_Loop", "loop": true, "speed": 1 }
-            }
+            "Default": { "idle": "Idle" },
+            "S3": { "idle": "Skill_3_Loop" }
         }
     },
     "animations": {
@@ -160,12 +183,8 @@ type TransitionTable = {
         }
     },
     "transitions": {
-        "Idle": {
-            "Skill_3_Loop": { "name": "Skill_3_Begin", "loop": false, "speed": 1 }
-        },
-        "Skill_3_Loop": {
-            "Idle": { "name": "Skill_3_End", "loop": false, "speed": 1 }
-        }
+        "Idle": { "Skill_3_Loop": "Skill_3_Begin" },
+        "Skill_3_Loop": { "Idle": "Skill_3_End" }
     }
 }
 ```
@@ -191,7 +210,7 @@ type TransitionTable = {
 
 ### 播放器保留的状态
 
-- **当前轨道**记录实际片段、进度、演出归属和必要的后继。新请求成功替换轨道时丢弃旧后继。过渡本身不提供不可打断的保护期。
+- **当前轨道**记录当前播放键、进度、演出归属和必要的后继请求。新请求成功替换轨道时丢弃旧后继。过渡本身不提供不可打断的保护期。
 - **本次播放参数**包括强制重播、时间缩放和起播偏移。按行动缩放的片段使用 `clip.speed / timeFactor`。持续姿态使用自身播速。
 - **控制与死亡**分别处理。原生冻结路径保存动画键与播速并停轨，眩晕路径另选动作。死亡接管后普通动作不能抢回轨道。不能从片段名 `Die` 推断单位已经死亡，也不能从动画播完推断行动结束。
 
@@ -200,10 +219,10 @@ type TransitionTable = {
 当前[事件契约](../../docs/architecture/event.md#content-event)和 [Web 播放器](src/spine/animation.ts)仍使用 Content 的模式查询及旧绑定格式。迁移时同步处理以下边界。
 
 1. 移除单位定义上的 [`mode()` 登记](../battle/src/content/common/mode.ts)。保留有战斗含义的查询和事件，用发生时的业务事实替代 `reportTransition` 上报的原生模式名。由 Integration 将这些事实映射到表现形态。
-2. 同步更新生成器和资源加载。旧版按演出键查找的 `transitions` 归入 `animations`。新版 `transitions` 只处理片段之间的切换。旧清单在加载边界适配一次，缺失的业务语义保持未知。
+2. 同步更新生成器和资源加载。旧版按演出键查找的 `transitions` 归入 `animations`。新版 `transitions` 只处理播放键之间的切换。`speeds` 和 `idleOnce` 归入对应的 `clips` 配置。旧清单在加载边界适配一次，无法还原的播放键身份和业务语义保持未知。
 3. 投影和播放器之间只传递表现输入。Binding 不保存查询函数、战斗实例、播放进度或当前形态。模型、贴图、弹道挂点与纯 FX 本体继续走各自的资源入口。
 4. 将沙盒对泥岩和罗比菈塔的静态导入迁入各自的表现模块。应用只负责选择内容和装配本场投影。
 
 **加载验收**以同一份 Battle 构建验证两次 Web 发布。仅修改泥岩的表现映射后，战斗版本保持一致。本场不涉及泥岩时不请求其专属模块。两种囚犯同场只装配一次共享模块。中途登场的召唤物从首次事件起就能使用已加载的映射。
 
-**播放验收**关注能区分错误实现的结果。酒神开场后连续攻击不重启循环，赫拉格无目标不挥刀，真言同名片段保留两种循环语义，Mon3tr 的禁切只作用于指定模式。再以同 Tick 换形和取消验证旧行动不会接管新形态。
+**播放验收**关注能区分错误实现的结果。酒神开场后连续攻击不重启循环，赫拉格无目标不挥刀。真言两个播放键保留不同的循环设置，回到待机时共用收尾。Mon3tr 的禁切只作用于指定模式和目标键。喷气人从飞行转回步行时能播放补入的 `Land`。再以同 Tick 换形和取消验证旧行动不会接管新形态。
