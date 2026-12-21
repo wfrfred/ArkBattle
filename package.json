@@ -7,12 +7,14 @@
     "workspaces": [
         "packages/battle",
         "packages/web",
+        "packages/stronghold",
         "apps/sandbox"
     ],
     "scripts": {
         "build": "npm run build --workspaces",
-        "build:libs": "npm run build -w arkbattle -w arkbattle-web",
-        "predev": "npm run build:libs",
+        "build:libs": "npm run build -w ./packages",
+        "build:web": "npm run build -w arkbattle -w arkbattle-web",
+        "predev": "npm run build:web",
         "dev": "npm run dev -w arkbattle-sandbox --",
         "preview": "npm run preview -w arkbattle-sandbox --",
         "pretest": "npm run build:libs",
@@ -20,8 +22,8 @@
         "lint": "npm run lint --workspaces",
         "lint:fix": "npm run lint --workspaces -- --fix",
         "typecheck": "npm run build:libs && npm run typecheck -w arkbattle-sandbox",
-        "format": "npm run format --workspaces && prettier --write assets/spine-bindings assets/fx-bindings eslint.browser.mjs package.json tsconfig.base.json .prettierrc.json",
-        "format:check": "npm run format:check --workspaces && prettier --check assets/spine-bindings assets/fx-bindings eslint.browser.mjs package.json tsconfig.base.json .prettierrc.json",
+        "format": "npm run format --workspaces && prettier --write assets/spine-bindings assets/fx-bindings eslint.shared.mjs package.json tsconfig.base.json .prettierrc.json",
+        "format:check": "npm run format:check --workspaces && prettier --check assets/spine-bindings assets/fx-bindings eslint.shared.mjs package.json tsconfig.base.json .prettierrc.json",
         "check": "npm run typecheck && npm run lint && npm run format:check",
         "bench": "npm run bench -w arkbattle --",
         "bench:check": "npm run bench:check -w arkbattle --",

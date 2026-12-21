@@ -1,6 +1,6 @@
 # ArkBattle Sandbox
 
-沙盒是两个工作区包的应用示例。战斗由 [arkbattle](../../packages/battle/) 推进，棋盘、状态投影与模型渲染使用 [arkbattle-web](../../packages/web/README.md) 的公开入口。选人、出怪、自动布阵和战斗指令策略留在应用中。
+沙盒用于单场演示和调试。战斗由 [arkbattle](../../packages/battle/) 推进，棋盘、状态投影与模型渲染使用 [arkbattle-web](../../packages/web/README.md) 的公开入口。当前的选人、出怪、自动布阵和双人首领演示仍由沙盒组织。卫戍协议正式对局规则归 [arkbattle-stronghold](../../packages/stronghold/README.md)。
 
 ## 启动
 

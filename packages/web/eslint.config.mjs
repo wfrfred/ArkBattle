@@ -1,5 +1,5 @@
 import { defineConfig } from "eslint/config";
-import { browserRules } from "../../eslint.browser.mjs";
+import { typescriptRules } from "../../eslint.shared.mjs";
 
 const engineImport = {
     regex: "(?:^|/)@?arkbattle(?:/|$)|(?:^|/)\\.\\./(?:src|dist)(?:/|$)",
@@ -7,7 +7,7 @@ const engineImport = {
 };
 
 export default defineConfig(
-    browserRules(import.meta.dirname),
+    typescriptRules(import.meta.dirname, "arkbattle-stronghold", "arkbattle-sandbox"),
     {
         files: ["src/scene/**/*.ts"],
         rules: {

@@ -1,6 +1,6 @@
 # 关卡装配
 
-Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data.md) 负责通用原始资料的读取和换算；Level 将本次选择的资料转换为实际所需的地图、预置与调度输入；Core 创建并推进战斗。阵容和玩法选择由外部 Meta 负责。
+Level 是 Content 的关卡转换层。[Data](data.md) 负责通用原始资料的读取和换算，Level 将本次选择的资料转换为实际所需的地图、预置与调度输入，Core 创建并推进战斗。阵容和玩法选择由战斗包的调用方负责，卫戍协议的回合规则归[玩法包](../../packages/stronghold/README.md)。
 
 ## 独立转换入口
 

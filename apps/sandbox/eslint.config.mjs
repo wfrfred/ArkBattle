@@ -1,4 +1,4 @@
 import { defineConfig } from "eslint/config";
-import { browserRules } from "../../eslint.browser.mjs";
+import { typescriptRules } from "../../eslint.shared.mjs";
 
-export default defineConfig(browserRules(import.meta.dirname));
+export default defineConfig(typescriptRules(import.meta.dirname));

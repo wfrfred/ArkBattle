@@ -7,6 +7,7 @@
 | 文档 | 权威说明 |
 | --- | --- |
 | [总体架构](ARCHITECTURE.md) | 项目分层、状态层级、Tick 顺序、外部驱动边界 |
+| [卫戍协议](../../packages/stronghold/README.md) | 对局规则与战斗包、表现包及应用之间的职责边界 |
 | [函数式内核](functional-core.md) | 不可变版本、同步重入、明确采样与最新事实、执行责任 |
 | [接口约定](api-conventions.md) | 命名、Typed Ref、类型恢复、Query、Change 与写回 |
 | [Attribute](attribute.md) | 数值底值、有效贡献、当前范围与领域后继 |
@@ -30,7 +31,7 @@
 | 阻挡、占格、部署 | [Blocking](blocking.md)、[Occupancy](occupancy.md)、[Deployment](deployment.md) |
 | 出兵与等待、个体结算计数、关卡生命值、地形与非空间机制 | [Schedule](schedule.md)、[Statistics](statistics.md)、[Life Points](life-points.md)、[Terrain](terrain.md) |
 | 静态资料、具体行为接入与关卡转换 | [Data](data.md)、[Content](content.md)、[Level](level.md) |
-| 外部项目构建、按需加载与版本匹配 | [内容构建](build.md) |
+| 战斗内容构建、按需加载与版本匹配 | [内容构建](build.md) |
 | 当前支持与真实缺口 | [战术机制支持边界](semantics.md)、[核心契约缺口总账](gaps.md) |
 
 已确认的领域契约与支持边界在各专题维护；[Content 公共配方](../content/common/README.md)及子职业备忘记录共享内容行为，不另维护一套领域协议。原生问题及证据见[研究入口](../research/00-INDEX.md)。

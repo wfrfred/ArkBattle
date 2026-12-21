@@ -32,7 +32,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 
 - **仍在完善**：尚未覆盖全部干员、技能、敌人、关卡及卫戍协议涉及的全部战内机制。
 - **暂不支持**：生息演算、保全派驻等特殊模式及船运寻路。
-- **不在本仓库范围**：局外经营（Meta，如商店、招募与回合流程）、胜负裁决及外层玩法由单向依赖 ArkBattle 的外部项目实现。
+- **卫戍协议玩法**由独立的 [Stronghold 工作区](packages/stronghold/README.md)承载。已建立包和工具链，商店、招募、回合流程与胜负裁决待接入。
 
 具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](packages/web/UI.md)。
 
@@ -43,15 +43,17 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 | [`packages/battle/`](packages/battle/) | `arkbattle` 战斗引擎及其[语义测试](packages/battle/test/)与[性能基准](packages/battle/bench/) |
 | [`packages/battle/src/build/`](packages/battle/src/build/) | 用 Node.js 生成[按需加载的干员、敌人和关卡](docs/architecture/build.md) |
 | [`packages/web/`](packages/web/) | `arkbattle-web` 棋盘表现库、战斗集成层与可选 Spine、FX 渲染 |
-| [`apps/sandbox/`](apps/sandbox/) | 通过两个库的公开入口组合单场演示、选人布阵与调试 |
+| [`packages/stronghold/`](packages/stronghold/) | `arkbattle-stronghold` 卫戍协议对局规则与 Meta |
+| [`apps/sandbox/`](apps/sandbox/) | 通过战斗包与表现包的公开入口组合单场演示、选人布阵与调试 |
+| [`apps/stronghold/`](apps/stronghold/)、[`apps/server/`](apps/server/) | 卫戍协议客户端和多人服务端的预留目录，尚未注册为工作区 |
 | [`assets/`](assets/) | 固定的游戏数据子模块、[Spine 动作绑定表](assets/spine-bindings/)与可选本地素材目录 |
 | [`docs/`](docs/) | 架构、原生机制研究、内容备忘与性能报告 |
 
-Core 只负责推进战斗状态；驱动循环、胜负裁决与外层玩法（含 Meta）由单向依赖 ArkBattle 的外部调用者负责。详见[总体架构](docs/architecture/ARCHITECTURE.md)。
+Core 负责推进战斗状态。玩法包和表现包各自使用战斗包的公开接口，彼此独立，由应用组合。详见[总体架构](docs/architecture/ARCHITECTURE.md)。
 
 ## 使用方式
 
-仓库使用 npm workspaces，在根目录维护一份锁文件。两个库均为本地私有包。外部项目可安装两个包的[打包产物](packages/web/README.md#打包)。引擎公开 `arkbattle/core/*`、`arkbattle/content/*`、`arkbattle/data/*` 和构建用的 `arkbattle/build/*`，包名和子路径保持稳定。
+仓库使用 npm workspaces，在根目录维护一份锁文件。三个库均为本地私有包。外部项目可单独安装战斗包与表现包的[打包产物](packages/web/README.md#打包)。引擎公开 `arkbattle/core/*`、`arkbattle/content/*`、`arkbattle/data/*` 和构建用的 `arkbattle/build/*`，包名和子路径保持稳定。
 
 Core 接收由 Content 或调用者装配的战斗输入，通过 `initialize` 构造初态，再由 `step` 推进单个 30 Hz 逻辑 Tick：
 
@@ -77,7 +79,7 @@ const branchB = step(next, commandsB);
 
 ### 初始化与运行
 
-从仓库根目录执行一次依赖安装。工作区按战斗引擎、表现库、沙盒的顺序构建。
+从仓库根目录执行一次依赖安装。全量构建先编译战斗包，再构建表现包、玩法包和沙盒。
 
 ```sh
 git submodule update --init assets/arknights-game-data packages/web/vendor/aue packages/web/vendor/stronghold
@@ -85,19 +87,20 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` 先构建两个库，再启动 [Sandbox](apps/sandbox/README.md)。默认使用战术示意模型，可按需配置[本地资源](apps/sandbox/README.md#可选本地素材)。仓库不提供游戏美术和音频。
+`npm run dev` 先构建战斗包和表现包，再启动 [Sandbox](apps/sandbox/README.md)。默认使用战术示意模型，可按需配置[本地资源](apps/sandbox/README.md#可选本地素材)。仓库不提供游戏美术和音频。
 
 | 根目录命令 | 用途 |
 | --- | --- |
-| `npm run build` | 构建两个库及沙盒，分别写入所属工作区的 `dist/` |
-| `npm run build:libs` | 构建两个库，无需游戏数据 |
-| `npm run check` | 构建两个库，检查三个工作区的类型、Lint 及项目格式约定 |
-| `npm run format` / `npm run format:check` | 格式化或检查三个工作区的源码、构建脚本及配置和根目录共享配置，不含测试与基准脚本 |
-| `npm test` | 两个库各构建一次，再运行三个工作区的测试 |
+| `npm run build` | 构建三个库及沙盒，分别写入所属工作区的 `dist/` |
+| `npm run build:libs` | 构建 `packages/` 下的全部库，无需游戏数据 |
+| `npm run build:web` | 仅构建战斗包和表现包，供沙盒与 Web 开发使用 |
+| `npm run check` | 构建全部库，检查四个工作区的类型、Lint 及项目格式约定 |
+| `npm run format` / `npm run format:check` | 格式化或检查各工作区的源码、构建脚本及配置和根目录共享配置，不含测试与基准脚本 |
+| `npm test` | 各库构建一次，再运行所有工作区的测试 |
 | `npm test -w <包名>` | 自动构建该工作区测试所需的库，再运行该工作区的测试 |
 | `npm run preview` | 本地预览已构建的沙盒 |
 
-已构建两个库且源码未变时，可用 `npm run test:only -w <包名>` 直接复测。沙盒测试通过 Vite 加载应用源码，无需打包应用。
+已构建所需库且源码未变时，可用 `npm run test:only -w <包名>` 直接复测。沙盒测试通过 Vite 加载应用源码，无需打包应用。
 
 ### 仅开发战斗引擎
 

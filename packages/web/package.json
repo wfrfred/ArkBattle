@@ -37,7 +37,7 @@
     "scripts": {
         "build": "vite build && tsc -p tsconfig.json",
         "prepack": "npm run build",
-        "pretest": "npm --prefix ../.. run build:libs",
+        "pretest": "npm --prefix ../.. run build:web",
         "test": "npm run test:only --",
         "test:only": "node --test test/*.test.mjs",
         "lint": "eslint src --max-warnings=0",

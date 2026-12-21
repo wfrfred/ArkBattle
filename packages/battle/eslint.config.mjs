@@ -3,6 +3,7 @@ import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 import tseslint from "typescript-eslint";
+import { workspaceImports } from "../../eslint.shared.mjs";
 
 const declarations = [
     "function",
@@ -100,6 +101,11 @@ export default defineConfig({
     rules: {
         curly: ["error", "all"],
         "no-duplicate-imports": "error",
+        "no-restricted-syntax": workspaceImports(
+            "arkbattle-web",
+            "arkbattle-stronghold",
+            "arkbattle-sandbox",
+        ),
         "no-nested-ternary": "error",
         "@typescript-eslint/switch-exhaustiveness-check": "error",
         "@typescript-eslint/no-non-null-assertion": "off",

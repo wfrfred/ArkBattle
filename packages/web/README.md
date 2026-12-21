@@ -17,12 +17,12 @@ Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer
 
 ## 本地开发与验收
 
-在仓库根目录安装依赖并构建两个库。
+在仓库根目录安装依赖并构建战斗包和表现包。
 
 ```sh
 git submodule update --init packages/web/vendor/aue packages/web/vendor/stronghold
 npm ci
-npm run build:libs
+npm run build:web
 ```
 
 Web 构建通过[源码入口](renderer-sources.mjs)引用 AUE v0.1.4 的 Spine 和 [Stronghold-Protocol v0.4.2 的特效运行时](vendor/stronghold/public/js/render/vfx)。无需安装两个子模块的工作区或 PixiJS。素材仍由调用方提供。Stronghold-Protocol 代码版权归 2026 Stronghold-Protocol contributors 所有，许可见 [NOTICE.md](vendor/stronghold/NOTICE.md)。

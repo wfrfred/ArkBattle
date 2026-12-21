@@ -1,6 +1,7 @@
 # 文档
 
 - [架构](architecture/README.md)：当前领域职责、必要语义、接口边界和支持范围。从[总览](architecture/ARCHITECTURE.md)开始。
+- [卫戍协议玩法包](../packages/stronghold/README.md)说明对局规则、战斗装配与应用的分工。
 - [语义验收](architecture/verification.md)：从架构契约推导的关键结果及测试归属。
 - [关卡装配](architecture/level.md)：关卡原始输入、独立装配入口与外部调用边界。
 - [战术机制支持边界](architecture/semantics.md)：项目政策、当前语义及待支持缺口。

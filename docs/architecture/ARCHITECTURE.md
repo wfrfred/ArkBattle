@@ -12,7 +12,11 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 
 ## 项目分层
 
-[战斗包](../../packages/battle/)包含 Data、Content 和 Core。[表现包](../../packages/web/)通过 `arkbattle-web/integration` 读取引擎的公开状态和事件，棋盘和可选 Spine 入口可单独使用。[单场沙盒](../../apps/sandbox/)依赖两个包，负责场景装配、输入策略和交互。两库均可由仓库外的玩法项目独立消费。
+[战斗包](../../packages/battle/)包含 Data、Content 和 Core。[表现包](../../packages/web/)通过 `arkbattle-web/integration` 读取战斗包的公开状态和事件，棋盘和可选 Spine 入口可单独使用。[卫戍协议玩法包](../../packages/stronghold/README.md)通过战斗包的公开入口组织对局。表现包和玩法包相互独立，战斗包不依赖二者。
+
+[单场沙盒](../../apps/sandbox/)目前组合战斗包和表现包，负责演示场景、输入策略和交互。正式客户端和多人服务端已预留目录。客户端组合玩法与表现，服务端复用玩法规则，应用层处理网络、存储与现实计时。
+
+跨工作区导入使用包名和公开子路径，避免通过相对路径读取其他包的 `src` 或 `dist`。战斗包内部与调用方按下表分工。
 
 | 层次 | 输入 | 输出与职责 |
 | --- | --- | --- |
@@ -20,13 +24,16 @@ ArkBattle 是通用明日方舟战斗模拟器。Core 推进战斗、维护完�
 | Content | 原始资料、本次静态配置 | 具体内容参数、完整 Definition（包括回调和初始化程序）及关卡自身的 Battle.Input |
 | Core 初始化 | Battle.Input | 初始 State |
 | Core 推进 | 当前 State、命令 | 下一 State 及本次业务报告、UI 事件 |
-| 外部调用者 | 关卡、编队及其他玩法输入与 Core 返回值 | 组合本场 Battle.Input、驱动、胜负、得分、Meta、I/O 与展示 |
+| 玩法层 | 关卡、编队、玩法状态与战斗结果 | 组合本场 Battle.Input、确定操作、裁定胜负、结算回合 |
+| 应用层 | 玩法配置、玩家输入与模拟结果 | 驱动模拟、I/O 与展示 |
 
 [Unit、Skill、Action、Effect、Level](data.md) 是静态输入主题，不是 Data 的目录。Data 不依赖 Content；具体业务字段由所属 Content 解释；关卡与编队独立装配，由调用者合入本场 Battle.Input。具体行为程序由 Content 或 Core 标准实现提供。内容私有数据随实例保存在 Core State 中，Content 模块不另存运行态。
 
 ## Meta 与 ArkBattle
 
-Meta 管理商店、抽取、局外养成等过程，把选定的战斗配置交给 ArkBattle；ArkBattle 不反向依赖 Meta。房间、连接、现实计时和展示对象同样归外部。需要在客户端模拟时，可用独立的 [Node.js 构建工具](build.md)发布按需加载的内容，外层协议传递版本与本局输入。
+卫戍协议的商店、招募、经济、编队与回合进度由 `arkbattle-stronghold` 管理。战斗包只接收本场需要的配置与命令。玩法层可以组合战斗包的公开机制实现专属强化和双人首领共血。玩法状态的序列化也归玩法层，增加对局字段无需扩充 Core 的 State 或命令。
+
+需要在客户端模拟时，可用独立的 [Node.js 构建工具](build.md)发布按需加载的内容。应用传递版本与本局输入，客户端本地重算。对局输入范围见[玩法包说明](../../packages/stronghold/README.md#依赖与重算)。
 
 Core 不裁定胜负，也不因 Schedule 完成而冻结。调用者读取调度、单位和其他领域事实，自行决定是否继续调用 `step`。以清场为胜利条件时，外部调用者继续推进战斗，待[胜利条件连续满足 1 秒](schedule.md#外部清场判胜)后确认。
 
