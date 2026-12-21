@@ -93,7 +93,7 @@ stage.render(scene, dtSeconds);
 
 ### 巨型首领血条
 
-[昆图斯](src/projection/content/enemies/quintus.ts)通过 `PresentationModule.giantBossHud` 声明面板偏移、横向缩放和延迟。该面板跟随本体，满血可见，替代脚下普通条。首领级别本身不启用巨型面板。见[原生判定与尺寸](../../docs/research/cases/115-unit-hud.md#巨型首领与卫戍战斗条)。
+[昆图斯](src/projection/content/enemies/quintus.ts)、[阿利斯泰尔](src/projection/content/enemies/alistair.ts)和[萨米的意志](src/projection/content/enemies/will-of-sami.ts)通过 `PresentationModule.giantBossHud` 声明面板偏移、横向缩放和延迟。该面板跟随本体，满血可见，替代脚下普通条。首领级别本身不启用巨型面板。见[原生判定与尺寸](../../docs/research/cases/115-unit-hud.md#巨型首领与卫戍战斗条)。
 
 `BattleProjection` 在正式入场时按 Ref 记录显示起点。回放同一实例时从当前 Tick 还原延迟和展开进度。没有入场历史的独立快照直接显示展开后的面板。网页使用线性展开和简化边框，居中标记可由应用通过 `--ark-boss-icon` 提供。活动的全局进度由各应用另行显示。
 

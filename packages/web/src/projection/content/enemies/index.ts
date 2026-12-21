@@ -68,4 +68,6 @@ export const loaders = new Map<string, () => Promise<PresentationModule>>([
     ["enemy_9010_acpupp", loadRebirth],
     ["enemy_9011_acrefr", () => import("./simulated-mirror-membrane.js")],
     ["enemy_9023_acdums", () => import("./reverberation.js")],
+    ["enemy_9032_aclionk", () => import("./alistair.js")],
+    ["enemy_9033_acdeer", () => import("./will-of-sami.js")],
 ]);

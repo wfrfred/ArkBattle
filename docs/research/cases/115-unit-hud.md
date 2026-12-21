@@ -40,9 +40,13 @@
 
 **尺寸与时序**　[公共包及画布基线](../evidence/unit-hud-20261220/README.md)中 `panel_enemy_boss_info` 组件 −8049112992742587406 的 `scale_body/hp_slider` 为 798 × 10，前景 `#FF2B2BCC`。昆图斯缩放后为 610.47 × 10，居中小标记独立缩放。106631、106642 的初始展开与后段填充时长分别为 0.5 和 0.7 秒。挂点回退本体，跟随器在 UI 世界加 (0, 1.02)。顶中枢轴到条中心下移 85 个画布单位。若沿用相机正交半高 5.4 且按宽匹配，屏幕纵向下移量推算为 `85 × W / 1920 − 1.02 × H / 10.8`。未做实机像素比对。
 
+[阿利斯泰尔](../evidence/enemy-e1-c-20261211/prefabs.json#L5494)和[“萨米的意志”](../evidence/enemy-e1-c-20261211/prefabs.json#L6203)的巨型面板横向缩放均为 0.35。前者偏移 (0, 0)，无显示延迟。后者偏移 (0, 1.4)，延迟 0.5 秒。两版鳍使用普通单位条。
+
 **战况显示**　187289、187290、187508 在首领战状态选择活动面板。默认皮肤 `[uc]ac_n_initial.9ce88a.ab` 中 `group_boss` 下有独立的 193 × 11 滑条，组件 7940881682651416680。187529、187514、185830 分别负责更新、组装和显示战况，敌人数与首领生命比例分开读取。准备阶段没有这条战斗进度。
 
 **生命来源**　[终极模拟第 14 回合](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L470556)的 [boss_4 表定生命](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L474136)为 6,555,000，对应[昆图斯](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L550564)。183206、81711 接收服务端 `bossHp`，82257 在首领战按敌人 ID 匹配，将该值直接写入敌人 `maxHp`。82555、82737 用同步剩余生命更新全局比例并校正各战场单位，局部血量和同步比例可能短暂不同。没有正式服报文，无法确认所有人数下的下发值。离线单场按表定值初始化，战况和本体共读该场的生命值。
+
+**双人分支**　Windows x64 同批次的 84094 在主战斗开始前调用 84088。该函数遍历 `groupInfos`，同组玩家数大于 1 时对对应层调度器执行 `TryMoveNextBranch("boss_battle_multi_player", false)`。82260 禁止首领走入终点。以[强化鳍](../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h08_06.json#L5041)为例，分支的 0.1 秒延迟相对开场，左路主波次另等 1 秒。正式战斗中 82559 按实例登记，82555 向各体传入同一剩余生命。训练模拟 81576 只登记首个有效首领。服务器合并公式未核实，沙盒用双人分支和本地即时生命校正演示。
 
 ## 技能提示与 EP
 

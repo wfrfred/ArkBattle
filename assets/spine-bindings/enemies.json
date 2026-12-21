@@ -18340,6 +18340,181 @@
         },
         "transitions": {}
     },
+    "enemy_9032_aclionk": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_1": {
+                "name": "Skill_1",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_2": {
+                "name": "Skill_2",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_3": {
+                "name": "Skill_3",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "S1": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "Suicide": {
+                            "body": "Skill_3"
+                        },
+                        "equip": {
+                            "body": "Skill_1"
+                        },
+                        "store": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "S1": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "Suicide": {
+                            "body": "Skill_3"
+                        },
+                        "equipA": {
+                            "body": "Skill_1"
+                        },
+                        "storeA": {
+                            "body": "Skill_2"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9033_acdeer": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_01_Begin": {
+                "name": "Skill_01_Begin",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_01_End": {
+                "name": "Skill_01_End",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_01_Loop": {
+                "name": "Skill_01_Loop",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Skill_02": {
+                "name": "Skill_02",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "Lasso": {
+                            "channel": {
+                                "begin": "Skill_01_Begin",
+                                "body": "Skill_01_Loop",
+                                "end": "Skill_01_End"
+                            }
+                        },
+                        "Doom": {
+                            "body": "Skill_02"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
     "enemy_9034_acblk": {
         "clips": {
             "Default": {
@@ -18395,6 +18570,144 @@
                             "normal-attack": {
                                 "body": "Attack_Down"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9037_aceel": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill1": {
+                "name": "Skill1",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill2": {
+                "name": "Skill2",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "PowerAtk": {
+                            "body": "Attack"
+                        },
+                        "Discharge": {
+                            "body": "Skill1"
+                        },
+                        "ShieldGen": {
+                            "body": "Skill2"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9037_aceel_2": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill1": {
+                "name": "Skill1",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill2": {
+                "name": "Skill2",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "PowerAtk": {
+                            "body": "Attack"
+                        },
+                        "Discharge": {
+                            "body": "Skill1"
+                        },
+                        "ShieldGen": {
+                            "body": "Skill2"
                         }
                     }
                 }

@@ -93,10 +93,8 @@ class Enemy(Prefab):
     def animation(self, row, direction, clip):
         if not row:
             return {}
-        if row["component"] == "AbilitySelectableGroup":
+        if row["component"] == "AbilitySelectableGroup" and row["path"].partition("/")[0] == "enemy_10162_mnctpt":
             # Only the Normal volley is available without the fountain effect.
-            if row["path"].partition("/")[0] != "enemy_10162_mnctpt":
-                raise ValueError(f"Unmapped selectable group: {row['path']}")
             choice, = (child for child in self.children(row) if name(child) == "Normal")
             return self.animation(choice, direction, clip)
         channel = self.attached(row, "ThreePartChannelingAnimation")
