@@ -51,7 +51,7 @@ export function advance(
             return flight;
         }
 
-        return direction * (self.position[0] - flight.triggerX) >= 0
+        return direction * (self.position[0] - flight.triggerX) >= 0 || reached(self)
             ? null
             : { ...flight, countAt: nextPeriodicTick(flight.countAt, tick, countInterval) };
     }

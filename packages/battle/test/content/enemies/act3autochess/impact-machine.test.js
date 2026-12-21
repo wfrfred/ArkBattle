@@ -19,13 +19,13 @@ const operator = { ...ally, profession: { base: "GUARD", sub: "LORD", extra: [] 
 const hp = (state, unit) => unit.get(state).vitality.health.hp;
 const x = (state, unit) => unit.get(state).position[0];
 
-function machine(left = false) {
+function machine(left = false, offset = [0, 0]) {
     const { definition } = resolve({ id: "enemy_9027_acfnca", level: 0, overwrittenData: null });
     const startPosition = [left ? 6 : 1, 1];
     const destination = { type: "EXIT", position: [left ? 1 : 6, 1], requireFinish: true };
     return spawn(battle(), definition, startPosition, {
         facing: { direction: left ? "LEFT" : "RIGHT" },
-        route: { plan: { startPosition, destination, checkpoints: [] }, offset: [0, 0] },
+        route: { plan: { startPosition, destination, checkpoints: [] }, offset },
         locomotion: { mode: "WALK" },
     });
 }
@@ -129,4 +129,11 @@ test("recoil reflects at a blocked boundary and consumes the remaining offset", 
     const resting = advanceTo(reflected, reflected.tick + 20);
     near(x(resting, ref), -0.5, 0.02);
     near(x(advanceTo(resting, resting.tick + 5), ref), x(resting, ref));
+});
+
+test("a locked landing column cannot hold the plate past an offset destination", () => {
+    const { state, ref } = machine(false, [-0.25, 0]);
+    const guard = target(state, [6, 1], operator);
+    const falling = until(launch(advanceTo(guard.state, 75), ref), ref, "FALLING");
+    near(x(falling, ref), 5.75);
 });
