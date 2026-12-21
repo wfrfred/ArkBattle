@@ -1,10 +1,13 @@
 import { content } from "virtual:arkbattle-content";
 import { createField } from "arkbattle/content/level/create.js";
 import type { Route } from "arkbattle/content/level/route.js";
-import { initialize, type State as BattleState } from "arkbattle/core/battle/index.js";
+import { initialize, initialUnit, type State as BattleState } from "arkbattle/core/battle/index.js";
 import type { Definition as Schedule, Spawn } from "arkbattle/core/battle/schedule/index.js";
 import * as rng from "arkbattle/core/common/rng.js";
-import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { includesMode } from "arkbattle/core/battlefield/map/navigation.js";
+import { Vec2 } from "arkbattle/core/common/vector.js";
+import { Hooks } from "arkbattle/core/hook.js";
+import { World, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { sandboxData } from "virtual:sandbox-data";
 import type { ContentPresentation, SpineSkillSlotResolver } from "arkbattle-web/integration";
 import { prepareBoss } from "./boss.js";
@@ -26,6 +29,7 @@ import {
 export interface SandboxScenarioOptions {
     readonly seed?: number;
     readonly bossId?: string | null;
+    readonly allyId?: string | null;
     readonly mapId?: string | null;
     readonly templateId?: string | null;
     readonly groupId?: string | null;
@@ -246,6 +250,60 @@ async function prepareWaves(preview: PreviewPlan, custom: boolean) {
     return { field, plan, schedule: waveSchedule(entries) };
 }
 
+function supportTile(field: Field, paired: boolean): TilePosition {
+    const { columns, rows, tiles } = field.map;
+    const width = paired ? Math.floor(columns / 2) : columns;
+    const center: TilePosition = [Math.floor(width / 2), Math.floor(rows / 2)];
+    const candidates: TilePosition[] = [];
+    for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < width; column++) {
+            const tile: TilePosition = [column, row];
+            const { state } = tiles.get(row * columns + column)!;
+            if (
+                state.placement !== "NONE" &&
+                includesMode(state.passability, "WALK") &&
+                !field.initialUnits.some((unit) => Vec2.equal(World.toTile(unit.position), tile))
+            ) {
+                candidates.push(tile);
+            }
+        }
+    }
+    const [tile] = candidates.sort(
+        (a, b) => Vec2.distanceSquared(a, center) - Vec2.distanceSquared(b, center),
+    );
+    if (!tile) {
+        throw new Error("我方场地没有可放置支援单位的空地");
+    }
+
+    return tile;
+}
+
+async function withSupport(field: Field, id: string, paired: boolean): Promise<Field> {
+    const ally = sandboxData.allies.find((option) => option.id === id);
+    if (!ally) {
+        throw new Error(`未知友方支援 ${id}`);
+    }
+
+    const resolve = await content.loadEnemies([id]);
+    const { definition } = resolve({ id, level: 0, overwrittenData: null });
+    const position = supportTile(field, paired);
+    const support = initialUnit({
+        definition,
+        position,
+        hooks: Hooks.empty(),
+        initial: {
+            facing: { direction: "RIGHT" },
+            locomotion: { mode: ally.fly ? "FLY" : "WALK" },
+            route: {
+                plan: { startPosition: position, checkpoints: [], destination: null },
+                offset: [0, 0],
+            },
+        },
+    });
+
+    return { ...field, initialUnits: [...field.initialUnits, support] };
+}
+
 export async function configureScenario(
     selection: SandboxScenario["options"],
     squad: readonly OperatorEntry[],
@@ -253,11 +311,14 @@ export async function configureScenario(
     const options = { ...selection, squad: squad.map((entry) => entry.selection) };
     const {
         plan: base,
-        field,
+        field: arena,
         schedule,
     } = options.bossId
         ? await prepareBoss(options.bossId, scenarioSeeds(options), squad)
         : await prepareWaves(previewScenario(options, squad), !!options.custom);
+    const field = options.allyId
+        ? await withSupport(arena, options.allyId, !!options.bossId)
+        : arena;
     const plan = {
         ...base,
         additionalUnitIds: [
@@ -270,6 +331,7 @@ export async function configureScenario(
     const ids = presentationIds(plan, field.initialUnits);
     const presentation = await loadSandboxPresentation([...ids, ...plan.additionalUnitIds]);
     const labels: Record<string, string> = {
+        ...Object.fromEntries(sandboxData.allies.map(({ id, label }) => [id, label])),
         enemy_9016_acstmr: "刺胄之弹",
         enemy_9027_acfnca: "冲击之械",
         trap_039_dstnta: "子代",

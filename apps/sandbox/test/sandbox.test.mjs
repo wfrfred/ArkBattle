@@ -712,6 +712,23 @@ test("a custom wave loads a lantern variant with its summon without listing the 
     assert.equal(enemies.has("enemy_1210_msfden_2"), false);
 });
 
+test("allied support starts on the player's side without entering the wave or its kill count", async () => {
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { projectBattleSnapshot } = await import("arkbattle-web/integration");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { enemies } = await loadSandbox("waves.ts");
+    const allyId = "enemy_9025_aclts";
+    const scenario = await createSandboxScenario({ ...sandboxOptions, squad: [], allyId });
+    let state = scenario.createInitialState();
+    const support = (battle) => projectBattleSnapshot(battle, scenario.resolveLabel, scenario.presentation)
+        .units.find(unit => unit.definitionId === allyId);
+    assert.equal(enemies.has(allyId), false);
+    assert.equal(support(state).side, "ALLY");
+    for (let i = 0; i < 240; i++) state = step(state, []);
+    assert.equal(support(state), undefined);
+    assert.equal(state.statistics.killed, 0);
+});
+
 test("the sandbox accepts a single selected operator and more than twelve without padding or truncation", async () => {
     const { catalog } = await loadSandbox("operators.ts");
     const { createSandboxScenario, randomSquad } = await loadSandbox("scenario.ts");

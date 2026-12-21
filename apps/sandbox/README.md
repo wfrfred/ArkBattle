@@ -35,6 +35,12 @@ npm run dev
 
 参考波次按原表战力和系数换算数量，替换组就近取整、半数取偶并限制在 1–5 名，按原组时间窗分配间隔。手编和预设都按每只敌人的绝对秒数转 Tick，同刻按表中行序出场。单场最多展开 10,000 名敌人。自定义仅列出可独立入场的敌人，保留其等级、计数和漏怪扣血规则。地图和敌人数据由 [开发插件](sandbox-data-plugin.mjs) 从仓库原表读取，无需另建数据库或启动后端。
 
+### 友方支援
+
+在「战斗配置 → 场景 → 友方支援」选择[炎佑](../../docs/content/enemies/act1autochess/yan-guardian.md)、[不眠雪山](../../docs/content/enemies/act3autochess/sleepless-mountain.md)、[一个小节或一个乐部](../../docs/content/enemies/act3autochess/leithanien-summons.md)、[模拟宝藏](../../docs/content/enemies/act3autochess/simulated-treasure.md)。默认关闭。选中后，开局在靠近我方战区中心、可通行且可部署的空格预置一个等级 0 本体。双人图只在左半场选择起点，追敌可越过中线。
+
+这些单位使用 Enemy 控制器和友方阵营。预览与正式战斗使用同一初始场地，不占手牌、部署位或敌方统计。宝藏所在格在其存续期间禁止部署。手编出怪表按战斗定义排除友方。演示只提供本体及自身天赋，未注入盟约成员和强化，不模拟召唤门槛、经济与存活奖励。
+
 ### 首领回合
 
 在「战斗配置 → 场景」选择第 14 或 15 回合，再选择首领。首领战使用[终极模拟的表定生命](../../docs/research/cases/115-unit-hud.md#巨型首领与卫戍战斗条)，保留关卡对其他属性和技能的覆写。普通回合手编同一敌人时仍用基础资料。

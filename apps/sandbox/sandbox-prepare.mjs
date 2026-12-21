@@ -387,7 +387,7 @@ export async function prepareSandbox(excel, source, database) {
         ),
         templates,
         groups,
-        enemies: enemyCatalog(database, build.enemyLevels, attr, required),
+        ...enemyCatalog(database, build.enemyLevels, attr, required),
         ...parameters(database, new Set([...required, ...slots.keys()]), attr, c),
     };
     return { data, build };

@@ -10,6 +10,7 @@ export interface SandboxData {
     readonly templates: readonly Template[];
     readonly groups: readonly EnemyGroup[];
     readonly enemies: readonly EnemyOption[];
+    readonly allies: readonly UnitOption[];
     readonly power: Readonly<Record<string, number>>;
     readonly factors: Readonly<Record<string, number>>;
 }
@@ -72,9 +73,12 @@ export interface EnemyGroup {
     readonly fly: boolean;
 }
 
-export interface EnemyOption {
+export interface UnitOption {
     readonly id: string;
     readonly label: string;
-    readonly levels: readonly number[];
     readonly fly: boolean;
+}
+
+export interface EnemyOption extends UnitOption {
+    readonly levels: readonly number[];
 }

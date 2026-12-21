@@ -144,6 +144,7 @@ export function Briefing({
                     {note}
                 </small>
             ))}
+            {options.allyId && <p>友方支援 · {scenario.resolveLabel(options.allyId)}</p>}
             <Composition rows={rows} />
             <div class="ark-route-header">
                 <span>路线预览</span>
@@ -479,6 +480,25 @@ export function Setup({
                                     <option value="manual">调试 · 手动部署</option>
                                 </select>
                             </label>
+                            <label>
+                                友方支援
+                                <select
+                                    value={draft.allyId ?? ""}
+                                    onChange={(e) => {
+                                        change({ allyId: e.currentTarget.value || null });
+                                    }}
+                                >
+                                    <option value="">无</option>
+                                    {sandboxData.allies.map((ally) => (
+                                        <option key={ally.id} value={ally.id}>
+                                            {ally.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            {draft.allyId && (
+                                <p>开局在我方场地生成一个支援单位，不附加盟约或奖励。</p>
+                            )}
                             <small>{sandboxData.version}</small>
                         </section>
                     </div>
