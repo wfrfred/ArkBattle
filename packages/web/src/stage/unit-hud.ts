@@ -17,6 +17,15 @@ const BOSS = {
     skillOffset: 46.2 - 0.6 - 43,
     color: "#ea2727da",
 };
+const GIANT = {
+    ...BOSS,
+    width: 798,
+    down: 200 / 2 - 15,
+    hpHeight: 10,
+    color: "#ff2b2bcc",
+    expandSeconds: 0.5,
+    fillSeconds: 0.7,
+};
 const NEUTRAL = { ...ALLY, color: "#94a3b8" };
 const READY_HEIGHT = 154.7;
 const READY_SIZE = 60;
@@ -29,7 +38,10 @@ const ELEMENT_LOOK: Readonly<Record<string, { readonly color: string; readonly g
     MANIA: { color: "#ab487c", glyph: "狂" },
 };
 
-function barLayout({ side, rank }: UnitView) {
+function barLayout({ side, rank, giantBossHud }: UnitView) {
+    if (giantBossHud) {
+        return GIANT;
+    }
     if (side === "ENEMY") {
         return rank === "BOSS" ? BOSS : ENEMY;
     }
@@ -131,7 +143,7 @@ export class UnitHud {
         this.updateBars(unit, scale);
         this.dial.style.display = unit.ep === null ? "none" : "flex";
         if (unit.ep !== null) {
-            this.updateDial(unit.ep, unit.side === "ENEMY");
+            this.updateDial(unit.ep, unit);
         }
 
         if (head?.visible) {
@@ -150,20 +162,32 @@ export class UnitHud {
     }
 
     private updateBars(unit: UnitView, scale: number): void {
-        const { hp } = unit;
+        const { hp, giantBossHud } = unit;
         const showHp =
-            hp !== null && (unit.side !== "ENEMY" || hp.alwaysShow || hp.current < hp.max);
-        const bar = skillBar(unit);
+            hp !== null &&
+            (giantBossHud !== undefined ||
+                unit.side !== "ENEMY" ||
+                hp.alwaysShow ||
+                hp.current < hp.max);
+        const bar = giantBossHud ? null : skillBar(unit);
+        this.panel.className = giantBossHud ? "ark-unit-panel ark-giant-boss" : "ark-unit-panel";
         this.bars.style.display = showHp || bar ? "flex" : "none";
         this.hp.style.display = showHp ? "block" : "none";
         this.sp.style.display = bar === null ? "none" : "block";
 
         const layout = barLayout(unit);
-        this.bars.style.width = `${layout.width}px`;
+        const elapsed = giantBossHud?.elapsedSeconds;
+        const expansion = elapsed === undefined ? 1 : share(elapsed, GIANT.expandSeconds);
+        this.bars.style.width = `${layout.width * (giantBossHud?.scaleX ?? 1) * expansion}px`;
+        this.hp.style.transform =
+            elapsed === undefined
+                ? ""
+                : `scaleX(${share(elapsed - GIANT.expandSeconds, GIANT.fillSeconds)})`;
         this.bars.style.top = `${layout.down}px`;
         if (showHp) {
             this.hpFill.style.height = `${layout.hpHeight}px`;
-            this.hpFill.style.width = `${(share(hp.current, hp.max) * 100).toFixed(1)}%`;
+            const percent = share(hp.current, hp.max) * 100;
+            this.hpFill.style.width = `${giantBossHud ? percent : percent.toFixed(1)}%`;
             this.hpFill.style.backgroundImage = `linear-gradient(${layout.color}, ${layout.color})`;
         }
         if (bar !== null) {
@@ -175,15 +199,16 @@ export class UnitHud {
         }
     }
 
-    private updateDial(ep: EpView, enemy: boolean): void {
+    private updateDial(ep: EpView, unit: UnitView): void {
+        const enemy = unit.side === "ENEMY";
         const look = ELEMENT_LOOK[ep.type] ?? { color: "#64748b", glyph: "?" };
         const bursting = ep.phase === "BURST";
         const fraction = bursting
             ? 1 - share(ep.remaining, ep.duration)
             : share(ep.current, ep.max);
         const arc = (fraction * 360).toFixed(1);
-        this.dial.style.top = enemy ? "26.5px" : "25.9px";
-        this.dial.style.width = enemy ? "20.4px" : "33.6px";
+        this.dial.style.top = unit.giantBossHud ? "135px" : enemy ? "26.5px" : "25.9px";
+        this.dial.style.width = unit.giantBossHud ? "30.6px" : enemy ? "20.4px" : "33.6px";
         this.dial.style.background = `conic-gradient(#f8fafc 0deg ${arc}deg, rgba(16, 16, 16, 0.7) ${arc}deg 360deg)`;
         this.dial.style.boxShadow = bursting ? `0 0 0 2px ${look.color}` : "none";
         this.center.style.background = look.color;
@@ -251,6 +276,23 @@ export const UNIT_HUD_STYLES = `
     transform: translateY(-50%);
 }
 .ark-hud-layer .ark-bar-hp .ark-bar-fill { background-color: #ffffffb2; }
+.ark-hud-layer .ark-giant-boss { z-index: 1; }
+.ark-hud-layer .ark-giant-boss::before {
+    content: "";
+    position: absolute;
+    width: 88.5px;
+    height: 100.5px;
+    top: 96.6px;
+    transform: translate(-50%, -50%);
+    background: var(--ark-boss-icon, none) center / contain no-repeat;
+    filter: drop-shadow(0 1px 3px #000);
+}
+.ark-hud-layer .ark-giant-boss .ark-unit-hud-bars {
+    background: #00000064;
+    box-shadow: 0 0 0 1px #0009, 0 0 0 3px #ffffff40, 0 2px 9px 4px #0007;
+}
+.ark-hud-layer .ark-giant-boss .ark-bar { height: 10px; transform-origin: left; }
+.ark-hud-layer .ark-giant-boss .ark-bar-fill { background-color: transparent; }
 .ark-hud-layer .ark-unit-ready {
     top: -${READY_HEIGHT}px;
     width: ${READY_SIZE}px;

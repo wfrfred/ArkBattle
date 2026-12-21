@@ -473,6 +473,123 @@
         },
         "transitions": {}
     },
+    "enemy_10028_vtswd": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Idle",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {}
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_10029_vtshld": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Idle",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {}
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_10030_vtwand": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Idle",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {}
+            }
+        },
+        "transitions": {}
+    },
     "enemy_10031_cnvsld": {
         "clips": {
             "Default": {
@@ -15146,6 +15263,149 @@
         },
         "transitions": {}
     },
+    "enemy_1511_mdrock": {
+        "clips": {
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack_1": {
+                "name": "Attack_1",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Attack_2": {
+                "name": "Attack_2",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_1": {
+                "name": "Skill_1",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_2": {
+                "name": "Skill_2",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "Tier 1": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "Tier 2": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "Tier 3": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "Tier 4": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "Tier 5": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_1"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "Tier 1": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_1"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "Tier 2": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_1"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "Tier 3": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_1"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "Tier 4": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_2"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                },
+                "Tier 5": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack_2"
+                        },
+                        "RefreshShield": {
+                            "body": "Skill_2"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
     "enemy_1512_mcmstr": {
         "clips": {
             "Move": {
@@ -15627,6 +15887,130 @@
                                 "body": "Skill_02_Loop",
                                 "end": "Skill_02_End"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_1521_dslily": {
+        "clips": {
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_01": {
+                "name": "Skill_01",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_02": {
+                "name": "Skill_02",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_03": {
+                "name": "Skill_03",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_04": {
+                "name": "Skill_04",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "G1": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "G2": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "Tidewater": {
+                            "body": "Skill_02"
+                        },
+                        "Rockfall": {
+                            "body": "Skill_01"
+                        },
+                        "SummonTentac": {
+                            "body": "Skill_03"
+                        }
+                    }
+                },
+                "G1": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "TidewaterG1": {
+                            "body": "Skill_02"
+                        },
+                        "RockfallG1": {
+                            "body": "Skill_01"
+                        },
+                        "SummonTentacG1": {
+                            "body": "Skill_03"
+                        }
+                    }
+                },
+                "G2": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "TidewaterG2": {
+                            "body": "Skill_02"
+                        },
+                        "RockfallG2": {
+                            "body": "Skill_01"
+                        },
+                        "SummonTentacG2": {
+                            "body": "Skill_03"
+                        },
+                        "Doom": {
+                            "body": "Skill_04"
                         }
                     }
                 }

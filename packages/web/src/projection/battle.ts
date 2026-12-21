@@ -1,4 +1,6 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
+import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import { includesMode } from "arkbattle/core/battlefield/map/navigation.js";
 import type { Terrain } from "arkbattle/core/battlefield/map/terrain.js";
@@ -299,6 +301,15 @@ export function projectBattleSnapshot(
     resolveLabel: UnitLabelResolver,
     content?: ContentPresentation,
 ): BoardSnapshot {
+    return projectSnapshot(battle, resolveLabel, content);
+}
+
+export function projectSnapshot(
+    battle: BattleState,
+    resolveLabel: UnitLabelResolver,
+    content?: ContentPresentation,
+    hudStarts?: WeakMap<Ref<Unit>, number>,
+): BoardSnapshot {
     const units: UnitSnapshot[] = [];
 
     for (const unit of allUnits(battle)) {
@@ -382,8 +393,19 @@ export function projectBattleSnapshot(
         }
 
         const loopEffects = content?.loopEffects?.(battle, unit);
+        const hud = content?.modules?.get(unit.definition.id)?.giantBossHud;
+        const start = hud && hudStarts?.get(unitRef(unit));
         units.push({
             ...(loopEffects?.length && { loopEffects }),
+            ...(hud && {
+                giantBossHud: {
+                    offset: hud.offset,
+                    scaleX: hud.scaleX,
+                    ...(start !== undefined && {
+                        elapsedSeconds: (battle.tick - start) / TICKS_PER_SECOND,
+                    }),
+                },
+            }),
             id: unit.ref.id,
             label: resolveLabel(unit.definition.id),
             ...unitLocation(unit),

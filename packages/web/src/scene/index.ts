@@ -16,6 +16,7 @@ export type {
     EpView,
     FloatingEventTone,
     FloatingEventView,
+    GiantBossHud,
     HpView,
     ImpactEvent,
     OccupancySlot,

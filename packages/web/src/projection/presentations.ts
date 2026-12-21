@@ -2,6 +2,7 @@ import type { State as BattleState, ContentEvent } from "arkbattle/core/battle/i
 import type { Ref } from "arkbattle/core/common/ref.js";
 import type { Unit } from "arkbattle/core/unit/index.js";
 import type { ActionStart } from "arkbattle/content/common/actions/event.js";
+import type { GiantBossHud } from "../scene/index.js";
 import type { ContentPresentation } from "./events.js";
 import type { FlagStatusKind } from "./battle.js";
 import { loaders as enemies } from "./content/enemies/index.js";
@@ -16,6 +17,7 @@ export interface PresentationModule extends Pick<
     ContentPresentation,
     "effectFlags" | "event" | "loopEffects"
 > {
+    readonly giantBossHud?: GiantBossHud & { readonly delaySeconds: number };
     readonly mode?: (battle: BattleState, unit: Unit) => string | null;
     readonly actionMode?: (start: ActionStart) => string | null | undefined;
     readonly transition?: (event: ContentEvent) => Transition | undefined;

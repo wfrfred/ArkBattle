@@ -1,4 +1,5 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { currentAttack } from "arkbattle/content/common/actions/attack.js";
 import { currentSkillStage } from "arkbattle/content/common/actions/event.js";
@@ -15,7 +16,7 @@ import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import { hasSkill, startupExecution } from "arkbattle/core/unit/capability/skill/index.js";
 import type { BoardSnapshot, SceneEvent } from "../scene/index.js";
 import type { SpineFrame, SpineUnitFrame } from "../spine/frame.js";
-import { projectBattleSnapshot, unitKeyForId, type UnitLabelResolver } from "./battle.js";
+import { projectSnapshot, unitKeyForId, type UnitLabelResolver } from "./battle.js";
 import { projectEvents, type ContentPresentation } from "./events.js";
 
 export type SpineSkillSlotResolver = (definitionId: string, skillId: string) => number | null;
@@ -127,6 +128,8 @@ function projectUnits(
 }
 
 export class BattleProjection {
+    // A seek can revisit the same unit. A fork reusing its numeric ID creates a different Ref.
+    private readonly hudStarts = new WeakMap<Ref<Unit>, number>();
     private animation = new AnimationTrack();
     private tick: number;
     private units: readonly SpineUnitFrame[];
@@ -149,7 +152,7 @@ export class BattleProjection {
     }
 
     snapshot(state: BattleState, resolveLabel: UnitLabelResolver): BoardSnapshot {
-        return projectBattleSnapshot(state, resolveLabel, this.content);
+        return projectSnapshot(state, resolveLabel, this.content, this.hudStarts);
     }
 
     ingest(state: BattleState): readonly SceneEvent[] {
@@ -157,7 +160,7 @@ export class BattleProjection {
             return [];
         }
 
-        const events = projectEvents(state, this.content, this.animation);
+        const events = projectEvents(state, this.content, this.animation, this.hudStarts);
         this.units = projectUnits(state, this.resolveSkillSlot, this.animation, this.content);
         this.tick = state.tick;
         return events;

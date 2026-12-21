@@ -4,6 +4,8 @@ import type { Vector3 } from "three";
 import { supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "./space.js";
 import { UNIT_HUD_STYLES, UnitHud } from "./unit-hud.js";
 
+const UI_CAMERA_HEIGHT = 2 * 5.4;
+
 const TONE_COLORS: Readonly<Record<FloatingEventView["tone"], string>> = {
     PHYSICAL: "#fb923c",
     ARTS: "#60a5fa",
@@ -26,6 +28,7 @@ const SCOPED_HUD_STYLES = `
 ${UNIT_HUD_STYLES}
 .ark-hud-layer .ark-float-text {
     position: absolute;
+    z-index: 2;
     top: 0;
     left: 0;
     font-size: 13px;
@@ -78,7 +81,8 @@ export class HudLayer {
         const scale = Math.min(width / 1920, height / 1080, camera.farTileWidth / 140);
 
         for (const unit of units) {
-            if (!unit.present || unit.preview === "GHOST") {
+            const giant = unit.giantBossHud;
+            if (!unit.present || unit.preview === "GHOST" || (giant?.elapsedSeconds ?? 0) < 0) {
                 continue;
             }
 
@@ -93,11 +97,19 @@ export class HudLayer {
             const baseY = unitVisualBaseY(unit, surfaceHeightAt(unit.position));
             const foot = worldToThree(unit.position, baseY + supportLift(unit, supportTiles));
             const footScreen = camera.projectWorldPoint(foot, width, height);
+            // UIFollower adds the boss offset after projection, in the orthographic UI camera.
+            const anchor = giant
+                ? {
+                      x: footScreen.x + (giant.offset[0] * height) / UI_CAMERA_HEIGHT,
+                      y: footScreen.y - (giant.offset[1] * height) / UI_CAMERA_HEIGHT,
+                      visible: footScreen.visible,
+                  }
+                : footScreen;
             const head = debugAnchor?.(unit, baseY);
             nodes.sync(
                 unit,
-                footScreen,
-                scale,
+                anchor,
+                giant ? width / 1920 : scale,
                 head && camera.projectWorldPoint(head, width, height),
             );
         }

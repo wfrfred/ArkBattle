@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { create as modifier } from "arkbattle/core/common/modifier.js";
 import { update } from "arkbattle/core/unit/index.js";
 import { setSpContribution } from "arkbattle/core/unit/capability/skill/index.js";
-import { projectBattleSnapshot } from "arkbattle-web/integration";
+import { BattleProjection, loadPresentation, projectBattleSnapshot } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { advanceTo, target } from "../../battle/test/helpers/scenario.js";
 import { definition as skillDefinition } from "../../battle/test/helpers/skill.js";
@@ -202,6 +202,25 @@ test("manual readiness, skill budget and elemental recovery have independent anc
     sync([{ ...ally, skill: { ...skill, activation: dense } }], { width: 2560, height: 1440 });
     assert.equal(bar.style.maskImage, "", "40 rounds have no separators even on a wide board");
     assert.equal(bar.children[0].style.width, "50.0%");
+});
+
+test("Quintus shows a long bar at full HP after the entrance delay", async (t) => {
+    const { sync } = await board(t);
+    const id = "enemy_1521_dslily";
+    const content = await loadPresentation([id]);
+    const initial = battle();
+    const { state } = target(advanceTo(initial, 1), [5, 3], { id, rank: { value: "BOSS" } });
+    const projection = new BattleProjection(initial, undefined, content);
+    projection.ingest(state);
+    const render = (current) => sync(projection.snapshot(current, String).units);
+    const early = advanceTo(state, 15);
+    assert.equal(render(early).length, 0);
+    const [root] = render(advanceTo(early, 55));
+    const bars = find(root, "ark-unit-hud-bars");
+    assert.ok(parseFloat(bars.style.width) > 600);
+    assert.equal(find(root, "ark-bar ark-bar-hp").style.display, "block");
+    projection.reset(early);
+    assert.equal(render(early).length, 0);
 });
 
 test("enemy HP and ammo visibility change independently without leaking skill hints", async (t) => {

@@ -91,6 +91,12 @@ stage.render(scene, dtSeconds);
 
 单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?, contentPresentation?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
+### 巨型首领血条
+
+[昆图斯](src/projection/content/enemies/quintus.ts)通过 `PresentationModule.giantBossHud` 声明面板偏移、横向缩放和延迟。该面板跟随本体，满血可见，替代脚下普通条。首领级别本身不启用巨型面板。见[原生判定与尺寸](../../docs/research/cases/115-unit-hud.md#巨型首领与卫戍战斗条)。
+
+`BattleProjection` 在正式入场时按 Ref 记录显示起点。回放同一实例时从当前 Tick 还原延迟和展开进度。没有入场历史的独立快照直接显示展开后的面板。网页使用线性展开和简化边框，居中标记可由应用通过 `--ark-boss-icon` 提供。活动的全局进度由各应用另行显示。
+
 ### 干员动作绑定
 
 构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，内层条目为 `arkbattle-web/spine` 导出的 [SpineBinding](src/spine/bindings.ts)。

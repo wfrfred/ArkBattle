@@ -33,6 +33,11 @@ export interface HpView {
     readonly alwaysShow?: boolean;
 }
 
+export interface GiantBossHud {
+    readonly offset: readonly [x: number, y: number];
+    readonly scaleX: number;
+}
+
 export interface SpView {
     readonly current: number;
     readonly max: number;
@@ -93,6 +98,7 @@ export interface UnitSnapshot {
     readonly present: boolean;
     readonly radius: number;
     readonly hp: HpView | null;
+    readonly giantBossHud?: GiantBossHud & { readonly elapsedSeconds?: number };
     readonly skill: SkillView | null;
     readonly ep: EpView | null;
     readonly bodyEffect?: string;

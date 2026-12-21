@@ -6,7 +6,7 @@ import {
 import { cardForUnit } from "arkbattle/core/battle/deployment/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import { ref as projectileRef, type Projectile } from "arkbattle/core/projectile/index.js";
-import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
+import { secondsToTicks, TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
@@ -94,6 +94,7 @@ export function projectEvents(
     battle: BattleState,
     content?: ContentPresentation,
     animation?: AnimationTrack,
+    hudStarts?: WeakMap<Ref<Unit>, number>,
 ): readonly SceneEvent[] {
     if (!battle.events.length) {
         return [];
@@ -106,6 +107,10 @@ export function projectEvents(
         switch (event.type) {
             case "UNIT_ENTERED": {
                 const unit = event.unit.get(battle);
+                const hud = unit && content?.modules?.get(unit.definition.id)?.giantBossHud;
+                if (hud) {
+                    hudStarts?.set(event.unit, event.tick + secondsToTicks(hud.delaySeconds));
+                }
                 if (
                     animation &&
                     unit?.lifecycle === "ACTIVE" &&
