@@ -1,5 +1,14 @@
 import { readBindingTable } from "./local-assets.mjs";
 
+const directions = ["UP", "RIGHT", "DOWN", "LEFT"];
+const directionSources = {
+    L_OR_R: "HORIZONTAL",
+    U_OR_D: "VERTICAL",
+    FOUR_DIR: "DEPLOYMENT",
+    FOUR_DIR_FIXED: "DEPLOYMENT",
+    UD_OR_LR: "DEPLOYMENT",
+};
+
 function table(entries) {
     const pairs = entries.filter(([, value]) => value !== undefined);
     return pairs.length ? Object.fromEntries(pairs) : undefined;
@@ -16,20 +25,41 @@ function collect(entries, select) {
 }
 
 function compileUnit(unit, animation, select) {
+    function castOption(option) {
+        const {
+            prefab,
+            direction,
+            slots,
+            startEvent,
+            endEvent,
+            oneshot,
+            useFourDirectionalFace,
+            ...conditions
+        } = option;
+        if (Object.keys(conditions).length || typeof oneshot !== "boolean") return [];
+        if (startEvent !== "ON_CAST_START" && startEvent !== "ON_SPELL_ON") return [];
+        if (endEvent !== "ON_CAST_END") return [];
+
+        function bind(key, slot) {
+            const effect = key && select(key);
+            if (!effect || (useFourDirectionalFace && effect.mount.rotate !== "FOUR_DIRECTION"))
+                return [];
+            return [{ ...effect, startEvent, oneshot, ...(slot && { slot }) }];
+        }
+
+        if (!direction) return bind(prefab);
+        const source = directionSources[direction];
+        if (!source) return [];
+        return directions.flatMap((facing, i) => bind(slots[i], { source, facing }));
+    }
+
     function cast(ability) {
         return collect(ability?.effects, (row) => {
-            if (row.component || row.convertCastEndToAttachFinish || row.activeMode != null) {
+            if (row.component && row.component !== "MultiHitUberEffectEmitter") return [];
+            if (row.convertCastEndToAttachFinish || row.activeMode != null) {
                 return [];
             }
-            return (row.cast ?? []).flatMap((option) => {
-                const { prefab, startEvent, endEvent, oneshot, ...conditions } = option;
-                if (!prefab || Object.keys(conditions).length || typeof oneshot !== "boolean")
-                    return [];
-                if (startEvent !== "ON_CAST_START" && startEvent !== "ON_SPELL_ON") return [];
-                if (endEvent !== "ON_CAST_END") return [];
-                const effect = select(prefab);
-                return effect ? [{ ...effect, startEvent, oneshot }] : [];
-            });
+            return (row.cast ?? []).flatMap(castOption);
         });
     }
 

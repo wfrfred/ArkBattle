@@ -16,6 +16,24 @@ interface Cast {
     released: boolean;
 }
 
+function matchesSlot({ slot }: CastEffect, unit: UnitAnchor): boolean {
+    if (!slot) {
+        return true;
+    }
+    const { deployDirection, horizontalFacing } = unit;
+    switch (slot.source) {
+        case "HORIZONTAL":
+            return (
+                slot.facing ===
+                (horizontalFacing ?? (deployDirection === "LEFT" ? "LEFT" : "RIGHT"))
+            );
+        case "VERTICAL":
+            return slot.facing === (deployDirection === "UP" ? "UP" : "DOWN");
+        case "DEPLOYMENT":
+            return slot.facing === (deployDirection ?? horizontalFacing ?? "RIGHT");
+    }
+}
+
 export class EffectProjection {
     private actions = new WeakMap<ExecutionRef, Cast>();
     private openings = new WeakMap<ExecutionRef | ActivationRef, number[]>();
@@ -37,14 +55,14 @@ export class EffectProjection {
         owner?: ExecutionRef | ActivationRef,
     ) {
         const sequences: number[] = [];
-        for (const { prefab, mount, startEvent, oneshot } of effects) {
-            if (oneshot && startEvent === event) {
+        for (const effect of effects) {
+            if (effect.oneshot && effect.startEvent === event && matchesSlot(effect, target)) {
                 const sequence = this.view.emit({
                     source: "prefab",
-                    key: prefab,
+                    key: effect.prefab,
                     target,
                     position: target.position,
-                    mount: mount ?? "root",
+                    mount: effect.mount ?? "root",
                 });
                 sequences.push(sequence);
             }
@@ -116,7 +134,11 @@ export class EffectProjection {
             const { startedAtTick } = unit.skill.activation;
             const slot = `skill:${startedAtTick}`;
             skill?.cast?.forEach((effect, i) => {
-                if (!effect.oneshot && effect.startEvent === "ON_CAST_START") {
+                if (
+                    !effect.oneshot &&
+                    effect.startEvent === "ON_CAST_START" &&
+                    matchesSlot(effect, snapshot)
+                ) {
                     this.view.attach(
                         key,
                         `${slot}:cast:${i}`,
@@ -138,7 +160,11 @@ export class EffectProjection {
             }
             const cast = this.actions.get(ref(execution));
             cast?.effects.forEach((effect, i) => {
-                if (!effect.oneshot && (effect.startEvent === "ON_CAST_START" || cast.released)) {
+                if (
+                    !effect.oneshot &&
+                    (effect.startEvent === "ON_CAST_START" || cast.released) &&
+                    matchesSlot(effect, snapshot)
+                ) {
                     this.view.attach(
                         key,
                         `action:${execution.id}:${i}`,

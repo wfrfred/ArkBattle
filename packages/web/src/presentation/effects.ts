@@ -1,4 +1,4 @@
-import type { EffectMount } from "../scene/index.js";
+import type { EffectMount, FacingDirection } from "../scene/index.js";
 import type { Directional, SkillPose } from "./bindings.js";
 
 export interface BoundEffect {
@@ -9,6 +9,10 @@ export interface BoundEffect {
 export interface CastEffect extends BoundEffect {
     readonly oneshot: boolean;
     readonly startEvent: "ON_CAST_START" | "ON_SPELL_ON";
+    readonly slot?: {
+        readonly source: "HORIZONTAL" | "VERTICAL" | "DEPLOYMENT";
+        readonly facing: FacingDirection;
+    };
 }
 
 interface ModeEffects {

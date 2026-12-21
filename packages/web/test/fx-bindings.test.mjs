@@ -8,8 +8,9 @@ import { cancel, modify } from "arkbattle/core/unit/capability/skill/index.js";
 import { BoardPresentation } from "arkbattle-web";
 import { BattleProjection } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
-import { placeOperator, target } from "../../battle/test/helpers/scenario.js";
+import { target } from "../../battle/test/helpers/scenario.js";
 import { tables } from "../../battle/test/helpers/tables.js";
+import { spawn } from "../../battle/test/helpers/unit.js";
 import { compileFxBindings } from "../build/fx-bindings.mjs";
 
 const bindings = name => JSON.parse(readFileSync(new URL(`../../../assets/fx-bindings/${name}.json`, import.meta.url)));
@@ -19,12 +20,15 @@ const compiled = compileFxBindings(assets, () => true);
 const resolveEffects = id => compiled.get(`bindings/${id}.json`);
 const resolveOperator = createOperatorResolver(tables);
 
-function deploy(id, skillIndex) {
+function deploy(id, skillIndex, direction = "RIGHT") {
     const { card } = resolveOperator(id, {
         elite: 2, level: tables.characters[id].phases[2].maxLevel,
         skillIndex, skillLevel: 10, potential: 1, trust: 100, module: null,
     });
-    return placeOperator(battle(), card.unitDefinition, [1, 1]);
+    return spawn(battle(), card.unitDefinition, [1, 1], {
+        occupancy: { tile: [1, 1], direction },
+        facing: { direction: "RIGHT" },
+    });
 }
 
 test("a shared skill keeps the buff prefab selected by each operator", () => {
@@ -45,6 +49,19 @@ test("Calcification binds the field and caster effects without putting the enemy
         ["demkni_skill_03_range", "GROUND_CENTER"],
         ["demkni_skill_03_self", "FOOT_POINT"],
     ]);
+});
+
+test("Archetto's extra flash is confined to the upper slot, with no fallback for empty slots", () => {
+    function windup(direction, position) {
+        const owner = deploy("char_332_archet", 1, direction);
+        const { state } = target(owner.state, position);
+        const board = new BoardPresentation();
+        const projection = new BattleProjection(state, board, { resolveEffects });
+        projection.ingest(step(state, []));
+        return board.frame(1).attachments.map(effect => effect.effect);
+    }
+    assert.deepEqual(windup("RIGHT", [2, 1]), ["archet_attack_01_start"]);
+    assert.deepEqual(windup("UP", [1, 2]), ["archet_attack_01_start", "archet_attack_01_start_02"]);
 });
 
 test("Suzuran S3 survives a seek without Spine and releases all layers on cancellation", () => {
