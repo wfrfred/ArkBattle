@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createOperatorResolver } from "arkbattle/content/operators/catalog.js";
 import { step } from "arkbattle/core/battle/index.js";
+import { remove } from "arkbattle/core/unit/index.js";
 import { cancel, modify } from "arkbattle/core/unit/capability/skill/index.js";
 import { BoardPresentation } from "arkbattle-web";
 import { BattleProjection } from "arkbattle-web/integration";
@@ -30,6 +31,25 @@ function deploy(id, skillIndex, direction = "RIGHT") {
         facing: { direction: "RIGHT" },
     });
 }
+
+test("entry and death bursts follow distinct events even within a single tick", () => {
+    const initial = battle();
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(initial, board, { resolveEffects });
+    const definition = { id: "enemy_9027_acfnca" };
+    const first = target(step(initial, []), [1, 1], definition);
+    const second = target(first.state, [2, 1], definition);
+    const exited = remove(second.state, first.ref, { reason: "EXIT" });
+    const ended = remove(exited, second.ref, { reason: "DEATH", killer: null });
+    projection.ingest(ended);
+    assert.deepEqual(board.frame(1).bursts.map(b => [b.key, b.position]), [
+        ["enemy_acfnca_birth_01", [1, 1]],
+        ["enemy_acfnca_birth_01", [2, 1]],
+        ["enemy_acfnca_die_01", [2, 1]],
+    ]);
+    projection.reset(ended);
+    assert.deepEqual(board.frame(1).bursts, []);
+});
 
 test("a shared skill keeps the buff prefab selected by each operator", () => {
     const defense = id => resolveEffects(id).skills["skcom_def_up[3]"].sustained.map(effect => effect.prefab);

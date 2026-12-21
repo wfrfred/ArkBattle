@@ -173,6 +173,8 @@ python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingA
 
 来源端的方向槽依次为上、右、下、左。按 Stronghold 的近似规则，左右槽看当前水平朝向，上下槽仅在向上部署时取上，四向槽优先看部署方向，缺失时取当前水平朝向。选中空槽时跳过该效果。槽位决定使用哪份预制体，挂点配置独立决定旋转。
 
+单位本体的 `start` 在 `UNIT_ENTERED` 的入场位置播放一次，`dead` 只在 `UNIT_REMOVED` 的原因为 `DEATH` 时播放。撤退、进蓝门、重新出现和跳转恢复均不补播。模式下的同名字段需要对应的形态事件，不在普通入场时播放。
+
 无选择器的 `ActiveBuffAbility`、`BuffDuringSkill` 及主动技能包装内的 `PassiveBuffAbility` 可以直接提供自身增益特效。投影按技能激活期挂载直接配置的 `overrideEffectKey`，不逐项还原原生 Buff 的独立计时。[提取器](tools/fx/units.py)将 `ActiveBuffAbility` 的非空选择器记录为 `hasSelector`。例如老鲤 S3 的范围挂在自身，莎草 S2 选出的目标需要独立的挂载依据。
 
 技能根节点、`ActiveAbilityWrapper` 和 `AbilityParallelGroup` 中无条件启用的光环会在技能期间挂载自身特效。光环的 `_effects` 和 `_passiveBuffs` 作用于施法者，`_buffs` 随接触目标生效。例如塞雷娅 S3 的范围与自身特效随技能启停，敌人身上的减益不挂在塞雷娅身上。分阶段光环和具有独立期限的场地需要单独确定启停时点。

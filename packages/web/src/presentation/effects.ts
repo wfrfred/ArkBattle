@@ -30,6 +30,8 @@ export interface SkillEffects {
 
 export interface UnitEffectBinding {
     readonly default?: string;
+    readonly start?: BoundEffect;
+    readonly dead?: BoundEffect;
     readonly modes?: Readonly<Record<string, ModeEffects>>;
     readonly skills?: Readonly<Record<string, SkillEffects>>;
 }

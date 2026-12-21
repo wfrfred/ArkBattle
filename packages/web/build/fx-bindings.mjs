@@ -124,6 +124,8 @@ function compileUnit(unit, animation, select) {
 
     return compact({
         default: unit.default,
+        start: unit.start && select(unit.start),
+        dead: unit.dead && select(unit.dead),
         modes: table(Object.entries(unit.modes ?? {}).map(([key, data]) => [key, mode(data)])),
         skills: table(Object.entries(unit.skills ?? {}).map(([id, data]) => [id, skill(id, data)])),
     });

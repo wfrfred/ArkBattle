@@ -6,7 +6,7 @@ import type { Unit } from "arkbattle/core/unit/index.js";
 import type { ActionStart } from "arkbattle/content/common/actions/event.js";
 import type { BoardPresentation } from "../presentation/board.js";
 import type { SkillPose } from "../presentation/bindings.js";
-import type { CastEffect, ResolveEffects } from "../presentation/effects.js";
+import type { BoundEffect, CastEffect, ResolveEffects } from "../presentation/effects.js";
 import type { UnitAnchor, UnitSnapshot } from "../scene/index.js";
 import { facing, resolveMode } from "./bindings.js";
 import type { ActionContext } from "./events.js";
@@ -48,6 +48,23 @@ export class EffectProjection {
         this.openings = new WeakMap();
     }
 
+    private burst(effect: BoundEffect, target: UnitAnchor): number {
+        return this.view.emit({
+            source: "prefab",
+            key: effect.prefab,
+            target,
+            position: target.position,
+            mount: effect.mount ?? "root",
+        });
+    }
+
+    lifecycle(event: "start" | "dead", target: UnitAnchor): void {
+        const effect = target.definitionId && this.resolve(target.definitionId)?.[event];
+        if (effect) {
+            this.burst(effect, target);
+        }
+    }
+
     private emit(
         effects: readonly CastEffect[],
         event: CastEffect["startEvent"],
@@ -57,14 +74,7 @@ export class EffectProjection {
         const sequences: number[] = [];
         for (const effect of effects) {
             if (effect.oneshot && effect.startEvent === event && matchesSlot(effect, target)) {
-                const sequence = this.view.emit({
-                    source: "prefab",
-                    key: effect.prefab,
-                    target,
-                    position: target.position,
-                    mount: effect.mount ?? "root",
-                });
-                sequences.push(sequence);
+                sequences.push(this.burst(effect, target));
             }
         }
         if (owner && sequences.length) {

@@ -154,16 +154,14 @@ export function projectEvents(
     for (const event of battle.events) {
         switch (event.type) {
             case "UNIT_ENTERED": {
-                const current = unit(event.unit);
-                if (current) {
-                    const at = projectUnitAnchor(current, current.position);
-                    if (at.occupancySlot === "SUPPORT" && at.tile) {
-                        supports.add(String(at.tile));
-                    }
-                }
                 if (track(event.unit) && cardForUnit(battle, event.unit)) {
                     track(event.unit)?.deploy();
                 }
+                const at = anchor(event.unit, event.position);
+                if (at.occupancySlot === "SUPPORT" && at.tile) {
+                    supports.add(String(at.tile));
+                }
+                effects?.lifecycle("start", at);
                 break;
             }
             case "UNIT_REMOVED": {
@@ -174,7 +172,11 @@ export function projectEvents(
                 if (at.occupancySlot === "SUPPORT" && at.tile) {
                     supports.delete(String(at.tile));
                 }
-                const show = track(host)?.dispose(event.reason === "DEATH");
+                const died = event.reason === "DEATH";
+                if (died) {
+                    effects?.lifecycle("dead", at);
+                }
+                const show = track(host)?.dispose(died);
                 view.remove(
                     key,
                     show && before

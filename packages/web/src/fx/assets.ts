@@ -63,6 +63,12 @@ function wrapping(value: string): THREE.Wrapping {
 }
 
 function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: readonly string[]) {
+    if (binding.start) {
+        ids.add(binding.start.prefab);
+    }
+    if (binding.dead) {
+        ids.add(binding.dead.prefab);
+    }
     const common = new Set(Object.keys(binding.modes ?? {}));
     const modes = new Set([binding.default ?? "Default"]);
     for (const [id, skill] of Object.entries(binding.skills ?? {})) {
