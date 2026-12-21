@@ -51,7 +51,7 @@ export interface BattlePlan extends ScenarioPlan {
     readonly label: string;
     readonly bossEnemyId: string | null;
     readonly round: number;
-    readonly deviceIds: readonly string[];
+    readonly additionalUnitIds: readonly string[];
     readonly entries: readonly Spawn[];
 }
 
@@ -241,7 +241,7 @@ async function prepareWaves(preview: PreviewPlan, custom: boolean) {
         bossEnemyId: null,
         round: preview.template.round,
         entries,
-        deviceIds: [],
+        additionalUnitIds: [],
     };
     return { field, plan, schedule: waveSchedule(entries) };
 }
@@ -255,9 +255,10 @@ export async function configureScenario(
         ? await prepareBoss(options.bossId, scenarioSeeds(options), squad)
         : await prepareWaves(previewScenario(options, squad), !!options.custom);
     const ids = presentationIds(plan, field.initialUnits);
-    const presentation = await loadSandboxPresentation([...ids, ...plan.deviceIds]);
+    const presentation = await loadSandboxPresentation([...ids, ...plan.additionalUnitIds]);
     const labels: Record<string, string> = {
         trap_039_dstnta: "子代",
+        trap_185_vtlntw: "黄金回响",
         trap_1105_accrate: "阻隔工事",
         trap_1106_achplat: "射击台",
     };

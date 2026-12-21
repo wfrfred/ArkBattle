@@ -141,3 +141,38 @@ test("round 14 uses the selected battlefield's two halves, keeping the squad on 
     assert.equal(state.statistics.total, 55);
     assert.ok(all(state).some(unit => unit.definition.id === "trap_039_dstnta"));
 });
+
+test("round 15 shares each hit once across staggered patrols and nested attacks", async () => {
+    const { lossCommitted } = await import("arkbattle/core/unit/capability/vitality/index.js");
+    const { all, setHook, update } = await import("arkbattle/core/unit/index.js");
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { createRequest, deal } = await import("arkbattle/core/battle/resource/hp/damage/index.js");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const scenario = await createSandboxScenario({ ...sandboxOptions, bossId: "boss_16" });
+    const controller = new SandboxController(scenario, () => {});
+    controller.stepOnce();
+    assert.equal(controller.readUiSnapshot().bossHpRatio, 1);
+
+    const fins = state => all(state).filter(unit => unit.definition.id === "enemy_9037_aceel_2").toArray();
+    const hit = (state, target, power) => deal(state, createRequest({
+        source: null, attackHit: null, target, applyWay: "NONE",
+        parameters: { type: "TRUE", attack: { power } },
+    })).state;
+    let state = controller.currentState();
+    while (state.tick < 10) state = step(state, []);
+    const [right] = fins(state);
+    state = hit(state, right.ref, 1000);
+    while (state.tick < 100) state = step(state, []);
+    const [left, other] = fins(state).sort((a, b) => a.position[0] - b.position[0]);
+    assert.ok(left.position[0] < 8 && other.position[0] > 8);
+    state = update(state, left.ref, setHook(lossCommitted, {
+        id: "nested-hit", priority: 1,
+        invoke(current, context) {
+            return { state: context.type === "DAMAGE" ? hit(current, right.ref, 500) : current, value: undefined };
+        },
+    }));
+    state = hit(state, left.ref, 1000);
+    assert.deepEqual(fins(state).map(unit => unit.vitality.health.hp), [8_194_375, 8_194_375]);
+    assert.equal(state.events.filter(event => event.type === "DAMAGE").length, 2);
+});

@@ -110,6 +110,7 @@ export function Briefing({
     }, [loading]);
 
     const used = Array.from(new Set(rows.map((row) => row.routeIndex)));
+    const counted = plan.entries.filter((entry) => entry.statistics !== null).length;
 
     const previews = new Map<string, number>();
     for (const index of used) {
@@ -136,6 +137,7 @@ export function Briefing({
             <p>
                 {new Set(used.map((index) => routes[index]!.plan.startPosition.join())).size} 个入口
                 · {rows.length} 组 · {plan.entries.length} 名敌人
+                {counted < plan.entries.length && `（${counted} 名计入进度）`}
             </p>
             {map.notes.map((note) => (
                 <small class="ark-note" key={note}>
@@ -343,7 +345,9 @@ export function Setup({
                                 回合
                                 <select
                                     value={boss ? `boss-${boss.round}` : (templateId ?? "")}
-                                    onChange={(e) => selectRound(e.currentTarget.value)}
+                                    onChange={(e) => {
+                                        selectRound(e.currentTarget.value);
+                                    }}
                                 >
                                     {custom ? (
                                         <option value={custom.templateId}>

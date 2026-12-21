@@ -31,7 +31,7 @@ export interface BossStage {
     readonly round: number;
     readonly rows: readonly WaveRow[];
     readonly branches: readonly string[];
-    readonly deviceIds: readonly string[];
+    readonly additionalUnitIds: readonly string[];
     readonly notes: readonly string[];
 }
 

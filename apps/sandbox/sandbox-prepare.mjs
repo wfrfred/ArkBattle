@@ -153,38 +153,82 @@ function parameters(database, ids, attr, c) {
     return { power, factors };
 }
 
-async function quintus(season, autoChess, read, source, levels, database) {
-    const round = 14;
-    const stage = season.battleDataDict[mode][round].find((entry) => entry.bossId === "boss_4");
-    const { enemyId } = autoChess.bossInfoDict[stage.bossId];
-    const maxHp = season.bossInfoDict[stage.bossId].bloodDataDict[mode];
+const encounters = new Map([
+    ["enemy_2124_dyjsfg", { note: "矩兽受阻时会立即发动范围攻击。" }],
+    ["enemy_1521_dslily", { note: "首领会在中央区域召唤子代。" }],
+    [
+        "enemy_9032_aclionk",
+        {
+            note: "首领投放的装备可由干员拾取。",
+            summons: [
+                "enemy_10028_vtswd",
+                "enemy_10029_vtshld",
+                "enemy_10030_vtwand",
+                "trap_185_vtlntw",
+            ],
+        },
+    ],
+    ["enemy_9033_acdeer", { note: "首领按列攻击，半血后攻击列数增加。" }],
+    ["enemy_9037_aceel", { note: "阻挡会破坏护盾并强化首领的下一击。" }],
+    ["enemy_9037_aceel_2", { note: "强化的鳍会连锁攻击，聚集站位容易遭受落雷。" }],
+]);
+
+function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter) {
     assert(Number.isSafeInteger(maxHp) && maxHp > 0);
-    const raw = await read(stage.levelId);
     const boss = raw.enemyDbRefs.find((ref) => ref.id === enemyId);
+    boss.overwrittenData ??= {};
+    boss.overwrittenData.attributes ??= {};
     boss.overwrittenData.attributes.maxHp = { m_defined: true, m_value: maxHp };
     const [wave] = raw.waves;
     const [fragment] = wave.fragments;
     assert(raw.waves.length === 1 && wave.fragments.length === 1);
     assert(wave.preDelay === 0 && fragment.preDelay === 0);
-    const rows = fragment.actions.map((action, id) => {
+    function spawn(action, id, routeOffset) {
         const { key, routeIndex, count, interval, preDelay } = action;
         assert(action.actionType === "SPAWN" && !action.randomSpawnGroupKey);
         const { level } = raw.enemyDbRefs.find((ref) => ref.id === key);
-        return { id, enemyId: key, level, count, interval, time: preDelay, routeIndex };
-    });
-    const branches = ["dslily_dstnta"];
+        return {
+            id,
+            enemyId: key,
+            level,
+            count,
+            interval,
+            time: preDelay,
+            routeIndex: routeOffset + routeIndex,
+        };
+    }
+    const rows = fragment.actions.map((action, index) => spawn(action, index, 0));
+    const branches = ["dslily_dstnta", "boss_battle_multi_player"].filter(
+        (key) => raw.branches[key],
+    );
+    const pair = raw.branches.boss_battle_multi_player;
+    if (pair) {
+        const [phase] = pair.phases;
+        const [action] = phase.actions;
+        assert(
+            pair.phases.length === 1 &&
+                phase.preDelay === 0 &&
+                phase.actions.length === 1 &&
+                action.key === enemyId,
+        );
+        rows.push(spawn(action, rows.length, raw.routes.length));
+    }
     const devices = raw.predefines.tokenInsts.filter((item) => item.hidden);
-    levels.set(stage.bossId, prepareLevel(raw, { tables: source, tileDeploymentPrefabs: [] }));
     return {
-        id: stage.bossId,
-        label: selectEnemyData(database.get(enemyId), 0).fields.name,
+        id,
+        label,
         round,
         enemyId,
         maxHp,
         rows,
         branches,
-        deviceIds: [...new Set(devices.map((item) => item.inst.characterKey))],
-        notes: ["首领会在中央区域召唤子代。小怪经传送口换边。"],
+        additionalUnitIds: [
+            ...new Set([
+                ...devices.map((item) => item.inst.characterKey),
+                ...(encounter.summons ?? []),
+            ]),
+        ],
+        notes: [encounter.note + "小怪经传送口换边。"],
     };
 }
 
@@ -212,7 +256,19 @@ export async function prepareSandbox(excel, source, database) {
     }
     assert.equal(slots.size, 6, "distinct template slots");
     const rounds = season.battleDataDict[mode];
-    const bosses = [await quintus(season, activity.autoChessData, read, source, levels, database)];
+    const bosses = [];
+    for (const round of [14, 15]) {
+        for (const { bossId: id, levelId } of rounds[round]) {
+            const { enemyId } = activity.autoChessData.bossInfoDict[id];
+            const encounter = encounters.get(enemyId);
+            if (!encounter) continue;
+            const raw = await read(levelId);
+            const maxHp = season.bossInfoDict[id].bloodDataDict[mode];
+            const label = selectEnemyData(database.get(enemyId), 0).fields.name;
+            bosses.push(prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter));
+            levels.set(id, prepareLevel(raw, { tables: source, tileDeploymentPrefabs: [] }));
+        }
+    }
     const raw = await Promise.all(
         Array.from({ length: 13 }, (_, index) => {
             const entries = rounds[index + 1];

@@ -245,7 +245,7 @@ export class SandboxController {
         if (!this.renderers) {
             return;
         }
-        const { squad, entries, deviceIds } = this.scenario.plan;
+        const { squad, entries, additionalUnitIds } = this.scenario.plan;
         const battle = this.currentState();
         const { curr } = this.getSnapshots(battle, battle);
         const units: SpinePreload[] = [...curr.units];
@@ -267,7 +267,7 @@ export class SandboxController {
         }
         for (const definitionId of new Set([
             ...entries.map((entry) => entry.definition.id),
-            ...deviceIds,
+            ...additionalUnitIds,
         ])) {
             units.push({ definitionId, deployDirection: null });
         }

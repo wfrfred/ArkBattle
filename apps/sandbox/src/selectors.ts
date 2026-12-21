@@ -17,6 +17,7 @@ import {
 } from "arkbattle/core/unit/capability/skill/index.js";
 import {
     hasVitality,
+    hpRatio,
     resolveDefense,
     resolveMaxHp,
     resolveResistance,
@@ -146,12 +147,14 @@ export function selectUiSnapshot(
     let bossHpRatio: number | null = null;
     if (bossEnemyId !== null) {
         const boss = allUnits(battle).find((unit) => unit.definition.id === bossEnemyId);
-        bossHpRatio =
-            boss && hasVitality(boss)
-                ? boss.vitality.health.hp / resolveMaxHp(boss.definition.vitality, boss.vitality)
-                : battle.tick === 0
-                  ? 1
-                  : 0;
+        if (boss && hasVitality(boss)) {
+            bossHpRatio = hpRatio(boss);
+        } else {
+            const spawned = scenario.plan.entries.some(
+                (entry) => entry.definition.id === bossEnemyId && entry.atTick < battle.tick,
+            );
+            bossHpRatio = spawned ? 0 : 1;
+        }
     }
 
     let selectedUnit: SelectedUnitSummary | null = null;

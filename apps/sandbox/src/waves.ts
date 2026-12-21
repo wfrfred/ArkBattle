@@ -33,6 +33,12 @@ export function routeLabel(route: Route, index: number): string {
     ) {
         return "首领位置";
     }
+    if (checkpoints.some((point) => point.type === "GOTO")) {
+        const first = checkpoints.find((point) => point.type === "MOVE");
+        if (first) {
+            return first.position[0] < startPosition[0] ? "左侧巡逻" : "右侧巡逻";
+        }
+    }
     if (checkpoints.some((point) => point.type === "APPEAR")) {
         const first = checkpoints.find((point) => point.type === "MOVE");
         if (first) {
@@ -50,6 +56,9 @@ export function routeSegments(battle: BattleState, { plan, mode }: Route): TileP
     let from = plan.startPosition;
     const segments = [[from]];
     for (const point of [...plan.checkpoints, plan.destination]) {
+        if (point?.type === "GOTO") {
+            break;
+        }
         if (!point || !("position" in point)) {
             continue;
         }
