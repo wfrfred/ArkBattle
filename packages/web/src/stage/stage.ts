@@ -158,7 +158,9 @@ export class BoardStage {
         this.overlays.sync(
             scene.overlay,
             scene.units,
-            claimed?.size ? shots.filter((shot) => !claimed.has(shot.key)) : shots,
+            claimed?.size
+                ? shots.filter((shot) => shot.linkOrigin || !claimed.has(shot.key))
+                : shots,
             (tile) => this.surface.tileTopHeight(tile),
             surfaceHeightAt,
             dtSeconds,

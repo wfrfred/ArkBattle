@@ -93,6 +93,7 @@ function unitPalette(unit: UnitView): { readonly body: number; readonly accent: 
         case "DEVICE":
             return { body: 0x94a3b8, accent: 0xe2e8f0 };
 
+        case "PROJECTILE":
         case "ENEMY":
             return { body: 0xf97316, accent: 0xfed7aa };
 
@@ -209,7 +210,8 @@ export class TacticalUnitRenderer implements UnitRenderer {
                     visual.bodyGroup.add(alternate);
                 }
             }
-            const figure = alternate === null && !unit.bodyEffect;
+            const projectile = unit.visualKind === "PROJECTILE";
+            const figure = alternate === null && !unit.bodyEffect && !projectile;
             visual.bodyMesh.visible = figure;
             visual.headMesh.visible = figure && !isStaticDeviceKind(unit.visualKind);
 
@@ -243,9 +245,9 @@ export class TacticalUnitRenderer implements UnitRenderer {
             visual.root.visible = unit.present;
             const ghost = unit.preview === "GHOST";
             visual.hitProxy.visible = unit.present && !ghost;
-            visual.baseRing.visible = !ghost || !!unit.bodyEffect;
+            visual.baseRing.visible = !projectile && (!ghost || !!unit.bodyEffect);
             visual.chevron.visible =
-                !ghost && !unit.bodyEffect && !isStaticDeviceKind(unit.visualKind);
+                !ghost && !projectile && !unit.bodyEffect && !isStaticDeviceKind(unit.visualKind);
             if (!unit.present) {
                 continue;
             }

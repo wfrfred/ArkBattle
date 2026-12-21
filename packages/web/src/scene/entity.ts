@@ -8,8 +8,7 @@ export type UnitLayer = "GROUND" | "AIR";
 
 export type OccupancySlot = "OCCUPANT" | "SUPPORT";
 
-export type UnitVisualKind =
-    "OPERATOR" | "ENEMY" | "SUMMON" | "PLATFORM" | "CRATE" | "DEVICE" | "OTHER";
+export type UnitVisualKind = UnitRole | "PLATFORM" | "CRATE" | "PROJECTILE";
 
 export type UnitStatus =
     | { readonly kind: "STUN" }
@@ -121,6 +120,7 @@ export interface ProjectileSnapshot {
     readonly position: WorldCoord;
     readonly side: UnitSide;
     readonly kind: string;
+    readonly linked?: boolean;
     readonly sourceKey?: string;
     readonly targetKey?: string;
 }

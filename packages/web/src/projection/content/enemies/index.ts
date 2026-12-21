@@ -1,12 +1,16 @@
 import type { PresentationModule } from "../../presentations.js";
 
+const loadArmorHand = () => import("./armor-hand.js");
 const loadCatapult = () => import("./catapult.js");
 const loadConfinement = () => import("./confinement.js");
 const loadDuckLord = () => import("./duck-lord.js");
+const loadGiantBoss = () => import("./giant-boss.js");
 const loadGravekeeperGargoyle = () => import("./gravekeeper-gargoyle.js");
+const loadHunterSpring = () => import("./hunter-spring.js");
 const loadNucleusBroodling = () => import("./nucleus-broodling.js");
 const loadPathfinderShot = () => import("./pathfinder-shot.js");
 const loadRebirth = () => import("./rebirth.js");
+const loadSimulatedHunter = () => import("./simulated-hunter.js");
 const loadSinfulChimera = () => import("./sinful-chimera.js");
 const loadYuanZai = () => import("./yuan-zai.js");
 
@@ -67,6 +71,17 @@ export const loaders = new Map<string, () => Promise<PresentationModule>>([
     ["enemy_9008_acbunn", () => import("./simulated-spine.js")],
     ["enemy_9010_acpupp", loadRebirth],
     ["enemy_9011_acrefr", () => import("./simulated-mirror-membrane.js")],
+    ["enemy_9013_acstmk", loadGiantBoss],
+    ["enemy_9013_acstmk_2", loadGiantBoss],
+    ["enemy_9014_acstma", loadArmorHand],
+    ["enemy_9015_acstmb", loadArmorHand],
+    ["enemy_9017_achunt", loadSimulatedHunter],
+    ["enemy_9017_achunt_2", loadSimulatedHunter],
+    ["enemy_9018_actrpa", loadHunterSpring],
+    ["enemy_9019_actrpb", loadHunterSpring],
+    ["enemy_9020_actrpc", loadHunterSpring],
+    ["enemy_9021_acduml", loadGiantBoss],
+    ["enemy_9021_acduml_2", loadGiantBoss],
     ["enemy_9023_acdums", () => import("./reverberation.js")],
     ["enemy_9032_aclionk", () => import("./alistair.js")],
     ["enemy_9033_acdeer", () => import("./will-of-sami.js")],

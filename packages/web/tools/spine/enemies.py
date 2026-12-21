@@ -32,6 +32,8 @@ VARIANTS = {
     "ensemble": {"PassionSkill": "PassionSkill", "DepassionSkill": "DepassionSkill"},
 }
 REPLACEMENTS = {"PowerAttack", "StunAttack", "stuncombat", "jesselton/charged-strike"}
+ARMOR_HANDS = {"enemy_9014_acstma", "enemy_9015_acstmb"}
+ARMED_SPRINGS = {"enemy_9019_actrpb", "enemy_9020_actrpc"}
 TRANSITIONS = {
     "enemy_10116_ymgtop": {"M1": "BeginAnim", "Default": "EndAnim"},
     "enemy_9007_acelem": {"Parasitic": "Anim", "Default": "Reborn"},
@@ -71,8 +73,8 @@ class Enemy(Prefab):
         super().__init__(rows)
         root, = (r["value"] for r in rows if "_modes" in r["value"])
         self.modes = [self.resolve(p) for p in root["_modes"]["Array"]]
-        animator = self.resolve(root["_animator"])["value"]
-        self.skin = Animator(animator)
+        animator = self.resolve(root["_animator"])
+        self.skin = None if animator["component"] == "EmptyAnimator" else Animator(animator["value"])
         self.common = [self.resolve(p) for p in root["_commonAbilities"]["Array"]]
 
     def abilities(self, mode):
@@ -156,6 +158,13 @@ class Enemy(Prefab):
                         variants["FOLLOW_UP"] = fields(body=clip(pre["_animNoPre"]), end=clip(pre["_endAnim"]))
                     else:
                         bind(actions, key, ability)
+                elif entry["prefab"] in ARMOR_HANDS and key == "BornAnim":
+                    bind(actions, key, skills.get("2"))
+                elif entry["prefab"] in ARMOR_HANDS and key == "Launch":
+                    if "1" in skills:
+                        opening = self.animation(skills["1"], direction, clip)
+                        landing = self.animation(skills["launch_end"], direction, clip)
+                        actions[key] = {"begin": opening["body"], "body": landing["body"]}
                 elif key in VARIANTS:
                     for variant, skill in VARIANTS[key].items():
                         bind(variants, variant, skills.get(skill.lower()))
@@ -163,7 +172,7 @@ class Enemy(Prefab):
                     bind(actions, key, skills.get(SKILLS.get(key, key).lower()))
 
             skill = entry.get("skill")
-            if skill in REPLACEMENTS:
+            if skill in REPLACEMENTS or (skill == "1" and entry["prefab"] in ARMED_SPRINGS):
                 source = skill
                 if skill == "jesselton/charged-strike":
                     source = "ArmorPiercing" if name(mode) == "R" else "IronSandStorm"
@@ -177,6 +186,8 @@ class Enemy(Prefab):
         return directional(resolve)
 
     def compile(self, entry):
+        if self.skin is None:
+            return None
         poses, animations = {}, {}
         for mode in self.modes:
             key = name(mode)
@@ -205,7 +216,11 @@ def main():
     parser.add_argument("root", type=Path, help="Arknights_Data/StreamingAssets/AB/Windows")
     entries = roster()
     rows = read_enemies(parser.parse_args().root, {e["prefab"] for e in entries.values()})
-    bindings = {key: Enemy(rows[e["prefab"]]).compile(e) for key, e in entries.items()}
+    bindings = {}
+    for key, entry in entries.items():
+        binding = Enemy(rows[entry["prefab"]]).compile(entry)
+        if binding is not None:
+            bindings[key] = binding
     OUTPUT.write_text(json.dumps(bindings, indent=2, ensure_ascii=False) + "\n")
     subprocess.run(["node_modules/.bin/prettier", "--write", OUTPUT], check=True)
     print(f"{len(bindings)} enemies, {sum(len(v['poses']['modes']) for v in bindings.values())} modes")

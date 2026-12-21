@@ -64,6 +64,21 @@ export class OverlayRenderer {
 
     private readonly padGeom = new THREE.PlaneGeometry(0.9, 0.9);
     private readonly padBorderGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.9, 0.01, 0.9));
+    private readonly linkGeom = new THREE.CylinderGeometry(0.075, 0.075, 1, 8, 1, true).rotateX(
+        Math.PI / 2,
+    );
+    private readonly linkMaterial = new THREE.MeshBasicMaterial({
+        color: 0x32181a,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+    });
+    private readonly threadMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffd399,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+    });
     private readonly boltGeom = new THREE.ConeGeometry(0.08, 0.32, 6);
     private readonly ghostBodyGeom = new THREE.CylinderGeometry(0.18, 0.25, 0.56, 8);
     private readonly ghostRingGeom = new THREE.RingGeometry(0.32, 0.42, 24);
@@ -254,6 +269,9 @@ export class OverlayRenderer {
 
         this.padGeom.dispose();
         this.padBorderGeom.dispose();
+        this.linkGeom.dispose();
+        this.linkMaterial.dispose();
+        this.threadMaterial.dispose();
         this.boltGeom.dispose();
         this.ghostBodyGeom.dispose();
         this.ghostRingGeom.dispose();
@@ -349,26 +367,48 @@ export class OverlayRenderer {
         this.selectionRing.scale.set(pulse, 1, pulse);
     }
 
+    private createLink(): THREE.Mesh {
+        const link = new THREE.Mesh(this.linkGeom, this.linkMaterial);
+        const thread = new THREE.Mesh(this.linkGeom, this.threadMaterial);
+        thread.scale.set(0.24, 0.24, 1);
+        link.add(thread);
+
+        return link;
+    }
+
     private syncProjectiles(projectiles: readonly ProjectilePose[]): void {
         const activeKeys = new Set<string>();
 
         for (const proj of projectiles) {
             activeKeys.add(proj.key);
             let entry = this.projectileEntries.get(proj.key);
-            if (entry === undefined || entry.side !== proj.side) {
+            const geometry = proj.linkOrigin ? this.linkGeom : this.boltGeom;
+            if (
+                entry === undefined ||
+                entry.side !== proj.side ||
+                entry.mesh.geometry !== geometry
+            ) {
                 if (entry !== undefined) {
                     this.projectilesGroup.remove(entry.mesh);
                 }
                 const material =
                     proj.side === "ENEMY" ? this.enemyBoltMaterial : this.allyBoltMaterial;
-                const mesh = new THREE.Mesh(this.boltGeom, material);
+                const mesh = proj.linkOrigin
+                    ? this.createLink()
+                    : new THREE.Mesh(this.boltGeom, material);
                 entry = { mesh, side: proj.side };
                 this.projectileEntries.set(proj.key, entry);
                 this.projectilesGroup.add(mesh);
             }
 
-            entry.mesh.position.copy(proj.position);
-            entry.mesh.rotation.y = proj.heading;
+            if (proj.linkOrigin) {
+                entry.mesh.position.lerpVectors(proj.linkOrigin, proj.position, 0.5);
+                entry.mesh.scale.z = proj.linkOrigin.distanceTo(proj.position);
+                entry.mesh.lookAt(proj.position);
+            } else {
+                entry.mesh.position.copy(proj.position);
+                entry.mesh.rotation.y = proj.heading;
+            }
         }
 
         for (const [key, entry] of this.projectileEntries) {

@@ -357,6 +357,18 @@ test("a shot keeps its original muzzle and converges on the moving hit point alo
     assert.deepEqual(at([6, 0], [6, 0]), [6, 1, -0.5], "a bounce leaves the prior hit point");
 });
 
+test("a persistent link can be reconstructed without a launch event and disappears with its endpoint", async () => {
+    const { ProjectileLayout } = await server.ssrLoadModule("/src/stage/projectiles.ts");
+    const layout = new ProjectileLayout();
+    const camera = new THREE.PerspectiveCamera();
+    const link = { key: "ray", linked: true, targetKey: "spring", position: [1, 0] };
+    const target = { key: "spring", present: true, position: [5, 0] };
+    const place = units => layout.place({ tick: 80, units, projectiles: [link] }, () => 0, camera);
+    const [shot] = place([target]);
+    assert.equal(shot.linkOrigin.distanceTo(shot.position), 4);
+    assert.equal(place([]).length, 0);
+});
+
 test("OverlayRenderer pools highlights and projectiles, hides off-canvas ghost, and renders picker above terrain without depth occlusion", async () => {
     const { OverlayRenderer } = await server.ssrLoadModule("/src/stage/overlay-mesh.ts");
     const { PICKER_Y_OFFSET } = await server.ssrLoadModule("/src/stage/space.ts");

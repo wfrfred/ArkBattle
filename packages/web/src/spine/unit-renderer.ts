@@ -223,7 +223,10 @@ export class SpineUnitRenderer implements UnitRenderer {
             frame?.units.map((unit) => [unit.unitKey, unit]),
         );
         for (const unit of present.values()) {
-            const views = unit.bodyEffect ? undefined : this.resources!.resolve(unit.definitionId);
+            const views =
+                unit.bodyEffect || unit.visualKind === "PROJECTILE"
+                    ? undefined
+                    : this.resources!.resolve(unit.definitionId);
             const resource = views && modelFor(views, unit.deployDirection);
             const preview = unit.preview !== undefined;
             let entry = this.actors.get(unit.key);

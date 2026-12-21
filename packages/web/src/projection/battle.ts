@@ -110,10 +110,11 @@ function terrainKind(terrain: Terrain): TerrainKind {
     return "OTHER";
 }
 
-const DEVICE_VISUAL_KINDS: Readonly<Record<string, UnitVisualKind>> = {
-    trap_1105_accrate: "CRATE",
-    trap_1106_achplat: "PLATFORM",
-};
+const visualKinds = new Map<string, UnitVisualKind>([
+    ["enemy_9016_acstmr", "PROJECTILE"],
+    ["trap_1105_accrate", "CRATE"],
+    ["trap_1106_achplat", "PLATFORM"],
+]);
 
 function unitRole(definition: UnitDefinition): UnitRole {
     if (!hasProfessionDefinition(definition)) {
@@ -135,7 +136,7 @@ export function projectUnitAppearance(
     return {
         role,
         ...(bodyEffect && { bodyEffect }),
-        visualKind: role === "DEVICE" ? (DEVICE_VISUAL_KINDS[definition.id] ?? "DEVICE") : role,
+        visualKind: visualKinds.get(definition.id) ?? role,
         profession:
             role === "OPERATOR" && hasProfessionDefinition(definition)
                 ? definition.profession.base
@@ -433,6 +434,7 @@ export function projectSnapshot(
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,
+            ...(projectile.definition.id === "projectile_enemy_achunt_ray" && { linked: true }),
             ...(target && { targetKey: unitKeyForId(target.id) }),
         });
     }
