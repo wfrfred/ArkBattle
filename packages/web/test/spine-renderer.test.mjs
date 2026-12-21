@@ -304,6 +304,9 @@ test("mounts honor launch samples, indices and mirrored static offsets without b
     frame(renderer, [source], 1.2);
     assert.deepEqual(launch(source, "strike"), [-2, 1, 0]);
     assert.deepEqual(launch(source, "current"), [-3, 1, 0]);
+    assert.deepEqual(renderer.fxAnchor(source, "MUZZLE", 1).toArray(), [-3, 2, 0]);
+    assert.deepEqual(renderer.fxAnchor(source, "HIT", 1).toArray(), [-0.5, 1.25, -0.5]);
+    assert.equal(renderer.fxAnchor(source, "HEAD", 1), null);
     assert.deepEqual(launch({ ...source, attackIndex: 0 }, "strike", "special"), [0, 1, 0]);
     assert.deepEqual(launch({ ...source, attackIndex: 1 }, "strike", "special"), [0, 2, 0]);
     assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
@@ -325,6 +328,36 @@ test("mounts honor launch samples, indices and mirrored static offsets without b
     frame(renderer, [], 1.7);
     assert.deepEqual(launch(source, "strike"), [-1, 0, 0]);
     assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
+});
+
+test("named FX mounts sample current bones and fall back to mirrored world offsets", async t => {
+    const runtime = fakeRuntime();
+    const named = {
+        HEAD: { bone: "Head", offset: [0, 1, 0] },
+        SPECIAL_23: { bone: "Missing", offset: [0.5, 1, -0.25] },
+        SPECIAL_0: { offset: [1, null, 2] },
+    };
+    const front = { ...resource, modelScale: 2, mounts: { named } };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "https://example.test/",
+        loadResources: base => loadSpineResources(base, async () =>
+            Response.json({ units: { model: { front } } })),
+        loadRuntime: () => runtime,
+    });
+    t.after(() => renderer.dispose());
+    await renderer.preload([]);
+    const source = unit("u:1", "model", { position: [3, 1], clip: sample("attack", 0.1) });
+    frame(renderer, [source], 0);
+    await flush();
+    runtime.actors[0].bonePosition = (bone, pose) =>
+        bone === "Head" && pose === "current" ? new THREE.Vector3(3.5, 2, -1) : null;
+    frame(renderer, [source], 1);
+    const anchor = name => renderer.fxAnchor(source, name, 0.5);
+    assert.deepEqual(anchor("HEAD").toArray(), [3.5, 2.5, -1]);
+    assert.deepEqual(anchor("SPECIAL_23").toArray(), [2, 2.5, -1.5]);
+    assert.equal(anchor("SPECIAL_0"), null);
+    assert.equal(anchor("SPECIAL_1"), null);
+    assert.equal(anchor("constructor"), null);
 });
 
 test("Spine follows absolute samples across seeks and retains tactical picking and HUD", async () => {

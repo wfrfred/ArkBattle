@@ -299,6 +299,9 @@ test("FX v3 mounts use face-specific root offsets and only declared projectile o
                                 all: { pos: [-4, 5, 6] },
                             },
                             Hit: { back: { pos: [7, -8, 9] } },
+                            HeadPoint: { all: { pos: [0, 0, -2], bone: "Head" } },
+                            SpecialPoint_23: { all: { pos: [4, -1, 2] } },
+                            SpecialPoint_24: { all: { pos: [5, 6, 7] } },
                             SpecialPoint0: { front: { pos: [3, 2, 1] } },
                             Special1: { all: { pos: [1, null, 2] } },
                         },
@@ -312,6 +315,11 @@ test("FX v3 mounts use face-specific root offsets and only declared projectile o
         assert.deepEqual(op.front.mounts, {
             muzzle: { offset: [1, 3, -2], bone: "F" },
             hit: { offset: [7, -9, 8] },
+            named: {
+                HEAD: { offset: [0, 2, 0], bone: "Head" },
+                SPECIAL_0: special,
+                SPECIAL_23: { offset: [4, -2, 1] },
+            },
             projectiles: {
                 single: { points: [special] },
                 burst: { points: [special, { offset: [0, 0, 0] }], random: true },

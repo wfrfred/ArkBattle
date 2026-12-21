@@ -50,6 +50,7 @@ export interface SpineMountGroup {
 export interface SpineMounts {
     readonly muzzle?: SpineMount;
     readonly hit?: SpineMount;
+    readonly named?: Readonly<Record<string, SpineMount>>;
     readonly projectiles?: Readonly<Record<string, SpineMountGroup>>;
 }
 
@@ -181,6 +182,10 @@ function mounts(value: unknown): SpineMounts | undefined {
     }
     const muzzle = mount(source.muzzle);
     const hit = mount(source.hit);
+    const named = Object.entries(record(source.named) ?? {}).flatMap(([name, value]) => {
+        const point = mount(value);
+        return point ? [[name, point] as const] : [];
+    });
     const groups = Object.entries(record(source.projectiles) ?? {}).flatMap(([key, value]) => {
         const group = record(value);
         const points = Array.isArray(group?.points)
@@ -191,6 +196,7 @@ function mounts(value: unknown): SpineMounts | undefined {
     return {
         ...(muzzle && { muzzle }),
         ...(hit && { hit }),
+        ...(named.length && { named: Object.fromEntries(named) }),
         ...(groups.length && { projectiles: Object.fromEntries(groups) }),
     };
 }

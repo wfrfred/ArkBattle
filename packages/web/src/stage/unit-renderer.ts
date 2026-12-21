@@ -14,6 +14,7 @@ import { GRAPHIC, SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY 
 /** World-space points on the bodies drawn by the most recent sync. */
 export interface UnitMounts {
     launchAnchor?(unit: UnitAnchor, shot: ProjectileView, baseY: number): THREE.Vector3 | null;
+    fxAnchor?(unit: UnitAnchor, point: string, baseY: number): THREE.Vector3 | null;
     hitAnchor?(unit: UnitAnchor, baseY: number): THREE.Vector3 | null;
 }
 

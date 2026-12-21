@@ -385,8 +385,19 @@ export class SpineUnitRenderer implements UnitRenderer {
     }
 
     hitAnchor(unit: UnitAnchor, baseY: number): THREE.Vector3 | null {
+        return this.fxAnchor(unit, "HIT", baseY);
+    }
+
+    fxAnchor(unit: UnitAnchor, name: string, baseY: number): THREE.Vector3 | null {
         const { resource, entry } = this.mountSource(unit);
-        const point = resource?.mounts?.hit;
+        const mounts = resource?.mounts;
+        const named = mounts?.named;
+        let point = named && Object.hasOwn(named, name) ? named[name] : undefined;
+        if (name === "MUZZLE") {
+            point = mounts?.muzzle;
+        } else if (name === "HIT") {
+            point = mounts?.hit;
+        }
         return resource && point
             ? mountPosition(unit, baseY, resource, point, entry, "current")
             : null;

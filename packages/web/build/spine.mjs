@@ -154,12 +154,24 @@ function modelMounts(points, modes, face) {
                 `SpecialPoint${index}`,
                 `Special_${index}`,
                 `SecialPoint${index}`,
+                `SpecialPoint_${index}`,
+                `SPECIAL_${index}`,
+                `SecialPoint_${index}`,
             );
         }
     }
 
-    const muzzle = point("Muzzle", "MuzzlePoint", "muzzle");
-    const hit = point("HitPoint", "Hit", "hitPoint");
+    const muzzle = point("Muzzle", "MuzzlePoint", "muzzle", "MUZZLE");
+    const hit = point("HitPoint", "Hit", "hitPoint", "HIT", "hit");
+    const head = point("HeadPoint", "Head", "headPoint", "HEAD", "head");
+    const named = head ? { HEAD: head } : {};
+    for (let index = 0; index < 24; index++) {
+        const name = `SPECIAL_${index}`;
+        const special = specialMount(name);
+        if (special) {
+            named[name] = special;
+        }
+    }
     const projectiles = [];
     for (const mode of Array.isArray(modes) ? modes : []) {
         const { projectileKey, mount, mountGroup } = record(mode?.attack);
@@ -175,10 +187,12 @@ function modelMounts(points, modes, face) {
             ]);
         }
     }
-    if (muzzle || hit || projectiles.length) {
+    const hasNamed = Object.keys(named).length > 0;
+    if (muzzle || hit || hasNamed || projectiles.length) {
         return {
             ...(muzzle ? { muzzle } : {}),
             ...(hit ? { hit } : {}),
+            ...(hasNamed ? { named } : {}),
             ...(projectiles.length ? { projectiles: Object.fromEntries(projectiles) } : {}),
         };
     }
