@@ -7,6 +7,11 @@ from fx.buffs import buff_effects
 from fx.emitters import array, emitter, extra_effects
 from fx.mounts import launch_mounts
 
+FX_ACTIONS = {
+    **EXTRA_ACTIONS,
+    "char_206_gnosis": ("skchr_gnosis_3/FinalAttack", "gnosis/final-attack"),
+}
+
 
 class Resources:
     def __init__(self, templates):
@@ -141,8 +146,12 @@ def _skill(key, skill, rows, resources):
                     ("_abilities" in r["value"] or "_abilityConfigs" in r["value"]
                      or "_wrappedAbilities" in r["value"])), root)
     result = fx.ability(ability)
-    if key in EXTRA_ACTIONS:
-        path, action = EXTRA_ACTIONS[key]
+    if skill == "skchr_vvana_1":
+        variants = {"S1_Attack": "CHARGED", "S1_Attack2": skill}
+        for child in result["children"]:
+            child["variant"] = variants[child["node"]]
+    if key in FX_ACTIONS:
+        path, action = FX_ACTIONS[key]
         if path.partition("/")[0] == skill and (effects := fx.ability(ability_at(rows, path))):
             result["actions"] = {action: effects}
     for event, path in EVENTS.get(key, {}).items():
@@ -174,6 +183,9 @@ def operator(key, rows, equipped, skills, resources):
             binding["attack"] = {selector: branches}
         elif effects := fx.ability(attack):
             binding["attack"] = effects
+        combat = prefab.resolve(mode["value"]["_combat"])
+        if combat and combat != attack and (effects := fx.ability(combat)):
+            binding["combat"] = effects
         if binding:
             modes[name(mode)] = binding
 

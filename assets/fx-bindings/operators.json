@@ -5466,6 +5466,27 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "whitew_attack_01_start",
+                                    "oneshot": true,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "whitew_attack_01_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S2": {
@@ -5487,54 +5508,31 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "whitew_attack_01_start",
+                                    "oneshot": true,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "whitew_attack_01_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
         "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "whitew_attack_01_start",
-                                "oneshot": true,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "whitew_attack_01_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "whitew_attack_01_start",
-                                "oneshot": true,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "whitew_attack_01_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
             {
                 "node": "Talents/1",
                 "effects": [
@@ -6432,6 +6430,19 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "hit": [
+                                {
+                                    "prefab": "frostl_attack_01_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S2": {
@@ -6453,39 +6464,22 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "hit": [
+                                {
+                                    "prefab": "frostl_attack_01_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
-        "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "hit": [
-                            {
-                                "prefab": "frostl_attack_01_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat",
-                "effects": [
-                    {
-                        "hit": [
-                            {
-                                "prefab": "frostl_attack_01_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            }
-        ],
         "skills": {
             "skchr_frostl_1": {
                 "effects": [
@@ -6581,6 +6575,27 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "leto_attack_01_start_02",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "leto_attack_01_hit_02",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S2": {
@@ -6610,62 +6625,39 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "direction": "FOUR_DIR",
+                                    "slots": [
+                                        "leto_skill_02_start_01_f",
+                                        "leto_skill_02_start_01_f",
+                                        "leto_skill_02_start_01_down_2",
+                                        "leto_skill_02_start_01_f",
+                                        null,
+                                        null
+                                    ],
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "leto_skill_02_hit_01",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
         "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "leto_attack_01_start_02",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "leto_attack_01_hit_02",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "direction": "FOUR_DIR",
-                                "slots": [
-                                    "leto_skill_02_start_01_f",
-                                    "leto_skill_02_start_01_f",
-                                    "leto_skill_02_start_01_down_2",
-                                    "leto_skill_02_start_01_f",
-                                    null,
-                                    null
-                                ],
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "leto_skill_02_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
             {
                 "node": "Others/Direction/Talents/1/aura",
                 "effects": [
@@ -8145,9 +8137,8 @@
                         ]
                     }
                 ],
-                "nodes": [
-                    {
-                        "node": "FinalAttack",
+                "actions": {
+                    "gnosis/final-attack": {
                         "effects": [
                             {
                                 "cast": [
@@ -8168,7 +8159,7 @@
                             }
                         ]
                     }
-                ]
+                }
             }
         }
     },
@@ -10019,6 +10010,27 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "thorns_attack_01_start",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "thorns_attack_01_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S2": {
@@ -10061,54 +10073,31 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "thorns_skill_03_start",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "thorns_skill_03_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
         "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "thorns_attack_01_start",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "thorns_attack_01_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S3/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "thorns_skill_03_start",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "thorns_skill_03_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
             {
                 "node": "Talents/1",
                 "effects": [
@@ -18911,6 +18900,55 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "group": "AbilityRandomGroup",
+                    "children": [
+                        {
+                            "node": "Attack_1",
+                            "effects": [
+                                {
+                                    "cast": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_a_start_01",
+                                            "oneshot": false,
+                                            "startEvent": "ON_CAST_START",
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ],
+                                    "hit": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_a_hit_01",
+                                            "oneshot": true,
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "node": "Attack_2",
+                            "effects": [
+                                {
+                                    "cast": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_b_start_01",
+                                            "oneshot": false,
+                                            "startEvent": "ON_CAST_START",
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ],
+                                    "hit": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_b_hit_01",
+                                            "oneshot": true,
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S2": {
@@ -18930,6 +18968,55 @@
                             "component": "RangedAttack",
                             "projectileKey": "projectile_chr_qiubai",
                             "mount": "MUZZLE"
+                        }
+                    ]
+                },
+                "combat": {
+                    "group": "AbilityRandomGroup",
+                    "children": [
+                        {
+                            "node": "Attack_1",
+                            "effects": [
+                                {
+                                    "cast": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_a_start_01",
+                                            "oneshot": false,
+                                            "startEvent": "ON_CAST_START",
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ],
+                                    "hit": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_a_hit_01",
+                                            "oneshot": true,
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "node": "Attack_2",
+                            "effects": [
+                                {
+                                    "cast": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_b_start_01",
+                                            "oneshot": false,
+                                            "startEvent": "ON_CAST_START",
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ],
+                                    "hit": [
+                                        {
+                                            "prefab": "qiubai_attack_combat_b_hit_01",
+                                            "oneshot": true,
+                                            "endEvent": "ON_CAST_END"
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ]
                 }
@@ -18957,50 +19044,6 @@
             }
         },
         "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat/Attack_1",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "qiubai_attack_combat_a_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "qiubai_attack_combat_a_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/Default/Body/Combat/Attack_2",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "qiubai_attack_combat_b_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "qiubai_attack_combat_b_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
             {
                 "node": "Modes/Default/Body/Talents/1",
                 "effects": [
@@ -19044,50 +19087,6 @@
                                     "sourceType": "SOURCE",
                                     "prefab": "qiubai_buff_01_hit"
                                 }
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat/Attack_1",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "qiubai_attack_combat_a_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "qiubai_attack_combat_a_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat/Attack_2",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "qiubai_attack_combat_b_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "qiubai_attack_combat_b_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
                             }
                         ]
                     }
@@ -20083,7 +20082,8 @@
                         ],
                         "trigger": {
                             "component": "GroupTrigger"
-                        }
+                        },
+                        "variant": "CHARGED"
                     },
                     {
                         "node": "S1_Attack2",
@@ -20136,7 +20136,8 @@
                         ],
                         "trigger": {
                             "component": "SelectorTrigger"
-                        }
+                        },
+                        "variant": "skchr_vvana_1"
                     }
                 ],
                 "nodes": [
@@ -23537,6 +23538,27 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "monstr_skill_03_start_01",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "monstr_skill_03_hit",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
@@ -24094,28 +24116,6 @@
                                         "prefab": "token_monstr_prosts_buff_01_2"
                                     }
                                 }
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S3_Reborn/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "monstr_skill_03_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "monstr_skill_03_hit",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
                             }
                         ]
                     }
@@ -28610,6 +28610,31 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "component": "RangedAttack",
+                            "projectileKey": "projectile_chr_mcnist",
+                            "mount": "MUZZLE"
+                        },
+                        {
+                            "cast": [
+                                {
+                                    "direction": "FOUR_DIR_FIXED",
+                                    "slots": [
+                                        "mcnist_attack_01_start_01",
+                                        "mcnist_attack_01_start_01",
+                                        "mcnist_attack_01_start_01_down",
+                                        "mcnist_attack_01_start_01"
+                                    ],
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "S1": {
@@ -28670,6 +28695,25 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "mcnist_skill_02_start_01",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        },
+                        {
+                            "component": "RangedAttack",
+                            "projectileKey": "projectile_chr_mcnist_s2",
+                            "mount": "MUZZLE"
+                        }
+                    ]
                 }
             },
             "S2_Down": {
@@ -28689,6 +28733,25 @@
                             "component": "RangedAttack",
                             "projectileKey": "projectile_chr_mcnist_s2",
                             "mount": "MUZZLE"
+                        }
+                    ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "component": "RangedAttack",
+                            "projectileKey": "projectile_chr_mcnist_s2",
+                            "mount": "MUZZLE"
+                        },
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "mcnist_skill_02_start_01_down",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
                         }
                     ]
                 }
@@ -28712,97 +28775,28 @@
                             "mount": "MUZZLE"
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "component": "RangedAttack",
+                            "projectileKey": "projectile_chr_mcnist_s3",
+                            "mount": "MUZZLE"
+                        },
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "mcnist_skill_03_start_02",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
-        "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "component": "RangedAttack",
-                        "projectileKey": "projectile_chr_mcnist",
-                        "mount": "MUZZLE"
-                    },
-                    {
-                        "cast": [
-                            {
-                                "direction": "FOUR_DIR_FIXED",
-                                "slots": [
-                                    "mcnist_attack_01_start_01",
-                                    "mcnist_attack_01_start_01",
-                                    "mcnist_attack_01_start_01_down",
-                                    "mcnist_attack_01_start_01"
-                                ],
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "mcnist_skill_02_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    },
-                    {
-                        "component": "RangedAttack",
-                        "projectileKey": "projectile_chr_mcnist_s2",
-                        "mount": "MUZZLE"
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S2_Down/Body/Combat",
-                "effects": [
-                    {
-                        "component": "RangedAttack",
-                        "projectileKey": "projectile_chr_mcnist_s2",
-                        "mount": "MUZZLE"
-                    },
-                    {
-                        "cast": [
-                            {
-                                "prefab": "mcnist_skill_02_start_01_down",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/S3/Body/Combat",
-                "effects": [
-                    {
-                        "component": "RangedAttack",
-                        "projectileKey": "projectile_chr_mcnist_s3",
-                        "mount": "MUZZLE"
-                    },
-                    {
-                        "cast": [
-                            {
-                                "prefab": "mcnist_skill_03_start_02",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            }
-        ],
         "skills": {
             "skchr_mcnist_1": {},
             "skchr_mcnist_2": {
@@ -34413,6 +34407,39 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "char_acrbot_attack_start_01",
+                                    "oneshot": false,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                },
+                                {
+                                    "prefab": "char_acrbot_attack_start_02",
+                                    "oneshot": true,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                },
+                                {
+                                    "prefab": "char_acrbot_attack_start_03",
+                                    "oneshot": true,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "char_acrbot_attack_hit_01",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             },
             "Sk1": {
@@ -34436,66 +34463,31 @@
                             ]
                         }
                     ]
+                },
+                "combat": {
+                    "effects": [
+                        {
+                            "cast": [
+                                {
+                                    "prefab": "char_acrbot_skill_02_start_01",
+                                    "oneshot": true,
+                                    "startEvent": "ON_CAST_START",
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ],
+                            "hit": [
+                                {
+                                    "prefab": "char_acrbot_skill_02_hit_01",
+                                    "oneshot": true,
+                                    "endEvent": "ON_CAST_END"
+                                }
+                            ]
+                        }
+                    ]
                 }
             }
         },
         "nodes": [
-            {
-                "node": "Modes/Default/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "char_acrbot_attack_start_01",
-                                "oneshot": false,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            },
-                            {
-                                "prefab": "char_acrbot_attack_start_02",
-                                "oneshot": true,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            },
-                            {
-                                "prefab": "char_acrbot_attack_start_03",
-                                "oneshot": true,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "char_acrbot_attack_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
-            {
-                "node": "Modes/Sk1/Body/Combat",
-                "effects": [
-                    {
-                        "cast": [
-                            {
-                                "prefab": "char_acrbot_skill_02_start_01",
-                                "oneshot": true,
-                                "startEvent": "ON_CAST_START",
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ],
-                        "hit": [
-                            {
-                                "prefab": "char_acrbot_skill_02_hit_01",
-                                "oneshot": true,
-                                "endEvent": "ON_CAST_END"
-                            }
-                        ]
-                    }
-                ]
-            },
             {
                 "node": "Others/Direction/CommonAbilities/Ability0",
                 "effects": [
