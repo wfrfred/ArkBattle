@@ -18,7 +18,7 @@ interface ActiveBurst extends Pick<EffectBurst, "sequence" | "source" | "key"> {
 
 interface Playback {
     readonly id: string;
-    readonly terrain: boolean;
+    space: Placement["space"];
     burst?: ActiveBurst;
     startedAtSeconds?: number;
     instance: Effect | null;
@@ -86,6 +86,7 @@ export class FxRenderer implements EffectRenderer {
             if (id) {
                 const position: WorldCoord = [tile.col, tile.row];
                 const origin = groundRoot(position, surfaceHeightAt(position));
+                origin.space = "terrain";
                 this.attach(next, `tile:${tile.col},${tile.row}`, id, "loop", origin);
             }
         }
@@ -210,7 +211,7 @@ export class FxRenderer implements EffectRenderer {
                 instance.update(entry.started ? dt : elapsed);
                 entry.started = true;
                 if (!instance.done) {
-                    entry.drawn = this.frame.collect(instance, entry.terrain);
+                    entry.drawn = this.frame.collect(instance, entry.space);
                     continue;
                 }
             } catch {
@@ -319,11 +320,12 @@ export class FxRenderer implements EffectRenderer {
             // A finite attachment can finish before its owner releases the key.
             if (entry.instance) {
                 position(entry.instance, root);
+                entry.space = root.space;
             }
             next.set(key, entry);
             return;
         }
-        const playback = this.play(id, kind, root, key.startsWith("tile:"));
+        const playback = this.play(id, kind, root);
         if (playback) {
             if (startedAtSeconds !== undefined) {
                 playback.startedAtSeconds = startedAtSeconds;
@@ -336,7 +338,6 @@ export class FxRenderer implements EffectRenderer {
         id: string,
         kind: "loop" | "trail" | "hit",
         root: Placement,
-        terrain = false,
     ): Playback | null | undefined {
         if (this.failed.has(id)) {
             return null;
@@ -362,7 +363,7 @@ export class FxRenderer implements EffectRenderer {
                       ? Math.min(8, duration + prefab.delayToPlay + 0.5)
                       : 4;
             }
-            const entry = { id, instance, terrain, started: false, drawn: false };
+            const entry = { id, instance, space: root.space, started: false, drawn: false };
             this.live.set(instance, entry);
             return entry;
         } catch {

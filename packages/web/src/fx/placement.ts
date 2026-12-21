@@ -4,6 +4,7 @@ import type { UnitMounts } from "../stage/index.js";
 import { chestAt, worldToThree } from "../stage/space.js";
 
 export interface Placement {
+    space: "terrain" | "world" | "unit";
     pos: [number, number, number];
     yaw?: number;
     scale?: number;
@@ -31,11 +32,17 @@ function unityPoint({ x, y, z }: Vector3): Placement["pos"] {
 }
 
 export function groundRoot([x, y]: WorldCoord, height: number): Placement {
-    return { pos: [x, y, -height], groundZ: -height };
+    return { space: "world", pos: [x, y, -height], groundZ: -height };
 }
 
 export function projectileRoot(position: Vector3, heading: number): Placement {
-    return { pos: unityPoint(position), yaw: heading, rootRot: IDENTITY, groundZ: 0 };
+    return {
+        space: "world",
+        pos: unityPoint(position),
+        yaw: heading,
+        rootRot: IDENTITY,
+        groundZ: 0,
+    };
 }
 
 function spawnPoint(spawn = "NONE"): string {
@@ -67,11 +74,16 @@ export function effectRoot(
 ): Placement {
     const { position } = unit;
     if (mount === "root") {
-        return { pos: [position[0], position[1], -baseY], groundZ: -surfaceY, rootRot: GRAPHIC };
+        return {
+            space: "unit",
+            pos: [position[0], position[1], -baseY],
+            groundZ: -surfaceY,
+            rootRot: GRAPHIC,
+        };
     }
     if (mount === "hit") {
         const hit = mounts?.hitAnchor?.(unit, baseY) ?? chestAt(position, baseY, camera);
-        return { pos: unityPoint(hit), groundZ: -surfaceY, rootRot: GRAPHIC };
+        return { space: "unit", pos: unityPoint(hit), groundZ: -surfaceY, rootRot: GRAPHIC };
     }
 
     const { spawn, follow, rotate } = mount;
@@ -98,6 +110,7 @@ export function effectRoot(
             : spawn === "MUZZLE_POINT" || spawn?.startsWith("MP_SPECIAL_");
     const graphic = spawn === "FOOT_POINT" || spawn === "HIT_POINT" || spawn === "HEAD_POINT";
     const place: Placement = {
+        space: point === "GROUND" ? "world" : "unit",
         pos,
         ...(mount.scaleMultiplier !== undefined && { scale: mount.scaleMultiplier }),
         groundZ: -surfaceY,

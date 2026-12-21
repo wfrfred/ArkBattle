@@ -22,6 +22,8 @@ declare module "@stronghold/effect" {
         readonly done: boolean;
         readonly state: "play" | "stopping" | "linger" | "done";
         readonly loc: Float32Array;
+        readonly anchor: readonly [number, number, number];
+        readonly world: readonly Float32Array[];
         ttl: number;
         place(placement: object): void;
         update(seconds: number): void;
@@ -37,6 +39,7 @@ declare module "@stronghold/effect" {
 
 declare module "@stronghold/geom" {
     export interface DrawItem {
+        readonly node: number;
         readonly layer: number;
         readonly order: number;
         readonly queue: number;
@@ -48,7 +51,7 @@ declare module "@stronghold/geom" {
     export interface CameraBasis {
         right: number[];
         up: number[];
-        fwd: number[];
+        fwd: [number, number, number];
         pos: number[];
         tanHalf: number;
     }

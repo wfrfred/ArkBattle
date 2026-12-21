@@ -217,6 +217,7 @@ const projection = new BattleProjection(initial, presentation, {
 - [资源加载器](src/fx/assets.ts)按清单读取原始 `fx-prefab`、纹理和网格，由 Stronghold 的 `compileEffect` 编译。编译结果和图像按资源复用。网格保留顶点颜色，纹理上传、材质混合和粒子模拟由上游运行时处理。
 - [播放器](src/fx/player.ts)按挂载键管理 `Effect`，从战斗时钟推进实例。[挂点](src/fx/placement.ts)将 Three.js 坐标映射为 `[x, -z, -y]`，对应向东、向北、向下。[绘制层](src/fx/frame.ts)用同一变换换算相机基向量和投影矩阵。
 - `EffectRenderer` 通过 `hasGround` 和 `draw(renderer, layer)` 接入舞台，移除了原来的 `group`。每帧只收集和上传一次几何。存在地面批次时，舞台依次绘制棋盘、`ground`、单位及覆盖物、`over`，两次 Three.js 绘制共用阴影图。没有地面批次时棋盘与单位一起绘制。两层特效都使用舞台的 WebGL2 上下文，绘制后调用 `renderer.resetState()`。
+- 地块特效和明确标记为角色背景的批次先于角色绘制。其余角色挂载按排序层、层内顺序与角色比较。两者都为 0 时，逐个比较渲染节点与挂点沿相机视线的深度。落在挂点后方的节点先绘制，例如可露希尔 S3 的红蓝塔。共面时沿用上游的地面判定，场景特效和弹道也沿用上游分层。前后两层由全场共用，相邻角色重叠时暂未逐角色穿插绘制。
 - `projectiles[id] === null` 表示明确无飞行主体，跳过默认弹丸，仍播放其他时点的特效。未知 ID 保留默认弹丸。有主体的弹道在特效实例创建成功后由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法编译或实例失效时，使用程序化弹体。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
 - [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。每个挂载位置独立维护实例，同一位置的有限特效播完后不会反复启动。单位消失或离场时回收挂载。

@@ -3,12 +3,26 @@ import { FxGL } from "@stronghold/gl";
 import type { Effect } from "@stronghold/effect";
 import * as THREE from "three";
 import type { FxAssets } from "./assets.js";
+import type { Placement } from "./placement.js";
 
 // Unity battle (east, north, down) to Three.js (east, up, south).
 const UNITY_TO_THREE = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, -1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
 
 function byDrawOrder(a: DrawItem, b: DrawItem): number {
     return a.layer - b.layer || a.order - b.order || a.queue - b.queue || b.dist - a.dist;
+}
+
+function behindUnit(effect: Effect, item: DrawItem, camera: CameraBasis): boolean {
+    const order = item.layer || item.order;
+    if (order !== 0) {
+        return order < 0;
+    }
+    // The sprite is camera-facing. A child renderer can sit behind it even with a zero root offset.
+    const world = effect.world[item.node]!;
+    const [x, y, z] = effect.anchor;
+    const [fx, fy, fz] = camera.fwd;
+    const depth = (world[12]! - x) * fx + (world[13]! - y) * fy + (world[14]! - z) * fz;
+    return Math.abs(depth) <= 1e-5 ? item.ground : depth > 0;
 }
 
 export class FxFrame {
@@ -18,7 +32,13 @@ export class FxFrame {
     private readonly data = new FrameData();
     private readonly vp = new Float32Array(16);
     private readonly view = new THREE.Matrix4();
-    private readonly basis: CameraBasis = { right: [], up: [], fwd: [], pos: [], tanHalf: 0 };
+    private readonly basis: CameraBasis = {
+        right: [],
+        up: [],
+        fwd: [0, 0, 0],
+        pos: [],
+        tanHalf: 0,
+    };
     private time = 0;
     private number = 0;
     private uploaded = false;
@@ -45,13 +65,16 @@ export class FxFrame {
         this.basis.tanHalf = 1 / camera.projectionMatrix.elements[5];
     }
 
-    collect(effect: Effect, terrain: boolean): boolean {
+    collect(effect: Effect, space: Placement["space"]): boolean {
         const before = this.ground.length + this.over.length;
         effect.collect(
             this.basis,
             this.data,
             (item) => {
-                const behind = terrain || item.ground || item.unitBack;
+                const behind =
+                    space === "terrain" ||
+                    item.unitBack ||
+                    (space === "unit" ? behindUnit(effect, item, this.basis) : item.ground);
                 (behind ? this.ground : this.over).push(item);
             },
             this.number,

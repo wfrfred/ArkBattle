@@ -67,7 +67,7 @@ function fixture(t) {
     const manifest = {
         meshes: { triangle: "triangle.json" },
         textures: { white: { file: "white.webp", wrapU: "repeat", wrapV: "repeat" } },
-        unitEffects: { guard: ["shield1", "shield2"], token_10039_ulpia_block: ["token_ulpia_buff_01"] },
+        unitEffects: { guard: ["shield1", "shield2"], tower: ["hologram"], token_10039_ulpia_block: ["token_ulpia_buff_01"] },
         tiles: { MIRE: "tile" }, hits: { HEAL: "burst" },
         projectiles: { arrow: "shot", flask: null },
         projectileHits: { shell: ["flash", "tile"] },
@@ -105,6 +105,18 @@ function fixture(t) {
             stats: { duration: 0.1 },
         };
     }
+    manifest.prefabs.hologram = "hologram.json";
+    const panel = (id, z, order = 0) => ({
+        id, parent: 1, pos: [0, 0.85, z], meshFilter: "builtin:Quad",
+        meshRenderer: { materials: [0], m_SortingOrder: order },
+    });
+    documents["/hologram.json"] = {
+        ...documents["/shield1.json"], key: "hologram",
+        nodes: [
+            { id: 0, parent: null }, { id: 1, parent: 0, name: "static_offset" },
+            panel(2, 0.1), panel(3, -0.1), panel(4, 0.25, 1),
+        ],
+    };
     t.mock.method(globalThis, "fetch", async url => Response.json(documents[new URL(url).pathname]));
     t.mock.method(THREE.ImageLoader.prototype, "loadAsync", async () => ({ width: 1, height: 1 }));
     const fx = new FxRenderer({ resourceBaseUrl: "https://fx.invalid/" });
@@ -243,6 +255,19 @@ test("an effect body replaces its ground marker without losing selection or leak
     assert.equal(renderer.pickUnit(ray), unit.key);
     draw([], 0.2);
     assert.equal(effects(fx).length, 0);
+});
+
+test("equal-order panels sort on either side of the unit while an explicit foreground order wins", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["tower"], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    camera.rotation.x = -Math.PI / 3;
+    camera.updateMatrixWorld();
+    const unit = { position: [2, 1], horizontalFacing: "RIGHT" };
+    const attachments = [{ key: "tower", effect: "hologram", unit, mount: { spawn: "FOOT_POINT" } }];
+    fx.sync({ ...scene(), attachments }, [], () => 0.42, camera);
+    assert.deepEqual(fx.frame.ground.map(item => item.node), [2]);
+    assert.deepEqual(fx.frame.over.map(item => item.node), [3, 4]);
 });
 
 test("a zero-height range faces the deployment direction below a raised unit", async t => {
