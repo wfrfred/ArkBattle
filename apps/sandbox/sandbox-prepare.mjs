@@ -13,15 +13,19 @@ const notes = {
 };
 const skipped = new Set(["trap_1112_acblzd", "trap_013_blower", "trap_196_cnnon"]);
 
-function crop({ stageId, weight }, raw, source, levels) {
-    const id = stageId.slice(-3);
+function crop(id, raw, source, { width, height, bottom }) {
     const { mapData, predefines } = raw;
-    assert.equal(mapData.map.length, 7, id);
     const tiles = [];
-    const map = mapData.map.slice(0, 5).map((row) => {
-        assert.equal(row.length, 20, id);
-        return row.slice(2, 11).map((index) => tiles.push(mapData.tiles[index]) - 1);
-    });
+    const end = mapData.map.length - bottom;
+    const forbidden = mapData.tiles.find((tile) => tile.tileKey === "tile_forbidden");
+    const map = mapData.map.slice(end - height, end).map((row) =>
+        row.slice(2, 2 + width).map((index) => {
+            const tile = mapData.tiles[index];
+            // The reserve bench is outside the battle even when it shares the portal row.
+            return tiles.push(tile.tileKey === "tile_acbag" ? forbidden : tile) - 1;
+        }),
+    );
+    assert(map.length === height && map.every((row) => row.length === width), id);
     const tokenInsts = [];
     assert(
         predefines.characterInsts.every((x) => x.hidden),
@@ -30,11 +34,18 @@ function crop({ stageId, weight }, raw, source, levels) {
     for (const instance of predefines.tokenInsts) {
         const { col, row } = instance.position;
         const key = instance.inst.characterKey;
-        if (col < 2 || col > 10 || row < 2 || row > 6 || instance.hidden || skipped.has(key))
+        if (
+            col < 2 ||
+            col >= 2 + width ||
+            row < bottom ||
+            row >= bottom + height ||
+            instance.hidden ||
+            skipped.has(key)
+        )
             continue;
-        tokenInsts.push({ ...instance, position: { col: col - 2, row: row - 2 } });
+        tokenInsts.push({ ...instance, position: { col: col - 2, row: row - bottom } });
     }
-    const level = prepareLevel(
+    return prepareLevel(
         {
             mapData: { ...mapData, map, tiles },
             predefines: { ...predefines, characterInsts: [], tokenInsts },
@@ -51,9 +62,22 @@ function crop({ stageId, weight }, raw, source, levels) {
         },
         { tables: source, tileDeploymentPrefabs: [] },
     );
-    levels.set(id, level);
+}
+
+async function prepareMap({ stageId, weight }, read, source, levels) {
+    const id = stageId.slice(-3);
+    const name = `level_${stageId}`;
+    const prefix = `activities/act3autochess/${name}/${name}`;
+    const single = await read(prefix + "_sub_01");
+    const dual = await read(prefix + "_sub_03");
+    const bossMapId = id + "_boss";
+    const field = crop(id, single, source, { width: 9, height: 5, bottom: 2 });
+    const bossField = crop(bossMapId, dual, source, { width: 17, height: 6, bottom: 1 });
+    levels.set(id, field);
+    levels.set(bossMapId, bossField);
     return {
         id,
+        bossMapId,
         stageId,
         label: `战场 #${id.slice(1)}`,
         weight,
@@ -129,6 +153,41 @@ function parameters(database, ids, attr, c) {
     return { power, factors };
 }
 
+async function quintus(season, autoChess, read, source, levels, database) {
+    const round = 14;
+    const stage = season.battleDataDict[mode][round].find((entry) => entry.bossId === "boss_4");
+    const { enemyId } = autoChess.bossInfoDict[stage.bossId];
+    const maxHp = season.bossInfoDict[stage.bossId].bloodDataDict[mode];
+    assert(Number.isSafeInteger(maxHp) && maxHp > 0);
+    const raw = await read(stage.levelId);
+    const boss = raw.enemyDbRefs.find((ref) => ref.id === enemyId);
+    boss.overwrittenData.attributes.maxHp = { m_defined: true, m_value: maxHp };
+    const [wave] = raw.waves;
+    const [fragment] = wave.fragments;
+    assert(raw.waves.length === 1 && wave.fragments.length === 1);
+    assert(wave.preDelay === 0 && fragment.preDelay === 0);
+    const rows = fragment.actions.map((action, id) => {
+        const { key, routeIndex, count, interval, preDelay } = action;
+        assert(action.actionType === "SPAWN" && !action.randomSpawnGroupKey);
+        const { level } = raw.enemyDbRefs.find((ref) => ref.id === key);
+        return { id, enemyId: key, level, count, interval, time: preDelay, routeIndex };
+    });
+    const branches = ["dslily_dstnta"];
+    const devices = raw.predefines.tokenInsts.filter((item) => item.hidden);
+    levels.set(stage.bossId, prepareLevel(raw, { tables: source, tileDeploymentPrefabs: [] }));
+    return {
+        id: stage.bossId,
+        label: selectEnemyData(database.get(enemyId), 0).fields.name,
+        round,
+        enemyId,
+        maxHp,
+        rows,
+        branches,
+        deviceIds: [...new Set(devices.map((item) => item.inst.characterKey))],
+        notes: ["首领会在中央区域召唤子代。小怪经传送口换边。"],
+    };
+}
+
 export async function prepareSandbox(excel, source, database) {
     const activity = await readJson(new URL("activity_table.json", excel));
     const season = activity.activity?.AUTOCHESS?.act3autochess?.V3_1_1;
@@ -139,13 +198,10 @@ export async function prepareSandbox(excel, source, database) {
     const stages = Object.values(season.stageDatasDict).filter((stage) =>
         stage.mode.includes(mode),
     );
-    const sublevels = await Promise.all(
-        stages.map(({ stageId }) => {
-            const name = `level_${stageId}`;
-            return read(`activities/act3autochess/${name}/${name}_sub_01`);
-        }),
-    );
-    const maps = stages.map((stage, i) => crop(stage, sublevels[i], source, levels));
+    const maps = [];
+    for (const stage of stages) {
+        maps.push(await prepareMap(stage, read, source, levels));
+    }
     const slots = new Map();
     for (const type of ["Normal", "Elite", "Special"]) {
         for (const suffix of ["", "Fly"]) {
@@ -156,6 +212,7 @@ export async function prepareSandbox(excel, source, database) {
     }
     assert.equal(slots.size, 6, "distinct template slots");
     const rounds = season.battleDataDict[mode];
+    const bosses = [await quintus(season, activity.autoChessData, read, source, levels, database)];
     const raw = await Promise.all(
         Array.from({ length: 13 }, (_, index) => {
             const entries = rounds[index + 1];
@@ -203,6 +260,7 @@ export async function prepareSandbox(excel, source, database) {
         contentVersion: build.version,
         version: "act3autochess/V3_1_1/mode_multi_abyss",
         maps,
+        bosses,
         templates,
         groups,
         enemies: enemyCatalog(database, build.enemyLevels, attr, required),

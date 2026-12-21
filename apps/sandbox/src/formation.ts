@@ -64,9 +64,13 @@ export function retainFormation(initial: BattleState, formation: Formation): For
 
 const choices = [null, ...DIRECTIONS];
 
-function optionsFor(state: BattleState, card: cards.Card): PlacementOption[] {
+function optionsFor(
+    state: BattleState,
+    card: cards.Card,
+    columns = state.battlefield.map.columns,
+): PlacementOption[] {
     const options: PlacementOption[] = [];
-    const { rows, columns } = state.battlefield.map;
+    const { rows } = state.battlefield.map;
     for (let row = 0; row < rows; row++) {
         for (let col = 0; col < columns; col++) {
             const tile: TileCoord = [col, row];
@@ -137,6 +141,7 @@ export function autoFormation(
     initial: BattleState,
     squad: readonly string[],
     routes: readonly (readonly TileCoord[])[],
+    columns = initial.battlefield.map.columns,
 ): Formation {
     const lanes = routes.filter((route) => route.length).map((route) => ({ route, guards: 0 }));
     const formation: Placement[] = [];
@@ -146,7 +151,7 @@ export function autoFormation(
         if (!card) {
             continue;
         }
-        const options = optionsFor(state, card);
+        const options = optionsFor(state, card, columns);
         if (!options.length) {
             continue;
         }

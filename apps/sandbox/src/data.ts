@@ -5,6 +5,7 @@ export interface SandboxData {
     readonly contentVersion: string;
     readonly deploymentLimit: number;
     readonly maps: readonly SandboxMap[];
+    readonly bosses: readonly BossStage[];
     readonly templates: readonly Template[];
     readonly groups: readonly EnemyGroup[];
     readonly enemies: readonly EnemyOption[];
@@ -12,8 +13,31 @@ export interface SandboxData {
     readonly factors: Readonly<Record<string, number>>;
 }
 
+export interface WaveRow {
+    readonly id: number;
+    readonly enemyId: string;
+    readonly level: number;
+    readonly count: number;
+    readonly time: number;
+    readonly interval: number;
+    readonly routeIndex: number;
+}
+
+export interface BossStage {
+    readonly id: string;
+    readonly label: string;
+    readonly enemyId: string;
+    readonly maxHp: number;
+    readonly round: number;
+    readonly rows: readonly WaveRow[];
+    readonly branches: readonly string[];
+    readonly deviceIds: readonly string[];
+    readonly notes: readonly string[];
+}
+
 export interface SandboxMap {
     readonly stageId: string;
+    readonly bossMapId: string;
     readonly id: string;
     readonly label: string;
     readonly weight: number;

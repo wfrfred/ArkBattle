@@ -89,6 +89,27 @@ body,
 .ark-metrics b {
     color: white;
 }
+.ark-progress {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+.ark-progress progress {
+    appearance: none;
+    width: clamp(86px, 10vw, 193px);
+    height: 11px;
+    border: 1px solid #51616d;
+    background: #141f2b;
+}
+.ark-progress progress::-webkit-progress-bar {
+    background: transparent;
+}
+.ark-progress progress::-webkit-progress-value {
+    background: #ff4949;
+}
+.ark-progress progress::-moz-progress-bar {
+    background: #ff4949;
+}
 .ark-placed {
     padding: 0 8px;
     font-weight: 600;
@@ -673,7 +694,7 @@ select:disabled {
 
 .ark-scene label {
     display: grid;
-    grid-template-columns: 50px 1fr;
+    grid-template-columns: 5em minmax(0, 1fr);
     align-items: center;
     margin-bottom: 14px;
 }

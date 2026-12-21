@@ -11,7 +11,7 @@ import {
 import { compatible, enemies, routeLabel, routeTiles, type WaveRow } from "./waves.js";
 import { WaveEditor } from "./WaveEditor.js";
 
-const pages = { scene: "场景", waves: "出怪表" };
+const pages = { scene: "场景", waves: "出怪表", boss: "双人 Boss" };
 export type SetupPage = keyof typeof pages;
 
 function useScenarioLoad(scenario: SandboxScenario, apply: (next: SandboxScenario) => void) {
@@ -94,7 +94,8 @@ export function Briefing({
     replace: (next: SandboxScenario) => void;
 }) {
     const { options, plan } = scenario;
-    const { map, template, group, rows, routes } = plan;
+    const { map, rows, routes } = plan;
+    const isBoss = options.bossId != null;
     const [highlight, setHighlight] = useState<number | null>(null);
     const dialog = useRef<HTMLDialogElement>(null);
     const { loading, error, clear, load } = useScenarioLoad(scenario, replace);
@@ -109,6 +110,14 @@ export function Briefing({
 
     const used = Array.from(new Set(rows.map((row) => row.routeIndex)));
 
+    const previews = new Map<string, number>();
+    for (const index of used) {
+        const label = routeLabel(routes[index]!, index);
+        if (!previews.has(label)) {
+            previews.set(label, index);
+        }
+    }
+
     function showRoute(index: number | null) {
         setHighlight(index);
         controller.previewRoute(
@@ -120,9 +129,9 @@ export function Briefing({
         <aside class="ark-briefing">
             <div class="ark-section-title">
                 <strong>敌情预览</strong>
-                <span>第 {template.round} 回合</span>
+                <span>第 {plan.round} 回合</span>
             </div>
-            <h2>{options.custom ? "自定义出怪" : group.label}</h2>
+            <h2>{plan.label}</h2>
             <p>
                 {new Set(used.map((index) => routes[index]!.plan.startPosition.join())).size} 个入口
                 · {rows.length} 组 · {plan.entries.length} 名敌人
@@ -143,7 +152,7 @@ export function Briefing({
                     showRoute(null);
                 }}
             >
-                {used.map((index) => (
+                {Array.from(previews, ([label, index]) => (
                     <button
                         class={highlight === index ? "ark-btn ark-btn-active" : "ark-btn"}
                         key={index}
@@ -160,27 +169,31 @@ export function Briefing({
                             showRoute(index);
                         }}
                     >
-                        {routeLabel(routes[index]!, index)}
+                        {label}
                     </button>
                 ))}
             </div>
             <button
                 class="ark-btn ark-btn-full"
                 onClick={() => {
-                    open("waves");
+                    open(isBoss ? "boss" : "waves");
                 }}
             >
-                查看时间表 · 编辑出怪
+                {isBoss ? "切换场景" : "查看时间表 · 编辑出怪"}
             </button>
             <div class="ark-seed">
-                <button
-                    class="ark-link"
-                    onClick={() => {
-                        void load({ ...options, seed: randomSeed() });
-                    }}
-                >
-                    重新随机场景
-                </button>
+                {isBoss ? (
+                    <span>开局种子</span>
+                ) : (
+                    <button
+                        class="ark-link"
+                        onClick={() => {
+                            void load({ ...options, seed: randomSeed() });
+                        }}
+                    >
+                        重新随机场景
+                    </button>
+                )}
                 <b title="开局种子">{options.seed}</b>
             </div>
             <dialog
@@ -221,7 +234,9 @@ export function Setup({
     cancel: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const [tab, setTab] = useState(page);
+    const [tab, setTab] = useState<SetupPage>(
+        page === "scene" && scenario.options.bossId != null ? "boss" : page,
+    );
     const [draft, setDraft] = useState(scenario.options);
     const { loading, error, clear, load } = useScenarioLoad(scenario, apply);
     useEffect(() => {
@@ -229,6 +244,11 @@ export function Setup({
     }, []);
 
     const { custom, seed, mapId } = draft;
+    const boss =
+        tab === "boss"
+            ? (sandboxData.bosses.find((stage) => stage.id === draft.bossId) ??
+              sandboxData.bosses[0]!)
+            : null;
     const templateId = custom?.templateId ?? draft.templateId ?? null;
     const groupId = custom?.groupId ?? draft.groupId ?? null;
     const validSeed = Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32;
@@ -247,6 +267,9 @@ export function Setup({
         [previewSeed, mapId, templateId, groupId, scenario.plan.squad],
     );
     const { map, template, group, rows } = reference;
+
+    const notes = boss ? [...map.notes, ...boss.notes] : map.notes;
+    const composition = boss?.rows ?? custom?.rows ?? rows;
 
     function change(patch: Partial<typeof draft>) {
         setDraft({ ...draft, ...patch });
@@ -278,7 +301,10 @@ export function Setup({
                         aria-pressed={tab === key}
                         key={key}
                         onClick={() => {
-                            setTab(key as SetupPage);
+                            if (tab !== key) {
+                                clear();
+                                setTab(key as SetupPage);
+                            }
                         }}
                     >
                         {label}
@@ -289,7 +315,7 @@ export function Setup({
                 </button>
             </header>
             <div class="ark-setup-body">
-                {tab === "scene" && (
+                {tab !== "waves" && (
                     <div class="ark-scene">
                         <section>
                             <label>
@@ -308,54 +334,82 @@ export function Setup({
                                     ))}
                                 </select>
                             </label>
-                            <label>
-                                波次
-                                <select
-                                    value={templateId ?? ""}
-                                    disabled={!!custom}
-                                    onChange={(e) => {
-                                        change({ templateId: e.currentTarget.value || null });
-                                    }}
-                                >
-                                    <option value="">随机 · 等概率</option>
-                                    {sandboxData.templates.map((t) => (
-                                        <option
-                                            key={t.id}
-                                            value={t.id}
-                                            disabled={!!groupId && !compatible(t, group)}
+                            {boss ? (
+                                <>
+                                    <label>
+                                        首领
+                                        <select
+                                            value={boss.id}
+                                            onChange={(e) => {
+                                                change({ bossId: e.currentTarget.value });
+                                            }}
                                         >
-                                            第 {t.round} 回合 · {t.id}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label>
-                                敌群
-                                <select
-                                    value={groupId ?? ""}
-                                    disabled={!!custom}
-                                    onChange={(e) => {
-                                        change({ groupId: e.currentTarget.value || null });
-                                    }}
-                                >
-                                    <option value="">随机 · 按敌群权重</option>
-                                    {sandboxData.groups.map((g) => (
-                                        <option
-                                            key={g.id}
-                                            value={g.id}
-                                            disabled={!!templateId && !compatible(template, g)}
+                                            {sandboxData.bosses.map((stage) => (
+                                                <option key={stage.id} value={stage.id}>
+                                                    {stage.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <p>同一张地图展开为双人战区，自动布阵只使用左侧。</p>
+                                    <p>终极模拟 · 首领生命 {boss.maxHp.toLocaleString("zh-CN")}</p>
+                                </>
+                            ) : (
+                                <>
+                                    <label>
+                                        波次
+                                        <select
+                                            value={templateId ?? ""}
+                                            disabled={!!custom}
+                                            onChange={(e) => {
+                                                change({
+                                                    templateId: e.currentTarget.value || null,
+                                                });
+                                            }}
                                         >
-                                            {g.label} · {g.fly ? "飞行" : "地面"} ·{" "}
-                                            {g.firstHalf ? "1–7" : "8–13"}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <p>
-                                {custom
-                                    ? "手编已锁定波次和敌群。请在出怪表恢复模板后修改。"
-                                    : "敌群分为第 1–7、8–13 回合两批。跨批选择前，请将另一项设为随机。"}
-                            </p>
+                                            <option value="">随机 · 等概率</option>
+                                            {sandboxData.templates.map((t) => (
+                                                <option
+                                                    key={t.id}
+                                                    value={t.id}
+                                                    disabled={!!groupId && !compatible(t, group)}
+                                                >
+                                                    第 {t.round} 回合 · {t.id}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label>
+                                        敌群
+                                        <select
+                                            value={groupId ?? ""}
+                                            disabled={!!custom}
+                                            onChange={(e) => {
+                                                change({ groupId: e.currentTarget.value || null });
+                                            }}
+                                        >
+                                            <option value="">随机 · 按敌群权重</option>
+                                            {sandboxData.groups.map((g) => (
+                                                <option
+                                                    key={g.id}
+                                                    value={g.id}
+                                                    disabled={
+                                                        !!templateId && !compatible(template, g)
+                                                    }
+                                                >
+                                                    {g.label} · {g.fly ? "飞行" : "地面"} ·{" "}
+                                                    {g.firstHalf ? "1–7" : "8–13"}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <p>
+                                        {custom
+                                            ? "手编已锁定波次和敌群。请在出怪表恢复模板后修改。"
+                                            : "敌群分为第 1–7、8–13 回合两批。跨批选择前，请将另一项设为随机。"}
+                                    </p>
+                                </>
+                            )}
                             <label>
                                 种子
                                 <input
@@ -380,18 +434,18 @@ export function Setup({
                         <section>
                             <div class="ark-section-title">
                                 <strong>{map.label}</strong>
-                                <span>第 {template.round} 回合</span>
+                                <span>第 {boss?.round ?? template.round} 回合</span>
                             </div>
-                            {map.notes.map((note) => (
+                            {notes.map((note) => (
                                 <small class="ark-note" key={note}>
                                     {note}
                                 </small>
                             ))}
                             <p>
-                                {custom ? "自定义出怪" : group.label} ·{" "}
-                                {custom?.rows.length ?? rows.length} 组
+                                {boss ? "固定敌群" : custom ? "自定义出怪" : group.label} ·{" "}
+                                {composition.length} 组
                             </p>
-                            <Composition rows={custom?.rows ?? rows} />
+                            <Composition rows={composition} />
                             <label>
                                 战斗方式
                                 <select
@@ -434,7 +488,7 @@ export function Setup({
                 <button
                     class="ark-btn ark-btn-primary"
                     disabled={!validSeed || loading}
-                    onClick={() => void load(draft)}
+                    onClick={() => void load({ ...draft, bossId: boss?.id ?? null })}
                 >
                     {loading ? "加载中…" : "应用并返回预览"}
                 </button>

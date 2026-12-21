@@ -114,3 +114,30 @@ test("changing the entire lineup places the new squad but restarting preserves a
     controller.reset();
     assert.deepEqual(controller.placements(), []);
 });
+
+test("round 14 uses the selected battlefield's two halves, keeping the squad on the left and summoning Quintus's device", async () => {
+    const { all } = await import("arkbattle/core/unit/index.js");
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const options = { ...sandboxOptions, mapId: "m03", manual: false, squad: [melantha, mudrock] };
+    const normal = await createSandboxScenario(options);
+    const controller = new SandboxController(normal, () => {});
+    const placements = controller.placements();
+    const boss = await createSandboxScenario({ ...options, bossId: "boss_4" });
+    controller.reset(boss);
+    assert.deepEqual(controller.placements(), placements.map(({ tile: [x, y], ...rest }) => ({
+        ...rest, tile: [x, y + 1],
+    })));
+    controller.autoArrange();
+    assert.ok(controller.placements().every(({ tile: [x] }) => x < 8));
+    let state = controller.currentState();
+    const crates = all(state).filter(unit => unit.definition.id === "trap_1105_accrate");
+    assert.deepEqual(crates.map(unit => unit.position[0]).toArray().sort((a, b) => a - b), [3, 13]);
+    state = step(state, []);
+    const quintus = all(state).find(unit => unit.definition.id === "enemy_1521_dslily");
+    assert.equal(quintus.vitality.health.hp, 6_555_000);
+    while (state.tick < 1600) state = step(state, []);
+    assert.equal(state.statistics.total, 55);
+    assert.ok(all(state).some(unit => unit.definition.id === "trap_039_dstnta"));
+});

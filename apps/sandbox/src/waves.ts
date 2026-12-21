@@ -7,17 +7,9 @@ import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import { secondsToTicks } from "arkbattle/core/tick.js";
 import { sandboxData } from "virtual:sandbox-data";
-import type { EnemyGroup, Template } from "./data.js";
+import type { EnemyGroup, Template, WaveRow } from "./data.js";
 
-export interface WaveRow {
-    readonly id: number;
-    readonly enemyId: string;
-    readonly level: number;
-    readonly count: number;
-    readonly time: number;
-    readonly interval: number;
-    readonly routeIndex: number;
-}
+export type { WaveRow } from "./data.js";
 
 export interface CustomWave {
     readonly templateId: string;
@@ -32,53 +24,74 @@ export function compatible(template: Template, group: EnemyGroup): boolean {
 }
 
 export function routeLabel(route: Route, index: number): string {
-    return `${route.plan.startPosition[1] === 0 ? "下路" : "上路"} · ${route.mode === "WALK" ? "地面" : "飞行"} #${index}`;
+    const { startPosition, destination, checkpoints } = route.plan;
+    const kind = route.mode === "WALK" ? "地面" : "飞行";
+    if (
+        destination?.type === "MOVE" &&
+        startPosition[0] === destination.position[0] &&
+        startPosition[1] === destination.position[1]
+    ) {
+        return "首领位置";
+    }
+    if (checkpoints.some((point) => point.type === "APPEAR")) {
+        const first = checkpoints.find((point) => point.type === "MOVE");
+        if (first) {
+            return `${first.position[0] < startPosition[0] ? "先左" : "先右"} · ${kind}`;
+        }
+    }
+    return `${startPosition[1] === 0 ? "下路" : "上路"} · ${kind} #${index}`;
 }
 
 export function routesFor(template: Template): Route[] {
     return template.routes.map((raw) => parseRouteDefinition(raw));
 }
 
-export function routePoints(battle: BattleState, { plan, mode }: Route): TilePosition[] {
+export function routeSegments(battle: BattleState, { plan, mode }: Route): TilePosition[][] {
     let from = plan.startPosition;
-    const tiles = [from];
+    const segments = [[from]];
     for (const point of [...plan.checkpoints, plan.destination]) {
         if (!point || !("position" in point)) {
+            continue;
+        }
+        if (point.type === "APPEAR") {
+            from = point.position;
+            segments.push([from]);
             continue;
         }
         const segment = path(battle.battlefield.navigation, mode, from, point.position);
         if (!segment) {
             throw new Error("此路线在当前地图无法通行，请重新选择路线");
         }
-        tiles.push(...Array.from(segment).slice(1));
+        segments.at(-1)!.push(...Array.from(segment).slice(1));
         from = point.position;
     }
-    return tiles;
+    return segments;
 }
 
 // Navigation smooths straight runs to their endpoints. The board highlights individual cells.
 export function routeTiles(battle: BattleState, route: Route): TilePosition[] {
-    const points = routePoints(battle, route);
     const tiles = new Map<string, TilePosition>();
-    let [x, y] = route.plan.startPosition;
-    for (const [toX, toY] of points) {
-        const dx = toX - x;
-        const dy = toY - y;
-        let nextX = Math.abs(dy);
-        let nextY = Math.abs(dx);
-        tiles.set(`${x},${y}`, [x, y]);
-        while (x !== toX || y !== toY) {
-            const crossX = nextX <= nextY;
-            const crossY = nextY <= nextX;
-            if (crossX) {
-                x += Math.sign(dx);
-                nextX += 2 * Math.abs(dy);
-            }
-            if (crossY) {
-                y += Math.sign(dy);
-                nextY += 2 * Math.abs(dx);
-            }
+    for (const points of routeSegments(battle, route)) {
+        let [x, y] = points[0]!;
+        for (const [toX, toY] of points) {
+            const dx = toX - x;
+            const dy = toY - y;
+            let nextX = Math.abs(dy);
+            let nextY = Math.abs(dx);
             tiles.set(`${x},${y}`, [x, y]);
+            while (x !== toX || y !== toY) {
+                const crossX = nextX <= nextY;
+                const crossY = nextY <= nextX;
+                if (crossX) {
+                    x += Math.sign(dx);
+                    nextX += 2 * Math.abs(dy);
+                }
+                if (crossY) {
+                    y += Math.sign(dy);
+                    nextY += 2 * Math.abs(dx);
+                }
+                tiles.set(`${x},${y}`, [x, y]);
+            }
         }
     }
     return [...tiles.values()];

@@ -183,10 +183,13 @@ export class SandboxController {
     }
 
     private arrange(): Formation {
+        const battle = this.currentState();
+        const { columns } = battle.battlefield.map;
         return autoFormation(
-            this.currentState(),
+            battle,
             this.scenario.plan.squad.map((item) => item.id),
             this.groundRoutes.length ? this.groundRoutes : this.routes,
+            this.scenario.options.bossId ? Math.floor(columns / 2) : columns,
         );
     }
 
@@ -242,7 +245,7 @@ export class SandboxController {
         if (!this.renderers) {
             return;
         }
-        const { squad, entries } = this.scenario.plan;
+        const { squad, entries, deviceIds } = this.scenario.plan;
         const battle = this.currentState();
         const { curr } = this.getSnapshots(battle, battle);
         const units: SpinePreload[] = [...curr.units];
@@ -262,7 +265,10 @@ export class SandboxController {
                 units.push({ definitionId });
             }
         }
-        for (const definitionId of new Set(entries.map((entry) => entry.definition.id))) {
+        for (const definitionId of new Set([
+            ...entries.map((entry) => entry.definition.id),
+            ...deviceIds,
+        ])) {
             units.push({ definitionId, deployDirection: null });
         }
         const unitIds = [...new Set(units.map((unit) => unit.definitionId))];
@@ -519,6 +525,15 @@ export class SandboxController {
         const initial = scenario.createInitialState();
         const keep =
             scenario.plan.map.id === this.scenario.plan.map.id && !this.scenario.options.manual;
+        if (keep) {
+            const dy = initial.battlefield.map.rows - this.currentState().battlefield.map.rows;
+            if (dy !== 0) {
+                this.formation = this.formation.map(({ tile: [x, y], ...placement }) => ({
+                    ...placement,
+                    tile: [x, y + dy],
+                }));
+            }
+        }
         this.hoveredTile = null;
         this.hoveredUnitKey = null;
         this.started = false;

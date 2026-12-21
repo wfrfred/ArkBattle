@@ -95,6 +95,7 @@ export interface UiSnapshot {
     readonly killed: number;
     readonly finished: number;
     readonly total: number;
+    readonly bossHpRatio: number | null;
     readonly deck: readonly DeckCardSummary[];
     readonly selectedUnit: SelectedUnitSummary | null;
     readonly draggingCardRef: Ref<Card> | null;
@@ -139,6 +140,18 @@ export function selectUiSnapshot(
             ready: cards.supply.isReady(card),
             affordable: deployment.dp.canPay(battle.deployment.dp, cost),
         });
+    }
+
+    const { bossEnemyId } = scenario.plan;
+    let bossHpRatio: number | null = null;
+    if (bossEnemyId !== null) {
+        const boss = allUnits(battle).find((unit) => unit.definition.id === bossEnemyId);
+        bossHpRatio =
+            boss && hasVitality(boss)
+                ? boss.vitality.health.hp / resolveMaxHp(boss.definition.vitality, boss.vitality)
+                : battle.tick === 0
+                  ? 1
+                  : 0;
     }
 
     let selectedUnit: SelectedUnitSummary | null = null;
@@ -213,6 +226,7 @@ export function selectUiSnapshot(
         killed: battle.statistics.killed,
         finished: battle.statistics.finished,
         total: battle.statistics.total,
+        bossHpRatio,
         deck: hand,
         selectedUnit,
         draggingCardRef,

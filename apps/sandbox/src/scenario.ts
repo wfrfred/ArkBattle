@@ -2,11 +2,12 @@ import { content } from "virtual:arkbattle-content";
 import { createField } from "arkbattle/content/level/create.js";
 import type { Route } from "arkbattle/content/level/route.js";
 import { initialize, type State as BattleState } from "arkbattle/core/battle/index.js";
-import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
+import type { Definition as Schedule, Spawn } from "arkbattle/core/battle/schedule/index.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { sandboxData } from "virtual:sandbox-data";
 import type { ContentPresentation, SpineSkillSlotResolver } from "arkbattle-web/integration";
+import { prepareBoss } from "./boss.js";
 import { loadSandboxPresentation } from "./content-presentation.js";
 import type { EnemyGroup, SandboxMap, Template } from "./data.js";
 import type { OperatorSelection } from "./catalog.js";
@@ -17,13 +18,14 @@ import {
     expandRows,
     referenceRows,
     routesFor,
-    routePoints,
+    routeSegments,
     type CustomWave,
     type WaveRow,
 } from "./waves.js";
 
 export interface SandboxScenarioOptions {
     readonly seed?: number;
+    readonly bossId?: string | null;
     readonly mapId?: string | null;
     readonly templateId?: string | null;
     readonly groupId?: string | null;
@@ -32,17 +34,24 @@ export interface SandboxScenarioOptions {
     readonly custom?: CustomWave | null;
 }
 
-export interface PreviewPlan {
+interface ScenarioPlan {
     readonly map: SandboxMap;
-    readonly template: Template;
-    readonly group: EnemyGroup;
     readonly routes: readonly Route[];
     readonly rows: readonly WaveRow[];
     readonly squad: readonly OperatorEntry[];
     readonly battleSeed: number;
 }
 
-export interface BattlePlan extends PreviewPlan {
+export interface PreviewPlan extends ScenarioPlan {
+    readonly template: Template;
+    readonly group: EnemyGroup;
+}
+
+export interface BattlePlan extends ScenarioPlan {
+    readonly label: string;
+    readonly bossEnemyId: string | null;
+    readonly round: number;
+    readonly deviceIds: readonly string[];
     readonly entries: readonly Spawn[];
 }
 
@@ -86,24 +95,35 @@ function choose<T extends { readonly id: string; readonly weight: number }>(
     ]).value;
 }
 
-export function previewScenario(
-    options: SandboxScenario["options"],
-    squad: readonly OperatorEntry[],
-): PreviewPlan {
+function scenarioSeeds({ seed, mapId }: SandboxScenario["options"]) {
     content.assertVersion(sandboxData.contentVersion);
-    const { seed, custom } = options;
-    const templateId = custom?.templateId ?? options.templateId;
-    const groupId = custom?.groupId ?? options.groupId;
     // Separate streams keep pinning a result from shifting subsequent draws.
     const mapSeed = rng.int(seed, 2 ** 32);
     const templateSeed = rng.int(mapSeed.state, 2 ** 32);
     const groupSeed = rng.int(templateSeed.state, 2 ** 32);
     const rosterSeed = rng.int(groupSeed.state, 2 ** 32);
     const squadSeed = rng.int(rosterSeed.state, 2 ** 32);
-    const map = choose(mapSeed.value, sandboxData.maps, options.mapId);
+    const map = choose(mapSeed.value, sandboxData.maps, mapId);
+    return {
+        map,
+        battleSeed: rng.int(squadSeed.state, 2 ** 32).value,
+        templateSeed: templateSeed.value,
+        groupSeed: groupSeed.value,
+        rosterSeed: rosterSeed.value,
+    };
+}
+
+export function previewScenario(
+    options: SandboxScenario["options"],
+    squad: readonly OperatorEntry[],
+): PreviewPlan {
+    const { map, battleSeed, templateSeed, groupSeed, rosterSeed } = scenarioSeeds(options);
+    const { custom } = options;
+    const templateId = custom?.templateId ?? options.templateId;
+    const groupId = custom?.groupId ?? options.groupId;
     const fixedGroup = sandboxData.groups.find((group) => group.id === groupId);
     const template = rng
-        .shuffle(templateSeed.value, sandboxData.templates)
+        .shuffle(templateSeed, sandboxData.templates)
         .value.find(
             (candidate) =>
                 (templateId == null || candidate.id === templateId) &&
@@ -113,9 +133,9 @@ export function previewScenario(
         throw new Error("波次与固定敌群不兼容，请解除其中一项固定");
     }
     const groups = sandboxData.groups.filter((group) => compatible(template, group));
-    const group = choose(groupSeed.value, groups, groupId);
+    const group = choose(groupSeed, groups, groupId);
     const routes = routesFor(template);
-    const rows = custom?.rows ?? referenceRows(template, group, routes, rosterSeed.value);
+    const rows = custom?.rows ?? referenceRows(template, group, routes, rosterSeed);
     return {
         map,
         template,
@@ -123,7 +143,7 @@ export function previewScenario(
         routes,
         rows,
         squad,
-        battleSeed: rng.int(squadSeed.state, 2 ** 32).value,
+        battleSeed,
     };
 }
 
@@ -154,7 +174,21 @@ async function loadField(plan: PreviewPlan) {
 
 type Field = ReturnType<typeof createField>;
 
-function stateFactory(plan: PreviewPlan, entries: readonly Spawn[], field: Field) {
+function waveSchedule(entries: readonly Spawn[]): Schedule {
+    return {
+        waves: [
+            {
+                preDelayTicks: 0,
+                postDelayTicks: 0,
+                maxWaitingTicks: null,
+                fragments: [{ preDelayTicks: 0, entries }],
+            },
+        ],
+        branches: {},
+    };
+}
+
+function stateFactory(plan: ScenarioPlan, schedule: Schedule, field: Field) {
     return () => {
         const battle = initialize({
             ...field,
@@ -164,32 +198,22 @@ function stateFactory(plan: PreviewPlan, entries: readonly Spawn[], field: Field
                 ...field.initialEffects,
                 ...plan.squad.flatMap((entry) => entry.effects),
             ],
-            schedule: {
-                waves: [
-                    {
-                        preDelayTicks: 0,
-                        postDelayTicks: 0,
-                        maxWaitingTicks: null,
-                        fragments: [{ preDelayTicks: 0, entries }],
-                    },
-                ],
-                branches: {},
-            },
+            schedule,
         });
 
         for (const index of new Set(plan.rows.map((row) => row.routeIndex))) {
-            routePoints(battle, plan.routes[index]!);
+            routeSegments(battle, plan.routes[index]!);
         }
         return battle;
     };
 }
 
 export async function previewBattle(plan: PreviewPlan): Promise<BattleState> {
-    return stateFactory(plan, [], await loadField(plan))();
+    return stateFactory(plan, waveSchedule([]), await loadField(plan))();
 }
 
 export function presentationIds(
-    plan: PreviewPlan,
+    plan: Pick<ScenarioPlan, "rows" | "squad">,
     initialUnits: Field["initialUnits"],
 ): Set<string> {
     const ids = new Set(plan.rows.map((row) => row.enemyId));
@@ -206,10 +230,20 @@ export function presentationIds(
     return ids;
 }
 
-async function prepareField(plan: PreviewPlan) {
-    const field = await loadField(plan);
-    const presentation = await loadSandboxPresentation(presentationIds(plan, field.initialUnits));
-    return { field, presentation };
+async function prepareWaves(preview: PreviewPlan, custom: boolean) {
+    const [entries, field] = await Promise.all([
+        expandRows(preview.rows, preview.routes),
+        loadField(preview),
+    ]);
+    const plan: BattlePlan = {
+        ...preview,
+        label: custom ? "自定义出怪" : preview.group.label,
+        bossEnemyId: null,
+        round: preview.template.round,
+        entries,
+        deviceIds: [],
+    };
+    return { field, plan, schedule: waveSchedule(entries) };
 }
 
 export async function configureScenario(
@@ -217,13 +251,13 @@ export async function configureScenario(
     squad: readonly OperatorEntry[],
 ): Promise<SandboxScenario> {
     const options = { ...selection, squad: squad.map((entry) => entry.selection) };
-    const preview = previewScenario(options, squad);
-    const [entries, { field, presentation }] = await Promise.all([
-        expandRows(preview.rows, preview.routes),
-        prepareField(preview),
-    ]);
-    const plan = { ...preview, entries };
+    const { plan, field, schedule } = options.bossId
+        ? await prepareBoss(options.bossId, scenarioSeeds(options), squad)
+        : await prepareWaves(previewScenario(options, squad), !!options.custom);
+    const ids = presentationIds(plan, field.initialUnits);
+    const presentation = await loadSandboxPresentation([...ids, ...plan.deviceIds]);
     const labels: Record<string, string> = {
+        trap_039_dstnta: "子代",
         trap_1105_accrate: "阻隔工事",
         trap_1106_achplat: "射击台",
     };
@@ -246,7 +280,7 @@ export async function configureScenario(
         presentation,
         title: "ArkBattle",
         subtitle: plan.map.label,
-        createInitialState: stateFactory(plan, entries, field),
+        createInitialState: stateFactory(plan, schedule, field),
         resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
         resolveSpineSkillSlot: (definitionId, skillId) => {
             const entry = byId.get(definitionId);

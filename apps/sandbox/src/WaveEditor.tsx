@@ -3,7 +3,7 @@ import { effectiveMap } from "arkbattle/core/battlefield/navigation/query.js";
 import { sandboxData } from "virtual:sandbox-data";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { previewBattle, type PreviewPlan } from "./scenario.js";
-import { enemies, routeLabel, routePoints, rowIssue, type WaveRow } from "./waves.js";
+import { enemies, routeLabel, routeSegments, rowIssue, type WaveRow } from "./waves.js";
 
 function RoutePreview({ plan, index }: { plan: PreviewPlan; index: number }) {
     const [preview, setPreview] = useState<BattleState | string | null>(null);
@@ -34,7 +34,7 @@ function RoutePreview({ plan, index }: { plan: PreviewPlan; index: number }) {
     }
     const route = plan.routes[index]!;
     const map = effectiveMap(preview.battlefield.navigation, "WALK");
-    const tiles = routePoints(preview, route);
+    const segments = routeSegments(preview, route);
     return (
         <svg viewBox={`0 0 ${map.columns} ${map.rows}`} aria-label={routeLabel(route, index)}>
             {map.cells.map((cell, i) => (
@@ -47,14 +47,17 @@ function RoutePreview({ plan, index }: { plan: PreviewPlan; index: number }) {
                     fill={cell.passable ? "#344556" : "#152232"}
                 />
             ))}
-            <polyline
-                points={tiles.map(([x, y]) => `${x + 0.5},${map.rows - y - 0.5}`).join(" ")}
-                stroke="#fbbf65"
-                stroke-width="0.15"
-                fill="none"
-                stroke-linejoin="round"
-            />
-            {[tiles[0]!, tiles[tiles.length - 1]!].map(([x, y], i) => (
+            {segments.map((tiles, index) => (
+                <polyline
+                    key={index}
+                    points={tiles.map(([x, y]) => `${x + 0.5},${map.rows - y - 0.5}`).join(" ")}
+                    stroke="#fbbf65"
+                    stroke-width="0.15"
+                    fill="none"
+                    stroke-linejoin="round"
+                />
+            ))}
+            {[segments[0]![0]!, segments.at(-1)!.at(-1)!].map(([x, y], i) => (
                 <circle
                     key={i}
                     cx={x + 0.5}

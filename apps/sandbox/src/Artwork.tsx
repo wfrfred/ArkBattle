@@ -5,6 +5,7 @@ import { catalog } from "./operators.js";
 type Kind = "avatar" | "portrait" | "profession" | "branch" | "module" | "skill" | "enemy";
 type ArtworkIndex = Partial<Record<Kind | "avatarE2" | "portraitE2", Record<string, string>>> & {
     readonly skillReady?: string;
+    readonly boss?: string;
 };
 
 export const ArtworkContext = createContext<ArtworkIndex>({});
@@ -24,13 +25,19 @@ export async function loadArtwork(): Promise<ArtworkIndex> {
 }
 
 export function installHudArtwork(root: HTMLElement, artwork: ArtworkIndex): void {
-    if (artwork.skillReady) {
+    function install(property: string, path: string | undefined) {
+        if (!path) {
+            return;
+        }
         const icon = new Image();
         icon.onload = () => {
-            root.style.setProperty("--ark-skill-ready-icon", `url("${icon.src}")`);
+            root.style.setProperty(property, `url("${icon.src}")`);
         };
-        icon.src = base + artwork.skillReady;
+        icon.src = base + path;
     }
+
+    install("--ark-skill-ready-icon", artwork.skillReady);
+    install("--ark-boss-icon", artwork.boss);
 }
 
 export function Artwork(props: { kind: Kind; id: string; elite?: number; class?: string }) {

@@ -160,8 +160,15 @@ export function App({ initial }: { initial: SandboxScenario }) {
                                 防线 {view.lpBalance}
                                 {view.lpTemporary ? ` +${view.lpTemporary}` : ""}
                             </span>
-                            <span title={`击杀 ${view.killed}`}>
+                            <span class="ark-progress" title={`击杀 ${view.killed}`}>
                                 完成 {view.finished} / {view.total}
+                                {view.bossHpRatio !== null && (
+                                    <progress
+                                        aria-label="首领生命"
+                                        max={1}
+                                        value={view.bossHpRatio}
+                                    />
+                                )}
                             </span>
                             {manual && (
                                 <span>
