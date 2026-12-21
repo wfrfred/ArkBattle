@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { sort, topK } from "../../../../core/common/collection/order.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
-import { hasAction, resetCooldown } from "../../../../core/unit/capability/action/index.js";
+import { cancel, hasAction, resetCooldown } from "../../../../core/unit/capability/action/index.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
@@ -80,7 +80,6 @@ export function attacks({ id, cost, cooldownTicks, epRatio }: Parameters) {
                   durationTicks: 125,
                   triggers: [{ type: "RELEASE", offsetTicks: 46 }],
               },
-        onStart: faceTarget,
         select(battle, host) {
             const source = host.get(battle)!;
             const targets = sort(echoes(battle, source), hatred(battle)).map(ref);
@@ -88,9 +87,19 @@ export function attacks({ id, cost, cooldownTicks, epRatio }: Parameters) {
                 return { state: battle, value: [] };
             }
 
+            return { state: battle, value: targets };
+        },
+        onStart(battle, host, self) {
             const paid = skills.pay(battle, host, cost);
+            if (paid.value.type === "REJECTED") {
+                return cancel(paid.state, ref(self), paid.value.reason);
+            }
 
-            return { state: paid.state, value: paid.value.type === "APPLIED" ? targets : [] };
+            const current = ref(self).get(paid.state);
+
+            return current?.lifecycle === "ACTIVE"
+                ? faceTarget(paid.state, host, current)
+                : paid.state;
         },
         output: volley(string, epRatio),
         onEnd(battle, host, _self, ability) {

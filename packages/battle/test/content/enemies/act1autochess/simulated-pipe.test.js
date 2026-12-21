@@ -7,8 +7,10 @@ import { depress } from "../../../../dist/content/enemies/act1autochess/reverber
 import { createRequest, deal } from "../../../../dist/core/battle/resource/hp/damage/index.js";
 import { inRange } from "../../../../dist/core/battle/targeting/index.js";
 import { allyBursts } from "../../../../dist/core/effects/elemental/index.js";
+import { combatStarted } from "../../../../dist/core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../dist/core/unit/capability/offense/index.js";
-import { all, relocate, remove } from "../../../../dist/core/unit/index.js";
+import { pay } from "../../../../dist/core/unit/capability/skill/index.js";
+import { all, relocate, remove, setHook, update } from "../../../../dist/core/unit/index.js";
 import { elemental } from "../../../helpers/attribute.js";
 import { battle } from "../../../helpers/battle.js";
 import { enemyDatabase } from "../../../helpers/enemy-database.js";
@@ -103,6 +105,11 @@ test("the string spends 25 of 35 SP and converts the struck echo before its reta
     const partner = spawn(battle(), string);
     const note = spawn(advanceTo(partner.state, 1100), echo);
     const player = target(relocate(note.state, note.ref, [6, 1]), [7, 1], ally);
+    const drained = update(player.state, partner.ref, setHook(combatStarted, {
+        id: "drain", priority: 0,
+        invoke: state => ({ state: pay(state, partner.ref, 35).state, value: undefined }),
+    }));
+    assert.ok(isPassionate(note.ref.get(advanceTo(drained, 1180))));
     const casting = advanceTo(player.state, 1101);
     assert.equal(partner.ref.get(casting).skill.sp.value, 10);
     assert.ok(isPassionate(note.ref.get(casting)));

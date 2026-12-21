@@ -8,7 +8,7 @@
 
 ## 行动与召唤
 
-[全场选敌](../../../../packages/battle/src/content/enemies/act1autochess/simulated-pipe/action.ts)按仇恨优先一只对应形态的[余音](reverberation.md)，没有时普攻改选我方地空普通目标。技能只对对应形态发动，起手锁定全部，消耗自回技力，结束后重新计冷却。
+[全场选敌](../../../../packages/battle/src/content/enemies/act1autochess/simulated-pipe/action.ts)按仇恨优先一只对应形态的[余音](reverberation.md)，没有时普攻改选我方地空普通目标。技能准备时检查技力并锁定全部对应形态的余音，实际起手时扣费，扣费失败则取消。结束后重新计冷却。
 
 | 来源 | 优先及召唤形态 | 普攻总帧 / 首发 | 技能总帧 / 首发 | 初冷 / 冷却（秒） | 技力消耗 / 上限 |
 | --- | --- | --- | --- | --- | --- |
