@@ -1,2 +1,2 @@
-export type { FxPreload } from "./fx/assets.js";
-export { FxRenderer, type FxRendererOptions } from "./fx/player.js";
+export type { FxPreload, FxRendererOptions } from "./fx/options.js";
+export { FxRenderer } from "./fx/player.js";

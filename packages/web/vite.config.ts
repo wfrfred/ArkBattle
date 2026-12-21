@@ -1,9 +1,9 @@
 import path from "node:path";
 import { defineConfig } from "vite";
-import { aueSourceResolve } from "./aue-source.mjs";
+import { rendererSources } from "./renderer-sources.mjs";
 
 export default defineConfig({
-    resolve: aueSourceResolve(),
+    resolve: rendererSources(),
     build: {
         outDir: "dist/lib",
         emptyOutDir: true,

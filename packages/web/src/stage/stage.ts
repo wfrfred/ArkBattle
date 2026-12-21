@@ -9,8 +9,14 @@ import { ProjectileLayout, type ProjectilePose } from "./projectiles.js";
 import { worldToThree } from "./space.js";
 import { TacticalUnitRenderer, type UnitMounts, type UnitRenderer } from "./unit-renderer.js";
 
+type Renderable = THREE.Object3D & { material: THREE.Material | THREE.Material[] };
+
+function hasMaterial(object: THREE.Object3D): object is Renderable {
+    return "material" in object;
+}
+
 export interface EffectRenderer {
-    readonly group: THREE.Group;
+    readonly hasGround: boolean;
     /** Unit keys whose body effects were drawn by the most recent sync. */
     readonly drawnBodies?: ReadonlySet<string>;
     /** Return projectile keys that suppress fallback meshes, including during delays and trail startup. */
@@ -21,6 +27,7 @@ export interface EffectRenderer {
         camera: THREE.Camera,
         mounts?: UnitMounts,
     ): ReadonlySet<string>;
+    draw(renderer: THREE.WebGLRenderer, layer: "ground" | "over"): void;
     dispose(): void;
 }
 
@@ -43,6 +50,11 @@ export class BoardStage {
     private readonly root: HTMLDivElement;
     private readonly renderer: THREE.WebGLRenderer;
     private readonly threeScene: THREE.Scene;
+    private readonly shadowOnly = new THREE.MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+    });
+    private readonly hidden = new THREE.MeshBasicMaterial({ visible: false });
     private readonly camera: BoardCamera;
     private readonly surface: BoardSurface;
     private readonly unitRenderer: UnitRenderer;
@@ -83,7 +95,7 @@ export class BoardStage {
         this.root.append(this.renderer.domElement);
 
         this.threeScene = new THREE.Scene();
-        this.threeScene.background = new THREE.Color(0x0b1019);
+        this.renderer.setClearColor(0x0b1019);
         this.threeScene.fog = new THREE.FogExp2(0x0b1019, 0.018);
 
         this.camera = new BoardCamera();
@@ -92,9 +104,6 @@ export class BoardStage {
         this.overlays = new OverlayRenderer();
         this.threeScene.add(this.surface.group, this.unitRenderer.group, this.overlays.group);
         this.effects = options.effectRenderer;
-        if (this.effects) {
-            this.threeScene.add(this.effects.group);
-        }
 
         this.setupLighting();
 
@@ -173,7 +182,7 @@ export class BoardStage {
             dtSeconds,
         );
 
-        this.renderer.render(this.threeScene, this.camera.camera);
+        this.draw(camera);
 
         this.hudLayer.sync(
             scene.units,
@@ -190,11 +199,58 @@ export class BoardStage {
         );
     }
 
+    private drawSurface(camera: THREE.Camera): void {
+        // Three builds the shadow map from the visible scene in the first pass.
+        const materials = new Map<Renderable, Renderable["material"]>();
+        const overlays = this.overlays.group;
+        const showOverlays = overlays.visible;
+        try {
+            overlays.visible = false;
+            this.unitRenderer.group.traverseVisible((object) => {
+                if (hasMaterial(object)) {
+                    materials.set(object, object.material);
+                    object.material = object.castShadow ? this.shadowOnly : this.hidden;
+                }
+            });
+            this.renderer.render(this.threeScene, camera);
+        } finally {
+            overlays.visible = showOverlays;
+            for (const [object, material] of materials) {
+                object.material = material;
+            }
+        }
+    }
+
+    private draw(camera: THREE.Camera): void {
+        const { renderer, threeScene, effects } = this;
+        if (effects?.hasGround) {
+            this.drawSurface(camera);
+            effects.draw(renderer, "ground");
+            const board = this.surface.group;
+            const showBoard = board.visible;
+            try {
+                board.visible = false;
+                renderer.shadowMap.autoUpdate = false;
+                renderer.autoClear = false;
+                renderer.render(threeScene, camera);
+            } finally {
+                board.visible = showBoard;
+                renderer.shadowMap.autoUpdate = true;
+                renderer.autoClear = true;
+            }
+        } else {
+            renderer.render(threeScene, camera);
+        }
+        effects?.draw(renderer, "over");
+    }
+
     dispose(): void {
         this.resizeObserver.disconnect();
         this.pointer.dispose();
         this.hudLayer.dispose();
         this.effects?.dispose();
+        this.shadowOnly.dispose();
+        this.hidden.dispose();
         this.overlays.dispose();
         this.unitRenderer.dispose();
         this.surface.dispose();

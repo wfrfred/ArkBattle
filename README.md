@@ -80,7 +80,7 @@ const branchB = step(next, commandsB);
 从仓库根目录执行一次依赖安装。工作区按战斗引擎、表现库、沙盒的顺序构建。
 
 ```sh
-git submodule update --init assets/arknights-game-data packages/web/vendor/aue
+git submodule update --init assets/arknights-game-data packages/web/vendor/aue packages/web/vendor/stronghold
 npm ci
 npm run dev
 ```
@@ -101,7 +101,7 @@ npm run dev
 
 ### 仅开发战斗引擎
 
-单独构建和检查引擎无需 AUE 或游戏数据。完整引擎测试和 Data 默认加载路径使用根目录的游戏数据子模块。
+单独构建和检查引擎无需 Web 渲染子模块或游戏数据。完整引擎测试和 Data 默认加载路径使用根目录的游戏数据子模块。
 
 ```sh
 npm ci
@@ -128,8 +128,8 @@ npm test -w arkbattle
 
 ## 参考与致谢
 
-- [Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol)：卫戍协议模拟及棋盘表现、交互设计的参考。
-- [Arknights Universal Engine (AUE)](https://github.com/ArknightsDevs/Arknights-Universal-Engine)：机制研究及界面、渲染实现的参考；Web 的可选 Spine 和 FX 层复用其固定版本的骨骼计算、粒子播放与 Three.js 网格绘制代码。
+- [Stronghold-Protocol](https://github.com/sganggs/Stronghold-Protocol) 提供卫戍协议模拟、棋盘表现及交互设计的参考。Web 特效层复用其 [v0.4.2 的 WebGL2 渲染代码](https://github.com/sganggs/Stronghold-Protocol/tree/v0.4.2/public/js/render/vfx)。
+- [Arknights Universal Engine (AUE)](https://github.com/ArknightsDevs/Arknights-Universal-Engine) 提供机制研究及界面实现的参考。Web 的可选 Spine 层复用其骨骼计算与 Three.js 网格绘制代码。
 - [ArknightsGameData](https://github.com/Kengxxiao/ArknightsGameData)：原始游戏数据表镜像。
 - [PRTS](https://prts.wiki/)：游戏机制与内容资料。
 
@@ -139,6 +139,6 @@ npm test -w arkbattle
 
 ## 许可证
 
-本项目自己编写的代码以 [GPL-3.0-or-later](LICENSE) 发布。第三方依赖及引用的外部子模块（如 `packages/web/vendor/aue`）各自遵循其原许可证。
+本项目自己编写的代码以 [GPL-3.0-or-later](LICENSE) 发布。第三方依赖及引用的外部子模块（包括 `packages/web/vendor/aue` 和 `packages/web/vendor/stronghold`）各自遵循其原许可证。
 
 ArkBattle 是非官方社区项目，与《明日方舟》官方无关。游戏名称、角色、美术、音频以及研究资料与原始游戏数据中的原作内容，其权利归各自权利人所有，不适用本项目的 GPL 代码许可证。

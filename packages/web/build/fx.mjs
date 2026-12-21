@@ -279,7 +279,7 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
     const textures = new Map();
     const catalog = readJson(fileWithin(root, "textures.json"));
     for (const [key, value] of Object.entries(record(catalog?.textures))) {
-        const { file, wrapU, wrapV, filter, srgb } = record(value);
+        const { file, wrapU, wrapV, filter, srgb, mips } = record(value);
         if (
             typeof file !== "string" ||
             !/^tex\/[^/]+\.webp$/.test(file) ||
@@ -291,7 +291,14 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
         const image = localAsset(root, file, "image/webp");
         if (image) {
             files.set(image.url, image);
-            textures.set(key, { file: image.url, wrapU, wrapV, filter, srgb });
+            textures.set(key, {
+                file: image.url,
+                wrapU,
+                wrapV,
+                filter,
+                srgb,
+                ...(Number.isInteger(mips) && mips > 0 && { mips }),
+            });
         }
     }
     return {

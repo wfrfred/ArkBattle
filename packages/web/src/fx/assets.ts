@@ -1,3 +1,5 @@
+import { compileEffect, type Definition } from "@stronghold/effect";
+import { builtinMesh, normalizeMesh } from "@stronghold/library";
 import * as THREE from "three";
 import {
     abilityEffects,
@@ -6,27 +8,51 @@ import {
     type UnitEffectBinding,
 } from "../presentation/effects.js";
 import { resourceBase, resourceUrl } from "../resource-url.js";
-import type { EffectBurst, EffectMount, TerrainKind } from "../scene/index.js";
-import { convertPrefab } from "./convert.js";
-import { convertMesh, type Mesh } from "./mesh.js";
-
-export interface FxPreload {
-    readonly unitIds: readonly string[];
-    readonly skillIds?: readonly string[];
-    readonly equippedSkills?: ReadonlyMap<string, string>;
-    readonly terrains: readonly TerrainKind[];
-}
+import type { EffectBurst, EffectMount } from "../scene/index.js";
+import type { FxPreload } from "./options.js";
 
 interface TextureEntry {
     readonly file: string;
     readonly wrapU: string;
     readonly wrapV: string;
     readonly filter: string;
+    readonly srgb: boolean;
+    readonly mips?: number;
 }
 
-interface ImageTextures {
-    readonly color: THREE.Texture;
-    mask?: THREE.Texture;
+interface FxTexture {
+    readonly image: TexImageSource;
+    readonly info: TextureEntry;
+}
+
+type Mesh = NonNullable<ReturnType<typeof normalizeMesh>>;
+
+class ResourceCache<T> {
+    readonly loaded = new Map<string, T>();
+    private readonly pending = new Map<string, Promise<void>>();
+
+    ensure(key: string, load: () => Promise<T>): Promise<void> {
+        if (this.loaded.has(key)) {
+            return Promise.resolve();
+        }
+        let pending = this.pending.get(key);
+        if (!pending) {
+            pending = load()
+                .then((value) => {
+                    if (this.pending.has(key)) {
+                        this.loaded.set(key, value);
+                    }
+                })
+                .finally(() => this.pending.delete(key));
+            this.pending.set(key, pending);
+        }
+        return pending;
+    }
+
+    clear(): void {
+        this.pending.clear();
+        this.loaded.clear();
+    }
 }
 
 const projectileGroups = [
@@ -55,30 +81,6 @@ interface Manifest extends Readonly<Record<(typeof projectileGroups)[number], Ef
     readonly prefabs: Readonly<Record<string, string>>;
     readonly meshes: Readonly<Record<string, string>>;
     readonly textures: Readonly<Record<string, TextureEntry>>;
-}
-
-interface Prefab {
-    readonly effect: object;
-    readonly textures: Map<string, THREE.Texture>;
-}
-
-function maskTexture(image: ImageTextures): THREE.Texture {
-    if (!image.mask) {
-        image.mask = image.color.clone();
-        image.mask.premultiplyAlpha = false;
-    }
-    return image.mask;
-}
-
-function wrapping(value: string): THREE.Wrapping {
-    switch (value) {
-        case "repeat":
-            return THREE.RepeatWrapping;
-        case "mirror":
-            return THREE.MirroredRepeatWrapping;
-        default:
-            return THREE.ClampToEdgeWrapping;
-    }
 }
 
 function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: readonly string[]) {
@@ -139,14 +141,13 @@ function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: 
 export class FxAssets {
     private readonly base: URL;
     private readonly controller = new AbortController();
-    private readonly loader = new THREE.TextureLoader();
-    private readonly images = new Map<string, Promise<ImageTextures>>();
-    private readonly meshes = new Map<string, Promise<Mesh | undefined>>();
+    private readonly loader = new THREE.ImageLoader();
+    private readonly images = new ResourceCache<FxTexture>();
+    private readonly meshes = new ResourceCache<Mesh>();
     private readonly ready: Promise<void>;
     private readonly bindings = new Map<string, UnitEffectBinding>();
     private readonly loadingBindings = new Map<string, Promise<void>>();
-    private readonly prepared = new Map<string, Prefab | null>();
-    private readonly pending = new Map<string, Promise<void>>();
+    private readonly definitions = new ResourceCache<Definition | null>();
     private batch = 0;
     private manifest: Partial<Manifest> | undefined;
 
@@ -160,8 +161,11 @@ export class FxAssets {
             signal: this.controller.signal,
         }).catch(() => null);
         if (response?.ok) {
-            this.manifest = (await response.json().catch(() => undefined)) as
+            const manifest = (await response.json().catch(() => undefined)) as
                 Partial<Manifest> | undefined;
+            if (!this.controller.signal.aborted) {
+                this.manifest = manifest;
+            }
         }
     }
 
@@ -287,8 +291,8 @@ export class FxAssets {
                 if (this.controller.signal.aborted || batch !== this.batch) {
                     return;
                 }
-                if (this.prepared.get(id) === null) {
-                    this.prepared.delete(id);
+                if (this.definitions.loaded.get(id) === null) {
+                    this.definitions.loaded.delete(id);
                 }
                 await this.prepare(id);
             }
@@ -296,36 +300,21 @@ export class FxAssets {
         await Promise.all(Array.from({ length: Math.min(6, ids.size) }, warm));
     }
 
-    get(id: string): Prefab | null | undefined {
+    get(id: string): Definition | null | undefined {
         if (!this.manifest) {
             return undefined;
         }
-        if (!this.prepared.has(id)) {
+        if (!this.definitions.loaded.has(id)) {
             void this.prepare(id);
         }
-        return this.prepared.get(id);
+        return this.definitions.loaded.get(id);
     }
 
     private prepare(id: string): Promise<void> {
-        if (this.prepared.has(id)) {
-            return Promise.resolve();
-        }
-        let pending = this.pending.get(id);
-        if (!pending) {
-            pending = this.load(id)
-                .catch(() => null)
-                .then((prefab) => {
-                    this.pending.delete(id);
-                    if (!this.controller.signal.aborted) {
-                        this.prepared.set(id, prefab);
-                    }
-                });
-            this.pending.set(id, pending);
-        }
-        return pending;
+        return this.definitions.ensure(id, () => this.load(id).catch(() => null));
     }
 
-    private async load(id: string): Promise<Prefab | null> {
+    private async load(id: string): Promise<Definition | null> {
         const url = resourceUrl(this.base, this.manifest?.prefabs?.[id]);
         if (!url) {
             return null;
@@ -334,95 +323,74 @@ export class FxAssets {
         if (!response.ok) {
             return null;
         }
-        const data: unknown = await response.json();
-        const meshes = new Map<string, Mesh>();
-        if (
-            this.manifest?.meshes &&
-            typeof data === "object" &&
-            data !== null &&
-            "meshes" in data &&
-            Array.isArray(data.meshes)
-        ) {
-            await Promise.all(
-                data.meshes.map(async (key: unknown) => {
-                    if (typeof key !== "string") {
-                        return;
-                    }
-                    const url = resourceUrl(this.base, this.manifest?.meshes?.[key]);
-                    if (!url) {
-                        return;
-                    }
-                    let pending = this.meshes.get(key);
-                    if (!pending) {
-                        pending = fetch(url, { signal: this.controller.signal })
-                            .then(async (response) =>
-                                response.ok ? convertMesh(await response.json()) : undefined,
-                            )
-                            .catch(() => undefined);
-                        this.meshes.set(key, pending);
-                    }
-                    const mesh = await pending;
-                    if (mesh) {
-                        meshes.set(key, mesh);
-                    }
-                }),
-            );
-        }
-        const prefab = convertPrefab(data, meshes);
-        if (!prefab || this.controller.signal.aborted) {
+        const descriptor = (await response.json()) as {
+            format?: string;
+            version?: number;
+            meshes?: string[];
+        } | null;
+        if (descriptor?.format !== "fx-prefab" || descriptor.version !== 1) {
             return null;
         }
-        const textures = new Map<string, THREE.Texture>();
+        this.controller.signal.throwIfAborted();
+        await Promise.all((descriptor.meshes ?? []).map((key) => this.loadMesh(key)));
+        this.controller.signal.throwIfAborted();
+        const definition = compileEffect(descriptor, this);
         await Promise.all(
-            [...prefab.textures].map(async ([binding, { key, usage }]) => {
-                let pending = this.images.get(key);
-                if (!pending) {
-                    pending = this.loadTexture(key).catch((error: unknown) => {
-                        this.images.delete(key);
-                        throw error;
-                    });
-                    this.images.set(key, pending);
-                }
-                const image = await pending;
-                textures.set(binding, usage === "color" ? image.color : maskTexture(image));
-            }),
+            definition.textures.map((key) => this.images.ensure(key, () => this.loadTexture(key))),
         );
-        return { effect: prefab.effect, textures };
+        return definition;
     }
 
-    private async loadTexture(key: string): Promise<ImageTextures> {
-        const entry = this.manifest?.textures?.[key];
-        const url = resourceUrl(this.base, entry?.file);
-        if (!entry || !url) {
+    mesh(key: string): Mesh | null {
+        if (!key || this.controller.signal.aborted) {
+            return null;
+        }
+        if (!this.meshes.loaded.has(key) && key.startsWith("builtin:")) {
+            const mesh = builtinMesh(key.slice(8));
+            if (mesh) {
+                this.meshes.loaded.set(key, mesh);
+            }
+        }
+        return this.meshes.loaded.get(key) ?? null;
+    }
+
+    private loadMesh(key: string): Promise<void> {
+        if (key.startsWith("builtin:") && this.mesh(key)) {
+            return Promise.resolve();
+        }
+        return this.meshes.ensure(key, async () => {
+            const url = resourceUrl(this.base, this.manifest?.meshes?.[key]);
+            if (url) {
+                const response = await fetch(url, { signal: this.controller.signal });
+                const mesh = response.ok && normalizeMesh(await response.json());
+                if (mesh) {
+                    return mesh;
+                }
+            }
+            throw new Error(`Missing effect mesh ${key}`);
+        });
+    }
+
+    texture(key: string): FxTexture | null {
+        return this.images.loaded.get(key) ?? null;
+    }
+
+    private async loadTexture(key: string): Promise<FxTexture> {
+        const info = this.manifest?.textures?.[key];
+        const url = resourceUrl(this.base, info?.file);
+        if (!info || !url) {
             throw new Error(`Missing effect texture ${key}`);
         }
-        const texture = await this.loader.loadAsync(url);
-        // AUE unpremultiplies the main sample, but reads mask channels directly.
-        texture.premultiplyAlpha = true;
-        texture.wrapS = wrapping(entry.wrapU);
-        texture.wrapT = wrapping(entry.wrapV);
-        if (entry.filter === "point") {
-            texture.magFilter = texture.minFilter = THREE.NearestFilter;
-        }
-        return { color: texture };
+        return { image: await this.loader.loadAsync(url), info };
     }
 
     dispose(): void {
         this.controller.abort();
-        for (const image of this.images.values()) {
-            void image.then(
-                ({ color, mask }) => {
-                    color.dispose();
-                    mask?.dispose();
-                },
-                () => undefined,
-            );
-        }
+        this.manifest = undefined;
         this.images.clear();
         this.meshes.clear();
-        this.pending.clear();
         this.bindings.clear();
         this.loadingBindings.clear();
-        this.prepared.clear();
+        this.definitions.clear();
     }
 }

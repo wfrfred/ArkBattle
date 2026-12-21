@@ -1,15 +1,42 @@
-import { rootAlong, rootAt, type Root } from "@aue/fx";
 import type { Camera, Vector3 } from "three";
-import type { EffectBurst, FacingDirection, UnitAnchor } from "../scene/index.js";
+import type { EffectBurst, FacingDirection, UnitAnchor, WorldCoord } from "../scene/index.js";
 import type { UnitMounts } from "../stage/index.js";
 import { chestAt, worldToThree } from "../stage/space.js";
 
-const DIRECTIONS: Record<FacingDirection, number[]> = {
-    RIGHT: [1, 0, 0],
-    UP: [0, 0, -1],
-    LEFT: [-1, 0, 0],
-    DOWN: [0, 0, 1],
+export interface Placement {
+    pos: [number, number, number];
+    yaw?: number;
+    scale?: number;
+    mirror?: boolean;
+    flipY?: boolean;
+    groundZ?: number;
+    rootRot?: number[] | null;
+    mountRot?: number[] | null;
+}
+
+const YAW: Record<FacingDirection, number> = {
+    RIGHT: 0,
+    UP: Math.PI / 2,
+    LEFT: Math.PI,
+    DOWN: -Math.PI / 2,
 };
+
+// Stronghold Graphic tilt is −30° around X. A left-facing mount also turns 180° around local Y.
+const GRAPHIC = [-0.258819, 0, 0, 0.965926];
+const GRAPHIC_LEFT = [0, 0.965926, -0.258819, 0];
+const IDENTITY = [0, 0, 0, 1];
+
+function unityPoint({ x, y, z }: Vector3): Placement["pos"] {
+    return [x, -z, -y];
+}
+
+export function groundRoot([x, y]: WorldCoord, height: number): Placement {
+    return { pos: [x, y, -height], groundZ: -height };
+}
+
+export function projectileRoot(position: Vector3, heading: number): Placement {
+    return { pos: unityPoint(position), yaw: heading, rootRot: IDENTITY, groundZ: 0 };
+}
 
 function spawnPoint(spawn = "NONE"): string {
     switch (spawn) {
@@ -30,11 +57,6 @@ function spawnPoint(spawn = "NONE"): string {
     }
 }
 
-function upright(o: number[], facing: number): Root {
-    // Unit effects use local Y for height. AUE's rootAt lays XY flat on the board.
-    return { o, ex: [facing, 0, 0], ey: [0, 1, 0], ez: [0, 0, -1] };
-}
-
 export function effectRoot(
     unit: UnitAnchor,
     mount: EffectBurst["mount"],
@@ -42,14 +64,14 @@ export function effectRoot(
     surfaceY: number,
     camera: Camera,
     mounts?: UnitMounts,
-): Root {
+): Placement {
     const { position } = unit;
     if (mount === "root") {
-        return upright(worldToThree(position, baseY).toArray(), 1);
+        return { pos: [position[0], position[1], -baseY], groundZ: -surfaceY, rootRot: GRAPHIC };
     }
     if (mount === "hit") {
         const hit = mounts?.hitAnchor?.(unit, baseY) ?? chestAt(position, baseY, camera);
-        return rootAt(hit.toArray(), 1);
+        return { pos: unityPoint(hit), groundZ: -surfaceY, rootRot: GRAPHIC };
     }
 
     const { spawn, follow, rotate } = mount;
@@ -66,25 +88,27 @@ export function effectRoot(
                 ? chestAt(position, baseY, camera)
                 : worldToThree(position, baseY));
     }
-    const o = origin.toArray();
-    o[1] = (mount.overwriteHeight ? 0 : origin.y) + (mount.heightOffset ?? 0);
+    const pos = unityPoint(origin);
+    pos[2] = -((mount.overwriteHeight ? 0 : origin.y) + (mount.heightOffset ?? 0));
 
-    let root: Root;
-    if (rotate === "FOUR_DIRECTION") {
-        // Range prefabs extend along local +X, as do projectiles.
-        const direction = unit.deployDirection ?? unit.horizontalFacing ?? "RIGHT";
-        root = rootAlong(o, DIRECTIONS[direction]);
-    } else {
-        const left = (mount.flipFrom ?? unit.horizontalFacing ?? unit.deployDirection) === "LEFT";
-        const flip = rotate === "FLIP_TWO_SIDE" || mount.followScaleSign;
-        const facing = flip && left !== !!mount.leftIsDefault ? -1 : 1;
-        root = point === "GROUND" ? rootAt(o, facing) : upright(o, facing);
+    const left = (unit.horizontalFacing ?? unit.deployDirection) === "LEFT";
+    const inherit =
+        follow && !mount.keepOriginRotation
+            ? follow !== "GROUND"
+            : spawn === "MUZZLE_POINT" || spawn?.startsWith("MP_SPECIAL_");
+    const graphic = spawn === "FOOT_POINT" || spawn === "HIT_POINT" || spawn === "HEAD_POINT";
+    const place: Placement = {
+        pos,
+        ...(mount.scaleMultiplier !== undefined && { scale: mount.scaleMultiplier }),
+        groundZ: -surfaceY,
+        rootRot: inherit ? null : graphic ? GRAPHIC : IDENTITY,
+        mountRot: inherit ? (left ? GRAPHIC_LEFT : GRAPHIC) : null,
+    };
+    if (rotate === "FOUR_DIRECTION" || rotate === "ANY_DIR") {
+        place.yaw = YAW[unit.deployDirection ?? unit.horizontalFacing ?? "RIGHT"];
+    } else if (!inherit && (rotate === "FLIP_TWO_SIDE" || mount.followScaleSign)) {
+        const flipLeft = mount.flipFrom ? mount.flipFrom === "LEFT" : left;
+        place.mirror = flipLeft !== !!mount.leftIsDefault;
     }
-    const scale = mount.scaleMultiplier ?? 1;
-    if (scale !== 1) {
-        root.ex = root.ex.map((v) => v * scale);
-        root.ey = root.ey.map((v) => v * scale);
-        root.ez = root.ez.map((v) => v * scale);
-    }
-    return root;
+    return place;
 }

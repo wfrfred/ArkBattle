@@ -4,3 +4,6 @@
 [submodule "aue"]
 	path = packages/web/vendor/aue
 	url = https://github.com/ArknightsDevs/Arknights-Universal-Engine.git
+[submodule "stronghold"]
+	path = packages/web/vendor/stronghold
+	url = https://github.com/sganggs/Stronghold-Protocol.git

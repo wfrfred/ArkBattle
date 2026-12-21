@@ -7,7 +7,7 @@
 在仓库根目录执行以下命令。
 
 ```sh
-git submodule update --init assets/arknights-game-data packages/web/vendor/aue
+git submodule update --init assets/arknights-game-data packages/web/vendor/aue packages/web/vendor/stronghold
 npm ci
 npm run dev
 ```

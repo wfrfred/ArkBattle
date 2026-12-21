@@ -1,17 +1,15 @@
-import * as THREE from "three";
-import { FxInstance, rootAlong, rootAt, type Root } from "@aue/fx";
+import { Effect } from "@stronghold/effect";
+import type * as THREE from "three";
 import type { BoardScene, EffectBurst, UnitAnchor, WorldCoord } from "../scene/index.js";
 import type { EffectRenderer, ProjectilePose, UnitMounts } from "../stage/index.js";
-import { supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "../stage/space.js";
-import { FxAssets, type FxPreload } from "./assets.js";
-import { effectRoot } from "./placement.js";
-
-export interface FxRendererOptions {
-    readonly resourceBaseUrl: string;
-}
+import { supportLift, supportTileKeys, unitVisualBaseY } from "../stage/space.js";
+import { FxAssets } from "./assets.js";
+import { FxFrame } from "./frame.js";
+import type { FxPreload, FxRendererOptions } from "./options.js";
+import { effectRoot, groundRoot, projectileRoot, type Placement } from "./placement.js";
 
 interface PendingBurst extends EffectBurst {
-    readonly root?: Root;
+    readonly root?: Placement;
 }
 
 interface ActiveBurst extends Pick<EffectBurst, "sequence" | "source" | "key"> {
@@ -20,83 +18,34 @@ interface ActiveBurst extends Pick<EffectBurst, "sequence" | "source" | "key"> {
 
 interface Playback {
     readonly id: string;
+    readonly terrain: boolean;
     burst?: ActiveBurst;
     startedAtSeconds?: number;
-    instance: FxInstance | null;
+    instance: Effect | null;
+    started: boolean;
     drawn: boolean;
-    dirty: boolean;
 }
 
 const MAX_WAIT_SECONDS = 0.2;
-const STEP_SECONDS = 1 / 30;
-const MAX_CATCH_UP_STEPS = 120;
 
-function move(entry: Playback, instance: FxInstance, root: Root): void {
-    const previous = instance.R;
-    entry.dirty ||=
-        root.o.some((v, i) => v !== previous.o[i]) ||
-        root.ex.some((v, i) => v !== previous.ex[i]) ||
-        root.ey.some((v, i) => v !== previous.ey[i]) ||
-        root.ez.some((v, i) => v !== previous.ez[i]);
-    instance.R = root;
-}
-
-function cameraAxes(camera: THREE.Camera) {
-    const elements = camera.matrixWorld.elements;
-    return {
-        right: elements.slice(0, 3),
-        up: elements.slice(4, 7),
-        view: elements.slice(8, 11).map((value) => -value),
-    };
-}
-
-function finished(instance: FxInstance): boolean {
-    const { done, stopped } = instance;
-    if (!done || stopped) {
-        return done;
-    }
-    // AUE considers a particle-only effect finished during the hidden part of a looping clip.
-    return !instance.sysAt.some((system) => {
-        const animation = system?.p.an;
-        return animation?.loop && animation.on?.includes(0);
-    });
-}
-
-function advance(instance: FxInstance, dt: number): void {
-    // AUE samples emission at the start of each step, including the initial zero-time step.
-    const steps = Math.min(MAX_CATCH_UP_STEPS, Math.max(1, Math.ceil(dt / STEP_SECONDS)));
-    let elapsed = 0;
-    for (let i = 1; i <= steps; i++) {
-        const next = dt * (i / steps);
-        step(instance, next - elapsed);
-        elapsed = next;
-    }
-}
-
-function step(instance: FxInstance, dt: number): void {
-    instance.step(dt);
-    // Pinned AUE keeps burst keys from every completed loop. Only the current loop can fire again.
-    for (const system of instance.sysAt) {
-        if (!system?.p.loop || !system.fired.size) {
-            continue;
-        }
-        const cycle = Math.floor(system.t / Math.max(0.01, system.p.dur));
-        if (!system.fired.values().next().value?.startsWith(`${cycle}:`)) {
-            system.fired.clear();
-        }
+function position(instance: Effect, root: Placement): void {
+    if (root.mirror !== undefined && instance.def.rotY >= 0) {
+        instance.place({ ...root, mirror: false, flipY: root.mirror });
+    } else {
+        instance.place(root);
     }
 }
 
 export class FxRenderer implements EffectRenderer {
-    readonly group = new THREE.Group();
+    private readonly frame = new FxFrame();
     readonly drawnBodies = new Set<string>();
     private readonly assets: FxAssets;
-    private readonly live = new Map<FxInstance, Playback>();
+    private readonly live = new Map<Effect, Playback>();
     private readonly failed = new Set<string>();
     private attached = new Map<string, Playback>();
     private pending: PendingBurst[] = [];
     private lastSequence = -1;
-    private readonly cameraMatrix = new THREE.Matrix4();
+    private seed = 0;
     private revision = 0;
     private time: number | null = null;
 
@@ -120,6 +69,10 @@ export class FxRenderer implements EffectRenderer {
         mounts?: UnitMounts,
     ): ReadonlySet<string> {
         const { revision, timeSeconds: time } = scene;
+        if (this.frame.disabled) {
+            this.clear();
+            return new Set();
+        }
         if (revision !== this.revision) {
             this.clear();
         }
@@ -132,14 +85,8 @@ export class FxRenderer implements EffectRenderer {
             const id = this.assets.lookup("tiles", tile.terrain);
             if (id) {
                 const position: WorldCoord = [tile.col, tile.row];
-                const origin = worldToThree(position, surfaceHeightAt(position));
-                this.attach(
-                    next,
-                    `tile:${tile.col},${tile.row}`,
-                    id,
-                    "loop",
-                    rootAt(origin.toArray(), 1),
-                );
+                const origin = groundRoot(position, surfaceHeightAt(position));
+                this.attach(next, `tile:${tile.col},${tile.row}`, id, "loop", origin);
             }
         }
         let supports: Set<string> | undefined;
@@ -151,8 +98,7 @@ export class FxRenderer implements EffectRenderer {
             return effectRoot(unit, mount, baseY, surfaceY, camera, mounts);
         };
         const claimed = new Set<string>();
-        const ground = (position: WorldCoord) =>
-            rootAt(worldToThree(position, surfaceHeightAt(position)).toArray(), 1);
+        const ground = (position: WorldCoord) => groundRoot(position, surfaceHeightAt(position));
         for (const shot of scene.projectiles) {
             const { area, key, kind } = shot;
             if (area) {
@@ -202,13 +148,12 @@ export class FxRenderer implements EffectRenderer {
             if (id === null) {
                 claimed.add(shot.key);
             } else if (id) {
-                const direction = [Math.cos(shot.heading), 0, -Math.sin(shot.heading)];
                 this.attach(
                     next,
                     `trail:${shot.key}`,
                     id,
                     "trail",
-                    rootAlong(shot.position.toArray(), direction),
+                    projectileRoot(shot.position, shot.heading),
                 );
             }
         }
@@ -233,64 +178,52 @@ export class FxRenderer implements EffectRenderer {
                 continue;
             }
             if (key.startsWith("trail:")) {
-                instance.stop();
-                entry.dirty = true;
-            } else if (this.live.delete(instance)) {
-                this.group.remove(instance.group);
-                instance.dispose();
+                instance.stop({ hit: true });
+            } else {
+                this.live.delete(instance);
             }
         }
         this.attached = next;
         this.bursts(scene, ground, place);
 
-        const axes = cameraAxes(camera);
-        const cameraMoved = !this.cameraMatrix.equals(camera.matrixWorld);
-        this.cameraMatrix.copy(camera.matrixWorld);
+        this.frame.begin(camera, time);
         let owners: Map<string, UnitAnchor> | undefined;
         for (const [instance, entry] of this.live) {
             if (entry.burst && scene.stoppedBursts?.includes(entry.burst.sequence)) {
                 instance.stop();
-                entry.dirty = true;
             }
             const follow = entry.burst?.follow;
-            if (follow && entry.drawn && !instance.stopped) {
+            if (follow && entry.started && instance.state === "play") {
                 owners ??= new Map(
                     scene.units.filter((unit) => unit.present).map((unit) => [unit.key, unit]),
                 );
                 const owner = owners.get(follow.unit);
                 if (owner) {
-                    move(entry, instance, place(owner, follow.mount));
+                    position(instance, place(owner, follow.mount));
                 }
-            }
-            if (!entry.dirty && dt === 0 && !cameraMoved) {
-                continue;
             }
             try {
-                if (!entry.drawn || dt > 0) {
-                    const elapsed =
-                        entry.startedAtSeconds === undefined
-                            ? 0
-                            : Math.max(0, time - entry.startedAtSeconds);
-                    advance(instance, entry.drawn ? dt : elapsed);
-                }
-                if (!finished(instance)) {
-                    instance.draw(axes);
-                    entry.drawn = true;
-                    entry.dirty = false;
+                const elapsed =
+                    entry.startedAtSeconds === undefined
+                        ? 0
+                        : Math.max(0, time - entry.startedAtSeconds);
+                instance.update(entry.started ? dt : elapsed);
+                entry.started = true;
+                if (!instance.done) {
+                    entry.drawn = this.frame.collect(instance, entry.terrain);
                     continue;
                 }
             } catch {
                 this.failed.add(entry.id);
             }
-            this.group.remove(instance.group);
-            instance.dispose();
+            entry.drawn = false;
             entry.instance = null;
             this.live.delete(instance);
         }
 
         this.drawnBodies.clear();
         for (const unit of scene.units) {
-            if (unit.bodyEffect && next.get(`body:${unit.key}`)?.instance) {
+            if (unit.bodyEffect && next.get(`body:${unit.key}`)?.drawn) {
                 this.drawnBodies.add(unit.key);
             }
         }
@@ -302,10 +235,18 @@ export class FxRenderer implements EffectRenderer {
         return claimed;
     }
 
+    get hasGround(): boolean {
+        return this.frame.ground.length > 0;
+    }
+
+    draw(renderer: THREE.WebGLRenderer, layer: "ground" | "over"): void {
+        this.frame.draw(renderer, layer, this.assets);
+    }
+
     private bursts(
         scene: BoardScene,
-        ground: (position: WorldCoord) => Root,
-        place: (unit: UnitAnchor, mount: EffectBurst["mount"]) => Root,
+        ground: (position: WorldCoord) => Placement,
+        place: (unit: UnitAnchor, mount: EffectBurst["mount"]) => Placement,
     ): void {
         const waiting: PendingBurst[] = [];
         const deliver = (burst: PendingBurst) => {
@@ -327,7 +268,7 @@ export class FxRenderer implements EffectRenderer {
             for (const id of ids) {
                 const binding = start ? this.assets.projectileMount(id) : undefined;
                 const mount = binding ?? burst.mount;
-                let root: Root;
+                let root: Placement;
                 if (anchor && binding) {
                     root = place(anchor, binding);
                 } else {
@@ -367,7 +308,7 @@ export class FxRenderer implements EffectRenderer {
         key: string,
         id: string,
         kind: "loop" | "trail",
-        root: Root,
+        root: Placement,
         startedAtSeconds?: number,
     ): void {
         if (next.has(key)) {
@@ -377,12 +318,12 @@ export class FxRenderer implements EffectRenderer {
         if (entry?.id === id && (entry.instance || kind === "loop")) {
             // A finite attachment can finish before its owner releases the key.
             if (entry.instance) {
-                move(entry, entry.instance, root);
+                position(entry.instance, root);
             }
             next.set(key, entry);
             return;
         }
-        const playback = this.play(id, kind, root, key.startsWith("tile:") ? -3 : 10);
+        const playback = this.play(id, kind, root, key.startsWith("tile:"));
         if (playback) {
             if (startedAtSeconds !== undefined) {
                 playback.startedAtSeconds = startedAtSeconds;
@@ -394,8 +335,8 @@ export class FxRenderer implements EffectRenderer {
     private play(
         id: string,
         kind: "loop" | "trail" | "hit",
-        root: Root,
-        order = 10,
+        root: Placement,
+        terrain = false,
     ): Playback | null | undefined {
         if (this.failed.has(id)) {
             return null;
@@ -405,14 +346,24 @@ export class FxRenderer implements EffectRenderer {
             return prefab;
         }
         try {
-            const instance = new FxInstance(prefab.effect, root, {
-                kind,
-                order,
-                tex: prefab.textures,
-            });
-            const entry = { id, instance, drawn: false, dirty: true };
+            const instance = new Effect(prefab, { lib: this.assets, seed: ++this.seed });
+            position(instance, root);
+            if (root.scale !== undefined) {
+                for (let i = 7; i < 10; i++) {
+                    instance.loc[i] = instance.loc[i]! * root.scale;
+                }
+            }
+            // Transient events have no owner to stop a looping emitter.
+            if (kind === "hit") {
+                const duration = prefab.stats.duration ?? 0;
+                instance.ttl = prefab.isLoop
+                    ? 8
+                    : duration > 0
+                      ? Math.min(8, duration + prefab.delayToPlay + 0.5)
+                      : 4;
+            }
+            const entry = { id, instance, terrain, started: false, drawn: false };
             this.live.set(instance, entry);
-            this.group.add(instance.group);
             return entry;
         } catch {
             this.failed.add(id);
@@ -422,10 +373,7 @@ export class FxRenderer implements EffectRenderer {
 
     private clear(): void {
         this.time = null;
-        for (const instance of this.live.keys()) {
-            instance.dispose();
-        }
-        this.group.clear();
+        this.seed = 0;
         this.live.clear();
         this.attached.clear();
         this.drawnBodies.clear();
@@ -435,6 +383,7 @@ export class FxRenderer implements EffectRenderer {
 
     dispose(): void {
         this.clear();
+        this.frame.dispose();
         this.assets.dispose();
     }
 }
