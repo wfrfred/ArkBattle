@@ -215,7 +215,7 @@
 | [红丝绒](../../../packages/battle/src/content/enemies/act43side/) | [心虚设计师](act43side/guilty-designer.md) | `enemy_10097_crshd` | 悬赏 |
 | [红丝绒](../../../packages/battle/src/content/enemies/act43side/) | [主角阵营角色](act43side/protagonist.md) | `enemy_10098_crhro` | 悬赏 |
 | [红丝绒](../../../packages/battle/src/content/enemies/act43side/) | [反派阵营角色](act43side/villain.md) | `enemy_10099_crvln` | 悬赏 |
-| [岁的界园志异](../../../packages/battle/src/content/enemies/rogue-5/) | [矩兽](rogue-5/ju-beast.md) | `enemy_2124_dyjsfg` | `rogue5_b-7` 波次出兵 |
+| [岁的界园志异](../../../packages/battle/src/content/enemies/rogue-5/) | [矩兽](rogue-5/ju-beast.md) | `enemy_2124_dyjsfg` | `rogue5_b-7`、h07_11 波次出兵 |
 | [墟](../../../packages/battle/src/content/enemies/act44side/) | [冒失的小弟](act44side/reckless-underling.md) | `enemy_10112_ymgds` | 悬赏 |
 | [墟](../../../packages/battle/src/content/enemies/act44side/) | [水遁忍者](act44side/water-ninja.md) | `enemy_10116_ymgtop` | 悬赏 |
 | [墟](../../../packages/battle/src/content/enemies/act44side/) | [澪](act44side/mio.md) | `enemy_10118_ymgprc` | 悬赏 |
@@ -240,9 +240,12 @@
 | [人们，我们](../../../packages/battle/src/content/enemies/act51side/) | [搏命养家者](act51side/desperate-breadwinner.md) | `enemy_10196_ubba` | 悬赏 |
 | [沉沦者的黑流树海](../../../packages/battle/src/content/enemies/rogue-6/) | [聆风猎手](rogue-6/wind-listener.md) | `enemy_2135_shkrbt` | 悬赏 |
 | [直到大地变成一颗酸橙](../../../packages/battle/src/content/enemies/act53side/) | [炫目刀技厨师](act53side/dazzling-chef.md) | `enemy_10229_agactr_2` | 悬赏 |
+| [追迹日落以西](../../../packages/battle/src/content/enemies/act37side/) | [阿利斯泰尔，帝国余晖](act37side/alistair.md) | `enemy_9032_aclionk` | h07_06、h07_06_s |
+| [探索者的银凇止境](../../../packages/battle/src/content/enemies/rogue-3/) | [“萨米的意志”](rogue-3/will-of-sami.md) | `enemy_9033_acdeer` | h07_07、h07_07_s |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [萨卡兹子裔寄生者](act3autochess/sarkaz-bloodline-parasite.md) | `enemy_9030_acpara` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜波](act3autochess/simulated-mirror-wave.md) | `enemy_9031_acrefd` | 随队 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：影役](act3autochess/simulated-shadow.md) | `enemy_9034_acblk` | 特殊敌候选 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：鳍](act3autochess/simulated-fin.md) | `enemy_9037_aceel`、`enemy_9037_aceel_2` | h07_10、h08_06 及各自 _s 版 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜眼](act3autochess/mirror-eye.md) | `enemy_9039_acrefm` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：丛生](act3autochess/simulated-thicket.md) | `enemy_9040_accrit` | h08_05 等波次、特殊敌候选 |
 
@@ -334,7 +337,9 @@
 
 两张昆图斯原图均按 `dslily_dstnta` 分支顺序激活四个预置别名，七个阶段依次激活 1、1、1、1、2、2、4 次。两关都将物种爆发的初冷与续冷覆写为 999 秒。见[隐藏预置激活](../../architecture/level.md#隐藏预置激活)及[关卡验收](../../../packages/battle/test/content/level/create.test.js)。
 
-`h07_06` 与 `h07_06_s` 仅在 `enemyDbRefs` 引用三件装备，不能据此增加出兵动作。当前覆盖装备入场后的拾取与持有，阿利斯泰尔本体及其投放程序另计。
+`h07_06` 与 `h07_06_s` 仅在 `enemyDbRefs` 引用三件装备，不能据此增加出兵动作。[阿利斯泰尔](act37side/alistair.md)在战斗中投放[装备](act37side/londinium-equipment.md)。
+
+[沙盒首领战](../../../apps/sandbox/README.md#首领回合)使用终极模拟的生命上限。其余属性和技能保留关卡覆写。矩兽与两版鳍的右路由关卡分支出兵，左右两体的生命联动由沙盒处理。单独构造这些敌人时各自结算。
 
 另在 47 张非教学原图上选择特殊攻击及多能力敌人的 319 个波次动作，并分别显式触发 32 个 `boss_escaped_walk` 分支入口。共观察到 1,055 次出生，覆盖 11 个 ID，均与选定入口的数量及运动模式一致。分支按测试显式触发，未运行首领。
 
