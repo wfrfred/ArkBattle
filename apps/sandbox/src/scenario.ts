@@ -257,6 +257,7 @@ export async function configureScenario(
     const ids = presentationIds(plan, field.initialUnits);
     const presentation = await loadSandboxPresentation([...ids, ...plan.additionalUnitIds]);
     const labels: Record<string, string> = {
+        enemy_9016_acstmr: "刺胄之弹",
         trap_039_dstnta: "子代",
         trap_185_vtlntw: "黄金回响",
         trap_1105_accrate: "阻隔工事",

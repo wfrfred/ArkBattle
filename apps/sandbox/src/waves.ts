@@ -26,6 +26,9 @@ export function compatible(template: Template, group: EnemyGroup): boolean {
 export function routeLabel(route: Route, index: number): string {
     const { startPosition, destination, checkpoints } = route.plan;
     const kind = route.mode === "WALK" ? "地面" : "飞行";
+    if (!destination && !checkpoints.length) {
+        return `停靠位置 #${index}`;
+    }
     if (
         destination?.type === "MOVE" &&
         startPosition[0] === destination.position[0] &&
@@ -82,12 +85,12 @@ export function routeTiles(battle: BattleState, route: Route): TilePosition[] {
     const tiles = new Map<string, TilePosition>();
     for (const points of routeSegments(battle, route)) {
         let [x, y] = points[0]!;
+        tiles.set(`${x},${y}`, [x, y]);
         for (const [toX, toY] of points) {
             const dx = toX - x;
             const dy = toY - y;
             let nextX = Math.abs(dy);
             let nextY = Math.abs(dx);
-            tiles.set(`${x},${y}`, [x, y]);
             while (x !== toX || y !== toY) {
                 const crossX = nextX <= nextY;
                 const crossY = nextY <= nextX;

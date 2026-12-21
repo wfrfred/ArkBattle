@@ -176,3 +176,22 @@ test("round 15 shares each hit once across staggered patrols and nested attacks"
     assert.deepEqual(fins(state).map(unit => unit.vitality.health.hp), [8_194_375, 8_194_375]);
     assert.equal(state.events.filter(event => event.type === "DAMAGE").length, 2);
 });
+
+test("round 15 retains the local String and clears it when the protected Pipe falls", async () => {
+    const { all } = await import("arkbattle/core/unit/index.js");
+    const { step } = await import("arkbattle/core/battle/index.js");
+    const { createRequest, deal } = await import("arkbattle/core/battle/resource/hp/damage/index.js");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const scenario = await createSandboxScenario({ ...sandboxOptions, bossId: "boss_10" });
+    let state = scenario.createInitialState();
+    while (state.tick < 32) state = step(state, []);
+    const pipe = all(state).find(unit => unit.definition.id === "enemy_9021_acduml_2");
+    const string = all(state).find(unit => unit.definition.id === "enemy_9022_acdumm");
+    assert.ok(pipe && string);
+    state = deal(state, createRequest({
+        source: null, attackHit: null, target: pipe.ref, applyWay: "NONE",
+        parameters: { type: "TRUE", attack: { power: 14_079_000 } },
+    })).state;
+    assert.equal(pipe.ref.get(state), undefined);
+    assert.equal(string.ref.get(state), undefined);
+});

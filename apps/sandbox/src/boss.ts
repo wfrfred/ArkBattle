@@ -4,11 +4,35 @@ import { createActivationResolver } from "arkbattle/content/level/activation.js"
 import { createField } from "arkbattle/content/level/create.js";
 import { parseRouteDefinition } from "arkbattle/content/level/route.js";
 import { compileSpawnSchedule } from "arkbattle/content/level/schedule.js";
-import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
+import { targetApplied } from "arkbattle/core/battle/resource/hp/damage/index.js";
+import type { Spawn, UnitDefinition } from "arkbattle/core/battle/schedule/index.js";
+import { isUndead } from "arkbattle/core/effects/protection/index.js";
+import { remove } from "arkbattle/core/unit/index.js";
 import { denseArray } from "arkbattle/data/json.js";
 import { pairedBoss, pairBranch, startPair } from "./boss-pair.js";
 import type { OperatorEntry } from "./operators.js";
 import type { BattlePlan } from "./scenario.js";
+
+function singleBoss(definition: UnitDefinition): UnitDefinition {
+    // Local training confirms defeat at the boss's last protected hit point.
+    const hooks = definition.hooks.set(targetApplied, {
+        id: "sandbox/boss-defeat",
+        priority: 0,
+        invoke(battle, { request }) {
+            const target = request.target;
+            const owner = target.get(battle);
+            if (
+                owner?.lifecycle === "ACTIVE" &&
+                owner.vitality.health.hp === 1 &&
+                isUndead(battle, target)
+            ) {
+                battle = remove(battle, target, { reason: "DEATH", killer: null });
+            }
+            return { state: battle, value: undefined };
+        },
+    });
+    return { ...definition, hooks };
+}
 
 export async function prepareBoss(
     id: string,
@@ -45,12 +69,16 @@ export async function prepareBoss(
         { actions, branches },
         (reference) => {
             const enemy = resolveEnemy(reference);
-            return paired && reference.id === stage.enemyId
-                ? { ...enemy, definition: pairedBoss(enemy.definition, stage.maxHp) }
-                : enemy;
+            if (reference.id !== stage.enemyId) {
+                return enemy;
+            }
+            const definition = paired
+                ? pairedBoss(enemy.definition, stage.maxHp)
+                : singleBoss(enemy.definition);
+            return { ...enemy, definition };
         },
         battleSeed,
-        (raw) => routes.get(raw)!,
+        (raw) => routes.get(raw) ?? parseRouteDefinition(raw),
         createActivationResolver(level, sources.tables),
     );
     const entries = [

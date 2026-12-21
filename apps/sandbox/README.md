@@ -41,16 +41,24 @@ npm run dev
 
 | 回合 | 首领 | 模板 | 生命上限 | 战场行为 |
 | --- | --- | --- | ---: | --- |
+| 14 | [假想敌：胄](../../docs/content/enemies/act1autochess/simulated-armor.md) | h07_01 | 6,501,000 | 发射可击落的追踪弹，召唤妖怪 |
+| 14 | [假想敌：铳](../../docs/content/enemies/act1autochess/simulated-hunter.md) | h07_02 | 3,037,500 | 两侧巡逻，连续射击加速 |
+| 14 | [假想敌：管](../../docs/content/enemies/act1autochess/simulated-pipe.md) | h07_03 | 6,615,000 | 召唤余音，三连射 |
 | 14 | [盐风主教昆图斯](../../docs/content/enemies/act18d3/quintus.md) | h07_04 | 6,555,000 | 原地召唤[子代](../../docs/content/devices/tentacle.md) |
 | 14 | [阿利斯泰尔，帝国余晖](../../docs/content/enemies/act37side/alistair.md) | h07_06 | 5,827,500 | 投放及回收装备 |
 | 14 | [“萨米的意志”](../../docs/content/enemies/rogue-3/will-of-sami.md) | h07_07 | 6,666,000 | 按列攻击，套索束缚 |
 | 14 | [假想敌：鳍](../../docs/content/enemies/act3autochess/simulated-fin.md) | h07_10 | 3,465,000 | 两侧巡逻，受阻破盾 |
 | 14 | [矩兽](../../docs/content/enemies/rogue-5/ju-beast.md) | h07_11 | 2,486,250 | 两侧巡逻，受阻发动范围攻击 |
+| 15 | [假想敌：胄（强化）](../../docs/content/enemies/act1autochess/armor-hand.md) | h08_01 | 10,773,000 | 剑锤交替出击，受伤传给首领 |
+| 15 | [假想敌：铳（强化）](../../docs/content/enemies/act1autochess/hunter-spring.md) | h08_02 | 8,073,000 | 双铳与三簧连线、追逐 |
+| 15 | [假想敌：管（强化）](../../docs/content/enemies/act1autochess/simulated-pipe.md) | h08_03 | 14,079,000 | 管与弦分别召唤两种形态的余音 |
 | 15 | [假想敌：鳍（强化）](../../docs/content/enemies/act3autochess/simulated-fin.md) | h08_06 | 8,196,875 | 两侧巡逻，连锁攻击及落雷 |
 
 同一张地图的 `sub_01` 提供普通战区，`sub_03` 提供双人战区。后者保留原表列 2–18、行 1–6（左下角起算）的地形与预置，背包格按禁区处理。左右地形取自原图，工事与射击台按该子图独立登记。切换战区时保留左侧合法站位和朝向，自动布阵只使用左侧。仍由一个玩家控制一队干员，手动调整可以使用两侧合法格。
 
 [首领波次](src/boss.ts)沿用原表出兵与路线。小怪经传送口换边，预览在传送处断开。首领不能走入蓝门，巡逻只预览实际往返路段。沙盒保留回放和步进，不在 120 秒自动结算。
+
+[首领模板](sandbox-prepare.mjs)的 `local` 动作全部保留，出兵时间沿用关卡延迟和间隔。移动方式取关卡覆写后的敌人资料，圣杯、剑和锤按飞行处理。剑与锤只预览停靠点，发射时才确定落点。两版胄和强化管受到致命伤害时会保留 1 点生命，沙盒按[训练规则](../../docs/research/cases/115-unit-hud.md#巨型首领与卫戍战斗条)使其退场。
 
 [双体首领](src/boss-pair.ts)按同组两席启动一次 `boss_battle_multi_player`。右侧没有自动布阵，仍有第二只首领。第 15 回合右鳍在 0.1 秒出生，左鳍在 1 秒出生。预览包含分支，战斗进度只统计主波次。两体均有完整生命上限，后出生的一体补齐此前受到的伤害。沙盒用 HP 调整即时同步每次伤害后的剩余生命，避免再次触发受击。顶部共用一条进度，不模拟网络同步、其他战场的伤害或局外强化。
 

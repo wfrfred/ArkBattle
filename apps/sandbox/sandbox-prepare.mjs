@@ -155,7 +155,36 @@ function parameters(database, ids, attr, c) {
 
 const encounters = new Map([
     ["enemy_2124_dyjsfg", { note: "矩兽受阻时会立即发动范围攻击。" }],
-    ["enemy_1521_dslily", { note: "首领会在中央区域召唤子代。" }],
+    ["enemy_1521_dslily", { note: "首领会在中央区域召唤子代。", branches: ["dslily_dstnta"] }],
+    [
+        "enemy_9013_acstmk",
+        {
+            note: "击落刺胄之弹可阻止落点范围内的晕眩。",
+            branches: ["boss_summon_enemy"],
+            summons: ["enemy_9016_acstmr"],
+        },
+    ],
+    [
+        "enemy_9013_acstmk_2",
+        {
+            note: "剑与锤会飞向攻击力最低的干员，可在飞行途中击落。",
+            branches: [
+                "boss_summon_enemy",
+                "left_hand_blink",
+                "right_hand_blink",
+                "left_hand_origin",
+                "right_hand_origin",
+            ],
+            summons: ["enemy_9016_acstmr"],
+        },
+    ],
+    ["enemy_9017_achunt", { note: "铳连续攻击同一目标时攻速逐步提升。" }],
+    ["enemy_9017_achunt_2", { note: "三种碎铳之簧分别携带法术盾、元素盾和频次盾。" }],
+    [
+        "enemy_9021_acduml",
+        { note: "首领生命降至一半以下后会加快召唤余音。", branches: ["summon_enemy"] },
+    ],
+    ["enemy_9021_acduml_2", { note: "管与弦会召唤不同形态的余音。", branches: ["summon_enemy"] }],
     [
         "enemy_9032_aclionk",
         {
@@ -173,7 +202,7 @@ const encounters = new Map([
     ["enemy_9037_aceel_2", { note: "强化的鳍会连锁攻击，聚集站位容易遭受落雷。" }],
 ]);
 
-function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter) {
+function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter, database) {
     assert(Number.isSafeInteger(maxHp) && maxHp > 0);
     const boss = raw.enemyDbRefs.find((ref) => ref.id === enemyId);
     boss.overwrittenData ??= {};
@@ -184,9 +213,21 @@ function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter) {
     assert(raw.waves.length === 1 && wave.fragments.length === 1);
     assert(wave.preDelay === 0 && fragment.preDelay === 0);
     function spawn(action, id, routeOffset) {
-        const { key, routeIndex, count, interval, preDelay } = action;
+        // The boss template's local pack supplies companions together, outside wave selection.
+        if (action.randomSpawnGroupKey === "local") {
+            action.randomSpawnGroupKey = null;
+            action.randomSpawnGroupPackKey = null;
+        }
         assert(action.actionType === "SPAWN" && !action.randomSpawnGroupKey);
-        const { level } = raw.enemyDbRefs.find((ref) => ref.id === key);
+        const { key, routeIndex, count, interval, preDelay } = action;
+        const { level, overwrittenData } = raw.enemyDbRefs.find((ref) => ref.id === key);
+        const { fields } = selectEnemyData(database.get(key), level, overwrittenData);
+        const route = (routeOffset === 0 ? raw.routes : raw.extraRoutes)[routeIndex];
+        route.motionMode = fields.motion ?? route.motionMode;
+        if (key === "enemy_9014_acstma" || key === "enemy_9015_acstmb") {
+            // Docked hands only acquire a destination when launched.
+            route.endPosition = null;
+        }
         return {
             id,
             enemyId: key,
@@ -198,11 +239,10 @@ function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter) {
         };
     }
     const rows = fragment.actions.map((action, index) => spawn(action, index, 0));
-    const branches = ["dslily_dstnta", "boss_battle_multi_player"].filter(
-        (key) => raw.branches[key],
-    );
+    const branches = [...(encounter.branches ?? [])];
     const pair = raw.branches.boss_battle_multi_player;
     if (pair) {
+        branches.push("boss_battle_multi_player");
         const [phase] = pair.phases;
         const [action] = phase.actions;
         assert(
@@ -265,7 +305,9 @@ export async function prepareSandbox(excel, source, database) {
             const raw = await read(levelId);
             const maxHp = season.bossInfoDict[id].bloodDataDict[mode];
             const label = selectEnemyData(database.get(enemyId), 0).fields.name;
-            bosses.push(prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter));
+            bosses.push(
+                prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter, database),
+            );
             levels.set(id, prepareLevel(raw, { tables: source, tileDeploymentPrefabs: [] }));
         }
     }
