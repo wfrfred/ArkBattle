@@ -54,8 +54,15 @@ function compileUnit(unit, animation, select) {
         });
     }
 
-    function skillAuras(ability) {
+    function sustainedEffects(ability, wrapped = false) {
         const effects = (ability.effects ?? []).flatMap((row) => {
+            if (
+                row.component === "BuffDuringSkill" ||
+                (row.component === "ActiveBuffAbility" && !row.hasSelector) ||
+                (row.component === "PassiveBuffAbility" && wrapped)
+            ) {
+                return ownerBuffs(row, "_buffs");
+            }
             if (!row.component?.endsWith("AuraAbility")) return [];
             // Aura effects and passive buffs belong to the caster. _buffs belong to recipients.
             return [
@@ -63,9 +70,10 @@ function compileUnit(unit, animation, select) {
                 ...ownerBuffs(row, "_passiveBuffs"),
             ];
         });
-        if (ability.group === "ActiveAbilityWrapper" || ability.group === "AbilityParallelGroup") {
+        const wrapper = ability.group === "ActiveAbilityWrapper";
+        if (wrapper || ability.group === "AbilityParallelGroup") {
             for (const child of ability.children) {
-                if (!child.trigger) effects.push(...skillAuras(child));
+                if (!child.trigger) effects.push(...sustainedEffects(child, wrapped || wrapper));
             }
         }
         return effects;
@@ -75,13 +83,7 @@ function compileUnit(unit, animation, select) {
         const pose = animation?.poses?.skills?.[id];
         const program = animation?.animations?.skills?.[id];
         const replacement = program?.attack !== undefined;
-        const sustained = skillAuras(data);
-        if (id.startsWith("skcom_")) {
-            for (const row of data.effects ?? []) {
-                if (row.component === "ActiveBuffAbility")
-                    sustained.push(...ownerBuffs(row, "_buffs"));
-            }
-        }
+        const sustained = sustainedEffects(data);
         return compact({
             pose: pose && compact(pose),
             attack: replacement ? (cast(data) ?? []) : undefined,

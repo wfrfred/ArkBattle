@@ -169,7 +169,9 @@ python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingA
 
 模式的 `default` 缺省为 `Default`。`cast`、`hit` 和 `attach` 分别保留来源端、命中端和附着配置。方向数组 `slots` 中的空位有意义。维伊蓄力时的起手和出手分属 `ON_CAST_START` 与 `ON_SPELL_ON`。蓝毒 S2 的 `common_hit_01` 由 `projectile_bluep.onHit` 提供。
 
-[构建脚本](build/fx-bindings.mjs)按单位筛选本地素材包可提供的来源特效，借助 Spine 绑定区分技能形态和替换攻击。运行时按单位 ID 加载 `UnitEffectBinding`，按模式、行动 ID 或变体选取起手与释放特效。持续特效支持技能期间的自身光环和公共技能直接施加的自身增益。例如铃兰 S3 同时挂载枪口、脚下和地面范围三层。播放这些特效可以独立于 Spine 渲染器。
+[构建脚本](build/fx-bindings.mjs)按单位筛选本地素材包可提供的来源特效，借助 Spine 绑定区分技能形态和替换攻击。运行时按单位 ID 加载 `UnitEffectBinding`，按模式、行动 ID 或变体选取起手与释放特效。例如铃兰 S3 同时挂载枪口、脚下和地面范围三层。播放这些特效可以独立于 Spine 渲染器。
+
+无选择器的 `ActiveBuffAbility`、`BuffDuringSkill` 及主动技能包装内的 `PassiveBuffAbility` 可以直接提供自身增益特效。投影按技能激活期挂载直接配置的 `overrideEffectKey`，不逐项还原原生 Buff 的独立计时。[提取器](tools/fx/units.py)将 `ActiveBuffAbility` 的非空选择器记录为 `hasSelector`。例如老鲤 S3 的范围挂在自身，莎草 S2 选出的目标需要独立的挂载依据。
 
 技能根节点、`ActiveAbilityWrapper` 和 `AbilityParallelGroup` 中无条件启用的光环会在技能期间挂载自身特效。光环的 `_effects` 和 `_passiveBuffs` 作用于施法者，`_buffs` 随接触目标生效。例如塞雷娅 S3 的范围与自身特效随技能启停，敌人身上的减益不挂在塞雷娅身上。分阶段光环和具有独立期限的场地需要单独确定启停时点。
 

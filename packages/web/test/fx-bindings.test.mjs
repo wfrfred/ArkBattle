@@ -33,6 +33,12 @@ test("a shared skill keeps the buff prefab selected by each operator", () => {
     assert.deepEqual(defense("char_325_bison"), ["common_ignite_defense"]);
 });
 
+test("a skill-wide buff follows its caster only when the ability has no target selector", () => {
+    const effects = (id, skill) => resolveEffects(id)?.skills?.[skill]?.sustained?.map(e => e.prefab) ?? [];
+    assert.ok(effects("char_322_lmlee", "skchr_lmlee_3").includes("lmlee_skill_03_range"));
+    assert.deepEqual(effects("char_4139_papyrs", "skchr_papyrs_2"), []);
+});
+
 test("Calcification binds the field and caster effects without putting the enemy debuff on Saria", () => {
     const skill = resolveEffects("char_202_demkni").skills.skchr_demkni_3;
     assert.deepEqual(skill.sustained.map(effect => [effect.prefab, effect.mount.spawn]), [

@@ -10155,7 +10155,8 @@
                                 "source": "overrideEffectKey",
                                 "prefab": "thorns_skill_02_buff"
                             }
-                        ]
+                        ],
+                        "hasSelector": true
                     }
                 ],
                 "nodes": [
@@ -10313,7 +10314,8 @@
                                 "source": "overrideEffectKey",
                                 "prefab": "swire_skill_01_range"
                             }
-                        ]
+                        ],
+                        "hasSelector": true
                     }
                 ]
             },
@@ -17469,7 +17471,8 @@
                                 "source": "overrideEffectKey",
                                 "prefab": "bgsnow_skill_01_buff_01"
                             }
-                        ]
+                        ],
+                        "hasSelector": true
                     }
                 ]
             },
@@ -21533,7 +21536,8 @@
                                 "source": "overrideEffectKey",
                                 "prefab": "papyrs_skill2_buff_01"
                             }
-                        ]
+                        ],
+                        "hasSelector": true
                     }
                 ]
             }

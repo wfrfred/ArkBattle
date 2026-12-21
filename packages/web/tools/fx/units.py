@@ -51,6 +51,8 @@ def _effects(row, resources):
     result = _projectiles(data, resources)
     result.update(extra_effects(component, data, resources))
     result.update(buff_effects(data, resources))
+    if component == "ActiveBuffAbility" and result.get("buffs") and data["_selector"]["m_PathID"]:
+        result["hasSelector"] = True
     if result:
         return {"component": component, **result}
 
