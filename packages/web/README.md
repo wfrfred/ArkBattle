@@ -171,6 +171,8 @@ python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingA
 
 [构建脚本](build/fx-bindings.mjs)按单位筛选本地素材包可提供的来源特效，借助 Spine 绑定区分技能形态和替换攻击。运行时按单位 ID 加载 `UnitEffectBinding`，按模式、行动 ID 或变体选取起手与释放特效。持续特效支持技能期间的自身光环和公共技能直接施加的自身增益。例如铃兰 S3 同时挂载枪口、脚下和地面范围三层。播放这些特效可以独立于 Spine 渲染器。
 
+技能根节点、`ActiveAbilityWrapper` 和 `AbilityParallelGroup` 中无条件启用的光环会在技能期间挂载自身特效。光环的 `_effects` 和 `_passiveBuffs` 作用于施法者，`_buffs` 随接触目标生效。例如塞雷娅 S3 的范围与自身特效随技能启停，敌人身上的减益不挂在塞雷娅身上。分阶段光环和具有独立期限的场地需要单独确定启停时点。
+
 Buff 和嵌套动作保留来源字段、事件键与动作路径。依赖黑板参数、方向槽、`children` 条件分支、目标状态或独立 `nodes` 的配置仍需对应业务事实。没有明确行动释放事件时，不推测 `ON_SPELL_ON` 的时点。弹道及命中沿用现有清单，避免重复播放。
 
 ## 弹道与可选特效

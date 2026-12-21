@@ -46,32 +46,42 @@ function compileUnit(unit, animation, select) {
         });
     }
 
-    function ownerBuffs(rows, component, field) {
-        return (rows ?? []).flatMap((row) => {
-            if (row.component !== component) return [];
-            return (row.buffs ?? []).flatMap((buff) => {
-                if (buff.source !== "overrideEffectKey" || !buff.field.startsWith(field + "["))
-                    return [];
-                const effect = select(buff.prefab);
-                return effect ? [effect] : [];
-            });
+    function ownerBuffs(row, field) {
+        return (row.buffs ?? []).flatMap((buff) => {
+            if (buff.source !== "overrideEffectKey" || !buff.field.startsWith(field + "["))
+                return [];
+            return select(buff.prefab) ?? [];
         });
+    }
+
+    function skillAuras(ability) {
+        const effects = (ability.effects ?? []).flatMap((row) => {
+            if (!row.component?.endsWith("AuraAbility")) return [];
+            // Aura effects and passive buffs belong to the caster. _buffs belong to recipients.
+            return [
+                ...(row.aura ?? []).flatMap((prefab) => select(prefab) ?? []),
+                ...ownerBuffs(row, "_passiveBuffs"),
+            ];
+        });
+        if (ability.group === "ActiveAbilityWrapper" || ability.group === "AbilityParallelGroup") {
+            for (const child of ability.children) {
+                if (!child.trigger) effects.push(...skillAuras(child));
+            }
+        }
+        return effects;
     }
 
     function skill(id, data) {
         const pose = animation?.poses?.skills?.[id];
         const program = animation?.animations?.skills?.[id];
         const replacement = program?.attack !== undefined;
-        // Only these owner buffs share the entire activation. Target buffs and nested
-        // actions require their own battle facts, even when they use the same prefab.
-        const sustained =
-            data.group === "ActiveAbilityWrapper"
-                ? data.children.flatMap((child) =>
-                      ownerBuffs(child.effects, "AuraAbility", "_passiveBuffs"),
-                  )
-                : id.startsWith("skcom_")
-                  ? ownerBuffs(data.effects, "ActiveBuffAbility", "_buffs")
-                  : [];
+        const sustained = skillAuras(data);
+        if (id.startsWith("skcom_")) {
+            for (const row of data.effects ?? []) {
+                if (row.component === "ActiveBuffAbility")
+                    sustained.push(...ownerBuffs(row, "_buffs"));
+            }
+        }
         return compact({
             pose: pose && compact(pose),
             attack: replacement ? (cast(data) ?? []) : undefined,

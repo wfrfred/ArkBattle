@@ -33,6 +33,14 @@ test("a shared skill keeps the buff prefab selected by each operator", () => {
     assert.deepEqual(defense("char_325_bison"), ["common_ignite_defense"]);
 });
 
+test("Calcification binds the field and caster effects without putting the enemy debuff on Saria", () => {
+    const skill = resolveEffects("char_202_demkni").skills.skchr_demkni_3;
+    assert.deepEqual(skill.sustained.map(effect => [effect.prefab, effect.mount.spawn]), [
+        ["demkni_skill_03_range", "GROUND_CENTER"],
+        ["demkni_skill_03_self", "FOOT_POINT"],
+    ]);
+});
+
 test("Suzuran S3 survives a seek without Spine and releases all layers on cancellation", () => {
     const owner = deploy("char_358_lisa", 2);
     const board = new BoardPresentation();
