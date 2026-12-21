@@ -18126,6 +18126,102 @@
         },
         "transitions": {}
     },
+    "enemy_9012_acloon": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_Begin": {
+                "name": "Skill_Begin",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_End": {
+                "name": "Skill_End",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill_Loop": {
+                "name": "Skill_Loop",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Start": {
+                "name": "Start",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "1": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "2": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        }
+                    }
+                },
+                "1": {
+                    "actions": {
+                        "Skill": {},
+                        "normal-attack": {
+                            "body": "Attack"
+                        }
+                    }
+                },
+                "2": {
+                    "actions": {
+                        "Skill_2": {},
+                        "normal-attack": {
+                            "body": "Attack"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
     "enemy_9013_acstmk": {
         "clips": {
             "Default": {
@@ -19277,6 +19373,227 @@
         },
         "transitions": {}
     },
+    "enemy_9024_acsgnt": {
+        "clips": {
+            "Default": {
+                "name": "A_Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "A_Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "A_Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "A_Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "A_Attack": {
+                "name": "A_Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "A_Change": {
+                "name": "A_Change",
+                "loop": false,
+                "speed": 1.0
+            },
+            "B_Attack": {
+                "name": "B_Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "B_Change": {
+                "name": "B_Change",
+                "loop": false,
+                "speed": 1.0
+            },
+            "B_Default": {
+                "name": "B_Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "B_Die": {
+                "name": "B_Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "B_Idle": {
+                "name": "B_Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "B_Skill": {
+                "name": "B_Skill",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "default": "Giant",
+            "modes": {
+                "Giant": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                },
+                "SnowyMountain": {
+                    "idle": "B_Idle",
+                    "move": "Move",
+                    "die": "B_Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Giant": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "A_Attack"
+                        },
+                        "Switch2Snowy": {
+                            "body": "A_Change"
+                        },
+                        "sleepless-mountain/seated-attack": {
+                            "body": "A_Attack"
+                        }
+                    }
+                },
+                "SnowyMountain": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "B_Attack"
+                        },
+                        "sleepless-mountain/seated-attack": {
+                            "body": "B_Attack"
+                        },
+                        "Attract": {
+                            "body": "B_Skill"
+                        },
+                        "Switch2Giant": {
+                            "body": "B_Change"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9025_aclts": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9026_acltm": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Move",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Attack": {
+                "name": "Attack",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Skill": {
+                "name": "Skill",
+                "loop": false,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {
+                    "actions": {
+                        "normal-attack": {
+                            "body": "Attack"
+                        },
+                        "Sk1": {
+                            "body": "Skill"
+                        }
+                    }
+                }
+            }
+        },
+        "transitions": {}
+    },
     "enemy_9027_acfnca": {
         "clips": {
             "Default": {
@@ -20240,6 +20557,45 @@
                         }
                     }
                 }
+            }
+        },
+        "transitions": {}
+    },
+    "enemy_9038_achest": {
+        "clips": {
+            "Default": {
+                "name": "Default",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Move": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            },
+            "Die": {
+                "name": "Die",
+                "loop": false,
+                "speed": 1.0
+            },
+            "Idle": {
+                "name": "Idle",
+                "loop": true,
+                "speed": 1.0
+            }
+        },
+        "poses": {
+            "modes": {
+                "Default": {
+                    "idle": "Idle",
+                    "move": "Move",
+                    "die": "Die"
+                }
+            }
+        },
+        "animations": {
+            "modes": {
+                "Default": {}
             }
         },
         "transitions": {}
