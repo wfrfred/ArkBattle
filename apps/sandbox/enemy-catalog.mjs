@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { selectEnemyData } from "arkbattle/data/enemy-database.js";
 
+// Their initial state comes from a dying lantern, an incoming projectile or a parent boss.
+const dependentEnemies = new Set(["enemy_1210_msfden_2", "enemy_9016_acstmr", "enemy_9027_acfnca"]);
+
 export function enemyCatalog(database, enemyLevels, attr, required) {
     const enemies = [];
     const available = new Set();
     for (const [id, record] of database) {
         const levels = enemyLevels.get(id);
-        // These units require a dying lantern or a projectile to supply their starting state.
-        if (!levels || id === "enemy_1210_msfden_2" || id === "enemy_9016_acstmr") continue;
+        if (!levels || dependentEnemies.has(id)) continue;
         const { fields } = selectEnemyData(record, 0);
         const fly = attr[id]?.isFlyEnemy ?? fields.motion === "FLY";
         assert(typeof fields.name === "string" && fields.name.length, `${id}: missing name`);

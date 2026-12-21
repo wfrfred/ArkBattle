@@ -6,6 +6,7 @@ export interface SandboxData {
     readonly deploymentLimit: number;
     readonly maps: readonly SandboxMap[];
     readonly bosses: readonly BossStage[];
+    readonly summons: Readonly<Record<string, readonly string[]>>;
     readonly templates: readonly Template[];
     readonly groups: readonly EnemyGroup[];
     readonly enemies: readonly EnemyOption[];
@@ -31,7 +32,8 @@ export interface BossStage {
     readonly round: number;
     readonly rows: readonly WaveRow[];
     readonly branches: readonly string[];
-    readonly additionalUnitIds: readonly string[];
+    readonly branchEnemyIds: readonly string[];
+    readonly devices: readonly string[];
     readonly notes: readonly string[];
 }
 

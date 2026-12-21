@@ -85,3 +85,15 @@ test("scenarios share body assets and replace projections only on a scene change
         platform.bodyEffect,
     );
 });
+
+test("an edited Cocoon wave loads the body of its future web before combat", async () => {
+    const { createSandboxScenario, previewScenario } = await loadSandbox("scenario.ts");
+    const { templateId, groupId } = sandboxOptions;
+    const [ground] = previewScenario(sandboxOptions, []).rows;
+    const rows = [{ ...ground, enemyId: "enemy_9035_acspider_2", count: 1, time: 0 }];
+    const scenario = await createSandboxScenario({
+        ...sandboxOptions, squad: [], custom: { templateId, groupId, rows },
+    });
+    assert.ok(scenario.plan.additionalUnitIds.includes("enemy_9036_acweb"));
+    assert.ok(scenario.presentation.modules.get("enemy_9036_acweb").bodyEffect);
+});

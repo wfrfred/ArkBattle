@@ -153,6 +153,7 @@ function parameters(database, ids, attr, c) {
     return { power, factors };
 }
 
+const machineBranches = ["acfnca", "left_acfncb", "right_acfncb"];
 const encounters = new Map([
     ["enemy_2124_dyjsfg", { note: "矩兽受阻时会立即发动范围攻击。" }],
     ["enemy_1521_dslily", { note: "首领会在中央区域召唤子代。", branches: ["dslily_dstnta"] }],
@@ -186,6 +187,14 @@ const encounters = new Map([
     ],
     ["enemy_9021_acduml_2", { note: "管与弦会召唤不同形态的余音。", branches: ["summon_enemy"] }],
     [
+        "enemy_9029_acfnc",
+        { note: "首领半血后召唤冲击之械，削弱来自两翼的伤害。", branches: machineBranches },
+    ],
+    [
+        "enemy_9029_acfnc_2",
+        { note: "攻击落地的冲击之械，将其推回首领身边可解除连线。", branches: machineBranches },
+    ],
+    [
         "enemy_9032_aclionk",
         {
             note: "首领投放的装备可由干员拾取。",
@@ -198,6 +207,17 @@ const encounters = new Map([
         },
     ],
     ["enemy_9033_acdeer", { note: "首领按列攻击，半血后攻击列数增加。" }],
+    [
+        "enemy_9035_acspider",
+        { note: "击破淤困之茧可以解救被缚干员。", summons: ["enemy_9036_acweb"] },
+    ],
+    [
+        "enemy_9035_acspider_2",
+        {
+            note: "击破淤困之茧可以解救被缚干员，酸雨会覆盖一侧战场并降低攻速。",
+            summons: ["enemy_9036_acweb"],
+        },
+    ],
     ["enemy_9037_aceel", { note: "阻挡会破坏护盾并强化首领的下一击。" }],
     ["enemy_9037_aceel_2", { note: "强化的鳍会连锁攻击，聚集站位容易遭受落雷。" }],
 ]);
@@ -253,6 +273,13 @@ function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter, datab
         );
         rows.push(spawn(action, rows.length, raw.routes.length));
     }
+    const branchEnemies = branches.flatMap((name) =>
+        raw.branches[name].phases.flatMap((phase) =>
+            phase.actions
+                .filter((action) => action.actionType === "SPAWN")
+                .map((action) => action.key),
+        ),
+    );
     const devices = raw.predefines.tokenInsts.filter((item) => item.hidden);
     return {
         id,
@@ -262,12 +289,8 @@ function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter, datab
         maxHp,
         rows,
         branches,
-        additionalUnitIds: [
-            ...new Set([
-                ...devices.map((item) => item.inst.characterKey),
-                ...(encounter.summons ?? []),
-            ]),
-        ],
+        branchEnemyIds: [...new Set(branchEnemies)],
+        devices: devices.map((item) => item.inst.characterKey),
         notes: [encounter.note + "小怪经传送口换边。"],
     };
 }
@@ -359,6 +382,9 @@ export async function prepareSandbox(excel, source, database) {
         version: "act3autochess/V3_1_1/mode_multi_abyss",
         maps,
         bosses,
+        summons: Object.fromEntries(
+            [...encounters].flatMap(([id, entry]) => (entry.summons ? [[id, entry.summons]] : [])),
+        ),
         templates,
         groups,
         enemies: enemyCatalog(database, build.enemyLevels, attr, required),

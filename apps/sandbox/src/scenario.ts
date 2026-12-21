@@ -251,13 +251,27 @@ export async function configureScenario(
     squad: readonly OperatorEntry[],
 ): Promise<SandboxScenario> {
     const options = { ...selection, squad: squad.map((entry) => entry.selection) };
-    const { plan, field, schedule } = options.bossId
+    const {
+        plan: base,
+        field,
+        schedule,
+    } = options.bossId
         ? await prepareBoss(options.bossId, scenarioSeeds(options), squad)
         : await prepareWaves(previewScenario(options, squad), !!options.custom);
+    const plan = {
+        ...base,
+        additionalUnitIds: [
+            ...new Set([
+                ...base.additionalUnitIds,
+                ...base.rows.flatMap(({ enemyId }) => sandboxData.summons[enemyId] ?? []),
+            ]),
+        ],
+    };
     const ids = presentationIds(plan, field.initialUnits);
     const presentation = await loadSandboxPresentation([...ids, ...plan.additionalUnitIds]);
     const labels: Record<string, string> = {
         enemy_9016_acstmr: "刺胄之弹",
+        enemy_9027_acfnca: "冲击之械",
         trap_039_dstnta: "子代",
         trap_185_vtlntw: "黄金回响",
         trap_1105_accrate: "阻隔工事",

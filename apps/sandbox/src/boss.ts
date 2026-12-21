@@ -43,11 +43,11 @@ export async function prepareBoss(
     if (!stage) {
         throw new Error(`未接入的双人首领战 ${id}`);
     }
-    const { rows, branches, additionalUnitIds } = stage;
+    const { rows, branches, branchEnemyIds, devices } = stage;
     const [arena, { level, sources }, resolveEnemy] = await Promise.all([
         content.loadLevel(map.bossMapId),
         content.loadLevel(id),
-        content.loadEnemies(rows.map((row) => row.enemyId)),
+        content.loadEnemies([...rows.map((row) => row.enemyId), ...branchEnemyIds]),
     ]);
     const paired = branches.includes(pairBranch);
     const main = denseArray(level.routes, "boss routes");
@@ -94,7 +94,7 @@ export async function prepareBoss(
         rows,
         routes: [...routes.values()],
         entries,
-        additionalUnitIds,
+        additionalUnitIds: [...branchEnemyIds, ...devices],
         battleSeed: rngState,
     };
     const field = createField({ ...arena.level, options: level.options }, arena.sources);
