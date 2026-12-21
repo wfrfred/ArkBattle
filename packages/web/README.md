@@ -127,7 +127,7 @@ npm run build -w arkbattle
 python3 -B packages/web/tools/spine/generate.py "/path/to/Arknights_Data/StreamingAssets/AB/Windows"
 ```
 
-[离线工具](tools/spine/generate.py)按干员目录及技能预制体引用解析角色模式、`AnimatorHooker`、能力组件、`SwitchMode` 和默认皮肤映射。它复用仓库归档的 Unity 类型树读取器。更新客户端时应核对 [Bundle 入口](tools/spine/bundles.py)的脚本包路径和字段布局。只提交生成的绑定元数据，骨骼、贴图和客户端文件由使用者保管。
+[离线工具](tools/spine/generate.py)按干员目录及技能预制体引用解析角色模式、`AnimatorHooker`、能力组件、`SwitchMode` 和默认皮肤映射。它复用仓库归档的 Unity 类型树读取器。更新客户端时应核对 [Bundle 入口](tools/bundles.py)的脚本包路径和字段布局。只提交生成的绑定元数据，骨骼、贴图和客户端文件由使用者保管。
 
 Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直接生成 Three.js 动态网格，其动画姿态按 ArkBattle 的逻辑时间采样。多个同模型实例共享骨骼数据及纹理；不再存在 Pixi 离屏图集的固定单元分辨率、实例上限或跨画布纹理上传。Stage 统一管理摄像机、地形、拾取与交互；单位 HUD 锚定逻辑脚点，全图统一缩放。启用 `BoardOverlay.debugUnits` 后，名称和状态文字跟随模型头部。具体的 UI 表现及回退边界见 [UI 实现清单](UI.md)。
 

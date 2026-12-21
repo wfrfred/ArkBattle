@@ -2,13 +2,17 @@
 
 import argparse
 import json
-import subprocess
+import sys
 from pathlib import Path
 
-from animator import Animator
-from bundles import read_bindings, read_switches
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-EXCEL = Path("assets/arknights-game-data/zh_CN/gamedata/excel")
+import roster
+from abilities import EVENTS, EXTRA_ACTIONS, ability_at, fields, name
+from bundles import components, named_bundles, read_operators, read_templates, script_names
+from output import write_tables
+from spine.animator import AnimatedPrefab, Animator, channel_clips, directional
+
 OUTPUT = Path("assets/spine-bindings/operators.json")
 
 # Integration selects these modes from battle facts independently of the equipped skill.
@@ -31,66 +35,29 @@ RUNTIME_MODES = {
 }
 
 
-# These extra abilities have their own execution, outside the mode's normal attack.
-EXTRA_ACTIONS = {
-    "char_1023_ghost2": ("skchr_ghost2_1/ExchangeHp", "specter-the-unchained/exchange"),
-    "char_4047_pianst": ("skchr_pianst_2/FinalAttack", "czerny/final-attack"),
-}
-EVENTS = {
-    "char_4037_demetr": {
-        "FLIGHT": "skchr_demetr_3/FlyToTarget",
-        "RETURN": "skchr_demetr_3/RespawnEnd",
-    },
-    "char_4145_ulpia": {"RETURN": "skchr_ulpia_3/RespawnEnd"},
-}
-
-
-# Resolve non-equivalent abilities by the choice made in Content, before mapping animation keys.
-BRANCHES = {
-    "char_1034_jesca2": ({"S3", "S3[D]"}, "byAction", {
-        "ExtraBomb": "jessica-the-liberated/extra-bomb",
-        "S3Attack": "jessica-the-liberated/s3-attack",
-    }),
-    "char_2025_shu": ({"S3"}, "byVariant", {"Attack": "ATTACK", "Heal": "HEAL"}),
-    "char_4193_lemuen": ({"S2"}, "byVariant", {"Aim": "AIM", "Normal": "NORMAL"}),
-    "char_4207_branch": ({"S2"}, "byAction", {
-        "FirstAttack": "branch/s2-opening", "AbilityName": "branch/s2-group",
-    }),
-    "char_420_flamtl": ({"S3"}, "byVariant", {
-        "Attack": "ATTACK", "Attack_T1": "COUNTER", "Attack_T1+": "COUNTER",
-    }),
-    "char_427_vigil": ({"S3"}, "byVariant", {"Attack_A": "A", "Attack_B": "B", "Attack_C": "C"}),
-    "char_4211_snhunt": ({"Default"}, "byVariant", {
-        "Attack": "ATTACK", "ReloadAttack": "RELOAD_ATTACK", "Reload": "RELOAD",
-    }),
-}
-
-
-def prefab_key(slot, skill_table):
-    if slot["overridePrefabKey"]:
-        return slot["overridePrefabKey"]
-    skill = slot["skillId"]
-    key, = {level["prefabId"] or skill for level in skill_table[skill]["levels"]}
-    return key
-
-
-def roster(skill_table):
-    ids = subprocess.check_output([
-        "node", "--input-type=module", "-e",
-        'import {operatorFactories} from "arkbattle/content/operators/catalog.js";'
-        'console.log(JSON.stringify([...operatorFactories.keys()]));',
-    ])
-    characters = json.loads((EXCEL / "character_table.json").read_bytes())
-    characters.update(json.loads((EXCEL / "char_patch_table.json").read_bytes())["patchChars"])
-    return {
-        key: {s["skillId"]: prefab_key(s, skill_table)
-              for s in characters[key]["skills"]}
-        for key in sorted(json.loads(ids))
+def read_skins(root, operators):
+    scripts = script_names(root)
+    skins = {
+        key: list(components(path, scripts, field="_animations"))
+        for key, path in named_bundles(root / "chararts", set(operators))
     }
+    missing = [f"chararts/{key}" for key in sorted(operators) if not skins.get(key)]
+    if missing:
+        raise ValueError("Missing binding components: " + ", ".join(missing))
+    return skins
 
 
-def fields(**items):
-    return {key: value for key, value in items.items() if value is not None and value != ""}
+def read_switches(root):
+    result = {}
+    for template in read_templates(root):
+        key = template["templateKey"]
+        # Yu switches mode when her opening cast removes this buff.
+        trigger = 1 if key == "yu_s_3[mode_restart]" else 0
+        for event in template["eventToActions"]["_items"]["Array"]:
+            actions = event["value"]["SerializedState"]
+            if event["key"] == trigger and "+SwitchMode" in actions:
+                result[key] = json.loads(actions)
+    return result
 
 
 def walk(value):
@@ -173,90 +140,7 @@ def mode_index(rows, root, templates, direction, defaults, replacements):
     return None
 
 
-def directional(resolve):
-    default_pose, default_animation = resolve("RIGHT")
-    pose, animation = dict(default_pose), dict(default_animation)
-    for direction in ("DOWN", "UP"):
-        other_pose, other_animation = resolve(direction)
-        if other_pose != default_pose:
-            pose[direction.lower()] = other_pose
-        if other_animation != default_animation:
-            animation[direction.lower()] = other_animation
-    return pose, animation
-
-
-def channel_clips(channel, direction, clip):
-    override = channel.get(f"_override{direction.title()}Animation")
-    values = channel[f"_{direction.lower()}"] if override else channel["_default"]
-    return fields(begin=clip(values["beginAnim"]), body=clip(values["loopAnim"]),
-                  end=clip(values["endAnim"]))
-
-
-class Prefab:
-    def __init__(self, rows):
-        self.rows = rows
-        self.objects = {r["id"]: r for r in rows}
-
-    def resolve(self, pointer):
-        if pointer["m_FileID"] == 0:
-            return self.objects.get(pointer["m_PathID"])
-
-    def attached(self, row, component):
-        return next((other["value"] for other in self.rows
-                     if other["owner"] == row["owner"] and other["component"] == component), None)
-
-    def children(self, row):
-        data = row["value"]
-        if "_abilities" in data:
-            pointers = data["_abilities"]["Array"]
-        elif "_abilityConfigs" in data:
-            pointers = [config["_ability"] for config in data["_abilityConfigs"]["Array"]]
-        else:
-            raise ValueError(f"Expected ability group: {row['path']}")
-        children = [self.resolve(p) for p in pointers]
-        if None in children:
-            raise ValueError(f"Unresolved ability in {row['path']}")
-        return children
-
-    def animation(self, row, direction, clip):
-        if not row:
-            return {}
-        data = row["value"]
-        if "_abilities" in data or "_abilityConfigs" in data:
-            choices = [self.animation(child, direction, clip) for child in self.children(row)]
-            if row["component"] == "AbilityParallelGroup":
-                choices = [choice for choice in choices if choice != {}]
-            if not choices:
-                return {}
-            if all(x == choices[0] for x in choices):
-                return choices[0]
-            if row["component"] == "AbilityRandomGroup" and all(choices):
-                return {"variants": choices}
-            return None
-        side = direction.lower()
-        body = data.get(f"_{side}AnimKey") or data.get("_animKey")
-        end = data.get(f"_{side}EndAnimKey") or data.get("_endAnimKey")
-        part = self.attached(row, "ThreePartOneshotAnimation")
-        if part:
-            override = part.get(f"_{side}", {}) if part.get(f"_override{side.title()}Animation") else {}
-            return fields(
-                begin=clip(override.get("beginAnim") or part["_beginAnim"]),
-                body=clip(override.get("oneshotAnim") or part["_oneshotAnim"]),
-                end=clip(override.get("endAnim") or part["_endAnim"] or end),
-            )
-        return fields(body=clip(body), end=clip(end))
-
-    def strike(self, ability, direction, clip):
-        channel = self.attached(ability, "ThreePartChannelingAnimation") if ability else None
-        if channel:
-            return {"channel": channel_clips(channel, direction, clip)}
-        attack = self.animation(ability, direction, clip)
-        if attack is None:
-            raise ValueError(f"Unmapped attack group: {ability['path']}")
-        if attack.get("end") == clip("Idle"):
-            attack.pop("end", None)
-        return attack
-
+class Skill(AnimatedPrefab):
     def cast(self, row, direction, clip):
         if row["component"] == "AbilitySequenceGroup":
             return [part for child in self.children(row) for part in self.cast(child, direction, clip)]
@@ -265,7 +149,7 @@ class Prefab:
             raise ValueError(f"Unmapped cast group: {row['path']}")
         return [attack] if "body" in attack else []
 
-    def skill(self, operator, templates, defaults):
+    def bind(self, operator, templates, defaults):
         names = operator.names
         root, = (r for r in self.rows if "_playSkillBeginAnim" in r["value"])
         data = root["value"]
@@ -294,8 +178,7 @@ class Prefab:
             if data["_playSkillBeginAnim"]:
                 binding = fields(begin=clip(opening or data["_beginAnim"]))
             if root["path"] == "skchr_vvana_1":
-                attacks = {r["path"].rsplit("/", 1)[-1]: r
-                           for r in self.rows if r["component"] == "MultiMeleeAttack"}
+                attacks = {name(r): r for r in self.rows if r["component"] == "MultiMeleeAttack"}
                 s1 = operator.mode_keys(names.index("S1"), direction)
                 binding["attack"] = self.strike(attacks["S1_Attack2"], direction, clip)
                 binding["attackByMode"] = {"S1": self.strike(attacks["S1_Attack"], direction, s1.get)}
@@ -334,14 +217,14 @@ class Prefab:
         return directional(resolve)
 
 
-class Operator(Prefab):
+class Operator(AnimatedPrefab):
     def __init__(self, key, rows, animator):
         super().__init__(rows)
         self.key = key
         self.skin = Animator(animator)
         character, = (r for r in rows if r["component"] == "Character")
         self.modes = [self.resolve(p) for p in character["value"]["_modes"]["Array"]]
-        self.names = [row["path"].rsplit("/", 1)[-1] for row in self.modes]
+        self.names = [name(row) for row in self.modes]
         if self.names[0] != "Default" or len(self.names) != len(set(self.names)):
             raise ValueError(f"Invalid mode names: {key} {self.names}")
         self.hooks = []
@@ -355,21 +238,12 @@ class Operator(Prefab):
         return self.skin.keys(self.hooks[index], self.overrides.get((index, direction)))
 
     def attack(self, mode, ability, direction, clip):
-        group = BRANCHES.get(self.key)
-        if not group or mode not in group[0]:
+        selection = self.operator_branches(self.key, mode, ability)
+        if selection is None:
             return self.strike(ability, direction, clip)
-        if not ability:
-            raise ValueError(f"Missing attack group: {self.key} {mode}")
-        _, selector, names = group
-        children = self.children(ability)
-        labels = [child["path"].rsplit("/", 1)[-1] for child in children]
-        if set(labels) != set(names):
-            raise ValueError(f"Unmapped attack branches: {ability['path']} {labels}")
-        if self.key == "char_427_vigil" and (not ability["value"]["_selectAbilitySequentially"] or labels != list(names)):
-            raise ValueError(f"Unexpected ability sequence: {ability['path']}")
+        selector, children = selection
         branches = {}
-        for child, label in zip(children, labels):
-            branch = names[label]
+        for branch, child in children:
             binding = self.strike(child, direction, clip)
             if branch in branches and binding != branches[branch]:
                 raise ValueError(f"Conflicting attack branches: {child['path']}")
@@ -379,7 +253,7 @@ class Operator(Prefab):
         return {selector: branches}
 
     def bind(self, index, extra):
-        name = self.names[index]
+        mode = self.names[index]
         hook = self.hooks[index]
         ability = self.resolve(self.modes[index]["value"]["_attack"])
 
@@ -390,14 +264,14 @@ class Operator(Prefab):
             begin = None
             born = clip("Born")
             transition = born if born != "Born" else None
-            if name == "Empty" and extra:
+            if mode == "Empty" and extra:
                 action, key = extra
                 attack = {"byAction": {action: fields(body=clip(key))}}
             else:
-                attack = self.attack(name, ability, direction, clip)
-            if self.key == "char_4098_vvana" and name == "S3_2":
+                attack = self.attack(mode, ability, direction, clip)
+            if self.key == "char_4098_vvana" and mode == "S3_2":
                 begin = clip("Skill_3_Begin_B")
-            if self.key == "char_4179_monstr" and name == "S3_Restore":
+            if self.key == "char_4179_monstr" and mode == "S3_Restore":
                 transition = clip("Skill_3_Back")
             disabled = self.skin.disabled(hook, keys)
             return pose, fields(begin=begin, transition=transition, attack=attack,
@@ -419,7 +293,7 @@ def compile_bindings(operators, characters, skins, skills, templates, skill_tabl
                       for level in skill_table[skill]["levels"]}
             if len(values) != 1:
                 raise ValueError(f"Level-dependent mode: {skill}")
-            poses[skill], action = Prefab(skills[source]).skill(operator, templates, values.pop())
+            poses[skill], action = Skill(skills[source]).bind(operator, templates, values.pop())
             if action:
                 actions[skill] = action
         selected = {"Default"} | RUNTIME_MODES.get(key, set())
@@ -429,17 +303,16 @@ def compile_bindings(operators, characters, skins, skills, templates, skill_tabl
 
         def extra_key(path):
             source = equipped[path.partition("/")[0]]
-            row, = (r for r in skills[source] if r["path"] == path and "_animKey" in r["value"])
-            return row["value"]["_animKey"]
+            return ability_at(skills[source], path)["value"]["_animKey"]
 
         extra = None
         if key in EXTRA_ACTIONS:
             path, action = EXTRA_ACTIONS[key]
             extra = action, extra_key(path)
         modes, animations = {}, {}
-        for index, name in enumerate(operator.names):
-            if name in selected:
-                modes[name], animations[name] = operator.bind(index, extra)
+        for index, mode in enumerate(operator.names):
+            if mode in selected:
+                modes[mode], animations[mode] = operator.bind(index, extra)
 
         skin = operator.skin
         events = {name: extra_key(path) for name, path in EVENTS.get(key, {}).items()}
@@ -462,13 +335,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="Arknights_Data/StreamingAssets/AB/Windows")
     args = parser.parse_args()
-    skill_table = json.loads((EXCEL / "skill_table.json").read_bytes())
-    operators = roster(skill_table)
-    inputs = {k: list(v.values()) for k, v in operators.items()}
-    rows = read_bindings(args.root, inputs)
-    bindings = compile_bindings(operators, *rows, read_switches(args.root), skill_table)
-    OUTPUT.write_text(json.dumps(bindings, indent=2, ensure_ascii=False) + "\n")
-    subprocess.run(["node_modules/.bin/prettier", "--write", OUTPUT], check=True)
+    skill_table = json.loads((roster.EXCEL / "skill_table.json").read_bytes())
+    operators = roster.operators(skill_table)
+    characters, skills = read_operators(args.root, operators)
+    skins = read_skins(args.root, operators)
+    bindings = compile_bindings(operators, characters, skins, skills, read_switches(args.root), skill_table)
+    write_tables({OUTPUT: bindings})
     print(f"{len(bindings)} operators, {sum(len(v['poses']['modes']) for v in bindings.values())} modes")
 
 
