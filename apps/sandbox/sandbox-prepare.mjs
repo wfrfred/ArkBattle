@@ -3,6 +3,8 @@ import { readJson } from "arkbattle/data/load.js";
 import { selectEnemyData } from "arkbattle/data/enemy-database.js";
 import { buildContent } from "arkbattle/build/content.js";
 import { prepareLevel } from "arkbattle/build/level.js";
+import { enemyFactories } from "arkbattle/content/enemies/catalog.js";
+import { createSpawnResolver } from "arkbattle/content/enemies/resolver.js";
 import { enemyCatalog } from "./enemy-catalog.mjs";
 
 const deploymentLimit = 8;
@@ -222,6 +224,26 @@ const encounters = new Map([
     ["enemy_9037_aceel_2", { note: "强化的鳍会连锁攻击，聚集站位容易遭受落雷。" }],
 ]);
 
+export function enemySummons(database, enemyLevels) {
+    const summons = {};
+    for (const [id, levels] of enemyLevels) {
+        const children = new Set(encounters.get(id)?.summons);
+        // Track nested lookups per parent, since variants share a build module.
+        const resolve = createSpawnResolver(
+            {
+                get(key) {
+                    if (key !== id) children.add(key);
+                    return database.get(key);
+                },
+            },
+            enemyFactories.get(id),
+        );
+        for (const level of levels) resolve({ id, level, overwrittenData: null });
+        if (children.size) summons[id] = [...children];
+    }
+    return summons;
+}
+
 function prepareBoss(raw, { id, round, enemyId, maxHp, label }, encounter, database) {
     assert(Number.isSafeInteger(maxHp) && maxHp > 0);
     const boss = raw.enemyDbRefs.find((ref) => ref.id === enemyId);
@@ -382,9 +404,7 @@ export async function prepareSandbox(excel, source, database) {
         version: "act3autochess/V3_1_1/mode_multi_abyss",
         maps,
         bosses,
-        summons: Object.fromEntries(
-            [...encounters].flatMap(([id, entry]) => (entry.summons ? [[id, entry.summons]] : [])),
-        ),
+        summons: enemySummons(database, build.enemyLevels),
         templates,
         groups,
         ...enemyCatalog(database, build.enemyLevels, attr, required),

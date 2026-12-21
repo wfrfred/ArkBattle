@@ -150,3 +150,31 @@ test("each backend can preload independently and the stage receives one scene pe
         }
     }
 });
+
+test("edited waves preload only the selected enemy's offspring", async () => {
+    const { createSandboxScenario, previewScenario } = await loadSandbox("scenario.ts");
+    const { templateId, groupId } = sandboxOptions;
+    const [ground] = previewScenario(sandboxOptions, []).rows;
+    for (const [enemyId, expected] of [
+        ["enemy_1162_magmot", ["enemy_1161_tidmag"]],
+        ["enemy_1437_dsfull", ["enemy_1434_dsshel", "enemy_1436_dsdivi", "enemy_1433_dsbasi"]],
+        ["enemy_1437_dsfull_2", ["enemy_1434_dsshel", "enemy_1436_dsdivi_2", "enemy_1433_dsbasi_2"]],
+    ]) {
+        const rows = [{ ...ground, enemyId, count: 1, time: 0 }];
+        const { plan } = await createSandboxScenario({
+            ...sandboxOptions, squad: [], custom: { templateId, groupId, rows },
+        });
+        assert.deepEqual(plan.additionalUnitIds.toSorted(), expected.toSorted(), enemyId);
+    }
+});
+
+test("preset waves and bosses preload derived enemies and explicit devices", async () => {
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const wave = await createSandboxScenario({
+        ...sandboxOptions, squad: [], templateId: null, groupId: "enemy_1437_dsfull_2",
+    });
+    assert.ok(wave.plan.rows.some(({ enemyId }) => enemyId === "enemy_1436_dsdivi_2"));
+    assert.deepEqual(wave.plan.additionalUnitIds, ["enemy_1434_dsshel"]);
+    const boss = await createSandboxScenario({ ...sandboxOptions, squad: [], bossId: "boss_6" });
+    assert.ok(boss.plan.additionalUnitIds.includes("trap_185_vtlntw"));
+});

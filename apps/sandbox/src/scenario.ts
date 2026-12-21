@@ -319,17 +319,22 @@ export async function configureScenario(
     const field = options.allyId
         ? await withSupport(arena, options.allyId, !!options.bossId)
         : arena;
-    const plan = {
-        ...base,
-        additionalUnitIds: [
-            ...new Set([
-                ...base.additionalUnitIds,
-                ...base.rows.flatMap(({ enemyId }) => sandboxData.summons[enemyId] ?? []),
-            ]),
-        ],
-    };
-    const ids = presentationIds(plan, field.initialUnits);
-    const presentation = await loadSandboxPresentation([...ids, ...plan.additionalUnitIds]);
+    const ids = presentationIds(base, field.initialUnits);
+    const additional = new Set(base.additionalUnitIds);
+    for (const id of additional) {
+        ids.add(id);
+    }
+    for (const id of ids) {
+        for (const child of sandboxData.summons[id] ?? []) {
+            if (ids.has(child)) {
+                continue;
+            }
+            ids.add(child);
+            additional.add(child);
+        }
+    }
+    const plan = { ...base, additionalUnitIds: [...additional] };
+    const presentation = await loadSandboxPresentation(ids);
     const labels: Record<string, string> = {
         ...Object.fromEntries(sandboxData.allies.map(({ id, label }) => [id, label])),
         enemy_9016_acstmr: "刺胄之弹",
