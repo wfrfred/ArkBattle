@@ -1,0 +1,9 @@
+{
+    "skills": {
+        "char_328_cammou": { "skcom_atk_up[2]": "skchr_cammou_1" },
+        "char_430_fartth": { "skcom_quickattack[3]": "skchr_fartth_1" }
+    },
+    "areas": {
+        "projectile_chr_thorn2_s3_polygon": "projectile_chr_thorn2_s3"
+    }
+}

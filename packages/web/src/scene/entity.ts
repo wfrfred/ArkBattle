@@ -122,6 +122,10 @@ export interface ProjectileSnapshot {
     readonly position: WorldCoord;
     readonly side: UnitSide;
     readonly kind: string;
+    readonly area?: {
+        readonly startedAtSeconds: number;
+        readonly origins: readonly WorldCoord[];
+    };
     readonly linked?: boolean;
     readonly sourceKey?: string;
     readonly targetKey?: string;
@@ -180,7 +184,14 @@ export interface EffectMount {
 export interface EffectBurst {
     readonly sequence: number;
     readonly timeSeconds: number;
-    readonly source: "prefab" | "hits" | "projectileHits" | "projectileArrivals";
+    readonly source:
+        | "prefab"
+        | "hits"
+        | "deaths"
+        | "projectileStarts"
+        | "projectileTargetStarts"
+        | "projectileHits"
+        | "projectileArrivals";
     readonly key: string;
     readonly position: WorldCoord;
     readonly target: UnitAnchor | null;

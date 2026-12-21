@@ -104,6 +104,9 @@ export class ProjectileLayout {
         const poses: ProjectilePose[] = [];
         const { alpha } = scene;
         for (const shot of scene.projectiles) {
+            if (shot.area) {
+                continue;
+            }
             const target = shot.targetKey === undefined ? undefined : units.get(shot.targetKey);
             if (shot.linked) {
                 if (target) {

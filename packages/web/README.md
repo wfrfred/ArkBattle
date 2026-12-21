@@ -179,7 +179,7 @@ python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingA
 
 来源端的方向槽依次为上、右、下、左。按 Stronghold 的近似规则，左右槽看当前水平朝向，上下槽仅在向上部署时取上，四向槽优先看部署方向，缺失时取当前水平朝向。选中空槽时跳过该效果。槽位决定使用哪份预制体，挂点配置独立决定旋转。
 
-单位本体的 `start` 在 `UNIT_ENTERED` 的入场位置播放一次，`dead` 只在 `UNIT_REMOVED` 的原因为 `DEATH` 时播放。撤退、进蓝门、重新出现和跳转恢复均不补播。模式下的同名字段需要对应的形态事件，不在普通入场时播放。
+单位本体的 `start` 在 `UNIT_ENTERED` 的入场位置播放一次，`dead` 只在 `UNIT_REMOVED` 的原因为 `DEATH` 时播放。敌人优先播放专属死亡特效，显式 `common_empty` 编译为 `dead: null`，缺省时才使用素材包的 `generic.die.enemy`。撤退、进蓝门、重新出现和跳转恢复均不补播。模式下的同名字段需要对应的形态事件，不在普通入场时播放。
 
 无选择器的 `ActiveBuffAbility`、`BuffDuringSkill` 及主动技能包装内的 `PassiveBuffAbility` 可以直接提供自身增益特效。投影按技能激活期挂载直接配置的 `overrideEffectKey`，不逐项还原原生 Buff 的独立计时。[提取器](tools/fx/units.py)将 `ActiveBuffAbility` 的非空选择器记录为 `hasSelector`。例如老鲤 S3 的范围挂在自身，莎草 S2 选出的目标需要独立的挂载依据。
 
@@ -211,16 +211,19 @@ const projection = new BattleProjection(initial, presentation, {
 ```
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
-- `equippedSkills` 是单位 ID 到技能 ID 的只读 Map。`preload` 按 `unitIds` 读取清单中的 `bindings`，准备本局所选技能与相关模式，兼容只传 `skillIds` 的调用方。`unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。通用伤疗、本局地块和关联弹道一同预加载。按需绘制共用在途请求。
+- `equippedSkills` 是单位 ID 到技能 ID 的只读 Map。`preload` 按 `unitIds` 读取清单中的 `bindings`，准备本局所选技能与相关模式，兼容只传 `skillIds` 的调用方。`unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。[弹道关联表](../../assets/fx-bindings/projectile-links.json) 的 `skills` 按单位和实装技能关联素材包技能键，生成 `unitSkillProjectiles`，避免同名公共技能串用其他干员的弹道。通用伤疗、敌人死亡、本局地块和关联弹道的各阶段特效一同预加载。按需绘制共用在途请求。
 - 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和旋转、溶解、单层 UV 扭曲及粒子自定义向量。权重图与叠乘图共用一个辅助采样器，同时启用时优先使用扭曲权重。静态模型和网格粒子共用清单中的 fx-mesh v2 几何，取首个网格的首个子网格。
 - 粒子支持位置噪声、初速继承、可定位的碰撞平面及出生子发射。子发射按过滤后的可播放系统关联。逐粒子拖尾使用独立材质，模式 5 只画拖尾。拖尾宽度不随粒子大小变化时，零尺寸粒子也能留下轨迹。跨粒子的 Ribbon、循环预热和无法解析的引用暂不还原。
 - 根据预制体的默认自动播放片段，按绑定的节点 ID 采样层级变换、显隐、材质及拖尾宽度。根节点由场景定位，根延迟推迟整个特效，子节点的 `FxDelay` 仅推迟本分支的启用。循环片段在隐藏期间保留实例，直到再次启用或特效停止。每个渲染层共用一条时间轴，混合循环与一次性片段时保留后者的结束状态。未定位的轨道、蒙皮和发射率动画暂不还原。
-- 弹道特效实例创建成功后，在其存活期间由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
+- `projectiles[id] === null` 表示明确无飞行主体，跳过默认弹丸，仍播放其他时点的特效。未知 ID 保留默认弹丸。有主体的弹道在特效实例创建成功后由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解、扭曲、权重和叠乘图保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
 - [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。每个挂载位置独立维护实例，同一位置的有限特效播完后不会反复启动。单位消失或离场时回收挂载。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
-- 弹道接触、到达和正值伤疗分别产生 `EffectBurst`。接触时按 `projectileHits` 取受击特效。仅在 `PROJECTILE_ENDED` 原因为 `ARRIVED` 时，按 `projectileArrivals` 在最终落点播放一次 `onReached` 中明确为非循环的部分。循环场地还需要独立的存续期。即使当 Tick 发射又结束，两种反馈也能分别保留。`frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
+- 发射时按 `projectileStarts` 和 `projectileTargetStarts` 在起点和目标位置播放一次。各预制体独立读取挂点。即使同 Tick 终止，发射、接触和到达仍分别保留。接触按 `projectileHits` 取命中特效。`PROJECTILE_ENDED` 原因为 `ARRIVED` 时按 `projectileArrivals` 在最终落点播放一次。
+- [构建器](build/fx.mjs)按弹道行为解析非循环 `onReached`。原地投放后等待的效果在投放时播放，例如寒檀 S2 的预警。定时引爆且只在结束时到达的效果跟随实际接触，例如迷迭香 S2 的爆发。单纯到期不触发命中。
+- `projectileLoops` 与 `projectileTargetLoops` 随在场弹道维持。已生效的 [地面区域](../../docs/content/common/README.md#弹道)通过 `ProjectileSnapshot.area` 提供起始时间和各落点，跳过飞行绘制。渲染器按弹道实例与落点维持 `projectileAreas`，跳转后按区域年龄恢复，离场时回收。区域与投送弹分属两个定义时，关联表的 `areas` 指定从哪个投送弹取循环效果。
+- `frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
 - `EffectAttachment` 表示持续附着。移除再建立时更换实例键，即使两次绘制之间没有看见中间状态，旧实例也会退出。
 - 特效根据 `BoardScene.timeSeconds` 的差值推进。自建场景需在跳转时更换 `revision`。舞台清空旧特效后从当前场景重建持续表现，跳转前的粒子历史不保留。
 

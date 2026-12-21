@@ -56,6 +56,7 @@ import {
 } from "arkbattle/core/effects/protection/index.js";
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles, resolveTarget } from "arkbattle/core/projectile/index.js";
+import { groundAreaOf } from "arkbattle/content/common/projectiles/area.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
 import type { ContentPresentation } from "./presentations.js";
 import { displayAmount } from "./amount.js";
@@ -431,11 +432,19 @@ export function projectSnapshot(
         }
 
         const target = resolveTarget(battle, projectile);
+        const area = groundAreaOf(projectile);
         projectiles.push({
             key: projectileKeyForId(projectile.id),
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,
+            ...(area &&
+                battle.tick >= area.startsAtTick && {
+                    area: {
+                        startedAtSeconds: area.startsAtTick / TICKS_PER_SECOND,
+                        origins: area.origins,
+                    },
+                }),
             ...(linkedProjectiles.has(projectile.definition.id) && { linked: true }),
             ...(target && { targetKey: unitKeyForId(target.id) }),
         });

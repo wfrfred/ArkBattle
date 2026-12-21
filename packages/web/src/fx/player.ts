@@ -10,14 +10,17 @@ export interface FxRendererOptions {
     readonly resourceBaseUrl: string;
 }
 
-interface PendingBurst extends Pick<EffectBurst, "sequence" | "source" | "key" | "timeSeconds"> {
-    readonly root: Root;
+interface PendingBurst extends EffectBurst {
+    readonly root?: Root;
+}
+
+interface ActiveBurst extends Pick<EffectBurst, "sequence" | "source" | "key"> {
     readonly follow?: { readonly unit: string; readonly mount: EffectBurst["mount"] };
 }
 
 interface Playback {
     readonly id: string;
-    burst?: PendingBurst;
+    burst?: ActiveBurst;
     startedAtSeconds?: number;
     instance: FxInstance | null;
     drawn: boolean;
@@ -139,9 +142,66 @@ export class FxRenderer implements EffectRenderer {
                 );
             }
         }
+        let supports: Set<string> | undefined;
+        const place = (unit: UnitAnchor, mount: EffectBurst["mount"] = "root") => {
+            const surfaceY = surfaceHeightAt(unit.position);
+            const baseY =
+                unitVisualBaseY(unit, surfaceY) +
+                supportLift(unit, (supports ??= supportTileKeys(scene.units)));
+            return effectRoot(unit, mount, baseY, surfaceY, camera, mounts);
+        };
+        const claimed = new Set<string>();
+        const ground = (position: WorldCoord) =>
+            rootAt(worldToThree(position, surfaceHeightAt(position)).toArray(), 1);
+        for (const shot of scene.projectiles) {
+            const { area, key, kind } = shot;
+            if (area) {
+                claimed.add(key);
+                for (const id of this.assets.attachments("projectileAreas", kind)) {
+                    for (const [i, origin] of area.origins.entries()) {
+                        this.attach(
+                            next,
+                            `area:${key}:${i}:${id}`,
+                            id,
+                            "loop",
+                            ground(origin),
+                            area.startedAtSeconds,
+                        );
+                    }
+                }
+            } else {
+                for (const id of this.assets.attachments("projectileLoops", kind)) {
+                    this.attach(
+                        next,
+                        `start:${key}:${id}`,
+                        id,
+                        "loop",
+                        ground(shot.launchPosition ?? shot.position),
+                        shot.launchTimeSeconds,
+                    );
+                }
+            }
+            for (const id of this.assets.attachments("projectileTargetLoops", kind)) {
+                const unit =
+                    shot.targetKey && scene.units.find((unit) => unit.key === shot.targetKey);
+                this.attach(
+                    next,
+                    `target:${key}:${id}`,
+                    id,
+                    "loop",
+                    unit ? place(unit, this.assets.projectileMount(id)) : ground(shot.position),
+                    area?.startedAtSeconds ?? shot.launchTimeSeconds,
+                );
+            }
+        }
         for (const shot of shots) {
+            if (claimed.has(shot.key)) {
+                continue;
+            }
             const id = this.assets.lookup("projectiles", shot.kind);
-            if (id) {
+            if (id === null) {
+                claimed.add(shot.key);
+            } else if (id) {
                 const direction = [Math.cos(shot.heading), 0, -Math.sin(shot.heading)];
                 this.attach(
                     next,
@@ -152,31 +212,20 @@ export class FxRenderer implements EffectRenderer {
                 );
             }
         }
-        let supports: Set<string> | undefined;
-        const place = (unit: UnitAnchor, mount: EffectBurst["mount"] = "root") => {
-            const surfaceY = surfaceHeightAt(unit.position);
-            const baseY =
-                unitVisualBaseY(unit, surfaceY) +
-                supportLift(unit, (supports ??= supportTileKeys(scene.units)));
-            return effectRoot(unit, mount, baseY, surfaceY, camera, mounts);
-        };
         for (const unit of scene.units) {
             if (unit.present && !unit.preview && unit.bodyEffect) {
                 this.attach(next, `body:${unit.key}`, unit.bodyEffect, "loop", place(unit));
             }
         }
         for (const { key, unit, effect, mount, startedAtSeconds } of scene.attachments ?? []) {
-            const identity = `attachment:${key}`;
-            if (next.has(identity)) {
-                continue;
-            }
-            const previous = this.attached.get(identity);
-            // A finite attachment can finish before its owner releases the key.
-            if (previous?.id === effect && !previous.instance) {
-                next.set(identity, previous);
-            } else {
-                this.attach(next, identity, effect, "loop", place(unit, mount), startedAtSeconds);
-            }
+            this.attach(
+                next,
+                `attachment:${key}`,
+                effect,
+                "loop",
+                place(unit, mount),
+                startedAtSeconds,
+            );
         }
         for (const [key, entry] of this.attached) {
             const { instance } = entry;
@@ -192,7 +241,7 @@ export class FxRenderer implements EffectRenderer {
             }
         }
         this.attached = next;
-        this.bursts(scene, surfaceHeightAt, place);
+        this.bursts(scene, ground, place);
 
         const axes = cameraAxes(camera);
         const cameraMoved = !this.cameraMatrix.equals(camera.matrixWorld);
@@ -245,7 +294,6 @@ export class FxRenderer implements EffectRenderer {
                 this.drawnBodies.add(unit.key);
             }
         }
-        const claimed = new Set<string>();
         for (const shot of shots) {
             if (next.get(`trail:${shot.key}`)?.instance) {
                 claimed.add(shot.key);
@@ -256,7 +304,7 @@ export class FxRenderer implements EffectRenderer {
 
     private bursts(
         scene: BoardScene,
-        surfaceHeightAt: (world: WorldCoord) => number,
+        ground: (position: WorldCoord) => Root,
         place: (unit: UnitAnchor, mount: EffectBurst["mount"]) => Root,
     ): void {
         const waiting: PendingBurst[] = [];
@@ -269,12 +317,32 @@ export class FxRenderer implements EffectRenderer {
                 waiting.push(burst);
                 return;
             }
+            const { source, key, sequence, position, target } = burst;
+            if (ids.length === 0) {
+                return;
+            }
+            const anchor = target && { ...target, position };
+            const start = source === "projectileStarts" || source === "projectileTargetStarts";
+            let sharedRoot = burst.root;
             for (const id of ids) {
-                const playback = this.play(id, "hit", burst.root);
+                const binding = start ? this.assets.projectileMount(id) : undefined;
+                const mount = binding ?? burst.mount;
+                let root: Root;
+                if (anchor && binding) {
+                    root = place(anchor, binding);
+                } else {
+                    sharedRoot ??= anchor ? place(anchor, mount) : ground(position);
+                    root = sharedRoot;
+                }
+                const playback = this.play(id, "hit", root);
                 if (playback) {
-                    playback.burst = burst;
+                    const follow =
+                        target?.key && typeof mount === "object" && mount.follow
+                            ? { unit: target.key, mount }
+                            : undefined;
+                    playback.burst = { sequence, source, key, ...(follow && { follow }) };
                 } else if (playback === undefined) {
-                    waiting.push({ ...burst, source: "prefab", key: id });
+                    waiting.push({ ...burst, source: "prefab", key: id, root, mount });
                 }
             }
         };
@@ -289,22 +357,7 @@ export class FxRenderer implements EffectRenderer {
                 continue;
             }
             this.lastSequence = burst.sequence;
-            const { source, key, timeSeconds, position, target, mount } = burst;
-            const root = target
-                ? place({ ...target, position }, mount)
-                : rootAt(worldToThree(position, surfaceHeightAt(position)).toArray(), 1);
-            const follow =
-                target?.key && typeof mount === "object" && mount.follow
-                    ? { unit: target.key, mount }
-                    : undefined;
-            deliver({
-                sequence: burst.sequence,
-                source,
-                key,
-                timeSeconds,
-                root,
-                ...(follow && { follow }),
-            });
+            deliver(burst);
         }
         this.pending = waiting;
     }
@@ -317,9 +370,15 @@ export class FxRenderer implements EffectRenderer {
         root: Root,
         startedAtSeconds?: number,
     ): void {
+        if (next.has(key)) {
+            return;
+        }
         const entry = this.attached.get(key);
-        if (entry?.id === id && entry.instance) {
-            move(entry, entry.instance, root);
+        if (entry?.id === id && (entry.instance || kind === "loop")) {
+            // A finite attachment can finish before its owner releases the key.
+            if (entry.instance) {
+                move(entry, entry.instance, root);
+            }
             next.set(key, entry);
             return;
         }

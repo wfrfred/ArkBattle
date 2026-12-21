@@ -51,7 +51,7 @@ test("same-tick deaths and projectile termination preserve impact anchors and in
         rank: { value: "NORMAL" }, layer: { type: "AIR" }, facing: { restrictions: [] },
     }, [3, 1], { facing: { direction: "LEFT" } });
     const shot = projectiles.initialize(flyer.state, {
-        definition: { id: "shell" }, position: [3, 1], side: "ENEMY", state: {},
+        definition: { id: "shell", target: () => operator.ref }, position: [3, 1], side: "ENEMY", state: {},
     });
     const ref = projectiles.ref(shot.value);
     let state = launch(shot.state, shot.value, flyer.ref);
@@ -67,7 +67,9 @@ test("same-tick deaths and projectile termination preserve impact anchors and in
     projection.ingest({ ...state, tick: state.tick + 1 });
     const scene = view.frame(1);
     assert.equal(scene.projectiles.length, 0);
-    const [contact, arrival, hit, airHit] = scene.bursts;
+    const [start, mark, contact, arrival, hit, airHit] = scene.bursts;
+    assert.deepEqual([start.source, start.target.key], ["projectileStarts", airHit.target.key]);
+    assert.deepEqual([mark.source, mark.target.key, mark.position], ["projectileTargetStarts", hit.target.key, tile]);
     assert.deepEqual([contact.source, contact.key], ["projectileHits", "shell"]);
     assert.deepEqual(contact.target, { ...hit.target, position: [2.1, 1] });
     assert.deepEqual([arrival.source, arrival.key, arrival.position, arrival.target],

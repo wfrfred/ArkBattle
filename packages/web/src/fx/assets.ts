@@ -6,7 +6,7 @@ import {
     type UnitEffectBinding,
 } from "../presentation/effects.js";
 import { resourceBase, resourceUrl } from "../resource-url.js";
-import type { EffectBurst, TerrainKind } from "../scene/index.js";
+import type { EffectBurst, EffectMount, TerrainKind } from "../scene/index.js";
 import { convertPrefab } from "./convert.js";
 import { convertMesh, type Mesh } from "./mesh.js";
 
@@ -29,16 +29,29 @@ interface ImageTextures {
     mask?: THREE.Texture;
 }
 
-interface Manifest {
+const projectileGroups = [
+    "projectileStarts",
+    "projectileTargetStarts",
+    "projectileHits",
+    "projectileArrivals",
+    "projectileAreas",
+    "projectileLoops",
+    "projectileTargetLoops",
+] as const;
+
+type EffectGroups = Readonly<Record<string, readonly string[]>>;
+
+interface Manifest extends Readonly<Record<(typeof projectileGroups)[number], EffectGroups>> {
     readonly bindings: Readonly<Record<string, string>>;
     readonly tiles: Readonly<Record<string, string>>;
-    readonly projectiles: Readonly<Record<string, string>>;
-    readonly projectileHits: Readonly<Record<string, readonly string[]>>;
-    readonly projectileArrivals: Readonly<Record<string, readonly string[]>>;
-    readonly unitEffects: Readonly<Record<string, readonly string[]>>;
-    readonly unitProjectiles: Readonly<Record<string, readonly string[]>>;
-    readonly skillProjectiles: Readonly<Record<string, readonly string[]>>;
+    readonly projectiles: Readonly<Record<string, string | null>>;
+    readonly projectileMounts: Readonly<Record<string, EffectMount>>;
+    readonly unitEffects: EffectGroups;
+    readonly unitProjectiles: EffectGroups;
+    readonly skillProjectiles: EffectGroups;
+    readonly unitSkillProjectiles: Readonly<Record<string, EffectGroups>>;
     readonly hits: Readonly<Record<string, string>>;
+    readonly deaths: Readonly<Record<string, string>>;
     readonly prefabs: Readonly<Record<string, string>>;
     readonly meshes: Readonly<Record<string, string>>;
     readonly textures: Readonly<Record<string, TextureEntry>>;
@@ -152,8 +165,19 @@ export class FxAssets {
         }
     }
 
-    lookup(group: "tiles" | "projectiles" | "hits", key: string): string | undefined {
+    lookup(group: "tiles" | "projectiles", key: string): string | null | undefined {
         return this.manifest?.[group]?.[key];
+    }
+
+    attachments(
+        group: "projectileAreas" | "projectileLoops" | "projectileTargetLoops",
+        key: string,
+    ): readonly string[] {
+        return this.manifest?.[group]?.[key] ?? [];
+    }
+
+    projectileMount(id: string): EffectMount | undefined {
+        return this.manifest?.projectileMounts?.[id];
     }
 
     burstIds(source: EffectBurst["source"], key: string): readonly string[] | undefined {
@@ -163,11 +187,11 @@ export class FxAssets {
         if (!this.manifest) {
             return undefined;
         }
-        if (source === "projectileHits" || source === "projectileArrivals") {
-            return this.manifest[source]?.[key] ?? [];
+        if (source === "hits" || source === "deaths") {
+            const id = this.manifest[source]?.[key];
+            return id ? [id] : [];
         }
-        const id = this.lookup("hits", key);
-        return id ? [id] : [];
+        return this.manifest[source]?.[key] ?? [];
     }
 
     resolveEffects(definitionId: string): UnitEffectBinding | undefined {
@@ -210,32 +234,44 @@ export class FxAssets {
         if (batch !== this.batch || this.controller.signal.aborted) {
             return;
         }
-        const ids = new Set(Object.values(manifest.hits ?? {}));
+        const ids = new Set([
+            ...Object.values(manifest.hits ?? {}),
+            ...Object.values(manifest.deaths ?? {}),
+        ]);
         for (const terrain of terrains) {
             const id = this.lookup("tiles", terrain);
             if (id) {
                 ids.add(id);
             }
         }
+        const projectiles = new Set<string>();
         for (const unit of unitIds) {
             for (const id of manifest.unitEffects?.[unit] ?? []) {
                 ids.add(id);
             }
+            const skill = equippedSkills?.get(unit);
+            const selected = skill ? [skill] : skillIds;
             const binding = this.resolveEffects(unit);
             if (binding) {
-                const skill = equippedSkills?.get(unit);
-                collectEffects(ids, binding, skill ? [skill] : skillIds);
+                collectEffects(ids, binding, selected);
+            }
+            for (const key of manifest.unitProjectiles?.[unit] ?? []) {
+                projectiles.add(key);
+            }
+            for (const id of selected) {
+                for (const key of manifest.unitSkillProjectiles?.[unit]?.[id] ?? []) {
+                    projectiles.add(key);
+                }
             }
         }
-        const projectiles = [
-            ...unitIds.flatMap((id) => manifest.unitProjectiles?.[id] ?? []),
-            ...[...skillIds, ...(equippedSkills?.values() ?? [])].flatMap(
-                (id) => manifest.skillProjectiles?.[id] ?? [],
-            ),
-        ];
+        for (const skill of [...skillIds, ...(equippedSkills?.values() ?? [])]) {
+            for (const key of manifest.skillProjectiles?.[skill] ?? []) {
+                projectiles.add(key);
+            }
+        }
         for (const key of projectiles) {
-            for (const group of [manifest.projectileHits, manifest.projectileArrivals]) {
-                for (const effect of group?.[key] ?? []) {
+            for (const group of projectileGroups) {
+                for (const effect of manifest[group]?.[key] ?? []) {
                     ids.add(effect);
                 }
             }

@@ -306,9 +306,23 @@ export function projectEvents(
                 break;
             case "CONTENT": {
                 if (isContentEvent(event, projectileLaunched)) {
-                    const { source, position } = event.payload;
+                    const { source, position, target, destination } = event.payload;
                     const shot = projectile(event.payload.projectile);
                     if (shot) {
+                        view.emit({
+                            source: "projectileStarts",
+                            key: shot.definition.id,
+                            position,
+                            target: source && anchor(source, position),
+                            mount: "root",
+                        });
+                        view.emit({
+                            source: "projectileTargetStarts",
+                            key: shot.definition.id,
+                            position: destination,
+                            target: target && anchor(target, destination),
+                            mount: "hit",
+                        });
                         const capture = view.launch(
                             projectileKeyForId(shot.id),
                             position,

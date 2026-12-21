@@ -55,7 +55,7 @@ test("the last jump bounds interpolation only in its own interval", () => {
 });
 
 function scene(timeSeconds = 0, bursts = []) {
-    return { timeSeconds, revision: 0, map: { tiles: [] }, units: [], bursts };
+    return { timeSeconds, revision: 0, map: { tiles: [] }, units: [], projectiles: [], bursts };
 }
 
 function healBurst(sequence = 1, timeSeconds = 0) {
@@ -73,7 +73,9 @@ function fixture(t, projectile = {}) {
             shot: "shot.json", burst: "burst.json", other: "other.json", trail: "trail.json",
             token_ulpia_buff_01: "two.json",
         },
-        tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other", dart: "trail" }, hits: { HEAL: "burst" },
+        tiles: { MIRE: "tile" }, projectiles: { arrow: "shot", bomb: "other", dart: "trail", flask: null }, hits: { HEAL: "burst" },
+        projectileAreas: { flask: ["tile", "tile"] },
+        unitSkillProjectiles: { brewer: { s1: ["flask"] } },
         unitProjectiles: { caster: ["bomb"], gunner: ["shell"], scout: ["dart"] }, skillProjectiles: { s2: ["arrow"] },
         textures: { white: { file: "white.webp", wrapU: "repeat", wrapV: "repeat" } },
     };
@@ -136,6 +138,26 @@ test("preloading a battle draws its first projectile and hit without fetching un
     assert.equal(uDiss.value.premultiplyAlpha, false);
     assert.equal(uDist.value, uDiss.value);
     assert.equal(uAux.value, uDiss.value);
+});
+
+test("a bodyless projectile acquires its area only on landing and restores it on seek", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["brewer"], equippedSkills: new Map([["brewer", "s1"]]), terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const shot = { key: "p", kind: "flask", position: [2, 1] };
+    const poses = [shot, { ...shot, key: "other", kind: "unknown" }];
+    assert.deepEqual([...fx.sync({ ...scene(), projectiles: [shot] }, poses, () => 0, camera)], ["p"]);
+    assert.equal(fx.group.children.length, 0);
+    const landed = { ...shot, area: { startedAtSeconds: 1, origins: [[2, 1], [4, 1]] } };
+    for (const revision of [0, 1]) {
+        const frame = { ...scene(1 + revision), revision, projectiles: [landed] };
+        fx.sync(frame, [], () => 0, camera);
+        fx.sync(frame, [], () => 0, camera);
+        assert.deepEqual(fx.group.children.map(group =>
+            group.children[0].geometry.getAttribute("position").getX(0)), [1.75, 3.75]);
+    }
+    fx.sync({ ...scene(3), revision: 1, projectiles: [] }, [], () => 0, camera);
+    assert.equal(fx.group.children.length, 0);
 });
 
 async function projectileFrames(t, prefab) {

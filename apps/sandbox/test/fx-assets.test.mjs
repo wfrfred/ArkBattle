@@ -191,29 +191,33 @@ test("FX omits missing and unsafe references and rejects an escaped index", asyn
 test("FX preserves contact order and includes only meshes declared by selected prefabs", async t => {
     const { root, fx } = fixture(t);
     const prefabs = {};
-    for (const id of ["flash", "spark", "shield", "landing", "unused"]) {
-        prefabs[id] = { file: `prefabs/${id}.json`, looping: id === "unused" };
+    for (const id of ["flash", "spark", "shield", "landing", "pool", "unused"]) {
+        prefabs[id] = { file: `prefabs/${id}.json`, looping: id === "pool" };
         put(fx, prefabs[id].file, JSON.stringify({ meshes: [id === "shield" ? "shell" : id] }));
     }
     put(fx, "mesh/shell.json", "{}");
     put(fx, "mesh/spark.json", "{}");
     put(fx, "mesh/unused.json", "{}");
+    put(root, "fx-bindings/projectile-links.json", JSON.stringify({ areas: { puddle: "flask" } }));
     put(fx, "index.json", JSON.stringify({
         prefabs,
         projectiles: {
             bomb: { onHit: ["spark", "missing", "flash"] },
-            flask: { onReached: ["landing", "unused"] },
+            flask: { main: null, toTargetOnStart: ["flash"], onReached: ["landing", "pool"] },
         },
         units: {
             gunner: { projectiles: ["bomb", "flask"] },
             char_311_mudrok: { talents: { 1: { effects: ["shield"] }, 2: { effects: ["unused"] } } },
         },
     }));
-    const middleware = createFxAssetMiddleware(root);
+    const middleware = createFxAssetMiddleware(root, root);
     const get = url => request(middleware, FX_ASSET_PREFIX + url);
     const manifest = JSON.parse((await get("manifest.json")).body);
     assert.deepEqual(manifest.projectileHits, { bomb: ["spark", "flash"] });
+    assert.deepEqual(manifest.projectiles, { flask: null, puddle: null });
+    assert.deepEqual(manifest.projectileTargetStarts, { flask: ["flash"] });
     assert.deepEqual(manifest.projectileArrivals, { flask: ["landing"] });
+    assert.deepEqual(manifest.projectileAreas, { flask: ["pool"], puddle: ["pool"] });
     assert.deepEqual(manifest.unitProjectiles, { gunner: ["bomb", "flask"] });
     assert.deepEqual(manifest.unitEffects, { char_311_mudrok: ["shield"] });
     assert.deepEqual(manifest.meshes, { shell: "mesh/shell.json", spark: "mesh/spark.json" });

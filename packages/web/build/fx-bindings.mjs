@@ -184,7 +184,7 @@ function compileUnit(unit, animation, select, generic) {
     return compact({
         default: unit.default,
         start: unit.start && select(unit.start),
-        dead: unit.dead && select(unit.dead),
+        dead: unit.dead === "common_empty" ? null : unit.dead && select(unit.dead),
         modes: table(Object.entries(unit.modes ?? {}).map(([key, data]) => [key, mode(data)])),
         skills: table(Object.entries(unit.skills ?? {}).map(([id, data]) => [id, skill(id, data)])),
     });
@@ -205,7 +205,7 @@ export function compileFxBindings(bindingsRoot, selectPrefab, generic = new Set(
         const units = readBindingTable(bindingsRoot, `fx-bindings/${group}.json`);
         for (const [id, unit] of Object.entries(units ?? {})) {
             if (!/^[a-z0-9_]+$/i.test(id)) continue;
-            let available = false;
+            let available = unit.dead === "common_empty";
             const binding = compileUnit(
                 unit,
                 animations?.[id],

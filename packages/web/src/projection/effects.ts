@@ -93,9 +93,17 @@ export class EffectProjection {
     }
 
     lifecycle(event: "start" | "dead", target: UnitAnchor): void {
-        const effect = target.definitionId && this.resolve(target.definitionId)?.[event];
+        const effect = target.definitionId ? this.resolve(target.definitionId)?.[event] : undefined;
         if (effect) {
             this.burst(effect, target);
+        } else if (event === "dead" && effect === undefined && target.role === "ENEMY") {
+            this.view.emit({
+                source: "deaths",
+                key: target.role,
+                target,
+                position: target.position,
+                mount: "root",
+            });
         }
     }
 

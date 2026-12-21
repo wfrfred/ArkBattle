@@ -51,7 +51,7 @@ export interface SkillEffects extends ActionEffects, AbilityEffects {
 export interface UnitEffectBinding {
     readonly default?: string;
     readonly start?: BoundEffect;
-    readonly dead?: BoundEffect;
+    readonly dead?: BoundEffect | null;
     readonly modes?: Readonly<Record<string, ModeEffects>>;
     readonly skills?: Readonly<Record<string, SkillEffects>>;
 }

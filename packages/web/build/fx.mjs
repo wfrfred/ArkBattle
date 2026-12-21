@@ -30,7 +30,7 @@ function skillProjectiles(skill) {
     return [skill, ...list(skill?.abilities), ...list(skill?.uses)].flatMap(projectileKeys);
 }
 
-function projectileGroups(index, available) {
+function projectileGroups(index, available, aliases) {
     const units = new Map();
     const skills = new Map();
     function add(groups, id, keys) {
@@ -89,9 +89,102 @@ function projectileGroups(index, available) {
         }
         add(units, id, unassigned);
     }
+    const unitSkills = {};
+    for (const [unit, entries] of Object.entries(record(aliases))) {
+        for (const [skill, native] of Object.entries(entries)) {
+            if (skills.has(native)) (unitSkills[unit] ??= {})[skill] = skills.get(native);
+        }
+    }
     return {
         ...(units.size && { unitProjectiles: Object.fromEntries(units) }),
         ...(skills.size && { skillProjectiles: Object.fromEntries(skills) }),
+        ...(Object.keys(unitSkills).length && { unitSkillProjectiles: unitSkills }),
+    };
+}
+
+function arrivalGroup(entry) {
+    if (entry?.movement !== null) return "projectileArrivals";
+    const behaviours = list(entry.behaviours);
+    const attachment = behaviours.find((row) => row.class === "AttachToTarget")?.fields;
+    if (!attachment) return "projectileArrivals";
+    // Fixed placements can wait after reaching the tile, or detonate on their only contact.
+    if (attachment._checkReached && attachment._delayAfterReached) return "projectileStarts";
+    const simple = behaviours.find((row) => row.class === "SimpleProjectile")?.fields;
+    if (
+        !attachment._checkReached &&
+        !attachment._immediatelyReach &&
+        (attachment._forceReachedWhenTimeup || simple?._alwaysReachInTheEnd)
+    ) {
+        return "projectileHits";
+    }
+    return "projectileArrivals";
+}
+
+function projectileEffects(index, bindingsRoot, selectPrefab) {
+    const links = readBindingTable(bindingsRoot, "fx-bindings/projectile-links.json");
+    const extracted = readBindingTable(bindingsRoot, "fx-bindings/projectiles.json");
+    const mounts = readBindingTable(bindingsRoot, "fx-bindings/mounts.json");
+    const entries = record(index.projectiles);
+    const definitions = record(index.prefabs);
+    const projectiles = {};
+    const projectileMounts = {};
+    const effects = {};
+    const available = new Set();
+
+    function bind(group, key, ids) {
+        const selected = ids.filter(selectPrefab);
+        if (selected.length) {
+            const table = (effects[group] ??= {});
+            (table[key] ??= []).push(...selected);
+            if (
+                group === "projectileStarts" ||
+                group === "projectileTargetStarts" ||
+                group === "projectileTargetLoops"
+            ) {
+                for (const id of selected) {
+                    if (mounts?.[id]) projectileMounts[id] = mounts[id];
+                }
+            }
+            available.add(key);
+        }
+    }
+    const loops = (id) => definitions[id]?.looping === true;
+    const once = (id) => definitions[id]?.looping === false;
+    function role(key, name) {
+        return list(extracted?.[key]?.[name] ?? entries[key]?.[name]);
+    }
+
+    const areas = record(links?.areas);
+    for (const [key, entry] of Object.entries(entries)) {
+        const main = entry?.main;
+        if (main === null || main === "common_empty") {
+            projectiles[key] = null;
+        } else if (selectPrefab(main)) {
+            projectiles[key] = main;
+            available.add(key);
+        }
+        const starts = role(key, "onStart");
+        const targets = role(key, "toTargetOnStart");
+        const tiles = role(key, "toTileOnStart");
+        const reached = role(key, "onReached");
+        bind("projectileHits", key, role(key, "onHit"));
+        bind("projectileStarts", key, [...starts, ...tiles].filter(once));
+        bind("projectileTargetStarts", key, targets.filter(once));
+        bind("projectileLoops", key, [...starts, ...tiles].filter(loops));
+        bind("projectileTargetLoops", key, targets.filter(loops));
+        if (reached.length) bind(arrivalGroup(entry), key, reached.filter(once));
+        if (!areas[key]) bind("projectileAreas", key, reached.filter(loops));
+    }
+    // A separate area owner may have no entry in the media pack.
+    for (const [owner, origin] of Object.entries(areas)) {
+        projectiles[owner] ??= null;
+        bind("projectileAreas", owner, role(origin, "onReached").filter(loops));
+    }
+    return {
+        projectiles,
+        ...effects,
+        ...(Object.keys(projectileMounts).length && { projectileMounts }),
+        ...projectileGroups(index, available, links?.skills),
     };
 }
 
@@ -148,26 +241,9 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
             ENEMY: hit.enemy,
         }),
     );
-    const projectiles = select(
-        Object.entries(record(index.projectiles)).map(([key, value]) => [key, value?.main]),
-    );
-
-    const projectileHits = new Map();
-    const projectileArrivals = new Map();
-    for (const [key, entry] of Object.entries(record(index.projectiles))) {
-        const hits = list(entry?.onHit).filter(selectPrefab);
-        if (hits.length) projectileHits.set(key, hits);
-        // Persistent fields need an owner and an end event beyond the projectile's lifetime.
-        const arrivals = list(entry?.onReached).filter(
-            (id) => definitions[id]?.looping === false && selectPrefab(id),
-        );
-        if (arrivals.length) projectileArrivals.set(key, arrivals);
-    }
-    const available = new Set([
-        ...Object.keys(projectiles),
-        ...projectileHits.keys(),
-        ...projectileArrivals.keys(),
-    ]);
+    const enemyDeath = index.generic?.die?.enemy;
+    const deaths = selectPrefab(enemyDeath) ? { ENEMY: enemyDeath } : undefined;
+    const shots = projectileEffects(index, bindingsRoot, selectPrefab);
     const unitEffects = new Map();
     for (const [unit, body] of Object.entries(unitBodies ?? {})) {
         if (selectPrefab(body)) unitEffects.set(unit, [body]);
@@ -222,13 +298,9 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
         manifest: {
             tiles,
             hits,
-            projectiles,
-            ...(projectileHits.size && { projectileHits: Object.fromEntries(projectileHits) }),
-            ...(projectileArrivals.size && {
-                projectileArrivals: Object.fromEntries(projectileArrivals),
-            }),
+            ...(deaths && { deaths }),
+            ...shots,
             ...(unitEffects.size && { unitEffects: Object.fromEntries(unitEffects) }),
-            ...projectileGroups(index, available),
             ...(bindingPaths.size && { bindings: Object.fromEntries(bindingPaths) }),
             prefabs: Object.fromEntries(prefabs),
             ...(meshes.size && { meshes: Object.fromEntries(meshes) }),
