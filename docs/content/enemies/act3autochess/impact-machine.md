@@ -15,7 +15,7 @@
 [飞行](../../../../packages/battle/src/content/enemies/act3autochess/impact-machine/flight.ts)同时推进[两个执行器](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L12581)。
 
 - [后侧光环](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L20766)沿朝向向后偏 0.5 格，纵跨 2.95 格、前后长 0.9 格。[资格](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L17892)取八职业、空地普通目标，忽略禁选。每人只计一次，离开范围保留，[目标离场撤层](../../../research/evidence/enemy-e1-c-20261211/holder.json#L2610)。[每 0.25 秒检查是否达到 5 人](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1729)。见[左行四人与五人的落点差异](../../../../packages/battle/test/content/enemies/act3autochess/impact-machine.test.js#L95)。
-- [每 0.5 秒向前查找](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1961)，首次包含当前列。始终无人时抵达路线终点触发。一旦见到干员，转为[每 0.5 秒检查严格前方](../../../research/evidence/enemy-e1-c-20261211/holder.json#L2477)。前方无人或经过人数达标时锁定当前根格，[按移动方向抵达或越过该格中心](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1840)才开始砸击。
+- [每 0.5 秒向前查找](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1961)，首次包含当前列。始终无人时抵达路线终点触发。一旦见到干员，转为[每 0.5 秒检查严格前方](../../../research/evidence/enemy-e1-c-20261211/holder.json#L2477)。前方无人或经过人数达标时锁定当前根格，[按移动方向抵达或越过该格中心](../../../research/evidence/enemy-e1-c-20261211/holder.json#L1840)时开始砸击。自定义路线的偏移终点若在格心之前，锁定后按原 0.25 秒检查节拍确认到达终点即可砸击。
 - [FalldownImpl](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L18384) 立刻停止前进，允许无目标起手。`Move_A_End` 第 33 帧按当前中心的 1 × 2.95 格矩形[重选全部空地普通目标](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L20707)，造成攻击力 100% 的近战物理伤害，无职业限制。第 90 帧[解除无敌并进入 AfterFalldown](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L20445)，调用一次 [bind](../../../../packages/battle/src/content/enemies/act3autochess/impact-machine/pair.ts)。之后保持空中停驻，无普攻。见[最远目标、出手选敌与无敌结束](../../../../packages/battle/test/content/enemies/act3autochess/impact-machine.test.js#L70)。
 
 ## 受伤退行
@@ -24,7 +24,7 @@
 
 ## 连线与收甲
 
-- [配对](../../../../packages/battle/src/content/enemies/act3autochess/impact-machine/pair.ts)以本轮召甲的父体为界。[落地后](../../../research/evidence/enemy-e1-c-20261211/holder.json#L2477)首个可配对的甲连接另一块已离座的甲，另一端可以仍在移动。发射前摇被中断时，甲仍然停靠，不连线，父体下次发射时可再试。每端只参与一次，失去任一端即撤去连线。
+- [配对](../../../../packages/battle/src/content/enemies/act3autochess/impact-machine/pair.ts)以本轮召甲的父体为界。[落地后](../../../research/evidence/enemy-e1-c-20261211/holder.json#L2477)首个可配对的甲连接另一块已离座的甲，另一端可以仍在移动。发射前摇被中断时，甲仍然停靠，不连线，父体下次发射时可再试。连线准入被拒时双方仍可配对。建立后每端只参与一次，失去任一端即撤去连线。
 - [连线](../../../research/evidence/enemy-e1-b-20261211/config.json#L41933)以两端连成的线段为轴，宽 2.9 格。每 Tick 更新接触，对地空普通目标忽略迷彩，接触时攻速 −100，离线撤销。按 30 Tick/s 将 0.03 秒间隔取为 1 Tick。
 - 强化械的 [KillArmorAura](../../../research/evidence/enemy-e1-c-20261211/prefabs.json#L17987) 使用独立检测框。客户端 26-11-27 的 BoxCollider2D `2247441796676580437` 宽高均为 2.95 格，中心相对父体上移 1 格。落地后任一甲的根框与此框接触，收掉同父存甲。重召先清旧甲。见[成对退场与攻速恢复](../../../../packages/battle/test/content/enemies/act3autochess/simulated-machine.test.js)。
 

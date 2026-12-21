@@ -1,4 +1,4 @@
-import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Result, State as BattleState } from "../../../core/battle/index.js";
 import { inConvexRegion } from "../../../core/battle/targeting/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
@@ -46,11 +46,12 @@ export function connect<S extends object, T extends object>(
     link: Link,
     contact: effects.Definition<S, Unit & T>,
     eligible: (battle: BattleState, source: Unit & Sided, target: Unit) => target is Unit & T,
-): BattleState {
+): Result<Ref<effects.Effect> | null> {
     const host = ref(owner);
+    const source = host.get(battle);
     const anchor = endpoint.get(battle);
-    if (anchor?.lifecycle !== "ACTIVE") {
-        return battle;
+    if (source?.lifecycle !== "ACTIVE" || anchor?.lifecycle !== "ACTIVE" || !isPresent(anchor)) {
+        return { state: battle, value: null };
     }
 
     const { width, updateTicks } = link;
@@ -82,25 +83,29 @@ export function connect<S extends object, T extends object>(
     };
     const created = projectiles.initialize(battle, {
         definition: ray,
-        side: owner.side.value,
-        position: owner.position,
+        side: source.side.value,
+        position: source.position,
         state: {
-            boundary: boundary(owner.position, anchor.position, width),
+            boundary: boundary(source.position, anchor.position, width),
             updateAt: battle.tick + updateTicks,
         },
     });
     const projectile = ref(created.value);
-    battle = launch(created.state, created.value, host);
-
     const aura = contactAura(
         link.id,
         contact,
-        (battle) => all(battle).filter(inConvexRegion(projectile.get(battle)!.state.boundary)),
+        (battle) => {
+            const current = projectile.get(battle);
+
+            return current?.lifecycle === "ACTIVE"
+                ? all(battle).filter(inConvexRegion(current.state.boundary))
+                : [];
+        },
         eligible,
     );
 
-    return effects.install(
-        battle,
+    const installed = effects.install(
+        launch(created.state, created.value, host),
         host,
         {
             ...aura,
@@ -117,5 +122,7 @@ export function connect<S extends object, T extends object>(
             resistable: false,
             durable: true,
         },
-    ).state;
+    );
+
+    return installed.value === null ? { state: battle, value: null } : installed;
 }

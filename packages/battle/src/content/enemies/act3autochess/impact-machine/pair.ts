@@ -94,7 +94,12 @@ export function bind(battle: BattleState, host: Ref<Unit>): BattleState {
 
     const partner = plates(battle, self.ref.host).find((entry) => {
         const other = entry.source.get(battle);
-        if (entry.source === host || entry.state.bound || other?.lifecycle !== "ACTIVE") {
+        if (
+            entry.source === host ||
+            entry.state.bound ||
+            other?.lifecycle !== "ACTIVE" ||
+            !isPresent(other)
+        ) {
             return false;
         }
 
@@ -106,12 +111,14 @@ export function bind(battle: BattleState, host: Ref<Unit>): BattleState {
         return battle;
     }
 
+    let paired = battle;
+
     for (const entry of [self, partner]) {
-        battle = effects.setState(battle, ref(entry), { bound: true });
+        paired = effects.setState(paired, ref(entry), { bound: true });
     }
 
-    return connect(
-        battle,
+    const link = connect(
+        paired,
         owner,
         partner.source,
         {
@@ -127,4 +134,6 @@ export function bind(battle: BattleState, host: Ref<Unit>): BattleState {
             targeting.inCategories(["DEFAULT"])(target) &&
             targeting.inLayers(["GROUND", "AIR"])(target),
     );
+
+    return link.value === null ? battle : link.state;
 }

@@ -2,14 +2,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { calculateOffset } from "../../../../dist/core/battle/blocking/index.js";
-import { createRequest, deal } from "../../../../dist/core/battle/resource/hp/damage/index.js";
+import { createRequest, deal, targetApplied } from "../../../../dist/core/battle/resource/hp/damage/index.js";
+import { setAdmissionRestriction } from "../../../../dist/core/effect/index.js";
 import { isBlockFree } from "../../../../dist/core/effects/abnormal/index.js";
 import { allyBursts } from "../../../../dist/core/effects/elemental/index.js";
 import { isInvincible } from "../../../../dist/core/effects/protection/index.js";
 import * as projectiles from "../../../../dist/core/projectile/index.js";
 import { resolveSpeed } from "../../../../dist/core/unit/capability/action/index.js";
 import { blocker } from "../../../../dist/core/unit/capability/blocking/index.js";
-import { relocate, remove } from "../../../../dist/core/unit/index.js";
+import { relocate, remove, setHook, update } from "../../../../dist/core/unit/index.js";
 import { loadLevel } from "../../../../dist/data/load.js";
 import { attribute, elemental, vitality } from "../../../helpers/attribute.js";
 import { battle } from "../../../helpers/battle.js";
@@ -107,6 +108,15 @@ test("enhanced charge releases a blocker and keeps the mode until timeout after 
     assert.equal(isBlockFree(advanceTo(waiting, 760), gun.ref), false);
 });
 
+test("a rejected ray aura leaves no projectile behind", async () => {
+    const endpoint = spring(battle(), "enemy_9018_actrpa", [7, 2]);
+    const gun = await hunter(advanceTo(endpoint.state, 3), "h08_02");
+    const denied = setAdmissionRestriction(gun.state, gun.ref, {
+        id: "reject-link", group: null, value: { allows: (_, { definition }) => definition.id !== "simulated-hunter/line" },
+    });
+    assert.equal(rays(advanceTo(denied, 10)).length, 0);
+});
+
 test("overlapping diagonal links damage only characters once per second and follow moving endpoints", async () => {
     const first = spring(battle(), "enemy_9018_actrpa", [7, 2]);
     const second = spring(first.state, "enemy_9019_actrpb", [7, 2]);
@@ -116,6 +126,11 @@ test("overlapping diagonal links damage only characters once per second and foll
     const before = advanceTo(device.state, 32);
     assert.equal(rays(before).length, 2);
     near(hp(before, unit), 10000);
+    const interrupted = update(before, unit.ref, setHook(targetApplied, {
+        id: "break-link", priority: 0,
+        invoke: state => ({ state: remove(state, first.ref, { reason: "SCRIPT" }), value: undefined }),
+    }));
+    near(hp(advanceTo(interrupted, 36), unit), 9900);
     const hit = advanceTo(remove(before, first.ref, { reason: "SCRIPT" }), 36);
     near(hp(hit, unit), 9900);
     near(hp(hit, device), 10000);

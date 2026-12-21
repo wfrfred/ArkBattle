@@ -15,7 +15,7 @@
 | [逐火者余烬](../../../packages/battle/src/content/enemies/mechanics/ember.ts) | [逐火战士](act22side/dublinn-flamechaser.md)和[逐火护卫](act22side/dublinn-flamechaser-guard.md)共用次数生命复生，各自提供上限。 |
 | [禁锢与解放](../../../packages/battle/src/content/enemies/mechanics/confinement.ts) | [杰斯顿](act15d0/jesselton.md)在切形时解放其他单位。[囚犯](act15d0/prisoner.md)与[重犯](act15d0/recidivist.md)各自装配解放后的能力。 |
 | [缴械与沉默](../../../packages/battle/src/content/enemies/mechanics/disarmed.ts) | [寻路者信使](act16side/pathfinder-messenger.md)与[冲击式施术单元](act37side/londinium-equipment.md)施加同一 `disarmed`，信使选敌读取该标记。 |
-| [两端连线](../../../packages/battle/src/content/enemies/mechanics/laser-link.ts) | [强化铳](act1autochess/simulated-hunter.md)与簧每 9 Tick 更新宽 0.5 格的连线，[冲击之械](act3autochess/impact-machine.md)每 Tick 更新宽 2.9 格的连线。共用端点存续与矩形接触判定，目标资格、伤害和减速由各自机制负责。 |
+| [两端连线](../../../packages/battle/src/content/enemies/mechanics/laser-link.ts) | [强化铳](act1autochess/simulated-hunter.md)与簧每 9 Tick 更新宽 0.5 格的连线，[冲击之械](act3autochess/impact-machine.md)每 Tick 更新宽 2.9 格的连线。建立时两端须存活且目标端未消失，接触光环被拒时不产生弹道或发射事件。共用端点存续与矩形接触判定，目标资格、伤害和减速由各自机制负责。 |
 
 ## 行动与形态
 
