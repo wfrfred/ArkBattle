@@ -318,6 +318,7 @@ export function projectBattleSnapshot(
         if (hasSkill(unit)) {
             const activationDef = unit.skill.definition.activation;
             const active = unit.skill.activation;
+            const recovery = unit.skill.sp?.recovery;
             let activation: ActivationView | null = null;
             if (active?.lifecycle === "ACTIVE") {
                 const duration = active.duration;
@@ -346,6 +347,9 @@ export function projectBattleSnapshot(
                     ? {
                           current: unit.skill.sp.value,
                           max: unit.skill.definition.sp.capacity,
+                          ...(recovery && {
+                              recoveryProgress: 1 - recovery.remainingTicks / recovery.periodTicks,
+                          }),
                           ...(content?.spAsAmmo?.has(unit.definition.id) && { asAmmo: true }),
                           requirement: activationDef?.requirement ?? null,
                           cost: activationDef?.cost ?? null,

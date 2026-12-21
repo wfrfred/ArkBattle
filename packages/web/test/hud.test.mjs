@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import * as THREE from "three";
+import { create as modifier } from "arkbattle/core/common/modifier.js";
+import { update } from "arkbattle/core/unit/index.js";
+import { setSpContribution } from "arkbattle/core/unit/capability/skill/index.js";
 import { projectBattleSnapshot } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
-import { target } from "../../battle/test/helpers/scenario.js";
+import { advanceTo, target } from "../../battle/test/helpers/scenario.js";
+import { definition as skillDefinition } from "../../battle/test/helpers/skill.js";
 import { createWebServer } from "./web-server.mjs";
 
 let server;
@@ -130,6 +134,29 @@ test("one screen scale anchors each panel to its own floor, support or flight he
     assert.equal(scale(roots[0]), size / 2);
 });
 
+test("the SP bar follows mid-cycle haste without granting the next point early", async (t) => {
+    const { sync } = await board(t);
+    const skill = skillDefinition();
+    const ally = target(battle(), [1, 1], {
+        side: { value: "ALLY" },
+        skill: { definition: { ...skill, sp: { ...skill.sp, initial: 1 } } },
+    });
+    function display(state) {
+        const { units } = projectBattleSnapshot(state, String);
+        const [root] = sync(units);
+        const bar = find(root, "ark-bar ark-bar-sp");
+        return [bar.children[0].style.width, units[0].skill.sp.current, units[0].skill.canActivate];
+    }
+
+    const normal = advanceTo(ally.state, 6);
+    assert.deepEqual(display(normal), ["60.0%", 1, false]);
+    const faster = update(normal, ally.ref, setSpContribution("recoverySpeed", {
+        id: "haste", group: null, value: [modifier({ multiplier: 1 })],
+    }));
+    assert.deepEqual(display(advanceTo(faster, 9)), ["80.0%", 1, false]);
+    assert.deepEqual(display(advanceTo(faster, 15)), ["100.0%", 2, true]);
+});
+
 test("manual readiness, skill budget and elemental recovery have independent anchors", async (t) => {
     const { sync } = await board(t);
     const sp = { current: 40, max: 40, requirement: 20, cost: 20 };
@@ -194,7 +221,7 @@ test("enemy HP and ammo visibility change independently without leaking skill hi
 
     const shooter = snapshot({ alwaysShowHp: new Set([enemy.definitionId]) });
     const skill = { trigger: "MANUAL", canActivate: true, activation: null, startup: false };
-    const rounds = (current, asAmmo) => sync([{ ...shooter, skill: { ...skill, sp: { current, max: 5, asAmmo } } }]);
+    const rounds = (current, asAmmo) => sync([{ ...shooter, skill: { ...skill, sp: { current, max: 5, asAmmo, recoveryProgress: 0.5 } } }]);
     rounds(4, false);
     assert.equal(ammo.style.display, "none");
     assert.equal(find(root, "ark-unit-ready").style.display, "none");

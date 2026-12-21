@@ -36,6 +36,8 @@ export interface HpView {
 export interface SpView {
     readonly current: number;
     readonly max: number;
+    /** Fraction of the next point earned by the natural recovery timer. */
+    readonly recoveryProgress?: number;
     readonly asAmmo?: boolean;
     readonly requirement: number | null;
     readonly cost: number | null;

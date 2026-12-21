@@ -68,7 +68,14 @@ function skillBar({ side, skill }: UnitView) {
                 : 1;
         return { fill, color: "#ffa800b2", rounds: 0 };
     }
-    return sp === null ? null : { fill: share(sp.current, sp.max), color: "#caec46b2", rounds: 0 };
+    if (sp === null) {
+        return null;
+    }
+    return {
+        fill: share(sp.current + (sp.recoveryProgress ?? 0), sp.max),
+        color: "#caec46b2",
+        rounds: 0,
+    };
 }
 
 function ammoMask(rounds: number, width: number): string {
