@@ -1,3 +1,5 @@
+import path from "node:path";
+import { compileFxBindings } from "./fx-bindings.mjs";
 import {
     directory,
     fileWithin,
@@ -98,10 +100,10 @@ export function readUnitBodies(bindingsRoot) {
 }
 
 export function createLocalFxAssets(mediaRoot, bindingsRoot) {
-    return buildFxAssets(mediaRoot, readUnitBodies(bindingsRoot));
+    return buildFxAssets(mediaRoot, readUnitBodies(bindingsRoot), bindingsRoot);
 }
 
-export function buildFxAssets(mediaRoot, unitBodies) {
+export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
     const assets = publicAssetDirectory(mediaRoot);
     const root = assets && directory(assets, "local/fx");
     const index = root && readJson(fileWithin(root, "index.json"));
@@ -167,6 +169,12 @@ export function buildFxAssets(mediaRoot, unitBodies) {
     );
     if (webs.length) unitEffects.set("enemy_9036_acweb", webs);
 
+    const bindings = compileFxBindings(bindingsRoot, selectPrefab);
+    const bindingPaths = new Map();
+    for (const name of bindings.keys()) {
+        bindingPaths.set(path.posix.basename(name, ".json"), name);
+    }
+
     const meshes = new Map();
     for (const id of prefabs.keys()) {
         const prefab = readJson(fileWithin(root, definitions[id].file));
@@ -207,10 +215,12 @@ export function buildFxAssets(mediaRoot, unitBodies) {
             ...(projectileHits.size && { projectileHits: Object.fromEntries(projectileHits) }),
             ...(unitEffects.size && { unitEffects: Object.fromEntries(unitEffects) }),
             ...projectileGroups(index, projectiles, projectileHits),
+            ...(bindingPaths.size && { bindings: Object.fromEntries(bindingPaths) }),
             prefabs: Object.fromEntries(prefabs),
             ...(meshes.size && { meshes: Object.fromEntries(meshes) }),
             textures: Object.fromEntries(textures),
         },
         files,
+        bindings,
     };
 }

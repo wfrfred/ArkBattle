@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { exportMedia } from "arkbattle-web/build/media";
 import { createFxAssetMiddleware, FX_ASSET_PREFIX } from "../fx-assets-plugin.mjs";
 import { put, request } from "./asset-fixture.mjs";
 
@@ -118,6 +119,44 @@ test("FX serves selected prefabs and original textures with relative URLs", asyn
     symlinkSync(path.join(fx, "../secret.webp"), path.join(fx, texture.file));
     put(root, "public/assets/local/secret.webp");
     assert.equal((await get("tex/a%20b.webp")).status, 404);
+});
+
+test("FX serves and exports the same unit cast binding and its prefab dependencies", async (t) => {
+    const { root, fx } = fixture(t);
+    const bindings = path.join(root, "bindings");
+    const prefab = "lisa_attack_01_start";
+    const file = `prefabs/${prefab}.json`;
+    put(fx, "index.json", JSON.stringify({ prefabs: { [prefab]: { file } } }));
+    put(fx, file, JSON.stringify({ meshes: ["flash"] }));
+    put(fx, "mesh/flash.json", "{}");
+    const cast = [{ prefab, oneshot: true, startEvent: "ON_CAST_START", endEvent: "ON_CAST_END" }];
+    put(bindings, "fx-bindings/operators.json", JSON.stringify({
+        char_358_lisa: { modes: { Default: { attack: { effects: [{ cast }] } } } },
+    }));
+    put(bindings, "fx-bindings/mounts.json", JSON.stringify({
+        [prefab]: { follow: "MUZZLE", spawn: "NONE", rotate: "NONE", holdByOwner: true },
+    }));
+    const bodies = { token_a: "body" };
+    put(bindings, "fx-bindings/unit-bodies.json", JSON.stringify(bodies));
+
+    const middleware = createFxAssetMiddleware(root, bindings);
+    const get = async url => JSON.parse((await request(middleware, url)).body);
+    const manifest = await get(FX_ASSET_PREFIX + "manifest.json");
+    assert.deepEqual(manifest.bindings, { char_358_lisa: "bindings/char_358_lisa.json" });
+    assert.deepEqual(manifest.prefabs, { [prefab]: file });
+    assert.deepEqual(manifest.meshes, { flash: "mesh/flash.json" });
+    const url = FX_ASSET_PREFIX + manifest.bindings.char_358_lisa;
+    const binding = await get(url);
+    assert.match(JSON.stringify(binding), /lisa_attack_01_start/);
+    assert.deepEqual(await get("/unit-bodies.json"), bodies);
+    assert.equal((await request(middleware, FX_ASSET_PREFIX + "operators.json")).status, 404);
+
+    const output = path.join(root, "output");
+    await exportMedia(root, output, bindings);
+    const read = name => JSON.parse(readFileSync(path.join(output, name), "utf8"));
+    assert.deepEqual(read(FX_ASSET_PREFIX + "manifest.json"), manifest);
+    assert.deepEqual(read(url), binding);
+    assert.deepEqual(read("/unit-bodies.json"), bodies);
 });
 
 test("FX omits missing and unsafe references and rejects an escaped index", async (t) => {

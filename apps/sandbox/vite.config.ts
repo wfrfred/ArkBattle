@@ -10,7 +10,7 @@ const bindingsRoot = path.join(repoRoot, "assets");
 const mediaRoot = path.join(repoRoot, "assets/media");
 
 export default defineConfig({
-    publicDir: path.join(bindingsRoot, "fx-bindings"),
+    publicDir: false,
     plugins: [
         preact(),
         sandboxDataPlugin(repoRoot),
@@ -21,12 +21,13 @@ export default defineConfig({
     server: {
         fs: {
             allow: [repoRoot],
-            // Only the asset plugins may serve files from current or legacy media links.
+            // Only the asset plugins may serve local media and FX bindings.
             deny: [
                 ".env",
                 ".env.*",
                 "*.{crt,pem}",
                 "**/.git/**",
+                "**/assets/fx-bindings/**",
                 "**/assets/media/**",
                 "**/assets/spine/**",
             ],

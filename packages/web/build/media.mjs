@@ -9,6 +9,7 @@ export {
     createLocalSpineAssets,
     fileWithin,
     FX_ASSET_PREFIX,
+    readUnitBodies,
     SPINE_ASSET_PREFIX,
 };
 
@@ -46,7 +47,7 @@ async function writeAssets(outputDirectory, prefix, source) {
 export async function exportMedia(mediaRoot, outputDirectory, bindingsRoot) {
     const spine = createLocalSpineAssets(mediaRoot, true, bindingsRoot);
     const unitBodies = readUnitBodies(bindingsRoot);
-    const fx = buildFxAssets(mediaRoot, unitBodies);
+    const fx = buildFxAssets(mediaRoot, unitBodies, bindingsRoot);
     if (!spine && !fx) throw new Error("No Spine or FX manifest available");
 
     const output = path.resolve(outputDirectory);
