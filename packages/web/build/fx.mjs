@@ -30,13 +30,13 @@ function skillProjectiles(skill) {
     return [skill, ...list(skill?.abilities), ...list(skill?.uses)].flatMap(projectileKeys);
 }
 
-function projectileGroups(index, projectiles, projectileHits) {
+function projectileGroups(index, available) {
     const units = new Map();
     const skills = new Map();
     function add(groups, id, keys) {
         const selected = new Set(groups.get(id));
         for (const key of keys) {
-            if (Object.hasOwn(projectiles, key) || projectileHits.has(key)) {
+            if (available.has(key)) {
                 selected.add(key);
             }
         }
@@ -153,10 +153,21 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
     );
 
     const projectileHits = new Map();
+    const projectileArrivals = new Map();
     for (const [key, entry] of Object.entries(record(index.projectiles))) {
-        const ids = list(entry?.onHit).filter(selectPrefab);
-        if (ids.length) projectileHits.set(key, ids);
+        const hits = list(entry?.onHit).filter(selectPrefab);
+        if (hits.length) projectileHits.set(key, hits);
+        // Persistent fields need an owner and an end event beyond the projectile's lifetime.
+        const arrivals = list(entry?.onReached).filter(
+            (id) => definitions[id]?.looping === false && selectPrefab(id),
+        );
+        if (arrivals.length) projectileArrivals.set(key, arrivals);
     }
+    const available = new Set([
+        ...Object.keys(projectiles),
+        ...projectileHits.keys(),
+        ...projectileArrivals.keys(),
+    ]);
     const unitEffects = new Map();
     for (const [unit, body] of Object.entries(unitBodies ?? {})) {
         if (selectPrefab(body)) unitEffects.set(unit, [body]);
@@ -213,8 +224,11 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
             hits,
             projectiles,
             ...(projectileHits.size && { projectileHits: Object.fromEntries(projectileHits) }),
+            ...(projectileArrivals.size && {
+                projectileArrivals: Object.fromEntries(projectileArrivals),
+            }),
             ...(unitEffects.size && { unitEffects: Object.fromEntries(unitEffects) }),
-            ...projectileGroups(index, projectiles, projectileHits),
+            ...projectileGroups(index, available),
             ...(bindingPaths.size && { bindings: Object.fromEntries(bindingPaths) }),
             prefabs: Object.fromEntries(prefabs),
             ...(meshes.size && { meshes: Object.fromEntries(meshes) }),

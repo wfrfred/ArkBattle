@@ -29,6 +29,7 @@ interface Manifest {
     readonly tiles: Readonly<Record<string, string>>;
     readonly projectiles: Readonly<Record<string, string>>;
     readonly projectileHits: Readonly<Record<string, readonly string[]>>;
+    readonly projectileArrivals: Readonly<Record<string, readonly string[]>>;
     readonly unitEffects: Readonly<Record<string, readonly string[]>>;
     readonly unitProjectiles: Readonly<Record<string, readonly string[]>>;
     readonly skillProjectiles: Readonly<Record<string, readonly string[]>>;
@@ -148,8 +149,8 @@ export class FxAssets {
         if (!this.manifest) {
             return undefined;
         }
-        if (source === "projectileHits") {
-            return this.manifest.projectileHits?.[key] ?? [];
+        if (source === "projectileHits" || source === "projectileArrivals") {
+            return this.manifest[source]?.[key] ?? [];
         }
         const id = this.lookup("hits", key);
         return id ? [id] : [];
@@ -219,8 +220,10 @@ export class FxAssets {
             ),
         ];
         for (const key of projectiles) {
-            for (const hit of manifest.projectileHits?.[key] ?? []) {
-                ids.add(hit);
+            for (const group of [manifest.projectileHits, manifest.projectileArrivals]) {
+                for (const effect of group?.[key] ?? []) {
+                    ids.add(effect);
+                }
             }
             const id = this.lookup("projectiles", key);
             if (id) {

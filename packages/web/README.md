@@ -214,7 +214,7 @@ const projection = new BattleProjection(initial, presentation, {
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
 - [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。每个挂载位置独立维护实例，同一位置的有限特效播完后不会反复启动。单位消失或离场时回收挂载。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
-- 弹道接触和正值伤疗分别产生 `EffectBurst`。当 Tick 发射又结束的弹道仍可留下接触反馈，单独的 `PROJECTILE_ENDED` 只结束飞行。`frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
+- 弹道接触、到达和正值伤疗分别产生 `EffectBurst`。接触时按 `projectileHits` 取受击特效。仅在 `PROJECTILE_ENDED` 原因为 `ARRIVED` 时，按 `projectileArrivals` 在最终落点播放一次 `onReached` 中明确为非循环的部分。循环场地还需要独立的存续期。即使当 Tick 发射又结束，两种反馈也能分别保留。`frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
 - `EffectAttachment` 表示持续附着。移除再建立时更换实例键，即使两次绘制之间没有看见中间状态，旧实例也会退出。
 - 特效根据 `BoardScene.timeSeconds` 的差值推进。自建场景需在跳转时更换 `revision`。舞台清空旧特效后从当前场景重建持续表现，跳转前的粒子历史不保留。
 

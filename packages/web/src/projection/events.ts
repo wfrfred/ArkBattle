@@ -289,6 +289,15 @@ export function projectEvents(
                 track(event.activation.host)?.endSkill(event.activation, event.end === "CANCELLED");
                 break;
             case "PROJECTILE_ENDED":
+                if (event.reason === "ARRIVED") {
+                    view.emit({
+                        source: "projectileArrivals",
+                        key: event.projectile.definition.id,
+                        position: event.projectile.position,
+                        target: null,
+                        mount: "root",
+                    });
+                }
                 view.endProjectile(projectileKeyForId(event.projectile.id));
                 break;
             case "CONTENT": {

@@ -191,8 +191,8 @@ test("FX omits missing and unsafe references and rejects an escaped index", asyn
 test("FX preserves contact order and includes only meshes declared by selected prefabs", async t => {
     const { root, fx } = fixture(t);
     const prefabs = {};
-    for (const id of ["flash", "spark", "shield", "unused"]) {
-        prefabs[id] = { file: `prefabs/${id}.json` };
+    for (const id of ["flash", "spark", "shield", "landing", "unused"]) {
+        prefabs[id] = { file: `prefabs/${id}.json`, looping: id === "unused" };
         put(fx, prefabs[id].file, JSON.stringify({ meshes: [id === "shield" ? "shell" : id] }));
     }
     put(fx, "mesh/shell.json", "{}");
@@ -200,9 +200,12 @@ test("FX preserves contact order and includes only meshes declared by selected p
     put(fx, "mesh/unused.json", "{}");
     put(fx, "index.json", JSON.stringify({
         prefabs,
-        projectiles: { bomb: { onHit: ["spark", "missing", "flash"] } },
+        projectiles: {
+            bomb: { onHit: ["spark", "missing", "flash"] },
+            flask: { onReached: ["landing", "unused"] },
+        },
         units: {
-            gunner: { projectiles: ["bomb"] },
+            gunner: { projectiles: ["bomb", "flask"] },
             char_311_mudrok: { talents: { 1: { effects: ["shield"] }, 2: { effects: ["unused"] } } },
         },
     }));
@@ -210,7 +213,8 @@ test("FX preserves contact order and includes only meshes declared by selected p
     const get = url => request(middleware, FX_ASSET_PREFIX + url);
     const manifest = JSON.parse((await get("manifest.json")).body);
     assert.deepEqual(manifest.projectileHits, { bomb: ["spark", "flash"] });
-    assert.deepEqual(manifest.unitProjectiles, { gunner: ["bomb"] });
+    assert.deepEqual(manifest.projectileArrivals, { flask: ["landing"] });
+    assert.deepEqual(manifest.unitProjectiles, { gunner: ["bomb", "flask"] });
     assert.deepEqual(manifest.unitEffects, { char_311_mudrok: ["shield"] });
     assert.deepEqual(manifest.meshes, { shell: "mesh/shell.json", spark: "mesh/spark.json" });
     assert.equal((await get("mesh/shell.json")).status, 200);

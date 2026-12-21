@@ -67,9 +67,11 @@ test("same-tick deaths and projectile termination preserve impact anchors and in
     projection.ingest({ ...state, tick: state.tick + 1 });
     const scene = view.frame(1);
     assert.equal(scene.projectiles.length, 0);
-    const [contact, hit, airHit] = scene.bursts;
+    const [contact, arrival, hit, airHit] = scene.bursts;
     assert.deepEqual([contact.source, contact.key], ["projectileHits", "shell"]);
     assert.deepEqual(contact.target, { ...hit.target, position: [2.1, 1] });
+    assert.deepEqual([arrival.source, arrival.key, arrival.position, arrival.target],
+        ["projectileArrivals", "shell", tile, null]);
     assert.equal(hit.target.supported, true);
     assert.deepEqual([hit.target.role, hit.target.tile, hit.target.occupancySlot, hit.target.deployDirection],
         ["OPERATOR", tile, "OCCUPANT", "UP"]);

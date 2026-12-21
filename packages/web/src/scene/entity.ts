@@ -179,7 +179,7 @@ export interface EffectMount {
 export interface EffectBurst {
     readonly sequence: number;
     readonly timeSeconds: number;
-    readonly source: "prefab" | "hits" | "projectileHits";
+    readonly source: "prefab" | "hits" | "projectileHits" | "projectileArrivals";
     readonly key: string;
     readonly position: WorldCoord;
     readonly target: UnitAnchor | null;
