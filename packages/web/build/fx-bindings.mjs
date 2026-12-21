@@ -24,7 +24,7 @@ function collect(entries, select) {
     return result.length ? result : undefined;
 }
 
-function compileUnit(unit, animation, select) {
+function compileUnit(unit, animation, select, generic) {
     function castOption(option) {
         const {
             prefab,
@@ -63,14 +63,63 @@ function compileUnit(unit, animation, select) {
         });
     }
 
+    function hit(ability) {
+        function bind({ prefab, oneshot, endEvent, onlyOnce, ...conditions }, group) {
+            if (Object.keys(conditions).length || typeof oneshot !== "boolean") return [];
+            if (endEvent !== "ON_CAST_END" || generic.has(prefab)) return [];
+            const effect = select(prefab);
+            return effect ? [compact({ ...effect, oneshot, onlyOnce, group })] : [];
+        }
+        return collect(ability?.effects, (row) => {
+            if (row.activeMode != null) return [];
+            return [
+                ...(row.hit ?? []).flatMap((option) => bind(option)),
+                ...(row.hitGroups ?? []).flatMap((options, group) =>
+                    options.flatMap((option) => bind(option, group)),
+                ),
+            ];
+        });
+    }
+
+    function attackHits(ability) {
+        if (ability?.group !== "AbilityRandomGroup") return hit(ability);
+        // A shorter strike may share the opening hits of a longer one.
+        const branches = ability.children.map((child) => hit(child) ?? []);
+        const longest = branches.reduce((a, b) => (a.length >= b.length ? a : b), []);
+        if (
+            longest.length &&
+            branches.every(
+                (branch) =>
+                    branch.length &&
+                    branch.every(
+                        (effect, i) =>
+                            effect.prefab === longest[i].prefab &&
+                            (effect.group ?? 0) === (longest[i].group ?? 0) &&
+                            effect.oneshot === longest[i].oneshot &&
+                            effect.onlyOnce === longest[i].onlyOnce,
+                    ),
+            )
+        )
+            return longest;
+    }
+
+    function ability(data) {
+        return compact({ cast: cast(data), hit: attackHits(data) });
+    }
+
     function actions(entries) {
-        return table(Object.entries(entries ?? {}).map(([id, ability]) => [id, cast(ability)]));
+        return table(Object.entries(entries ?? {}).map(([id, data]) => [id, ability(data) ?? {}]));
     }
 
     function mode(data) {
-        const { attack } = data;
+        const { attack, combat } = data;
+        const melee = combat?.group === "AbilityRandomGroup" ? combat.children : [combat];
         return compact({
-            attack: cast(attack),
+            attack: ability(attack),
+            combat: collect(melee, (child) => {
+                const effects = hit(child);
+                return effects ? [effects] : [];
+            }),
             actions: actions(data.actions ?? attack?.byAction),
             variants: actions(data.variants ?? attack?.byVariant),
         });
@@ -114,10 +163,20 @@ function compileUnit(unit, animation, select) {
         const program = animation?.animations?.skills?.[id];
         const replacement = program?.attack !== undefined;
         const sustained = sustainedEffects(data);
+        const variants = data.children?.filter((child) => child.variant);
+        const healing = data.nodes?.find((entry) => entry.node === "Heal");
+        const strike =
+            data.group === "AbilityParallelGroup"
+                ? data.children.find((child) => child.node === "Attack" && !child.trigger)
+                : undefined;
         return compact({
             pose: pose && compact(pose),
-            attack: replacement ? (cast(data) ?? []) : undefined,
+            attack: replacement ? (ability(strike ?? data) ?? {}) : undefined,
+            actions: actions(data.actions),
+            variants: table((variants ?? []).map((child) => [child.variant, ability(child)])),
             cast: replacement ? undefined : cast(data),
+            hit: replacement ? undefined : hit(data),
+            healing: healing ? (hit(healing) ?? []) : undefined,
             sustained: sustained.length ? sustained : undefined,
         });
     }
@@ -131,7 +190,7 @@ function compileUnit(unit, animation, select) {
     });
 }
 
-export function compileFxBindings(bindingsRoot, selectPrefab) {
+export function compileFxBindings(bindingsRoot, selectPrefab, generic = new Set()) {
     const bindings = new Map();
     const mounts = readBindingTable(bindingsRoot, "fx-bindings/mounts.json");
     if (!mounts) return bindings;
@@ -147,11 +206,16 @@ export function compileFxBindings(bindingsRoot, selectPrefab) {
         for (const [id, unit] of Object.entries(units ?? {})) {
             if (!/^[a-z0-9_]+$/i.test(id)) continue;
             let available = false;
-            const binding = compileUnit(unit, animations?.[id], (prefab) => {
-                const effect = select(prefab);
-                if (effect) available = true;
-                return effect;
-            });
+            const binding = compileUnit(
+                unit,
+                animations?.[id],
+                (prefab) => {
+                    const effect = select(prefab);
+                    if (effect) available = true;
+                    return effect;
+                },
+                generic,
+            );
             if (available) bindings.set(`bindings/${id}.json`, binding);
         }
     }

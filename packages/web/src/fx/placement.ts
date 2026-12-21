@@ -75,7 +75,7 @@ export function effectRoot(
         const direction = unit.deployDirection ?? unit.horizontalFacing ?? "RIGHT";
         root = rootAlong(o, DIRECTIONS[direction]);
     } else {
-        const left = (unit.horizontalFacing ?? unit.deployDirection) === "LEFT";
+        const left = (mount.flipFrom ?? unit.horizontalFacing ?? unit.deployDirection) === "LEFT";
         const flip = rotate === "FLIP_TWO_SIDE" || mount.followScaleSign;
         const facing = flip && left !== !!mount.leftIsDefault ? -1 : 1;
         root = point === "GROUND" ? rootAt(o, facing) : upright(o, facing);

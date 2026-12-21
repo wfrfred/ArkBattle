@@ -169,6 +169,7 @@ export interface EffectMount {
     readonly leftIsDefault?: boolean;
     readonly holdByOwner?: boolean;
     readonly followScaleSign?: boolean;
+    readonly flipFrom?: "LEFT" | "RIGHT";
     readonly followScale?: boolean;
     readonly keepOriginRotation?: boolean;
     readonly scaleMultiplier?: number;

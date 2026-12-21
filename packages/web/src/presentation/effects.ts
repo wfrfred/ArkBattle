@@ -15,16 +15,36 @@ export interface CastEffect extends BoundEffect {
     };
 }
 
-interface ModeEffects {
-    readonly attack?: readonly CastEffect[];
-    readonly actions?: Readonly<Record<string, readonly CastEffect[]>>;
-    readonly variants?: Readonly<Record<string, readonly CastEffect[]>>;
+export interface HitEffect extends BoundEffect {
+    readonly oneshot: boolean;
+    readonly onlyOnce?: boolean;
+    readonly group?: number;
 }
 
-export interface SkillEffects {
-    readonly pose?: Directional<SkillPose>;
-    readonly attack?: readonly CastEffect[];
+export interface AbilityEffects {
     readonly cast?: readonly CastEffect[];
+    readonly hit?: readonly HitEffect[];
+}
+
+type AbilityBinding = AbilityEffects | readonly CastEffect[];
+
+export function abilityEffects(binding: AbilityBinding | undefined): AbilityEffects | undefined {
+    return binding && "length" in binding ? { cast: binding } : binding;
+}
+
+export interface ActionEffects {
+    readonly attack?: AbilityBinding;
+    readonly actions?: Readonly<Record<string, AbilityBinding>>;
+    readonly variants?: Readonly<Record<string, AbilityBinding>>;
+}
+
+interface ModeEffects extends ActionEffects {
+    readonly combat?: readonly (readonly HitEffect[])[];
+}
+
+export interface SkillEffects extends ActionEffects, AbilityEffects {
+    readonly pose?: Directional<SkillPose>;
+    readonly healing?: readonly HitEffect[];
     readonly sustained?: readonly BoundEffect[];
 }
 

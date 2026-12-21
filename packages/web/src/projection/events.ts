@@ -8,8 +8,10 @@ import {
     type ActionStart,
     actionBodyStarted,
     actionStarted,
+    attackImpact,
     attackStarted,
     attackSessionEnded,
+    healingImpact,
     skillStageStarted,
     skillStartupEnded,
     skillStartupStarted,
@@ -36,6 +38,7 @@ export interface ActionContext {
     readonly active: boolean;
     readonly restoring: boolean;
     readonly released?: boolean;
+    readonly nextTrigger?: number;
     readonly target: () => UnitAnchor;
 }
 
@@ -255,12 +258,13 @@ export function projectEvents(
                     if (current) {
                         effects?.release(
                             event.execution,
+                            event.triggerIndex,
                             anchor(event.execution.host, current.position),
                         );
                     }
                     view.pulse(keyOf(event.execution.host));
-                } else if (event.type === "ACTION_CANCELLED") {
-                    effects?.cancel(event.execution);
+                } else {
+                    effects?.end(event.execution, event.type === "ACTION_CANCELLED");
                 }
                 track(event.execution.host)?.end(event.execution, event.type);
                 break;
@@ -325,6 +329,22 @@ export function projectEvents(
                             target: target && anchor(target, position),
                             mount: "hit",
                         });
+                    }
+                } else if (
+                    isContentEvent(event, attackImpact) ||
+                    isContentEvent(event, healingImpact)
+                ) {
+                    const { execution, target, position } = event.payload;
+                    const owner = unit(execution.host);
+                    if (effects && owner) {
+                        effects.impact(
+                            event.payload,
+                            event.key === healingImpact,
+                            owner,
+                            active.has(keyOf(execution.host)),
+                            anchor(target, position),
+                            event.tick,
+                        );
                     }
                 } else if (isContentEvent(event, attackSessionEnded)) {
                     track(event.payload.host)?.endSession(event.payload.actionId);

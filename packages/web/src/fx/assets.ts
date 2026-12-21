@@ -1,5 +1,10 @@
 import * as THREE from "three";
-import type { UnitEffectBinding } from "../presentation/effects.js";
+import {
+    abilityEffects,
+    type ActionEffects,
+    type BoundEffect,
+    type UnitEffectBinding,
+} from "../presentation/effects.js";
 import { resourceBase, resourceUrl } from "../resource-url.js";
 import type { EffectBurst, TerrainKind } from "../scene/index.js";
 import { convertPrefab } from "./convert.js";
@@ -64,6 +69,22 @@ function wrapping(value: string): THREE.Wrapping {
 }
 
 function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: readonly string[]) {
+    function add(effects: readonly BoundEffect[] | undefined) {
+        for (const effect of effects ?? []) {
+            ids.add(effect.prefab);
+        }
+    }
+    function actions(group: ActionEffects) {
+        for (const binding of [
+            group.attack,
+            ...Object.values(group.actions ?? {}),
+            ...Object.values(group.variants ?? {}),
+        ]) {
+            const ability = abilityEffects(binding);
+            add(ability?.cast);
+            add(ability?.hit);
+        }
+    }
     if (binding.start) {
         ids.add(binding.start.prefab);
     }
@@ -86,25 +107,18 @@ function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: 
             }
         }
         if (equipped) {
-            for (const effects of [skill.cast, skill.attack, skill.sustained]) {
-                for (const effect of effects ?? []) {
-                    ids.add(effect.prefab);
-                }
-            }
+            actions(skill);
+            add(skill.cast);
+            add(skill.hit);
+            add(skill.healing);
+            add(skill.sustained);
         }
     }
     for (const name of [...common, ...modes]) {
         const mode = binding.modes?.[name];
         if (mode) {
-            for (const effects of [
-                mode.attack,
-                ...Object.values(mode.actions ?? {}),
-                ...Object.values(mode.variants ?? {}),
-            ]) {
-                for (const effect of effects ?? []) {
-                    ids.add(effect.prefab);
-                }
-            }
+            actions(mode);
+            mode.combat?.forEach(add);
         }
     }
 }

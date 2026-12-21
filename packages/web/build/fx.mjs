@@ -180,7 +180,7 @@ export function buildFxAssets(mediaRoot, unitBodies, bindingsRoot) {
     );
     if (webs.length) unitEffects.set("enemy_9036_acweb", webs);
 
-    const bindings = compileFxBindings(bindingsRoot, selectPrefab);
+    const bindings = compileFxBindings(bindingsRoot, selectPrefab, new Set(Object.values(hits)));
     const bindingPaths = new Map();
     for (const name of bindings.keys()) {
         bindingPaths.set(path.posix.basename(name, ".json"), name);

@@ -4,11 +4,14 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createOperatorResolver } from "arkbattle/content/operators/catalog.js";
 import { step } from "arkbattle/core/battle/index.js";
+import { advance as block } from "arkbattle/core/battle/blocking/index.js";
+import { applyAdjustment } from "arkbattle/core/battle/resource/hp/adjustment/index.js";
 import { remove } from "arkbattle/core/unit/index.js";
 import { cancel, modify } from "arkbattle/core/unit/capability/skill/index.js";
 import { BoardPresentation } from "arkbattle-web";
 import { BattleProjection } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
+import { vitality } from "../../battle/test/helpers/attribute.js";
 import { target } from "../../battle/test/helpers/scenario.js";
 import { tables } from "../../battle/test/helpers/tables.js";
 import { spawn } from "../../battle/test/helpers/unit.js";
@@ -31,6 +34,77 @@ function deploy(id, skillIndex, direction = "RIGHT") {
         facing: { direction: "RIGHT" },
     });
 }
+
+function firstImpact(initial, commands = []) {
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(initial, board, { resolveEffects });
+    let state = initial;
+    for (let i = 0; i < 90; i++) {
+        state = step(state, i === 0 ? commands : []);
+        projection.ingest(state);
+        const frame = board.frame(1);
+        if (state.events.some((event) => event.type === "DAMAGE" || event.type === "HEAL")) {
+            return { state, bursts: frame.bursts };
+        }
+        board.acknowledge(frame);
+    }
+    assert.fail("expected an impact");
+}
+
+test("a blocked Lord strikes at the victim's last position, a ranged shot owns its own impact", () => {
+    const owner = deploy("char_140_whitew", 1);
+    const near = target(owner.state, [1.5, 1], {
+        vitality: vitality(1),
+        blockable: { volume: 1, restrictions: [] },
+    });
+    const melee = firstImpact(block(near.state));
+    assert.deepEqual(
+        melee.bursts.filter((b) => b.source === "prefab").map((b) => [b.key, b.position]),
+        [["whitew_attack_01_hit", [1.5, 1]]],
+    );
+    const far = firstImpact(target(owner.state, [3, 1]).state);
+    assert.deepEqual(
+        far.bursts
+            .filter((b) => b.source === "projectileHits" || b.source === "prefab")
+            .map((b) => b.source),
+        ["projectileHits"],
+    );
+});
+
+test("Irene's second contact after a seek continues the hit group without another release", () => {
+    const owner = deploy("char_4009_irene", 1);
+    const first = firstImpact(target(owner.state, [2, 1]).state);
+    const second = firstImpact(first.state);
+    assert.deepEqual(
+        [first, second].map(({ bursts }) =>
+            bursts.filter((b) => b.source === "prefab").map((b) => b.key),
+        ),
+        [["irene_attack_hit_01"], ["irene_attack_hit_02"]],
+    );
+});
+
+test("Shu's attack and concurrent healing land on different recipients", () => {
+    const owner = deploy("char_2025_shu", 2);
+    const ally = target(owner.state, [1, 1], { side: { value: "ALLY" } });
+    const injured = applyAdjustment(ally.state, {
+        source: null,
+        killer: null,
+        target: ally.ref,
+        delta: -5000,
+    });
+    const enemy = target(injured.state, [1.5, 1], { blockable: { volume: 1, restrictions: [] } });
+    const ready = modify(block(enemy.state), owner.ref, 100, true).state;
+    const { bursts } = firstImpact(ready, [
+        { type: "SKILL", ref: owner.ref, operation: "ACTIVATE" },
+    ]);
+    assert.deepEqual(
+        bursts.filter((b) => b.source === "prefab").map((b) => [b.key, b.target.key]),
+        [
+            ["shu_skill_03_hit", `unit:${ally.ref.id}`],
+            ["shu_skill_03_attack_hit", `unit:${enemy.ref.id}`],
+        ],
+    );
+});
 
 test("entry and death bursts follow distinct events even within a single tick", () => {
     const initial = battle();

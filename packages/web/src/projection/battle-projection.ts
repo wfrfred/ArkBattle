@@ -93,6 +93,7 @@ function restoreAction(
             startedAtSeconds: current.startedAtTick / TICKS_PER_SECOND,
             restoring: true,
             released,
+            nextTrigger: clock?.nextTrigger ?? 0,
             target: () => snapshot,
         },
         effects,
