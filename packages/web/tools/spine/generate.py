@@ -443,6 +443,9 @@ def compile_bindings(operators, characters, skins, skills, templates, skill_tabl
 
         skin = operator.skin
         events = {name: extra_key(path) for name, path in EVENTS.get(key, {}).items()}
+        if key == "char_4145_ulpia":
+            # ulpia_s3_switch_mode[born] replaces Born at runtime within a single mode.
+            events.update(S3_Respawn_A="Skill_3_ReStart_A", S3_Respawn_B="Skill_3_ReStart_B")
         if missing := set(events.values()) - skin.clips.keys():
             raise ValueError(f"Missing event clips: {key} {missing}")
         bindings[key] = dict(

@@ -12385,7 +12385,9 @@
                 }
             },
             "events": {
-                "RETURN": "Skill_3_End"
+                "RETURN": "Skill_3_End",
+                "S3_Respawn_A": "Skill_3_ReStart_A",
+                "S3_Respawn_B": "Skill_3_ReStart_B"
             },
             "deploy": "Born"
         },
