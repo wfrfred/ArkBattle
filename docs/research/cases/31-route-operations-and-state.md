@@ -140,7 +140,9 @@ Fear／Attract 的目标刷新可以对各自现有临时 Cursor 调用 OnRouteC
 | agbmes、agmbox 等其余模板符号候选 | 对应前缀在完整目录中的字面命中及同文件全部路线；不凭前缀推定完整启用链 | 所选命中文件同样无 PATROL／ALERT |
 | acfnc | 父模板作用于新召唤物；AUTOCHESS 分支先选 Branch，再头插 MOVE | 当前目录无 acfnc、left_acfncb、right_acfncb 字面引用；启用未闭合，不作正例 |
 
-**2026-11-22 热更新补核。** 卫戍协议·规程「假想敌：械」的两种实际 Prefab 在本地更新中启用 `acfnc_t1` 和 `acfnc[skill]`。两者将插点程序绑定给新召出的「量变之械」。卫戍路径为该新实例按左右先选 Branch，再头插 MOVE，从索引 0 接续。这个路点的插入不涉及任何已执行的巡逻或 WAIT 剩余时间。具体左右关卡 Branch 线路表未取得。初查表“启用未闭合”仅代表当时检查的基础安装和固定关卡镜像。 [热更新绑定及模板](../evidence/spatial-content-20261122/README.md#假想敌械的召唤路线) · [假想敌：械](https://prts.wiki/w/假想敌：械)
+**2026-11-22 热更新补核。** 卫戍协议·规程「假想敌：械」的两种实际 Prefab 在本地更新中启用 `acfnc_t1` 和 `acfnc[skill]`。两者将插点程序绑定给新召出的「量变之械」。卫戍路径为该新实例按左右先选 Branch，再头插 MOVE，从索引 0 接续。这个路点的插入不涉及任何已执行的巡逻或 WAIT 剩余时间。当时未取得具体左右关卡 Branch 线路表。初查表“启用未闭合”仅代表当时检查的基础安装和固定关卡镜像。 [热更新绑定及模板](../evidence/spatial-content-20261122/README.md#假想敌械的召唤路线) · [假想敌：械](https://prts.wiki/w/假想敌：械)
+
+**2026-12-21 关卡补核。** [h07_08](../evidence/enemy-e1-b-20261211/tables.json#L8020)、[h08_04](../evidence/enemy-e1-b-20261211/tables.json#L11963)及其 `_s` 版均明确把 `left_acfncb`、`right_acfncb` 绑定至额外路线 6、7。[量变之械](../../content/enemies/act3autochess/swarm-machine.md)复用分支中的等级、覆写和出口，出生时在路线起点前往目标，再接原出口。
 
 `trap_xbblure_attract` 为生息来源，不作为支持范围的正例。其它先清空再组装 MOVE／WAIT／出现消失程序的模板，也不能据其使用 Insert 就推导“必须兼容任意旧巡逻结构编辑”。
 

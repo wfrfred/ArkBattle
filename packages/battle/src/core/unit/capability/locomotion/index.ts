@@ -24,6 +24,8 @@ export type {
 
 export { advance } from "./operations.js";
 
+export { reflect } from "./motion.js";
+
 export { isMoving } from "./query.js";
 
 export type { SteeringParameters } from "./steering.js";

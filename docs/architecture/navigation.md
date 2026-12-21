@@ -150,7 +150,7 @@ Locomotion 保存历史 velocity、当前 mode（WALK／FLY）、target（`Movem
 
 普通积分以历史速度、目标速度误差与八邻域局部避障形成合力，先限力再积分限速。WALK 将硬障碍和 cost≥1000 的邻格用于避障，FLY 只看硬障碍。半身宽参与横向几何，局部力去除沿目标方向的分量，并按历史速度比例缩放。身体所在格不可通时，局部力取最近可通邻格的方向。
 
-仅在位移跨格且目的格不可通时反射整次位移，不做整段扫掠或反射后二次检查；高代价不等于不可通，反射不改积分所得 velocity。运动结束后可通过 [Facing](capability.md#facing)接续转向。
+[locomotion.reflect(position, nextPosition, map)](../../packages/battle/src/core/unit/capability/locomotion/motion.ts) 仅返回反射后的坐标。自主运动与[冲击之械退行](../content/enemies/act3autochess/impact-machine.md#受伤退行)均使用此查询。仅在位移跨格且目的格不可通时反射整次位移，不做整段扫掠或反射后二次检查；高代价不等于不可通，反射不改积分所得 velocity。运动结束后可通过 [Facing](capability.md#facing)接续转向。
 
 项目每次积分重算局部避障。Presence 通过限制禁自主移动；具有 Locomotion 的 Blockable 和依赖 Locomotion 的 Shiftable 在初始化时各登记一次 Locomotion Restriction，实时读取当前阻挡关系和失衡段，禁止自主运动而不复制状态。阻挡偏移、Route 等待与强制空间操作各自独立。
 

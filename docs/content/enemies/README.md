@@ -14,6 +14,7 @@
 | [逐火者余烬](../../../packages/battle/src/content/enemies/mechanics/ember.ts) | [逐火战士](act22side/dublinn-flamechaser.md)和[逐火护卫](act22side/dublinn-flamechaser-guard.md)共用次数生命复生，各自提供上限。 |
 | [禁锢与解放](../../../packages/battle/src/content/enemies/mechanics/confinement.ts) | [杰斯顿](act15d0/jesselton.md)在切形时解放其他单位。[囚犯](act15d0/prisoner.md)与[重犯](act15d0/recidivist.md)各自装配解放后的能力。 |
 | [缴械与沉默](../../../packages/battle/src/content/enemies/mechanics/disarmed.ts) | [寻路者信使](act16side/pathfinder-messenger.md)与[冲击式施术单元](act37side/londinium-equipment.md)施加同一 `disarmed`，信使选敌读取该标记。 |
+| [两端连线](../../../packages/battle/src/content/enemies/mechanics/laser-link.ts) | [强化铳](act1autochess/simulated-hunter.md)与簧每 9 Tick 更新宽 0.5 格的连线，[冲击之械](act3autochess/impact-machine.md)每 Tick 更新宽 2.9 格的连线。共用端点存续与矩形接触判定，目标资格、伤害和减速由各自机制负责。 |
 
 ## 行动与形态
 
@@ -248,9 +249,14 @@
 | [直到大地变成一颗酸橙](../../../packages/battle/src/content/enemies/act53side/) | [炫目刀技厨师](act53side/dazzling-chef.md) | `enemy_10229_agactr_2` | 悬赏 |
 | [追迹日落以西](../../../packages/battle/src/content/enemies/act37side/) | [阿利斯泰尔，帝国余晖](act37side/alistair.md) | `enemy_9032_aclionk` | h07_06、h07_06_s |
 | [探索者的银凇止境](../../../packages/battle/src/content/enemies/rogue-3/) | [“萨米的意志”](rogue-3/will-of-sami.md) | `enemy_9033_acdeer` | h07_07、h07_07_s |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [冲击之械](act3autochess/impact-machine.md) | `enemy_9027_acfnca` | 械的 acfnca 分支 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [量变之械](act3autochess/swarm-machine.md) | `enemy_9028_acfncb` | 械的左右 acfncb 分支 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：械](act3autochess/simulated-machine.md) | `enemy_9029_acfnc`、`enemy_9029_acfnc_2` | h07_08、h08_04 及各自 _s 版 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [萨卡兹子裔寄生者](act3autochess/sarkaz-bloodline-parasite.md) | `enemy_9030_acpara` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜波](act3autochess/simulated-mirror-wave.md) | `enemy_9031_acrefd` | 随队 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：影役](act3autochess/simulated-shadow.md) | `enemy_9034_acblk` | 特殊敌候选 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：茧](act3autochess/simulated-cocoon.md) | `enemy_9035_acspider`、`enemy_9035_acspider_2` | h07_09、h08_05 及各自 _s 版 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [淤困之茧](act3autochess/binding-cocoon.md) | `enemy_9036_acweb` | 网弹抵达时在目标当前格生成 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：鳍](act3autochess/simulated-fin.md) | `enemy_9037_aceel`、`enemy_9037_aceel_2` | h07_10、h08_06 及各自 _s 版 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜眼](act3autochess/mirror-eye.md) | `enemy_9039_acrefm` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：丛生](act3autochess/simulated-thicket.md) | `enemy_9040_accrit` | h08_05 等波次、特殊敌候选 |
@@ -266,6 +272,8 @@
 - 敌人[命中圆](../../architecture/semantics.md#已确认的项目政策)的默认半径为 0.1 格，[魂灵涡流](main-14/soul-vortex.md)为 0.25 格。目标圆心在射程外时，命中圆与范围相交仍满足[射程判定](../../../packages/battle/test/content/enemies.test.js)。
 
 ## 特殊攻击与技能
+
+[卫戍协议·规程的分场](../../../packages/battle/src/content/enemies/act3autochess/arena.ts)按根格所在列划分，17 列双人图的中列 8 不属于任一侧。械的洪流和茧的捕食各自选取每侧的八职业干员，目标数量和排序独立。茧的普攻与酸雨沿用分场，不限职业。
 
 - 行动资格按[实际绑定](../../research/cases/08-action-eligibility-and-interruption.md)决定。普通缴械阻止普攻及替代普攻。独立技能按自己的启动限制、冷却和目标选择发动。受阻体积取 Prefab，例如[乌萨斯突击者队长](main-08/ursus-raider.md)占 2，[破城者](main-16/city-breaker.md)占 3。
 - [初始冷却](../../../packages/battle/src/content/enemies/common/hook.ts)只向指定行动转交本地剩余时间，保留技能的完整周期。独立技能的等待消耗 [DELTA 时钟](../../research/cases/39-death-attribution-and-attribute-ranges.md#L226)，施放结束后再计算下一轮等待。[攻回替代普攻](../../../packages/battle/src/content/enemies/mechanics/charged-strike.ts)共用普攻周期，技能触发冷却另按宿主时间倍率推进。技力、模式检查和动画各自遵守所属契约。
