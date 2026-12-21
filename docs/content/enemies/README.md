@@ -8,6 +8,7 @@
 
 | 机制 | 适用范围与差异 |
 | --- | --- |
+| [追敌](../../../packages/battle/src/content/enemies/mechanics/pursuit.ts) | [炎佑](act1autochess/yan-guardian.md)、[不眠雪山](act3autochess/sleepless-mountain.md)与[莱塔尼亚召唤物](act3autochess/leithanien-summons.md)按仇恨重选目标，以备用路线追踪目标所在格。失去目标保留最后一格，默认格独立按 5 秒间隔选择。攻击对象、停步和形态切换由各家族决定。 |
 | [折射](../../../packages/battle/src/content/enemies/mechanics/refraction.ts) | 深池[侦察犬](main-09/dublinn-hound.md)、[侦察兵](main-09/dublinn-scout.md)、[暗影术师](main-09/dublinn-shadow-caster.md)、[方阵战士](main-09/dublinn-phalanx.md)、[重甲卫士](main-09/dublinn-heavy-defender.md)、[伙友卫队](main-09/dublinn-guard.md)及[守墓石像](main-09/gravekeeper-gargoyle.md)与假想敌[镜膜](act1autochess/simulated-mirror-membrane.md)、[镜眼](act3autochess/mirror-eye.md)、[镜波](act3autochess/simulated-mirror-wave.md)共用。 |
 | [深池伙友配对](../../../packages/battle/src/content/enemies/mechanics/dublinn-duo.ts) | [卫队](main-09/dublinn-guard.md)获得减攻速光环，[影刃](main-09/dublinn-shadowblade.md)缩短攻击间隔。影刃没有折射。 |
 | [深池方阵](main-09/dublinn-phalanx.md) | 方阵成员之间的加防和叠加规则由家族维护。 |
@@ -232,6 +233,7 @@
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：黑云](act1autochess/simulated-black-cloud.md) | `enemy_9009_acfort` | 初始配置、特殊敌候选 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：再生](act1autochess/simulated-regeneration.md) | `enemy_9010_acpupp` | h08_03 等波次、初始配置、特殊敌候选 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：镜膜](act1autochess/simulated-mirror-membrane.md) | `enemy_9011_acrefr` | 初始配置、特殊敌候选 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [“炎佑”](act1autochess/yan-guardian.md) | `enemy_9012_acloon` | 友方飞行追敌、灼燃、祛恶之焰 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：胄](act1autochess/simulated-armor.md) | `enemy_9013_acstmk`、`enemy_9013_acstmk_2` | h07_01、h08_01 波次 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [“斩胄之剑”与“破胄之锤”](act1autochess/armor-hand.md) | `enemy_9014_acstma`、`enemy_9015_acstmb` | h08_01 波次、返场分支 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [刺胄之弹](act1autochess/armor-missile.md) | `enemy_9016_acstmr` | 两版胄的追踪弹派生 |
@@ -249,6 +251,8 @@
 | [直到大地变成一颗酸橙](../../../packages/battle/src/content/enemies/act53side/) | [炫目刀技厨师](act53side/dazzling-chef.md) | `enemy_10229_agactr_2` | 悬赏 |
 | [追迹日落以西](../../../packages/battle/src/content/enemies/act37side/) | [阿利斯泰尔，帝国余晖](act37side/alistair.md) | `enemy_9032_aclionk` | h07_06、h07_06_s |
 | [探索者的银凇止境](../../../packages/battle/src/content/enemies/rogue-3/) | [“萨米的意志”](rogue-3/will-of-sami.md) | `enemy_9033_acdeer` | h07_07、h07_07_s |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [“不眠雪山”](act3autochess/sleepless-mountain.md) | `enemy_9024_acsgnt` | 友方追敌、坐定阻挡、碎冰与诱导 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [“一个小节”、“一个乐部”](act3autochess/leithanien-summons.md) | `enemy_9025_aclts`、`enemy_9026_acltm` | 友方追敌、阻挡、生命流失与乐部二连 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [冲击之械](act3autochess/impact-machine.md) | `enemy_9027_acfnca` | 械的 acfnca 分支 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [量变之械](act3autochess/swarm-machine.md) | `enemy_9028_acfncb` | 械的左右 acfncb 分支 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：械](act3autochess/simulated-machine.md) | `enemy_9029_acfnc`、`enemy_9029_acfnc_2` | h07_08、h08_04 及各自 _s 版 |
@@ -258,6 +262,7 @@
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：茧](act3autochess/simulated-cocoon.md) | `enemy_9035_acspider`、`enemy_9035_acspider_2` | h07_09、h08_05 及各自 _s 版 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [淤困之茧](act3autochess/binding-cocoon.md) | `enemy_9036_acweb` | 网弹抵达时在目标当前格生成 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：鳍](act3autochess/simulated-fin.md) | `enemy_9037_aceel`、`enemy_9037_aceel_2` | h07_10、h08_06 及各自 _s 版 |
+| [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [“模拟宝藏”](act3autochess/simulated-treasure.md) | `enemy_9038_achest` | 友方禁部署地块、敌方地面接触销毁 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：镜眼](act3autochess/mirror-eye.md) | `enemy_9039_acrefm` | 特殊敌候选 |
 | [卫戍协议·规程](../../../packages/battle/src/content/enemies/act3autochess/) | [假想敌：丛生](act3autochess/simulated-thicket.md) | `enemy_9040_accrit` | h08_05 等波次、特殊敌候选 |
 
@@ -335,6 +340,10 @@
 出兵回放使用原始路线、延迟、等级和覆写，保留地图尺寸、高低地和通行掩码。验证夹具默认跳过关卡符文、预置单位及地图附加规则，未支持的特殊格按普通地形处理。此处只验证所选出兵动作，完整关卡装配仍受[关卡约束](../../architecture/level.md)限制。
 
 其中 `act12d0_08` 保留原图 10 株巨蕈，“巨大的丑东西”出生后再推进 80 秒，剩余 8 株巨蕈和 2 个木桩。`act16d5_ex08` 保留 13 个晦明地块及切换格。`act14side_08` 的冰面按普通格处理，暴雪设备与 `rogue6_c-6` 的血债控制器未装配。锏和扎罗各自的联动通过独立注入标记或装置验证。
+
+### 卫戍协议友方单位
+
+[炎佑](act1autochess/yan-guardian.md)、[不眠雪山](act3autochess/sleepless-mountain.md)、[一个小节、一个乐部](act3autochess/leithanien-summons.md)和[模拟宝藏](act3autochess/simulated-treasure.md)均按等级 0 构造。通过敌人目录取得 Definition 后，由召唤方传入位置、无出口路线和需要的盟约 Hooks，按普通 Unit 入场。它们使用友方阵营，无干员职业与部署卡，不登记敌方等待、击杀或出口扣血。[沙盒](../../../apps/sandbox/README.md#友方支援)使用预置单位验证单局行为。盟约资格、归属、计数、奖励和跨战场处理属于模式调用方。
 
 ### 卫戍协议历史样本
 

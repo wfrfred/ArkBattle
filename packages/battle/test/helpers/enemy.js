@@ -4,16 +4,18 @@ import { spawn } from "./unit.js";
 
 const resolve = createEnemyResolver(enemyDatabase);
 
-export function spawnEnemy(state, id, mode, { level = 0, overwrittenData = null, destination = [6, 1] } = {}) {
+export function spawnEnemy(state, id, mode, {
+    level = 0, overwrittenData = null, startPosition = [1, 1], destination = [6, 1], checkpoints = [], hooks,
+} = {}) {
     const { definition } = resolve({ id, level, overwrittenData });
     const plan = {
-        startPosition: [1, 1],
+        startPosition,
         destination: destination === null ? null : { type: "MOVE", position: destination },
-        checkpoints: [],
+        checkpoints,
     };
     return spawn(state, definition, plan.startPosition, {
         locomotion: { mode },
         facing: { direction: "RIGHT" },
         route: { plan, offset: [0, 0] },
-    });
+    }, hooks);
 }
