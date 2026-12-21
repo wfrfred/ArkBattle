@@ -149,6 +149,28 @@ npm run build -w arkbattle
 python3 -B packages/web/tools/spine/enemies.py "/path/to/Arknights_Data/StreamingAssets/AB/Windows"
 ```
 
+## 离线提取特效绑定
+
+从仓库根目录运行[生成器](tools/fx/generate.py)。它和 Spine 共用[注册名单与技能预制体定位](tools/roster.py)、[资源读取](tools/bundles.py)和[能力分支解析](tools/abilities.py)。运行时无需读取原生客户端。
+
+```sh
+npm run build -w arkbattle
+python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingAssets/AB/Windows"
+```
+
+生成器默认写入 `assets/fx-bindings/`，可用 `--output` 指定其他目录。遇到分支冲突或无法解析的模板、弹道、特效键时，生成器会报错并保留原表。`--report <文件>` 可另存诊断结果。检查仅覆盖已提取引用在本地客户端中的解析结果。实际可加载的素材由调用方提供的资源包决定。
+
+| 表 | 查找方式 |
+| --- | --- |
+| [干员](../../assets/fx-bindings/operators.json) | 先按单位 ID，再按实际技能 ID 或当前模式查找。泥岩与拜松的 `skcom_def_up[3]` 使用各自的增益特效。 |
+| [敌人](../../assets/fx-bindings/enemies.json) | 按单位 ID、模式、行动或变体查找。保留有序的组合能力分支和选择器线索，同名子节点也独立保留。 |
+| [弹道](../../assets/fx-bindings/projectiles.json) | 按原生弹道键查找主效果、命中、到达、停止和附加行为。发射挂点随发射能力保存。 |
+| [挂点](../../assets/fx-bindings/mounts.json) | 按特效预制体键查找根节点的生成位置、朝向和跟随设置。`{}` 表示找到了预制体，根节点没有提取到相应配置。 |
+
+模式的 `default` 缺省为 `Default`。表现层根据实际行动选择 `byAction`、`byVariant` 或 `children` 中的分支。`cast`、`hit` 和 `attach` 分别保留来源端、命中端和附着配置。方向数组 `slots` 中的空位有意义。维伊蓄力时的起手和出手分属 `ON_CAST_START` 与 `ON_SPELL_ON`。蓝毒 S2 的 `common_hit_01` 由 `projectile_bluep.onHit` 提供，表中不再根据伤害类型推导第二份命中。
+
+Buff 和嵌套动作保留来源字段、事件键与动作路径。黑板参数、条件分支和未直接绑定到行动的 `nodes` 需要结合实际状态或事件选择，不能在技能激活或单位入场时全部播放。四张表目前供离线核对和后续接入使用，不改变下方运行时清单或手工维护的本体表。
+
 ## 弹道与可选特效
 
 `BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。发射事件提供发射者、时间和位置。活动目标由 `projectiles.resolveTarget` 读取，冷快照中的在途弹道从当前位置恢复。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。

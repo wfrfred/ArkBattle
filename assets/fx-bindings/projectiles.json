@@ -1,0 +1,3113 @@
+{
+    "projectile_aglina": {
+        "onHit": ["aglina_attack_01_hit"],
+        "main": "aglina_attack_01_trail"
+    },
+    "projectile_aglina_s2": {
+        "main": "aglina_skill_02_trail",
+        "onHit": ["aglina_skill_02_hit"]
+    },
+    "projectile_amgoat": {
+        "onHit": ["amgoat_attack_01_hit"],
+        "main": "amgoat_attack_01_trail"
+    },
+    "projectile_amgoat_s2": {
+        "onHit": ["amgoat_skill_02_hit"],
+        "onReached": ["amgoat_skill_02_range"],
+        "main": "amgoat_skill_02_trail"
+    },
+    "projectile_amgoat_s3": {
+        "onHit": ["amgoat_skill_03_hit"],
+        "main": "amgoat_skill_03_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_amiya": {
+        "onHit": ["amiya_attack_01_hit"],
+        "main": "amiya_attack_01_trail"
+    },
+    "projectile_amiya_empty": {
+        "main": "amiya_attack_01_trail"
+    },
+    "projectile_amiya_s2": {
+        "onHit": ["amiya_skill_02_hit"],
+        "main": "amiya_skill_02_trail"
+    },
+    "projectile_amiya_s3": {
+        "onHit": ["amiya_skill_03_hit"],
+        "main": "amiya_skill_03_trail"
+    },
+    "projectile_bluep": {
+        "main": "bluep_skill_01_trail",
+        "onHit": ["common_hit_01"]
+    },
+    "projectile_bombd": {
+        "onReached": ["bombd_attack_01_range"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "bombd_attack_01_trail"
+    },
+    "projectile_bslime": {
+        "toTargetOnStart": ["bslime_die_01_start"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_acrbot_t2": {
+        "onStart": ["char_acrbot_ability_02_die_01"]
+    },
+    "projectile_chr_agoat2": {
+        "main": "agoat2_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["agoat2_attack_hit_01"]
+    },
+    "projectile_chr_agoat2_s1": {
+        "main": "agoat2_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["agoat2_skill_01_hit_01"]
+    },
+    "projectile_chr_amiya3": {
+        "main": "amiya3_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["amiya3_attack_01_hit"]
+    },
+    "projectile_chr_amiya3_s1": {
+        "onHit": ["amiya3_skill_01_hit"],
+        "main": "amiya3_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_archet": {
+        "onHit": ["archet_attack_01_hit"],
+        "main": "archet_attack_01_trail"
+    },
+    "projectile_chr_archet_s1": {
+        "main": "archet_skill_01_trail",
+        "onHit": ["archet_skill_01_hit"],
+        "behaviours": [
+            {
+                "component": "ScatteredProjectileHitBehaviour",
+                "projectileKey": "projectile_chr_archet_s1_2"
+            }
+        ]
+    },
+    "projectile_chr_archet_s1_2": {
+        "main": "archet_skill_01_trail_02",
+        "onHit": ["archet_skill_01_hit_02"]
+    },
+    "projectile_chr_archet_s2": {
+        "onHit": ["archet_skill_02_hit"],
+        "replaceMainEffectWhenReach": true,
+        "mainEffectToReplace": "archet_skill_02_trail_02",
+        "main": "archet_skill_02_trail_01"
+    },
+    "projectile_chr_archet_s3": {
+        "main": "archet_skill_03_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["archet_skill_03_hit"]
+    },
+    "projectile_chr_bdhkgt": {
+        "onHit": ["bdhkgt_attack_hit_01"],
+        "main": "bdhkgt_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_bdhkgt_s1": {
+        "main": "bdhkgt_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["bdhkgt_skill_01_hit_01"]
+    },
+    "projectile_chr_bdhkgt_s2": {
+        "main": "bdhkgt_skill_02_trail_01",
+        "onHit": ["bdhkgt_skill_02_hit_01"],
+        "onReached": ["bdhkgt_skill_02_loop_01"],
+        "clearHitEffectOnStop": true,
+        "clearPlayEffectOnStop": true,
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_chr_bgsnow": {
+        "main": "bgsnow_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["bgsnow_attack_hit_01"]
+    },
+    "projectile_chr_bgsnow_s2": {
+        "main": "bgsnow_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["bgsnow_skill_02_hit_01"]
+    },
+    "projectile_chr_bgsnow_s3": {
+        "main": "bgsnow_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["bgsnow_skill_03_hit_01"]
+    },
+    "projectile_chr_blaze2": {
+        "main": "blaze2_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["blaze2_attack_01_hit"]
+    },
+    "projectile_chr_blaze2_s2": {
+        "onHit": ["blaze2_skill_02_hit"]
+    },
+    "projectile_chr_blaze2_s3": {},
+    "projectile_chr_blkkgt_s3": {},
+    "projectile_chr_blkkgt_s3[end]": {
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_brigid": {
+        "main": "brigid_attack_trail_01",
+        "onHit": ["brigid_attack_hit_01"]
+    },
+    "projectile_chr_brigid_s1": {
+        "onHit": ["brigid_skill_01_hit_01"],
+        "main": "brigid_skill_01_trail_01",
+        "behaviours": [
+            {
+                "component": "BouncedWithParacurveMovement",
+                "forceUseTargetMountPoint": true
+            }
+        ]
+    },
+    "projectile_chr_brigid_s2": {
+        "main": "brigid_skill_02_trail_01",
+        "onHit": ["brigid_skill_02_hit_01"]
+    },
+    "projectile_chr_cammou": {
+        "onHit": ["cammou_attack_01_hit"],
+        "main": "cammou_attack_01_trail"
+    },
+    "projectile_chr_cammou_funnel": {
+        "onHit": ["cammou_attack_01_hit"],
+        "main": "cammou_attack_01_trail_02"
+    },
+    "projectile_chr_cammou_funnel_s1": {
+        "main": "cammou_skill_01_trail_02",
+        "onHit": ["cammou_skill_01_hit"]
+    },
+    "projectile_chr_cammou_funnel_s2": {
+        "onHit": ["cammou_buff_01_hit"],
+        "clearHitEffectOnStop": true,
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_chr_cammou_s1": {
+        "onHit": ["cammou_skill_01_hit"],
+        "main": "cammou_skill_01_trail"
+    },
+    "projectile_chr_cammou_s2": {
+        "onHit": ["cammou_skill_01_hit"],
+        "main": "cammou_skill_02_trail"
+    },
+    "projectile_chr_cetsyr_talent": {
+        "onHit": ["cetsyr_hit_01"],
+        "main": "cetsyr_trail_01",
+        "behaviours": [
+            {
+                "component": "CoolDownAfterHitBehaviour",
+                "coolDownReadyEffectOnProjectilePos": "cetsyr_trail_start",
+                "setAsHitEffectParent": true
+            }
+        ]
+    },
+    "projectile_chr_cetsyr_talent_s1": {
+        "onHit": ["cetsyr_hit_01"],
+        "main": "cetsyr_trail_01",
+        "behaviours": [
+            {
+                "component": "CoolDownAfterHitBehaviour",
+                "coolDownReadyEffectOnProjectilePos": "cetsyr_trail_start",
+                "setAsHitEffectParent": true
+            }
+        ]
+    },
+    "projectile_chr_cetsyr_talent_s2": {
+        "onHit": ["cetsyr_skill_02_hit_01"],
+        "main": "cetsyr_skill_02_trail_01",
+        "behaviours": [
+            {
+                "component": "CoolDownAfterHitBehaviour",
+                "coolDownReadyEffectOnProjectilePos": "cetsyr_skill_02_trail_start",
+                "setAsHitEffectParent": true
+            }
+        ]
+    },
+    "projectile_chr_cetsyr_talent_s3": {
+        "main": "cetsyr_skill_03_trail_01",
+        "onHit": ["cetsyr_hit_01"]
+    },
+    "projectile_chr_chnut": {
+        "onHit": ["common_heal_hit_01"],
+        "main": "chnut_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_chnut_2": {
+        "onHit": ["chnut_skill_02_hit_01"],
+        "main": "chnut_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_chnut_3": {
+        "onHit": ["chnut_skill_02_hit_02"],
+        "main": "chnut_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_christ": {
+        "main": "christ_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["christ_attack_hit_01"]
+    },
+    "projectile_chr_christ_s1": {
+        "main": "christ_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["christ_skill_01_hit_01"]
+    },
+    "projectile_chr_christ_s2": {
+        "onHit": ["christ_skill_02_hit_02"],
+        "onReached": ["christ_skill_02_range"],
+        "clearHitEffectOnStop": true,
+        "clearPlayEffectOnStop": true,
+        "clearReachedEffectWhenStop": true,
+        "main": "christ_skill_02_trail_01",
+        "behaviours": [
+            {
+                "component": "SelectorHitBehaviour",
+                "onSelect": ["christ_skill_02_hit_01"],
+                "selectEffectOnGround": true
+            }
+        ]
+    },
+    "projectile_chr_clemnt_s2_lr": {
+        "main": "clemnt_skill_02_bullet_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_clemnt_s2_range": {
+        "main": "clemnt_skill_02_bullet_range_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_clemnt_s2_ud": {
+        "main": "clemnt_skill_02_bullet_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_clemnt_s3": {
+        "onReached": ["clemnt_skill_03_mark_all_01"],
+        "clearReachedEffectWhenStop": true,
+        "setReachEffectOnProjectile": true
+    },
+    "projectile_chr_closur": {
+        "onHit": ["closur_attack_hit_01"],
+        "main": "closur_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_closur_s2": {
+        "onHit": ["closur_skill_02_hit_01"],
+        "main": "closur_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_closur_s3": {
+        "onHit": ["closur_skill_03_hit_01"]
+    },
+    "projectile_chr_cqbw": {
+        "onHit": ["cqbw_attack_01_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "cqbw_attack_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_cqbw_s1": {
+        "onHit": ["cqbw_skill_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "cqbw_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_cqbw_s3": {
+        "onStop": ["cqbw_skill_03_hit"],
+        "toTargetOnStart": ["cqbw_skill_03_buff", "cqbw_skill_03_buff_02", "cqbw_skill_03_buff_03"],
+        "clearPlayEffectOnStop": true,
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_ctrail": {
+        "onHit": ["ctrail_skill_01_hit"],
+        "main": "ctrail_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ctrail_s2": {
+        "main": "ctrail_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["ctrail_skill_02_hit"]
+    },
+    "projectile_chr_cuttle": {
+        "main": "cuttle_attack_01_trail",
+        "onHit": ["cuttle_attack_01_hit"]
+    },
+    "projectile_chr_cuttle_s2": {
+        "main": "cuttle_skill_02_trail",
+        "onHit": ["cuttle_skill_02_hit", "cuttle_skill_02_hit_01"]
+    },
+    "projectile_chr_demetr_s2": {
+        "onHit": ["demetr_skill2_hit_01"],
+        "main": "demetr_skill2_start_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz": {
+        "onHit": ["ebnhlz_attack_hit_orange"],
+        "main": "ebnhlz_attack_trail_orange",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz_charge": {
+        "onHit": ["ebnhlz_attack_hit_orange"],
+        "main": "ebnhlz_attack_trail_orange",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz_elite": {
+        "onHit": ["ebnhlz_attack_hit_red"],
+        "main": "ebnhlz_attack_trail_red",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz_s1": {
+        "main": "ebnhlz_skill_01_trail_orange",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["ebnhlz_skill_01_hit_orange"]
+    },
+    "projectile_chr_ebnhlz_s1_charge": {
+        "onHit": ["ebnhlz_skill_01_hit_orange"],
+        "main": "ebnhlz_skill_01_trail_orange",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz_s1_elite": {
+        "main": "ebnhlz_skill_01_trail_red",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["ebnhlz_skill_01_hit_red"]
+    },
+    "projectile_chr_ebnhlz_s3_elite": {
+        "onHit": ["ebnhlz_skill_03_hit_red"],
+        "main": "ebnhlz_skill_03_trail_red",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_ebnhlz_s3_elite_charge": {
+        "onHit": ["ebnhlz_skill_03_hit_red"],
+        "main": "ebnhlz_skill_03_trail_red",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_fartth": {
+        "onHit": ["fartth_attack_01_hit"],
+        "main": "fartth_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_fartth_s1": {
+        "main": "fartth_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["fartth_skill_01_hit"]
+    },
+    "projectile_chr_fartth_s2": {
+        "onHit": ["fartth_skill_02_hit"],
+        "main": "fartth_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_fartth_s3": {
+        "main": "fartth_skill_03_trail_02",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["fartth_skill_03_hit_01"]
+    },
+    "projectile_chr_glady": {
+        "main": "glady_attack_01_trail",
+        "onHit": ["glady_attack_01_hit"]
+    },
+    "projectile_chr_glady_s1": {
+        "onHit": ["glady_skill_01_hit", "glady_skill_01_buff_to_enemy"],
+        "clearHitEffectOnStop": true,
+        "useSourceFaceVectorOnHit": true,
+        "main": "glady_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "glady_skill_01_line",
+                "throwEffect": true
+            }
+        ]
+    },
+    "projectile_chr_glady_s2": {
+        "main": "glady_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["glady_skill_01_hit", "glady_skill_01_buff_to_enemy"],
+        "clearHitEffectOnStop": true,
+        "useSourceFaceVectorOnHit": true,
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "glady_skill_02_line",
+                "throwEffect": true
+            }
+        ]
+    },
+    "projectile_chr_glady_s3_1": {
+        "onHit": ["glady_skill_01_hit"],
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "HIT"
+            }
+        ]
+    },
+    "projectile_chr_glady_s3_2": {
+        "onReached": ["glady_skill_03_range", "glady_skill_03_range_02"],
+        "clearReachedEffectWhenStop": true,
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            },
+            {
+                "component": "VortexMultiHitBehaviour",
+                "castEffect": "glady_skill_03_range_03"
+            }
+        ]
+    },
+    "projectile_chr_glady_s3_3": {
+        "main": "common_empty",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "SnsantSkill2ProjectileEffectBehaviour",
+                "onReached": ["glady_skill_03_range_05"],
+                "harpoonEffect": "glady_skill_03_line",
+                "movingEffectsWhenReached": "glady_skill_03_range_04",
+                "adjustRangeEffectOffset": -0.05000000074505806
+            },
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_gnosis": {
+        "onHit": ["gnosis_attack_hit"],
+        "main": "gnosis_attack_trail"
+    },
+    "projectile_chr_gnosis_s1": {
+        "main": "gnosis_skill_01_trail",
+        "onHit": ["gnosis_skill_01_hit"]
+    },
+    "projectile_chr_gnosis_s3": {
+        "onHit": ["gnosis_skill_03_hit"],
+        "main": "gnosis_skill_03_trail"
+    },
+    "projectile_chr_greyy2": {
+        "onHit": ["greyy2_attack_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "greyy2_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "EffectBehaviour",
+                "onHit": ["greyy2_attack_hit_02"],
+                "forceReachTargetGround": true
+            }
+        ]
+    },
+    "projectile_chr_greyy2_s2": {
+        "onHit": ["greyy2_skill_02_hit_02"],
+        "onReached": ["greyy2_skill_02_range"],
+        "clearReachedEffectWhenStop": true,
+        "forceReachTargetGround": true,
+        "followTargetGround": true,
+        "main": "greyy2_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "SelectorHitBehaviour",
+                "onSelect": ["greyy2_skill_02_hit_01"],
+                "selectEffectOnGround": true
+            }
+        ]
+    },
+    "projectile_chr_halo": {
+        "onHit": ["halo_attack_01_hit"],
+        "main": "halo_attack_01_trail",
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "halo_skill_02_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_halo2": {
+        "main": "halo2_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["halo2_attack_01_hit_01"]
+    },
+    "projectile_chr_halo2_s1": {
+        "onHit": ["halo2_skill_01_hit_01"],
+        "main": "halo2_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "halo2_skill_01_line_01",
+                "linkSourceMountPoint": "MUZZLE"
+            },
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "halo2_skill_01_line_01",
+                "playEffectOnHitPoint": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_halo2_s2": {
+        "onHit": ["halo2_skill_02_hit_01"],
+        "main": "halo2_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "EmitProjectileUseAbilitySelector",
+                        "targetType": "PROJECTILE_SOURCE",
+                        "sourceType": "PROJECTILE_SOURCE",
+                        "projectileKey": "projectile_chr_halo2_s2_link"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_halo2_s2_link": {
+        "onHit": ["halo2_skill_02_hit_02"],
+        "clearHitEffectOnStop": true,
+        "useSourceFaceVector": true,
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "halo2_skill_02_line_01",
+                "throwEffect": true
+            }
+        ]
+    },
+    "projectile_chr_halo2_s3": {
+        "onHit": ["halo2_skill_03_hit_01"],
+        "toTargetOnStart": ["halo2_skill_03_trail_01"],
+        "clearPlayEffectOnStop": true
+    },
+    "projectile_chr_halo_s1": {
+        "main": "halo_skill_01_trail",
+        "onHit": ["halo_skill_01_hit"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "halo_skill_02_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_halo_s2": {
+        "onHit": ["halo_skill_02_hit"],
+        "main": "halo_skill_02_trail",
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "halo_skill_02_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_harold": {
+        "onHit": ["harold_attack_hit_01"],
+        "main": "harold_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_harold_2": {
+        "onHit": ["harold_skill_02_hit_01"],
+        "main": "harold_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_haruka": {
+        "onHit": ["haruka_attack_hit_01"],
+        "main": "haruka_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_haruka_s1": {
+        "main": "haruka_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["haruka_attack_hit_01"]
+    },
+    "projectile_chr_haruka_s2": {
+        "main": "haruka_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["haruka_attack_hit_01"]
+    },
+    "projectile_chr_haruka_s3": {
+        "onHit": ["haruka_attack_hit_01"],
+        "main": "haruka_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_hbound": {
+        "main": "hbound_f_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["hbound_f_attack_hit_01"]
+    },
+    "projectile_chr_hbound_s1": {
+        "main": "hbound_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["hbound_skill1_range_01"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_chr_hbound_s2": {
+        "onReached": ["hbound_skill2_range_01"],
+        "clearReachedEffectWhenStop": true,
+        "main": "hbound_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_heyak": {
+        "main": "heyak_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["heyak_attack_01_hit_01"]
+    },
+    "projectile_chr_heyak_s1": {
+        "onHit": ["heyak_skill_01_hit_01"],
+        "main": "heyak_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_heyak_s2": {
+        "onHit": ["heyak_skill_02_hit_01"],
+        "main": "heyak_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_heyak_s3": {
+        "main": "heyak_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["heyak_skill_03_hit_01"],
+        "onReached": ["heyak_skill_03_trail_01_end"]
+    },
+    "projectile_chr_indigo": {
+        "onHit": ["indigo_attack_01_hit"],
+        "main": "indigo_attack_01_trail"
+    },
+    "projectile_chr_indigo_s1": {
+        "onHit": ["indigo_skill_01_hit"],
+        "main": "indigo_skill_01_trail"
+    },
+    "projectile_chr_indigo_s2": {
+        "onHit": ["indigo_skill_01_hit"],
+        "main": "indigo_skill_01_trail"
+    },
+    "projectile_chr_irene_s_3": {
+        "onHit": ["irene_skill_03_type2_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_chr_jesca2": {
+        "onHit": ["jesca2_attack_hit_01"],
+        "main": "jesca2_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_jesca2_s1": {
+        "main": "jesca2_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["jesca2_skill_01_hit_01"]
+    },
+    "projectile_chr_jesca2_s2": {
+        "onHit": ["jesca2_skill_02_hit_01"],
+        "main": "jesca2_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_jesca2_s3": {
+        "main": "jesca2_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["jesca2_skill_03_hit_01"]
+    },
+    "projectile_chr_jesca2_s3_bomb": {
+        "onStop": ["jesca2_skill_03_hit_02"],
+        "main": "jesca2_skill_03_trail_02",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[0]",
+                        "action": "EmitProjectile",
+                        "targetType": "TARGET",
+                        "sourceType": "SOURCE",
+                        "projectileKey": "projectile_chr_jesca2_s3_explosion"
+                    }
+                ]
+            },
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[0]",
+                        "action": "EmitProjectile",
+                        "targetType": "TARGET",
+                        "sourceType": "SOURCE",
+                        "projectileKey": "projectile_chr_jesca2_s3_explosion"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_jesca2_s3_explosion": {},
+    "projectile_chr_kaitou": {
+        "onHit": ["kaitou_attack_01_hit_01"],
+        "main": "kaitou_attack_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_kaitou_s1": {
+        "onHit": ["kaitou_skill_01_hit_01"],
+        "main": "kaitou_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_kaitou_s2": {
+        "main": "kaitou_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["kaitou_skill_02_hit_01"]
+    },
+    "projectile_chr_kjera": {
+        "main": "kjera_attack_trail_01",
+        "onHit": ["kjera_attack_hit_01"]
+    },
+    "projectile_chr_kjera_funnel": {
+        "onHit": ["kjera_token_hit_01"],
+        "main": "kjera_token_attack_trail_01"
+    },
+    "projectile_chr_kjera_funnel_s2_1": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [
+                    ["kjera_token_skill_02_hit_f_l_01"],
+                    ["kjera_token_skill_02_hit_f_l_02"]
+                ],
+                "startIndex": 0,
+                "ability": "AttackS2",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_kjera_funnel_s2_2": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [
+                    ["kjera_token_skill_02_hit_f_r_01"],
+                    ["kjera_token_skill_02_hit_f_r_02"]
+                ],
+                "startIndex": 0,
+                "ability": "AttackS2",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_kjera_s2": {
+        "main": "kjera_attack_trail_01",
+        "onHit": ["kjera_attack_hit_01"]
+    },
+    "projectile_chr_lemuen": {
+        "onHit": ["lemuen_attack_hit_02"],
+        "main": "lemuen_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_lemuen_s1": {
+        "onHit": ["lemuen_skill_01_hit_01"],
+        "main": "lemuen_skill_01_trail_01"
+    },
+    "projectile_chr_lemuen_s2": {
+        "main": "lemuen_skill_02_trail_02",
+        "onHit": ["lemuen_skill_02_hit_01"]
+    },
+    "projectile_chr_lemuen_s3": {
+        "main": "lemuen_skill_03_crosshair_range",
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_lemuen_s3_aim": {
+        "main": "lemuen_skill_03_crosshair_range",
+        "toTargetOnStart": ["lemuen_skill_03_trail_01"],
+        "clearPlayEffectOnStop": true,
+        "behaviours": [
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "lemuen_proj_s3_effect",
+                        "source": "overrideEffectKey",
+                        "prefab": "lemuen_skill_03_crosshair_02"
+                    },
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "lemuen_proj_s3_effect",
+                        "eventKey": 0,
+                        "actionPath": "[1]",
+                        "action": "CreateEffect",
+                        "targetType": "TARGET",
+                        "sourceType": "SOURCE",
+                        "prefab": "lemuen_skill_03_crosshair_01"
+                    }
+                ]
+            },
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_lemuen_s3_attack": {
+        "onReached": ["lemuen_skill_03_hit_01"],
+        "main": "lemuen_skill_03_trail_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_leto": {
+        "main": "leto_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["leto_attack_01_hit_01"]
+    },
+    "projectile_chr_leto_s2": {
+        "onHit": ["leto_skill_02_hit_01"],
+        "main": "leto_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_liesel_s2_1": {
+        "onReached": ["liesel_skill_02_hit_01"],
+        "clearReachedEffectWhenStop": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[2]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "TARGET",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "liesel_s_2[dot]",
+                            "source": "effectKey",
+                            "prefab": "liesel_skill_02_buff_03"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_liesel_s2_2": {
+        "onReached": ["liesel_skill_02_hit_01"],
+        "clearReachedEffectWhenStop": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[2]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "TARGET",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "liesel_s_2[dot]",
+                            "source": "effectKey",
+                            "prefab": "liesel_skill_02_buff_03"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_liesel_s2_3": {
+        "onReached": ["liesel_skill_02_hit_01"],
+        "clearReachedEffectWhenStop": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[2]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "TARGET",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "liesel_s_2[dot]",
+                            "source": "effectKey",
+                            "prefab": "liesel_skill_02_buff_03"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_lisa": {
+        "main": "lisa_attack_01_trail",
+        "onHit": ["lisa_attack_01_hit"]
+    },
+    "projectile_chr_lisa_s2": {
+        "main": "lisa_skill_02_trail",
+        "onHit": ["lisa_attack_01_hit"]
+    },
+    "projectile_chr_lmlee_s2": {
+        "onReached": ["lmlee_skill_02_range"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_chr_lmlee_s2_empty": {},
+    "projectile_chr_lmlee_s3": {
+        "onHit": ["lmlee_skill_03_hit"],
+        "main": "lmlee_skill_03_trail"
+    },
+    "projectile_chr_lmlee_s3_empty": {
+        "main": "lmlee_skill_03_trail"
+    },
+    "projectile_chr_logos": {
+        "onHit": ["logos_attack_hit_01"],
+        "main": "logos_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_logos_s1": {
+        "main": "logos_skill1_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["logos_skill1_hit_01"]
+    },
+    "projectile_chr_logos_s1_2": {
+        "onHit": ["logos_skill1_hit_02"],
+        "main": "logos_skill1_trail_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_logos_s3": {
+        "main": "logos_skill3_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["logos_skill3_hit_01"]
+    },
+    "projectile_chr_logos_t": {
+        "onHit": ["logos_talent_hit_01"],
+        "onStart": ["logos_talent_start_01"],
+        "main": "logos_talent_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_lumen": {
+        "main": "lumen_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["lumen_attack_01_hit"]
+    },
+    "projectile_chr_lumen_s1": {
+        "main": "lumen_skill_01_range",
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_lumen_s3_1": {
+        "onHit": ["lumen_skill_03_hit_02"],
+        "main": "lumen_skill_03_trail_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_lumen_s3_2": {
+        "onHit": ["lumen_skill_03_hit_02"],
+        "main": "lumen_skill_03_trail_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_malist": {
+        "onHit": ["malist_attack_hit"],
+        "main": "malist_attack_trail"
+    },
+    "projectile_chr_malist_funnel": {
+        "main": "malist_drone_trail"
+    },
+    "projectile_chr_malist_funnel_2": {
+        "main": "malist_drone_trail"
+    },
+    "projectile_chr_malist_s1s2": {
+        "main": "malist_skill_trail",
+        "onHit": ["malist_skill_hit"]
+    },
+    "projectile_chr_malist_s2_2": {
+        "main": "malist_skill_trail",
+        "onHit": ["malist_skill_hit_2"]
+    },
+    "projectile_chr_mantra": {
+        "main": "mantra_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mantra_attack_hit_01"]
+    },
+    "projectile_chr_mantra_s1": {
+        "main": "mantra_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mantra_s2": {
+        "main": "mantra_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "BounceHitBehaviour",
+                "overwritedMainEffectAfterFirstHit": "mantra_bounce_trail_01"
+            }
+        ]
+    },
+    "projectile_chr_mantra_s3": {
+        "onHit": ["mantra_skill_03_hit_01"],
+        "main": "mantra_skill_03_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mantra_s3_2": {
+        "main": "mantra_bounce_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mantra_bounce_hit_01"]
+    },
+    "projectile_chr_mcnist": {
+        "main": "mcnist_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mcnist_attack_01_hit_01"]
+    },
+    "projectile_chr_mcnist_s1": {
+        "main": "mcnist_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["mcnist_skill_01_hit_01"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_chr_mcnist_s2": {
+        "main": "mcnist_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mcnist_attack_01_hit_01"]
+    },
+    "projectile_chr_mcnist_s3": {
+        "toTileOnStart": ["mcnist_skill_03_hit_01"],
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND",
+                "ignoreMountPointHeight": true
+            }
+        ]
+    },
+    "projectile_chr_mcnist_s3_token": {
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"],
+        "main": "token_mcnist_mcgraf_skill_03_trail_01_left",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mcnist_s3_token_down": {
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"],
+        "main": "token_mcnist_mcgraf_skill_03_trail_03_down_left",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mcnist_s3_token_down_right": {
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"],
+        "main": "token_mcnist_mcgraf_skill_03_trail_03_down_right",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mcnist_s3_token_right": {
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"],
+        "main": "token_mcnist_mcgraf_skill_03_trail_01_right",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mcnist_s3_token_up": {
+        "main": "token_mcnist_mcgraf_skill_03_trail_02_up_left",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"]
+    },
+    "projectile_chr_mcnist_s3_token_up_right": {
+        "main": "token_mcnist_mcgraf_skill_03_trail_02_up_right",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["token_mcnist_mcgraf_skill_03_hit_01"]
+    },
+    "projectile_chr_mitm": {
+        "main": "mitm_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mitm_attack_hit_01"]
+    },
+    "projectile_chr_mitm_s2": {
+        "onHit": ["mitm_attack_hit_01"],
+        "main": "mitm_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mlyss": {
+        "onHit": ["mlyss_attack_hit_01"],
+        "main": "mlyss_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_mlyss_s2": {
+        "main": "mlyss_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mlyss_skill_02_hit_01"]
+    },
+    "projectile_chr_mlyss_s3": {
+        "main": "mlyss_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mlyss_skill_03_hit_01"]
+    },
+    "projectile_chr_monstr": {
+        "main": "monstr_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["monstr_attack_hit_01"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "monstr_heal_line_01",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_monstr_s1": {
+        "onHit": ["monstr_attack_hit_02"],
+        "main": "monstr_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "monstr_heal_line_02",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_monstr_s2": {
+        "main": "monstr_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["monstr_attack_hit_02"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "monstr_heal_line_02",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_monstr_s2_extra": {
+        "onHit": ["monstr_attack_hit_02"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "monstr_heal_line_02",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_monstr_s3": {
+        "onHit": ["monstr_skill_03_heal"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "monstr_heal_line_02",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_nymph": {
+        "main": "nymph_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["nymph_attack_01_hit"]
+    },
+    "projectile_chr_nymph_s1": {
+        "main": "nymph_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["nymph_skill_01_hit"]
+    },
+    "projectile_chr_nymph_s2": {
+        "onReached": ["nymph_skill_02_hit_02", "nymph_skill_02_hit"],
+        "main": "nymph_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_nymph_s3": {
+        "main": "nymph_skill_03_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["nymph_skill_03_hit"]
+    },
+    "projectile_chr_oxi_s_3_heatwave": {
+        "main": "oxi_skill_03_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_papyrs": {
+        "main": "papyrs_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["papyrs_hit_01"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "papyrs_line_01",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_papyrs_s1": {
+        "main": "papyrs_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["papyrs_skill2_hit_01"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "papyrs_line_01",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_pasngr": {
+        "onHit": ["pasngr_attack_hit"],
+        "main": "pasngr_attack_trail",
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "pasngr_attack_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_pasngr_s1": {
+        "main": "pasngr_skill_01_trail",
+        "onHit": ["pasngr_skill_01_hit"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "pasngr_attack_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_pasngr_s2": {
+        "onHit": ["pasngr_skill_02_hit"],
+        "main": "pasngr_skill_02_trail",
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "pasngr_attack_line",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_pasngr_s3": {
+        "onHit": ["pasngr_attack_hit"],
+        "onReached": ["pasngr_skill_03_range"],
+        "clearReachedEffectWhenStop": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "specialHitEffect": "pasngr_skill_03_hit",
+                "main": "pasngr_attack_line",
+                "playSpecialEffectOnFirstOne": true,
+                "finishMainEffectsBeforePlay": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_podego": {
+        "onHit": ["podego_attack_01_hit"],
+        "main": "podego_attack_01_trail"
+    },
+    "projectile_chr_podego_s1": {
+        "onHit": ["common_heal_hit_01"],
+        "main": "podego_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_podego_s2": {
+        "onReached": ["podego_skill_02_range"],
+        "clearReachedEffectWhenStop": true,
+        "main": "podego_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_qiubai": {
+        "onHit": ["qiubai_attack_hit_01"],
+        "main": "qiubai_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_qiubai_s1": {
+        "onHit": ["qiubai_attack_hit_01"],
+        "main": "qiubai_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_qiubai_s1_effect": {
+        "onReached": ["qiubai_skill_01_buff_boom"],
+        "alwaysPlayStartEffects": true,
+        "forceReachTargetGround": true
+    },
+    "projectile_chr_qiubai_s3": {
+        "onHit": ["qiubai_skill_03_hit_01"],
+        "main": "qiubai_skill_03_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_quercu": {
+        "onHit": ["quercu_attack_hit_01"],
+        "main": "quercu_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_quercu_s1": {
+        "onHit": ["quercu_skill_hit_02", "quercu_skill_hit_01"],
+        "main": "quercu_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_quercu_s2": {
+        "onHit": ["quercu_skill_hit_02", "quercu_skill_hit_01"],
+        "main": "quercu_skill_02_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_rosmon_A": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "onReached": ["rosmon_attack_a_range"],
+        "toTargetOnStart": ["rosmon_attack_a_hit_01"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_rosmon_B": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "onReached": ["rosmon_attack_a_range"],
+        "toTargetOnStart": ["rosmon_attack_b_hit_01"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_rosmon_after_shock": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_rosmon_s1": {
+        "onHit": ["rosmon_skill_01_a_hit_02"],
+        "onReached": ["rosmon_skill_01_a_range"],
+        "toTargetOnStart": ["rosmon_skill_01_a_hit_01"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_rosmon_s2": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "onReached": ["rosmon_skill_02_range_02"],
+        "toTargetOnStart": ["rosmon_skill_02_range"],
+        "alwaysPlayStartEffects": true,
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_rosmon_s2_after_shock": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "alwaysPlayStartEffects": true,
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_rosmon_s3": {
+        "onHit": ["rosmon_attack_a_hit_02"],
+        "onReached": ["rosmon_skill_03_range"],
+        "toTargetOnStart": ["rosmon_skill_03_b_hit_01", "rosmon_skill_03_b_hit_01_stone"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_chr_slent2": {
+        "onHit": ["slent2_attack_01_hit_01"],
+        "main": "slent2_attack_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_slent2_s1": {
+        "main": "slent2_skill_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["slent2_skill_01_hit_01"]
+    },
+    "projectile_chr_slent2_s2": {
+        "main": "slent2_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["slent2_skill_02_hit_01"]
+    },
+    "projectile_chr_slent2_s3": {
+        "main": "slent2_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["slent2_skill_03_hit_01"]
+    },
+    "projectile_chr_snhunt": {
+        "main": "snhunt_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["snhunt_attack_01_hit"]
+    },
+    "projectile_chr_snhunt_01": {
+        "onHit": ["snhunt_skill_01_hit"],
+        "main": "snhunt_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_snhunt_02": {
+        "main": "snhunt_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["snhunt_skill_02_hit"]
+    },
+    "projectile_chr_snhunt_animal": {},
+    "projectile_chr_sntlla_s2": {
+        "onHit": ["sntlla_attack_hit_02"],
+        "onReached": ["sntlla_skill_02_start_01"]
+    },
+    "projectile_chr_svash2_s3": {
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            },
+            {
+                "component": "Svash2ProjectileEffectBehaviour",
+                "alignToTargetDirection": ["svash2_skill_03_range_01"],
+                "useTargetAsMountPoint": true
+            }
+        ]
+    },
+    "projectile_chr_taraxa_a": {
+        "onHit": ["taraxa_attack_01_hit_01"],
+        "main": "taraxa_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_taraxa_s2_1": {
+        "main": "taraxa_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["taraxa_skill_02_hit_01"]
+    },
+    "projectile_chr_taraxa_s2_2": {
+        "onHit": ["taraxa_skill_02_hit_01"],
+        "main": "taraxa_skill_02_trail_02",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_thorn2": {
+        "onHit": ["thorn2_attack_hit"],
+        "main": "thorn2_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_thorn2_s1": {
+        "onReached": ["thorn2_token_start", "thorn2_skill_01_token", "thorn2_skill_01_range"],
+        "clearReachedEffectWhenStop": true,
+        "main": "thorn2_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_thorn2_s2": {
+        "onReached": ["thorn2_token_start", "thorn2_skill_02_token"],
+        "clearReachedEffectWhenStop": true,
+        "setReachEffectOnProjectile": true,
+        "main": "thorn2_attack_trail",
+        "behaviours": [
+            {
+                "component": "ScalableAuraHitBehaviour",
+                "effectKey": "thorn2_skill_02_range"
+            }
+        ]
+    },
+    "projectile_chr_thorn2_s3": {
+        "onReached": ["thorn2_token_start", "thorn2_skill_03_token"],
+        "clearReachedEffectWhenStop": true,
+        "main": "thorn2_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_thorn2_s3_polygon": {
+        "behaviours": [
+            {
+                "component": "Thorn2S3Renderer",
+                "main": "thorn2_skill_03_line"
+            },
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_chr_thorns": {
+        "onHit": ["thorns_attack_02_hit"],
+        "main": "thorns_attack_02_trail"
+    },
+    "projectile_chr_thorns_s3": {
+        "main": "thorns_skill_03_trail",
+        "onHit": ["thorns_skill_03_hit"]
+    },
+    "projectile_chr_tinman": {
+        "main": "tinman_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["tinman_attack_hit_01"]
+    },
+    "projectile_chr_tinman_s1": {
+        "onReached": [
+            "tinman_skill_01_range_01",
+            "tinman_skill_01_start_01",
+            "tinman_skill_01_token_01",
+            "tinman_skill_01_start_02"
+        ],
+        "clearReachedEffectWhenStop": true,
+        "main": "tinman_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_tinman_s2": {
+        "main": "tinman_skill_02_trail_02",
+        "clearMainEffectWhenReached": true,
+        "onReached": [
+            "tinman_skill_02_range_01",
+            "tinman_skill_02_start_01",
+            "tinman_skill_02_token_01",
+            "tinman_skill_02_start_02"
+        ],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_chr_tocka": {
+        "main": "tocka_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["tocka_attack_01_hit_01"]
+    },
+    "projectile_chr_tocka_s2": {
+        "onHit": ["tocka_skill_02_hit_01"]
+    },
+    "projectile_chr_tocka_s3": {
+        "main": "tocka_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["tocka_skill_03_hit_01"]
+    },
+    "projectile_chr_tocka_t2": {
+        "main": "tocka_attack_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["tocka_attack_02_range_01"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_chr_turdus": {
+        "main": "turdus_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["turdus_attack_01_hit_01"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "turdus_heal_line_01",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_turdus_s2": {
+        "onHit": ["turdus_attack_01_hit_01"],
+        "main": "turdus_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "turdus_heal_line_01",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_chr_udflow": {
+        "main": "udflow_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["udflow_attack_01_hit_01"]
+    },
+    "projectile_chr_ulpia_s1": {
+        "main": "ulpia_skill_01_trail_01",
+        "behaviours": [
+            {
+                "component": "SnsantSkill2ProjectileEffectBehaviour",
+                "onReached": ["ulpia_skill_01_range_02"],
+                "movingEffectsWhenReached": "ulpia_skill_01_trail_01",
+                "initMovingEffectWithMainEffect": true,
+                "adjustRangeEffectOffset": -0.05000000074505806
+            }
+        ]
+    },
+    "projectile_chr_ulpia_s3": {
+        "main": "ulpia_skill_03_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["ulpia_skill_03_range_01"]
+    },
+    "projectile_chr_veen": {
+        "onHit": ["veen_attack_rank_01_hit_02"],
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_veen_base": {
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["veen_attack_rank_01_hit_01"]
+    },
+    "projectile_chr_veen_merged": {
+        "main": "veen_trail_02",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["veen_attack_rank_02_hit_02"]
+    },
+    "projectile_chr_veen_merged_base": {
+        "onHit": ["veen_attack_rank_02_hit_01"],
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_veen_s2": {
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["veen_attack_rank_01_hit_02"],
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._succeedNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff_full[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_03"
+                            }
+                        }
+                    },
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._failNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_02"
+                            }
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_veen_s2_base": {
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["veen_attack_rank_01_hit_01"],
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._succeedNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff_full[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_03"
+                            }
+                        }
+                    },
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._failNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_02"
+                            }
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_veen_s2_merged": {
+        "onHit": ["veen_attack_rank_02_hit_02"],
+        "main": "veen_trail_02",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff_merged_ctrl",
+                            "eventKey": 0,
+                            "actionPath": "[0]",
+                            "action": "CreateBuffStacked",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff[stack]",
+                                "eventKey": 0,
+                                "actionPath": "[1]._succeedNodes[3]",
+                                "action": "CreateBuff",
+                                "buffOwner": "BUFF_OWNER",
+                                "field": "_buff",
+                                "child": {
+                                    "buffKey": "veen_s_2_buff_full[effect]",
+                                    "templateKey": "empty",
+                                    "source": "overrideEffectKey",
+                                    "prefab": "veen_skill_02_buff_03"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff_merged_ctrl",
+                            "eventKey": 0,
+                            "actionPath": "[0]",
+                            "action": "CreateBuffStacked",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff[stack]",
+                                "eventKey": 0,
+                                "actionPath": "[1]._failNodes[3]",
+                                "action": "CreateBuff",
+                                "buffOwner": "BUFF_OWNER",
+                                "field": "_buff",
+                                "child": {
+                                    "buffKey": "veen_s_2_buff[effect]",
+                                    "templateKey": "empty",
+                                    "source": "overrideEffectKey",
+                                    "prefab": "veen_skill_02_buff_02"
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_veen_s2_merged_base": {
+        "main": "veen_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["veen_attack_rank_02_hit_01"],
+        "behaviours": [
+            {
+                "component": "ProjectileActionBehaviour",
+                "actions": [
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._succeedNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff_full[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_03"
+                            }
+                        }
+                    },
+                    {
+                        "program": "_actions",
+                        "actionPath": "[1]",
+                        "action": "CreateBuffAllowAll",
+                        "buffOwner": "SOURCE",
+                        "field": "_buff",
+                        "child": {
+                            "buffKey": "veen_s_2_buff[stack]",
+                            "eventKey": 0,
+                            "actionPath": "[1]._failNodes[3]",
+                            "action": "CreateBuff",
+                            "buffOwner": "BUFF_OWNER",
+                            "field": "_buff",
+                            "child": {
+                                "buffKey": "veen_s_2_buff[effect]",
+                                "templateKey": "empty",
+                                "source": "overrideEffectKey",
+                                "prefab": "veen_skill_02_buff_02"
+                            }
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_veen_s3": {
+        "onHit": ["veen_skill_03_hit_01"],
+        "onHitAfterFirst": ["veen_skill_03_hit_02"],
+        "main": "veen_skill_03_trail_01",
+        "behaviours": [
+            {
+                "component": "BounceHitBehaviour",
+                "overwritedMainEffectAfterFirstHit": "veen_skill_03_trail_02"
+            }
+        ]
+    },
+    "projectile_chr_vigil": {
+        "main": "vigil_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["vigil_attack_hit"]
+    },
+    "projectile_chr_vigil_s3_1": {
+        "onHit": ["vigil_skill_03_hit_1"],
+        "main": "vigil_skill_03_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_vigil_s3_2": {
+        "main": "vigil_skill_03_trail_02",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["vigil_skill_03_hit_2"]
+    },
+    "projectile_chr_vigil_s3_3": {
+        "onHit": ["vigil_skill_03_hit_3"],
+        "main": "vigil_skill_03_trail_03",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_chr_whitw2": {
+        "main": "whitw2_attack_01_trail",
+        "onHit": ["whitw2_hit_01"]
+    },
+    "projectile_chr_whitw2_funnel_1": {
+        "onHit": ["whitw2_token_hit_01"]
+    },
+    "projectile_chr_whitw2_funnel_2": {
+        "onHit": ["whitw2_token_hit_02"]
+    },
+    "projectile_chr_whitw2_funnel_3": {
+        "onHit": ["whitw2_token_hit_03"]
+    },
+    "projectile_chr_whitw2_funnel_s1_1": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_01"]],
+                "startIndex": 0,
+                "ability": "S1Funnel1",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s1_2": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_02"]],
+                "startIndex": 0,
+                "ability": "S1Funnel2",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s1_3": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_03"]],
+                "startIndex": 0,
+                "ability": "S1Funnel3",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_1": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_01"]],
+                "startIndex": 0,
+                "ability": "S2Funnel1",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_2": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_02"]],
+                "startIndex": 0,
+                "ability": "S2Funnel2",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_3": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_03"]],
+                "startIndex": 0,
+                "ability": "S2Funnel3",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_4": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_04"]],
+                "startIndex": 0,
+                "ability": "S2Funnel5",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_5": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_05"]],
+                "startIndex": 0,
+                "ability": "S2Funnel5",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s2_6": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_06"]],
+                "startIndex": 0,
+                "ability": "S2Funnel6",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_1": {
+        "main": "whitw2_skill_03_token_trail_01",
+        "behaviours": [
+            {
+                "component": "MovementSwitchControllerForWhitw2",
+                "buffs": [
+                    {
+                        "field": "_traceTargetBuff",
+                        "buffKey": "whitw2_s3_a[trace_target_mark]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_01"
+                    }
+                ]
+            },
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[create_projectile]",
+                        "eventKey": 0,
+                        "actionPath": "[2]",
+                        "action": "CreateEffect",
+                        "targetType": "BUFF_OWNER",
+                        "sourceType": "SOURCE",
+                        "prefab": "whitw2_skill_03_token_hit_01"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_1_attach": {
+        "behaviours": [
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[aura_effect]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_02"
+                    }
+                ]
+            },
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_01"]],
+                "startIndex": 0,
+                "ability": "S1Funnel1",
+                "clearHitEffectOnStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_2": {
+        "main": "whitw2_skill_03_token_trail_01",
+        "behaviours": [
+            {
+                "component": "MovementSwitchControllerForWhitw2",
+                "buffs": [
+                    {
+                        "field": "_traceTargetBuff",
+                        "buffKey": "whitw2_s3_a[trace_target_mark]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_01"
+                    }
+                ]
+            },
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[create_projectile]",
+                        "eventKey": 0,
+                        "actionPath": "[2]",
+                        "action": "CreateEffect",
+                        "targetType": "BUFF_OWNER",
+                        "sourceType": "SOURCE",
+                        "prefab": "whitw2_skill_03_token_hit_01"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_2_attach": {
+        "behaviours": [
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[aura_effect]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_02"
+                    }
+                ]
+            },
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_02"]],
+                "startIndex": 0,
+                "ability": "WolvesDispersed",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_3": {
+        "main": "whitw2_skill_03_token_trail_01",
+        "behaviours": [
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[create_projectile]",
+                        "eventKey": 0,
+                        "actionPath": "[2]",
+                        "action": "CreateEffect",
+                        "targetType": "BUFF_OWNER",
+                        "sourceType": "SOURCE",
+                        "prefab": "whitw2_skill_03_token_hit_01"
+                    }
+                ]
+            },
+            {
+                "component": "MovementSwitchControllerForWhitw2",
+                "buffs": [
+                    {
+                        "field": "_traceTargetBuff",
+                        "buffKey": "whitw2_s3_a[trace_target_mark]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_01"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_3_attach": {
+        "behaviours": [
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_03"]],
+                "startIndex": 0,
+                "ability": "WolvesDispersed",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            },
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[aura_effect]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_02"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_4": {
+        "main": "whitw2_skill_03_token_trail_01",
+        "behaviours": [
+            {
+                "component": "MovementSwitchControllerForWhitw2",
+                "buffs": [
+                    {
+                        "field": "_traceTargetBuff",
+                        "buffKey": "whitw2_s3_a[trace_target_mark]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_01"
+                    }
+                ]
+            },
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[create_projectile]",
+                        "eventKey": 0,
+                        "actionPath": "[2]",
+                        "action": "CreateEffect",
+                        "targetType": "BUFF_OWNER",
+                        "sourceType": "SOURCE",
+                        "prefab": "whitw2_skill_03_token_hit_01"
+                    }
+                ]
+            }
+        ]
+    },
+    "projectile_chr_whitw2_funnel_s3_4_attach": {
+        "behaviours": [
+            {
+                "component": "SimpleProjectile",
+                "buffs": [
+                    {
+                        "field": "_actionController._extraBuffsInTheEnd[0]",
+                        "buffKey": "whitw2_s3_p[aura_effect]",
+                        "templateKey": "empty",
+                        "source": "overrideEffectKey",
+                        "prefab": "whitw2_skill_03_mark_02"
+                    }
+                ]
+            },
+            {
+                "component": "SequenceEffectBehaviour",
+                "hitGroups": [["whitw2_token_hit_04"]],
+                "startIndex": 0,
+                "ability": "WolvesDispersed",
+                "clearHitEffectOnStop": true,
+                "clearReachedEffectWhenStop": true,
+                "useAbilityPlaybackSpeed": true
+            }
+        ]
+    },
+    "projectile_chr_whitw2_s1": {
+        "onHit": ["whitw2_hit_01"],
+        "main": "whitw2_skill_01_trail_01"
+    },
+    "projectile_chr_whitw2_s2": {
+        "main": "whitw2_skill_02_trail_01",
+        "onHit": ["whitw2_hit_01"]
+    },
+    "projectile_chr_whitw2_s3": {
+        "onHit": ["whitw2_hit_01"],
+        "main": "whitw2_skill_03_trail_01"
+    },
+    "projectile_crossbow": {
+        "onHit": ["common_hit_01"],
+        "main": "common_gongjian_trail_01"
+    },
+    "projectile_crossbow_big": {
+        "onHit": ["common_enemy_hit_01"],
+        "main": "common_gongjian_trail_01"
+    },
+    "projectile_enemy_acblk": {
+        "main": "enemy_acblk_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acblk_attack_hit"]
+    },
+    "projectile_enemy_acbunn": {
+        "main": "enemy_acbunn_attack_1_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acbunn_attack_1_hit"]
+    },
+    "projectile_enemy_acduml": {
+        "onReached": ["enemy_acduml_attack_hit"],
+        "main": "enemy_acduml_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_acdumm": {
+        "onReached": ["enemy_acdumm_attack_hit"],
+        "main": "enemy_acdumm_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_aceel": {
+        "onHit": ["enemy_aceel_attack_01_hit"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "enemy_aceel_attack_line",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_enemy_aceel_pwratk": {
+        "onHit": ["enemy_aceel_attack_02_hit"],
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "enemy_aceel_attack_line",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_enemy_aceel_thurder": {
+        "behaviours": [
+            {
+                "component": "SelectorHitBehaviour",
+                "onSelect": ["map_thunder_ground_1"]
+            }
+        ]
+    },
+    "projectile_enemy_acfnc": {
+        "main": "enemy_acfnc_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acfnc_attack_hit_01"]
+    },
+    "projectile_enemy_acfnc_2": {
+        "main": "enemy_acfnc_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acfnc_attack_hit_01"]
+    },
+    "projectile_enemy_acfnca": {
+        "behaviours": [
+            {
+                "component": "BoxColliderLineEffectBehaviour",
+                "lineEffectKey": "enemy_acfnca_line_01"
+            }
+        ]
+    },
+    "projectile_enemy_acfort": {
+        "main": "enemy_acfort_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acfort_attack_hit"]
+    },
+    "projectile_enemy_acfort_skill": {
+        "main": "enemy_acfort_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acfort_skill_02_hit"]
+    },
+    "projectile_enemy_achunt": {
+        "onHit": ["enemy_achunt_attack_hit"],
+        "main": "enemy_achunt_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_achunt_ray": {
+        "main": "enemy_achunt_chain_end",
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_achunt_chain"
+            }
+        ]
+    },
+    "projectile_enemy_acloon": {
+        "onHit": ["enemy_acloon_attack_hit"],
+        "main": "enemy_acloon_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_acloon_line": {
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_acloon_skill_loop_2_line"
+            }
+        ]
+    },
+    "projectile_enemy_acltm": {
+        "onHit": ["enemy_acltm_attack_01_hit"],
+        "main": "enemy_acltm_attack_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_acltm_sk": {
+        "main": "enemy_acltm_skill_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acltm_skill_01_hit"]
+    },
+    "projectile_enemy_acrefd": {
+        "onHit": ["enemy_acrefd_die_trail_hit", "enemy_acrefd_die_trail_buff"],
+        "onStart": ["enemy_acrefd_die_trail_start"],
+        "main": "enemy_acrefd_die_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_acsgnt": {
+        "main": "enemy_acsgnt_attack_01_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acsgnt_attack_01_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_enemy_acspider": {
+        "main": "enemy_acspider_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acspider_attack_hit_01"]
+    },
+    "projectile_enemy_acspider_2": {
+        "main": "enemy_acspider_attack_trail_02",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_acspider_attack_hit_02"]
+    },
+    "projectile_enemy_acspider_web": {
+        "main": "enemy_acspider_skill_01_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_acstmk": {
+        "onHit": ["enemy_acstmk_attack_hit"]
+    },
+    "projectile_enemy_acstmr": {
+        "main": "enemy_acstmr_move",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["enemy_acstmr_explode"]
+    },
+    "projectile_enemy_acstmr_s1": {
+        "onReached": ["enemy_acstmr_explode_range"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "clearReachedEffectWhenStop": true,
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_enemy_actoxi": {
+        "onHit": ["enemy_actoxi_die_2_hit"],
+        "onReached": ["enemy_actoxi_idle"],
+        "onStart": ["enemy_actoxi_die_2_start"],
+        "clearReachedEffectWhenStop": true,
+        "main": "enemy_actoxi_die_2_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_actrpb": {
+        "main": "enemy_actrpb_skill_b_trail",
+        "onHit": ["enemy_actrpb_skill_b_hit"],
+        "behaviours": [
+            {
+                "component": "BouncedWithParacurveMovement",
+                "forceUseTargetMountPoint": true
+            }
+        ]
+    },
+    "projectile_enemy_actrpc": {
+        "onHit": ["enemy_actrpb_skill_b_hit"],
+        "main": "enemy_actrpb_skill_b_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_axetro": {
+        "main": "axetro_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["axetro_attack_01_hit"]
+    },
+    "projectile_enemy_bdguad": {
+        "onReached": ["enemy_bdguad_skill_01_hit"],
+        "main": "enemy_bdguad_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_cansld": {
+        "onReached": ["enemy_cansld_skill_01_hit"],
+        "main": "enemy_cansld_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_cnvsax": {
+        "onHit": ["enemy_cnvsax_hit_02"],
+        "clearHitEffectOnStop": true,
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_cnvsax_skill_line_01"
+            }
+        ]
+    },
+    "projectile_enemy_cqbw": {
+        "onHit": ["enemy_cqbw_attack_01_hit"],
+        "main": "enemy_cqbw_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_cqbw_s1": {
+        "onReached": ["enemy_cqbw_skill_02_hit"],
+        "toTargetOnStart": ["enemy_cqbw_skill_01_buff"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_enemy_crhro": {
+        "main": "enemy_crhro_2_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_crhro_2_attack_hit_01"]
+    },
+    "projectile_enemy_crvln": {
+        "onHit": ["enemy_crvln_attack_hit_01"],
+        "main": "enemy_crvln_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_dekght": {
+        "main": "dekght_2_attack_01_trail",
+        "onHit": ["dekght_2_attack_01_hit"]
+    },
+    "projectile_enemy_dekght_s": {
+        "main": "dekght_2_skill_01_trail"
+    },
+    "projectile_enemy_dfello": {
+        "main": "enemy_dfello_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_dfello_attack_hit"]
+    },
+    "projectile_enemy_divman": {
+        "main": "enemy_divman_2_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_divman_2_attack_01_hit"]
+    },
+    "projectile_enemy_dkmage": {
+        "onHit": ["enemy_dkmage_attack_hit_01"],
+        "main": "enemy_dkmage_attack_trail_01",
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "enemy_dkmage_attack_line_01",
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_enemy_dmech_charge": {},
+    "projectile_enemy_dsdivi": {
+        "main": "enemy_dsdivi_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_dsdivi_attack_hit"]
+    },
+    "projectile_enemy_dsflys": {
+        "onHit": ["enemy_dsflys_attack_hit_01"],
+        "main": "enemy_dsflys_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_dsuply": {
+        "onHit": ["enemy_dsuply_attack_hit_01"],
+        "main": "enemy_dsuply_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_dthrow": {
+        "main": "enemy_dthrow_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_dthrow_attack_hit"],
+        "onReached": ["enemy_dthrow_attack_fire_ground"],
+        "onStop": ["enemy_dthrow_attack_fire_explode"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_enemy_dugago": {
+        "onHit": ["enemy_dugago _2_attack_02_hit"],
+        "main": "enemy_dugago _2_attack_02_trail"
+    },
+    "projectile_enemy_dumage": {
+        "main": "enemy_dumage_2_attack_01_trail",
+        "onHit": ["enemy_dumage_2_attack_01_hit"]
+    },
+    "projectile_enemy_dwlock": {
+        "main": "enemy_dwlock_attack_trail_01",
+        "onHit": ["enemy_dwlock_attack_hit_01"]
+    },
+    "projectile_enemy_dwlock_charge": {
+        "onReached": ["enemy_dwlock_skill_hit_02"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "forceReachTargetGround": true
+    },
+    "projectile_enemy_dwlock_line": {
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_dwlock_skill_line_01"
+            }
+        ]
+    },
+    "projectile_enemy_emppnt": {
+        "onReached": ["enemy_emppnt_attack_01_hit"],
+        "toTargetOnStart": ["enemy_emppnt_attack_01_start"],
+        "alwaysPlayStartEffects": true,
+        "main": "enemy_emppnt_attack_01_trail"
+    },
+    "projectile_enemy_flking": {
+        "main": "flking_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["flking_attack_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_enemy_ftzlc": {
+        "onReached": ["enemy_ftzlc_boom_01"]
+    },
+    "projectile_enemy_gunsho": {
+        "onHit": ["enemy_gunsho_skill_hit"],
+        "main": "enemy_gunsho_skill_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_harchn_attack": {
+        "main": "enemy_harchn_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_harchn_attack_trail"
+            }
+        ]
+    },
+    "projectile_enemy_harchn_dead": {
+        "main": "enemy_harchn_skill_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_hlegle": {
+        "main": "enemy_hlegle_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_hlegle_attack_01_hit"]
+    },
+    "projectile_enemy_hummbd": {
+        "onHit": ["enemy_hummbd_attack_hit"],
+        "main": "enemy_hummbd_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_jakill": {
+        "main": "enemy_jakill_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_jakill_attack_01_hit"]
+    },
+    "projectile_enemy_jakill_s1": {
+        "onHit": ["enemy_jakill_skill_01_hit"],
+        "main": "enemy_jakill_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_krgrg": {
+        "onHit": ["enemy_krgrg_die_hit"],
+        "toTargetOnStart": ["enemy_krgrg_die_start", "enemy_krgrg_die_start_02"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_enemy_lrmzrd": {
+        "main": "enemy_irmzrd_buff_01",
+        "onHit": ["enemy_irmzrd_skill_hit_01"]
+    },
+    "projectile_enemy_lrnazg": {
+        "onHit": ["enemy_lrnazg_attack_hit_01"],
+        "main": "enemy_lrnazg_skill_taril_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_lrwzrd_1": {
+        "onHit": ["enemy_lrwzrd_attack_hit_01"],
+        "main": "enemy_lrwzrd_attack_taril_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_lrwzrd_down": {
+        "onHit": ["enemy_lrwzrd_skill_hit_02"],
+        "behaviours": [
+            {
+                "component": "PositionBasedLineRenderer",
+                "main": "enemy_lrwzrd_skill_line_01",
+                "useMuzzlePointOffset": true
+            }
+        ]
+    },
+    "projectile_enemy_lrwzrd_left": {
+        "onHit": ["enemy_lrwzrd_skill_hit_02"],
+        "behaviours": [
+            {
+                "component": "PositionBasedLineRenderer",
+                "main": "enemy_lrwzrd_skill_line_01",
+                "useMuzzlePointOffset": true
+            }
+        ]
+    },
+    "projectile_enemy_lrwzrd_right": {
+        "onHit": ["enemy_lrwzrd_skill_hit_02"],
+        "behaviours": [
+            {
+                "component": "PositionBasedLineRenderer",
+                "main": "enemy_lrwzrd_skill_line_01",
+                "useMuzzlePointOffset": true
+            }
+        ]
+    },
+    "projectile_enemy_lrwzrd_up": {
+        "onHit": ["enemy_lrwzrd_skill_hit_02"],
+        "behaviours": [
+            {
+                "component": "PositionBasedLineRenderer",
+                "main": "enemy_lrwzrd_skill_line_01",
+                "useMuzzlePointOffset": true
+            }
+        ]
+    },
+    "projectile_enemy_ltndru": {
+        "onHit": ["enemy_ltndru_attact_ap_hit_01"],
+        "main": "enemy_ltndru_attack_ap_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_ltnhor": {
+        "main": "enemy_ltnhor_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_ltnhor_attact_hit_01"]
+    },
+    "projectile_enemy_ltnhor_enthu": {
+        "main": "enemy_ltnhor_attack_ap_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_ltnhor_attact_ap_hit_01"]
+    },
+    "projectile_enemy_magic_ball": {
+        "onHit": ["common_magic_hit_01_m"],
+        "main": "common_magic_trail_01_m"
+    },
+    "projectile_enemy_magmot": {
+        "onHit": ["enemy_magmot_attack_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "enemy_magmot_attack_trail_01"
+    },
+    "projectile_enemy_mcmstr": {
+        "main": "mcmstr_attack_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["mcmstr_attack_02_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_enemy_mhslim": {
+        "main": "enemy_mhslim_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_mhslim_attack_hit"]
+    },
+    "projectile_enemy_mlasrt": {
+        "onHit": ["enemy_flasrt_attack_hit_01"],
+        "main": "enemy_flasrt_attack_trail_01"
+    },
+    "projectile_enemy_mlasrt_s": {
+        "main": "enemy_flasrt_attack_trail_02",
+        "onHit": ["enemy_flasrt_attack_hit_02"]
+    },
+    "projectile_enemy_mncrer_heal": {
+        "onHit": ["enemy_mncrer_die_hit_1"]
+    },
+    "projectile_enemy_mncrer_heal_water": {},
+    "projectile_enemy_mnctpt": {
+        "onReached": ["enemy_mnctpt_attack_hit"],
+        "main": "enemy_mnctpt_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_mnctpt_offset": {
+        "onReached": ["enemy_mnctpt_attack_hit"],
+        "forceReachTargetGround": true,
+        "main": "enemy_mnctpt_attack_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_mpplai": {
+        "onHit": ["enemy_mpplai_attack_01_hit"],
+        "main": "enemy_mpplai_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_msnip": {
+        "onHit": ["enemy_msnip_skill_hit"],
+        "main": "enemy_msnip_skill_taril",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_mtrbty": {
+        "onHit": ["enemy_mtrbty_skill_01_hit"],
+        "main": "enemy_mtrbty_skill_01_trail"
+    },
+    "projectile_enemy_mtrsnp": {
+        "main": "enemy_mtrsnp_attack_01_trail",
+        "onHit": ["enemy_mtrsnp_attack_01_hit"]
+    },
+    "projectile_enemy_mtrsnp_headshot": {
+        "main": "enemy_mtrsnp_skill_01_trail",
+        "onHit": ["enemy_mtrsnp_skill_01_hit"]
+    },
+    "projectile_enemy_nhpbr_polluted": {
+        "toTargetOnStart": ["enemy_nhpbr_attack_range"],
+        "clearPlayEffectOnStop": true,
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_enemy_nhtank": {
+        "onHit": ["enemy_nhtank_attack_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "enemy_nhtank_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_nhtank_polluted": {
+        "onReached": ["enemy_nhtank_attack_range"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_enemy_nsbomb": {
+        "main": "enemy_nsbomb_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_nsbomb_attack_01_hit_02"],
+        "onReached": ["enemy_nsbomb_attack_01_hit_01"]
+    },
+    "projectile_enemy_rockman": {
+        "onHit": ["rockman_skill_01_hit"],
+        "main": "rockman_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_sarchn": {
+        "main": "enemy_sarchn_skill_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_sbeast": {
+        "main": "enemy_sbeast_skill_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_sfhu": {
+        "main": "enemy_sfhu_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onReached": ["enemy_sfhu_attack_hit_range_01"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "forceReachTargetGround": true
+    },
+    "projectile_enemy_sfhu_boom": {},
+    "projectile_enemy_sgkill": {
+        "onHit": ["enemy_sgkill_attack_01_hit"],
+        "main": "enemy_sgkill_attack_01_trail"
+    },
+    "projectile_enemy_sgrobh_1": {
+        "onHit": ["enemy_sgrobh_attack_hit_01"],
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_sgrobh_attack_01"
+            }
+        ]
+    },
+    "projectile_enemy_sgrobh_2": {
+        "onHit": ["enemy_sgrobh_attack_hit_01"],
+        "behaviours": [
+            {
+                "component": "HarpoonRenderer",
+                "main": "enemy_sgrobh_attack_02"
+            }
+        ]
+    },
+    "projectile_enemy_smdeer": {
+        "behaviours": [
+            {
+                "component": "SmdeerAttackHitBehaviour",
+                "projectileKey": "projectile_enemy_smdeer_2"
+            }
+        ]
+    },
+    "projectile_enemy_smdeer_2": {
+        "onReached": ["enemy_smdeer_attack_01_hit"]
+    },
+    "projectile_enemy_smdeer_s": {
+        "toTargetOnStart": ["enemy_smdeer_skill_01_hit_buff"],
+        "clearPlayEffectOnStop": true
+    },
+    "projectile_enemy_smsha": {
+        "onHit": ["enemy_smsha_attack_hit"],
+        "main": "enemy_smsha_attack_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "enemy_smsha_attack_line",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_enemy_smsha_s": {
+        "onHit": ["enemy_smsha_skill_hit"],
+        "main": "enemy_smsha_skill_trail",
+        "clearMainEffectWhenReached": true,
+        "behaviours": [
+            {
+                "component": "ChainLightningEffectBehaviour",
+                "main": "enemy_smsha_skill_line",
+                "playEffectOnHitPoint": true,
+                "setMeAsParent": true,
+                "linkSourceMountPoint": "MUZZLE"
+            }
+        ]
+    },
+    "projectile_enemy_stmgun": {
+        "onHit": ["enemy_stmgun_attack_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_enemy_stmgun_s": {
+        "onHit": ["enemy_stmgun_skill_hit"],
+        "onReached": ["enemy_stmgun_skill_range_01"],
+        "clearReachedEffectWhenStop": true,
+        "forceReachTargetGround": true
+    },
+    "projectile_enemy_syufo": {
+        "main": "enemy_syufo_attack_01_trail",
+        "onHit": ["enemy_syufo_attack_01_hit"]
+    },
+    "projectile_enemy_tidmag": {
+        "onHit": ["enemy_tidmag_attack_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "enemy_tidmag_attack_trail_01"
+    },
+    "projectile_enemy_uacann": {
+        "main": "enemy_uacann_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_uacann_attack_hit_01"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_enemy_uacann_range": {
+        "main": "enemy_uacann_range_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_uareap": {
+        "main": "enemy_uareap_attack_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_uareap_attack_hit_01"]
+    },
+    "projectile_enemy_uareap_skill": {
+        "onReached": ["enemy_uareap_skill_hit_01"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_enemy_ucommd": {
+        "onHit": ["enemy_ucommd_attack_01_hit"],
+        "main": "enemy_ucommd_attack_02_trail"
+    },
+    "projectile_enemy_vtlionk": {
+        "onHit": ["enemy_vtlionk_attack_hit_01"],
+        "main": "enemy_vtlionk_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_vtlionk_s1": {
+        "toTargetOnStart": ["enemy_vtlionk_skill_01_hit_01"],
+        "behaviours": [
+            {
+                "component": "AttachToTarget",
+                "mount": "GROUND"
+            }
+        ]
+    },
+    "projectile_enemy_vtlionk_s2": {
+        "main": "enemy_vtlionk_skill_02_trail_01",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["enemy_vtlionk_skill_02_hit_01"]
+    },
+    "projectile_enemy_vtsk": {
+        "onHit": ["enemy_vtsk_skill_01_hit_01"]
+    },
+    "projectile_enemy_vtsk_empty": {},
+    "projectile_enemy_vtsk_s": {
+        "onHit": ["enemy_vtsk_skill_01_hit_01"]
+    },
+    "projectile_enemy_winbab": {
+        "onHit": ["enemy_winbab_attack_01_hit"],
+        "main": "enemy_winbab_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_winbom": {
+        "toTargetOnStart": ["enemy_winbom_die_01"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_enemy_wingnt": {
+        "onReached": ["enemy_wingnt_attack_01_hit"],
+        "main": "enemy_wingnt_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_wintun_range": {
+        "onReached": ["enemy_wintun_range"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_enemy_xdpeng": {
+        "onHit": ["enemy_xdpeng_attack_hit_01"],
+        "main": "enemy_xdpeng_attack_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_enemy_xi": {
+        "onHit": ["enemy_xi_attack_01_hit"],
+        "main": "enemy_xi_attack_01_trail"
+    },
+    "projectile_enemy_xi_s": {
+        "onHit": ["enemy_xi_skill_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_frostl": {
+        "main": "frostl_attack_01_trail",
+        "onHit": ["frostl_attack_01_hit"]
+    },
+    "projectile_frostl_s1": {
+        "main": "frostl_skill_01_trail",
+        "onHit": ["frostl_skill_01_hit"]
+    },
+    "projectile_glassb": {
+        "onHit": ["glassb_attack_01_hit"],
+        "main": "common_magic_trail_01"
+    },
+    "projectile_glassb_s2": {
+        "onHit": ["glassb_attack_01_hit"],
+        "main": "common_magic_trail_01"
+    },
+    "projectile_lazerd": {
+        "onHit": ["lazerd_attack_01_hit"],
+        "main": "lazerd_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_lazerd_2": {
+        "onHit": ["lazerd_attack_02_hit"],
+        "main": "lazerd_attack_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_lrboom": {
+        "toTargetOnStart": ["enemy_lrboom_die"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_lslime": {
+        "onHit": ["lslime_attack_01_hit"],
+        "main": "lslime_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_meteo": {
+        "main": "meteo_attack_01_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["meteo_attack_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_meteo_s1": {
+        "onHit": ["meteo_skill_01_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "meteo_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_meteo_s2": {
+        "onHit": ["meteo_skill_02_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true,
+        "main": "meteo_skill_02_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_mousek": {
+        "onHit": ["mousek_attack_01_hit"],
+        "main": "mousek_attack_01_trail"
+    },
+    "projectile_mousek_s1": {
+        "onHit": ["mousek_attack_01_hit"]
+    },
+    "projectile_mousek_s2": {
+        "onHit": ["mousek_attack_01_hit"],
+        "clearReachedEffectWhenStop": true
+    },
+    "projectile_skgoat": {
+        "main": "skgoat_attack_01_trail",
+        "onHit": ["skgoat_attack_01_hit"]
+    },
+    "projectile_skulsr": {
+        "main": "skulsr_attack_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["skulsr_attack_02_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_slbell": {
+        "onHit": ["slbell_attack_01_hit"],
+        "main": "slbell_attack_01_trail"
+    },
+    "projectile_snslime": {
+        "toTargetOnStart": ["snslime_die_01_start"],
+        "alwaysPlayStartEffects": true
+    },
+    "projectile_swllow": {
+        "onHit": ["swllow_attack_01_hit"],
+        "main": "swllow_attack_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_swllow_s1": {
+        "onHit": ["swllow_skill_01_hit"],
+        "main": "swllow_skill_01_trail",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_swllow_s2": {
+        "main": "swllow_skill_02_trail",
+        "clearMainEffectWhenReached": true,
+        "onHit": ["swllow_skill_02_hit"]
+    },
+    "projectile_tocka_s3_effect": {
+        "main": "tocka_skill_03_buff_trail_01",
+        "clearMainEffectWhenReached": true
+    },
+    "projectile_weedy_s2": {
+        "main": "weedy_skill_02_trail",
+        "onHit": ["weedy_skill_01_hit"],
+        "onReached": ["weedy_skill_02_hit"]
+    },
+    "projectile_weedy_s3": {
+        "main": "weedy_skill_03_trail",
+        "onHit": ["weedy_skill_01_hit"],
+        "onReached": ["weedy_skill_03_hit"],
+        "onlyPlayHitEffectOnTraceTarget": true
+    },
+    "projectile_whitew_atk": {
+        "onHit": ["whitew_attack_02_hit"],
+        "main": "whitew_attack_02_trail"
+    },
+    "projectile_whitew_s2": {
+        "onHit": ["whitew_skill_02_hit"],
+        "main": "whitew_skill_02_trail"
+    }
+}
