@@ -99,7 +99,7 @@ export function schedule<K extends string>(
     return [scheduled(first), ...rest.map(scheduled)];
 }
 
-function scale<K extends string>(definition: ScaledTiming<K>, periodTicks: number): number {
+export function scale<K extends string>(definition: ScaledTiming<K>, periodTicks: number): number {
     const factor = Math.max(
         definition.minScale,
         periodTicks / (definition.beginTicks + definition.durationTicks),
