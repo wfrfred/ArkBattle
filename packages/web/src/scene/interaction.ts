@@ -33,6 +33,7 @@ export interface BoardScene {
     readonly departures?: readonly UnitView[];
     readonly attachments?: readonly EffectAttachment[];
     readonly bursts?: readonly EffectBurst[];
+    readonly stoppedBursts?: readonly number[];
     readonly overlay: BoardOverlay;
 }
 

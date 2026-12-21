@@ -332,6 +332,92 @@ test("an effect body replaces its ground marker without losing selection or leak
     assert.equal(fx.group.children.length, 0);
 });
 
+function vertex(group, index = 0) {
+    const positions = group.children[0].geometry.getAttribute("position");
+    return new THREE.Vector3().fromBufferAttribute(positions, index).toArray();
+}
+
+test("a zero-height range turns local +X on the board below a raised unit", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["guard"], skillIds: [], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const mount = { spawn: "GROUND_CENTER_WITH_ZERO_HEIGHT", rotate: "FOUR_DIRECTION", useBodyRotation: true };
+    for (const [deployDirection, x, z, dx, dz] of [
+        ["RIGHT", 2.25, -1, 0, -1], ["UP", 2, -1.25, -1, 0],
+        ["LEFT", 1.75, -1, 0, 1], ["DOWN", 2, -0.75, 1, 0],
+    ]) {
+        const unit = { position: [2, 1], deployDirection, horizontalFacing: "LEFT", supported: true };
+        const attachments = [{ key: "range", effect: "shield1", unit, mount }];
+        fx.sync({ ...scene(), attachments }, [], () => 0.42, camera);
+        const [range] = fx.group.children;
+        assert.deepEqual(vertex(range), [x, 0, z]);
+        assert.deepEqual(vertex(range, 2), [x + dx, 0, z + dz]);
+    }
+});
+
+test("an explicit follow point tracks the displayed pose while a spawn point stays put", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["guard"], skillIds: [], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const unit = { key: "guard", present: true, position: [2, 1], horizontalFacing: "LEFT", supported: true };
+    const attachments = [{
+        key: "aura", effect: "shield1", unit,
+        mount: { spawn: "NONE", follow: "MUZZLE", rotate: "FLIP_TWO_SIDE" },
+    }];
+    const cast = {
+        sequence: 1, timeSeconds: 0, source: "prefab", key: "shield1",
+        target: unit, position: unit.position, mount: { spawn: "MP_SPECIAL_0" },
+    };
+    const spark = { ...cast, sequence: 2, mount: { follow: "SPECIAL_1" } };
+    const pose = new THREE.Vector3(3, 2, -1);
+    const mounts = { fxAnchor(unit, point, baseY) {
+        assert.equal(baseY, 0.42 + 0.465);
+        return point === "SPECIAL_1" ? pose.clone().addScalar(1) : pose;
+    } };
+    const draw = () => fx.sync({ ...scene(0, [cast, spark]), units: [unit], attachments }, [], () => 0.42, camera, mounts);
+    draw();
+    const [aura, flash, following] = fx.group.children;
+    assert.deepEqual(vertex(aura, 2), [2.75, 3, -1]);
+    pose.set(4, 3, -2);
+    draw();
+    assert.deepEqual(vertex(aura), [3.75, 3, -2]);
+    assert.deepEqual(vertex(flash), [3.25, 2, -1]);
+    assert.deepEqual(vertex(following), [5.25, 4, -1]);
+});
+
+test("missing muzzle and special points fall back to chest and feet above the terrain", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: ["guard"], skillIds: [], terrains: [] });
+    const unit = { position: [2, 1], supported: true };
+    const attachments = ["MUZZLE_POINT", "MP_SPECIAL_1", "FOOT_POINT", "GROUND_CENTER"].map(spawn => ({
+        key: spawn, effect: "shield1", unit, mount: { spawn },
+    }));
+    fx.sync({ ...scene(), attachments }, [], () => 0.5, new THREE.PerspectiveCamera());
+    const [muzzle, special, foot, ground] = fx.group.children;
+    assert.deepEqual(vertex(muzzle), [2.25, 1.425, -0.8].map(Math.fround));
+    assert.deepEqual(vertex(special), [2.25, Math.fround(0.965), -1]);
+    assert.deepEqual(vertex(foot), vertex(special));
+    assert.deepEqual(vertex(ground), [2.25, 0.5, -1]);
+});
+
+test("a finite attachment stays finished until the key is released", async t => {
+    const fx = fixture(t);
+    await fx.preload({ unitIds: [], skillIds: [], terrains: [] });
+    const camera = new THREE.PerspectiveCamera();
+    const layer = { key: "once", effect: "burst", unit: { position: [2, 1] } };
+    const draw = (time, attachments = [layer]) => {
+        fx.sync({ ...scene(time), attachments }, [], () => 0, camera);
+        return fx.group.children.length;
+    };
+    assert.equal(draw(0), 1);
+    assert.equal(draw(2), 0);
+    assert.equal(draw(3), 0);
+    draw(3, []);
+    assert.equal(draw(3, [{ ...layer, startedAtSeconds: 0 }]), 0, "seek past the end");
+    draw(3, []);
+    assert.equal(draw(3), 1);
+});
+
 test("cold snapshots restore multiple distinct loops, reuse survivors and remove stale layers", async t => {
     const fx = fixture(t);
     await fx.preload({ unitIds: ["guard"], skillIds: [], terrains: [] });

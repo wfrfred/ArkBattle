@@ -202,6 +202,12 @@ presentation.acknowledge(scene);
 
 同 Tick 内先攻击再变身时，需要区分的分支由事件中的 `actionId` 和 `variant` 保留。例如[囚犯](src/projection/content/enemies/confinement.ts)按攻击起手的禁锢阶段选择攻击，解禁后再按当前状态选择待机。[投石机](src/projection/content/enemies/catapult.ts)按行动 ID 选择起手形态，按投掷状态决定待机形态。`actionMode(start)` 返回 `null` 表示使用静态绑定，未提供或返回 `undefined` 时才查询当前 `mode`。后者无法还原 Tick 内已消失的中间状态。
 
+### 来源特效
+
+[EffectProjection](src/projection/effects.ts) 与骨骼动画共用行动起手时的形态、行动 ID 和变体。投影将起手与释放分开派发。陨星 S2 激活时播放起手，施法行动释放时再播放炮口特效。取消未释放的攻击会按本轮起手返回的序号停止延迟发射，其他行动不受影响。`BoardPresentation.frame()` 可以重复采样，舞台消费帧后由 `acknowledge` 确认瞬时特效和停止通知。
+
+持续挂载由当前技能和仍在执行的行动决定。跳转时重建可见挂载，按已知起始时刻推进施法特效，不补发过去的瞬时事件。即使没有骨骼模型，投影仍然按同一套战斗事实选择[特效绑定](README.md#弹道与可选特效)。
+
 ### 普通演出
 
 以[玫兰莎的三段单次攻击](../../docs/research/cases/07-action-timing-and-animation.md#L202)为例。[攻击程序](../battle/src/content/common/actions/attack.ts)发出 `attackStarted`，`beginUntilTick` 有值时先播起手，收到[计时程序](../battle/src/content/common/actions/timed.ts)发出的 `actionBodyStarted` 再播主体。省略起手的轮次直接播主体。各段使用[事件](../battle/src/content/common/actions/event.ts)中的 `timeFactor`。

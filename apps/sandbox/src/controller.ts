@@ -150,6 +150,7 @@ export class SandboxController {
             content: scenario.presentation,
             resolveLabel: scenario.resolveLabel,
             resolveSkillSlot: scenario.resolveSkillSlot,
+            resolveEffects: (id) => this.renderers.effectRenderer?.resolveEffects(id),
             resolveAnimation: (id, direction, slot) =>
                 this.renderers.unitRenderer?.resolveAnimation(id, direction, slot),
         });
@@ -250,7 +251,7 @@ export class SandboxController {
         const { squad, entries, additionalUnitIds } = this.scenario.plan;
         const { snapshot } = this.presentation;
         const units: SpinePreload[] = [...snapshot.units];
-        const skillIds: string[] = [];
+        const equippedSkills = new Map<string, string>();
         for (const operator of squad) {
             const placement = this.formation.find((entry) => entry.id === operator.id);
             if (!placement && !this.scenario.options.manual) {
@@ -261,7 +262,7 @@ export class SandboxController {
                     ? { definitionId: operator.id, deployDirection: placement.direction }
                     : { definitionId: operator.id },
             );
-            skillIds.push(operator.skillId);
+            equippedSkills.set(operator.id, operator.skillId);
             for (const definitionId of Object.keys(operator.extraLabels ?? {})) {
                 units.push({ definitionId });
             }
@@ -275,7 +276,7 @@ export class SandboxController {
         const unitIds = [...new Set(units.map((unit) => unit.definitionId))];
         const terrains = [...new Set(snapshot.map.tiles.map((tile) => tile.terrain))];
         const pending = Promise.allSettled([
-            effectRenderer?.preload({ unitIds, skillIds, terrains }),
+            effectRenderer?.preload({ unitIds, equippedSkills, terrains }),
             unitRenderer?.preload(units),
         ]);
         this.loading = pending;

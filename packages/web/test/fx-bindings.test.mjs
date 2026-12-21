@@ -1,16 +1,88 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createOperatorResolver } from "arkbattle/content/operators/catalog.js";
+import { step } from "arkbattle/core/battle/index.js";
+import { cancel, modify } from "arkbattle/core/unit/capability/skill/index.js";
+import { BoardPresentation } from "arkbattle-web";
+import { BattleProjection } from "arkbattle-web/integration";
+import { battle } from "../../battle/test/helpers/battle.js";
+import { placeOperator, target } from "../../battle/test/helpers/scenario.js";
+import { tables } from "../../battle/test/helpers/tables.js";
+import { compileFxBindings } from "../build/fx-bindings.mjs";
 
 const bindings = name => JSON.parse(readFileSync(new URL(`../../../assets/fx-bindings/${name}.json`, import.meta.url)));
 const operators = bindings("operators");
+const assets = fileURLToPath(new URL("../../../assets", import.meta.url));
+const compiled = compileFxBindings(assets, () => true);
+const resolveEffects = id => compiled.get(`bindings/${id}.json`);
+const resolveOperator = createOperatorResolver(tables);
+
+function deploy(id, skillIndex) {
+    const { card } = resolveOperator(id, {
+        elite: 2, level: tables.characters[id].phases[2].maxLevel,
+        skillIndex, skillLevel: 10, potential: 1, trust: 100, module: null,
+    });
+    return placeOperator(battle(), card.unitDefinition, [1, 1]);
+}
 
 test("a shared skill keeps the buff prefab selected by each operator", () => {
-    const defense = unit => unit.skills["skcom_def_up[3]"].effects
-        .flatMap(effect => effect.buffs ?? [])
-        .map(buff => buff.prefab);
-    assert.deepEqual(defense(operators.char_311_mudrok), ["mudrok_skill_01_buff"]);
-    assert.deepEqual(defense(operators.char_325_bison), ["common_ignite_defense"]);
+    const defense = id => resolveEffects(id).skills["skcom_def_up[3]"].sustained.map(effect => effect.prefab);
+    assert.deepEqual(defense("char_311_mudrok"), ["mudrok_skill_01_buff"]);
+    assert.deepEqual(defense("char_325_bison"), ["common_ignite_defense"]);
+});
+
+test("Suzuran S3 survives a seek without Spine and releases all layers on cancellation", () => {
+    const owner = deploy("char_358_lisa", 2);
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(owner.state, board, { resolveEffects });
+    const ready = modify(owner.state, owner.ref, 100, true).state;
+    const active = step(ready, [{ type: "SKILL", ref: owner.ref, operation: "ACTIVATE" }]);
+    projection.ingest(active);
+    const layers = () => board.frame(1).attachments.map(layer => layer.effect);
+    const expected = ["lisa_skill_03_buff", "lisa_skill_03_buff_02", "lisa_skill_03_range"];
+    assert.deepEqual(layers(), expected);
+    const resumed = step(active, []);
+    projection.reset(resumed);
+    assert.deepEqual(layers(), expected);
+    const ended = cancel(resumed, owner.ref.get(resumed).skill.activation.ref);
+    projection.ingest(step(ended, []));
+    assert.deepEqual(layers(), []);
+});
+
+test("interrupting a windup stops its delayed particles even after delivery", () => {
+    const owner = deploy("char_180_amgoat", 2);
+    const state = target(owner.state, [2, 1]).state;
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(state, board, { resolveEffects });
+    const attack = step(state, []);
+    projection.ingest(attack);
+    const opening = board.frame(1);
+    const burst = opening.bursts.find(b => b.key === "amgoat_attack_01_start");
+    board.acknowledge(opening);
+    const ready = modify(attack, owner.ref, 100, true).state;
+    projection.ingest(step(ready, [{ type: "SKILL", ref: owner.ref, operation: "ACTIVATE" }]));
+    assert.deepEqual(board.frame(1).stoppedBursts, [burst.sequence]);
+});
+
+test("Meteorite S2 fires separate windup and release effects without replaying them on seek", () => {
+    const owner = deploy("char_219_meteo", 1);
+    let state = target(owner.state, [2, 1]).state;
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(state, board, { resolveEffects });
+    const flashes = () => board.frame(1).bursts.map(b => b.key);
+    state = step(modify(state, owner.ref, 100, true).state,
+        [{ type: "SKILL", ref: owner.ref, operation: "ACTIVATE" }]);
+    projection.ingest(state);
+    while (state.tick < 60 && !state.events.some(event => event.type === "ACTION_RELEASED")) {
+        assert.deepEqual(flashes(), ["meteo_skill_02_start"]);
+        state = step(state, []);
+        projection.ingest(state);
+    }
+    assert.deepEqual(flashes(), ["meteo_skill_02_start", "meteo_skill_01_start"]);
+    projection.reset(state);
+    assert.deepEqual(flashes(), []);
 });
 
 test("Blue Poison S2 binds the impact to the projectile and its hit point", () => {

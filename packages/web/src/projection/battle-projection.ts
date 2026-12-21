@@ -13,16 +13,19 @@ import { currentAttack } from "arkbattle/content/common/actions/attack.js";
 import { currentSkillStage } from "arkbattle/content/common/actions/event.js";
 import type { BoardPresentation } from "../presentation/board.js";
 import type { ResolveAnimation } from "../presentation/model.js";
+import type { ResolveEffects } from "../presentation/effects.js";
 import type { BoardSnapshot, UnitSnapshot } from "../scene/index.js";
 import { projectSnapshot, unitKeyForId, type UnitLabelResolver } from "./battle.js";
 import { projectEvents, startAction } from "./events.js";
 import type { ContentPresentation, PresentationModule } from "./presentations.js";
 import { UnitPlayback } from "./unit-playback.js";
+import { EffectProjection } from "./effects.js";
 
 export interface ProjectionOptions {
     readonly resolveLabel?: UnitLabelResolver;
     readonly resolveSkillSlot?: (definitionId: string, skillId: string) => number | null;
     readonly resolveAnimation?: ResolveAnimation;
+    readonly resolveEffects?: ResolveEffects;
     readonly content?: ContentPresentation;
 }
 
@@ -44,12 +47,14 @@ function latestAction(unit: Unit & ActionCapability): Execution | undefined {
 function restoreAction(
     battle: BattleState,
     unit: Unit & ActionCapability,
-    track: UnitPlayback,
+    track: UnitPlayback | undefined,
+    snapshot: UnitSnapshot,
     module?: PresentationModule,
+    effects?: EffectProjection,
 ) {
     const startup = hasSkill(unit) && startupExecution(unit);
     if (startup) {
-        track.startup(ref(startup), startup.startedAtTick / TICKS_PER_SECOND);
+        track?.startup(ref(startup), startup.startedAtTick / TICKS_PER_SECOND);
     }
     const attack = currentAttack(unit);
     const current = attack ?? latestAction(unit);
@@ -70,20 +75,28 @@ function restoreAction(
             beginUntilTick: timing.beginUntilTick,
         }),
     };
-    if (
-        module?.endOnRelease?.(start) &&
+    const released =
         clock?.timing.schedule?.some(
             (trigger, index) => index < clock.nextTrigger && trigger.type === "RELEASE",
-        )
-    ) {
+        ) ?? false;
+    if (released && module?.endOnRelease?.(start)) {
         return;
     }
-    startAction(battle, track, start, module, {
-        unit,
-        active: hasSkill(unit) && unit.skill.activation !== null,
-        startedAtSeconds: current.startedAtTick / TICKS_PER_SECOND,
-        restoring: true,
-    });
+    startAction(
+        battle,
+        track,
+        start,
+        module,
+        {
+            unit,
+            active: hasSkill(unit) && unit.skill.activation !== null,
+            startedAtSeconds: current.startedAtTick / TICKS_PER_SECOND,
+            restoring: true,
+            released,
+            target: () => snapshot,
+        },
+        effects,
+    );
 }
 
 function synchronize(
@@ -119,12 +132,16 @@ function synchronize(
 export class BattleProjection {
     private readonly hudStarts = new WeakMap<Ref<Unit>, number>();
     private readonly tracks = new Map<string, UnitPlayback>();
+    private readonly effects: EffectProjection | undefined;
 
     constructor(
         initial: BattleState,
         private readonly view: BoardPresentation,
         private readonly options: ProjectionOptions = {},
     ) {
+        if (options.resolveEffects) {
+            this.effects = new EffectProjection(view, options.resolveEffects);
+        }
         this.reset(initial);
     }
 
@@ -140,6 +157,7 @@ export class BattleProjection {
             track.dispose();
         }
         this.tracks.clear();
+        this.effects?.reset();
         const snapshot = this.snapshot(state);
         const time = state.tick / TICKS_PER_SECOND;
         this.view.reset(snapshot, time);
@@ -192,15 +210,23 @@ export class BattleProjection {
             }
             const form = content?.modules?.get(snapshot.definitionId);
             const track = this.bind(unit, snapshot, time);
-            if (track && restoring && hasAction(unit)) {
-                restoreAction(battle, unit, track, form);
+            if ((track || this.effects) && restoring && hasAction(unit)) {
+                restoreAction(battle, unit, track, snapshot, form, this.effects);
             }
         };
         for (const key of visible.keys()) {
             ensure(key);
         }
         if (previous) {
-            projectEvents(battle, this.view, previous, this.tracks, ensure, content);
+            projectEvents(battle, this.view, previous, this.tracks, ensure, content, this.effects);
+        }
+        if (this.effects) {
+            for (const [key, snapshot] of visible) {
+                const unit = units.get(key);
+                if (unit) {
+                    this.effects.synchronize(unit, snapshot);
+                }
+            }
         }
         for (const [key, track] of this.tracks) {
             const snapshot = visible.get(key);

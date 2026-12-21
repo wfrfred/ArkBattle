@@ -9,7 +9,7 @@ import type {
     Strike,
 } from "../presentation/bindings.js";
 
-function facing<T>(
+export function facing<T>(
     value: Directional<T> | undefined,
     direction: FacingDirection | null,
 ): T | undefined {
@@ -20,6 +20,15 @@ function facing<T>(
         return value?.up ?? value;
     }
     return value;
+}
+
+export function resolveMode(
+    initial: string | undefined,
+    pose: SkillPose | undefined,
+    active: boolean,
+    override?: string | null,
+): string {
+    return override ?? (active ? pose?.active : undefined) ?? pose?.base ?? initial ?? "Default";
 }
 
 interface ActionSelection {
@@ -48,13 +57,7 @@ export class UnitBindings {
     }
 
     mode(active: boolean, override?: string | null): string {
-        return (
-            override ??
-            (active ? this.skillPose?.active : undefined) ??
-            this.skillPose?.base ??
-            this.table.poses.default ??
-            "Default"
-        );
+        return resolveMode(this.table.poses.default, this.skillPose, active, override);
     }
 
     pose(mode: string): Pose | undefined {

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { UnitEffectBinding } from "../presentation/effects.js";
 import { resourceBase, resourceUrl } from "../resource-url.js";
 import type { EffectBurst, TerrainKind } from "../scene/index.js";
 import { convertPrefab } from "./convert.js";
@@ -6,7 +7,8 @@ import { convertMesh, type Mesh } from "./mesh.js";
 
 export interface FxPreload {
     readonly unitIds: readonly string[];
-    readonly skillIds: readonly string[];
+    readonly skillIds?: readonly string[];
+    readonly equippedSkills?: ReadonlyMap<string, string>;
     readonly terrains: readonly TerrainKind[];
 }
 
@@ -23,6 +25,7 @@ interface ImageTextures {
 }
 
 interface Manifest {
+    readonly bindings: Readonly<Record<string, string>>;
     readonly tiles: Readonly<Record<string, string>>;
     readonly projectiles: Readonly<Record<string, string>>;
     readonly projectileHits: Readonly<Record<string, readonly string[]>>;
@@ -59,6 +62,46 @@ function wrapping(value: string): THREE.Wrapping {
     }
 }
 
+function collectEffects(ids: Set<string>, binding: UnitEffectBinding, selected: readonly string[]) {
+    const common = new Set(Object.keys(binding.modes ?? {}));
+    const modes = new Set([binding.default ?? "Default"]);
+    for (const [id, skill] of Object.entries(binding.skills ?? {})) {
+        const equipped = selected.includes(id);
+        for (const pose of [skill.pose, skill.pose?.up, skill.pose?.down]) {
+            for (const name of [pose?.base, pose?.active]) {
+                if (!name) {
+                    continue;
+                }
+                common.delete(name);
+                if (equipped) {
+                    modes.add(name);
+                }
+            }
+        }
+        if (equipped) {
+            for (const effects of [skill.cast, skill.attack, skill.sustained]) {
+                for (const effect of effects ?? []) {
+                    ids.add(effect.prefab);
+                }
+            }
+        }
+    }
+    for (const name of [...common, ...modes]) {
+        const mode = binding.modes?.[name];
+        if (mode) {
+            for (const effects of [
+                mode.attack,
+                ...Object.values(mode.actions ?? {}),
+                ...Object.values(mode.variants ?? {}),
+            ]) {
+                for (const effect of effects ?? []) {
+                    ids.add(effect.prefab);
+                }
+            }
+        }
+    }
+}
+
 export class FxAssets {
     private readonly base: URL;
     private readonly controller = new AbortController();
@@ -66,6 +109,8 @@ export class FxAssets {
     private readonly images = new Map<string, Promise<ImageTextures>>();
     private readonly meshes = new Map<string, Promise<Mesh | undefined>>();
     private readonly ready: Promise<void>;
+    private readonly bindings = new Map<string, UnitEffectBinding>();
+    private readonly loadingBindings = new Map<string, Promise<void>>();
     private readonly prepared = new Map<string, Prefab | null>();
     private readonly pending = new Map<string, Promise<void>>();
     private batch = 0;
@@ -104,11 +149,44 @@ export class FxAssets {
         return id ? [id] : [];
     }
 
-    async preload({ unitIds, skillIds, terrains }: FxPreload): Promise<void> {
+    resolveEffects(definitionId: string): UnitEffectBinding | undefined {
+        return this.bindings.get(definitionId);
+    }
+
+    private loadBinding(id: string): Promise<void> {
+        const url = resourceUrl(this.base, this.manifest?.bindings?.[id]);
+        if (!url || this.bindings.has(id)) {
+            return Promise.resolve();
+        }
+        let pending = this.loadingBindings.get(id);
+        if (!pending) {
+            const { signal } = this.controller;
+            pending = fetch(url, { signal })
+                .then(async (response) => {
+                    if (!response.ok) {
+                        return;
+                    }
+                    const table = (await response.json()) as UnitEffectBinding | null;
+                    if (!signal.aborted && table) {
+                        this.bindings.set(id, table);
+                    }
+                })
+                .catch(() => undefined)
+                .finally(() => this.loadingBindings.delete(id));
+            this.loadingBindings.set(id, pending);
+        }
+        return pending;
+    }
+
+    async preload({ unitIds, skillIds = [], equippedSkills, terrains }: FxPreload): Promise<void> {
         const batch = ++this.batch;
         await this.ready;
         const manifest = this.manifest;
         if (!manifest) {
+            return;
+        }
+        await Promise.all(unitIds.map((id) => this.loadBinding(id)));
+        if (batch !== this.batch || this.controller.signal.aborted) {
             return;
         }
         const ids = new Set(Object.values(manifest.hits ?? {}));
@@ -122,10 +200,17 @@ export class FxAssets {
             for (const id of manifest.unitEffects?.[unit] ?? []) {
                 ids.add(id);
             }
+            const binding = this.resolveEffects(unit);
+            if (binding) {
+                const skill = equippedSkills?.get(unit);
+                collectEffects(ids, binding, skill ? [skill] : skillIds);
+            }
         }
         const projectiles = [
             ...unitIds.flatMap((id) => manifest.unitProjectiles?.[id] ?? []),
-            ...skillIds.flatMap((id) => manifest.skillProjectiles?.[id] ?? []),
+            ...[...skillIds, ...(equippedSkills?.values() ?? [])].flatMap(
+                (id) => manifest.skillProjectiles?.[id] ?? [],
+            ),
         ];
         for (const key of projectiles) {
             for (const hit of manifest.projectileHits?.[key] ?? []) {
@@ -277,6 +362,8 @@ export class FxAssets {
         this.images.clear();
         this.meshes.clear();
         this.pending.clear();
+        this.bindings.clear();
+        this.loadingBindings.clear();
         this.prepared.clear();
     }
 }

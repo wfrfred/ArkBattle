@@ -42,7 +42,7 @@ await exportMedia("/path/to/Stronghold-Protocol", "./site-media", "./assets");
 输出目录的父目录须已存在，目标目录须全新。将输出目录作为站点根目录托管，保留以下路径和原始文件名。清单中的相对 URL 已按路径段编码。
 
 - `/__arkbattle-spine/manifest.json`、`/__arkbattle-spine/artwork.json`、`/__arkbattle-spine/bindings/<id>.json` 和对应模型、图片。
-- `/__arkbattle-fx/manifest.json` 和对应预制体、网格、纹理。
+- `/__arkbattle-fx/manifest.json`、`/__arkbattle-fx/bindings/<id>.json` 和对应预制体、网格、纹理。
 - `/unit-bodies.json` 是单位定义 ID 到本体特效键的映射，包含暂缺素材的单位。
 
 `exportMedia` 的第三个参数 `bindingsRoot` 指向包含 `spine-bindings/` 和 `fx-bindings/` 的目录。也可分别传给 `createLocalSpineAssets(mediaRoot, includeArtwork, bindingsRoot)` 和 `createLocalFxAssets(mediaRoot, bindingsRoot)`。仅提供素材包时沿用旧清单，省略独立绑定文件。Web 包不内置这些数据。
@@ -167,36 +167,44 @@ python3 -B packages/web/tools/fx/generate.py "/path/to/Arknights_Data/StreamingA
 | [弹道](../../assets/fx-bindings/projectiles.json) | 按原生弹道键查找主效果、命中、到达、停止和附加行为。发射挂点随发射能力保存。 |
 | [挂点](../../assets/fx-bindings/mounts.json) | 按特效预制体键查找根节点的生成位置、朝向和跟随设置。`{}` 表示找到了预制体，根节点没有提取到相应配置。 |
 
-模式的 `default` 缺省为 `Default`。表现层根据实际行动选择 `byAction`、`byVariant` 或 `children` 中的分支。`cast`、`hit` 和 `attach` 分别保留来源端、命中端和附着配置。方向数组 `slots` 中的空位有意义。维伊蓄力时的起手和出手分属 `ON_CAST_START` 与 `ON_SPELL_ON`。蓝毒 S2 的 `common_hit_01` 由 `projectile_bluep.onHit` 提供，表中不再根据伤害类型推导第二份命中。
+模式的 `default` 缺省为 `Default`。`cast`、`hit` 和 `attach` 分别保留来源端、命中端和附着配置。方向数组 `slots` 中的空位有意义。维伊蓄力时的起手和出手分属 `ON_CAST_START` 与 `ON_SPELL_ON`。蓝毒 S2 的 `common_hit_01` 由 `projectile_bluep.onHit` 提供。
 
-Buff 和嵌套动作保留来源字段、事件键与动作路径。黑板参数、条件分支和未直接绑定到行动的 `nodes` 需要结合实际状态或事件选择，不能在技能激活或单位入场时全部播放。四张表目前供离线核对和后续接入使用，不改变下方运行时清单或手工维护的本体表。
+[构建脚本](build/fx-bindings.mjs)按单位筛选本地素材包可提供的来源特效，借助 Spine 绑定区分技能形态和替换攻击。运行时按单位 ID 加载 `UnitEffectBinding`，按模式、行动 ID 或变体选取起手与释放特效。持续特效支持技能期间的自身光环和公共技能直接施加的自身增益。例如铃兰 S3 同时挂载枪口、脚下和地面范围三层。播放这些特效可以独立于 Spine 渲染器。
+
+Buff 和嵌套动作保留来源字段、事件键与动作路径。依赖黑板参数、方向槽、`children` 条件分支、目标状态或独立 `nodes` 的配置仍需对应业务事实。没有明确行动释放事件时，不推测 `ON_SPELL_ON` 的时点。弹道及命中沿用现有清单，避免重复播放。
 
 ## 弹道与可选特效
 
 `BoardStage` 先同步单位姿态，再为特效和程序化弹道计算同一份显示位置。发射事件提供发射者、时间和位置。活动目标由 `projectiles.resolveTarget` 读取，冷快照中的在途弹道从当前位置恢复。首次观察到弹道时固定发射偏移，随后沿模拟轨迹按已行进距离与剩余距离的比例过渡到目标当前的受击偏移。转向时保留模拟轨迹，换目标时从上一段末端衔接。目标消失时保留最后的偏移。途中不采样脚下地形，也不影响战斗中的位置、碰撞或命中时点。
 
 - 单位渲染器可通过 `UnitMounts.launchAnchor` 和 `hitAnchor` 返回世界坐标。Spine 优先读取对应姿态的骨骼，骨骼不可用时使用静态挂点。缺少挂点时沿用图形脚点沿相机上方 0.4 格的胸口位置。站立面包括射击台和飞行高度。
+- `UnitMounts.fxAnchor` 共用上述骨骼和静态偏移，支持 `MUZZLE`、`HIT`、`HEAD`、`SPECIAL_n`。瞬时特效在生成时采样，指定 `follow` 后随对应挂点移动。头部和特殊点缺失时回退到脚下。地面范围按配置选择地形高度或零高度，四方向旋转使用部署方向。
 - 正背面模型各自的 `SpineResource.mounts` 可提供 `muzzle`、`hit` 和按弹道 ID 索引的 `projectiles`。每个挂点的 `offset` 是相对单位根节点的 Three.js 偏移，按向右、向上、向南排列，尚未镜像或应用模型缩放。`bone` 可选。弹道指定的挂点组优先于默认发射点，按攻击次数轮换或根据单位和攻击序号确定伪随机位置。
 - 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`ProjectileView` 记录发射时刻、发射者当时的朝向和姿态。`boundaries` 保留多步补算期间每个整 Tick 的位置和目标挂点，舞台逐步更新偏移，再对最后一步做插值。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
 
 ```ts
-import { BoardStage } from "arkbattle-web";
+import { BoardPresentation, BoardStage } from "arkbattle-web";
 import { FxRenderer } from "arkbattle-web/fx";
+import { BattleProjection } from "arkbattle-web/integration";
 
 const effectRenderer = new FxRenderer({ resourceBaseUrl: "/user-fx/" });
 const stage = new BoardStage({ container, effectRenderer });
-await effectRenderer.preload({ unitIds, skillIds, terrains });
+await effectRenderer.preload({ unitIds, equippedSkills, terrains });
+const presentation = new BoardPresentation();
+const projection = new BattleProjection(initial, presentation, {
+    resolveEffects: id => effectRenderer.resolveEffects(id),
+});
 ```
 
 - `manifest.json` 的 `tiles`、`projectiles`、`hits` 分别将地块类型、弹道 ID、通用伤疗类型映射到预制体 ID。`prefabs` 提供相对 JSON 路径，`textures` 提供纹理的 `file`、`wrapU`、`wrapV`、`filter`。参考[沙盒插件](../../apps/sandbox/fx-assets-plugin.mjs)。
-- 可选的 `unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。`preload` 等待清单、通用伤疗、本局地块和关联弹道的预制体转换及纹理加载。预加载和按需绘制共用在途请求。未列出的弹道仍在首次出现时加载。
+- `equippedSkills` 是单位 ID 到技能 ID 的只读 Map。`preload` 按 `unitIds` 读取清单中的 `bindings`，准备本局所选技能与相关模式，兼容只传 `skillIds` 的调用方。`unitProjectiles` 和 `skillProjectiles` 分别将单位和技能 ID 映射到弹道 ID 列表。通用伤疗、本局地块和关联弹道一同预加载。按需绘制共用在途请求。
 - 按需转换 `fx-prefab v1` 的节点变换、内置 Quad、粒子系统及拖尾，复用纹理和转换结果。支持常用曲线、渐变、UV 滚动和旋转、溶解、单层 UV 扭曲及粒子自定义向量。权重图与叠乘图共用一个辅助采样器，同时启用时优先使用扭曲权重。静态模型和网格粒子共用清单中的 fx-mesh v2 几何，取首个网格的首个子网格。
 - 粒子支持位置噪声、初速继承、可定位的碰撞平面及出生子发射。子发射按过滤后的可播放系统关联。逐粒子拖尾使用独立材质，模式 5 只画拖尾。拖尾宽度不随粒子大小变化时，零尺寸粒子也能留下轨迹。跨粒子的 Ribbon、循环预热和无法解析的引用暂不还原。
 - 根据预制体的默认自动播放片段，按绑定的节点 ID 采样层级变换、显隐、材质及拖尾宽度。根节点由场景定位，根延迟推迟整个特效，子节点的 `FxDelay` 仅推迟本分支的启用。循环片段在隐藏期间保留实例，直到再次启用或特效停止。每个渲染层共用一条时间轴，混合循环与一次性片段时保留后者的结束状态。未定位的轨道、蒙皮和发射率动画暂不还原。
 - 弹道特效实例创建成功后，在其存活期间由特效接管显示。播放延迟和拖尾积累采样点期间允许暂时空白。资源未就绪、预制体无法转换或实例失效时，使用程序化弹体。
 - FX 贴图使用直通 Alpha。主色贴图上传时预乘 Alpha，供 AUE 着色器反预乘。溶解、扭曲、权重和叠乘图保留原通道值。同一张图片兼作主色和遮罩时只加载一次，分别上传。
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
-- [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。同一实例同一预制体只绘制一次，单位消失或离场时回收。
+- [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。每个挂载位置独立维护实例，同一位置的有限特效播完后不会反复启动。单位消失或离场时回收挂载。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
 - 弹道接触和正值伤疗分别产生 `EffectBurst`。当 Tick 发射又结束的弹道仍可留下接触反馈，单独的 `PROJECTILE_ENDED` 只结束飞行。`frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
 - `EffectAttachment` 表示持续附着。移除再建立时更换实例键，即使两次绘制之间没有看见中间状态，旧实例也会退出。

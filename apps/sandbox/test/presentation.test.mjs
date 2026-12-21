@@ -116,7 +116,7 @@ test("each backend can preload independently and the stage receives one scene pe
             const stage = { render: t.mock.fn(), dispose: t.mock.fn() };
             const detach = controller.attachStage(stage, {
                 ...(spine && { unitRenderer: { preload: models, resolveAnimation } }),
-                ...(fx && { effectRenderer: { preload: effects } }),
+                ...(fx && { effectRenderer: { preload: effects, resolveEffects: () => undefined } }),
             });
             assert.equal(controller.isPreloading(), spine || fx);
             await controller.loading;
@@ -140,7 +140,7 @@ test("each backend can preload independently and the stage receives one scene pe
                 const [request] = effects.mock.calls[0].arguments;
                 assert.ok(request.unitIds.includes(support.definitionId));
                 assert.ok(request.unitIds.includes(id));
-                assert.ok(request.skillIds.includes(scenario.plan.squad[0].skillId));
+                assert.equal(request.equippedSkills.get(id), scenario.plan.squad[0].skillId);
                 assert.deepEqual(new Set(request.terrains), new Set(scene.map.tiles.map((tile) => tile.terrain)));
             }
             detach();

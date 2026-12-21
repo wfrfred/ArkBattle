@@ -20,6 +20,7 @@ export type {
     HpView,
     ClipSample,
     EffectBurst,
+    EffectMount,
     EffectAttachment,
     ProjectileBoundary,
     OccupancySlot,

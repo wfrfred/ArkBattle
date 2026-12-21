@@ -2,35 +2,40 @@ import * as THREE from "three";
 import { FxInstance, rootAlong, rootAt, type Root } from "@aue/fx";
 import type { BoardScene, EffectBurst, UnitAnchor, WorldCoord } from "../scene/index.js";
 import type { EffectRenderer, ProjectilePose, UnitMounts } from "../stage/index.js";
-import {
-    chestAt,
-    supportLift,
-    supportTileKeys,
-    unitVisualBaseY,
-    worldToThree,
-} from "../stage/space.js";
+import { supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "../stage/space.js";
 import { FxAssets, type FxPreload } from "./assets.js";
+import { effectRoot } from "./placement.js";
 
 export interface FxRendererOptions {
     readonly resourceBaseUrl: string;
 }
 
-interface PendingBurst extends Pick<EffectBurst, "source" | "key" | "timeSeconds"> {
+interface PendingBurst extends Pick<EffectBurst, "sequence" | "source" | "key" | "timeSeconds"> {
     readonly root: Root;
+    readonly follow?: { readonly unit: string; readonly mount: EffectBurst["mount"] };
+}
+
+interface Playback {
+    readonly id: string;
+    burst?: PendingBurst;
+    startedAtSeconds?: number;
+    instance: FxInstance | null;
+    drawn: boolean;
+    dirty: boolean;
 }
 
 const MAX_WAIT_SECONDS = 0.2;
 const STEP_SECONDS = 1 / 30;
 const MAX_CATCH_UP_STEPS = 120;
 
-function unitRoot(unit: UnitAnchor, baseY: number): Root {
-    // Unit prefabs are authored upright with their origin at the feet.
-    return {
-        o: worldToThree(unit.position, baseY).toArray(),
-        ex: [1, 0, 0],
-        ey: [0, 1, 0],
-        ez: [0, 0, -1],
-    };
+function move(entry: Playback, instance: FxInstance, root: Root): void {
+    const previous = instance.R;
+    entry.dirty ||=
+        root.o.some((v, i) => v !== previous.o[i]) ||
+        root.ex.some((v, i) => v !== previous.ex[i]) ||
+        root.ey.some((v, i) => v !== previous.ey[i]) ||
+        root.ez.some((v, i) => v !== previous.ez[i]);
+    instance.R = root;
 }
 
 function cameraAxes(camera: THREE.Camera) {
@@ -83,9 +88,9 @@ export class FxRenderer implements EffectRenderer {
     readonly group = new THREE.Group();
     readonly drawnBodies = new Set<string>();
     private readonly assets: FxAssets;
-    private readonly live = new Map<FxInstance, { id: string; drawn: boolean; dirty: boolean }>();
+    private readonly live = new Map<FxInstance, Playback>();
     private readonly failed = new Set<string>();
-    private attached = new Map<string, FxInstance>();
+    private attached = new Map<string, Playback>();
     private pending: PendingBurst[] = [];
     private lastSequence = -1;
     private readonly cameraMatrix = new THREE.Matrix4();
@@ -98,6 +103,10 @@ export class FxRenderer implements EffectRenderer {
 
     preload(options: FxPreload): Promise<void> {
         return this.assets.preload(options);
+    }
+
+    resolveEffects(definitionId: string) {
+        return this.assets.resolveEffects(definitionId);
     }
 
     sync(
@@ -115,7 +124,7 @@ export class FxRenderer implements EffectRenderer {
         this.time = Math.max(time, previousTime);
         const dt = this.time - previousTime;
         this.revision = revision;
-        const next = new Map<string, FxInstance>();
+        const next = new Map<string, Playback>();
         for (const tile of scene.map.tiles) {
             const id = this.assets.lookup("tiles", tile.terrain);
             if (id) {
@@ -144,55 +153,76 @@ export class FxRenderer implements EffectRenderer {
             }
         }
         let supports: Set<string> | undefined;
-        const baseY = (unit: UnitAnchor) =>
-            unitVisualBaseY(unit, surfaceHeightAt(unit.position)) +
-            supportLift(unit, (supports ??= supportTileKeys(scene.units)));
+        const place = (unit: UnitAnchor, mount: EffectBurst["mount"] = "root") => {
+            const surfaceY = surfaceHeightAt(unit.position);
+            const baseY =
+                unitVisualBaseY(unit, surfaceY) +
+                supportLift(unit, (supports ??= supportTileKeys(scene.units)));
+            return effectRoot(unit, mount, baseY, surfaceY, camera, mounts);
+        };
         for (const unit of scene.units) {
             if (unit.present && !unit.preview && unit.bodyEffect) {
-                this.attach(
-                    next,
-                    `body:${unit.key}`,
-                    unit.bodyEffect,
-                    "loop",
-                    unitRoot(unit, baseY(unit)),
-                );
+                this.attach(next, `body:${unit.key}`, unit.bodyEffect, "loop", place(unit));
             }
         }
-        for (const { key, unit, effect } of scene.attachments ?? []) {
+        for (const { key, unit, effect, mount, startedAtSeconds } of scene.attachments ?? []) {
             const identity = `attachment:${key}`;
-            if (!next.has(identity)) {
-                this.attach(next, identity, effect, "loop", unitRoot(unit, baseY(unit)));
+            if (next.has(identity)) {
+                continue;
+            }
+            const previous = this.attached.get(identity);
+            // A finite attachment can finish before its owner releases the key.
+            if (previous?.id === effect && !previous.instance) {
+                next.set(identity, previous);
+            } else {
+                this.attach(next, identity, effect, "loop", place(unit, mount), startedAtSeconds);
             }
         }
-        for (const [key, instance] of this.attached) {
-            if (next.get(key) === instance) {
+        for (const [key, entry] of this.attached) {
+            const { instance } = entry;
+            if (!instance || next.get(key) === entry) {
                 continue;
             }
             if (key.startsWith("trail:")) {
                 instance.stop();
-                const entry = this.live.get(instance);
-                if (entry) {
-                    entry.dirty = true;
-                }
+                entry.dirty = true;
             } else if (this.live.delete(instance)) {
                 this.group.remove(instance.group);
                 instance.dispose();
             }
         }
         this.attached = next;
-        this.bursts(scene, surfaceHeightAt, baseY, camera, mounts);
+        this.bursts(scene, surfaceHeightAt, place);
 
         const axes = cameraAxes(camera);
         const cameraMoved = !this.cameraMatrix.equals(camera.matrixWorld);
         this.cameraMatrix.copy(camera.matrixWorld);
+        let owners: Map<string, UnitAnchor> | undefined;
         for (const [instance, entry] of this.live) {
+            if (entry.burst && scene.stoppedBursts?.includes(entry.burst.sequence)) {
+                instance.stop();
+                entry.dirty = true;
+            }
+            const follow = entry.burst?.follow;
+            if (follow && entry.drawn && !instance.stopped) {
+                owners ??= new Map(
+                    scene.units.filter((unit) => unit.present).map((unit) => [unit.key, unit]),
+                );
+                const owner = owners.get(follow.unit);
+                if (owner) {
+                    move(entry, instance, place(owner, follow.mount));
+                }
+            }
             if (!entry.dirty && dt === 0 && !cameraMoved) {
                 continue;
             }
             try {
-                // New effects must show their first frame even after a long catch-up step.
                 if (!entry.drawn || dt > 0) {
-                    advance(instance, entry.drawn ? dt : 0);
+                    const elapsed =
+                        entry.startedAtSeconds === undefined
+                            ? 0
+                            : Math.max(0, time - entry.startedAtSeconds);
+                    advance(instance, entry.drawn ? dt : elapsed);
                 }
                 if (!finished(instance)) {
                     instance.draw(axes);
@@ -205,22 +235,19 @@ export class FxRenderer implements EffectRenderer {
             }
             this.group.remove(instance.group);
             instance.dispose();
+            entry.instance = null;
             this.live.delete(instance);
         }
 
         this.drawnBodies.clear();
         for (const unit of scene.units) {
-            if (unit.bodyEffect) {
-                const body = next.get(`body:${unit.key}`);
-                if (body && this.live.has(body)) {
-                    this.drawnBodies.add(unit.key);
-                }
+            if (unit.bodyEffect && next.get(`body:${unit.key}`)?.instance) {
+                this.drawnBodies.add(unit.key);
             }
         }
         const claimed = new Set<string>();
         for (const shot of shots) {
-            const instance = next.get(`trail:${shot.key}`);
-            if (instance && this.live.has(instance)) {
+            if (next.get(`trail:${shot.key}`)?.instance) {
                 claimed.add(shot.key);
             }
         }
@@ -230,19 +257,23 @@ export class FxRenderer implements EffectRenderer {
     private bursts(
         scene: BoardScene,
         surfaceHeightAt: (world: WorldCoord) => number,
-        baseY: (unit: UnitAnchor) => number,
-        camera: THREE.Camera,
-        mounts?: UnitMounts,
+        place: (unit: UnitAnchor, mount: EffectBurst["mount"]) => Root,
     ): void {
         const waiting: PendingBurst[] = [];
         const deliver = (burst: PendingBurst) => {
+            if (scene.stoppedBursts?.includes(burst.sequence)) {
+                return;
+            }
             const ids = this.assets.burstIds(burst.source, burst.key);
             if (!ids) {
                 waiting.push(burst);
                 return;
             }
             for (const id of ids) {
-                if (this.play(id, "hit", burst.root) === undefined) {
+                const playback = this.play(id, "hit", burst.root);
+                if (playback) {
+                    playback.burst = burst;
+                } else if (playback === undefined) {
                     waiting.push({ ...burst, source: "prefab", key: id });
                 }
             }
@@ -259,45 +290,45 @@ export class FxRenderer implements EffectRenderer {
             }
             this.lastSequence = burst.sequence;
             const { source, key, timeSeconds, position, target, mount } = burst;
-            let root: Root;
-            if (!target) {
-                root = rootAt(worldToThree(position, surfaceHeightAt(position)).toArray(), 1);
-            } else {
-                const unit = { ...target, position };
-                const height = baseY(unit);
-                if (mount === "root") {
-                    root = unitRoot(unit, height);
-                } else {
-                    const point =
-                        mounts?.hitAnchor?.(unit, height) ?? chestAt(position, height, camera);
-                    root = rootAt(point.toArray(), 1);
-                }
-            }
-            deliver({ source, key, timeSeconds, root });
+            const root = target
+                ? place({ ...target, position }, mount)
+                : rootAt(worldToThree(position, surfaceHeightAt(position)).toArray(), 1);
+            const follow =
+                target?.key && typeof mount === "object" && mount.follow
+                    ? { unit: target.key, mount }
+                    : undefined;
+            deliver({
+                sequence: burst.sequence,
+                source,
+                key,
+                timeSeconds,
+                root,
+                ...(follow && { follow }),
+            });
         }
         this.pending = waiting;
     }
 
     private attach(
-        next: Map<string, FxInstance>,
+        next: Map<string, Playback>,
         key: string,
         id: string,
         kind: "loop" | "trail",
         root: Root,
+        startedAtSeconds?: number,
     ): void {
-        const previous = this.attached.get(key);
-        const entry = previous && this.live.get(previous);
-        if (previous && entry?.id === id) {
-            entry.dirty =
-                root.o.some((v, i) => v !== previous.R.o[i]) ||
-                root.ex.some((v, i) => v !== previous.R.ex[i]);
-            previous.R = root;
-            next.set(key, previous);
+        const entry = this.attached.get(key);
+        if (entry?.id === id && entry.instance) {
+            move(entry, entry.instance, root);
+            next.set(key, entry);
             return;
         }
-        const instance = this.play(id, kind, root, key.startsWith("tile:") ? -3 : 10);
-        if (instance) {
-            next.set(key, instance);
+        const playback = this.play(id, kind, root, key.startsWith("tile:") ? -3 : 10);
+        if (playback) {
+            if (startedAtSeconds !== undefined) {
+                playback.startedAtSeconds = startedAtSeconds;
+            }
+            next.set(key, playback);
         }
     }
 
@@ -306,7 +337,7 @@ export class FxRenderer implements EffectRenderer {
         kind: "loop" | "trail" | "hit",
         root: Root,
         order = 10,
-    ): FxInstance | null | undefined {
+    ): Playback | null | undefined {
         if (this.failed.has(id)) {
             return null;
         }
@@ -320,9 +351,10 @@ export class FxRenderer implements EffectRenderer {
                 order,
                 tex: prefab.textures,
             });
-            this.live.set(instance, { id, drawn: false, dirty: true });
+            const entry = { id, instance, drawn: false, dirty: true };
+            this.live.set(instance, entry);
             this.group.add(instance.group);
-            return instance;
+            return entry;
         } catch {
             this.failed.add(id);
             return null;

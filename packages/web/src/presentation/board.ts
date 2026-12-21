@@ -15,6 +15,9 @@ import {
     type WorldCoord,
 } from "../scene/index.js";
 import type { AnimationModel } from "./model.js";
+import type { BoundEffect } from "./effects.js";
+
+type Attachments = Map<string, Map<string, Omit<EffectAttachment, "unit">>>;
 import { Player } from "./player.js";
 
 interface Departure {
@@ -85,10 +88,12 @@ export class BoardPresentation {
     private readonly players = new Map<string, Player>();
     private readonly departing = new Map<string, Departure>();
     private readonly jumps = new Map<string, WorldCoord>();
-    private attachments = new Map<string, string>();
+    private attachments: Attachments = new Map();
+    private previousAttachments: Attachments = new Map();
     private readonly launches = new Map<string, Launch>();
     private readonly boundaries = new Map<string, ProjectileBoundary[]>();
     private readonly bursts: EffectBurst[] = [];
+    private readonly stoppedBursts = new Set<number>();
     private floats: Label[] = [];
     private readonly pulses = new Map<string, number>();
     private readonly flashes = new Map<string, number>();
@@ -104,6 +109,7 @@ export class BoardPresentation {
         this.departing.clear();
         this.jumps.clear();
         this.attachments.clear();
+        this.previousAttachments.clear();
         this.launches.clear();
         for (const shot of snapshot.projectiles) {
             if (!shot.linked) {
@@ -112,6 +118,7 @@ export class BoardPresentation {
         }
         this.boundaries.clear();
         this.bursts.length = this.floats.length = 0;
+        this.stoppedBursts.clear();
         this.pulses.clear();
         this.flashes.clear();
         this.previous = this.current = snapshot;
@@ -124,6 +131,8 @@ export class BoardPresentation {
         this.start = this.end;
         this.end = seconds;
         this.jumps.clear();
+        this.previousAttachments = this.attachments;
+        this.attachments = new Map();
         for (const player of this.players.values()) {
             player.advanceTo(this.start);
         }
@@ -164,8 +173,29 @@ export class BoardPresentation {
         this.jumps.set(key, position);
     }
 
-    emit(effect: Omit<EffectBurst, "sequence" | "timeSeconds">): void {
+    emit(effect: Omit<EffectBurst, "sequence" | "timeSeconds">): number {
         this.bursts.push({ ...effect, sequence: ++this.sequence, timeSeconds: this.start });
+        return this.sequence;
+    }
+
+    stopBurst(sequence: number): void {
+        this.stoppedBursts.add(sequence);
+    }
+
+    attach(unit: string, slot: string, effect: BoundEffect, startedAtSeconds?: number): void {
+        let layers = this.attachments.get(unit);
+        if (!layers) {
+            layers = new Map();
+            this.attachments.set(unit, layers);
+        }
+        const previous = this.previousAttachments.get(unit)?.get(slot);
+        const key = previous?.effect === effect.prefab ? previous.key : `effect:${++this.sequence}`;
+        layers.set(slot, {
+            key,
+            effect: effect.prefab,
+            ...(startedAtSeconds !== undefined && { startedAtSeconds }),
+            ...(effect.mount && { mount: effect.mount }),
+        });
     }
 
     float(position: WorldCoord, text: string, tone: FloatingEventTone): void {
@@ -215,17 +245,14 @@ export class BoardPresentation {
         for (const player of this.players.values()) {
             player.settle();
         }
-        const active = new Map<string, string>();
         for (const unit of this.current.units) {
             if (!unit.present || !unit.loopEffects) {
                 continue;
             }
             for (const effect of unit.loopEffects) {
-                const id = `${unit.key}:${effect}`;
-                active.set(id, this.attachments.get(id) ?? `effect:${++this.sequence}`);
+                this.attach(unit.key, `loop:${effect}`, { prefab: effect });
             }
         }
-        this.attachments = active;
         if (!this.current.projectiles.length || this.current === this.previous) {
             return;
         }
@@ -255,6 +282,9 @@ export class BoardPresentation {
     acknowledge(scene: BoardScene): void {
         if (scene.revision !== this.revision) {
             return;
+        }
+        for (const sequence of scene.stoppedBursts ?? []) {
+            this.stoppedBursts.delete(sequence);
         }
         const delivered = scene.bursts?.at(-1)?.sequence;
         if (delivered !== undefined) {
@@ -291,10 +321,11 @@ export class BoardPresentation {
                 attackPulse: remaining(this.pulses.get(unit.key), timeSeconds, PULSE_SECONDS),
                 hitFlash: remaining(this.flashes.get(unit.key), timeSeconds, FLASH_SECONDS),
             };
-            if (unit.present && unit.loopEffects) {
-                for (const effect of unit.loopEffects) {
-                    const key = this.attachments.get(`${unit.key}:${effect}`)!;
-                    attachments.push({ key, effect, unit: anchor(view) });
+            const mounted = this.attachments.get(unit.key);
+            if (unit.present && mounted) {
+                const target = { ...anchor(view), ...(clip && { clip }) };
+                for (const effect of mounted.values()) {
+                    attachments.push({ ...effect, unit: target });
                 }
             }
             return view;
@@ -333,6 +364,7 @@ export class BoardPresentation {
             attachments,
             departures,
             bursts: this.bursts.slice(),
+            ...(this.stoppedBursts.size && { stoppedBursts: [...this.stoppedBursts] }),
             floatingEvents: this.floats.flatMap(({ start, ...label }) => {
                 const progress = (timeSeconds - start) / FLOAT_SECONDS;
                 return progress >= 1 ? [] : [{ ...label, progress }];

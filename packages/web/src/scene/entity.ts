@@ -161,6 +161,21 @@ export interface ProjectileBoundary {
     readonly target: UnitAnchor | null;
 }
 
+export interface EffectMount {
+    readonly spawn?: string;
+    readonly follow?: string;
+    readonly rotate?: string;
+    readonly useBodyRotation?: boolean;
+    readonly leftIsDefault?: boolean;
+    readonly holdByOwner?: boolean;
+    readonly followScaleSign?: boolean;
+    readonly followScale?: boolean;
+    readonly keepOriginRotation?: boolean;
+    readonly scaleMultiplier?: number;
+    readonly overwriteHeight?: boolean;
+    readonly heightOffset?: number;
+}
+
 export interface EffectBurst {
     readonly sequence: number;
     readonly timeSeconds: number;
@@ -168,13 +183,15 @@ export interface EffectBurst {
     readonly key: string;
     readonly position: WorldCoord;
     readonly target: UnitAnchor | null;
-    readonly mount: "root" | "hit";
+    readonly mount: "root" | "hit" | EffectMount;
 }
 
 export interface EffectAttachment {
     readonly key: string;
     readonly effect: string;
     readonly unit: UnitAnchor;
+    readonly mount?: EffectMount;
+    readonly startedAtSeconds?: number;
 }
 
 export interface FloatingEventView {

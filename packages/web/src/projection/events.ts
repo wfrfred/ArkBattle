@@ -29,28 +29,33 @@ import type {
     PresentationOutput,
 } from "./presentations.js";
 import type { UnitPlayback } from "./unit-playback.js";
+import type { EffectProjection } from "./effects.js";
+
+export interface ActionContext {
+    readonly unit: Unit;
+    readonly active: boolean;
+    readonly restoring: boolean;
+    readonly released?: boolean;
+    readonly target: () => UnitAnchor;
+}
 
 export function startAction(
     battle: BattleState,
-    track: UnitPlayback,
+    track: UnitPlayback | undefined,
     start: ActionStart & {
         readonly normalAttack?: boolean;
         readonly beginUntilTick?: number | null;
     },
     module: PresentationModule | undefined,
-    context: {
-        readonly unit: Unit;
-        readonly active: boolean;
-        readonly startedAtSeconds: number;
-        readonly restoring: boolean;
-    },
+    context: ActionContext & { readonly startedAtSeconds: number },
+    effects?: EffectProjection,
 ): void {
     const { execution, actionId, variant, normalAttack } = start;
     const { unit, active, startedAtSeconds, restoring } = context;
     const state = hasAction(unit) ? unit.action.actions.get(actionId)?.state : undefined;
     const selected = module?.actionMode?.(start);
     const mode = selected === undefined ? (module?.mode?.(battle, unit) ?? null) : selected;
-    track.start(
+    track?.start(
         execution,
         {
             actionId,
@@ -68,6 +73,7 @@ export function startAction(
             restoring,
         },
     );
+    effects?.start(start, mode, context);
 }
 
 function eventIndex(battle: BattleState) {
@@ -94,6 +100,7 @@ export function projectEvents(
     tracks: Map<string, UnitPlayback>,
     ensure: (key: string) => void,
     content?: ContentPresentation,
+    effects?: EffectProjection,
 ): void {
     const { unit, projectile } = eventIndex(battle);
     const prior = new Map(previous.units.map((u) => [u.key, u]));
@@ -241,10 +248,19 @@ export function projectEvents(
             case "ACTION_RELEASED":
             case "ACTION_FINISHED":
             case "ACTION_CANCELLED":
-                track(event.execution.host)?.end(event.execution, event.type);
                 if (event.type === "ACTION_RELEASED") {
+                    const current = unit(event.execution.host);
+                    if (current) {
+                        effects?.release(
+                            event.execution,
+                            anchor(event.execution.host, current.position),
+                        );
+                    }
                     view.pulse(keyOf(event.execution.host));
+                } else if (event.type === "ACTION_CANCELLED") {
+                    effects?.cancel(event.execution);
                 }
+                track(event.execution.host)?.end(event.execution, event.type);
                 break;
             case "SKILL_ACTIVATED": {
                 const host = event.activation.host;
@@ -254,12 +270,19 @@ export function projectEvents(
                     content?.modules?.get(current.definition.id)?.mode?.(battle, current);
                 active.add(keyOf(host));
                 track(host)?.activate(event.activation, mode ?? null);
-                if (anchor(host, event.position).side === "ALLY") {
+                const at = anchor(host, event.position);
+                if (current) {
+                    effects?.activate(event.activation, current.definition.id, event.skillId, at);
+                }
+                if (at.side === "ALLY") {
                     view.float(event.position, "SKILL", "SKILL");
                 }
                 break;
             }
             case "SKILL_ENDED":
+                if (event.end === "CANCELLED") {
+                    effects?.cancel(event.activation);
+                }
                 active.delete(keyOf(event.activation.host));
                 track(event.activation.host)?.endSkill(event.activation, event.end === "CANCELLED");
                 break;
@@ -301,18 +324,20 @@ export function projectEvents(
                     const host = event.payload.execution.host;
                     const current = track(host);
                     const owner = unit(host);
-                    if (current && owner) {
+                    if ((current || effects) && owner) {
                         startAction(
                             battle,
                             current,
                             event.payload,
-                            content?.modules?.get(current.unit.definitionId),
+                            content?.modules?.get(owner.definition.id),
                             {
                                 unit: owner,
                                 active: active.has(keyOf(host)),
-                                startedAtSeconds: current.time,
+                                startedAtSeconds: current?.time ?? 0,
                                 restoring: false,
+                                target: () => anchor(host, owner.position),
                             },
+                            effects,
                         );
                     }
                 } else if (isContentEvent(event, actionBodyStarted)) {
