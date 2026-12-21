@@ -99,6 +99,8 @@ function draw(stepped, alpha, overlay) {
 
 `loadPresentation(definitionIds)` 按本场可能出现的定义 ID 异步装配可选的 `ContentPresentation`，包括专属动画判断、瞬时事件、持续特效和状态标记。名单应包括后续波次、预置单位和召唤物。未登记的 ID 使用通用投影。见[沙盒名单](../../apps/sandbox/src/scenario.ts)和[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。
 
+表现模块用 `visualKind` 指定示意模型，用 `linkedProjectiles` 声明需要连接两端的弹道 ID。名单应包含实际发射者、[预置装置](src/projection/content/devices.ts)和刺胄之弹等派生单位。未加载对应模块时，单位按角色显示，弹道按普通弹体投影。
+
 场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，受击和弹道接触特效 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
 ### 巨型首领血条

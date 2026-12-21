@@ -37,6 +37,20 @@ test("projection derives visual roles from independent profession and rank, not 
     }
 });
 
+test("a cold snapshot uses the loaded unit models and linked projectiles", async () => {
+    const missile = target(battle(), [2, 1], { id: "enemy_9016_acstmr" });
+    const ray = projectiles.initialize(missile.state, {
+        definition: { id: "projectile_enemy_achunt_ray", target: () => missile.ref },
+        position: [0, 1], side: "ENEMY", state: {},
+    });
+    const state = projectiles.add(ray.state, ray.value);
+    const content = await loadPresentation(["enemy_9016_acstmr", "enemy_9017_achunt_2"]);
+    const { units, projectiles: [line] } = projectBattleSnapshot(state, String, content);
+    assert.equal(units[0].visualKind, "PROJECTILE");
+    assert.equal(line.linked, true);
+    assert.equal(line.targetKey, units[0].key);
+});
+
 test("same-tick deaths and projectile termination preserve impact anchors and individual positions", () => {
     const tile = [2, 1];
     const platform = spawn(battle(), {

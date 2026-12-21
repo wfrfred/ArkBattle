@@ -77,6 +77,7 @@ export const loaders = new Map<string, () => Promise<PresentationModule>>([
     ["enemy_9013_acstmk_2", loadGiantBoss],
     ["enemy_9014_acstma", loadArmorHand],
     ["enemy_9015_acstmb", loadArmorHand],
+    ["enemy_9016_acstmr", () => Promise.resolve({ visualKind: "PROJECTILE" })],
     ["enemy_9017_achunt", loadSimulatedHunter],
     ["enemy_9017_achunt_2", loadSimulatedHunter],
     ["enemy_9018_actrpa", loadHunterSpring],

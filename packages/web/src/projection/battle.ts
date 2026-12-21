@@ -72,7 +72,6 @@ import type {
     UnitRole,
     UnitSnapshot,
     UnitStatus,
-    UnitVisualKind,
 } from "../scene/index.js";
 
 export type UnitLabelResolver = (definitionId: string) => string;
@@ -111,14 +110,6 @@ function terrainKind(terrain: Terrain): TerrainKind {
     return "OTHER";
 }
 
-const linkedProjectiles = new Set(["projectile_enemy_achunt_ray", "projectile_enemy_acfnca"]);
-
-const visualKinds = new Map<string, UnitVisualKind>([
-    ["enemy_9016_acstmr", "PROJECTILE"],
-    ["trap_1105_accrate", "CRATE"],
-    ["trap_1106_achplat", "PLATFORM"],
-]);
-
 function unitRole(definition: UnitDefinition): UnitRole {
     if (!hasProfessionDefinition(definition)) {
         return hasRankDefinition(definition) ? "ENEMY" : "OTHER";
@@ -139,7 +130,7 @@ export function projectUnitAppearance(
     return {
         role,
         ...(bodyEffect && { bodyEffect }),
-        visualKind: visualKinds.get(definition.id) ?? role,
+        visualKind: content?.modules?.get(definition.id)?.visualKind ?? role,
         profession:
             role === "OPERATOR" && hasProfessionDefinition(definition)
                 ? definition.profession.base
@@ -445,7 +436,7 @@ export function projectSnapshot(
                         origins: area.origins,
                     },
                 }),
-            ...(linkedProjectiles.has(projectile.definition.id) && { linked: true }),
+            ...(content?.linkedProjectiles?.has(projectile.definition.id) && { linked: true }),
             ...(target && { targetKey: unitKeyForId(target.id) }),
         });
     }

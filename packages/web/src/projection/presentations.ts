@@ -7,8 +7,9 @@ import {
 import type { Ref } from "arkbattle/core/common/ref.js";
 import type { Unit } from "arkbattle/core/unit/index.js";
 import type { ActionStart } from "arkbattle/content/common/actions/event.js";
-import type { GiantBossHud, WorldCoord } from "../scene/index.js";
+import type { GiantBossHud, UnitVisualKind, WorldCoord } from "../scene/index.js";
 import type { FlagStatusKind } from "./battle.js";
+import { loaders as devices } from "./content/devices.js";
 import { loaders as enemies } from "./content/enemies/index.js";
 import { loaders as operators } from "./content/operators/index.js";
 
@@ -19,6 +20,7 @@ export interface PresentationOutput {
 
 export interface ContentPresentation {
     readonly modules?: ReadonlyMap<string, PresentationModule>;
+    readonly linkedProjectiles?: ReadonlySet<string>;
     readonly bodyEffects?: ReadonlyMap<string, string>;
     readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
     readonly alwaysShowHp?: ReadonlySet<string>;
@@ -36,6 +38,8 @@ export interface PresentationModule extends Pick<
     ContentPresentation,
     "effectFlags" | "loopEffects"
 > {
+    readonly visualKind?: UnitVisualKind;
+    readonly linkedProjectiles?: readonly string[];
     readonly bodyEffect?: (battle: BattleState, unit: Unit) => string;
     readonly giantBossHud?: GiantBossHud & { readonly delaySeconds: number };
     readonly mode?: (battle: BattleState, unit: Unit) => string | null;
@@ -45,7 +49,7 @@ export interface PresentationModule extends Pick<
     readonly endOnRelease?: (start: ActionStart) => boolean;
 }
 
-const loaders = new Map([...operators, ...enemies]);
+const loaders = new Map([...operators, ...enemies, ...devices]);
 
 export async function loadPresentation(ids: Iterable<string>): Promise<ContentPresentation> {
     const modules = new Map<string, PresentationModule>();
@@ -82,6 +86,7 @@ export async function loadPresentation(ids: Iterable<string>): Promise<ContentPr
     }
 
     const effectFlags = new Map<string, FlagStatusKind>();
+    const linkedProjectiles = new Set<string>();
     const handlers = new Map<ContentEvent["key"], NonNullable<ContentPresentation["dispatch"]>[]>();
     const on: Register = (key, handle) => {
         let group = handlers.get(key);
@@ -96,6 +101,9 @@ export async function loadPresentation(ids: Iterable<string>): Promise<ContentPr
         });
     };
     for (const module of new Set(modules.values())) {
+        for (const id of module.linkedProjectiles ?? []) {
+            linkedProjectiles.add(id);
+        }
         for (const [id, flag] of module.effectFlags ?? []) {
             effectFlags.set(id, flag);
         }
@@ -104,6 +112,7 @@ export async function loadPresentation(ids: Iterable<string>): Promise<ContentPr
 
     return {
         modules,
+        linkedProjectiles,
         effectFlags,
         loopEffects: (battle, unit) =>
             modules.get(unit.definition.id)?.loopEffects?.(battle, unit) ?? [],
