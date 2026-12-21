@@ -6,7 +6,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
 import {
-    create,
+    createPrepared,
     faceTarget,
     resetAttack,
     type SingleScaledAttackTiming,
@@ -33,39 +33,43 @@ const timing: SingleScaledAttackTiming = {
 const doubleStrike = consecutive(timing, 2);
 const tripleStrike = consecutive(timing, 3);
 
+export function isEnhanced(skill: skills.Skill) {
+    return "enhanced" in skill.state && skill.state.enhanced === true;
+}
+
 export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
     normalAttackId: string,
 ) {
     const { id } = skill;
     const startup = createStartup("viviana/flicker-start", 5);
-    const attack = create<Viviana>({
+    const attack = createPrepared<object, object, Viviana>({
         id: "viviana/flicker",
         normalAttack: true,
         period: { type: "ATTACK_SPEED" },
         applyWay: "MELEE",
-        hitType: "ARTS",
-        timing(battle, host) {
-            const { definition: selected, state } = host.get(battle)!.skill;
-
-            return selected === definition && "enhanced" in state && state.enhanced === true
-                ? tripleStrike
-                : doubleStrike;
-        },
-        select(battle, host) {
+        initialize: (battle) => ({ state: battle, value: {} }),
+        prepare(battle, host) {
             const source = host.get(battle)!;
+            const enhanced = source.skill.definition === definition && isEnhanced(source.skill);
             const compare = hatred(battle);
 
             return {
                 state: battle,
-                value: melee(
-                    battle,
-                    source,
-                    resolveRange(source),
-                    1,
-                    (left, right) =>
-                        Number(elite(right)) - Number(elite(left)) || compare(left, right),
-                ),
+                value: {
+                    hitType: "ARTS",
+                    timing: enhanced ? tripleStrike : doubleStrike,
+                    ...(enhanced && { variant: "ENHANCED" }),
+                    data: {},
+                    targets: melee(
+                        battle,
+                        source,
+                        resolveRange(source),
+                        1,
+                        (left, right) =>
+                            Number(elite(right)) - Number(elite(left)) || compare(left, right),
+                    ),
+                },
             };
         },
         onStart: faceTarget,

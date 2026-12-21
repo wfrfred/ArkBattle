@@ -1,7 +1,6 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { burstDamage, burstSpRecovery } from "../module.js";
@@ -11,7 +10,7 @@ import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 import { ignition } from "./ignition.js";
-import { rebornMode, rekindle } from "./rekindle.js";
+import { rekindle } from "./rekindle.js";
 
 export type Blaze = Operator & ActionCapability<Blaze> & SkillCapability<Blaze>;
 
@@ -56,7 +55,6 @@ export function create(parameters: Parameters): Blaze["definition"] {
     return {
         ...baseUnit(operatorId, { base: "CASTER", sub: "PRIMAL_CASTER" }, parameters),
         ...combat(parameters),
-        ...mode<Blaze>(rebornMode),
         hooks: burstDamage(parameters.burstScale)
             .merge(burstSpRecovery(parameters.spRecovery))
             .merge(ignition(parameters.ignition))

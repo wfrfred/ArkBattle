@@ -26,6 +26,7 @@ import type { Czerny } from "./unit.js";
 
 interface State {
     readonly stacks: number;
+    readonly finalAtTick: number;
 }
 
 interface Round {
@@ -33,6 +34,14 @@ interface Round {
 }
 
 const stackId = "czerny/received-stack";
+
+export function isFinalAttack(battle: BattleState, active: skills.Activation | null) {
+    return (
+        active?.lifecycle === "ACTIVE" &&
+        "finalAtTick" in active.state &&
+        battle.tick >= (active.state.finalAtTick as number)
+    );
+}
 
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
@@ -108,7 +117,7 @@ export function createS2(
                 }
 
                 const stacks = current.state.stacks + 1;
-                battle = skills.setActivationState(battle, active, { stacks });
+                battle = skills.setActivationState(battle, active, { ...current.state, stacks });
 
                 return {
                     state: update(
@@ -156,8 +165,8 @@ export function createS2(
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],
-            initialize: () => ({
-                state: { stacks: 0 },
+            initialize: (battle) => ({
+                state: { stacks: 0, finalAtTick: battle.tick + skill.finalDelay },
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, active) {
@@ -170,7 +179,7 @@ export function createS2(
                 return resetAttack(battle, host, special);
             },
             onTick(battle, host, active) {
-                if (battle.tick - active.startedAtTick !== skill.finalDelay) {
+                if (battle.tick !== active.state.finalAtTick) {
                     return battle;
                 }
 
@@ -194,7 +203,7 @@ export function createS2(
 
         return {
             state: battle,
-            value: battle.tick - active.startedAtTick >= skill.finalDelay ? [] : [special],
+            value: isFinalAttack(battle, active) ? [] : [special],
         };
     }
 

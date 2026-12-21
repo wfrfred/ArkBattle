@@ -6,7 +6,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import { createElementalBlockerAttack } from "../../common/elemental-damage.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
@@ -34,9 +33,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<SeaSkimmer>((battle, self) =>
-            hasEffectiveEffect(battle, ref(self), flight) ? "Fly" : "Normal",
-        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

@@ -10,7 +10,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { hpRatio } from "../../../../core/unit/capability/vitality/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
@@ -38,9 +37,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<DomesticatedOriginiumSlug>((_battle, self) =>
-            self.action.actions.get(run)!.state.running ? "Run" : "Default",
-        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry),

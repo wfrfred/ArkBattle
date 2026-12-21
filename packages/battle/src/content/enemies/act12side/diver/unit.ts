@@ -1,17 +1,15 @@
-import { ref } from "../../../../core/common/ref.js";
 import type { ActionCapability } from "../../../../core/unit/capability/action/index.js";
 import type { Blockable } from "../../../../core/unit/capability/blocking/index.js";
 import type { Presence } from "../../../../core/unit/capability/presence/index.js";
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
 import { createNormal } from "./action.js";
 import type { Parameters } from "./parameters.js";
-import { dive, swimming } from "./talent.js";
+import { dive } from "./talent.js";
 
 export type Diver = Enemy & Blockable & Shiftable & Route & Presence & ActionCapability<Diver>;
 
@@ -22,7 +20,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<Diver>((battle, self) => (swimming(battle, ref(self)) ? "Swim" : "Default")),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

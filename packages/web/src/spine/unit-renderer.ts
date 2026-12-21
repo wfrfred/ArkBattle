@@ -215,7 +215,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                 ) {
                     this.remove(key, entry);
                 } else {
-                    entry.animation?.reset(false);
+                    entry.animation?.reset({ active: false });
                 }
             }
         }
@@ -266,16 +266,18 @@ export class SpineUnitRenderer implements UnitRenderer {
                             (cue.type === "SKILL_STARTUP_STARTED" ||
                                 cue.type === "SKILL_STARTUP_ENDED"),
                     );
-                    entry.animation?.reset(
-                        firstSkillCue === undefined
-                            ? unit.skill !== null && unit.skill.activation !== null
-                            : firstSkillCue.type === "SKILL_ENDED",
-                        firstStartupCue === undefined
-                            ? (unit.skill?.startup ?? false)
-                            : firstStartupCue.type === "SKILL_STARTUP_ENDED",
-                        metadata.get(unit.key)?.skillStage,
-                        metadata.get(unit.key)?.pendingAttack,
-                    );
+                    entry.animation?.reset({
+                        active:
+                            firstSkillCue === undefined
+                                ? unit.skill !== null && unit.skill.activation !== null
+                                : firstSkillCue.type === "SKILL_ENDED",
+                        starting:
+                            firstStartupCue === undefined
+                                ? (unit.skill?.startup ?? false)
+                                : firstStartupCue.type === "SKILL_STARTUP_ENDED",
+                        time: entry.pending[0]?.timeSeconds ?? this.lastTime ?? time,
+                        frame: metadata.get(unit.key),
+                    });
                 }
                 if (entry.animation !== null && entry.pending.length > 0) {
                     let at = entry.pending[0]!.timeSeconds;

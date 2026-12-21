@@ -7,6 +7,7 @@ import { canReceiveHp } from "../../../../core/unit/capability/vitality/index.js
 import { ref } from "../../../../core/unit/index.js";
 import {
     create,
+    createPrepared,
     faceTarget,
     roundHit,
     type AttackDefinition,
@@ -75,14 +76,26 @@ function timing(durationTicks: number, offsetTicks: number) {
     } as const;
 }
 
-const attack = create<Host>({
+const attack = createPrepared<object, object, Host>({
     id: "normal-attack",
     normalAttack: true,
     applyWay: "MELEE",
-    hitType: "PHYSICAL",
     period: { type: "ATTACK_SPEED" },
-    timing: (battle, host) => timing(isReborn(battle, host) ? 46 : 48, 14),
-    select: (state, host) => ({ state, value: selectBlocker(state, host.get(state)!) }),
+    initialize: (state) => ({ state, value: {} }),
+    prepare(battle, host) {
+        const second = isReborn(battle, host);
+
+        return {
+            state: battle,
+            value: {
+                targets: selectBlocker(battle, host.get(battle)!),
+                hitType: "PHYSICAL",
+                data: {},
+                variant: second ? "DOUBLE_STRIKE" : "SINGLE_STRIKE",
+                timing: timing(second ? 46 : 48, 14),
+            },
+        };
+    },
     onStart: faceTarget,
     output: strike(),
 });

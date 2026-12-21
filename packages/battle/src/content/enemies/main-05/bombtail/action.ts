@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { setState } from "../../../../core/unit/capability/action/index.js";
+import { setState, type ActionCapability } from "../../../../core/unit/capability/action/index.js";
 import {
     setSpeedContribution,
     type Locomotion,
@@ -12,6 +12,14 @@ import { selectRangedTarget } from "../../common/targeting.js";
 import type { Parameters } from "./parameters.js";
 import { launch } from "./projectile.js";
 
+const bombId = "boomb";
+
+export function isEmpty(self: ActionCapability) {
+    const bomb = self.action.actions.get(bombId)!;
+
+    return bomb.execution === null && "spent" in bomb.state && bomb.state.spent === true;
+}
+
 export function createBomb({ speedScale, rangeRadius, cooldownTicks }: Parameters) {
     const boost = setSpeedContribution({
         id: "bombtail/empty",
@@ -20,7 +28,7 @@ export function createBomb({ speedScale, rangeRadius, cooldownTicks }: Parameter
     });
 
     return createPrepared<{ readonly spent: boolean }, object, Host & Locomotion>({
-        id: "boomb",
+        id: bombId,
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "TIME_RATE", mode: "DELTA", ticks: cooldownTicks },

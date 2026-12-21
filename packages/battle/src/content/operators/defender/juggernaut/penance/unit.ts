@@ -1,14 +1,13 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as isolation from "../isolation.js";
 import * as trait from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
-import { createS1, isCharged } from "./s1.js";
+import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
 import * as talent from "./talent.js";
@@ -41,15 +40,6 @@ export function create(parameters: Parameters): Definition {
 
         return {
             ...base,
-            ...mode<Penance>((_battle, self) => {
-                const { activation, sp } = self.skill;
-                const charged =
-                    activation === null
-                        ? sp?.value === skill.sp.capacity
-                        : activation.lifecycle === "ACTIVE" && isCharged(activation);
-
-                return charged ? "S1_Charge" : null;
-            }),
             action: { ...action, definitions: [program.action] },
             skill: { definition: program.skill },
         };

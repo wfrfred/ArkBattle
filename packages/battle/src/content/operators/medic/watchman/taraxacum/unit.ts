@@ -1,7 +1,6 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability, Skill } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../healing.js";
@@ -26,17 +25,10 @@ export function create(parameters: Parameters): Taraxacum["definition"] {
         maxScale: 1,
     });
     const behavior = skill.type === "S1" ? createS1(skill, ground) : createS2(skill, ground);
-    const modes = {
-        GROUND: null,
-        TAKEOFF: `${skill.type}_FlyStart`,
-        FLIGHT: `${skill.type}_FlyLoop`,
-        LANDING: `${skill.type}_FlyEnd`,
-    };
 
     return {
         ...baseUnit(operatorId, { base: "MEDIC", sub: "WATCHMAN" }, parameters),
         hooks: hooks(talent),
-        ...mode<Taraxacum>((_battle, self) => modes[self.skill.state.phase]),
         skill: { definition: behavior.skill },
         action: {
             engagementAttack: null,

@@ -1,12 +1,21 @@
-import type { Result, State as BattleState } from "../../../core/battle/index.js";
+import {
+    emitContentEvent,
+    type Result,
+    type State as BattleState,
+} from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import { allows } from "../../../core/restriction.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 import { faceTarget, type ScaledAttackTiming, type State as AttackState } from "./attack.js";
+import { attackSessionEnded } from "./event.js";
 
 export interface State {
     readonly inSession: boolean;
+}
+
+export function isInSession(state: object): boolean {
+    return "inSession" in state && state.inSession === true;
 }
 
 export function initialize(battle: BattleState): Result<State> {
@@ -30,7 +39,15 @@ function setInSession(
 }
 
 export function reset(battle: BattleState, action: Ref<actions.Action<State>>): BattleState {
-    return setInSession(battle, action, false);
+    const current = action.get(battle)!;
+    if (!current.state.inSession) {
+        return battle;
+    }
+
+    return emitContentEvent(setInSession(battle, action, false), attackSessionEnded, {
+        host: action.host,
+        actionId: current.definition.id,
+    });
 }
 
 export const onStart: actions.ExecutionCallback<State, object, object> = (
@@ -53,7 +70,7 @@ export const onEnd: NonNullable<actions.Definition<State>["onEnd"]> = (
     _self,
     action,
     end,
-) => (end.type === "CANCELLED" ? reset(battle, action) : battle);
+) => (end.type === "CANCELLED" ? setInSession(battle, action, false) : battle);
 
 export function select<P extends State, E extends object>(
     battle: BattleState,

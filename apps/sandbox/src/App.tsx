@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { ContentPresentation } from "arkbattle-web/integration";
 import { Roster } from "./Roster.js";
 import { Artwork } from "./Artwork.js";
 import type { OperatorEntry } from "./operators.js";
@@ -63,22 +62,13 @@ function StartBattle({ controller }: { controller: SandboxController }) {
     );
 }
 
-export function App({
-    initial,
-    content,
-}: {
-    initial: SandboxScenario;
-    content: ContentPresentation;
-}) {
+export function App({ initial }: { initial: SandboxScenario }) {
     const [rosterOpen, setRosterOpen] = useState(false);
     const [setup, setSetup] = useState<{ page: SetupPage; resume: boolean } | null>(null);
     const stageHostRef = useRef<HTMLDivElement | null>(null);
     const [ui, setUi] = useState<UiSnapshot | null>(null);
 
-    const controller = useMemo(
-        () => new SandboxController(initial, setUi, content),
-        [initial, content],
-    );
+    const controller = useMemo(() => new SandboxController(initial, setUi), [initial]);
     const scenario = controller.currentScenario();
 
     useLayoutEffect(() => {

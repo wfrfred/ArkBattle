@@ -50,12 +50,18 @@ function tripleTargets(battle: BattleState, source: Unit & Host, radius: number,
     return retainPrimary(battle, ordered.slice(0, 3).map(ref), input);
 }
 
+const c4Id = "C4";
+
+export function isTriple(self: actions.ActionCapability) {
+    return (self.action.actions.get(c4Id)!.state as Mode).triple;
+}
+
 export function createC4({ rangeRadius, c4 }: Parameters) {
     const select = selectBlockerOrRangedTarget(rangeRadius, ["GROUND"]);
     const charge = createCharge(c4.attackScale);
     const delay = secondsToTicks(0.6);
     const skill = createPrepared<Mode, Cast, Host>({
-        id: "C4",
+        id: c4Id,
         normalAttack: false,
         applyWay: "RANGED",
         period: { type: "TIME_RATE", mode: "DELTA", ticks: c4.cooldownTicks },
@@ -83,6 +89,7 @@ export function createC4({ rangeRadius, c4 }: Parameters) {
                 state: battle,
                 value: {
                     targets: [input],
+                    variant: self.state.triple ? "TRIPLE_MARK" : "SINGLE_MARK",
                     hitType: "PHYSICAL",
                     timing: {
                         type: "FIXED",

@@ -1,223 +1,299 @@
 import type { UnitView } from "../scene/index.js";
-import {
-    transition,
-    resolveAction,
-    resolveBindings,
-    type AttackBinding,
-    type SpineBinding,
-} from "./bindings.js";
-import type { SpineCue, SpineUnitFrame } from "./frame.js";
+import { UnitBindings, type AttackBinding, type SpineBinding } from "./bindings.js";
+import type { ActionStartCue, SpineCue, SpineUnitFrame } from "./frame.js";
+import { legacyBinding } from "./legacy.js";
+import type { SpineAnimations } from "./resources.js";
 import type { SpineActor } from "./runtime.js";
-import type { SpineAnimation, SpineAnimationSequence, SpineAnimations } from "./resources.js";
+import { Track, type Request } from "./track.js";
 
-function sequence(value: SpineAnimation | undefined): SpineAnimationSequence {
-    return typeof value === "string" ? { loop: value } : (value ?? {});
+interface Action {
+    readonly start: ActionStartCue;
+    readonly strike: AttackBinding;
+    readonly mode: string;
+    factor: number;
 }
 
-type Playback =
-    | "rest"
-    | "attackBegin"
-    | "attack"
-    | "actionBegin"
-    | "action"
-    | "skill"
-    | "startup"
-    | "transition"
-    | "deploy"
-    | "die";
+const posture = {};
+const death = {};
+const startup = {};
 
 export class ActorAnimation {
-    private clip: string | null = null;
-    private mode: Playback = "rest";
-    private remaining = 0;
-    private skillActive = false;
-    private skillStartup = false;
-    private stage = 0;
+    private binding: UnitBindings;
+    private track: Track;
+    private legacySlot: number | null = null;
+    private action: Action | undefined;
+    private skill: { owner: number | undefined } | undefined;
+    private starting = false;
+    private startupOwner: number | undefined;
     private moving = false;
     private stunned = false;
-    private bindings: ReturnType<typeof resolveBindings>;
-    private legacySkill: SpineAnimationSequence = {};
-    private down = false;
+    private frozen = false;
+    private mode: string | null = null;
     private attackInterval: number | null = null;
-    private strike: AttackBinding | undefined;
-    private deferred: { readonly factor: number; readonly elapsed: number } | undefined;
     private attacks = 0;
     private firstLaunch: number | null = null;
 
     constructor(
         private readonly actor: SpineActor,
         private readonly roles: SpineAnimations,
-        private readonly binding?: SpineBinding,
-    ) {}
-
-    configure(unit: UnitView, frame: SpineUnitFrame | undefined): void {
-        this.down = unit.deployDirection === "DOWN";
-        this.attackInterval = frame?.attackIntervalSeconds ?? null;
-        this.bindings = resolveBindings(
-            this.binding,
-            frame?.skillId,
-            unit.deployDirection,
-            frame?.mode,
-        );
-        if (this.bindings) {
-            return;
-        }
-        const slot = frame?.skillSlot;
-        this.legacySkill = sequence(
-            this.roles.skills === undefined
-                ? this.roles.skill
-                : slot === null || slot === undefined
-                  ? undefined
-                  : this.roles.skills[String(slot)],
-        );
+        private readonly table?: SpineBinding,
+    ) {
+        const binding = table ?? legacyBinding(roles, null);
+        this.binding = new UnitBindings(binding, null, null);
+        this.track = new Track(actor, binding);
     }
 
-    private get unitMode() {
-        return (
-            this.bindings?.current ??
-            (this.skillActive ? this.bindings?.active : this.bindings?.base)
+    configure(unit: UnitView, frame: SpineUnitFrame | undefined): void {
+        const slot = frame?.skillSlot ?? null;
+        let table = this.binding.table;
+        if (!this.table && this.legacySlot !== slot) {
+            this.legacySlot = slot;
+            table = legacyBinding(this.roles, slot);
+            this.track = new Track(this.actor, table);
+        }
+        this.binding = new UnitBindings(
+            table,
+            unit.deployDirection,
+            this.table ? (frame?.skillId ?? null) : "skill",
         );
+        this.attackInterval = frame?.attackIntervalSeconds ?? null;
+        this.mode = frame?.mode ?? null;
+        const activation = frame?.activation;
+        if (activation && this.skill?.owner === activation.owner && !frame.skillStage) {
+            this.track.updateDeadline(this.skill, activation.endsAtSeconds);
+        }
+    }
+
+    private get currentMode() {
+        return this.binding.mode(this.skill !== undefined, this.mode);
+    }
+
+    private get pose() {
+        return this.binding.pose(this.currentMode);
     }
 
     private get opening() {
-        if (!this.bindings) {
-            return this.legacySkill.begin;
+        return this.binding.animations(this.currentMode)?.begin ?? this.binding.skill?.begin;
+    }
+
+    private play(request: Request, mode = this.currentMode): void {
+        this.track.play(request, this.binding.animations(mode)?.transitions);
+    }
+
+    private rest(direct = false): void {
+        if (this.track.owner === death || this.frozen) {
+            return;
         }
-        const skill = this.bindings.skill;
-        return this.bindings.current?.begin ?? skill?.begin ?? skill?.channel?.begin;
+        const pose = this.pose;
+        const key = this.stunned
+            ? pose?.stun
+            : this.starting
+              ? this.opening
+              : this.moving
+                ? (pose?.move ?? pose?.idle)
+                : pose?.idle;
+        if (!key) {
+            return;
+        }
+        const owner = this.starting && !this.stunned ? startup : posture;
+        if (this.track.owner === owner && this.track.targets(key)) {
+            return;
+        }
+        const request = { key, owner, hold: true };
+        if (direct) {
+            this.track.start(request);
+        } else {
+            this.play(request);
+        }
+    }
+
+    reset({
+        active,
+        starting = false,
+        time = 0,
+        frame,
+    }: {
+        active: boolean;
+        starting?: boolean;
+        time?: number;
+        frame?: SpineUnitFrame | undefined;
+    }): void {
+        const { pendingAction: pending, activation, skillStage = 0 } = frame ?? {};
+        this.track.reset(time);
+        this.attacks = 0;
+        this.firstLaunch = null;
+        this.skill = active ? { owner: activation?.owner } : undefined;
+        this.starting = starting;
+        this.startupOwner = undefined;
+        this.moving = frame?.moving ?? false;
+        this.frozen = this.stunned = false;
+        this.action = pending && this.resolveAction(pending);
+        if (this.action?.strike.channel) {
+            this.track.channel(this.action, this.action.strike.channel, pending?.channelTime);
+        } else if (this.skill && skillStage === 0 && this.binding.skill?.channel) {
+            this.track.channel(this.skill, this.binding.skill.channel, activation);
+        }
+        if (!this.track.owner) {
+            this.rest(true);
+        }
     }
 
     settle(unit: UnitView, frame: SpineUnitFrame | undefined): void {
-        this.skillActive = unit.skill !== null && unit.skill.activation !== null;
-        const startup = unit.skill?.startup ?? false;
-        const startupChanged = startup !== this.skillStartup;
-        this.skillStartup = startup;
+        if (this.track.owner === death) {
+            return;
+        }
+        const active = unit.skill !== null && unit.skill.activation !== null;
+        if (!active) {
+            this.skill = undefined;
+        } else {
+            this.skill ??= { owner: frame?.activation?.owner };
+        }
+        this.starting = unit.skill?.startup ?? false;
         this.moving = frame?.moving ?? false;
-        const stunned = unit.statuses.some((s) => s.kind === "STUN" || s.kind === "FROZEN");
-        if (stunned !== this.stunned) {
-            this.stunned = stunned;
+        const stunned = unit.statuses.some((s) => s.kind === "STUN");
+        const frozen = unit.statuses.some((s) => s.kind === "FROZEN");
+        const controlChanged = this.stunned !== stunned || this.frozen !== frozen;
+        this.stunned = stunned;
+        this.frozen = frozen;
+        if (frozen) {
+            return;
+        }
+        if (
+            stunned ||
+            this.starting ||
+            this.track.owner === startup ||
+            this.track.owner === posture ||
+            this.track.needsPose
+        ) {
             this.rest();
-        } else if (startupChanged || this.mode === "rest") {
-            this.rest();
+        } else if (controlChanged) {
+            this.track.resample();
         }
     }
 
-    reset(
-        skillActive: boolean,
-        skillStartup = false,
-        stage = 0,
-        pending?: SpineUnitFrame["pendingAttack"],
-    ): void {
-        this.attacks = 0;
-        this.firstLaunch = null;
-        const strike =
-            pending && this.bindings && resolveAction(this.bindings, skillActive, pending);
-        this.strike = strike && !("variants" in strike) ? strike : undefined;
-        this.deferred = undefined;
-        this.stage = stage;
-        this.skillActive = skillActive;
-        this.skillStartup = skillStartup;
-        this.moving = false;
-        this.stunned = false;
-        this.clip = null;
-        this.mode = "rest";
-        this.rest();
+    private finishChannel(owner: object, cancelled: boolean): void {
+        if (this.track.finishChannel(owner, cancelled)) {
+            this.rest(cancelled);
+        }
+    }
+
+    private release(cancelled: boolean): void {
+        this.track.release(cancelled);
+        this.rest(cancelled);
     }
 
     cue(cue: SpineCue): void {
-        if (this.mode === "die") {
+        if (this.track.owner === death) {
             return;
         }
         switch (cue.type) {
-            case "DEPLOYED":
-                this.play(sequence(this.roles.deploy).loop, "deploy");
-                break;
-            case "MODE_TRANSITION":
-                if (this.bindings) {
-                    this.play(transition(this.bindings, cue.mode), "skill");
+            case "DEPLOYED": {
+                const key = this.binding.table.animations.deploy;
+                if (key) {
+                    this.play({ key, owner: {} });
                 }
                 break;
-            case "ACTION_RELEASED":
-                if (this.strike?.endOnRelease) {
-                    const { end } = this.strike;
-                    this.strike = undefined;
-                    if (!this.play(end, "skill")) {
-                        this.rest();
-                    }
+            }
+            case "MODE_TRANSITION": {
+                const key =
+                    this.binding.table.animations.events?.[cue.mode] ??
+                    this.binding.animations(cue.mode)?.transition;
+                if (key) {
+                    this.play({ key, owner: {} }, cue.mode);
                 }
                 break;
+            }
             case "ACTION_STARTED":
             case "ATTACK_STARTED":
                 this.attack(cue);
                 break;
-            case "ATTACK_BODY_STARTED":
-                if (this.strike) {
-                    this.attackBody(cue.timeFactor);
-                } else if (this.bindings) {
-                    // Seeking past the start cue can leave only the body cue to bind this strike.
-                    this.attack({ ...cue, type: "ATTACK_STARTED" });
+            case "ATTACK_BODY_STARTED": {
+                const current = this.action;
+                if (
+                    current &&
+                    current.start.owner === cue.owner &&
+                    current.strike.body &&
+                    (this.track.owner === current || this.track.owner === posture)
+                ) {
+                    this.attackBody(current, cue.timeFactor);
                 }
                 break;
+            }
+            case "ACTION_RELEASED":
             case "ACTION_FINISHED":
-            case "ACTION_CANCELLED": {
-                this.deferred = undefined;
-                const end = this.strike?.end;
-                this.strike = undefined;
+            case "ACTION_CANCELLED":
+            case "ATTACK_SESSION_ENDED":
+                this.endAction(cue);
+                break;
+            case "SKILL_STARTUP_STARTED":
+                this.starting = true;
+                this.startupOwner = cue.owner;
+                this.rest();
+                break;
+            case "SKILL_STARTUP_ENDED":
                 if (
-                    cue.type === "ACTION_FINISHED" &&
-                    end &&
-                    end !== this.unitMode?.idle &&
-                    end !== this.unitMode?.move &&
-                    (this.mode === "attack" || this.mode === "rest") &&
-                    this.play(end, "skill")
+                    this.starting &&
+                    (this.startupOwner === undefined || this.startupOwner === cue.owner)
                 ) {
+                    this.starting = false;
+                    this.rest();
+                }
+                break;
+            case "SKILL_ACTIVATED": {
+                if (cue.owner !== undefined && cue.owner === this.skill?.owner) {
                     break;
                 }
-                if (
-                    this.mode === "attack" ||
-                    this.mode === "attackBegin" ||
-                    this.mode === "actionBegin" ||
-                    this.mode === "rest" ||
-                    (this.mode === "action" && cue.type === "ACTION_CANCELLED")
+                const started = this.starting;
+                this.starting = false;
+                const skill = this.binding.skill;
+                this.skill = { owner: cue.owner };
+                if (skill?.channel && (skill.channel.begin || skill.channel.body)) {
+                    this.track.channel(
+                        this.skill,
+                        skill.channel,
+                        cue.channelTime,
+                        this.binding.animations(this.currentMode)?.transitions,
+                    );
+                    break;
+                }
+                const key = (!started && this.opening) || skill?.cast?.[0]?.body;
+                if (key) {
+                    this.play({ key, owner: this.skill });
+                } else if (
+                    started ||
+                    this.track.owner === posture ||
+                    this.track.owner === undefined
                 ) {
                     this.rest();
                 }
                 break;
             }
-            case "SKILL_STARTUP_STARTED":
-                this.skillStartup = true;
-                this.rest();
-                break;
-            case "SKILL_STARTUP_ENDED":
-                if (this.skillStartup) {
-                    this.skillStartup = false;
-                    this.rest();
-                }
-                break;
-            case "SKILL_ACTIVATED":
-                this.activate();
-                break;
             case "SKILL_STAGE_STARTED": {
-                const skill = this.bindings?.skill;
-                this.stage = cue.index;
-                if (
-                    !this.play(skill?.cast?.[cue.index]?.body, "skill") &&
-                    !this.play(skill?.channel?.end, "transition")
-                ) {
-                    this.rest();
+                if (!this.skill || this.skill.owner !== cue.owner) {
+                    break;
+                }
+                this.finishChannel(this.skill, false);
+                const key = this.binding.skill?.cast?.[cue.index]?.body;
+                if (key) {
+                    this.play({ key, owner: this.skill });
                 }
                 break;
             }
             case "SKILL_ENDED": {
-                const end = this.bindings
-                    ? this.stage === 0
-                        ? this.bindings.skill?.channel?.end
-                        : undefined
-                    : this.legacySkill.end;
-                this.skillActive = false;
-                if (cue.end === "CANCELLED") {
-                    this.rest();
-                } else if (!this.play(end, "transition") && this.mode === "rest") {
+                if (!this.skill || this.skill.owner !== cue.owner) {
+                    break;
+                }
+                const previous = this.skill;
+                this.skill = undefined;
+                const cancelled = cue.end === "CANCELLED";
+                if (this.track.channelOwner === previous) {
+                    this.finishChannel(previous, cancelled);
+                } else if (
+                    cancelled &&
+                    (this.track.owner === previous || this.track.owner === posture)
+                ) {
+                    this.release(true);
+                } else if (this.track.owner === posture || this.track.needsPose) {
                     this.rest();
                 }
                 break;
@@ -227,43 +303,154 @@ export class ActorAnimation {
         }
     }
 
-    /** Advance on the simulation display clock, not wall-clock RAF delta. */
-    advance(seconds: number): void {
-        if (this.stunned && this.mode !== "die" && !this.stunClip) {
+    private resolveAction(start: ActionStartCue): Action | undefined {
+        const active = this.skill !== undefined;
+        const mode = this.binding.mode(active, start.mode === undefined ? this.mode : start.mode);
+        const selection = this.binding.action(mode, active, start);
+        if (!selection) {
+            return undefined;
+        }
+        const strike =
+            "variants" in selection
+                ? selection.variants[this.attackIndex % selection.variants.length]
+                : selection;
+        return (
+            strike && {
+                start,
+                strike,
+                mode,
+                factor: start.timeFactor ?? this.attackFactor(strike.body),
+            }
+        );
+    }
+
+    private attack(cue: Extract<SpineCue, { type: "ATTACK_STARTED" | "ACTION_STARTED" }>): void {
+        if (this.starting) {
             return;
         }
-        if (this.remaining > seconds) {
-            this.actor.advance(seconds);
-            this.remaining -= seconds;
+        if (
+            cue.owner !== undefined &&
+            this.action?.start.owner === cue.owner &&
+            this.track.owner === this.action
+        ) {
             return;
         }
-        const consumed = Math.max(0, this.remaining);
-        this.actor.advance(consumed);
-        this.remaining = 0;
-        if ((this.mode === "transition" || this.mode === "actionBegin") && this.deferred) {
-            const { factor, elapsed } = this.deferred;
-            this.deferred = undefined;
-            if (this.play(this.strike?.body, "attack", factor, elapsed)) {
-                this.advance(seconds - consumed);
+        this.stunned = this.frozen = false;
+        this.attacks++;
+        const action = this.resolveAction(cue);
+        if (!action) {
+            return;
+        }
+        const { strike, mode, factor } = action;
+        if (strike.channel) {
+            this.track.channel(
+                action,
+                strike.channel,
+                cue.channelTime,
+                this.binding.animations(mode)?.transitions,
+            );
+        } else if (strike.begin && (cue.hasBegin || cue.type === "ACTION_STARTED")) {
+            const next =
+                cue.type === "ACTION_STARTED" && strike.body
+                    ? { owner: action, key: strike.body, factor }
+                    : undefined;
+            this.play(
+                { owner: action, key: strike.begin, hold: !next, factor, ...(next && { next }) },
+                mode,
+            );
+        } else if (strike.body) {
+            this.attackBody(action, factor);
+        }
+        if (this.track.owner === action) {
+            this.action = action;
+            this.firstLaunch = null;
+        }
+    }
+
+    private attackFactor(key?: string) {
+        const clip = key && this.binding.table.clips[key];
+        const duration = clip && this.actor.animationDuration(clip.name);
+        return duration && this.attackInterval ? Math.min(1, this.attackInterval / duration) : 1;
+    }
+
+    private attackBody(action: Action, factor = 1): void {
+        const { start, strike, mode } = action;
+        action.factor = factor;
+        if (strike.body) {
+            this.play(
+                { owner: action, key: strike.body, factor, hold: !!strike.end || !!start.session },
+                mode,
+            );
+        }
+    }
+
+    private endAction(
+        cue: Extract<
+            SpineCue,
+            {
+                type:
+                    | "ATTACK_SESSION_ENDED"
+                    | "ACTION_RELEASED"
+                    | "ACTION_FINISHED"
+                    | "ACTION_CANCELLED";
+            }
+        >,
+    ): void {
+        const action = this.action;
+        if (!action) {
+            return;
+        }
+        if (cue.type === "ATTACK_SESSION_ENDED") {
+            if (!action.start.session || cue.actionId !== action.start.actionId) {
+                return;
+            }
+        } else {
+            if (cue.owner !== action.start.owner) {
+                return;
+            }
+            if (cue.type === "ACTION_RELEASED" && !action.start.endOnRelease) {
+                return;
+            }
+            if (cue.type === "ACTION_FINISHED" && action.start.session && !action.strike.channel) {
+                if (this.track.owner === action) {
+                    this.track.holdFrame();
+                }
                 return;
             }
         }
-        // Rounding can leave the last attack pose just short of the execution deadline.
-        if (this.mode === "attack" && this.strike?.end && !this.strike.channel) {
+        this.action = undefined;
+        if (this.track.owner !== action) {
             return;
         }
-        if (this.mode !== "die" && this.mode !== "startup" && this.mode !== "attackBegin") {
+        const cancelled = cue.type === "ACTION_CANCELLED";
+        if (this.track.channelOwner === action) {
+            this.finishChannel(action, cancelled);
+        } else if (!cancelled && action.strike.end && action.strike.end !== this.pose?.idle) {
+            this.play({ key: action.strike.end, factor: action.factor, owner: {} }, action.mode);
+        } else {
+            this.release(cancelled);
+        }
+    }
+
+    advance(seconds: number): void {
+        const paused = this.frozen || (this.stunned && !this.pose?.stun);
+        const remainder = this.track.advance(seconds, paused);
+        if (!paused && this.track.needsPose) {
             this.rest();
-            this.actor.advance(seconds - consumed);
+            if (remainder > 0) {
+                this.track.advanceClip(remainder);
+            }
         }
     }
 
     die(): boolean {
-        return this.play(this.unitMode?.die ?? sequence(this.roles.die).loop, "die");
+        this.frozen = this.stunned = false;
+        const key = this.pose?.die;
+        return !!key && this.track.start({ key, owner: death, hold: true });
     }
 
     deathFinished(): boolean {
-        return this.mode === "die" && this.remaining <= 0;
+        return this.track.owner === death && this.track.finished;
     }
 
     get attackIndex(): number {
@@ -271,185 +458,14 @@ export class ActorAnimation {
     }
 
     launchPose(time: number): "current" | "strike" {
-        if (this.mode !== "attack") {
+        if (
+            !this.action ||
+            this.track.owner !== this.action ||
+            this.track.key !== this.action.strike.body
+        ) {
             return "current";
         }
-        // Simultaneous shots share one strike pose. Delayed shots leave the moving muzzle.
         this.firstLaunch ??= time;
-        return time === this.firstLaunch ? "strike" : "current";
-    }
-
-    private activate(): void {
-        const started = this.skillStartup;
-        this.skillStartup = false;
-        this.skillActive = true;
-        this.stage = 0;
-        const skill = this.bindings?.skill;
-        if (!this.bindings) {
-            if (started) {
-                this.rest();
-            } else if (this.legacySkill.via !== "attack") {
-                this.play(this.legacySkill.begin ?? this.legacySkill.loop, "skill");
-            }
-            return;
-        }
-        if (!started && this.play(this.opening, "skill")) {
-            return;
-        }
-        if (this.play(skill?.cast?.[0]?.body, "skill")) {
-            return;
-        }
-        if (started || skill?.channel || skill?.mode !== undefined) {
-            this.rest();
-        }
-    }
-
-    private attack(cue: Extract<SpineCue, { type: "ATTACK_STARTED" | "ACTION_STARTED" }>): void {
-        this.attacks++;
-        this.firstLaunch = null;
-        this.deferred = undefined;
-        this.strike = undefined;
-        if (this.skillStartup) {
-            return;
-        }
-        // Control can end and resume between rendered frames. settle() restores the final pose.
-        this.stunned = false;
-        const skill = this.skillActive ? this.bindings?.skill : undefined;
-        if (skill && !skill.attack) {
-            if (cue.normalAttack === false && (skill.cast || skill.channel)) {
-                return;
-            }
-            if (this.stage === 0 && skill.channel && skill.mode === undefined) {
-                return;
-            }
-        }
-        const binding = this.bindings;
-        const attackBinding = binding && resolveAction(binding, this.skillActive, cue);
-        const strike =
-            attackBinding && "variants" in attackBinding
-                ? attackBinding.variants[this.attackIndex % attackBinding.variants.length]
-                : attackBinding;
-        if (strike) {
-            this.strike = strike;
-            if (strike.channel) {
-                if (!this.play(strike.begin, "attack", cue.timeFactor)) {
-                    this.rest();
-                }
-                return;
-            }
-            if (cue.type === "ACTION_STARTED") {
-                if (this.play(strike.begin, "actionBegin", cue.timeFactor)) {
-                    this.deferred = { factor: cue.timeFactor ?? 1, elapsed: 0 };
-                } else {
-                    this.play(strike.body, "action", cue.timeFactor);
-                }
-                return;
-            }
-            if (cue.hasBegin) {
-                if (this.mode !== "transition") {
-                    this.play(strike.begin, "attackBegin", cue.timeFactor);
-                }
-                return;
-            }
-            this.attackBody(cue.timeFactor);
-            return;
-        }
-
-        if (binding || cue.type === "ACTION_STARTED") {
-            return;
-        }
-        const normal = sequence(
-            this.down ? (this.roles.attackDown ?? this.roles.attack) : this.roles.attack,
-        );
-        const attack =
-            this.skillActive && this.legacySkill.loop !== undefined
-                ? this.legacySkill.loop
-                : (normal.loop ?? normal.begin);
-        const duration = attack && this.actor.animationDuration(attack);
-        const factor =
-            this.attackInterval && duration ? Math.min(1, this.attackInterval / duration) : 1;
-        this.play(attack, "attack", factor);
-    }
-
-    private attackBody(factor = 1): void {
-        if (!this.strike?.body) {
-            return;
-        }
-        if (this.mode === "transition") {
-            // Keep the channel ending visible, then join the attack at its actual playhead.
-            this.deferred = { factor, elapsed: this.remaining };
-        } else if (!this.play(this.strike.body, "attack", factor)) {
-            this.rest();
-        }
-    }
-
-    private get stunClip(): string | undefined {
-        return this.unitMode?.stun ?? sequence(this.roles.stun).loop;
-    }
-
-    private get idleClip(): string | undefined {
-        if (this.bindings) {
-            if (this.strike?.channel) {
-                return this.strike.body;
-            }
-            const channel =
-                this.skillActive && this.stage === 0 ? this.bindings.skill?.channel : undefined;
-            return channel?.body ?? this.unitMode?.idle;
-        }
-        if (this.skillActive && this.legacySkill.via !== "attack") {
-            return (
-                this.legacySkill.idle ??
-                (this.legacySkill.begin ? this.legacySkill.loop : undefined)
-            );
-        }
-        return undefined;
-    }
-
-    private get moveClip(): string | undefined {
-        const clip = this.unitMode?.move;
-        return clip && this.actor.animationDuration(clip) !== undefined
-            ? clip
-            : sequence(this.roles.move).loop;
-    }
-
-    private rest(): void {
-        if (this.skillStartup && !this.stunned) {
-            if (this.mode === "startup" || this.play(this.opening, "startup")) {
-                return;
-            }
-        }
-        const idle = sequence(this.roles.idle).loop;
-        const walking = this.moving && !this.strike?.channel;
-        const preferred = this.stunned ? this.stunClip : walking ? this.moveClip : this.idleClip;
-        const clip =
-            preferred && this.actor.animationDuration(preferred) !== undefined ? preferred : idle;
-        if (clip && (this.mode !== "rest" || this.clip !== clip)) {
-            this.play(clip, "rest");
-        } else {
-            this.mode = "rest";
-            this.remaining = Infinity;
-        }
-    }
-
-    private play(clip: string | undefined, mode: Playback, timeFactor = 1, elapsed = 0): boolean {
-        if (!clip || timeFactor <= 0) {
-            return false;
-        }
-        const duration = this.actor.animationDuration(clip);
-        if (duration === undefined) {
-            return false;
-        }
-        const scale = (this.bindings?.speeds?.[clip] ?? 1) / timeFactor;
-        const loop = mode === "rest" && !(clip === this.unitMode?.idle && this.unitMode.idleOnce);
-        if (elapsed > 0 && elapsed * scale >= duration) {
-            return false;
-        }
-        if (!this.actor.play(clip, loop, scale, elapsed * scale)) {
-            return false;
-        }
-        this.clip = clip;
-        this.mode = mode;
-        this.remaining = mode === "rest" ? Infinity : duration / scale - elapsed;
-        return true;
+        return this.firstLaunch === time ? "strike" : "current";
     }
 }

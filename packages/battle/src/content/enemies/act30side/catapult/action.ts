@@ -2,7 +2,11 @@ import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import { secondsToTicks } from "../../../../core/tick.js";
-import { setExecutionState, setState } from "../../../../core/unit/capability/action/index.js";
+import {
+    setExecutionState,
+    setState,
+    type ActionCapability,
+} from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
@@ -17,6 +21,14 @@ interface Snowball {
     readonly launcher: Unit & Host;
     readonly power: number;
     readonly attackHit: damage.AttackHit;
+}
+
+const snowballId = "snowball";
+
+export function hasThrown(self: ActionCapability) {
+    const state = self.action.actions.get(snowballId)!.state;
+
+    return "thrown" in state && state.thrown === true;
 }
 
 export function createNormal({ rangeRadius, firstScale }: Parameters) {
@@ -81,7 +93,7 @@ export function createNormal({ rangeRadius, firstScale }: Parameters) {
     );
 
     return createPrepared<{ readonly thrown: boolean }, { readonly launched: boolean }, Host>({
-        id: "snowball",
+        id: snowballId,
         normalAttack: true,
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },

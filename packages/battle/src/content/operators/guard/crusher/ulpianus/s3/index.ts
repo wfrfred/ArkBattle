@@ -1,4 +1,4 @@
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import {
     receiving,
     type ReceivingHook,
@@ -18,7 +18,6 @@ import { invincible } from "../../../../../../core/effects/protection/index.js";
 import { compose, removeHook, setHook, update } from "../../../../../../core/unit/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
-import { reportTransition } from "../../../../../common/mode.js";
 import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import { createNormal, createAttack } from "../../attack.js";
 import { timing, enhance, clear } from "../combat.js";
@@ -27,6 +26,7 @@ import type { Bloodline } from "../talent.js";
 import type { Ulpianus } from "../unit.js";
 import { createAnchor } from "./anchor.js";
 import { journeyCard, pending, type Voyage } from "./card.js";
+import { returnStarted } from "./event.js";
 import { hold, lock, mark, restore, returnHome, type Mode } from "./movement.js";
 
 export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook) {
@@ -151,7 +151,9 @@ export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook
                     }).state;
                 }
 
-                return reportTransition(battle, host, "RETURN");
+                return host.get(battle)?.lifecycle === "ACTIVE"
+                    ? emitContentEvent(battle, returnStarted, { host })
+                    : battle;
             },
         },
     };

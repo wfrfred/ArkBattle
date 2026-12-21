@@ -2,7 +2,6 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import * as session from "../../../../common/actions/session.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { available, createNormal, type Normal } from "./attack.js";
@@ -34,11 +33,6 @@ export function create(parameters: Parameters): Lemuen["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "SNIPER", sub: "DEADEYE" }, parameters),
-        ...mode<Lemuen>((_battle, self) =>
-            "closing" in active && self.action.actions.get(active.closing)!.state.closing
-                ? "S3_End"
-                : null,
-        ),
         hooks: hooks(parameters),
         action: {
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

@@ -8,23 +8,25 @@ import type { Ref } from "arkbattle/core/common/ref.js";
 import { ref as projectileRef, type Projectile } from "arkbattle/core/projectile/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
-import type { ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
+
 import { isPresent } from "arkbattle/core/unit/capability/presence/index.js";
 import {
     actionBodyStarted,
     actionStarted,
     attackStarted,
+    attackSessionEnded,
     skillStageStarted,
     skillStartupEnded,
     skillStartupStarted,
 } from "arkbattle/content/common/actions/event.js";
-import { modeTransition } from "arkbattle/content/common/mode.js";
+import { projectAction, skillTime, type AnimationTrack } from "./animation.js";
+import type { PresentationModule } from "./presentations.js";
 import {
     projectileImpact,
     projectileLaunched,
 } from "arkbattle/content/common/projectiles/event.js";
 import type { SceneEvent, UnitAnchor, WorldCoord } from "../scene/index.js";
-import type { SpineCue } from "../spine/frame.js";
+
 import { displayAmount } from "./amount.js";
 import {
     type FlagStatusKind,
@@ -37,6 +39,8 @@ import {
 type Anchor = (unit: Ref<Unit>, position: WorldCoord) => UnitAnchor;
 
 export interface ContentPresentation {
+    readonly modules?: ReadonlyMap<string, PresentationModule>;
+    readonly transition?: NonNullable<PresentationModule["transition"]>;
     readonly bodyEffects?: ReadonlyMap<string, string>;
     readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
     readonly alwaysShowHp?: ReadonlySet<string>;
@@ -86,11 +90,6 @@ export function extractSceneEvents(
     return projectEvents(battle, content);
 }
 
-export interface AnimationTrack {
-    readonly attacks: Map<Ref<Unit>, ExecutionRef>;
-    readonly cues: SpineCue[];
-}
-
 export function projectEvents(
     battle: BattleState,
     content?: ContentPresentation,
@@ -122,7 +121,6 @@ export function projectEvents(
                 break;
             }
             case "UNIT_REMOVED":
-                animation?.attacks.delete(unitRef(event.unit));
                 animation?.cues.push({
                     type: "REMOVED",
                     unitKey: unitKeyForId(event.unit.ref.id),
@@ -203,39 +201,41 @@ export function projectEvents(
                 });
                 break;
             case "ACTION_RELEASED":
-                if (animation?.attacks.get(event.execution.host) === event.execution) {
-                    animation.cues.push({
-                        type: "ACTION_RELEASED",
-                        unitKey: unitKeyForId(event.execution.host.id),
-                        timeSeconds,
-                    });
-                }
-                scene.push({
-                    type: "UNIT_ACTION_RELEASED",
-                    unitKey: unitKeyForId(event.execution.host.id),
-                });
-                break;
             case "ACTION_FINISHED":
             case "ACTION_CANCELLED": {
-                const host = event.execution.host;
-                if (animation?.attacks.get(host) === event.execution) {
-                    animation.attacks.delete(host);
-                    animation.cues.push({
-                        type: event.type,
-                        unitKey: unitKeyForId(host.id),
-                        timeSeconds,
-                    });
+                const owner = animation?.find(event.execution);
+                const unitKey = unitKeyForId(event.execution.host.id);
+                if (owner !== undefined) {
+                    animation?.cues.push({ type: event.type, owner, unitKey, timeSeconds });
+                }
+                if (event.type === "ACTION_RELEASED") {
+                    scene.push({ type: "UNIT_ACTION_RELEASED", unitKey });
                 }
                 break;
             }
             case "SKILL_ACTIVATED":
-            case "SKILL_ENDED":
-                animation?.cues.push({
-                    type: event.type,
-                    ...(event.type === "SKILL_ENDED" && { end: event.end }),
-                    unitKey: unitKeyForId(event.activation.host.id),
-                    timeSeconds,
-                });
+            case "SKILL_ENDED": {
+                if (animation) {
+                    const timing = {
+                        unitKey: unitKeyForId(event.activation.host.id),
+                        timeSeconds,
+                        owner: animation.owner(event.activation),
+                    };
+                    if (event.type === "SKILL_ACTIVATED") {
+                        const activation = event.activation.get(battle);
+                        const unit = event.activation.host.get(battle);
+                        animation.cues.push({
+                            ...timing,
+                            type: event.type,
+                            ...(unit &&
+                                activation && {
+                                    channelTime: skillTime(battle, unit, activation, content),
+                                }),
+                        });
+                    } else {
+                        animation.cues.push({ ...timing, type: event.type, end: event.end });
+                    }
+                }
                 if (
                     event.type === "SKILL_ACTIVATED" &&
                     anchor(event.activation.host, event.position).side === "ALLY"
@@ -248,6 +248,7 @@ export function projectEvents(
                     });
                 }
                 break;
+            }
             case "PROJECTILE_ENDED":
                 scene.push({
                     type: event.type,
@@ -285,10 +286,10 @@ export function projectEvents(
                         position,
                         target: target && anchor(target, position),
                     });
-                } else if (isContentEvent(event, modeTransition)) {
+                } else if (isContentEvent(event, attackSessionEnded)) {
                     animation?.cues.push({
-                        type: "MODE_TRANSITION",
-                        mode: event.payload.mode,
+                        type: "ATTACK_SESSION_ENDED",
+                        actionId: event.payload.actionId,
                         unitKey: unitKeyForId(event.payload.host.id),
                         timeSeconds,
                     });
@@ -296,17 +297,12 @@ export function projectEvents(
                     isContentEvent(event, attackStarted) ||
                     isContentEvent(event, actionStarted)
                 ) {
-                    const { execution, actionId, mode, variant, timeFactor } = event.payload;
                     if (!animation) {
                         break;
                     }
-                    animation.attacks.set(execution.host, execution);
                     const start = {
-                        actionId,
-                        mode,
-                        variant,
-                        timeFactor,
-                        unitKey: unitKeyForId(execution.host.id),
+                        ...projectAction(battle, animation, event.payload, content),
+                        unitKey: unitKeyForId(event.payload.execution.host.id),
                         timeSeconds,
                     };
                     animation.cues.push(
@@ -321,8 +317,10 @@ export function projectEvents(
                     );
                 } else if (isContentEvent(event, actionBodyStarted)) {
                     const { execution, actionId, normalAttack, timeFactor } = event.payload;
-                    if (animation?.attacks.get(execution.host) === execution) {
-                        animation.cues.push({
+                    const owner = animation?.find(execution);
+                    if (owner !== undefined) {
+                        animation?.cues.push({
+                            owner,
                             type: "ATTACK_BODY_STARTED",
                             actionId,
                             normalAttack,
@@ -335,6 +333,7 @@ export function projectEvents(
                     const { activation, index } = event.payload;
                     animation?.cues.push({
                         type: "SKILL_STAGE_STARTED",
+                        owner: animation.owner(activation),
                         index,
                         unitKey: unitKeyForId(activation.host.id),
                         timeSeconds,
@@ -348,10 +347,20 @@ export function projectEvents(
                             event.key === skillStartupStarted
                                 ? "SKILL_STARTUP_STARTED"
                                 : "SKILL_STARTUP_ENDED",
+                        owner: animation.owner(event.payload.execution),
                         unitKey: unitKeyForId(event.payload.execution.host.id),
                         timeSeconds,
                     });
                 } else {
+                    const transition = animation && content?.transition?.(event);
+                    if (transition) {
+                        animation.cues.push({
+                            type: "MODE_TRANSITION",
+                            mode: transition.mode,
+                            unitKey: unitKeyForId(transition.host.id),
+                            timeSeconds,
+                        });
+                    }
                     const projected = content?.event?.(event, anchor);
                     if (projected) {
                         scene.push(projected);

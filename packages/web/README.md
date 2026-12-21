@@ -11,7 +11,7 @@ Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer
 
 [Web UI 实现清单](UI.md) 记录单位 HUD、战斗反馈、交互和全局界面的已确定语义、参考依据、自定义与回退方案以及待实现／待验收项。
 
-[单位动画与 Spine 绑定](ANIMATION.md) 说明下一版绑定保存的数据、State 和 Event 的投影边界及播放切换规则。下文描述当前实现。
+[单位动画与 Spine 绑定](ANIMATION.md) 说明绑定格式、专属表现模块、State 和 Event 的投影边界及播放切换规则。
 
 传入朝向选择器时，调用者须在 `DirectionPickerOverlay.allowedDirections` 中提供当前允许的实际朝向。棋盘只绘制并响应这些箭头。列表变化时同步清除失效的悬停朝向，列表为空时将 `directionPicker` 设为 `null`。Sandbox 的无方向投放直接使用现有 `DEPLOY_UNIT` 命令。
 
@@ -71,6 +71,9 @@ const stage = new BoardStage({ container, unitRenderer: renderer });
 使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影按执行 Ref 关联攻击起手、主段、释放、完成与中断。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
 
 ```ts
+import { BattleProjection, loadPresentation } from "arkbattle-web/integration";
+
+const contentPresentation = await loadPresentation(definitionIds);
 const projection = new BattleProjection(initial, resolveSkillSlot, contentPresentation);
 for (const state of stepped) {
     presentation.ingestEvents(projection.ingest(state));
@@ -82,25 +85,26 @@ spineRenderer.setFrame(projection.spineFrame(previous, alpha));
 stage.render(scene, dtSeconds);
 ```
 
-回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。可选的 `ContentPresentation` 统一接入专属瞬时事件、持续特效和状态标记，见[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。不认识的 Content Key 可跳过。
+回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。
 
-单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
+`loadPresentation(definitionIds)` 按本场可能出现的定义 ID 异步装配可选的 `ContentPresentation`，包括专属动画判断、瞬时事件、持续特效和状态标记。名单应包括后续波次、预置单位和召唤物。未登记的 ID 使用通用投影。见[沙盒名单](../../apps/sandbox/src/scenario.ts)和[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。
+
+单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?, contentPresentation?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
 ### 干员动作绑定
 
-构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，对应 `SpineBinding`。
+构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，内层条目为 `arkbattle-web/spine` 导出的 [SpineBinding](src/spine/bindings.ts)。
 
-`loadSpineResources` 仅解析索引。预加载该单位或首次创建模型时按需调用可选的 `SpineUnitResources.loadBinding()`。绑定与模型并行加载，等待期间保留行动提示。内置加载器复用在途请求和成功结果，单次绑定请求限时 10 秒，失败后下次加载可重试。
+`loadSpineResources` 仅解析索引。预加载该单位或首次创建模型时按需调用可选的 `SpineUnitResources.loadBinding()`。绑定与模型并行加载，等待期间每个角色最多保留最近 64 条待播提示。内置加载器复用在途请求和成功结果，单次绑定请求限时 10 秒，失败后下次加载可重试。
 
-`SpineUnitFrame.skillId` 指定技能，部署朝向决定方向变体。未配置绑定、加载失败或干员只提供旧版 `skillSlot` 时沿用素材清单。旧格式无法可靠区分持续姿态与单次攻击。原有 Stronghold 资源目录无需改动。
+`SpineUnitFrame.skillId` 指定技能，部署朝向选择方向变体。绑定内的 `clips` 保存片段名、循环标志和基础播速，`poses` 选择持续姿态，`animations` 选择事件演出，`transitions` 按来源和目标播放键选择过渡。形态内的切换规则优先，`null` 禁止切换。
 
-- 模式的 Idle 和 Attack 分别由模式配置与攻击能力指定。空的 `attack: {}` 表示该模式的攻击没有单独动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
-- [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的真实时点。攻击播速为默认皮肤配置速度除以当前段的时长因子，持续姿态使用自身速度。暂停、倍速和逐帧推进都跟随模拟时钟。引导结束与攻击重合时先播收尾，再从攻击已经经过的时间接入。
-- 模式表以角色预制体的模式名为键。技能的基础模式和确定的开技切换由生成器解析。替身、蓄力、飞行、返场及独立收尾由 Content 的 `currentMode` 提供。待机读取当前帧的模式，攻击读取起手事件中的模式，事件明确传入 `null` 时使用该技能的静态配置。
-- 非等价攻击分支按本轮的 `actionId` 或 `variant` 选择。黍 S3 按攻击与治疗分支播放，涤火杰西卡 S3 区分额外炮弹与常规射击。未登记的异构攻击组会令生成失败。已绑定的干员缺少对应分支时跳过该次动作，避免误播普通攻击。
-- 蕾缪安 S2 瞄准在匹配的 `ACTION_RELEASED` 收尾，命中等待仍由战斗处理。普通三段攻击的连续会话只控制是否省略起手。[父能力的施放结束动画](../../docs/research/cases/07-action-timing-and-animation.md)仍按单轮正常完成播放，可被下一轮覆盖。
-- 跳转时恢复持续阶段、仍在执行的攻击关联及释放前的攻击分支，旧的一次性提示不重播。伺夜 S3 由当前行动记录下一次选用的子能力，每次激活从 A 开始。随机攻击片段仍按播放次序轮换，跳转后重新计数，不消耗战斗随机数。
-- 精度边界包括默认皮肤以外的映射、缺少对应事件的混合施法子动作（如歌蕾蒂娅 S3 末段捕网），以及部署朝向与开技实际面向不同的情形。乌尔比安 S3 使用落地模式的待机和攻击，返程播放离场和回场。原生 `ulpia_respawn_in_place` 的正值条件尚未确认，落地过渡保留部署动作，暂不选择 ReStart A/B。
+[兼容层](src/spine/legacy.ts)将旧绑定的 `speeds` 和 `idleOnce` 转为片段配置，将旧 `transitions` 转为 `animations.events`。未配置绑定或加载失败时，播放器使用素材清单和从零开始的 `skillSlot`。旧数据无法还原全部原生播放键和切换规则。已有独立绑定时，仅提供槽位无法选择技能条目。
+
+- 空的 `attack: {}` 表示没有独立攻击动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
+- [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的时点。攻击播速为片段基础播速除以当前段的正时长因子。定时引导在截止前预留收尾时间，截止时可直接接首击。蕾缪安 S2 瞄准由匹配的释放提示结束。普通连续攻击在会话结束时收尾。
+- 专属模块用 `mode` 查询持续形态，用 `actionMode` 解释起手时的行动 ID 和变体。黍 S3 区分攻击与治疗。等价候选按攻击序号轮换，跳转后重新计数，不消耗战斗随机数。
+- 跳转时按快照恢复持续姿态、仍在执行的有目标攻击关联和可采样的引导，一次性提示不重播。默认皮肤以外的映射、缺少对应事件的混合施法子动作（如歌蕾蒂娅 S3 末段捕网）、部署朝向与实际面向的差异仍有精度限制。乌尔比安 S3 使用落地形态的待机和攻击，返程播放离场和回场。原生 `ulpia_respawn_in_place` 的正值条件尚未确认。
 
 仅更新绑定数据时需要本地 Windows 客户端资源目录、仓库中的原表及 Python 3.11 以上版本。在仓库根目录完成依赖安装后运行以下命令。
 
@@ -117,9 +121,9 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 [敌人动作表](../../assets/spine-bindings/enemies.json)采用同一套单单位加载流程。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
 
-- `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用第一模式。一次性过渡由 `MODE_TRANSITION` 驱动，跳转后直接恢复持续姿态。
-- `ATTACK_STARTED` 与 `ACTION_STARTED` 按事件携带的模式、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。
-- 墓碑沿用战斗抽取的近战能力。测试用动力装甲的两个等价攻击在战斗中没有抽签，表现按攻击顺序交替。模型缺少对应移动片段时回退到素材清单，缺模型时沿用占位显示。
+- `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用绑定的默认形态。专属模块将业务事件转换为一次性 `MODE_TRANSITION` 提示，跳转后直接恢复持续姿态。
+- `ATTACK_STARTED` 与 `ACTION_STARTED` 按投影得出的起手形态、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。
+- 墓碑沿用战斗抽取的近战能力。测试用动力装甲的两个等价攻击在战斗中没有抽签，表现按攻击顺序交替。当前姿态未绑定移动键时使用待机键，缺模型时沿用占位显示。
 
 更新绑定时在仓库根目录运行以下命令，资源要求与干员相同。
 

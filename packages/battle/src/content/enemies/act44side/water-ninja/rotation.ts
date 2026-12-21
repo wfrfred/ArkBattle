@@ -1,19 +1,37 @@
-import type { State as BattleState } from "../../../../core/battle/index.js";
+import {
+    defineContentEvent,
+    emitContentEvent,
+    type State as BattleState,
+} from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { disarm, forceDisarm, silenceableAction } from "../../../../core/effects/abnormal/index.js";
+import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import { allows } from "../../../../core/restriction.js";
 import * as action from "../../../../core/unit/capability/action/index.js";
 import * as locomotion from "../../../../core/unit/capability/locomotion/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { shiftable, unbalance } from "../../../../core/unit/capability/shifting/index.js";
-import { all, ref, removeHook, setHook, update } from "../../../../core/unit/index.js";
-import { reportTransition } from "../../../common/mode.js";
+import { all, ref, removeHook, setHook, update, type Unit } from "../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 import type { WaterNinja } from "./unit.js";
+
+export const rotationStarted = defineContentEvent<{ readonly host: Ref<WaterNinja> }>(
+    "water-ninja.rotation.started",
+);
+
+export const rotationEnded = defineContentEvent<{ readonly host: Ref<WaterNinja> }>(
+    "water-ninja.rotation.ended",
+);
+
+const rotationId = "water-ninja/rotation";
+
+export function isRotating(battle: BattleState, self: Unit) {
+    return hasEffectiveEffect(battle, ref(self), { id: rotationId });
+}
 
 const transition: effects.Definition<object, WaterNinja> = {
     id: "water-ninja/transition",
@@ -33,10 +51,10 @@ const transition: effects.Definition<object, WaterNinja> = {
         update(state, self.ref.host, locomotion.removeRestriction(self.definition.id)),
 };
 
-const animation = effects.composeEffect(transition, [disarm, forceDisarm]);
+const immobilized = effects.composeEffect(transition, [disarm, forceDisarm]);
 
-function animate(battle: BattleState, host: Ref<WaterNinja>, ticks: number) {
-    return effects.install(reportTransition(battle, host), host, animation, {
+function immobilize(battle: BattleState, host: Ref<WaterNinja>, ticks: number) {
+    return effects.install(battle, host, immobilized, {
         source: host,
         scopes: [],
         expiration: effects.duration(ticks),
@@ -93,7 +111,7 @@ interface Rotation {
 export function rotation(parameters: Parameters) {
     const { cooldownTicks, rotateTicks, protectTicks, intervalTicks } = parameters;
     const spin: effects.Definition<Rotation, WaterNinja> = {
-        id: "water-ninja/rotation",
+        id: rotationId,
         group: null,
         initialize: (battle) => ({ started: battle.tick, next: battle.tick + intervalTicks }),
         onEnable(battle, self) {
@@ -147,10 +165,10 @@ export function rotation(parameters: Parameters) {
                 return battle;
             }
 
-            // SwitchModeTrigger belongs to Default. Its cooldown resumes on return.
             battle = action.resetCooldown(battle, ref(owner.action.actions.get(start)!));
+            battle = emitContentEvent(battle, rotationEnded, { host });
 
-            return animate(battle, host, 15);
+            return immobilize(battle, host, 15);
         },
     };
     const trigger: action.Definition<object, object, WaterNinja> = {
@@ -170,7 +188,12 @@ export function rotation(parameters: Parameters) {
                 durable: true,
             }).state;
 
-            return animate(battle, host, 14);
+            const owner = host.get(battle);
+            if (owner?.lifecycle === "ACTIVE" && isRotating(battle, owner)) {
+                battle = emitContentEvent(battle, rotationStarted, { host });
+            }
+
+            return immobilize(battle, host, 14);
         },
         onTick: (battle, _host, self) => action.finish(battle, ref(self)),
     };
@@ -185,7 +208,7 @@ export function rotation(parameters: Parameters) {
             action.hasExecution(state, host, null) ||
             effects
                 .forHost(state, host)
-                .some((e) => e.definition === spin || e.definition === animation)
+                .some((e) => e.definition === spin || e.definition === immobilized)
         ) {
             return { state, value: [] };
         }
@@ -196,5 +219,5 @@ export function rotation(parameters: Parameters) {
         };
     }
 
-    return { start, select, spin };
+    return { start, select };
 }

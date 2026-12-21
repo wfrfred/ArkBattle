@@ -1,4 +1,4 @@
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
@@ -21,10 +21,10 @@ import { createPrepared } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { normalMeleeSlot } from "../../../../common/attack.js";
 import { createNormal, normalTiming, strike } from "../attack.js";
-import { reportTransition } from "../../../../../common/mode.js";
 import type { Journey, Pursuit } from "../card.js";
 import type { Parameters, S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
+import { returnStarted } from "./event.js";
 import { anchor, move, restore } from "./movement.js";
 import { advance, beginFlight, flightTicks, watch } from "./pursuit.js";
 
@@ -85,7 +85,9 @@ function returnHome(
         }).state;
     }
 
-    return reportTransition(battle, host, "RETURN");
+    return host.get(battle)?.lifecycle === "ACTIVE"
+        ? emitContentEvent(battle, returnStarted, { host })
+        : battle;
 }
 
 function resume(battle: State, host: Ref<Bellone>, self: skills.Activation<Pursuit>, skill: S3) {

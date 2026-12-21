@@ -1,4 +1,4 @@
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {
@@ -12,10 +12,10 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import { rank } from "../../../../../../core/unit/capability/classification/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hasVitality } from "../../../../../../core/unit/capability/vitality/index.js";
-import { reportTransition } from "../../../../../common/mode.js";
 import type { Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
+import { flightStarted } from "./event.js";
 import { move, select } from "./movement.js";
 
 export const flightTicks = 6;
@@ -118,7 +118,9 @@ export function beginFlight(
 
     battle = actions.cancelForUnit(battle, host, "MODE_CHANGED");
 
-    return reportTransition(battle, host, "FLIGHT");
+    return host.get(battle)?.lifecycle === "ACTIVE"
+        ? emitContentEvent(battle, flightStarted, { host })
+        : battle;
 }
 
 export function advance(

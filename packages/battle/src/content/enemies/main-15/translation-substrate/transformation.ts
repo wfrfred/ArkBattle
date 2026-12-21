@@ -34,6 +34,11 @@ interface State {
 }
 
 const id = "translation-substrate/form";
+const translationId = "translate";
+
+export function currentForm(self: action.ActionCapability) {
+    return (self.action.actions.get(translationId)!.state as State).form;
+}
 
 function addition(value: number) {
     return { id, group: null, value: [modifier({ addition: value })] };
@@ -46,7 +51,7 @@ export function transformation(parameters: Parameters) {
         CASTER: parameters.caster,
     };
     const change: action.Definition<State, { form: Form }, TranslationSubstrate> = {
-        id: "translate",
+        id: translationId,
         normalAttack: false,
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },

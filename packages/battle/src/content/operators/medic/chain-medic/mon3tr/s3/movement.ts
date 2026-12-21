@@ -3,7 +3,7 @@ import {
     supply,
     type DeployRequest,
 } from "../../../../../../core/battle/deployment/deck/card/index.js";
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import { applyAdjustment } from "../../../../../../core/battle/resource/hp/adjustment/index.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
 import { ref, type Ref } from "../../../../../../core/common/ref.js";
@@ -16,13 +16,19 @@ import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hpRatio, resolveMaxHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { add, remove, removing, setHook, update } from "../../../../../../core/unit/index.js";
-import { reportTransition } from "../../../../../common/mode.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
 import type { Parameters } from "../parameters.js";
 import { checkRange } from "../summons/card.js";
 import { initializeMarker } from "../summons/unit.js";
 import type { Mon3tr } from "../unit.js";
 import { journeyCard, pending, record, validTile, type Journey, type Meltdown } from "./card.js";
+import { assaultResumed, returnedHome } from "./event.js";
+
+export function isAssaulting(skill: skills.Skill) {
+    const { activation } = skill as skills.Skill<object, Meltdown>;
+
+    return activation?.lifecycle === "ACTIVE" && activation.state.journey != null;
+}
 
 function permits(battle: State, unit: Mon3tr, destination: TilePosition, home: boolean) {
     const card = unit.deployable.card!;
@@ -209,10 +215,15 @@ export function restore(battle: State, host: Ref<Mon3tr>, self: skills.Skill<obj
     }
 
     if (!saved.resume) {
-        battle = reportTransition(battle, host, "S3_Restore");
+        battle = emitContentEvent(battle, returnedHome, { host });
 
         return checkRange(battle, host);
     }
 
-    return reportTransition(skills.resume(battle, ref(self), saved.resume).state, host);
+    battle = skills.resume(battle, ref(self), saved.resume).state;
+    const restored = host.get(battle);
+
+    return restored?.lifecycle === "ACTIVE" && isAssaulting(restored.skill)
+        ? emitContentEvent(battle, assaultResumed, { host })
+        : battle;
 }

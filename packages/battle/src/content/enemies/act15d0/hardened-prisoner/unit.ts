@@ -7,12 +7,10 @@ import type { Shiftable } from "../../../../core/unit/capability/shifting/index.
 import { setContribution } from "../../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
-import { createBlockerAttack } from "../../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
-import { confinement, confinementMode, libertyAttack } from "../../mechanics/confinement.js";
+import { confinement, createPrisonerAttack, libertyAttack } from "../../mechanics/confinement.js";
 import type { Parameters } from "./parameters.js";
 
 export type HardenedPrisoner = Enemy &
@@ -25,7 +23,7 @@ export type HardenedPrisoner = Enemy &
 export type Definition = HardenedPrisoner["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
+    const attack = createPrisonerAttack({
         durationTicks: 30,
         releaseTicks: 15,
         maxScale: 1.1,
@@ -47,7 +45,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<HardenedPrisoner>(confinementMode),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

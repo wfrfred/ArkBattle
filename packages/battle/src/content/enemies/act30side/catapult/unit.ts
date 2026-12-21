@@ -7,7 +7,6 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
-import { mode } from "../../../common/mode.js";
 import { actionAttributes } from "../../../common/capabilities.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
@@ -35,9 +34,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<Catapult>((_battle, self) =>
-            self.action.actions.get(attack)!.state.thrown ? "Normal" : "Default",
-        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry),

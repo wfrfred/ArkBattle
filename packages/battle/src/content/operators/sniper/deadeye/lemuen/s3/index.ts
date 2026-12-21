@@ -20,7 +20,14 @@ interface Salvo {
 }
 
 const empty: Salvo = { closing: false, marks: [], visited: [] };
-const restriction = "lemuen/s3-closing";
+
+export const closingId = "lemuen/s3-closing";
+
+export function isClosing(self: Lemuen) {
+    const state = self.action.actions.get(closingId)?.state;
+
+    return state !== undefined && "closing" in state && state.closing === true;
+}
 
 function choose(battle: BattleState, source: Lemuen, visited: readonly Ref<Target>[]) {
     const targets = available(battle, source);
@@ -38,7 +45,7 @@ export function createS3(skill: Skill, normal: Normal) {
     const opening = startup.create("lemuen/s3-opening", 8);
     const fire = bombardment(skill);
     const closing = timed.create<Salvo, object, Lemuen, "FIRE">({
-        id: restriction,
+        id: closingId,
         normalAttack: true,
         applyWay: "NONE",
         period: { type: "FIXED", ticks: 0 },
@@ -68,7 +75,7 @@ export function createS3(skill: Skill, normal: Normal) {
             battle = update(
                 battle,
                 host,
-                skills.removeRestriction("activationRestrictions", restriction),
+                skills.removeRestriction("activationRestrictions", closingId),
             );
             const unit = host.get(battle);
 
@@ -180,7 +187,7 @@ export function createS3(skill: Skill, normal: Normal) {
                     battle,
                     host,
                     skills.setRestriction("activationRestrictions", {
-                        id: restriction,
+                        id: closingId,
                         group: null,
                         value: { allows: () => false },
                     }),
@@ -190,12 +197,12 @@ export function createS3(skill: Skill, normal: Normal) {
     };
 
     function select(battle: BattleState, self: Lemuen) {
-        if (self.action.actions.get(closing)!.state.closing) {
+        if (isClosing(self)) {
             return { state: battle, value: [closing.id] };
         }
 
         return { state: battle, value: self.skill.activation ? [lock.id] : null };
     }
 
-    return { definition, actions: [opening, lock, closing], closing, select };
+    return { definition, actions: [opening, lock, closing], select };
 }

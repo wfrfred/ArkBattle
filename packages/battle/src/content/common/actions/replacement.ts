@@ -116,7 +116,7 @@ export function create<
                 state: battle,
                 value: {
                     ...prepared.value,
-                    ...(activation !== null && { variant: skill.id }),
+                    ...(activation !== null && { variant: prepared.value.variant ?? skill.id }),
                     data: { ...prepared.value.data, activation },
                 },
             };

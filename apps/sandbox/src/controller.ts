@@ -31,12 +31,10 @@ import {
     projectRangeTiles,
     BattleProjection,
     unitKeyForId,
-    type ContentPresentation,
     type PlaybackSpeed,
 } from "arkbattle-web/integration";
 import { SpineUnitRenderer, type SpinePreload } from "arkbattle-web/spine";
 import { FxRenderer } from "arkbattle-web/fx";
-import { contentPresentation } from "./content-presentation.js";
 import type { SandboxScenario } from "./scenario.js";
 import {
     hasAlliedSkill,
@@ -111,8 +109,7 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
 export class SandboxController {
     private readonly runner: BattleRunner;
     private readonly presentation = new BoardPresentation();
-    private readonly content: ContentPresentation;
-    private readonly projection: BattleProjection;
+    private projection: BattleProjection;
     private scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
@@ -121,6 +118,7 @@ export class SandboxController {
     private loading: Promise<unknown> | null = null;
     private rafId = 0;
     private lastRevision: number;
+    private animationRevision = 0;
     private snapshotCache: {
         prevState: BattleState;
         prevSnapshot: BoardSnapshot;
@@ -140,22 +138,17 @@ export class SandboxController {
     private issue = "";
     private routePreview: readonly TileCoord[] = [];
 
-    constructor(
-        scenario: SandboxScenario,
-        onUiChange: (snapshot: UiSnapshot) => void,
-        content: ContentPresentation = contentPresentation,
-    ) {
+    constructor(scenario: SandboxScenario, onUiChange: (snapshot: UiSnapshot) => void) {
         this.scenario = scenario;
         this.onUiChange = onUiChange;
-        this.content = content;
         this.runner = new BattleRunner(scenario.createInitialState(), (battle) =>
             this.scenario.options.manual ? [] : manualSkillRequests(battle),
         );
         this.runner.setPaused(true);
         this.projection = new BattleProjection(
             this.runner.currentState(),
-            (id, skill) => this.scenario.resolveSpineSkillSlot?.(id, skill) ?? null,
-            this.content,
+            scenario.resolveSpineSkillSlot,
+            scenario.presentation,
         );
         this.lastRevision = this.runner.timelineRevision();
         this.prepareBoard(false);
@@ -313,7 +306,7 @@ export class SandboxController {
             resourceBaseUrl: "/__arkbattle-fx/",
             ticksPerSecond: TICKS_PER_SECOND,
         });
-        this.projection.reset(this.runner.currentState());
+        this.resetProjection(this.runner.currentState());
         const stage = new BoardStage({
             container,
             handlers: this.buildInteractionHandlers(),
@@ -349,7 +342,10 @@ export class SandboxController {
                 alpha,
                 this.buildOverlay(currState),
             );
-            spineRenderer.setFrame(this.projection.spineFrame(prevState, alpha));
+            spineRenderer.setFrame({
+                ...this.projection.spineFrame(prevState, alpha),
+                revision: this.animationRevision,
+            });
             const ref = this.draggingCard?.cardRef ?? this.pendingDirection?.cardRef;
             const definition = ref?.get(currState)?.unitDefinition;
             const formation = this.planning() ? this.formation : [];
@@ -364,7 +360,7 @@ export class SandboxController {
                     formation,
                     this.scenario.resolveLabel,
                     definition ? { definition, direction } : null,
-                    this.content,
+                    this.scenario.presentation,
                 ),
                 dt,
             );
@@ -458,10 +454,7 @@ export class SandboxController {
             try {
                 const initial = deployFormation(this.currentState(), this.formation);
                 this.runner.reset(initial);
-                this.presentation.reset();
-                this.lastRevision = this.runner.timelineRevision();
-                this.projection.reset(initial);
-                this.snapshotCache = null;
+                this.resetProjection(initial);
             } catch (error) {
                 this.issue = error instanceof Error ? error.message : String(error);
                 this.emitUi();
@@ -501,17 +494,31 @@ export class SandboxController {
         this.selectedUnitKey = null;
         this.clearPlacement();
         this.runner.seek(index);
-        this.presentation.reset();
-        this.projection.reset(this.runner.currentState());
-        this.lastRevision = this.runner.timelineRevision();
+        this.resetProjection(this.runner.currentState());
         this.emitUi();
+    }
+
+    private resetProjection(initial: BattleState, scenario = this.scenario): void {
+        // The renderer outlives each projection and needs a distinct revision even on a same-tick seek.
+        this.animationRevision++;
+        this.lastRevision = this.runner.timelineRevision();
+        this.presentation.reset();
+        this.snapshotCache = null;
+        if (scenario === this.scenario) {
+            this.projection.reset(initial);
+        } else {
+            this.projection = new BattleProjection(
+                initial,
+                scenario.resolveSpineSkillSlot,
+                scenario.presentation,
+            );
+        }
     }
 
     reset(scenario = this.scenario): void {
         const initial = scenario.createInitialState();
         const keep =
             scenario.plan.map.id === this.scenario.plan.map.id && !this.scenario.options.manual;
-        this.scenario = scenario;
         this.hoveredTile = null;
         this.hoveredUnitKey = null;
         this.started = false;
@@ -520,10 +527,8 @@ export class SandboxController {
         this.clearPlacement();
         this.runner.reset(initial);
         this.runner.setPaused(true);
-        this.presentation.reset();
-        this.projection.reset(initial);
-        this.lastRevision = this.runner.timelineRevision();
-        this.snapshotCache = null;
+        this.resetProjection(initial, scenario);
+        this.scenario = scenario;
         this.prepareBoard(keep);
         this.preload();
         this.emitUi();
@@ -627,14 +632,11 @@ export class SandboxController {
     private ingestStepped(anchor: BattleState, stepped: readonly BattleState[]): void {
         const revision = this.runner.timelineRevision();
         if (revision !== this.lastRevision) {
-            this.lastRevision = revision;
-            this.presentation.reset();
             // Reset at the pre-step anchor, not at the newly produced state:
             // the first tick on the new branch still has real animation cues.
-            this.projection.reset(anchor);
+            this.resetProjection(anchor);
             // Clear stale selection whenever the timeline jumps or forks so reused IDs never bind wrongly.
             this.selectedUnitKey = null;
-            this.snapshotCache = null;
         }
 
         for (const state of stepped) {

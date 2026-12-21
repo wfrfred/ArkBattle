@@ -65,6 +65,10 @@ export const melee = createPrepared<Mode, object, Host>({
     output: meleeOutput("PHYSICAL"),
 });
 
+export function isIgnited(self: actions.ActionCapability) {
+    return self.action.actions.get(melee)!.state.ignite;
+}
+
 export function ranged(radius: number) {
     return create<Host>({
         id: "ranged-attack",

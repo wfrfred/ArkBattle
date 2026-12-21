@@ -76,6 +76,14 @@ function insert(context: route.Context, position: TilePosition) {
     return route.reassign(route.ref(context), { ...plan, checkpoints }, index);
 }
 
+const actionId = "Rush";
+
+export function isReborn(self: actions.ActionCapability) {
+    const state = self.action.actions.get(actionId)!.state;
+
+    return "reborn" in state && state.reborn === true;
+}
+
 const rushId = "the-avenger/rush";
 
 export function isRushing(battle: BattleState, self: Unit) {
@@ -107,7 +115,7 @@ function rushing(
             const owner = self.ref.host.get(battle);
 
             return owner?.lifecycle === "ACTIVE"
-                ? actions.resetCooldown(battle, ref(owner.action.actions.get("Rush")!))
+                ? actions.resetCooldown(battle, ref(owner.action.actions.get(actionId)!))
                 : battle;
         },
     };
@@ -126,7 +134,7 @@ export function createRush({
     const mode = rushing(speedBonus);
 
     return {
-        id: "Rush",
+        id: actionId,
         normalAttack: false,
         applyWay: "NONE",
         period: { type: "TIME_RATE", mode: "DELTA", ticks: cooldownTicks },
@@ -139,9 +147,10 @@ export function createRush({
             return { state, value: select(state, host.get(state)!, radius) };
         },
         onStart(battle, host, self, action) {
-            battle = reportAction(battle, self);
+            const { reborn } = action.get(battle)!.state;
+            battle = reportAction(battle, self, 1, reborn ? "STUN_IMMUNE" : null);
 
-            if (!action.get(battle)!.state.reborn) {
+            if (!reborn) {
                 return battle;
             }
 

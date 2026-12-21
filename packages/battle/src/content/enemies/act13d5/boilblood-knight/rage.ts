@@ -23,6 +23,18 @@ import type { Parameters } from "./parameters.js";
 
 type Knight = Unit & actions.ActionCapability & offense.Offense;
 
+const enraged: effects.Definition<object, Unit> = {
+    id: "boilblood-knight/rage",
+    group: null,
+    initialize: () => ({}),
+};
+
+export function isRaging(battle: BattleState, self: Unit) {
+    return effects
+        .forHost(battle, ref(self))
+        .some((effect) => effect.definition === enraged && effect.lifecycle === "ACTIVE");
+}
+
 export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
     const id = "boilblood-knight/enhance";
     const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
@@ -122,11 +134,6 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
             targeting.inCategories(["DEFAULT"])(target) &&
             targeting.inLayers(["GROUND", "AIR"])(target),
     );
-    const mode: effects.Definition<object, Unit> = {
-        id: "boilblood-knight/rage",
-        group: null,
-        initialize: () => ({}),
-    };
     const hooks = Hooks.empty()
         .set(entered, {
             id: aura.id,
@@ -148,7 +155,7 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
             },
         })
         .set(actions.beforeRelease, {
-            id: mode.id,
+            id: enraged.id,
             priority: 0,
             invoke(battle, { source }) {
                 const full = effects
@@ -161,9 +168,8 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
                             effects.stacks(e) === threshold,
                     );
                 if (full) {
-                    // Rage 与 Default 的 Combat 同时序同伤害，切换模式沿用同一攻击时钟。
-                    battle = update(battle, source, removeHook(actions.beforeRelease, mode.id));
-                    battle = effects.install(battle, source, mode, {
+                    battle = update(battle, source, removeHook(actions.beforeRelease, enraged.id));
+                    battle = effects.install(battle, source, enraged, {
                         source,
                         scopes: [],
                         expiration: { type: "INFINITE" },
@@ -177,11 +183,5 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
             },
         });
 
-    function isRaging(battle: BattleState, self: Unit) {
-        return effects
-            .forHost(battle, ref(self))
-            .some((effect) => effect.definition === mode && effect.lifecycle === "ACTIVE");
-    }
-
-    return { attack, hooks, isRaging };
+    return { attack, hooks };
 }

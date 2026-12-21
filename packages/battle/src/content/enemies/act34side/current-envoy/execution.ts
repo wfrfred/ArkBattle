@@ -43,12 +43,18 @@ function findShell(battle: BattleState, self: CurrentEnvoy, radius: number) {
     return topK(candidates, 1, hatred(battle))[0];
 }
 
+const enhancedId = "current-envoy/enhanced";
+
+export function isEnhanced(battle: BattleState, self: Unit) {
+    return hasEffectiveEffect(battle, ref(self), { id: enhancedId });
+}
+
 function enhanced({
     maxHpBonus,
     attackBonus,
 }: Parameters): effects.Definition<object, CurrentEnvoy> {
     return {
-        id: "current-envoy/enhanced",
+        id: enhancedId,
         group: null,
         initialize: () => ({}),
         onEnable(battle, self) {
@@ -182,5 +188,5 @@ export function execution(parameters: Parameters, attack: string) {
         return { state: battle, value: actions.hasExecution(battle, host, null) ? [] : [attack] };
     };
 
-    return { cast, select, enhanced: mode };
+    return { cast, select };
 }

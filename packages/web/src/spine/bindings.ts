@@ -1,68 +1,81 @@
 import type { ActionStartCue } from "./frame.js";
 import type { FacingDirection } from "../scene/index.js";
 
-export interface AttackBinding {
-    readonly channel?: boolean;
-    readonly endOnRelease?: boolean;
-    readonly begin?: string;
-    readonly body?: string;
-    readonly end?: string;
+export type AnimKey = string;
+
+export interface Clip {
+    readonly name: string;
+    readonly loop: boolean;
+    readonly speed: number;
 }
 
-type Strike = AttackBinding | { readonly variants: readonly AttackBinding[] };
+export type TransitionTable = Readonly<Record<AnimKey, Readonly<Record<AnimKey, AnimKey | null>>>>;
 
+export interface Sequence {
+    readonly begin?: AnimKey;
+    readonly body?: AnimKey;
+    readonly end?: AnimKey;
+}
+
+export interface AttackBinding extends Sequence {
+    readonly channel?: Sequence;
+}
+
+export type Strike = AttackBinding | { readonly variants: readonly AttackBinding[] };
 type Attack =
     | Strike
     | { readonly byVariant: Readonly<Record<string, AttackBinding>> }
     | { readonly byAction: Readonly<Record<string, AttackBinding>> };
 
-interface Mode {
-    readonly begin?: string;
-    readonly transition?: string;
-    readonly attack?: Attack;
-    readonly idleOnce?: boolean;
-    readonly idle?: string;
-    readonly move?: string;
-    readonly stun?: string;
-    readonly die?: string;
+export interface Pose {
+    readonly idle?: AnimKey;
+    readonly move?: AnimKey;
+    readonly stun?: AnimKey;
+    readonly die?: AnimKey;
 }
 
-interface Skill {
-    readonly base?: string;
-    readonly mode?: string;
-    readonly begin?: string;
-    readonly channel?: {
-        readonly begin?: string;
-        readonly body?: string;
-        readonly end?: string;
-    };
+export interface ModeAnimations {
+    readonly begin?: AnimKey;
+    readonly transition?: AnimKey;
+    readonly attack?: Attack;
+    readonly actions?: Readonly<Record<string, Strike>>;
+    readonly variants?: Readonly<Record<string, Strike>>;
+    readonly transitions?: TransitionTable;
+}
+
+export interface SkillAnimations {
+    readonly begin?: AnimKey;
+    readonly channel?: Sequence;
     readonly cast?: readonly AttackBinding[];
     readonly attack?: Strike;
     readonly attackByMode?: Readonly<Record<string, Strike>>;
 }
 
-type Directional<T> = T & { readonly down?: T; readonly up?: T };
-
-interface Operator {
-    readonly transitions?: Readonly<Record<string, string>>;
-    readonly modes: Readonly<Record<string, Directional<Mode>>>;
-    readonly skills: Readonly<Record<string, Directional<Skill>>>;
-    readonly speeds?: Readonly<Record<string, number>>;
+export interface SkillPose {
+    readonly base?: string;
+    readonly active?: string;
 }
 
-interface EnemyMode extends Mode {
-    readonly actions?: Readonly<Record<string, Strike>>;
-    readonly variants?: Readonly<Record<string, Strike>>;
+export type Directional<T> = T & { readonly down?: T; readonly up?: T };
+type Table<T> = Readonly<Record<string, Directional<T>>>;
+
+export interface SpineBinding {
+    readonly clips: Readonly<Record<AnimKey, Clip>>;
+    readonly poses: {
+        readonly default?: string;
+        readonly modes: Table<Pose>;
+        readonly skills?: Table<SkillPose>;
+    };
+    readonly animations: {
+        readonly modes: Table<ModeAnimations>;
+        readonly skills?: Table<SkillAnimations>;
+        readonly events?: Readonly<Record<string, AnimKey>>;
+        readonly deploy?: AnimKey;
+    };
+    readonly transitions: TransitionTable;
 }
 
-interface Enemy {
-    readonly modes: readonly (Directional<EnemyMode> & { readonly name: string })[];
-    readonly speeds?: Readonly<Record<string, number>>;
-}
-
-export type SpineBinding = { readonly operator: Operator } | { readonly enemy: Enemy };
-
-function facing<T>(
+export function facing<T>(
     value: Directional<T> | undefined,
     direction: FacingDirection | null,
 ): T | undefined {
@@ -75,106 +88,69 @@ function facing<T>(
     return value;
 }
 
-function enemyMode(
-    enemy: Enemy,
-    name: string | null | undefined,
-    direction: FacingDirection | null,
-) {
-    const selected = name == null ? enemy.modes[0] : enemy.modes.find((mode) => mode.name === name);
-    return facing<EnemyMode>(selected, direction);
-}
+export class UnitBindings {
+    readonly skill: SkillAnimations | undefined;
+    private readonly skillPose: SkillPose | undefined;
 
-function operatorMode(
-    operator: Operator,
-    name: string | null | undefined,
-    direction: FacingDirection | null,
-) {
-    return name == null ? undefined : facing<Mode>(operator.modes[name], direction);
-}
-
-export function resolveBindings(
-    binding: SpineBinding | undefined,
-    skillId: string | null | undefined,
-    direction: FacingDirection | null,
-    mode?: string | null,
-) {
-    if (!binding) {
-        return undefined;
-    }
-    if ("enemy" in binding) {
-        const { enemy } = binding;
-        const base = enemyMode(enemy, mode, direction);
-        return {
-            base,
-            active: base,
-            skill: undefined,
-            speeds: enemy.speeds,
-            enemy,
-            operator: undefined,
-            current: undefined,
-            mode,
-            direction,
-        };
-    }
-    const { operator } = binding;
-    if (skillId === undefined || (skillId && !operator.skills[skillId])) {
-        return undefined;
-    }
-    const skill = facing<Skill>(skillId ? operator.skills[skillId] : undefined, direction);
-    const base = operatorMode(operator, skill?.base ?? "Default", direction);
-    const active = operatorMode(operator, skill?.mode, direction) ?? base;
-    const current = operatorMode(operator, mode, direction);
-
-    return {
-        base,
-        active,
-        current,
-        skill,
-        speeds: operator.speeds,
-        operator,
-        enemy: undefined,
-        mode,
-        direction,
-    };
-}
-
-type Bindings = NonNullable<ReturnType<typeof resolveBindings>>;
-
-export function transition(binding: Bindings, mode: string): string | undefined {
-    if (binding.enemy) {
-        return enemyMode(binding.enemy, mode, binding.direction)?.transition;
-    }
-    return (
-        binding.operator.transitions?.[mode] ??
-        operatorMode(binding.operator, mode, binding.direction)?.transition
-    );
-}
-
-export function resolveAction(
-    binding: Bindings,
-    active: boolean,
-    cue: ActionStartCue,
-): Strike | undefined {
-    const name = cue.mode === undefined ? binding.mode : cue.mode;
-    if (binding.enemy) {
-        const mode = enemyMode(binding.enemy, name, binding.direction);
-        if (cue.variant != null) {
-            return mode?.variants?.[cue.variant];
+    constructor(
+        readonly table: SpineBinding,
+        private readonly direction: FacingDirection | null,
+        skillId: string | null,
+    ) {
+        if (skillId !== null) {
+            this.skill = facing<SkillAnimations>(table.animations.skills?.[skillId], direction);
+            this.skillPose = facing<SkillPose>(table.poses.skills?.[skillId], direction);
         }
-        return cue.actionId === undefined ? undefined : mode?.actions?.[cue.actionId];
     }
-    const skill = active ? binding.skill : undefined;
-    const current = operatorMode(binding.operator, name, binding.direction);
-    const attack =
-        (name != null ? skill?.attackByMode?.[name] : undefined) ??
-        current?.attack ??
-        skill?.attack ??
-        (active ? binding.active : binding.base)?.attack;
-    if (attack && "byAction" in attack) {
-        return cue.actionId === undefined ? undefined : attack.byAction[cue.actionId];
+
+    mode(active: boolean, override?: string | null): string {
+        return (
+            override ??
+            (active ? this.skillPose?.active : undefined) ??
+            this.skillPose?.base ??
+            this.table.poses.default ??
+            "Default"
+        );
     }
-    if (attack && "byVariant" in attack) {
-        return cue.variant == null ? undefined : attack.byVariant[cue.variant];
+
+    pose(mode: string): Pose | undefined {
+        return facing<Pose>(this.table.poses.modes[mode], this.direction);
     }
-    return attack;
+
+    animations(mode: string): ModeAnimations | undefined {
+        return facing<ModeAnimations>(this.table.animations.modes[mode], this.direction);
+    }
+
+    action(
+        mode: string,
+        active: boolean,
+        { actionId: id, variant, normalAttack }: ActionStartCue,
+    ): Strike | undefined {
+        const skill = active ? this.skill : undefined;
+        const group = this.animations(mode);
+        if (variant && group?.variants?.[variant]) {
+            return group.variants[variant];
+        }
+        if (id && group?.actions?.[id]) {
+            return group.actions[id];
+        }
+        const explicit = skill?.attackByMode?.[mode] ?? skill?.attack;
+        if (explicit) {
+            return explicit;
+        }
+        if (normalAttack === false && (skill?.cast || skill?.channel)) {
+            return undefined;
+        }
+        const attack = group?.attack;
+        if (!attack) {
+            return undefined;
+        }
+        if ("byAction" in attack) {
+            return id ? attack.byAction[id] : undefined;
+        }
+        if ("byVariant" in attack) {
+            return variant ? attack.byVariant[variant] : undefined;
+        }
+        return attack;
+    }
 }

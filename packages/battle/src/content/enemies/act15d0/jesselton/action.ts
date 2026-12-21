@@ -106,6 +106,7 @@ function behavior(
                     targets: targets(battle, self, p, enhanced),
                     timing: timing(killer, enhanced),
                     hitType: killer ? "PHYSICAL" : "ARTS",
+                    ...(!enhanced && { variant: killer ? "MELEE" : "RANGED" }),
                     data: { killer },
                 },
             };

@@ -4,7 +4,6 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
@@ -21,11 +20,10 @@ export type BoilbloodKnight = Enemy &
 export type Definition = BoilbloodKnight["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const { attack, hooks, isRaging } = rage(parameters);
+    const { attack, hooks } = rage(parameters);
 
     return {
         ...baseUnit(parameters),
-        ...mode<BoilbloodKnight>((battle, self) => (isRaging(battle, self) ? "Rage" : "Default")),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

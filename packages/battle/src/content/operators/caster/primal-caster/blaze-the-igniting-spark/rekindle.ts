@@ -68,12 +68,10 @@ interface Recovery {
 
 type Form = effects.Effect<Recovery, Host>;
 
-export function rebornMode(battle: State, self: Unit) {
+export function isRekindled(battle: State, self: Unit) {
     const form = effects.forHost(battle, ref(self)).find((e): e is Form => e.definition.id === id);
 
-    return form?.lifecycle === "ACTIVE" && battle.tick >= form.state.enteredAt + enterTicks
-        ? "Reborn"
-        : null;
+    return form?.lifecycle === "ACTIVE" && battle.tick >= form.state.enteredAt + enterTicks;
 }
 
 function protect(battle: State, self: Form, ticks: number) {

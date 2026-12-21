@@ -9,7 +9,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import {
     faceRouteOnEntry,
     initialCooldown,
@@ -32,9 +31,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<EnemyW>((_battle, self) =>
-            self.action.actions.get(skill)!.state.triple ? "T1" : "Default",
-        ),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

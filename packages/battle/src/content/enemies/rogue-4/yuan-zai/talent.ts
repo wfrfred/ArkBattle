@@ -55,9 +55,20 @@ interface Watch {
     readonly showAt: number | null;
 }
 
+const directionId = "yuan-zai/direction";
+
+export function walkingBackwards(battle: BattleState, self: Unit) {
+    return effects
+        .forHost(battle, ref(self))
+        .some(
+            (effect) =>
+                effect.definition.id === directionId && (effect.state as Watch).showAt !== null,
+        );
+}
+
 export function directionListener(intervalTicks: number) {
     const listener: effects.Definition<Watch, Host> = {
-        id: "yuan-zai/direction",
+        id: directionId,
         group: null,
         initialize: (battle) => ({ checkAt: battle.tick + 9, showAt: null }),
         onTick(battle, self) {
@@ -110,7 +121,7 @@ export function directionListener(intervalTicks: number) {
         },
     };
 
-    const hooks = Hooks.empty().set(entered, {
+    return Hooks.empty().set(entered, {
         id: listener.id,
         priority: 0,
         invoke(battle, self) {
@@ -129,16 +140,6 @@ export function directionListener(intervalTicks: number) {
             return { state: battle, value: undefined };
         },
     });
-
-    function walkingBackwards(battle: BattleState, self: Unit) {
-        return effects.forHost(battle, ref(self)).some((effect) => {
-            const watch = effects.get(battle, ref(effect), listener);
-
-            return watch !== undefined && watch.state.showAt !== null;
-        });
-    }
-
-    return { hooks, walkingBackwards };
 }
 
 function hasActionHost(self: Unit): self is Host {

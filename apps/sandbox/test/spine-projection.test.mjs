@@ -37,7 +37,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const initial = runner.currentState();
-    const projection = new BattleProjection(initial, scenario.resolveSpineSkillSlot);
+    const projection = new BattleProjection(initial, scenario.resolveSpineSkillSlot, scenario.presentation);
     assert.deepEqual(
         projection.spineFrame(initial, 1).cues,
         [],
@@ -93,14 +93,14 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     const eventTime = next.tick / TICKS_PER_SECOND;
     const startup = { host: operator.ref };
     const execution = { host: operator.ref };
-    const activation = { host: operator.ref };
+    const activation = { host: operator.ref, get: () => undefined };
     const { position } = operator;
     const tick = next.tick;
     const skillId = operator.skill.definition.id;
     let events = emitContentEvent({ ...next, events: [] }, skillStartupStarted, { execution: startup });
     events = { ...events, events: [...events.events, { type: "SKILL_ACTIVATED", activation, skillId, position, tick }] };
     events = emitContentEvent(events, skillStartupEnded, { execution: startup });
-    const action = { actionId: "attack", mode: null, variant: null };
+    const action = { actionId: "attack", variant: null };
     events = emitContentEvent(events, attackStarted, {
         ...action,
         execution,
@@ -118,8 +118,10 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
     ] };
     events = units.remove(events, operator.ref, { reason: "DEATH", killer: null });
     assert.ok(projection.ingest(events).some(event => event.tone === "SKILL"));
-    assert.deepEqual(
-        projection.spineFrame(deployed, 0.5).cues,
+    const cues = projection.spineFrame(deployed, 0.5).cues;
+    assert.equal(cues.length, 8);
+    assert.partialDeepStrictEqual(
+        cues,
         [
             { type: "SKILL_STARTUP_STARTED" },
             { type: "SKILL_ACTIVATED" },
@@ -144,7 +146,7 @@ test("Spine projection maps the equipped native skill slot without ID heuristics
 test("Spine projection follows simulation time, catch-up movement and attack cues instead of render time", async () => {
     const scenario = await createSandboxScenario({ ...sandboxOptions, squad: ["char_208_melan"] });
     const runner = new BattleRunner(scenario.createInitialState());
-    const projection = new BattleProjection(runner.currentState(), scenario.resolveSpineSkillSlot);
+    const projection = new BattleProjection(runner.currentState(), scenario.resolveSpineSkillSlot, scenario.presentation);
     const anchor = runner.currentState();
     runner.enqueue({
         type: "DEPLOY_UNIT",

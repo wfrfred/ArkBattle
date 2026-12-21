@@ -22,6 +22,10 @@ interface Mode {
 const doubleStrike = consecutive(normalTiming, 2);
 const tripleStrike = consecutive(normalTiming, 3);
 
+export function isCharged(skill: skills.Skill) {
+    return "charged" in skill.state && skill.state.charged === true;
+}
+
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     const reach = expandedReach(skill.range);
 
@@ -33,13 +37,12 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             hasTarget: hasMeleeTarget,
             prepare(battle, host) {
                 const self = host.get(battle)!;
-                const { state } = self.skill;
-                const charged =
-                    self.skill.definition === definition &&
-                    "charged" in state &&
-                    state.charged === true;
+                const charged = self.skill.definition === definition && isCharged(self.skill);
+                const strike = prepareStrike(battle, self, charged ? tripleStrike : doubleStrike);
 
-                return prepareStrike(battle, self, charged ? tripleStrike : doubleStrike);
+                return charged
+                    ? { state: battle, value: { ...strike.value, variant: "CHARGED" } }
+                    : strike;
             },
             onStart: faceTarget,
             output: (battle, host, self) => reselectAndStrike(battle, host, self, 1, skill.scale),

@@ -3,7 +3,6 @@ import { Hooks } from "../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createDirect, createNormal } from "./attack.js";
@@ -11,7 +10,7 @@ import { createField } from "./field.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
-import { closingId, createS3 } from "./s3.js";
+import { createS3 } from "./s3.js";
 
 export type Eyjafjalla = Operator & ActionCapability<Eyjafjalla> & SkillCapability<Eyjafjalla>;
 
@@ -85,9 +84,6 @@ export function create(parameters: Parameters): Eyjafjalla["definition"] {
 
     return {
         ...baseUnit(operatorId, { base: "MEDIC", sub: "WANDERING_MEDIC" }, parameters),
-        ...mode<Eyjafjalla>((_battle, self) =>
-            self.action.actions.get(closingId)?.execution != null ? "S3_End" : null,
-        ),
         hooks: Hooks.empty(),
         action,
         skill:

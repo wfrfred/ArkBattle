@@ -55,6 +55,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             state: battle,
             value: {
                 timing: charged ? chargedTiming : normalTiming,
+                ...(charged && { variant: "CHARGED" }),
                 hitType: "PHYSICAL",
                 targets: melee(battle, source, resolveRange(source), 1),
                 data: { charged },

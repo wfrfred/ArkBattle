@@ -1,4 +1,8 @@
-import type { State as BattleState } from "../../../../core/battle/index.js";
+import {
+    defineContentEvent,
+    emitContentEvent,
+    type State as BattleState,
+} from "../../../../core/battle/index.js";
 import * as ep from "../../../../core/battle/resource/ep/damage/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
@@ -33,8 +37,15 @@ import {
     update,
     type Unit,
 } from "../../../../core/unit/index.js";
-import { reportTransition } from "../../../common/mode.js";
 import type { Parameters } from "./parameters.js";
+
+export const parasiteAttached = defineContentEvent<{ readonly source: Ref<Unit> }>(
+    "simulated-parasite.attached",
+);
+
+export const parasiteReborn = defineContentEvent<{ readonly host: Ref<Unit> }>(
+    "simulated-parasite.reborn",
+);
 
 const cross = fromTiles(
     [
@@ -80,16 +91,22 @@ const reborn: Definition<object, Unit & locomotion.Locomotion> = {
     id: "simulated-parasite/reborn",
     group: null,
     initialize: () => ({}),
-    onEnable: (battle, self) =>
-        update(
-            reportTransition(battle, self.ref.host),
-            self.ref.host,
+    onEnable(battle, self) {
+        const host = self.ref.host;
+        if (host.get(battle)?.lifecycle === "ACTIVE") {
+            battle = emitContentEvent(battle, parasiteReborn, { host });
+        }
+
+        return update(
+            battle,
+            host,
             locomotion.setRestriction({
                 id: `@effect/${self.id}/reborn`,
                 group: null,
                 value: { allows: () => false },
             }),
-        ),
+        );
+    },
     onDisable: (battle, self) =>
         update(battle, self.ref.host, locomotion.removeRestriction(`@effect/${self.id}/reborn`)),
 };
@@ -139,7 +156,10 @@ function attachment(
                 return battle;
             }
 
-            battle = reportTransition(battle, source);
+            if (source.get(battle)?.lifecycle === "ACTIVE") {
+                battle = emitContentEvent(battle, parasiteAttached, { source });
+            }
+
             const id = `@effect/${self.id}/parasite`;
 
             return update(

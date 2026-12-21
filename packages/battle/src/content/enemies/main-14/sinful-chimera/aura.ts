@@ -1,8 +1,10 @@
+import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { inLayers, inCategories } from "../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
 import { setState, type Definition } from "../../../../core/effect/index.js";
+import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { areHostile, hasSide } from "../../../../core/unit/capability/classification/index.js";
 import * as skills from "../../../../core/unit/capability/skill/index.js";
 import { allowsRestrictions } from "../../../../core/unit/capability/targetable/capability.js";
@@ -13,6 +15,12 @@ import { circle } from "../../common/aura.js";
 import type { Parameters } from "./parameters.js";
 
 export const mark = "enemy_lrcmra[originum][mark]";
+
+const auraId = "sinful-chimera/originium";
+
+export function hasOriginiumAura(battle: BattleState, self: Unit) {
+    return hasEffectiveEffect(battle, ref(self), { id: auraId });
+}
 
 export function originiumAura({ damage: power, recovery }: Parameters) {
     const pollution: Definition<PeriodicTimer, Unit & Vitality> = {
@@ -69,7 +77,7 @@ export function originiumAura({ damage: power, recovery }: Parameters) {
     };
 
     return contactAura(
-        "sinful-chimera/originium",
+        auraId,
         pollution,
         circle(1.2),
         (battle, source, target): target is Unit & Vitality =>

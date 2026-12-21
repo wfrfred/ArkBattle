@@ -5,12 +5,13 @@ import json
 import subprocess
 from pathlib import Path
 
+from animator import Animator
 from bundles import read_bindings, read_switches
 
 EXCEL = Path("assets/arknights-game-data/zh_CN/gamedata/excel")
 OUTPUT = Path("assets/spine-bindings/operators.json")
 
-# Named by Content's currentMode or modeTransition, independently of static skill selection.
+# Integration selects these modes from battle facts independently of the equipped skill.
 RUNTIME_MODES = {
     "char_1016_agoat2": {"S3_End"},
     "char_1023_ghost2": {"Stand", "S1"},
@@ -35,7 +36,7 @@ EXTRA_ACTIONS = {
     "char_1023_ghost2": ("skchr_ghost2_1/ExchangeHp", "specter-the-unchained/exchange"),
     "char_4047_pianst": ("skchr_pianst_2/FinalAttack", "czerny/final-attack"),
 }
-TRANSITIONS = {
+EVENTS = {
     "char_4037_demetr": {
         "FLIGHT": "skchr_demetr_3/FlyToTarget",
         "RETURN": "skchr_demetr_3/RespawnEnd",
@@ -46,20 +47,20 @@ TRANSITIONS = {
 
 # Resolve non-equivalent abilities by the choice made in Content, before mapping animation keys.
 BRANCHES = {
-    "char_1034_jesca2": ("byAction", {
+    "char_1034_jesca2": ({"S3", "S3[D]"}, "byAction", {
         "ExtraBomb": "jessica-the-liberated/extra-bomb",
         "S3Attack": "jessica-the-liberated/s3-attack",
     }),
-    "char_2025_shu": ("byVariant", {"Attack": "ATTACK", "Heal": "HEAL"}),
-    "char_4193_lemuen": ("byVariant", {"Aim": "AIM", "Normal": "NORMAL"}),
-    "char_4207_branch": ("byAction", {
+    "char_2025_shu": ({"S3"}, "byVariant", {"Attack": "ATTACK", "Heal": "HEAL"}),
+    "char_4193_lemuen": ({"S2"}, "byVariant", {"Aim": "AIM", "Normal": "NORMAL"}),
+    "char_4207_branch": ({"S2"}, "byAction", {
         "FirstAttack": "branch/s2-opening", "AbilityName": "branch/s2-group",
     }),
-    "char_420_flamtl": ("byVariant", {
+    "char_420_flamtl": ({"S3"}, "byVariant", {
         "Attack": "ATTACK", "Attack_T1": "COUNTER", "Attack_T1+": "COUNTER",
     }),
-    "char_427_vigil": ("byVariant", {"Attack_A": "A", "Attack_B": "B", "Attack_C": "C"}),
-    "char_4211_snhunt": ("byVariant", {
+    "char_427_vigil": ({"S3"}, "byVariant", {"Attack_A": "A", "Attack_B": "B", "Attack_C": "C"}),
+    "char_4211_snhunt": ({"Default"}, "byVariant", {
         "Attack": "ATTACK", "ReloadAttack": "RELOAD_ATTACK", "Reload": "RELOAD",
     }),
 }
@@ -173,13 +174,15 @@ def mode_index(rows, root, templates, direction, defaults, replacements):
 
 
 def directional(resolve):
-    normal = resolve("RIGHT")
-    result = dict(normal)
+    default_pose, default_animation = resolve("RIGHT")
+    pose, animation = dict(default_pose), dict(default_animation)
     for direction in ("DOWN", "UP"):
-        other = resolve(direction)
-        if other != normal:
-            result[direction.lower()] = other
-    return result
+        other_pose, other_animation = resolve(direction)
+        if other_pose != default_pose:
+            pose[direction.lower()] = other_pose
+        if other_animation != default_animation:
+            animation[direction.lower()] = other_animation
+    return pose, animation
 
 
 def channel_clips(channel, direction, clip):
@@ -202,17 +205,30 @@ class Prefab:
         return next((other["value"] for other in self.rows
                      if other["owner"] == row["owner"] and other["component"] == component), None)
 
+    def children(self, row):
+        data = row["value"]
+        if "_abilities" in data:
+            pointers = data["_abilities"]["Array"]
+        elif "_abilityConfigs" in data:
+            pointers = [config["_ability"] for config in data["_abilityConfigs"]["Array"]]
+        else:
+            raise ValueError(f"Expected ability group: {row['path']}")
+        children = [self.resolve(p) for p in pointers]
+        if None in children:
+            raise ValueError(f"Unresolved ability in {row['path']}")
+        return children
+
     def animation(self, row, direction, clip):
         if not row:
             return {}
         data = row["value"]
         if "_abilities" in data or "_abilityConfigs" in data:
-            pointers = (data["_abilities"]["Array"] if "_abilities" in data else
-                        [config["_ability"] for config in data["_abilityConfigs"]["Array"]])
-            choices = [self.animation(self.resolve(p), direction, clip) for p in pointers]
+            choices = [self.animation(child, direction, clip) for child in self.children(row)]
             if row["component"] == "AbilityParallelGroup":
                 choices = [choice for choice in choices if choice != {}]
-            if choices and all(x == choices[0] for x in choices):
+            if not choices:
+                return {}
+            if all(x == choices[0] for x in choices):
                 return choices[0]
             if row["component"] == "AbilityRandomGroup" and all(choices):
                 return {"variants": choices}
@@ -233,67 +249,24 @@ class Prefab:
     def strike(self, ability, direction, clip):
         channel = self.attached(ability, "ThreePartChannelingAnimation") if ability else None
         if channel:
-            return dict(channel_clips(channel, direction, clip), channel=True)
+            return {"channel": channel_clips(channel, direction, clip)}
         attack = self.animation(ability, direction, clip)
-        if attack is not None:
-            if attack and attack.get("end") == clip("Idle"):
-                attack.pop("end", None)
-            return attack
-
-        data = ability["value"]
-        pointers = (data["_abilities"]["Array"] if "_abilities" in data else
-                    [config["_ability"] for config in data["_abilityConfigs"]["Array"]])
-        children = [self.resolve(p) for p in pointers]
-        key = ability["path"].partition("/")[0]
-        if key not in BRANCHES:
+        if attack is None:
             raise ValueError(f"Unmapped attack group: {ability['path']}")
-        selector, names = BRANCHES[key]
-        if key == "char_427_vigil" and (not data["_selectAbilitySequentially"] or
-                [c["path"].rsplit("/", 1)[-1] for c in children] != list(names)):
-            raise ValueError(f"Unexpected ability sequence: {ability['path']}")
-        branches = {}
-        for child in children:
-            branch = names[child["path"].rsplit("/", 1)[-1]]
-            binding = self.strike(child, direction, clip)
-            if key == "char_4193_lemuen" and branch == "AIM":
-                binding["endOnRelease"] = True
-            if branch in branches and binding != branches[branch]:
-                raise ValueError(f"Conflicting attack branches: {child['path']}")
-            branches[branch] = binding
-        if key == "char_4211_snhunt":
-            branches["RELOAD_NEXT"] = fields(body=branches["RELOAD"]["body"])
-        return {selector: branches}
-
-    def mode(self, row, mapper, loops, index, overrides):
-        mode = row["value"]
-        hook = self.resolve(mode["_animatorHooker"])
-        pairs = hook["value"]["_replaceAnimPairs"]["Array"] if hook else []
-        original = {p["fromAnimKey"]: p["toAnimKey"] for p in pairs}
-
-        def resolve(direction):
-            replacements = original | overrides.get((index, direction), {})
-
-            def clip(key):
-                return mapper.get(replacements.get(key, key))
-
-            ability = self.resolve(mode["_attack"])
-            attack = self.strike(ability, direction, clip)
-            idle_key = replacements.get("Idle", "Idle")
-            return fields(idle=clip("Idle"), idleOnce=True if loops.get(idle_key) == 0 else None,
-                          attack=attack, stun=clip("Stun"), die=clip("Die"),
-                          transition=clip("Born") if "Born" in replacements else None)
-
-        return directional(resolve)
+        if attack.get("end") == clip("Idle"):
+            attack.pop("end", None)
+        return attack
 
     def cast(self, row, direction, clip):
         if row["component"] == "AbilitySequenceGroup":
-            return [name for p in row["value"]["_abilities"]["Array"]
-                    if (child := self.resolve(p))
-                    for name in self.cast(child, direction, clip)]
+            return [part for child in self.children(row) for part in self.cast(child, direction, clip)]
         attack = self.animation(row, direction, clip)
-        return [attack] if attack and "body" in attack else []
+        if attack is None or "variants" in attack:
+            raise ValueError(f"Unmapped cast group: {row['path']}")
+        return [attack] if "body" in attack else []
 
-    def skill(self, mapper, templates, defaults, names, overrides):
+    def skill(self, operator, templates, defaults):
+        names = operator.names
         root, = (r for r in self.rows if "_playSkillBeginAnim" in r["value"])
         data = root["value"]
         attack_driven = (root["component"] in {"ReplacementSkill", "ReplacementSkillFixed", "ReplacementSkillAsAttack"} or
@@ -306,37 +279,130 @@ class Prefab:
                      any(k in r["value"] for k in ("_animKey", "_abilities", "_abilityConfigs"))]
 
         def resolve(direction):
-            mode = mode_index(self.rows, root, templates, direction, defaults, overrides)
+            mode = mode_index(self.rows, root, templates, direction, defaults, operator.overrides)
             mode_count = len(names)
             if base >= mode_count or (mode is not None and not 0 <= mode < mode_count):
                 raise ValueError((root["path"], mode))
             opening = data["_beginAnimDown"] if direction == "DOWN" else ""
-            binding = fields(
-                base=names[base] if base > 0 else None,
-                mode=names[mode] if mode is not None else None,
-                begin=mapper.get(opening or data["_beginAnim"]) if data["_playSkillBeginAnim"] else None,
-            )
-            if root["component"] == "PassiveSkill" and mode is not None:
-                binding["base"] = binding.pop("mode")
+            passive = root["component"] == "PassiveSkill"
+            initial = mode if passive and mode is not None else max(base, 0)
+            active = None if passive else mode
+            pose = fields(base=names[initial] if initial else None,
+                          active=names[active] if active is not None else None)
+            clip = operator.mode_keys(active if active is not None else initial, direction).get
+            binding = {}
+            if data["_playSkillBeginAnim"]:
+                binding = fields(begin=clip(opening or data["_beginAnim"]))
             if root["path"] == "skchr_vvana_1":
-                strikes = {r["path"].rsplit("/", 1)[-1]: self.strike(r, direction, mapper.get)
+                attacks = {r["path"].rsplit("/", 1)[-1]: r
                            for r in self.rows if r["component"] == "MultiMeleeAttack"}
-                binding["attack"] = strikes["S1_Attack2"]
-                binding["attackByMode"] = {"S1": strikes["S1_Attack"]}
-            elif attack_driven and len(abilities) == 1:
-                attack = self.animation(abilities[0], direction, mapper.get)
-                if attack:
+                s1 = operator.mode_keys(names.index("S1"), direction)
+                binding["attack"] = self.strike(attacks["S1_Attack2"], direction, clip)
+                binding["attackByMode"] = {"S1": self.strike(attacks["S1_Attack"], direction, s1.get)}
+            elif root["path"] == "skchr_judge_1":
+                charged = names.index("S1_Charge")
+                binding["attack"] = self.strike(abilities[0], direction, clip)
+                binding["attackByMode"] = {"S1_Charge": operator.bind(charged, None)[1]["attack"]}
+            elif attack_driven:
+                if len(abilities) != 1:
+                    raise ValueError(f"Unmapped replacement attack: {root['path']}")
+                if channel:
+                    binding["attack"] = {"channel": channel_clips(channel, direction, clip)}
+                else:
+                    attack = self.animation(abilities[0], direction, clip)
+                    if attack is None:
+                        raise ValueError(f"Unmapped replacement attack: {root['path']}")
                     binding["attack"] = attack
-            elif not attack_driven:
-                sequence = [name for ability in abilities for name in self.cast(ability, direction, mapper.get)]
+            else:
+                sequence = [part for ability in abilities for part in self.cast(ability, direction, clip)]
                 if sequence:
                     binding["cast"] = sequence
-            if channel:
-                binding["channel"] = channel_clips(channel, direction, mapper.get)
-            elif len(children) == 1 and "cast" not in binding:
-                # A later channel in a mixed sequence cannot start at activation.
-                binding["channel"] = channel_clips(children[0], direction, mapper.get)
-            return binding
+                if channel:
+                    binding["channel"] = channel_clips(channel, direction, clip)
+                elif len(children) == 1 and not sequence:
+                    binding["channel"] = channel_clips(children[0], direction, clip)
+                elif children and root["path"] == "skchr_glady_3":
+                    final, = (r for r in self.rows if r["path"].endswith("/FinalAttack") and
+                              r["component"] == "ThreePartChannelingAnimation")
+                    operator.extra_actions[(active, direction)] = {
+                        "gladiia/s3-net": {"channel": channel_clips(final["value"], direction, clip)},
+                    }
+                elif children:
+                    raise ValueError(f"Unmapped channel in cast sequence: {root['path']}")
+            return pose, binding
+
+        return directional(resolve)
+
+
+class Operator(Prefab):
+    def __init__(self, key, rows, animator):
+        super().__init__(rows)
+        self.key = key
+        self.skin = Animator(animator)
+        character, = (r for r in rows if r["component"] == "Character")
+        self.modes = [self.resolve(p) for p in character["value"]["_modes"]["Array"]]
+        self.names = [row["path"].rsplit("/", 1)[-1] for row in self.modes]
+        if self.names[0] != "Default" or len(self.names) != len(set(self.names)):
+            raise ValueError(f"Invalid mode names: {key} {self.names}")
+        self.hooks = []
+        for mode in self.modes:
+            hook = self.resolve(mode["value"]["_animatorHooker"])
+            self.hooks.append(hook and hook["value"])
+        self.overrides = {}
+        self.extra_actions = {}
+
+    def mode_keys(self, index, direction):
+        return self.skin.keys(self.hooks[index], self.overrides.get((index, direction)))
+
+    def attack(self, mode, ability, direction, clip):
+        group = BRANCHES.get(self.key)
+        if not group or mode not in group[0]:
+            return self.strike(ability, direction, clip)
+        if not ability:
+            raise ValueError(f"Missing attack group: {self.key} {mode}")
+        _, selector, names = group
+        children = self.children(ability)
+        labels = [child["path"].rsplit("/", 1)[-1] for child in children]
+        if set(labels) != set(names):
+            raise ValueError(f"Unmapped attack branches: {ability['path']} {labels}")
+        if self.key == "char_427_vigil" and (not ability["value"]["_selectAbilitySequentially"] or labels != list(names)):
+            raise ValueError(f"Unexpected ability sequence: {ability['path']}")
+        branches = {}
+        for child, label in zip(children, labels):
+            branch = names[label]
+            binding = self.strike(child, direction, clip)
+            if branch in branches and binding != branches[branch]:
+                raise ValueError(f"Conflicting attack branches: {child['path']}")
+            branches[branch] = binding
+        if self.key == "char_4211_snhunt":
+            branches["RELOAD_NEXT"] = fields(body=branches["RELOAD"]["body"])
+        return {selector: branches}
+
+    def bind(self, index, extra):
+        name = self.names[index]
+        hook = self.hooks[index]
+        ability = self.resolve(self.modes[index]["value"]["_attack"])
+
+        def resolve(direction):
+            keys = self.mode_keys(index, direction)
+            clip = keys.get
+            pose = fields(idle=clip("Idle"), stun=clip("Stun", clip("Die")), die=clip("Die"))
+            begin = None
+            born = clip("Born")
+            transition = born if born != "Born" else None
+            if name == "Empty" and extra:
+                action, key = extra
+                attack = {"byAction": {action: fields(body=clip(key))}}
+            else:
+                attack = self.attack(name, ability, direction, clip)
+            if self.key == "char_4098_vvana" and name == "S3_2":
+                begin = clip("Skill_3_Begin_B")
+            if self.key == "char_4179_monstr" and name == "S3_Restore":
+                transition = clip("Skill_3_Back")
+            disabled = self.skin.disabled(hook, keys)
+            return pose, fields(begin=begin, transition=transition, attack=attack,
+                                actions=self.extra_actions.get((index, direction)),
+                                transitions=disabled or None)
 
         return directional(resolve)
 
@@ -344,48 +410,48 @@ class Prefab:
 def compile_bindings(operators, characters, skins, skills, templates, skill_table):
     bindings = {}
     for key, equipped in operators.items():
-        prefab = Prefab(characters[key])
-        character, = (r for r in prefab.rows if r["component"] == "Character")
         animator, = skins[key]
-        animations = animator["value"]["_animations"]["Array"]
-        mapper = {e["animKey"]: e["animName"] for e in animations if e["animName"]}
-        speeds = {e["animName"]: e["speed"] for e in animations if e["speed"] != 1}
-        loops = {e["animKey"]: e["loop"] for e in animations}
-        rows = [prefab.resolve(p) for p in character["value"]["_modes"]["Array"]]
-        names = [row["path"].rsplit("/", 1)[-1] for row in rows]
-        if names[0] != "Default" or len(names) != len(set(names)):
-            raise ValueError(f"Invalid mode names: {key} {names}")
-        overrides = {}
-        actions = {}
+        operator = Operator(key, characters[key], animator["value"])
+        poses, actions = {}, {}
         for skill, source in equipped.items():
             values = {next((x["value"] for x in level["blackboard"]
                             if x["key"].lower() == "mode"), None)
                       for level in skill_table[skill]["levels"]}
             if len(values) != 1:
                 raise ValueError(f"Level-dependent mode: {skill}")
-            actions[skill] = Prefab(skills[source]).skill(mapper, templates, values.pop(), names, overrides)
+            poses[skill], action = Prefab(skills[source]).skill(operator, templates, values.pop())
+            if action:
+                actions[skill] = action
         selected = {"Default"} | RUNTIME_MODES.get(key, set())
-        selected.update(row[k] for row in walk(actions) for k in ("base", "mode") if k in row)
-        if missing := selected.difference(names):
+        selected.update(row[k] for row in walk(poses) for k in ("base", "active") if k in row)
+        if missing := selected.difference(operator.names):
             raise ValueError(f"Missing modes: {key} {missing}")
-        modes = {names[i]: prefab.mode(row, mapper, loops, i, overrides)
-                 for i, row in enumerate(rows) if names[i] in selected}
 
-        def extra_clip(path):
+        def extra_key(path):
             source = equipped[path.partition("/")[0]]
             row, = (r for r in skills[source] if r["path"] == path and "_animKey" in r["value"])
-            return mapper[row["value"]["_animKey"]]
+            return row["value"]["_animKey"]
 
-        transitions = {name: extra_clip(path) for name, path in TRANSITIONS.get(key, {}).items()}
+        extra = None
         if key in EXTRA_ACTIONS:
             path, action = EXTRA_ACTIONS[key]
-            modes["Empty"]["attack"] = {"byAction": {action: {"body": extra_clip(path)}}}
-        elif key == "char_4098_vvana":
-            modes["S3_2"]["begin"] = mapper["Skill_3_Begin_B"]
-        elif key == "char_4179_monstr":
-            modes["S3_Restore"]["transition"] = mapper["Skill_3_Back"]
-        bindings[key] = fields(modes=modes, skills=actions, speeds=speeds or None,
-                               transitions=transitions or None)
+            extra = action, extra_key(path)
+        modes, animations = {}, {}
+        for index, name in enumerate(operator.names):
+            if name in selected:
+                modes[name], animations[name] = operator.bind(index, extra)
+
+        skin = operator.skin
+        events = {name: extra_key(path) for name, path in EVENTS.get(key, {}).items()}
+        if missing := set(events.values()) - skin.clips.keys():
+            raise ValueError(f"Missing event clips: {key} {missing}")
+        bindings[key] = dict(
+            clips=skin.clips,
+            poses=fields(modes=modes, skills=poses or None),
+            animations=fields(modes=animations, skills=actions or None, events=events or None,
+                              deploy=operator.mode_keys(0, "RIGHT").get("Born")),
+            transitions=skin.transitions,
+        )
     return bindings
 
 
@@ -400,7 +466,7 @@ def main():
     bindings = compile_bindings(operators, *rows, read_switches(args.root), skill_table)
     OUTPUT.write_text(json.dumps(bindings, indent=2, ensure_ascii=False) + "\n")
     subprocess.run(["node_modules/.bin/prettier", "--write", OUTPUT], check=True)
-    print(f"{len(bindings)} operators, {sum(len(v['modes']) for v in bindings.values())} modes")
+    print(f"{len(bindings)} operators, {sum(len(v['poses']['modes']) for v in bindings.values())} modes")
 
 
 if __name__ == "__main__":

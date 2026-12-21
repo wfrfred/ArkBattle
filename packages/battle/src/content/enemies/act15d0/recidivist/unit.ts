@@ -4,12 +4,10 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
-import { createBlockerAttack } from "../../common/attack.js";
 import { faceRouteOnEntry, innateImmunities, stopDuringAction } from "../../common/hook.js";
 import { standardLocomotion, standardShiftable } from "../../common/movement.js";
 import { baseUnit, type Enemy } from "../../common/unit.js";
-import { confinementMode } from "../../mechanics/confinement.js";
+import { createPrisonerAttack } from "../../mechanics/confinement.js";
 import type { Parameters } from "./parameters.js";
 import { uprising } from "./uprising.js";
 
@@ -23,7 +21,7 @@ export type Recidivist = Enemy &
 export type Definition = Recidivist["definition"];
 
 export function create(parameters: Parameters): Definition {
-    const attack = createBlockerAttack("normal-attack", "PHYSICAL", {
+    const attack = createPrisonerAttack({
         durationTicks: 70,
         releaseTicks: 30,
         maxScale: 1.1,
@@ -31,7 +29,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<Recidivist>(confinementMode),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

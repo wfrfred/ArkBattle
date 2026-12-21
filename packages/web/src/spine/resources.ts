@@ -1,4 +1,5 @@
 import { resourceBase, resourceUrl } from "../resource-url.js";
+import { adaptLegacyBinding } from "./legacy.js";
 import type { SpineBinding } from "./bindings.js";
 
 export interface SpineAnimationSequence {
@@ -234,85 +235,140 @@ function entriesMatch(value: unknown, accepts: (entry: unknown) => boolean): boo
     return entries !== undefined && Object.values(entries).every(accepts);
 }
 
+function isName(value: unknown): boolean {
+    return typeof value === "string" && value.length > 0;
+}
+
+function optionalName(value: unknown): boolean {
+    return value === undefined || isName(value);
+}
+
 function isClip(value: unknown): boolean {
     const clip = record(value);
     return (
         !!clip &&
-        [clip.begin, clip.body, clip.end].every(
-            (name) => name === undefined || typeof name === "string",
-        )
+        isName(clip.name) &&
+        typeof clip.loop === "boolean" &&
+        typeof clip.speed === "number" &&
+        Number.isFinite(clip.speed) &&
+        clip.speed > 0
     );
 }
 
-function isStrike(value: unknown): boolean {
-    const strike = record(value);
-    if (strike?.variants === undefined) {
-        return isClip(strike);
-    }
-    return (
-        Array.isArray(strike.variants) &&
-        strike.variants.length > 0 &&
-        strike.variants.every(isClip)
+function isTransitionTable(value: unknown): boolean {
+    return entriesMatch(value, (targets) =>
+        entriesMatch(targets, (key) => key === null || isName(key)),
     );
+}
+
+function isSequence(value: unknown): boolean {
+    const part = record(value);
+    return !!part && [part.begin, part.body, part.end].every(optionalName);
+}
+
+function isAttackBinding(value: unknown): boolean {
+    const channel = record(value)?.channel;
+    return isSequence(value) && (channel === undefined || isSequence(channel));
+}
+
+function isStrike(value: unknown): boolean {
+    const variants = record(value)?.variants;
+    return variants === undefined
+        ? isAttackBinding(value)
+        : Array.isArray(variants) && variants.length > 0 && variants.every(isAttackBinding);
 }
 
 function isAttack(value: unknown): boolean {
     const attack = record(value);
     if (attack?.byAction !== undefined) {
-        return entriesMatch(attack.byAction, isClip);
+        return entriesMatch(attack.byAction, isAttackBinding);
     }
     if (attack?.byVariant !== undefined) {
-        return entriesMatch(attack.byVariant, isClip);
+        return entriesMatch(attack.byVariant, isAttackBinding);
     }
     return isStrike(value);
 }
 
-function isDirectional(value: unknown): boolean {
-    const item = record(value);
-    if (!item) {
-        return false;
-    }
-    return [item, item.up, item.down].every((view) => {
-        if (view === undefined) {
-            return true;
+function directionalTable(
+    value: unknown,
+    accepts: (part: Record<string, unknown>) => boolean,
+): boolean {
+    return entriesMatch(value, (entry) => {
+        const item = record(entry);
+        if (!item) {
+            return false;
         }
-        const part = record(view);
-        return (
-            !!part &&
-            (part.attack === undefined || isAttack(part.attack)) &&
-            (part.cast === undefined || (Array.isArray(part.cast) && part.cast.every(isClip))) &&
-            [part.actions, part.variants, part.attackByMode].every(
-                (group) => group === undefined || entriesMatch(group, isStrike),
-            )
-        );
+        return [item, item.up, item.down].every((view) => {
+            if (view === undefined) {
+                return true;
+            }
+            const part = record(view);
+            return !!part && accepts(part);
+        });
     });
 }
 
-function isBinding(value: unknown): value is SpineBinding {
+function isMode(mode: Record<string, unknown>): boolean {
+    return (
+        [mode.begin, mode.transition].every(optionalName) &&
+        (mode.attack === undefined || isAttack(mode.attack)) &&
+        [mode.actions, mode.variants].every(
+            (group) => group === undefined || entriesMatch(group, isStrike),
+        ) &&
+        (mode.transitions === undefined || isTransitionTable(mode.transitions))
+    );
+}
+
+function isSkill(skill: Record<string, unknown>): boolean {
+    return (
+        optionalName(skill.begin) &&
+        (skill.channel === undefined || isSequence(skill.channel)) &&
+        (skill.cast === undefined ||
+            (Array.isArray(skill.cast) && skill.cast.every(isAttackBinding))) &&
+        (skill.attack === undefined || isStrike(skill.attack)) &&
+        (skill.attackByMode === undefined || entriesMatch(skill.attackByMode, isStrike))
+    );
+}
+
+function isBinding(
+    entry: Record<string, unknown>,
+): entry is Record<string, unknown> & SpineBinding {
+    const poses = record(entry.poses);
+    const animations = record(entry.animations);
+    return (
+        !!poses &&
+        !!animations &&
+        entriesMatch(entry.clips, isClip) &&
+        isTransitionTable(entry.transitions) &&
+        optionalName(poses.default) &&
+        directionalTable(poses.modes, (pose) =>
+            [pose.idle, pose.move, pose.stun, pose.die].every(optionalName),
+        ) &&
+        (poses.skills === undefined ||
+            directionalTable(poses.skills, (skill) =>
+                [skill.base, skill.active].every(optionalName),
+            )) &&
+        optionalName(animations.deploy) &&
+        (animations.events === undefined || entriesMatch(animations.events, isName)) &&
+        directionalTable(animations.modes, isMode) &&
+        (animations.skills === undefined || directionalTable(animations.skills, isSkill))
+    );
+}
+
+function binding(value: unknown): SpineBinding | undefined {
     const data = record(value);
     if (!data || ("operator" in data && "enemy" in data)) {
-        return false;
+        return undefined;
     }
-    const entry = record(data.operator ?? data.enemy);
-    if (
-        !entry ||
-        (entry.speeds !== undefined &&
-            !entriesMatch(
-                entry.speeds,
-                (speed) => typeof speed === "number" && Number.isFinite(speed) && speed > 0,
-            ))
-    ) {
-        return false;
+    const kind = "enemy" in data ? "enemy" : "operator";
+    const entry = record(data[kind]);
+    if (!entry) {
+        return undefined;
     }
-    if ("operator" in data) {
-        return (
-            entriesMatch(entry.modes, isDirectional) && entriesMatch(entry.skills, isDirectional)
-        );
+    if ("clips" in entry || "poses" in entry || "animations" in entry) {
+        return isBinding(entry) ? entry : undefined;
     }
-    return (
-        Array.isArray(entry.modes) &&
-        entry.modes.every((mode) => typeof record(mode)?.name === "string" && isDirectional(mode))
-    );
+    return adaptLegacyBinding(entry, kind);
 }
 
 const BINDING_TIMEOUT_MS = 10_000;
@@ -322,10 +378,7 @@ function bindingLoader(url: string, fetcher: typeof fetch) {
     async function load(): Promise<SpineBinding | undefined> {
         const response = await fetcher(url, { signal: AbortSignal.timeout(BINDING_TIMEOUT_MS) });
         if (response.ok) {
-            const data: unknown = await response.json();
-            if (isBinding(data)) {
-                return data;
-            }
+            return binding(await response.json());
         }
         return undefined;
     }

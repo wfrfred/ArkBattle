@@ -1,4 +1,4 @@
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import { redeploy, slot } from "../../../../../../core/battle/deployment/index.js";
 import {
     supply,
@@ -28,12 +28,12 @@ import {
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
-import { reportTransition } from "../../../../../common/mode.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
 import type { S3 } from "../parameters.js";
 import { initialize as initializeMarker } from "../summons/direction/unit.js";
 import type { Bloodline } from "../talent.js";
 import type { Ulpianus } from "../unit.js";
+import { returnedHome, voyageResumed } from "./event.js";
 import { journeyCard, pending, record, type Journey, type Voyage } from "./card.js";
 
 export type Transit =
@@ -43,6 +43,16 @@ export type Transit =
 
 export interface Mode {
     readonly transit: Transit;
+}
+
+export function isBackHome(skill: skills.Skill) {
+    return (skill.state as Mode).transit?.type === "BACK";
+}
+
+export function isOnVoyage(skill: skills.Skill) {
+    const { activation } = skill as skills.Skill<Mode, Voyage>;
+
+    return activation?.lifecycle === "ACTIVE" && activation.state.journey != null;
 }
 
 export const lock = "ulpianus/transit";
@@ -268,5 +278,13 @@ export function restore(
         battle = skills.resume(battle, ref(self), saved.resume).state;
     }
 
-    return reportTransition(battle, host);
+    const restored = host.get(battle);
+    if (restored?.lifecycle !== "ACTIVE") {
+        return battle;
+    }
+    if (isBackHome(restored.skill)) {
+        return emitContentEvent(battle, returnedHome, { host });
+    }
+
+    return isOnVoyage(restored.skill) ? emitContentEvent(battle, voyageResumed, { host }) : battle;
 }

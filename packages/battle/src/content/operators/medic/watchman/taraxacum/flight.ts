@@ -54,7 +54,7 @@ export function createFlight(
                 value: host.get(state)!.skill.state.phase === phase ? {} : null,
             }),
             onStart(battle, host, execution) {
-                battle = reportAction(battle, execution);
+                battle = reportAction(battle, execution, 1, s.id);
                 const self = host.get(battle)!;
                 if (phase !== "TAKEOFF" || self.skill.state.flight !== null) {
                     return battle;

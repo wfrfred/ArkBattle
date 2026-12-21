@@ -5,7 +5,7 @@ import { install } from "../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
-import { create as createAttack, faceTarget, roundHit } from "../../../common/actions/attack.js";
+import { createPrepared, faceTarget, roundHit } from "../../../common/actions/attack.js";
 import * as singleTarget from "../../../common/projectiles/single-target.js";
 import { hatred } from "../../../common/targeting.js";
 import type { Host } from "../../common/attack.js";
@@ -41,10 +41,10 @@ const launch = singleTarget.create<
 );
 
 export function createNormal(radius: number) {
-    return createAttack<Host>({
+    return createPrepared<object, object, Host>({
         id: "normal-attack",
         normalAttack: true,
-        hitType: "ARTS",
+        initialize: (state) => ({ state, value: {} }),
         applyWay: "RANGED",
         period: { type: "ATTACK_SPEED" },
         onStart(battle, host, self) {
@@ -61,34 +61,43 @@ export function createNormal(radius: number) {
 
             return faceTarget(battle, host, self);
         },
-        timing: (battle, host) => ({
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 45,
-            minScale: 0.1,
-            maxScale: 1,
-            triggers: [{ type: "RELEASE", offsetTicks: revealed(battle, host) ? 22 : 16 }],
-        }),
-        select(battle, host) {
-            const self = host.get(battle);
-            if (!self) {
-                return { state: battle, value: [] };
-            }
-
+        prepare(battle, host) {
+            const self = host.get(battle)!;
             const single = revealed(battle, host);
-            if (single && self.blockable.relation !== null) {
-                return { state: battle, value: selectBlocker(battle, self) };
-            }
+            const targets =
+                single && self.blockable.relation !== null
+                    ? selectBlocker(battle, self)
+                    : topK(
+                          all(battle)
+                              .filter(targeting.damage(self)(battle))
+                              .filter(targeting.inLayers(["GROUND"]))
+                              .filter(targeting.inCategories(["DEFAULT"]))
+                              .filter(
+                                  targeting.inRange(self.position, [
+                                      { type: "CIRCLE", offset: [0, 0], radius },
+                                  ]),
+                              ),
+                          single ? 1 : 3,
+                          hatred(battle),
+                      ).map(ref);
 
-            const targets = all(battle)
-                .filter(targeting.damage(self)(battle))
-                .filter(targeting.inLayers(["GROUND"]))
-                .filter(targeting.inCategories(["DEFAULT"]))
-                .filter(
-                    targeting.inRange(self.position, [{ type: "CIRCLE", offset: [0, 0], radius }]),
-                );
-
-            return { state: battle, value: topK(targets, single ? 1 : 3, hatred(battle)).map(ref) };
+            return {
+                state: battle,
+                value: {
+                    targets,
+                    hitType: "ARTS",
+                    data: {},
+                    variant: single ? "SINGLE_TARGET" : "MULTI_TARGET",
+                    timing: {
+                        type: "SCALED",
+                        beginTicks: 0,
+                        durationTicks: 45,
+                        minScale: 0.1,
+                        maxScale: 1,
+                        triggers: [{ type: "RELEASE", offsetTicks: single ? 22 : 16 }],
+                    },
+                },
+            };
         },
         output(battle, host, self) {
             const source = host.get(battle);

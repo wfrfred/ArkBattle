@@ -12,7 +12,7 @@ function previewUnit(
     tile: TileCoord | null,
     position: WorldCoord,
     preview: "PLAN" | "GHOST",
-    content?: ContentPresentation,
+    content: ContentPresentation,
 ): UnitView {
     return {
         key: "plan:" + definition.id,
@@ -46,7 +46,7 @@ export function previewScene(
     formation: Formation,
     labels: (id: string) => string,
     ghost: { definition: UnitDefinition; direction: FacingDirection | null } | null,
-    content?: ContentPresentation,
+    content: ContentPresentation,
 ): BoardScene {
     if (formation.length === 0 && ghost === null) {
         return scene;

@@ -9,7 +9,6 @@ import type { Presence } from "../../../../core/unit/capability/presence/index.j
 import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
-import { mode } from "../../../common/mode.js";
 import { actionAttributes } from "../../../common/capabilities.js";
 import {
     faceRouteOnEntry,
@@ -37,7 +36,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<Free>((battle, self) => (reborn(battle, ref(self)) ? "Reborn" : "Default")),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

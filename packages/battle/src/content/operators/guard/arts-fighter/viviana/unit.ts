@@ -1,10 +1,6 @@
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
-import {
-    startupExecution,
-    type SkillCapability,
-} from "../../../../../core/unit/capability/skill/index.js";
+import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { blockedFragile } from "../module.js";
@@ -71,21 +67,6 @@ export function create(parameters: Parameters): Viviana["definition"] {
     return {
         ...baseUnit(operatorId, { base: "GUARD", sub: "ARTS_FIGHTER" }, parameters),
         ...combat(parameters),
-        ...mode<Viviana>((_battle, self) => {
-            const { activation, state } = self.skill;
-            if (parameters.skill.type === "S1") {
-                return "charged" in state && state.charged === true ? "S1" : null;
-            }
-            if (
-                parameters.skill.type === "S3" &&
-                (activation?.lifecycle === "ACTIVE" ||
-                    startupExecution(self)?.lifecycle === "ACTIVE")
-            ) {
-                return "enhanced" in state && state.enhanced === true ? "S3_2" : "S3_1";
-            }
-
-            return null;
-        }),
         hooks,
     };
 }

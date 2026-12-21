@@ -193,7 +193,7 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     let fatalDamageFloats = 0;
     for (let i = 0; i < 420 && !fatalDamageFloats; i++) {
         const next = runner.stepOnce();
-        const events = extractSceneEvents(next);
+        const events = extractSceneEvents(next, scenario.presentation);
         const removedUnits = new Set(
             next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unit.ref),
         );
@@ -230,7 +230,7 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
             },
         ],
     };
-    const zeroEvents = extractSceneEvents(zeroEventState);
+    const zeroEvents = extractSceneEvents(zeroEventState, scenario.presentation);
     const zeroFloat = zeroEvents.find((e) => e.type === "FLOATING_TEXT");
     assert.equal(zeroFloat?.text, "0");
     assert.deepEqual(zeroEvents.find((e) => e.type === "UNIT_HIT"), {
@@ -239,10 +239,10 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     });
 
     const withUnknownContent = emitContentEvent(zeroEventState, defineContentEvent("test/unknown-cue"), {});
-    assert.deepEqual(extractSceneEvents(withUnknownContent), extractSceneEvents(zeroEventState));
+    assert.deepEqual(extractSceneEvents(withUnknownContent, scenario.presentation), zeroEvents);
 
-    const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel);
-    const currSnap = projectBattleSnapshot(runner.currentState(), scenario.resolveLabel);
+    const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel, scenario.presentation);
+    const currSnap = projectBattleSnapshot(runner.currentState(), scenario.resolveLabel, scenario.presentation);
     const melanthaView = currSnap.units.find((u) => u.definitionId === "char_208_melan");
     assert.ok(melanthaView !== undefined);
     assert.equal(melanthaView.deployDirection, "LEFT");
@@ -306,7 +306,7 @@ test("projection reports elemental recovery independently of the root effect, an
     assert.ok(melanthaUnit && mudrockUnit && target);
 
     const melantha = units.ref(melanthaUnit);
-    const projectMelantha = () => projectBattleSnapshot(state, scenario.resolveLabel).units.find(
+    const projectMelantha = () => projectBattleSnapshot(state, scenario.resolveLabel, scenario.presentation).units.find(
         (unit) => unit.definitionId === "char_208_melan",
     );
     const applyEp = (type, power) => {
@@ -344,7 +344,7 @@ test("projection reports elemental recovery independently of the root effect, an
         }),
     );
 
-    const snapshot = projectBattleSnapshot(state, scenario.resolveLabel);
+    const snapshot = projectBattleSnapshot(state, scenario.resolveLabel, scenario.presentation);
     const melanthaSnap = snapshot.units.find((u) => u.definitionId === "char_208_melan");
     const recovery = elemental.getRecovery(melantha.get(state));
     assert.ok(recovery);
@@ -421,7 +421,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
         activation: { trigger: "PASSIVE" },
     }) });
     const ammo = spawn("hud/ammo", { skill: skillDefinition("hud/ammo-skill", { type: "AMMO", amount: 4 }) });
-    const read = (ref) => projectBattleSnapshot(state, scenario.resolveLabel).units.find((unit) => unit.id === ref.id);
+    const read = (ref) => projectBattleSnapshot(state, scenario.resolveLabel, scenario.presentation).units.find((unit) => unit.id === ref.id);
     assert.equal(read(noSkill).skill, null);
     assert.equal(read(noSkill).rank, "BOSS");
     assert.equal(read(time).rank, null);
@@ -492,7 +492,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
         skill: skillDefinition("hud/enemy-skill", { type: "TIME", durationTicks: 30 }),
     });
     const before = state;
-    const projection = new BattleProjection(before);
+    const projection = new BattleProjection(before, scenario.resolveSpineSkillSlot, scenario.presentation);
     state = skills.activate(step(before, []), enemy.get(before).skill.ref, null).state;
     const events = projection.ingest(state);
     assert.ok(projection.spineFrame(before, 1).cues.some(cue =>
@@ -550,8 +550,7 @@ test("projection classifies effects by definition ID, merges shield presence, an
     assert.equal(inactive.value.get(inactive.state).lifecycle, "INACTIVE");
     state = inactive.state;
 
-    const { contentPresentation } = await loadSandbox("content-presentation.ts");
-    const snapshot = () => projectBattleSnapshot(state, scenario.resolveLabel, contentPresentation);
+    const snapshot = () => projectBattleSnapshot(state, scenario.resolveLabel, scenario.presentation);
     const readStatuses = (definitionId = "char_311_mudrok") => snapshot().units.find(
         (unit) => unit.definitionId === definitionId,
     ).statuses;
@@ -609,7 +608,7 @@ test("a shooting platform changes combat placement without rendering a second hi
         squad: ["char_208_melan", "char_258_podego"],
     });
     const battle = scenario.createInitialState();
-    const snapshot = projectBattleSnapshot(battle, scenario.resolveLabel);
+    const snapshot = projectBattleSnapshot(battle, scenario.resolveLabel, scenario.presentation);
     const platform = snapshot.units.find(unit => unit.occupancySlot === "SUPPORT");
     assert.ok(platform?.tile);
     const position = platform.tile;
@@ -1074,6 +1073,7 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
         { units: [], overlay: { dragGhost: { tile: previewTile } } },
         state, [], scenario.resolveLabel,
         { definition: machine.ref.get(state).unitDefinition, direction: "RIGHT" },
+        scenario.presentation,
     );
     assert.equal(preview.units[0].visualKind, "SUMMON");
     assert.deepEqual(

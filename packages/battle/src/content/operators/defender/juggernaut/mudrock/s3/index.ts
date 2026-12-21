@@ -11,6 +11,7 @@ import { all, compose, ref, update } from "../../../../../../core/unit/index.js"
 
 import {
     setActivationState,
+    type Activation,
     type Definition as SkillDefinition,
 } from "../../../../../../core/unit/capability/skill/index.js";
 
@@ -33,8 +34,20 @@ const shelterStage = 0;
 const awakeStage = 1;
 
 type S3State =
-    | { readonly [skillStage]: typeof shelterStage; readonly effect: Ref<Effect> | null }
+    | {
+          readonly [skillStage]: typeof shelterStage;
+          readonly shelterEndsAtTick: number;
+          readonly effect: Ref<Effect> | null;
+      }
     | { readonly [skillStage]: typeof awakeStage };
+
+export function shelterEndsAtTick(active: Activation | null) {
+    if (active?.lifecycle !== "ACTIVE" || !("shelterEndsAtTick" in active.state)) {
+        return undefined;
+    }
+
+    return active.state.shelterEndsAtTick as number;
+}
 
 export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
@@ -88,6 +101,14 @@ export function createS3(
         actions.removeIntervalContribution(id),
     );
 
+    function shelterState(startedAtTick: number, effect: Ref<Effect> | null): S3State {
+        return {
+            [skillStage]: shelterStage,
+            shelterEndsAtTick: startedAtTick + shelterTicks,
+            effect,
+        };
+    }
+
     const definition: SkillDefinition<object, S3State, Mudrock> = {
         id,
         sp,
@@ -98,8 +119,8 @@ export function createS3(
             ignoreRestrictions: [],
             requirement: cost,
             cost,
-            initialize: () => ({
-                state: { [skillStage]: shelterStage, effect: null },
+            initialize: (battle) => ({
+                state: shelterState(battle.tick, null),
                 duration: { type: "TIME", durationTicks },
             }),
             onStart(battle, host, self) {
@@ -115,16 +136,17 @@ export function createS3(
                 battle = installed.state;
 
                 return identity.get(battle)?.lifecycle === "ACTIVE"
-                    ? setActivationState(battle, identity, {
-                          [skillStage]: shelterStage,
-                          effect: installed.value,
-                      })
+                    ? setActivationState(
+                          battle,
+                          identity,
+                          shelterState(self.startedAtTick, installed.value),
+                      )
                     : battle;
             },
             onTick(battle, host, self) {
                 if (
                     self.state[skillStage] !== shelterStage ||
-                    battle.tick < self.startedAtTick + shelterTicks
+                    battle.tick < self.state.shelterEndsAtTick
                 ) {
                     return battle;
                 }

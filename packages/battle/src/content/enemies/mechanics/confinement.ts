@@ -30,6 +30,7 @@ import {
     type Unit,
 } from "../../../core/unit/index.js";
 import { value, type Blackboard } from "../../../data/blackboard.js";
+import { createBlockerAttack, type Attack, type MeleeTiming } from "../common/attack.js";
 
 const id = "enemy/confinement";
 
@@ -45,15 +46,41 @@ export function readConfinement(board: Blackboard) {
     return { attacks, speed, attackBonus };
 }
 
-export function confinementMode(battle: BattleState, self: Unit) {
+interface Confinement {
+    readonly remaining: number;
+}
+
+export function confinementPhase(battle: BattleState, self: Unit) {
     const effect = forHost(battle, ref(self)).find(
         (entry) => entry.definition.id === id && entry.lifecycle === "ACTIVE",
     );
+
     if (!effect) {
-        return "L";
+        return "LIBERATED";
     }
 
-    return "remaining" in effect.state && effect.state.remaining === 1 ? "R" : "Default";
+    return (effect.state as Confinement).remaining === 1 ? "WARNING" : "CONFINED";
+}
+
+export function createPrisonerAttack(timing: MeleeTiming): Attack {
+    const attack = createBlockerAttack("normal-attack", "PHYSICAL", timing);
+
+    return {
+        ...attack,
+        prepare(battle, host, self) {
+            const result = attack.prepare(battle, host, self);
+            if (!result.value) {
+                return result;
+            }
+
+            const variant = confinementPhase(result.state, host.get(result.state)!);
+
+            return {
+                state: result.state,
+                value: { ...result.value, round: { ...result.value.round, variant } },
+            };
+        },
+    };
 }
 
 export function liberate(battle: BattleState, host: Ref<Unit>): BattleState {
@@ -77,7 +104,7 @@ export function confinement(
     { attacks, speed }: ReturnType<typeof readConfinement>,
     onLiberated: (battle: BattleState, host: Ref<Prisoner>) => BattleState,
 ): Hooks {
-    const definition: Definition<{ readonly remaining: number }, Prisoner> = {
+    const definition: Definition<Confinement, Prisoner> = {
         id,
         group: null,
         initialize: () => ({ remaining: attacks }),

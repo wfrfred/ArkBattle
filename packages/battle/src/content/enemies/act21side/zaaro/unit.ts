@@ -19,7 +19,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
 import { compose, optional, ref, update } from "../../../../core/unit/index.js";
-import { mode } from "../../../common/mode.js";
 import { createPrepared, faceTarget } from "../../../common/actions/attack.js";
 import { meleeOutput } from "../../../common/actions/melee.js";
 import { actionAttributes } from "../../../common/capabilities.js";
@@ -60,6 +59,7 @@ const attack = createPrepared<{ second: boolean }, object, Zaaro>({
             state: battle,
             value: {
                 targets,
+                variant: second ? "DOUBLE_STRIKE" : "SINGLE_STRIKE",
                 data: {},
                 hitType: "PHYSICAL",
                 timing: {
@@ -81,6 +81,10 @@ const attack = createPrepared<{ second: boolean }, object, Zaaro>({
     onStart: faceTarget,
     output: meleeOutput("PHYSICAL"),
 });
+
+export function isSecondPhase(self: Zaaro) {
+    return self.action.actions.get(attack)!.state.second;
+}
 
 export function create(p: Parameters): Definition {
     const cage = fearCage(p);
@@ -146,9 +150,6 @@ export function create(p: Parameters): Definition {
 
     return {
         ...baseUnit(p),
-        ...mode<Zaaro>((_battle, self) =>
-            self.action.actions.get(attack)!.state.second ? "M2" : "M1",
-        ),
         hooks: innateImmunities(p.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)
@@ -201,7 +202,7 @@ export function create(p: Parameters): Definition {
                 }
 
                 const programs = self.action.actions;
-                if (programs.get(attack)!.state.second) {
+                if (isSecondPhase(self)) {
                     if (
                         actions.canStart(battle, ref(programs.get(calling)!)) &&
                         canCall(battle, host)

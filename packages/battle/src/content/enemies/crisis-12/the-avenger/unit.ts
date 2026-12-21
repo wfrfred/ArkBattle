@@ -14,7 +14,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { hasVitality, hpRatio } from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update } from "../../../../core/unit/index.js";
-import { mode } from "../../../common/mode.js";
 import { actionAttributes } from "../../../common/capabilities.js";
 import { createBlockerAttack } from "../../common/attack.js";
 import {
@@ -27,7 +26,7 @@ import { standardLocomotion, standardShiftable } from "../../common/movement.js"
 import { baseUnit, type Enemy } from "../../common/unit.js";
 import { rebirth } from "../../mechanics/rebirth.js";
 import type { Parameters } from "./parameters.js";
-import { createRush, isRushing } from "./rush.js";
+import { createRush } from "./rush.js";
 
 export type TheAvenger = Enemy &
     Blockable &
@@ -55,14 +54,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<TheAvenger>((battle, self) => {
-            const { reborn } = self.action.actions.get(rush)!.state;
-            if (isRushing(battle, self)) {
-                return reborn ? "Reborn_Rush" : "Default_Rush";
-            }
-
-            return reborn ? "Reborn" : "Default";
-        }),
         hooks: innateImmunities(parameters.immunities)
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

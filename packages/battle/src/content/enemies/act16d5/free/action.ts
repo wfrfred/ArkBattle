@@ -14,7 +14,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import { living } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref } from "../../../../core/unit/index.js";
-import { create, createPrepared, faceTarget, roundHit } from "../../../common/actions/attack.js";
+import { createPrepared, faceTarget, roundHit } from "../../../common/actions/attack.js";
 import { launch } from "../../../common/projectiles/event.js";
 import { trackingOutput } from "../../common/projectile.js";
 import { selectBlockerOrRangedTarget } from "../../common/targeting.js";
@@ -28,23 +28,36 @@ export function createNormal(radius: number) {
         { id: "projectile_enemy_xi", speedPerSecond: 10, lifetimeTicks: secondsToTicks(10) },
         "ARTS",
     );
+    const select = selectBlockerOrRangedTarget(radius, ["GROUND"]);
 
-    return create<Free>({
+    return createPrepared<object, object, Free>({
         id: "normal-attack",
         normalAttack: true,
-        hitType: "ARTS",
         applyWay: "RANGED",
         onStart: faceTarget,
         period: { type: "ATTACK_SPEED" },
-        timing: {
-            type: "SCALED",
-            beginTicks: 0,
-            durationTicks: 30,
-            triggers: [{ type: "RELEASE", offsetTicks: 15 }],
-            minScale: 0.1,
-            maxScale: 1,
+        initialize: (state) => ({ state, value: {} }),
+        prepare(battle, host) {
+            const targets = select(battle, host);
+
+            return {
+                state: targets.state,
+                value: {
+                    targets: targets.value,
+                    hitType: "ARTS",
+                    data: {},
+                    variant: reborn(targets.state, host) ? "SECOND_PHASE" : "FIRST_PHASE",
+                    timing: {
+                        type: "SCALED",
+                        beginTicks: 0,
+                        durationTicks: 30,
+                        triggers: [{ type: "RELEASE", offsetTicks: 15 }],
+                        minScale: 0.1,
+                        maxScale: 1,
+                    },
+                },
+            };
         },
-        select: selectBlockerOrRangedTarget(radius, ["GROUND"]),
         output(battle, host, self, action, index) {
             const double = reborn(battle, host);
             battle = fire(battle, host, self, action, index);
@@ -107,15 +120,15 @@ export function createCross({ cooldownTicks, multiplier }: Parameters["cross"]) 
                 return { state: battle, value: null };
             }
 
+            const second = reborn(battle, host);
             const targets =
-                reborn(battle, host) && sorted.length > 1
-                    ? [sorted[sorted.length - 1]!, near]
-                    : [near];
+                second && sorted.length > 1 ? [sorted[sorted.length - 1]!, near] : [near];
 
             return {
                 state: battle,
                 value: {
                     targets: targets.map(ref),
+                    variant: second ? "SECOND_PHASE" : "FIRST_PHASE",
                     data: targets.map((target) => target.position),
                     hitType: "ARTS",
                     timing: {

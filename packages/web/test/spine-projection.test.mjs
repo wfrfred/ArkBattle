@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { step } from "arkbattle/core/battle/index.js";
 import { calculateOffset } from "arkbattle/core/battle/blocking/index.js";
 import { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
-import { BattleProjection, projectSpineUnits } from "arkbattle-web/integration";
+import { BattleProjection, loadPresentation, projectSpineUnits } from "arkbattle-web/integration";
 import { Hooks } from "arkbattle/core/hook.js";
 import { unbalance } from "arkbattle/core/unit/capability/shifting/index.js";
 import { modify } from "arkbattle/core/unit/capability/skill/index.js";
@@ -57,6 +57,7 @@ test("enemy playback follows the selected action, opening windup and mode across
     t.after(() => server.close());
     const { ActorAnimation } = await server.ssrLoadModule("/src/spine/animation.ts");
 
+    const presentation = await loadPresentation(["enemy_1500_skulsr", "enemy_1010_demon", "enemy_1388_wingnt", "enemy_1325_cbgpro", "enemy_10003_trwlpl_2"]);
     function engage(id) {
         const guard = target(battle(), [1.1, 1], {
             side: { value: "ALLY" },
@@ -64,13 +65,13 @@ test("enemy playback follows the selected action, opening windup and mode across
         });
         const enemy = spawnEnemy(guard.state, id, "WALK");
         const key = `unit:${enemy.ref.id}`;
-        const projection = new BattleProjection(enemy.state);
+        const projection = new BattleProjection(enemy.state, undefined, presentation);
         const played = [];
         const animation = new ActorAnimation({
             animationDuration: () => 1,
             advance() {},
             play(name, loop, speed) { played.push({ name, loop, speed }); return true; },
-        }, {}, { enemy: enemies[id] });
+        }, {}, enemies[id]);
         const unit = { definitionId: id, deployDirection: null, statuses: [], skill: null };
         const starts = [];
         let state = enemy.state;
@@ -88,6 +89,13 @@ test("enemy playback follows the selected action, opening windup and mode across
                 if (cue.type === "ATTACK_STARTED" || cue.type === "ACTION_STARTED") starts.push(played[index]);
             }
             animation.settle(unit, meta);
+        }
+        if (id === "enemy_10003_trwlpl_2") {
+            projection.reset(state);
+            const frame = projection.spineFrame(state, 0);
+            const unit = frame.units.find((unit) => unit.unitKey === key);
+            animation.reset({ active: false, time: frame.timeSeconds, frame: unit });
+            assert.equal(played.at(-1).name, "Attack_Idle");
         }
         return starts;
     }
@@ -126,7 +134,7 @@ test("Ignition selects its skill animation and tracks one projectile from launch
         play: clip => { played.push(clip); return true; },
     }, { idle: "Idle", attack: "Attack", skills: { "1": { loop: "Ignition", via: "attack" } } });
     animation.configure({ deployDirection: "RIGHT" }, frame.units.find(unit => unit.unitKey === key));
-    animation.reset(false);
+    animation.reset({ active: false });
     for (const cue of cues) animation.cue(cue);
     assert.equal(played.at(-1), "Ignition");
 
@@ -156,9 +164,9 @@ async function nativeActor(t) {
                 played.push(offset ? [name, loop, speed, offset] : [name, loop, speed]);
                 return true;
             },
-        }, { idle: "Idle", attack: "Attack" }, { operator: operators[definitionId] });
+        }, { idle: "Idle", attack: "Attack" }, operators[definitionId]);
         animation.configure({ definitionId, deployDirection }, { skillId, mode });
-        animation.reset(false);
+        animation.reset({ active: false });
         return { animation, played, cue: (type, data) => animation.cue({ type, ...data }) };
     };
 }
@@ -173,15 +181,23 @@ test("native branches follow the actual action, aim release and interrupted relo
 
     const aim = actor("char_4193_lemuen", "skchr_lemuen_2");
     aim.cue("SKILL_ACTIVATED");
-    aim.cue("ATTACK_STARTED", { variant: "AIM" });
+    aim.cue("ATTACK_STARTED", { variant: "AIM", endOnRelease: true });
     aim.animation.advance(1);
     assert.deepEqual(aim.played.at(-1), ["Skill_2_Idle", true, 1]);
-    aim.animation.reset(true, false, 0, { actionId: "lemuen/s2-attack", variant: "AIM" });
+    aim.animation.reset({ active: true, frame: { pendingAction: { actionId: "lemuen/s2-attack", variant: "AIM", endOnRelease: true } } });
     aim.cue("ACTION_RELEASED");
     assert.equal(aim.played.at(-1)[0], "Skill_2_End");
     aim.cue("ACTION_FINISHED");
     aim.cue("ATTACK_STARTED", { variant: "NORMAL", hasBegin: true });
     assert.equal(aim.played.at(-1)[0], "Attack_Begin");
+
+    aim.cue("ATTACK_STARTED", { owner: 8, actionId: "lemuen/s2-attack", variant: "AIM", endOnRelease: true });
+    aim.cue("ATTACK_SESSION_ENDED", { actionId: "lemuen/s2-attack" });
+    aim.cue("ACTION_CANCELLED", { owner: 7 });
+    aim.animation.advance(1);
+    assert.equal(aim.played.at(-1)[0], "Skill_2_Idle");
+    aim.cue("ACTION_CANCELLED", { owner: 8 });
+    assert.equal(aim.played.at(-1)[0], "Idle");
 
     const hunter = actor("char_4211_snhunt", "skchr_snhunt_2");
     hunter.cue("ACTION_STARTED", { variant: "RELOAD" });
@@ -206,7 +222,7 @@ test("Vigil selects one ability per volley even across a projection reset", asyn
         const previous = state;
         if (tick === 15) {
             projection.reset(state);
-            animation.reset(true);
+            animation.reset({ active: true });
         }
         state = step(state, tick === 0 ? [{ type: "SKILL", ref: owner.ref, operation: "ACTIVATE" }] : []);
         projection.ingest(state);
@@ -238,21 +254,25 @@ test("native bindings keep the same Loop key on its owning mode, attack or skill
 
     const theatre = actor("char_1042_phatm2", "skchr_phatm2_3");
     theatre.cue("SKILL_ACTIVATED");
+    theatre.animation.advance(1);
     theatre.cue("ATTACK_STARTED", { timeFactor: 0.5 });
     theatre.cue("ACTION_FINISHED");
     theatre.cue("ATTACK_STARTED", { timeFactor: 0.5 });
-    assert.deepEqual(theatre.played, [["Idle", true, 1], ["Skill_3_Loop", true, 1]]);
+    assert.deepEqual(theatre.played, [["Idle", true, 1], ["Skill_3_Begin", false, 1], ["Skill_3_Loop", true, 1]]);
 
     const slash = actor("char_188_helage", "skchr_helage_3");
     slash.cue("SKILL_ACTIVATED");
     assert.deepEqual(slash.played, [["Idle", true, 1]]);
-    slash.cue("ATTACK_STARTED", { hasBegin: true, timeFactor: 0.5 });
+    const session = { actionId: "hellagur/s3-attack", session: true };
+    slash.cue("ATTACK_STARTED", { ...session, hasBegin: true, timeFactor: 0.5 });
     slash.cue("ATTACK_BODY_STARTED", { timeFactor: 2 });
     slash.cue("ACTION_FINISHED");
-    slash.cue("ATTACK_STARTED", { hasBegin: false, timeFactor: 1 });
+    slash.cue("ATTACK_STARTED", { ...session, hasBegin: false, timeFactor: 1 });
+    slash.cue("ACTION_FINISHED");
+    slash.cue("ATTACK_SESSION_ENDED", session);
     assert.deepEqual(slash.played.slice(1), [
-        ["Skill_3_Begin", false, 2], ["Skill_3_Loop", false, 0.5],
-        ["Skill_3_End", false, 1], ["Skill_3_Loop", false, 1],
+        ["Skill_3_Begin", false, 2], ["Skill_3_Loop", true, 0.5],
+        ["Skill_3_Loop", true, 1], ["Skill_3_End", false, 1],
     ]);
 
     const cast = actor("char_4116_blkkgt", "skchr_blkkgt_3");
@@ -268,15 +288,80 @@ test("native bindings keep the same Loop key on its owning mode, attack or skill
     const spin = actor("char_311_mudrok", "skchr_mudrok_2");
     spin.cue("SKILL_ACTIVATED");
     assert.deepEqual(spin.played.at(-1), ["Skill_1", false, 1]);
+});
 
-    const shelter = actor("char_311_mudrok", "skchr_mudrok_3");
-    shelter.animation.reset(true);
-    shelter.cue("SKILL_STAGE_STARTED", { index: 1 });
-    shelter.cue("ATTACK_STARTED", { normalAttack: true, timeFactor: 2 });
-    shelter.animation.advance(1);
-    assert.deepEqual(shelter.played.slice(-3), [
-        ["Skill_2_Sleep", true, 1], ["Skill_2_Awake", false, 1], ["Skill_2_Attack", false, 0.5, 0.5],
+test("Mudrock wakes before the shelter deadline, including on seek, and attacks immediately", async (t) => {
+    const actor = await nativeActor(t);
+    const id = "char_311_mudrok";
+    const { card } = createOperatorResolver(tables)(id, {
+        elite: 2, level: 90, skillIndex: 2, skillLevel: 10, potential: 1, trust: 100, module: null,
+    });
+    const owner = placeOperator(battle(), card.unitDefinition, [1, 1]);
+    const enemy = target(owner.state, [2, 1], { vitality: vitality(50000) });
+    const before = modify(enemy.state, owner.ref, 100, true).state;
+    const projection = new BattleProjection(before, undefined, await loadPresentation([id]));
+    const key = `unit:${owner.ref.id}`;
+    const { animation, played } = actor(id, "skchr_mudrok_3");
+    let state = before;
+    let time = 0;
+    for (let tick = 0; tick <= 300; tick++) {
+        const previous = state;
+        state = step(state, tick === 0 ? [{ type: "SKILL", ref: owner.ref, operation: "ACTIVATE" }] : []);
+        projection.ingest(state);
+        const frame = projection.spineFrame(previous, 0);
+        animation.advance(frame.timeSeconds - time);
+        time = frame.timeSeconds;
+        for (const cue of frame.cues) {
+            if (cue.unitKey === key) animation.cue(cue);
+        }
+        if (time === 9) assert.equal(played.at(-1)[0], "Skill_2_Awake");
+        if (time === 9.5) {
+            projection.reset(state);
+            const unit = projection.spineFrame(state, 0).units.find((unit) => unit.unitKey === key);
+            animation.reset({ active: true, frame: unit, time });
+            assert.deepEqual(played.at(-1), ["Skill_2_Awake", false, 1, 0.5]);
+        }
+    }
+    assert.equal(played.at(-1)[0], "Skill_2_Attack");
+    assert.equal(played.at(-1)[3] ?? 0, 0);
+});
+
+test("playback keys sharing a Spine clip keep distinct loop and switch policies", async (t) => {
+    const server = await createWebServer();
+    t.after(() => server.close());
+    const { Track } = await server.ssrLoadModule("/src/spine/track.ts");
+    const played = [];
+    const track = new Track({
+        animationDuration: () => 1,
+        advance() {},
+        play(name, loop) { played.push([name, loop]); return true; },
+    }, operators.char_4204_mantra);
+    const owner = {};
+    track.play({ key: "Skill_2_Loop", owner });
+    track.play({ key: "Idle", owner }, { Skill_2_Loop: { Idle: null } });
+    track.play({ key: "Skill_2_Attack", owner });
+    track.play({ key: "Idle", owner });
+    track.advance(1, false);
+    assert.deepEqual(played, [
+        ["Skill_2_Loop", true], ["Skill_2_Loop", false], ["Skill_2_End", false], ["Idle", true],
     ]);
-    shelter.animation.reset(true, false, 1);
-    assert.equal(shelter.played.at(-1)[0], "Skill_2_Idle");
+});
+
+test("short and extended channels respect the current deadline and restore the latest pose", async (t) => {
+    const actor = await nativeActor(t);
+    const short = actor("char_311_mudrok", "skchr_mudrok_3");
+    short.cue("SKILL_ACTIVATED", { channelTime: { startedAtSeconds: 0, endsAtSeconds: 1 } });
+    short.animation.advance(0.5);
+    assert.deepEqual(short.played.slice(-2), [["Skill_2_Begin", false, 2], ["Skill_2_Awake", false, 2]]);
+
+    const extended = actor("char_4139_papyrs", "skchr_papyrs_2");
+    extended.cue("SKILL_ACTIVATED", { owner: 8, channelTime: { startedAtSeconds: 0, endsAtSeconds: 2 } });
+    extended.animation.advance(1);
+    extended.animation.configure({ deployDirection: "RIGHT" }, {
+        skillId: "skchr_papyrs_2", activation: { owner: 8, startedAtSeconds: 0, endsAtSeconds: 3 },
+    });
+    extended.animation.advance(2);
+    extended.cue("SKILL_ENDED", { owner: 8, end: "FINISHED" });
+    extended.animation.advance(1);
+    assert.deepEqual(extended.played.slice(-2).map(([name]) => name), ["Skill_2_End", "Idle"]);
 });

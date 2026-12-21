@@ -2,7 +2,6 @@ import type { ActionCapability } from "../../../../../core/unit/capability/actio
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
-import { mode } from "../../../../common/mode.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
@@ -43,9 +42,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(operatorId, { base: "CASTER", sub: "CORE_CASTER" }, parameters),
-        ...mode<Logos>((_battle, self) =>
-            self.action.actions.get(endingId)?.execution != null ? "S3_End" : null,
-        ),
         action: {
             engagementAttack: null,
             ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),

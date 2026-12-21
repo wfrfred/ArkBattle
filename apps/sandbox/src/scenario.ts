@@ -1,5 +1,4 @@
 import { content } from "virtual:arkbattle-content";
-import type { PreparedLevel } from "arkbattle/content/loader.js";
 import { createField } from "arkbattle/content/level/create.js";
 import type { Route } from "arkbattle/content/level/route.js";
 import { initialize, type State as BattleState } from "arkbattle/core/battle/index.js";
@@ -7,7 +6,8 @@ import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { sandboxData } from "virtual:sandbox-data";
-import type { SpineSkillSlotResolver } from "arkbattle-web/integration";
+import type { ContentPresentation, SpineSkillSlotResolver } from "arkbattle-web/integration";
+import { loadSandboxPresentation } from "./content-presentation.js";
 import type { EnemyGroup, SandboxMap, Template } from "./data.js";
 import type { OperatorSelection } from "./catalog.js";
 import { catalog, loadOperator, type OperatorEntry } from "./operators.js";
@@ -50,6 +50,7 @@ export interface SandboxScenario {
     readonly createInitialState: () => BattleState;
     readonly options: SandboxScenarioOptions & { readonly seed: number };
     readonly plan: BattlePlan;
+    readonly presentation: ContentPresentation;
     readonly title: string;
     readonly subtitle: string;
     readonly resolveLabel: (definitionId: string) => string;
@@ -146,9 +147,14 @@ export async function createSandboxScenario(
     return configureScenario({ ...options, seed }, squad);
 }
 
-function stateFactory(plan: PreviewPlan, entries: readonly Spawn[], prepared: PreparedLevel) {
-    const field = createField(prepared.level, prepared.sources);
+async function loadField(plan: PreviewPlan) {
+    const prepared = await content.loadLevel(plan.map.id);
+    return createField(prepared.level, prepared.sources);
+}
 
+type Field = ReturnType<typeof createField>;
+
+function stateFactory(plan: PreviewPlan, entries: readonly Spawn[], field: Field) {
     return () => {
         const battle = initialize({
             ...field,
@@ -179,8 +185,31 @@ function stateFactory(plan: PreviewPlan, entries: readonly Spawn[], prepared: Pr
 }
 
 export async function previewBattle(plan: PreviewPlan): Promise<BattleState> {
-    const prepared = await content.loadLevel(plan.map.id);
-    return stateFactory(plan, [], prepared)();
+    return stateFactory(plan, [], await loadField(plan))();
+}
+
+export function presentationIds(
+    plan: PreviewPlan,
+    initialUnits: Field["initialUnits"],
+): Set<string> {
+    const ids = new Set(plan.rows.map((row) => row.enemyId));
+    for (const operator of plan.squad) {
+        ids.add(operator.id);
+        ids.add(operator.card.unitDefinition.id);
+        for (const id of Object.keys(operator.extraLabels ?? {})) {
+            ids.add(id);
+        }
+    }
+    for (const unit of initialUnits) {
+        ids.add(unit.definition.id);
+    }
+    return ids;
+}
+
+async function prepareField(plan: PreviewPlan) {
+    const field = await loadField(plan);
+    const presentation = await loadSandboxPresentation(presentationIds(plan, field.initialUnits));
+    return { field, presentation };
 }
 
 export async function configureScenario(
@@ -189,9 +218,9 @@ export async function configureScenario(
 ): Promise<SandboxScenario> {
     const options = { ...selection, squad: squad.map((entry) => entry.selection) };
     const preview = previewScenario(options, squad);
-    const [entries, prepared] = await Promise.all([
+    const [entries, { field, presentation }] = await Promise.all([
         expandRows(preview.rows, preview.routes),
-        content.loadLevel(preview.map.id),
+        prepareField(preview),
     ]);
     const plan = { ...preview, entries };
     const labels: Record<string, string> = {
@@ -214,9 +243,10 @@ export async function configureScenario(
     return {
         options,
         plan,
+        presentation,
         title: "ArkBattle",
         subtitle: plan.map.label,
-        createInitialState: stateFactory(plan, entries, prepared),
+        createInitialState: stateFactory(plan, entries, field),
         resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
         resolveSpineSkillSlot: (definitionId, skillId) => {
             const entry = byId.get(definitionId);

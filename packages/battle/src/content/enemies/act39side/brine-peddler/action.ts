@@ -3,7 +3,11 @@ import { create as modifier } from "../../../../core/common/modifier.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import { World } from "../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../core/hook.js";
-import { hasAction, setState } from "../../../../core/unit/capability/action/index.js";
+import {
+    hasAction,
+    setState,
+    type ActionCapability,
+} from "../../../../core/unit/capability/action/index.js";
 import { blockable } from "../../../../core/unit/capability/blocking/index.js";
 import * as locomotion from "../../../../core/unit/capability/locomotion/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
@@ -18,6 +22,12 @@ import { createBarrel } from "./projectile.js";
 
 interface Mode {
     readonly barrel: "CARRIED" | "READY" | "SPENT";
+}
+
+const specialId = "BlockedBoom";
+
+export function carriesBarrel(self: ActionCapability) {
+    return (self.action.actions.get(specialId)!.state as Mode).barrel === "CARRIED";
 }
 
 export function carryBarrel({ speedScale }: Parameters, special: ReturnType<typeof createSpecial>) {
@@ -71,7 +81,7 @@ export function createSpecial(parameters: Parameters) {
 
     return silenceableAction(
         createRelease<Mode, object, Host>({
-            id: "BlockedBoom",
+            id: specialId,
             normalAttack: false,
             applyWay: "NONE",
             period: { type: "TIME_RATE", mode: "DELTA", ticks: 0 },

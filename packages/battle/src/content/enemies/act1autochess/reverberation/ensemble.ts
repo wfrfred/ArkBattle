@@ -65,6 +65,10 @@ interface State {
     readonly retaliating: boolean;
 }
 
+export function isPassionate(self: action.ActionCapability) {
+    return (self.action.actions.get(id)!.state as State).passion;
+}
+
 export function ensemble({
     passionRatio,
     depressionRatio,

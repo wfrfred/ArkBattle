@@ -10,7 +10,6 @@ import type { Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
 import { ref } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
-import { mode } from "../../../common/mode.js";
 import {
     faceRouteOnEntry,
     initialCooldown,
@@ -21,7 +20,7 @@ import { standardLocomotion, standardShiftable } from "../../common/movement.js"
 import { baseUnit, type Enemy } from "../../common/unit.js";
 import { createNormal, createSpell, spellTargets } from "./action.js";
 import type { Parameters } from "./parameters.js";
-import { shield, enrage, hasShield } from "./talent.js";
+import { shield, enrage } from "./talent.js";
 
 export type RatKing = Enemy & Blockable & Shiftable & Route & Presence & ActionCapability<RatKing>;
 
@@ -35,7 +34,6 @@ export function create(parameters: Parameters): Definition {
 
     return {
         ...baseUnit(parameters),
-        ...mode<RatKing>((_battle, self) => (hasShield(self) ? "Default" : "NoShield")),
         hooks: innateImmunities([...parameters.immunities, "SLEEP"])
             .merge(stopDuringAction)
             .merge(faceRouteOnEntry)

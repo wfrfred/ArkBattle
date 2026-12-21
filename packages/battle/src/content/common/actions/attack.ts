@@ -39,7 +39,6 @@ import { record } from "../../../data/json.js";
 import * as timeline from "./timeline.js";
 import * as timed from "./timed.js";
 import type { ActionHeader, ActionSlot } from "./timed.js";
-import { currentMode } from "../mode.js";
 import { attackStarted } from "./event.js";
 
 export type AttackTriggerType = "RELEASE" | "OUTPUT";
@@ -317,7 +316,6 @@ export function createPrepared<
                 battle = emitContentEvent(battle, attackStarted, {
                     execution: ref(self),
                     actionId: definition.id,
-                    mode: currentMode(battle, host.get(battle)!),
                     variant: self.state.round.variant ?? null,
                     target: self.state.round.targets[0],
                     normalAttack: definition.normalAttack,

@@ -22,13 +22,21 @@ function skipStops(context: route.Context) {
     return route.reassign(route.ref(context), { ...plan, checkpoints });
 }
 
+const runId = "start-run";
+
+export function isRunning(self: action.ActionCapability) {
+    const state = self.action.actions.get(runId)!.state;
+
+    return "running" in state && state.running === true;
+}
+
 export function startRun({
     speedScale,
     freeTicks,
     cooldownTicks,
 }: Parameters): action.Definition<{ running: boolean }, object, route.Route & Vitality> {
     return {
-        id: "start-run",
+        id: runId,
         normalAttack: false,
         applyWay: "NONE",
         period: { type: "TIME_RATE", mode: "DELTA", ticks: cooldownTicks },

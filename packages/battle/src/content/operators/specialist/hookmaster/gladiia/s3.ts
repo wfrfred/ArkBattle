@@ -13,6 +13,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import * as attack from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import { reportStart } from "../../../../common/actions/timed.js";
 import type { Module } from "../traction.js";
 import * as volley from "../volley.js";
 import { createNormal } from "./attack.js";
@@ -103,6 +104,7 @@ export function createS3(skill: S3, module: Module) {
                 },
             };
         },
+        onStart: reportStart,
         output: (battle, host, self) =>
             launch(battle, host, ref(self), self.state.round.data.center),
         canFinish: volley.canFinish,

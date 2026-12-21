@@ -1,4 +1,4 @@
-import type { State } from "../../../../../../core/battle/index.js";
+import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import { redeploy, slot } from "../../../../../../core/battle/deployment/index.js";
 import {
     supply,
@@ -19,12 +19,23 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { hatred } from "../../../../../common/targeting.js";
+import { keepPlatform } from "../../../../../common/effects/platform.js";
 import { pending, record, type Journey, type Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import { spawn } from "../summons/bond/unit.js";
 import type { Bellone } from "../unit.js";
-import { reportTransition } from "../../../../../common/mode.js";
-import { keepPlatform } from "../../../../../common/effects/platform.js";
+import { pursuitResumed, returnedHome } from "./event.js";
+
+export function isPursuing(self: Bellone) {
+    const { activation } = self.skill as skills.Skill<object, Pursuit>;
+
+    return (
+        self.skill.definition.id === "skchr_demetr_3" &&
+        activation?.lifecycle === "ACTIVE" &&
+        activation.state.first !== self.ref &&
+        !activation.state.flight
+    );
+}
 
 function permits(battle: State, unit: Bellone, tile: TilePosition, returning: boolean) {
     const card = unit.deployable.card!;
@@ -213,14 +224,21 @@ export function restore(battle: State, host: Ref<Bellone>, self: skills.Skill<ob
     }
 
     if (!saved.resume) {
-        return reportTransition(battle, host, "S3_Restore");
+        return host.get(battle)?.lifecycle === "ACTIVE"
+            ? emitContentEvent(battle, returnedHome, { host })
+            : battle;
     }
 
     const resumed = skills.resume(battle, ref(self), saved.resume);
+    if (!resumed.value) {
+        return dismiss(resumed.state, saved.resume.state.bond);
+    }
 
-    return resumed.value
-        ? reportTransition(resumed.state, host)
-        : dismiss(resumed.state, saved.resume.state.bond);
+    const restored = host.get(resumed.state);
+
+    return restored?.lifecycle === "ACTIVE" && isPursuing(restored)
+        ? emitContentEvent(resumed.state, pursuitResumed, { host })
+        : resumed.state;
 }
 
 export function anchor(

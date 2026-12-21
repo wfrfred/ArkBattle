@@ -7,12 +7,10 @@ import { ref, type Ref } from "../../../core/common/ref.js";
 import type { Execution, ExecutionRef } from "../../../core/unit/capability/action/index.js";
 import type { Activation, ActivationRef } from "../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../core/unit/index.js";
-import { currentMode } from "../mode.js";
 
 export interface ActionStart {
     readonly execution: ExecutionRef;
     readonly actionId: string;
-    readonly mode: string | null;
     readonly variant: string | null;
     readonly timeFactor: number;
 }
@@ -32,7 +30,6 @@ export function reportAction(
     return emitContentEvent(battle, actionStarted, {
         execution,
         actionId: action.definition.id,
-        mode: currentMode(battle, unit),
         variant,
         timeFactor,
     });
@@ -52,6 +49,11 @@ export const actionBodyStarted = defineContentEvent<{
     readonly normalAttack: boolean;
     readonly timeFactor: number;
 }>("action.body.started");
+
+export const attackSessionEnded = defineContentEvent<{
+    readonly host: Ref<Unit>;
+    readonly actionId: string;
+}>("attack.session.ended");
 
 export const skillStage = Symbol("skill.stage");
 

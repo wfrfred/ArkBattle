@@ -61,7 +61,7 @@ export function createFlight(
                 state: battle,
                 value: mode(host.get(battle)!).phase === start ? {} : null,
             }),
-            onStart: (battle, _host, execution) => reportAction(battle, execution),
+            onStart: (battle, _host, execution) => reportAction(battle, execution, 1, s.id),
             onTick: (battle, _host, self) =>
                 battle.tick >= self.startedAtTick + transitionTicks
                     ? actions.finish(battle, ref(self))
