@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
+import type { Ref } from "../../../../core/common/ref.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as action from "../../../../core/unit/capability/action/index.js";
@@ -10,46 +11,69 @@ import * as offense from "../../../../core/unit/capability/offense/index.js";
 import { hasVitality } from "../../../../core/unit/capability/vitality/index.js";
 import { compose, entered, ref, update, type Unit } from "../../../../core/unit/index.js";
 import { hitCount } from "../../../common/effects/hit-count.js";
-import { pulse, type ensemble } from "./ensemble.js";
-import type { Parameters } from "./parameters.js";
+import { ensembleAction, pulse, type ensemble } from "./ensemble.js";
+import { enemyId, type Parameters } from "./parameters.js";
 
-export function resonance(parameters: Parameters, play: ReturnType<typeof ensemble>) {
-    const id = "reverberation/mode";
+const id = "reverberation/mode";
 
-    function apply(
-        battle: BattleState,
-        unit: Unit & action.ActionCapability & offense.Offense & locomotion.Locomotion,
-        passion: boolean,
+function apply(
+    battle: BattleState,
+    unit: Unit & action.ActionCapability & offense.Offense & locomotion.Locomotion,
+    passion: boolean,
+    bonuses: Pick<Parameters, "attackSpeedBonus" | "attackBonus" | "moveSpeedBonus">,
+) {
+    return update(
+        battle,
+        ref(unit),
+        compose(
+            passion
+                ? action.setSpeedContribution({
+                      id,
+                      group: null,
+                      value: [modifier({ addition: bonuses.attackSpeedBonus })],
+                  })
+                : action.removeSpeedContribution(id),
+            passion
+                ? offense.removeAttackContribution(id)
+                : offense.setAttackContribution({
+                      id,
+                      group: null,
+                      value: [modifier({ multiplier: bonuses.attackBonus })],
+                  }),
+            passion
+                ? locomotion.removeSpeedContribution(id)
+                : locomotion.setSpeedContribution({
+                      id,
+                      group: null,
+                      value: [modifier({ multiplier: bonuses.moveSpeedBonus })],
+                  }),
+        ),
+    );
+}
+
+export function depress(battle: BattleState, host: Ref<Unit>) {
+    const unit = host.get(battle);
+    if (
+        unit?.definition.id !== enemyId ||
+        unit.lifecycle !== "ACTIVE" ||
+        !action.hasAction(unit) ||
+        !offense.hasOffense(unit) ||
+        !locomotion.hasLocomotion(unit)
     ) {
-        return update(
-            battle,
-            ref(unit),
-            compose(
-                passion
-                    ? action.setSpeedContribution({
-                          id,
-                          group: null,
-                          value: [modifier({ addition: parameters.attackSpeedBonus })],
-                      })
-                    : action.removeSpeedContribution(id),
-                passion
-                    ? offense.removeAttackContribution(id)
-                    : offense.setAttackContribution({
-                          id,
-                          group: null,
-                          value: [modifier({ multiplier: parameters.attackBonus })],
-                      }),
-                passion
-                    ? locomotion.removeSpeedContribution(id)
-                    : locomotion.setSpeedContribution({
-                          id,
-                          group: null,
-                          value: [modifier({ multiplier: parameters.moveSpeedBonus })],
-                      }),
-            ),
-        );
+        return battle;
     }
 
+    const ability = ensembleAction(unit);
+    if (!ability?.state.passion) {
+        return battle;
+    }
+
+    battle = action.setState(battle, ref(ability), { ...ability.state, passion: false, hits: 0 });
+
+    return apply(battle, unit, false, ability.state.bonuses);
+}
+
+export function resonance(parameters: Parameters, play: ReturnType<typeof ensemble>) {
     return Hooks.empty()
         .set(entered, {
             id,
@@ -62,7 +86,7 @@ export function resonance(parameters: Parameters, play: ReturnType<typeof ensemb
                     locomotion.hasLocomotion(self)
                 ) {
                     const host = ref(self);
-                    battle = apply(battle, self, true);
+                    battle = apply(battle, self, true, parameters);
                     battle = install(battle, host, hitCount, {
                         source: host,
                         scopes: [],
@@ -98,6 +122,7 @@ export function resonance(parameters: Parameters, play: ReturnType<typeof ensemb
                 const change =
                     hits + 1 >= (passion ? parameters.passionHits : parameters.depressionHits);
                 battle = action.setState(battle, ref(ability), {
+                    ...ability.state,
                     passion: change ? !passion : passion,
                     hits: change ? 0 : hits + 1,
                     retaliating: true,
@@ -112,7 +137,7 @@ export function resonance(parameters: Parameters, play: ReturnType<typeof ensemb
                     );
 
                     if (ref(unit).get(battle)?.lifecycle === "ACTIVE") {
-                        battle = apply(battle, unit, !passion);
+                        battle = apply(battle, unit, !passion, parameters);
                     }
                 }
 

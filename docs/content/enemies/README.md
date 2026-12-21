@@ -231,6 +231,12 @@
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：黑云](act1autochess/simulated-black-cloud.md) | `enemy_9009_acfort` | 初始配置、特殊敌候选 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：再生](act1autochess/simulated-regeneration.md) | `enemy_9010_acpupp` | h08_03 等波次、初始配置、特殊敌候选 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：镜膜](act1autochess/simulated-mirror-membrane.md) | `enemy_9011_acrefr` | 初始配置、特殊敌候选 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：胄](act1autochess/simulated-armor.md) | `enemy_9013_acstmk`、`enemy_9013_acstmk_2` | h07_01、h08_01 波次 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [“斩胄之剑”与“破胄之锤”](act1autochess/armor-hand.md) | `enemy_9014_acstma`、`enemy_9015_acstmb` | h08_01 波次、返场分支 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [刺胄之弹](act1autochess/armor-missile.md) | `enemy_9016_acstmr` | 两版胄的追踪弹派生 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：铳](act1autochess/simulated-hunter.md) | `enemy_9017_achunt`、`enemy_9017_achunt_2` | h07_02、h08_02 波次及双体分支 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [“碎铳之簧”](act1autochess/hunter-spring.md) | `enemy_9018_actrpa`、`enemy_9019_actrpb`、`enemy_9020_actrpc` | h08_02 波次 |
+| [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [假想敌：管、弦](act1autochess/simulated-pipe.md) | `enemy_9021_acduml`、`enemy_9021_acduml_2`、`enemy_9022_acdumm` | h07_03、h08_03 波次 |
 | [卫戍协议：盟约](../../../packages/battle/src/content/enemies/act1autochess/) | [“余音”](act1autochess/reverberation.md) | `enemy_9023_acdums` | h07_03 等波次、分支 |
 | [未许之地](../../../packages/battle/src/content/enemies/act47side/) | [开天汽水瓶](act47side/soda-bottle.md) | `enemy_10146_nscola` | 悬赏 |
 | [未许之地](../../../packages/battle/src/content/enemies/act47side/) | [遮天面包机](act47side/flying-toaster.md) | `enemy_10147_nsbomb` | 悬赏 |
@@ -263,6 +269,7 @@
 
 - 行动资格按[实际绑定](../../research/cases/08-action-eligibility-and-interruption.md)决定。普通缴械阻止普攻及替代普攻。独立技能按自己的启动限制、冷却和目标选择发动。受阻体积取 Prefab，例如[乌萨斯突击者队长](main-08/ursus-raider.md)占 2，[破城者](main-16/city-breaker.md)占 3。
 - [初始冷却](../../../packages/battle/src/content/enemies/common/hook.ts)只向指定行动转交本地剩余时间，保留技能的完整周期。独立技能的等待消耗 [DELTA 时钟](../../research/cases/39-death-attribution-and-attribute-ranges.md#L226)，施放结束后再计算下一轮等待。[攻回替代普攻](../../../packages/battle/src/content/enemies/mechanics/charged-strike.ts)共用普攻周期，技能触发冷却另按宿主时间倍率推进。技力、模式检查和动画各自遵守所属契约。
+- 速射轻弩手与管的[连射等待](../../../packages/battle/src/content/enemies/mechanics/multi-ranged-attack.ts)在每段开始时取当前动画倍率，保留起手总时长。频次簧逐发等待动画事件，按原时间线发射。
 - 技能黑板、技力和多能力绑定见[静态资料](../../architecture/data.md#敌人静态资料)。[速射轻弩手](act32side/rapid-crossbowman.md)验证迟钝和缴械，[粉碎攻坚手](main-05/defense-crusher.md)验证攻回、沉默与消费时点，[寄生](act1autochess/simulated-parasite.md)和[重犯](act15d0/recidivist.md)验证同步触发的应用。
 
 ## 派生、复生和运载
@@ -339,7 +346,7 @@
 
 `h07_06` 与 `h07_06_s` 仅在 `enemyDbRefs` 引用三件装备，不能据此增加出兵动作。[阿利斯泰尔](act37side/alistair.md)在战斗中投放[装备](act37side/londinium-equipment.md)。
 
-[沙盒首领战](../../../apps/sandbox/README.md#首领回合)使用终极模拟的生命上限。其余属性和技能保留关卡覆写。矩兽与两版鳍的右路由关卡分支出兵，左右两体的生命联动由沙盒处理。单独构造这些敌人时各自结算。
+[沙盒首领战](../../../apps/sandbox/README.md#首领回合)使用终极模拟的生命上限。其余属性和技能保留关卡覆写。矩兽、两版鳍与两版铳的右路由关卡分支出兵，左右两体的生命联动由沙盒处理。单独构造这些敌人时各自结算。两版胄和强化管的不死由敌人天赋提供，沙盒在受伤后检查最后 1 点生命并结算退场。
 
 另在 47 张非教学原图上选择特殊攻击及多能力敌人的 319 个波次动作，并分别显式触发 32 个 `boss_escaped_walk` 分支入口。共观察到 1,055 次出生，覆盖 11 个 ID，均与选定入口的数量及运动模式一致。分支按测试显式触发，未运行首领。
 
@@ -349,6 +356,6 @@
 
 - `h02` 至 `h06` 首波首片段的[枯朽前锋](main-14/sarkaz-decayed-vanguard.md)动作依次为 5、6、9、11、10，实际出生 3、2、2、2、1 个。
 - `h01` 至 `h06` 首波首片段的孽罪奇美拉动作依次为 7、4、8、10、13、12，实际出生 1、1、3、1、2、2 个。
-- `h08_03` 首波首片段动作 1 的弦和动作 18、19 的余音均属组 `local`、Pack `1`。三条一起编译时，落选动作使同 Pack 的条目全部移除。这里只验证通用主线预处理，尚未确认卫戍实际启用的预处理程序，无法据此断定实战出生数量。
+- `h08_03` 首波首片段动作 1 的弦和动作 18、19 的余音均属组 `local`、Pack `1`。卫戍首领战在[组装场景](../../../apps/sandbox/sandbox-prepare.mjs)时按原生代码逐条加入本地动作并去掉组和 Pack，保留全部三条。通用主线若直接编译原始组，落选动作会移除同 Pack 的其余条目。
 
 公共验收见[参数继承与覆盖](../../../packages/battle/test/content/enemies/parameters.test.js)、[行进与接战](../../../packages/battle/test/content/enemies.test.js)和[出兵编译](../../../packages/battle/test/content/level/route-schedule.test.js)。

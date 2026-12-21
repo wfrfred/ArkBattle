@@ -1,6 +1,6 @@
 # “余音”
 
-[参数](../../../../packages/battle/src/content/enemies/act1autochess/reverberation/parameters.ts)与[本体](../../../../packages/battle/src/content/enemies/act1autochess/reverberation/unit.ts)支持 [`enemy_9023_acdums`](../../../research/evidence/enemy-e1-b-20261211/tables.json#L3051) 的等级 0 配置。卫戍协议 V3_1_1 非教学 h07_03、h08_03 及其 _s 版本有独立波次和分支出兵。这里支持波次默认的裂管之音。管、弦的召唤链、指定出生模式与外部强制切形态由相应来源接入。
+[参数](../../../../packages/battle/src/content/enemies/act1autochess/reverberation/parameters.ts)与[本体](../../../../packages/battle/src/content/enemies/act1autochess/reverberation/unit.ts)支持 [`enemy_9023_acdums`](../../../research/evidence/enemy-e1-b-20261211/tables.json#L3051) 的等级 0 配置。卫戍协议 V3_1_1 非教学 h07_03、h08_03 及其 _s 版本有独立波次和分支出兵。波次及[弦召唤](simulated-pipe.md)默认裂管之音。管召唤入场后立即切成断弦之音。弦技能命中时在主伤害前切到断弦，重置形态受击计数，保留技力与当前普攻。已是断弦时不重置。
 
 ## 三种计量
 

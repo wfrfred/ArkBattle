@@ -60,26 +60,49 @@ export function pulse(
 const id = "ensemble";
 
 interface State {
+    readonly bonuses: Pick<Parameters, "attackSpeedBonus" | "attackBonus" | "moveSpeedBonus">;
     readonly passion: boolean;
     readonly hits: number;
     readonly retaliating: boolean;
 }
 
+function prepare(state: BattleState) {
+    return { state, value: {} };
+}
+
+function isEnsemble(ability: action.Action): ability is action.Action<State> {
+    return ability.definition.prepare === prepare;
+}
+
+export function ensembleAction(self: action.ActionCapability) {
+    const ability = self.action.actions.get(id);
+
+    return ability && isEnsemble(ability) ? ability : undefined;
+}
+
 export function isPassionate(self: action.ActionCapability) {
-    return (self.action.actions.get(id)!.state as State).passion;
+    return ensembleAction(self)?.state.passion;
 }
 
 export function ensemble({
     passionRatio,
     depressionRatio,
+    attackSpeedBonus,
+    attackBonus,
+    moveSpeedBonus,
 }: Parameters): action.Definition<State, object, Sided & Offense> {
+    const bonuses = { attackSpeedBonus, attackBonus, moveSpeedBonus };
+
     return {
         id,
         normalAttack: false,
         applyWay: "MELEE",
         period: { type: "FIXED", ticks: 0 },
-        initialize: (state) => ({ state, value: { passion: true, hits: 0, retaliating: false } }),
-        prepare: (state) => ({ state, value: {} }),
+        initialize: (state) => ({
+            state,
+            value: { bonuses, passion: true, hits: 0, retaliating: false },
+        }),
+        prepare,
         onStart(battle, _host, self, ability) {
             return reportAction(
                 battle,
@@ -135,7 +158,11 @@ export const synchronize = periodicPassive(
                 continue;
             }
 
-            const ability = performer.action.actions.get(id)!;
+            const ability = ensembleAction(performer);
+            if (!ability) {
+                continue;
+            }
+
             const started = action.start(battle, ref(ability));
             battle =
                 started.value === null
