@@ -11,7 +11,8 @@ import {
 import { compatible, enemies, routeLabel, routeTiles, type WaveRow } from "./waves.js";
 import { WaveEditor } from "./WaveEditor.js";
 
-const pages = { scene: "场景", waves: "出怪表", boss: "双人 Boss" };
+const pages = { scene: "场景", waves: "出怪表" };
+const bossRounds = [...new Set(sandboxData.bosses.map((stage) => stage.round))];
 export type SetupPage = keyof typeof pages;
 
 function useScenarioLoad(scenario: SandboxScenario, apply: (next: SandboxScenario) => void) {
@@ -176,7 +177,7 @@ export function Briefing({
             <button
                 class="ark-btn ark-btn-full"
                 onClick={() => {
-                    open(isBoss ? "boss" : "waves");
+                    open(isBoss ? "scene" : "waves");
                 }}
             >
                 {isBoss ? "切换场景" : "查看时间表 · 编辑出怪"}
@@ -234,9 +235,7 @@ export function Setup({
     cancel: () => void;
 }) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const [tab, setTab] = useState<SetupPage>(
-        page === "scene" && scenario.options.bossId != null ? "boss" : page,
-    );
+    const [tab, setTab] = useState<SetupPage>(page);
     const [draft, setDraft] = useState(scenario.options);
     const { loading, error, clear, load } = useScenarioLoad(scenario, apply);
     useEffect(() => {
@@ -244,11 +243,7 @@ export function Setup({
     }, []);
 
     const { custom, seed, mapId } = draft;
-    const boss =
-        tab === "boss"
-            ? (sandboxData.bosses.find((stage) => stage.id === draft.bossId) ??
-              sandboxData.bosses[0]!)
-            : null;
+    const boss = sandboxData.bosses.find((stage) => stage.id === draft.bossId);
     const templateId = custom?.templateId ?? draft.templateId ?? null;
     const groupId = custom?.groupId ?? draft.groupId ?? null;
     const validSeed = Number.isInteger(seed) && seed >= 0 && seed < 2 ** 32;
@@ -276,6 +271,15 @@ export function Setup({
         clear();
     }
 
+    function selectRound(value: string) {
+        const stage = sandboxData.bosses.find((candidate) => `boss-${candidate.round}` === value);
+        if (stage || custom) {
+            change({ bossId: stage?.id ?? null });
+        } else {
+            change({ bossId: null, templateId: value || null });
+        }
+    }
+
     function close() {
         clear();
         cancel();
@@ -299,6 +303,7 @@ export function Setup({
                     <button
                         class="ark-link"
                         aria-pressed={tab === key}
+                        disabled={key === "waves" && !!boss}
                         key={key}
                         onClick={() => {
                             if (tab !== key) {
@@ -315,7 +320,7 @@ export function Setup({
                 </button>
             </header>
             <div class="ark-setup-body">
-                {tab !== "waves" && (
+                {tab === "scene" && (
                     <div class="ark-scene">
                         <section>
                             <label>
@@ -334,6 +339,37 @@ export function Setup({
                                     ))}
                                 </select>
                             </label>
+                            <label>
+                                回合
+                                <select
+                                    value={boss ? `boss-${boss.round}` : (templateId ?? "")}
+                                    onChange={(e) => selectRound(e.currentTarget.value)}
+                                >
+                                    {custom ? (
+                                        <option value={custom.templateId}>
+                                            第 {template.round} 回合 · 手编
+                                        </option>
+                                    ) : (
+                                        <>
+                                            <option value="">随机 · 第 1–13 回合</option>
+                                            {sandboxData.templates.map((t) => (
+                                                <option
+                                                    key={t.id}
+                                                    value={t.id}
+                                                    disabled={!!groupId && !compatible(t, group)}
+                                                >
+                                                    第 {t.round} 回合
+                                                </option>
+                                            ))}
+                                        </>
+                                    )}
+                                    {bossRounds.map((round) => (
+                                        <option key={round} value={`boss-${round}`}>
+                                            第 {round} 回合 · 双人首领战
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
                             {boss ? (
                                 <>
                                     <label>
@@ -344,41 +380,22 @@ export function Setup({
                                                 change({ bossId: e.currentTarget.value });
                                             }}
                                         >
-                                            {sandboxData.bosses.map((stage) => (
-                                                <option key={stage.id} value={stage.id}>
-                                                    {stage.label}
-                                                </option>
-                                            ))}
+                                            {sandboxData.bosses
+                                                .filter((stage) => stage.round === boss.round)
+                                                .map((stage) => (
+                                                    <option key={stage.id} value={stage.id}>
+                                                        {stage.label}
+                                                    </option>
+                                                ))}
                                         </select>
                                     </label>
-                                    <p>同一张地图展开为双人战区，自动布阵只使用左侧。</p>
+                                    <p>
+                                        同一张地图展开为双人战区，自动布阵只使用左侧。首领回合使用固定出怪表。
+                                    </p>
                                     <p>终极模拟 · 首领生命 {boss.maxHp.toLocaleString("zh-CN")}</p>
                                 </>
                             ) : (
                                 <>
-                                    <label>
-                                        波次
-                                        <select
-                                            value={templateId ?? ""}
-                                            disabled={!!custom}
-                                            onChange={(e) => {
-                                                change({
-                                                    templateId: e.currentTarget.value || null,
-                                                });
-                                            }}
-                                        >
-                                            <option value="">随机 · 等概率</option>
-                                            {sandboxData.templates.map((t) => (
-                                                <option
-                                                    key={t.id}
-                                                    value={t.id}
-                                                    disabled={!!groupId && !compatible(t, group)}
-                                                >
-                                                    第 {t.round} 回合 · {t.id}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
                                     <label>
                                         敌群
                                         <select
@@ -488,7 +505,7 @@ export function Setup({
                 <button
                     class="ark-btn ark-btn-primary"
                     disabled={!validSeed || loading}
-                    onClick={() => void load({ ...draft, bossId: boss?.id ?? null })}
+                    onClick={() => void load(draft)}
                 >
                     {loading ? "加载中…" : "应用并返回预览"}
                 </button>
