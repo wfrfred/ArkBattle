@@ -15,7 +15,71 @@
 
 Integration 不向 Battle 登记表现 Hook，不回写状态。Core 无须增加 `UnitMode`。Content 保留决定战斗行为的查询和事件，无须认识 `Stand`、`Idle_B` 或任何播放命令。
 
-标准内容的映射由 Web 侧提供，应用可直接复用。应用扩展私有内容时，可以在投影边界提供额外转换函数。当前沙盒的 [ContentPresentation](../../apps/sandbox/src/content-presentation.ts) 展示了这种单向读取方式。它调用 [shieldLayers](../battle/src/content/operators/defender/juggernaut/mudrock/talent.ts) 决定泥岩当前的常驻护盾特效，读取[回盾和破盾事件](../battle/src/content/operators/defender/juggernaut/mudrock/event.ts)播放瞬时特效。即使同 Tick 内先破盾再回盾，层数相同也不会掩盖这两次变化。
+当前沙盒的 [ContentPresentation](../../apps/sandbox/src/content-presentation.ts) 展示了这种单向读取方式。它调用 [shieldLayers](../battle/src/content/operators/defender/juggernaut/mudrock/talent.ts) 决定泥岩当前的常驻护盾特效，读取[回盾和破盾事件](../battle/src/content/operators/defender/juggernaut/mudrock/event.ts)播放瞬时特效。即使同 Tick 内先破盾再回盾，层数相同也不会掩盖这两次变化。
+
+## 专属表现模块的独立加载
+
+普通单位只用通用投影和静态 Binding。需要解释专属状态或事件时，才在 Web 侧增加表现模块。皮肤对应的片段名、播速与切换规则仍由 Binding 保存。
+
+### 目录与登记
+
+在 `packages/web/src/projection/` 下维护一张手写的动态导入表。只登记有专属表现的定义 ID。下图列出部分模块。
+
+```text
+projection/
+  presentations.ts                 登记入口和 loadPresentation(ids)
+  content/
+    operators/
+      dollkeeper.ts                傀儡师共用的替身形态判断
+      specter-the-unchained.ts     归溟幽灵鲨 S1 分支
+      mudrock.ts                   护盾层数与回盾、破盾事件
+      roberta.ts                   造型仪施加的护盾标记
+    enemies/
+      confinement.ts               囚犯共用的禁锢形态判断
+      jetman.ts                    飞行状态与表现形态
+```
+
+`arkbattle-web/integration` 提供 `loadPresentation(ids)`。内部的 `loaders` 表只保存加载函数。`PresentationModule` 描述单个模块导出的只读查询、事件转换函数和标记映射。模块按需提供这些成员，导入时不修改全局注册表。
+
+```ts
+const loadPrisoner = () => import("./content/enemies/confinement.js");
+const loadRoberta = () => import("./content/operators/roberta.js");
+
+const loaders = new Map<string, () => Promise<PresentationModule>>([
+    ["char_4016_kazema", () => import("./content/operators/dollkeeper.js")],
+    ["char_1023_ghost2", () => import("./content/operators/specter-the-unchained.js")],
+    ["char_311_mudrok", () => import("./content/operators/mudrock.js")],
+    ["char_484_robrta", loadRoberta],
+    ["token_10018_robrta_mach", loadRoberta],
+    ["enemy_1116_liprr", loadPrisoner],
+    ["enemy_1116_liprr_2", loadPrisoner],
+]);
+```
+
+同一机制可以让多个 ID 复用一个加载函数。某个单位有额外分支时，在自己的模块里组合共享函数。例如风丸可直接使用替身判断，归溟幽灵鲨还要区分[本体 S1 施法和生效阶段](../battle/src/content/operators/specialist/dollkeeper/specter-the-unchained/unit.ts)，其余情况复用替身判断。应用的私有模块可在应用内按相同方式装配。
+
+**登记 ID 决定加载哪些代码。** 装配后，持续形态按 `unit.definition.id` 分派，专属事件按 Content Event 的键匹配，效果标记按 Effect 定义 ID 匹配。例如罗比菈塔和造型仪共用一个模块。护盾标记要显示在实际受保护的单位上，哪怕它没有自己的表现模块。
+
+### 全量发布与按需下载
+
+沿用 [Web 的 ESM 构建](vite.config.ts)。Vite 和 Rollup 从字面量 `import()` 识别异步入口，共享依赖可以单独分包。公共入口不静态汇出专属模块。模块直接引用所需的 Battle 查询和事件定义，避免引入全量工厂目录。
+
+| 运行位置 | 所需内容 |
+| --- | --- |
+| 静态资源服务器或 CDN | 发布完整的 Web 应用产物，包括所有可选的战斗模块、表现模块及其共享依赖。不同阵容共用一次发布 |
+| 浏览器 | 加载公共入口和登记表，按本场名单下载需要的模块，复用已缓存的资源 |
+| 纯战斗服务 | 只依赖 Battle，无须加载 Web 或解释表现登记 |
+
+所有登记项都可能在运行时命中。每场下载哪些模块由动态导入决定，tree-shaking 负责裁剪静态可判定的无用代码。无需为阵容单独构建，也无需额外的登记文件或代码生成步骤。
+
+Web 与 [Battle 构建工具](../battle/src/build/content.ts)各自独立，双方都不解析或改写对方生成的模块目录。客户端仍用 [`content.assertVersion`](../battle/src/content/loader.ts) 校验服务端要求的战斗版本。表现登记、模块、Binding 和素材均不参与战斗版本计算。单独更新表现时，由 Web 发布流程更新资源地址和缓存。修改 Battle 提供的查询或事件契约时，仍按 Battle 的版本规则处理。
+
+### 每场准备与同步投影
+
+1. 应用从编队、关卡和波次收集可能出场的定义 ID，覆盖预置单位、分支出怪和派生单位。不能只看初始在场对象。若召唤物只能在战斗中确定，可将其表现逻辑随召唤者模块一起加载。独立出场时也要能通过召唤物自身 ID 加载。
+2. 名单确定后，应用并行准备战斗内容和表现模块。`loadPresentation(ids)` 按 ID 查表，对命中的加载函数去重，再并行导入并装配本场的 `ContentPresentation`。未登记的 ID 使用通用投影。已登记模块加载失败时报告对应 ID 和路径，允许应用重试或显式降级。
+3. 沙盒在[场景准备](../../apps/sandbox/src/scenario.ts)阶段等待装配完成，创建 [BattleProjection](src/projection/spine.ts) 时传入结果。[模型和 FX 预加载](../../apps/sandbox/src/controller.ts)可以独立进行。逐 Tick 投影、处理事件和回放跳转只做同步查询，不在发现单位或收到事件时等待网络。
+4. 同场重开和跳转复用本场映射。切换阵容或关卡时按新名单重新装配，在首次投影前替换旧映射。可以复用已加载的 JS 模块，上一场的事件处理器和播放状态不随之保留。
 
 ## Binding 保存什么
 
@@ -138,5 +202,8 @@ type TransitionTable = {
 1. 移除单位定义上的 [`mode()` 登记](../battle/src/content/common/mode.ts)。保留有战斗含义的查询和事件，用发生时的业务事实替代 `reportTransition` 上报的原生模式名。由 Integration 将这些事实映射到表现形态。
 2. 同步更新生成器和资源加载。旧版按演出键查找的 `transitions` 归入 `animations`。新版 `transitions` 只处理片段之间的切换。旧清单在加载边界适配一次，缺失的业务语义保持未知。
 3. 投影和播放器之间只传递表现输入。Binding 不保存查询函数、战斗实例、播放进度或当前形态。模型、贴图、弹道挂点与纯 FX 本体继续走各自的资源入口。
+4. 将沙盒对泥岩和罗比菈塔的静态导入迁入各自的表现模块。应用只负责选择内容和装配本场投影。
 
-验收重点是能区分错误实现的播放结果。酒神开场后连续攻击不重启循环，赫拉格无目标不挥刀，真言同名片段保留两种循环语义，Mon3tr 的禁切只作用于指定模式。再以同 Tick 换形和取消验证旧行动不会接管新形态。
+**加载验收**以同一份 Battle 构建验证两次 Web 发布。仅修改泥岩的表现映射后，战斗版本保持一致。本场不涉及泥岩时不请求其专属模块。两种囚犯同场只装配一次共享模块。中途登场的召唤物从首次事件起就能使用已加载的映射。
+
+**播放验收**关注能区分错误实现的结果。酒神开场后连续攻击不重启循环，赫拉格无目标不挥刀，真言同名片段保留两种循环语义，Mon3tr 的禁切只作用于指定模式。再以同 Tick 换形和取消验证旧行动不会接管新形态。
