@@ -84,7 +84,9 @@ export function createS1(
     healScale: number,
     normal: { readonly id: string },
 ) {
-    const action = createTrackingHeal(createRestoreParameters(healScale, 13));
+    const action = createTrackingHeal(
+        createRestoreParameters("projectile_chr_quercu_s1", healScale, 13),
+    );
     const definition = mode(
         s,
         normal,
@@ -107,7 +109,11 @@ export function createS2(
     healScale: number,
     normal: { readonly id: string },
 ) {
-    const { timing, select, projectile, multiplier } = createRestoreParameters(healScale, 25);
+    const { timing, select, projectile, multiplier } = createRestoreParameters(
+        "projectile_chr_quercu_s2",
+        healScale,
+        25,
+    );
     const launch = singleTarget.create<Operator, HealSnapshot>(
         projectile,
         (battle, host, target, snapshot) => {

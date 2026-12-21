@@ -95,6 +95,6 @@ export function explosion({ blastScale, coldTicks }: Parameters) {
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, null);
     });
 }

@@ -12,6 +12,7 @@ import { resolveAttack } from "../../../../core/unit/capability/offense/index.js
 import { hpRatio, living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, tick, type Unit } from "../../../../core/unit/index.js";
 import { createPrepared, faceTarget, roundHit } from "../../../common/actions/attack.js";
+import * as projectileEvent from "../../../common/projectiles/event.js";
 import { hatred, retainPrimary } from "../../../common/targeting.js";
 import type { Host } from "../../common/attack.js";
 import { selectBlockerOrRangedTarget } from "../../common/targeting.js";
@@ -125,7 +126,7 @@ export function createC4({ rangeRadius, c4 }: Parameters) {
                         expiresAt: battle.tick + secondsToTicks(3.2),
                     },
                 });
-                battle = projectiles.add(created.state, created.value);
+                battle = projectileEvent.launch(created.state, created.value, null);
                 charges.push(ref(created.value));
             }
 

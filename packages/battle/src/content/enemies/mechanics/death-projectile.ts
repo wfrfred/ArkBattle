@@ -164,6 +164,6 @@ export function deathBlast({ id, projectileId, radius, hit }: BlastParameters): 
             },
         });
 
-        return projectiles.add(created.state, created.value);
+        return projectileEvent.launch(created.state, created.value, null);
     });
 }

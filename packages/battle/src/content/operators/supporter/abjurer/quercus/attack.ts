@@ -13,16 +13,17 @@ const timing = {
 } as const;
 
 export function createNormal() {
-    return abjurer.createNormal("projectile_quercu", 10, timing, 1);
+    return abjurer.createNormal("projectile_chr_quercu", 10, timing, 1);
 }
 
 export function createRestoreParameters(
+    projectileId: string,
     healScale: number,
     releaseTicks: number,
 ): TrackingHealParameters<Operator> {
     return {
         projectile: {
-            id: "projectile_quercu_heal",
+            id: projectileId,
             speedPerSecond: 5,
             lifetimeTicks: secondsToTicks(10),
         },

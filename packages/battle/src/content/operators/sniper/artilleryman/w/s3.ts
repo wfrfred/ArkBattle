@@ -41,6 +41,7 @@ interface Bomb extends Snapshot<W> {
 function bomb(skill: Skill, scale: number, killSp: number): projectiles.Definition<Bomb> {
     return {
         id: "projectile_chr_cqbw_s3",
+        target: (_battle, self) => self.state.carrier,
         onEnter(battle, self) {
             const id = `@projectile/${self.id}/detonate`;
             const shot = ref(self);
@@ -196,7 +197,7 @@ export function createS3(skill: Skill, scale: number, killSp: number) {
                         deadline: battle.tick + secondsToTicks(3),
                     },
                 });
-                battle = projectiles.add(created.state, created.value);
+                battle = projectileEvent.launch(created.state, created.value, null);
             }
 
             return battle;

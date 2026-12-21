@@ -5,13 +5,15 @@ import {
 } from "../../../core/battle/index.js";
 import type { Ref } from "../../../core/common/ref.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";
-import { add, ref, type Projectile } from "../../../core/projectile/index.js";
+import { add, ref, resolveTarget, type Projectile } from "../../../core/projectile/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
 export const projectileLaunched = defineContentEvent<{
     readonly projectile: Ref<Projectile>;
     readonly position: WorldPosition;
     readonly source: Ref<Unit> | null;
+    readonly target: Ref<Unit> | null;
+    readonly destination: WorldPosition;
 }>("projectile.launched");
 
 export const projectileImpact = defineContentEvent<{
@@ -25,10 +27,13 @@ export function launch(
     self: Projectile,
     source: Ref<Unit> | null,
 ): BattleState {
+    const target = resolveTarget(battle, self);
     battle = emitContentEvent(battle, projectileLaunched, {
         projectile: ref(self),
         position: self.position,
         source,
+        target,
+        destination: target?.get(battle)?.position ?? self.position,
     });
 
     return add(battle, self);

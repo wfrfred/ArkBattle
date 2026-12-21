@@ -14,6 +14,7 @@ import {
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
+import type { GroundArea } from "../../../common/projectiles/area.js";
 import * as projectileEvent from "../../../common/projectiles/event.js";
 import * as tracking from "../../../common/projectiles/tracking.js";
 import { deathProjectile } from "../../mechanics/death-projectile.js";
@@ -26,15 +27,14 @@ interface Contact {
     readonly readyAt: number;
 }
 
-interface Field {
-    readonly expiresAt: number;
+interface Field extends GroundArea {
     readonly contacts: ReadonlyMap<Ref<Recipient>, Contact>;
 }
 
 interface State extends tracking.FlightState {
     readonly selector: Unit & Sided;
     readonly power: number;
-    readonly field: Field | null;
+    readonly groundArea: Field | null;
 }
 
 type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
@@ -84,7 +84,7 @@ function contact(
     fog: Parameters["fog"],
 ): BattleState {
     const identity = ref(self);
-    if (battle.tick >= field.expiresAt) {
+    if (battle.tick >= field.startsAtTick + fog.durationTicks) {
         return projectiles.remove(battle, identity, "EXPIRED");
     }
 
@@ -146,7 +146,7 @@ function contact(
 
     return current?.lifecycle === "ACTIVE"
         ? projectiles.update(battle, identity, {
-              state: { ...current.state, field: { ...field, contacts } },
+              state: { ...current.state, groundArea: { ...field, contacts } },
           })
         : battle;
 }
@@ -155,10 +155,10 @@ export function toxicFog(fog: Parameters["fog"]) {
     const definition: Definition = {
         id: "projectile_enemy_actoxi",
         eliminatable: true,
-        target: (_battle, self) => (self.state.field === null ? self.state.target : null),
+        target: (_battle, self) => (self.state.groundArea === null ? self.state.target : null),
         onTick(battle, self) {
-            if (self.state.field !== null) {
-                return contact(battle, self, self.state.field, fog);
+            if (self.state.groundArea !== null) {
+                return contact(battle, self, self.state.groundArea, fog);
             }
 
             const identity = ref(self);
@@ -175,7 +175,11 @@ export function toxicFog(fog: Parameters["fog"]) {
 
             const field: Field | null =
                 progress.reason === "ARRIVED"
-                    ? { expiresAt: battle.tick + fog.durationTicks, contacts: new Map() }
+                    ? {
+                          startsAtTick: battle.tick,
+                          origins: [progress.position],
+                          contacts: new Map(),
+                      }
                     : null;
             battle = projectiles.update(battle, identity, {
                 position: progress.position,
@@ -183,7 +187,7 @@ export function toxicFog(fog: Parameters["fog"]) {
                     ...self.state,
                     destination: progress.destination,
                     elapsedTicks: progress.elapsedTicks,
-                    field,
+                    groundArea: field,
                 },
             });
 
@@ -219,7 +223,7 @@ export function toxicFog(fog: Parameters["fog"]) {
                 target: ref(target),
                 destination: target.position,
                 elapsedTicks: 0,
-                field: null,
+                groundArea: null,
             },
         });
 

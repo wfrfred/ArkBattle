@@ -108,7 +108,7 @@ export function createS3(skill: Skill, normal: { readonly id: string }) {
                 },
             );
 
-            return projectile.add(created.state, created.value);
+            return projectileEvents.launch(created.state, created.value, null);
         },
     });
     const begin = compose(

@@ -10,13 +10,14 @@ import { TICKS_PER_SECOND } from "../../../../core/tick.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
+import type { GroundArea } from "../../../common/projectiles/area.js";
 import type { Parameters } from "./parameters.js";
 
 type Target = Unit & Vitality;
 
 interface Area {
     readonly contacts: ReadonlyMap<Ref<Target>, Ref<effects.Effect>>;
-    readonly expiresAt: number;
+    readonly groundArea: GroundArea;
 }
 
 export function ignite(
@@ -105,7 +106,7 @@ export function ignite(
         id: "projectile_enemy_uacann_range",
         onEnter: scan,
         onTick: (battle, self) =>
-            battle.tick >= self.state.expiresAt
+            battle.tick >= self.state.groundArea.startsAtTick + lifetimeTicks
                 ? projectiles.remove(battle, ref(self), "EXPIRED")
                 : scan(battle, self),
     };
@@ -113,7 +114,10 @@ export function ignite(
         definition,
         position,
         side: source.side.value,
-        state: { contacts: new Map(), expiresAt: battle.tick + lifetimeTicks },
+        state: {
+            contacts: new Map(),
+            groundArea: { startsAtTick: battle.tick, origins: [position] },
+        },
     });
 
     return projectiles.add(created.state, created.value);

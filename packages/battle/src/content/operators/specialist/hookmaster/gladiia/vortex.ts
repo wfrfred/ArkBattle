@@ -12,6 +12,7 @@ import { resolveAttack } from "../../../../../core/unit/capability/offense/index
 import { pull, shiftable, type Pull } from "../../../../../core/unit/capability/shifting/index.js";
 import type { ActivationRef } from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
+import type { GroundArea } from "../../../../common/projectiles/area.js";
 import * as traction from "../traction.js";
 import type { S3 } from "./parameters.js";
 import type { Gladiia } from "./unit.js";
@@ -21,7 +22,7 @@ export interface Vortex {
     readonly activation: ActivationRef;
     readonly attackHit: damage.AttackHit;
     readonly nextTick: number;
-    readonly endTick: number;
+    readonly groundArea: GroundArea;
 }
 
 export function around(battle: State, source: Gladiia, center: WorldPosition, radius: number) {
@@ -71,8 +72,8 @@ export function createVortex(skill: S3, module: traction.Module): projectiles.De
 
     function pulse(battle: State, self: projectiles.Projectile<Vortex>) {
         const identity = ref(self);
-        const { source, activation, attackHit, endTick } = self.state;
-        const last = battle.tick >= endTick;
+        const { source, activation, attackHit, groundArea } = self.state;
+        const last = battle.tick >= groundArea.startsAtTick + skill.vortexTicks;
         battle = projectiles.update(battle, identity, {
             state: { ...self.state, nextTick: battle.tick + skill.intervalTicks },
         });

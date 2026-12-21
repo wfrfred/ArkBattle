@@ -20,7 +20,7 @@ interface State {
 }
 
 export function createS2(skill: Extract<Skill, { type: "S2" }>, liveBlock: number, normal: string) {
-    const attack = createRangedAttack("mitm/s2-attack", 12);
+    const attack = createRangedAttack("mitm/s2-attack", "projectile_chr_mitm_s2", 12);
     const opening = startup.create("mitm/s2-opening", 5);
     const bonus = offense.setAttackContribution({
         id: skill.id,

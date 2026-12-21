@@ -57,6 +57,7 @@ function position(battle: BattleState, marker: projectiles.Projectile<Mark>) {
 
 const marker: Projectile<Mark> = {
     id: "projectile_chr_lemuen_s3_aim",
+    target: (_battle, self) => self.state.target,
     eliminatable: true,
     onTick(battle, self) {
         return projectiles.update(battle, ref(self), { position: position(battle, self) });
@@ -72,7 +73,10 @@ export function mark(battle: BattleState, source: Lemuen, target: Ref<Target>, o
         state: { origin, target },
     });
 
-    return { state: projectiles.add(created.state, created.value), value: ref(created.value) };
+    return {
+        state: projectileEvent.launch(created.state, created.value, null),
+        value: ref(created.value),
+    };
 }
 
 function strike({ radius, center, innerScale, outerScale }: Skill): Projectile<Strike> {

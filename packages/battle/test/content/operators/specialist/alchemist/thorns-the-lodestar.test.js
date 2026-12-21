@@ -247,7 +247,7 @@ test("S3 linked Y anchor survives retreat, late entry uses capped region age bef
     const anchor = projectiles.ref(shots(state, "e003_s3")[0]);
     const region = shots(state, "s3_polygon")[0];
     state = retreat(state, host.ref);
-    state = advanceTo(state, region.state.arrives + 15 * 30);
+    state = advanceTo(state, region.state.groundArea.startsAtTick + 15 * 30);
     const enemy = target(state, [3, 1], {
         vitality: vitality(50000, { defense: attribute(100), resistance: attribute(60) }),
     });
@@ -267,7 +267,7 @@ test("S3 linked Y anchor survives retreat, late entry uses capped region age bef
     state = advanceUntil(state, (s) => shots(s, "s3_polygon").length === 2, 45);
     assert.equal(shots(state, "e003_s3").length, 2);
     state = retreat(state, next.value);
-    state = advanceTo(state, region.state.arrives + 23 * 30 + 1);
+    state = advanceTo(state, region.state.groundArea.startsAtTick + 23 * 30 + 1);
     assert.equal(anchor.get(state), undefined);
     assert.equal(shots(state, "e003_s3").length, 1);
     near(resolveResistance(state, enemy.ref.get(state)), 60);
@@ -318,12 +318,12 @@ test("S3 overlapping pulses deal independent damage while one stronger debuff wi
     state = chargeAndActivate(state, host.ref, 60).state;
     state = advanceUntil(state, (s) => shots(s, "s3_polygon").length === 2, 30);
     const [old, fresh] = shots(state, "s3_polygon");
-    assert.equal(fresh.state.arrives - old.state.arrives, 90);
+    assert.equal(fresh.state.groundArea.startsAtTick - old.state.groundArea.startsAtTick, 90);
     state = retreat(state, host.ref);
     const enemy = target(state, [1, 1], {
         vitality: vitality(10000, { defense: attribute(100), resistance: attribute(50) }),
     });
-    state = advanceTo(enemy.state, fresh.state.arrives + 1);
+    state = advanceTo(enemy.state, fresh.state.groundArea.startsAtTick + 1);
     near(10000 - hp(state, enemy.ref), host.p.attributes.attack * 1.1 * (2.46 + 2.1) * 0.69);
     near(resolveAttack(state, enemy.ref.get(state)), 8.2);
     near(resolveDefense(state, enemy.ref.get(state)), 62);

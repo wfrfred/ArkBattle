@@ -8,6 +8,7 @@ import * as projectiles from "../../../../../core/projectile/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, removeHook, removing, setHook, update } from "../../../../../core/unit/index.js";
+import type { GroundArea } from "../../../../common/projectiles/area.js";
 import { attenuate } from "../../../../common/chain.js";
 import { candidates, path } from "../projectile.js";
 import type { Parameters } from "./parameters.js";
@@ -18,7 +19,7 @@ interface Storm {
     readonly source: Ref<Passenger>;
     readonly attack: number;
     readonly attackHit: damage.AttackHit;
-    readonly createdAt: number;
+    readonly groundArea: GroundArea;
 }
 
 type Skill = Extract<Parameters["skill"], { type: "S3" }>;
@@ -99,7 +100,7 @@ export function createStorm(skill: Skill, analysis: Parameters["analysis"]) {
         },
         onTick(battle, self) {
             const identity = ref(self);
-            const elapsed = battle.tick - self.state.createdAt;
+            const elapsed = battle.tick - self.state.groundArea.startsAtTick;
             if (elapsed > 0 && elapsed % skill.intervalTicks === 0) {
                 battle = pulse(battle, self);
             }
@@ -132,7 +133,7 @@ export function createStorm(skill: Skill, analysis: Parameters["analysis"]) {
                 source,
                 attack: resolveAttack(battle, unit),
                 attackHit,
-                createdAt: battle.tick,
+                groundArea: { startsAtTick: battle.tick, origins: [position] },
             },
         });
 

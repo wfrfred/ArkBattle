@@ -150,7 +150,10 @@ export function blast(talent: Parameters["blast"]): Hooks {
                 },
             });
 
-            return { state: projectiles.add(created.state, created.value), value: undefined };
+            return {
+                state: projectileEvents.launch(created.state, created.value, null),
+                value: undefined,
+            };
         },
     });
 }

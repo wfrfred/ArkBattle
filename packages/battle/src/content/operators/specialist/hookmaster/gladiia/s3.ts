@@ -188,7 +188,7 @@ export function createS3(skill: S3, module: Module) {
                     activation,
                     attackHit: attack.roundHit(round),
                     nextTick: battle.tick,
-                    endTick: battle.tick + skill.vortexTicks,
+                    groundArea: { startsAtTick: battle.tick, origins: [center] },
                 },
             });
             battle = actions.setState(created.state, aim, {

@@ -138,8 +138,8 @@ export function normal(
     "prepare" | "onStart" | "output"
 > {
     const shells = {
-        A: instant("projectile_chr_rosmon_A", 1),
-        B: instant("projectile_chr_rosmon_B", 1),
+        A: instant("projectile_chr_rosmon_a", 1),
+        B: instant("projectile_chr_rosmon_b", 1),
     };
     const timing: attack.ScaledAttackTiming = {
         type: "SCALED",

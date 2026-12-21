@@ -75,7 +75,7 @@ function launchS2(hooks) {
     let state = hurt(ally.state, ally.ref, 900);
     state = modify(state, host.ref, 25, false).state;
     state = step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host.ref }]);
-    state = advanceUntil(state, s => projectiles.all(s).some(p => p.definition.id === "projectile_quercu_heal"), 100);
+    state = advanceUntil(state, s => projectiles.all(s).some(p => p.definition.id === "projectile_chr_quercu_s2"), 100);
     return { state, host, ally: ally.ref };
 }
 

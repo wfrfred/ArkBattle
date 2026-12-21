@@ -1,6 +1,6 @@
 import * as tactician from "../attack.js";
 
-export function createRangedAttack(id: string, releaseTicks: number) {
+export function createRangedAttack(id: string, projectileId: string, releaseTicks: number) {
     return tactician.createRangedAttack(
         id,
         {
@@ -12,12 +12,12 @@ export function createRangedAttack(id: string, releaseTicks: number) {
             triggers: [{ type: "RELEASE", offsetTicks: releaseTicks }],
         },
         {
-            id: "mitm/projectile",
+            id: projectileId,
             speedPerSecond: 10,
         },
     );
 }
 
 export function createNormal() {
-    return createRangedAttack("normal-attack", 11);
+    return createRangedAttack("normal-attack", "projectile_chr_mitm", 11);
 }

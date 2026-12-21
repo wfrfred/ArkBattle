@@ -8,6 +8,7 @@
 
 ## 关键机制与依据
 
+- 普攻弹道使用 `projectile_chr_quercu`，S1 和 S2 治疗弹分别使用 `projectile_chr_quercu_s1` 和 `projectile_chr_quercu_s2`。
 - **天赋**：合格友军（包括自身）进入范围建立接触并获得受方 HP 控制器；控制器独立维护血量比例大于等于阈值时的标准庇护，阈值随模组升级、比例随潜能。HP 条件或资格变化不重建控制器，离开接触或来源退出结束控制器及下属庇护。依据 [PRTS](https://prts.wiki/w/夏栎)、原表及[普通光环绑定](../../../../research/evidence/effect-recharge-and-contact-20261206/contact-boundary/README.md)。
 - **S2**：技能期增加攻速。已发出的治疗弹独立结算，技能结束或夏栎撤退不影响在途弹的回技。命中治疗结果为 `APPLIED` 时通过 `EXTERNAL` 给目标 1 SP，仍受 SP 接收限制。目标在弹道到达前已满血、实际恢复量为零也可回技，`CANCELLED` 不回技。技能数值依据原表、[PRTS](https://prts.wiki/w/夏栎)，结果判定遵循[项目治疗契约](../../../../architecture/resource.md)。
 

@@ -20,6 +20,7 @@ import { isPresent } from "../../../../../core/unit/capability/presence/index.js
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { all, compose, optional, update, type Unit } from "../../../../../core/unit/index.js";
+import type { GroundArea } from "../../../../common/projectiles/area.js";
 import * as pulse from "../../../../common/projectiles/arrival-pulse.js";
 import { sample } from "../alchemy-unit.js";
 import { flightTicks, link, unlink, type Anchor } from "./anchor.js";
@@ -35,7 +36,7 @@ interface State {
     readonly anchor: Ref<Anchor> | null;
     readonly boundary: readonly WorldPosition[];
     readonly attack: number;
-    readonly arrives: number;
+    readonly groundArea: GroundArea;
     readonly window: pulse.Window;
     readonly contacts: ReadonlyMap<Ref<Unit>, Ref<Effect>>;
 }
@@ -118,7 +119,8 @@ function targets(battle: BattleState, state: State) {
 }
 
 function advance(battle: BattleState, self: projectiles.Projectile<State>, skill: Skill) {
-    const { arrives, window, attack, source, contacts } = self.state;
+    const { groundArea, window, attack, source, contacts } = self.state;
+    const arrives = groundArea.startsAtTick;
     if (battle.tick < arrives) {
         return battle;
     }
@@ -238,7 +240,7 @@ export function createRegion(skill: Skill, cacheScale: number) {
                 selectionSource: source,
                 anchor: anchor === undefined ? null : ref(anchor),
                 attack: cached.attack,
-                arrives,
+                groundArea: { startsAtTick: arrives, origins: points },
                 boundary: bevelExpand(hull, 0.325),
                 window: pulse.begin(arrives, cached.durationTicks),
                 contacts: new Map(),

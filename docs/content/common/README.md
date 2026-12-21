@@ -106,6 +106,10 @@ Core 的合法 [Unit 变更与批量写回](../../architecture/api-conventions.m
 
 逻辑 Projectile ID 取已核实的发射键，来源身份、终结原因及命中上下文遵循 [Projectile](../../architecture/projectile.md)。运输、命中与驻留周期不是同一机制。
 
+[event.ts](../../../packages/battle/src/content/common/projectiles/event.ts) 的 `launch` 在加入弹道前派发一次 `projectileLaunched`，记录弹道 `projectile`、起点 `position`、来源 `source` 和发射时由 `resolveTarget` 解析的 `target`。`destination` 取当时的目标位置，无目标或目标已不可读时取弹道自身位置。原地生成的标记和定点爆炸传 `source: null`。后续移动不改写发射快照。具体弹道在实际命中或落点结算时调用 `impact` 派发 `projectileImpact`，终止原因仍由弹道自身决定。
+
+[area.ts](../../../packages/battle/src/content/common/projectiles/area.ts) 的 `groundAreaOf(self)` 从当前弹道状态读取 `groundArea`。非区域弹道及尚未确定落地时点的飞行阶段返回 `null`。污染、灼烧区、雷暴和漩涡创建即生效，咸鳞汁与腐蚀毒雾落地时写入。引星棘刺 S3 提前记录抵达 Tick 和原始落点 `origins`，不含额外锚点或凸包边界。读取方按 `startsAtTick` 判断是否已生效，区域随弹道结束。
+
 | 入口 | 适用与边界 | 主要 L2 |
 | --- | --- | --- |
 | [motion.ts](../../../packages/battle/src/content/common/projectiles/motion.ts) | 几何步进与可达半径，逐步移动；不自行创建实例/输出。 | [motion](../../../packages/battle/test/content/projectiles/motion.test.js) |

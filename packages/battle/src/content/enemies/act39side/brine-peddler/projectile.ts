@@ -12,6 +12,7 @@ import { side, type Sided } from "../../../../core/unit/capability/classificatio
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";
 import { living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, update, optional, type Unit } from "../../../../core/unit/index.js";
+import type { GroundArea } from "../../../common/projectiles/area.js";
 import * as projectileEvent from "../../../common/projectiles/event.js";
 import { towards } from "../../../common/projectiles/motion.js";
 import type { Parameters } from "./parameters.js";
@@ -22,7 +23,7 @@ interface Area {
     readonly source: Ref<Unit & Sided>;
     readonly tile: WorldPosition;
     readonly landBy: number;
-    readonly expiresAt: number | null;
+    readonly groundArea: GroundArea | null;
     readonly nextScan: number;
     readonly contacts: ReadonlyMap<Ref<Target>, Ref<effects.Effect>>;
 }
@@ -66,16 +67,16 @@ export function createBarrel({ attackSpeedBonus, dodgeChance, durationTicks }: P
         onTick(battle, self) {
             const area = ref(self);
             const { source, tile, landBy, nextScan, contacts } = self.state;
-            let expiresAt = self.state.expiresAt;
-            if (expiresAt === null) {
+            let { groundArea } = self.state;
+            if (groundArea === null) {
                 const move = towards(self.position, tile, perSecondToPerTick(10), 1, 0.1);
                 if (!move.reached && battle.tick < landBy) {
                     return projectiles.update(battle, area, { position: move.position });
                 }
 
                 battle = projectileEvent.impact(battle, self, null, tile);
-                expiresAt = battle.tick + secondsToTicks(10);
-            } else if (battle.tick >= expiresAt) {
+                groundArea = { startsAtTick: battle.tick, origins: [tile] };
+            } else if (battle.tick >= groundArea.startsAtTick + secondsToTicks(10)) {
                 return projectiles.remove(battle, area, "EXPIRED");
             }
 
@@ -123,7 +124,7 @@ export function createBarrel({ attackSpeedBonus, dodgeChance, durationTicks }: P
 
             return projectiles.update(battle, area, {
                 position: tile,
-                state: { ...self.state, expiresAt, nextScan: battle.tick + 10, contacts: current },
+                state: { ...self.state, groundArea, nextScan: battle.tick + 10, contacts: current },
             });
         },
     };
@@ -137,7 +138,7 @@ export function createBarrel({ attackSpeedBonus, dodgeChance, durationTicks }: P
                 source: ref(source),
                 tile,
                 landBy: battle.tick + secondsToTicks(0.1),
-                expiresAt: null,
+                groundArea: null,
                 nextScan: battle.tick,
                 contacts: new Map(),
             },

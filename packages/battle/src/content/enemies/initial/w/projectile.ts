@@ -17,6 +17,7 @@ interface Charge {
 export function createCharge(attackScale: number): projectiles.Definition<Charge> {
     return {
         id: "projectile_enemy_cqbw_s1",
+        target: (_battle, self) => self.state.target,
         onTick(battle, self) {
             return battle.tick >= self.state.expiresAt
                 ? projectiles.remove(battle, projectiles.ref(self), "EXPIRED")

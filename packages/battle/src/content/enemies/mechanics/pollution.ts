@@ -11,6 +11,7 @@ import { TICKS_PER_SECOND } from "../../../core/tick.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import { all, type Unit } from "../../../core/unit/index.js";
+import type { GroundArea } from "../../common/projectiles/area.js";
 
 interface Parameters {
     readonly id: string;
@@ -30,7 +31,7 @@ interface Contact {
 
 interface Area {
     readonly contacts: ReadonlyMap<Ref<Target>, Contact>;
-    readonly expiresAt: number;
+    readonly groundArea: GroundArea;
 }
 
 export function pollute(
@@ -143,7 +144,7 @@ export function pollute(
         id,
         onEnter: scan,
         onTick: (battle, self) =>
-            battle.tick >= self.state.expiresAt
+            battle.tick >= self.state.groundArea.startsAtTick + lifetimeTicks
                 ? projectiles.remove(battle, ref(self), "EXPIRED")
                 : scan(battle, self),
     };
@@ -151,7 +152,10 @@ export function pollute(
         definition,
         position,
         side: source.side.value,
-        state: { contacts: new Map(), expiresAt: battle.tick + lifetimeTicks },
+        state: {
+            contacts: new Map(),
+            groundArea: { startsAtTick: battle.tick, origins: [position] },
+        },
     });
 
     return projectiles.add(area.state, area.value);

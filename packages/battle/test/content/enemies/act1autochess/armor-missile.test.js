@@ -36,12 +36,14 @@ test("the airborne follower tracks a moving target independently of its launcher
     const launched = state.events.find(event => isContentEvent(event, projectileLaunched));
     assert.equal(launched.payload.projectile, shot);
     assert.equal(launched.payload.source, owner);
+    assert.equal(launched.payload.target, victim);
     assert.equal(projectiles.resolveTarget(state, shot.get(state)), victim);
     assert.equal(missile.get(state).definition.layer.type, "AIR");
     const flying = advanceTo(units.remove(state, owner, { reason: "SCRIPT" }), 30);
     near(missile.get(flying).position[0], 1.45);
     assert.deepEqual(missile.get(flying).position, shot.get(flying).position);
     const moved = units.relocate(flying, victim, [2, 2]);
+    assert.deepEqual(launched.payload.destination, [3, 1]);
     const arrived = advanceUntil(moved, s => !shot.get(s), 80);
     assert.equal(missile.get(arrived), undefined);
     const hit = arrived.events.find(event => isContentEvent(event, projectileImpact) &&
