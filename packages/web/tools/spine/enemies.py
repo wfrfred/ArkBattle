@@ -123,6 +123,11 @@ class Enemy(Prefab):
         clip = keys.get
         disabled = self.skin.disabled(hook, keys)
         skills = self.abilities(mode)
+        if entry["prefab"] == "enemy_9029_acfnc" and name(mode) == "Default":
+            # Ordinary armor is cast by the half-HP talent, outside the skill list.
+            summon, = (r for r in self.rows if r["path"].endswith("/Talents/Armor/SummonArmor")
+                       and r["component"] == "EmptyAnimatedAbility")
+            skills["sksummonarmor"] = summon
         transition = TRANSITIONS.get(entry["prefab"], {}).get(name(mode))
         if transition:
             for pointer in data["_generalAbilities"]["Array"]:
@@ -180,6 +185,9 @@ class Enemy(Prefab):
 
             enter = self.animation(skills[transition.lower()], direction, clip) if transition else {}
             pose = fields(idle=clip("Idle"), move=clip("Move"), stun=clip("Stun"), die=clip("Die"))
+            if entry["prefab"] == "enemy_9027_acfnca" and name(mode) == "MoveMode":
+                # The skeleton has no Move track. Its flight cycle is bound to the mode idle.
+                pose["move"] = pose["idle"]
             return pose, fields(transition=enter.get("body"), actions=actions or None,
                                 variants=variants or None, transitions=disabled or None)
 

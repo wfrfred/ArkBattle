@@ -17,6 +17,7 @@ export interface PresentationModule extends Pick<
     ContentPresentation,
     "effectFlags" | "event" | "loopEffects"
 > {
+    readonly bodyEffect?: (battle: BattleState, unit: Unit) => string;
     readonly giantBossHud?: GiantBossHud & { readonly delaySeconds: number };
     readonly mode?: (battle: BattleState, unit: Unit) => string | null;
     readonly actionMode?: (start: ActionStart) => string | null | undefined;

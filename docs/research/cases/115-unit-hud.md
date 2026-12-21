@@ -42,7 +42,7 @@
 
 [阿利斯泰尔](../evidence/enemy-e1-c-20261211/prefabs.json#L5494)和[“萨米的意志”](../evidence/enemy-e1-c-20261211/prefabs.json#L6203)的巨型面板横向缩放均为 0.35。前者偏移 (0, 0)，无显示延迟。后者偏移 (0, 1.4)，延迟 0.5 秒。两版鳍和两版铳使用普通单位条。
 
-[胄](../evidence/enemy-e1-a-20261211/prefabs.json#L10132)、[普通管](../evidence/enemy-e1-b-20261211/config.json#L313)和[强化管](../evidence/enemy-e1-b-20261211/config.json#L21015)的巨型面板横向缩放为 0.35，偏移 (0, 0)，无显示延迟。刺胄之弹可被选中，弹体显示交给追踪弹。
+[胄](../evidence/enemy-e1-a-20261211/prefabs.json#L10132)、[普通管](../evidence/enemy-e1-b-20261211/config.json#L313)、[强化管](../evidence/enemy-e1-b-20261211/config.json#L21015)、[械](../evidence/enemy-e1-c-20261211/prefabs.json#L11810)的[两版](../evidence/enemy-e1-c-20261211/prefabs.json#L13138)和[茧](../evidence/enemy-e1-c-20261211/prefabs.json#L31893)的[两版](../evidence/enemy-e1-c-20261211/prefabs.json#L33705)的巨型面板横向缩放为 0.35，偏移 (0, 0)，无显示延迟。刺胄之弹可被选中，弹体显示交给追踪弹。
 
 **战况显示**　187289、187290、187508 在首领战状态选择活动面板。默认皮肤 `[uc]ac_n_initial.9ce88a.ab` 中 `group_boss` 下有独立的 193 × 11 滑条，组件 7940881682651416680。187529、187514、185830 分别负责更新、组装和显示战况，敌人数与首领生命比例分开读取。准备阶段没有这条战斗进度。
 

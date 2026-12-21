@@ -162,6 +162,11 @@ export function buildFxAssets(mediaRoot, unitBodies) {
     const shield = list(index.units?.char_311_mudrok?.talents?.[1]?.effects).filter(selectPrefab);
     if (shield.length) unitEffects.set("char_311_mudrok", shield);
 
+    const webs = list(index.units?.enemy_9036_acweb?.talents?.Bundling?.effects).filter(
+        selectPrefab,
+    );
+    if (webs.length) unitEffects.set("enemy_9036_acweb", webs);
+
     const meshes = new Map();
     for (const id of prefabs.keys()) {
         const prefab = readJson(fileWithin(root, definitions[id].file));

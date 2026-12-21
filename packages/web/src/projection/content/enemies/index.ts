@@ -11,6 +11,7 @@ const loadNucleusBroodling = () => import("./nucleus-broodling.js");
 const loadPathfinderShot = () => import("./pathfinder-shot.js");
 const loadRebirth = () => import("./rebirth.js");
 const loadSimulatedHunter = () => import("./simulated-hunter.js");
+const loadSimulatedMachine = () => import("./simulated-machine.js");
 const loadSinfulChimera = () => import("./sinful-chimera.js");
 const loadYuanZai = () => import("./yuan-zai.js");
 
@@ -83,6 +84,12 @@ export const loaders = new Map<string, () => Promise<PresentationModule>>([
     ["enemy_9021_acduml", loadGiantBoss],
     ["enemy_9021_acduml_2", loadGiantBoss],
     ["enemy_9023_acdums", () => import("./reverberation.js")],
+    ["enemy_9027_acfnca", () => import("./impact-machine.js")],
+    ["enemy_9029_acfnc", loadSimulatedMachine],
+    ["enemy_9029_acfnc_2", loadSimulatedMachine],
     ["enemy_9032_aclionk", () => import("./alistair.js")],
     ["enemy_9033_acdeer", () => import("./will-of-sami.js")],
+    ["enemy_9035_acspider", loadGiantBoss],
+    ["enemy_9035_acspider_2", loadGiantBoss],
+    ["enemy_9036_acweb", () => import("./binding-cocoon.js")],
 ]);

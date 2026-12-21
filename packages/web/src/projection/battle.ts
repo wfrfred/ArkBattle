@@ -110,6 +110,8 @@ function terrainKind(terrain: Terrain): TerrainKind {
     return "OTHER";
 }
 
+const linkedProjectiles = new Set(["projectile_enemy_achunt_ray", "projectile_enemy_acfnca"]);
+
 const visualKinds = new Map<string, UnitVisualKind>([
     ["enemy_9016_acstmr", "PROJECTILE"],
     ["trap_1105_accrate", "CRATE"],
@@ -394,7 +396,9 @@ export function projectSnapshot(
         }
 
         const loopEffects = content?.loopEffects?.(battle, unit);
-        const hud = content?.modules?.get(unit.definition.id)?.giantBossHud;
+        const presentation = content?.modules?.get(unit.definition.id);
+        const bodyEffect = presentation?.bodyEffect?.(battle, unit);
+        const hud = presentation?.giantBossHud;
         const start = hud && hudStarts?.get(unitRef(unit));
         units.push({
             ...(loopEffects?.length && { loopEffects }),
@@ -411,6 +415,7 @@ export function projectSnapshot(
             label: resolveLabel(unit.definition.id),
             ...unitLocation(unit),
             ...projectUnitAppearance(unit.definition, content),
+            ...(bodyEffect && { bodyEffect }),
             present: isPresent(unit),
             radius: unitRadius(unit),
             hp,
@@ -434,7 +439,7 @@ export function projectSnapshot(
             position: projectile.position,
             side: projectile.side,
             kind: projectile.definition.id,
-            ...(projectile.definition.id === "projectile_enemy_achunt_ray" && { linked: true }),
+            ...(linkedProjectiles.has(projectile.definition.id) && { linked: true }),
             ...(target && { targetKey: unitKeyForId(target.id) }),
         });
     }
