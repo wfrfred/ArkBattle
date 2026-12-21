@@ -10,7 +10,7 @@
 - [测试说明](../packages/battle/test/README.md)：测试组织和运行方式。
 - [性能报告](performance/README.md)：性能基线、算法优化、集合选型和生产验收；可执行工具见 [bench](../packages/battle/bench/README.md)。
 - [Web UI 实现清单](../packages/web/UI.md)：界面表现约定、自定义与回退方案、当前缺口和验收项。
-- [单位动画与 Spine 绑定](../packages/web/ANIMATION.md) 说明下一版静态映射、表现层注入和播放职责。
+- [单位动画与 Spine 绑定](../packages/web/ANIMATION.md) 说明下一版的单向投影、静态映射和播放职责。
 
 架构描述当前设计，不保存讨论过程或废弃方案；原生研究描述证据，不另维护一套项目架构。公共协议集中说明，领域文档只补充自身差异。接口的完整声明以源码为准，文档解释职责、约束和可观察结果。
 
