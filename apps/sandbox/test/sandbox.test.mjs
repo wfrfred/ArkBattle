@@ -168,10 +168,8 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
 test("projection preserves deployDirection/horizontalFacing, emits neutral '0' for zero damage, and handles real combat", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const { defineContentEvent, emitContentEvent } = await import("arkbattle/core/battle/index.js");
-    const { BattleRunner, projectBattleSnapshot, extractSceneEvents } = await import(
-        "arkbattle-web/integration"
-    );
-    const { BoardPresentation, EMPTY_OVERLAY } = await import("arkbattle-web");
+    const { BattleRunner, BattleProjection } = await import("arkbattle-web/integration");
+    const { BoardPresentation } = await import("arkbattle-web");
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
 
     const scenario = await createSandboxScenario({
@@ -180,8 +178,11 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
     });
     const runner = new BattleRunner(scenario.createInitialState());
     const presentation = new BoardPresentation();
-
     const initial = runner.currentState();
+    const projection = new BattleProjection(initial, presentation, {
+        content: scenario.presentation,
+        resolveLabel: scenario.resolveLabel,
+    });
     const melanthaCard = cards.all(initial).find(card => card.unitDefinition.id === "char_208_melan");
     runner.enqueue({
         type: "DEPLOY_UNIT",
@@ -190,26 +191,31 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
         direction: "LEFT",
     });
 
-    let fatalDamageFloats = 0;
-    for (let i = 0; i < 420 && !fatalDamageFloats; i++) {
+    let lastFloats = [];
+    let fatalHit;
+    for (let i = 0; i < 420 && !fatalHit; i++) {
         const next = runner.stepOnce();
-        const events = extractSceneEvents(next, scenario.presentation);
+        projection.ingest(next);
+        const frame = presentation.frame(1);
+        presentation.acknowledge(frame);
         const removedUnits = new Set(
             next.events.filter((e) => e.type === "UNIT_REMOVED").map((e) => e.unit.ref),
         );
-        const hadFatalDamage = next.events.some(
-            (e) => e.type === "DAMAGE" && removedUnits.has(e.target),
+        fatalHit = next.events.find(
+            (e) => e.type === "DAMAGE" && e.amount > 0 && removedUnits.has(e.target),
         );
-        if (hadFatalDamage) {
-            const hasFloat = events.some((e) => e.type === "FLOATING_TEXT");
-            assert.equal(hasFloat, true, "fatal damage must emit a floating text event");
-            fatalDamageFloats += 1;
+        if (fatalHit) {
+            assert.ok(frame.floatingEvents.some((item) =>
+                !lastFloats.some((prev) => prev.id === item.id) &&
+                item.tone === fatalHit.damageType && item.text.startsWith("-") &&
+                item.position.every((value, axis) => value === fatalHit.position[axis])
+            ), "fatal damage must display a new number at the hit position");
+            assert.ok(frame.bursts.some((burst) => burst.target?.key === `unit:${fatalHit.target.id}`));
+            assert.deepEqual(presentation.frame(1).bursts, []);
         }
-        presentation.ingestEvents(events);
-        presentation.advance(1 / 30);
+        lastFloats = frame.floatingEvents;
     }
-
-    assert.ok(fatalDamageFloats > 0, "expected at least one lethal hit with floating text");
+    assert.ok(fatalHit, "expected at least one lethal hit");
 
     // Zero damage (e.g. MISS or BLOCKED) must emit neutral "0", never assuming "BLOCKED".
     const curr = runner.currentState();
@@ -230,33 +236,29 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
             },
         ],
     };
-    const zeroEvents = extractSceneEvents(zeroEventState, scenario.presentation);
-    const zeroFloat = zeroEvents.find((e) => e.type === "FLOATING_TEXT");
-    assert.equal(zeroFloat?.text, "0");
-    assert.deepEqual(zeroEvents.find((e) => e.type === "UNIT_HIT"), {
-        type: "UNIT_HIT",
-        unitKey: `unit:${melantha.ref.id}`,
-    });
+    const withUnknownContent = emitContentEvent(zeroEventState, defineContentEvent("test/unknown"), {});
+    for (const input of [zeroEventState, withUnknownContent]) {
+        projection.reset(curr);
+        const settled = { ...input, tick: curr.tick + 1 };
+        projection.ingest(settled);
+        projection.ingest(settled);
+        const scene = presentation.frame(0.5);
+        assert.equal(scene.tick, settled.tick);
+        assert.equal(scene.alpha, 0.5);
+        assert.deepEqual(scene.floatingEvents.map((item) => item.text), ["0"]);
+        assert.deepEqual(scene.bursts, []);
+        const view = scene.units.find((unit) => unit.id === melantha.ref.id);
+        assert.ok(view.hitFlash > 0);
+        assert.equal(view.deployDirection, "LEFT");
+        assert.equal(view.visualKind, "OPERATOR");
+        assert.equal(view.occupancySlot, "OCCUPANT");
+        assert.ok(view.horizontalFacing === "LEFT" || view.horizontalFacing === "RIGHT");
 
-    const withUnknownContent = emitContentEvent(zeroEventState, defineContentEvent("test/unknown-cue"), {});
-    assert.deepEqual(extractSceneEvents(withUnknownContent, scenario.presentation), zeroEvents);
-
-    const prevSnap = projectBattleSnapshot(runner.previousState(), scenario.resolveLabel, scenario.presentation);
-    const currSnap = projectBattleSnapshot(runner.currentState(), scenario.resolveLabel, scenario.presentation);
-    const melanthaView = currSnap.units.find((u) => u.definitionId === "char_208_melan");
-    assert.ok(melanthaView !== undefined);
-    assert.equal(melanthaView.deployDirection, "LEFT");
-    assert.equal(melanthaView.visualKind, "OPERATOR");
-    assert.equal(melanthaView.occupancySlot, "OCCUPANT");
-    assert.ok(melanthaView.horizontalFacing === "LEFT" || melanthaView.horizontalFacing === "RIGHT");
-
-    const scene = presentation.composeScene(prevSnap, currSnap, 0.5, EMPTY_OVERLAY);
-    assert.equal(scene.tick, runner.currentState().tick);
-    assert.equal(scene.alpha, 0.5);
-
-    presentation.reset();
-    const afterReset = presentation.composeScene(currSnap, currSnap, 1, EMPTY_OVERLAY);
-    assert.equal(afterReset.floatingEvents.length, 0);
+        projection.reset(settled);
+        const afterReset = presentation.frame(1);
+        assert.deepEqual(afterReset.floatingEvents, []);
+        assert.equal(afterReset.units.find((unit) => unit.id === melantha.ref.id).hitFlash, 0);
+    }
 });
 
 test("projection reports elemental recovery independently of the root effect, and selected-unit detail reflects dynamic block volume", async () => {
@@ -492,12 +494,30 @@ test("projection reports real SP, activation eligibility, and live skill duratio
         skill: skillDefinition("hud/enemy-skill", { type: "TIME", durationTicks: 30 }),
     });
     const before = state;
-    const projection = new BattleProjection(before, scenario.resolveSpineSkillSlot, scenario.presentation);
-    state = skills.activate(step(before, []), enemy.get(before).skill.ref, null).state;
-    const events = projection.ingest(state);
-    assert.ok(projection.spineFrame(before, 1).cues.some(cue =>
-        cue.type === "SKILL_ACTIVATED" && cue.unitKey === unitKeyForId(enemy.id)));
-    assert.equal(events.some(event => event.tone === "SKILL"), false);
+    const { BoardPresentation } = await import("arkbattle-web");
+    const presentation = new BoardPresentation();
+    const cast = {
+        binding: {
+            clips: { cast: { name: "enemy-cast", speed: 1, loop: false } },
+            poses: { modes: {} },
+            animations: { modes: {}, skills: { "hud/enemy-skill": { cast: [{ body: "cast" }] } } },
+            transitions: {},
+        },
+        duration: () => 1,
+    };
+    const projection = new BattleProjection(before, presentation, {
+        content: scenario.presentation,
+        resolveAnimation: (id) => id === "hud/enemy" ? cast : undefined,
+    });
+    const activatedEnemy = skills.activate({ ...before, events: [] }, enemy.get(before).skill.ref, null);
+    assert.ok(activatedEnemy.value);
+    state = { ...activatedEnemy.state, tick: before.tick + 1 };
+    projection.ingest(state);
+    const scene = presentation.frame(1);
+    const enemyView = scene.units.find((unit) => unit.id === enemy.id);
+    assert.equal(enemyView.skill.activation.type, "TIME");
+    assert.equal(enemyView.clip.name, "enemy-cast");
+    assert.equal(scene.floatingEvents.some((item) => item.tone === "SKILL"), false);
     assert.equal(selectedSkill(enemy), null);
 });
 
@@ -1087,12 +1107,15 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
     const { previewScene } = await loadSandbox("preview.ts");
     const state = controller.currentState();
     const preview = previewScene(
-        { units: [], overlay: { dragGhost: { tile: previewTile } } },
+        controller.presentation.frame(1, {
+            ...controller.buildOverlay(state),
+            dragGhost: { tile: previewTile, label: machine.label, side: "ALLY", valid: true, worldPosition: null },
+        }),
         state, [], scenario.resolveLabel,
         { definition: machine.ref.get(state).unitDefinition, direction: "RIGHT" },
         scenario.presentation,
     );
-    assert.equal(preview.units[0].visualKind, "SUMMON");
+    assert.equal(preview.units.find((unit) => unit.preview === "GHOST").visualKind, "SUMMON");
     assert.deepEqual(
         startPreview(machine, previewTile),
         buildPreviewRanges(controller.currentState().battlefield.map, previewTile, effectRange),

@@ -40,7 +40,10 @@ test("scenarios share body assets and replace projections only on a scene change
     const projection = controller.projection;
     const battle = controller.currentState();
     const tile = [1, 1];
-    const scene = { units: [], overlay: { dragGhost: { tile } } };
+    const scene = controller.presentation.frame(1, {
+        ...controller.buildOverlay(battle),
+        dragGhost: { tile, label: first.resolveLabel(id), side: "ALLY", valid: true, worldPosition: null },
+    });
     const placement = { id, tile, direction: "LEFT" };
     const ghost = { definition: first.plan.squad[0].card.unitDefinition, direction: "LEFT" };
     for (const drag of [null, ghost]) {
@@ -52,38 +55,31 @@ test("scenarios share body assets and replace projections only on a scene change
             drag,
             first.presentation,
         );
-        assert.equal(preview.units.length, 1);
-        assert.equal(preview.units[0].preview, drag ? "GHOST" : "PLAN");
-        assert.equal(preview.units[0].bodyEffect, "body");
+        assert.equal(preview.units.length, scene.units.length + 1);
+        assert.equal(preview.units.at(-1).preview, drag ? "GHOST" : "PLAN");
+        assert.equal(preview.units.at(-1).bodyEffect, "body");
+        assert.equal(preview.units.at(-1).clip, undefined);
+        assert.equal(preview.bursts, scene.bursts);
+        assert.equal(preview.timeSeconds, scene.timeSeconds);
+        assert.equal(preview.revision, scene.revision);
     }
 
-    const platform = projection
-        .snapshot(battle, first.resolveLabel)
-        .units.find((unit) => unit.occupancySlot === "SUPPORT");
+    const platform = scene.units.find((unit) => unit.occupancySlot === "SUPPORT");
     assert.ok(platform);
-    const revision = controller.animationRevision;
     controller.seek(0);
-    assert.ok(controller.animationRevision > revision);
+    assert.notEqual(controller.presentation.frame(1).revision, scene.revision);
     controller.reset();
     assert.equal(controller.projection, projection);
     const bodyEffects = new Map([[platform.definitionId, "replacement"]]);
-    const restarted = controller.animationRevision;
+    const restarted = controller.presentation.frame(1);
     controller.reset({ ...second, presentation: { ...second.presentation, bodyEffects } });
-    assert.ok(controller.animationRevision > restarted);
-    const current = controller.currentState();
-    const { curr } = controller.getSnapshots(current, current);
-    assert.equal(
-        curr.units.find((unit) => unit.definitionId === platform.definitionId).bodyEffect,
-        "replacement",
-    );
+    assert.notEqual(controller.projection, projection);
+    const current = controller.presentation.frame(1);
+    assert.notEqual(current.revision, restarted.revision);
+    const body = (frame) => frame.units.find((unit) => unit.definitionId === platform.definitionId).bodyEffect;
+    assert.equal(body(current), "replacement");
     controller.reset(first);
-    const restored = controller.currentState();
-    assert.equal(
-        controller
-            .getSnapshots(restored, restored)
-            .curr.units.find((unit) => unit.definitionId === platform.definitionId).bodyEffect,
-        platform.bodyEffect,
-    );
+    assert.equal(body(controller.presentation.frame(1)), platform.bodyEffect);
 });
 
 test("an edited Cocoon wave loads the body of its future web before combat", async () => {
@@ -96,4 +92,61 @@ test("an edited Cocoon wave loads the body of its future web before combat", asy
     });
     assert.ok(scenario.plan.additionalUnitIds.includes("enemy_9036_acweb"));
     assert.ok(scenario.presentation.modules.get("enemy_9036_acweb").bodyEffect);
+});
+
+test("each backend can preload independently and the stage receives one scene per frame", async (t) => {
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const id = "char_208_melan";
+    const scenario = await createSandboxScenario({ ...sandboxOptions, mapId: "m03", squad: [id] });
+    const controller = new SandboxController(scenario, () => {});
+    const sample = t.mock.method(controller.presentation, "frame");
+    let draw;
+    globalThis.window = {
+        requestAnimationFrame(callback) { draw = callback; return 1; },
+        cancelAnimationFrame() { draw = undefined; },
+    };
+    t.after(() => { delete globalThis.window; });
+
+    for (const spine of [true, false]) {
+        for (const fx of [true, false]) {
+            const models = t.mock.fn(async () => {});
+            const effects = t.mock.fn(async () => {});
+            const resolveAnimation = t.mock.fn(() => undefined);
+            const stage = { render: t.mock.fn(), dispose: t.mock.fn() };
+            const detach = controller.attachStage(stage, {
+                ...(spine && { unitRenderer: { preload: models, resolveAnimation } }),
+                ...(fx && { effectRenderer: { preload: effects } }),
+            });
+            assert.equal(controller.isPreloading(), spine || fx);
+            await controller.loading;
+            assert.equal(controller.isPreloading(), false);
+            assert.equal(models.mock.callCount(), Number(spine));
+            assert.equal(effects.mock.callCount(), Number(fx));
+            assert.equal(sample.mock.callCount(), 0);
+            draw(performance.now());
+            assert.equal(sample.mock.callCount(), 1);
+            const scene = stage.render.mock.calls[0].arguments[0];
+            assert.equal(scene, sample.mock.calls[0].result);
+            const support = scene.units.find((unit) => unit.occupancySlot === "SUPPORT");
+            assert.ok(support);
+            if (spine) {
+                const [units] = models.mock.calls[0].arguments;
+                assert.ok(units.some((unit) => unit.definitionId === support.definitionId));
+                assert.ok(units.some((unit) => unit.definitionId === id));
+                assert.ok(resolveAnimation.mock.calls.some((call) => call.arguments[0] === support.definitionId));
+            }
+            if (fx) {
+                const [request] = effects.mock.calls[0].arguments;
+                assert.ok(request.unitIds.includes(support.definitionId));
+                assert.ok(request.unitIds.includes(id));
+                assert.ok(request.skillIds.includes(scenario.plan.squad[0].skillId));
+                assert.deepEqual(new Set(request.terrains), new Set(scene.map.tiles.map((tile) => tile.terrain)));
+            }
+            detach();
+            assert.equal(draw, undefined);
+            assert.equal(stage.dispose.mock.callCount(), 1);
+            sample.mock.resetCalls();
+        }
+    }
 });

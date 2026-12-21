@@ -111,6 +111,8 @@ export interface UnitSnapshot {
  */
 export interface UnitView extends UnitSnapshot {
     readonly preview?: "PLAN" | "GHOST";
+    readonly clip?: ClipSample;
+    readonly supported?: boolean;
     readonly attackPulse: number;
     readonly hitFlash: number;
 }
@@ -126,6 +128,9 @@ export interface ProjectileSnapshot {
 }
 
 export interface ProjectileView extends ProjectileSnapshot {
+    readonly launchSource?: UnitAnchor;
+    readonly launchPose?: "strike" | "current";
+    readonly boundaries?: readonly ProjectileBoundary[];
     readonly launchTimeSeconds?: number;
     readonly launchPosition?: WorldCoord;
     readonly previousPosition: WorldCoord;
@@ -134,68 +139,43 @@ export interface ProjectileView extends ProjectileSnapshot {
 export type FloatingEventTone =
     "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL" | "SKILL" | "BURST" | "BARRIER";
 
+export interface ClipSample {
+    readonly name: string;
+    readonly loop: boolean;
+    readonly localSeconds: number;
+}
+
 export type UnitAnchor = Pick<
     UnitSnapshot,
     "position" | "layer" | "role" | "side" | "tile" | "occupancySlot"
 > &
-    Partial<Pick<UnitSnapshot, "key" | "definitionId" | "deployDirection" | "horizontalFacing">>;
+    Partial<Pick<UnitSnapshot, "key" | "definitionId" | "deployDirection" | "horizontalFacing">> & {
+        readonly clip?: ClipSample;
+        readonly supported?: boolean;
+        readonly attackIndex?: number;
+    };
 
-export type ImpactEvent =
-    | {
-          readonly type: "PROJECTILE_IMPACT";
-          readonly projectileKey: string;
-          readonly kind: string;
-          readonly position: WorldCoord;
-          readonly target: UnitAnchor | null;
-      }
-    | {
-          readonly type: "UNIT_EFFECT";
-          readonly effect: string;
-          readonly target: UnitAnchor;
-      }
-    | {
-          readonly type: "IMPACT";
-          readonly target: UnitAnchor;
-          readonly kind: "PHYSICAL" | "ARTS" | "TRUE" | "ELEMENTAL" | "HEAL";
-      };
+export interface ProjectileBoundary {
+    readonly tick: number;
+    readonly position: WorldCoord;
+    readonly target: UnitAnchor | null;
+}
 
-/** Discrete presentation event emitted by a single simulation tick. */
-export type SceneEvent =
-    | ImpactEvent
-    | {
-          readonly type: "UNIT_RELOCATED" | "UNIT_APPEARED" | "UNIT_DISAPPEARED";
-          readonly unitKey: string;
-          readonly position: WorldCoord;
-      }
-    | {
-          readonly type: "PROJECTILE_LAUNCHED";
-          readonly kind: string;
-          readonly projectileKey: string;
-          readonly sourceKey: string | null;
-          readonly timeSeconds: number;
-          readonly position: WorldCoord;
-      }
-    | {
-          readonly type: "PROJECTILE_ENDED";
-          readonly projectileKey: string;
-          readonly position: WorldCoord;
-          readonly kind: string;
-          readonly reason: string;
-      }
-    | {
-          readonly type: "FLOATING_TEXT";
-          readonly position: WorldCoord;
-          readonly text: string;
-          readonly tone: FloatingEventTone;
-      }
-    | {
-          readonly type: "UNIT_HIT";
-          readonly unitKey: string;
-      }
-    | {
-          readonly type: "UNIT_ACTION_RELEASED";
-          readonly unitKey: string;
-      };
+export interface EffectBurst {
+    readonly sequence: number;
+    readonly timeSeconds: number;
+    readonly source: "prefab" | "hits" | "projectileHits";
+    readonly key: string;
+    readonly position: WorldCoord;
+    readonly target: UnitAnchor | null;
+    readonly mount: "root" | "hit";
+}
+
+export interface EffectAttachment {
+    readonly key: string;
+    readonly effect: string;
+    readonly unit: UnitAnchor;
+}
 
 export interface FloatingEventView {
     readonly id: string;

@@ -27,6 +27,11 @@ const fakeRuntime = () => {
         get disposed() {
             return disposed;
         },
+        resolveClips(model) {
+            return {
+                duration: name => name === "attack" ? (model.skeleton.endsWith("other.skel") ? 1 : 0.5) : undefined,
+            };
+        },
         async create(model) {
             if (model.skeleton === "bad.skel") {
                 throw new Error("missing model");
@@ -36,18 +41,9 @@ const fakeRuntime = () => {
                 object: new THREE.Group(),
                 headHeight: model.skeleton === "other.skel" ? 0.7 : 1.6,
                 log: [],
-                elapsed: 0,
                 disposed: false,
-                animationDuration: (name) =>
-                    ["idle", "attack", "deploy", "die", "move", "stun", "skill", "begin"].includes(name)
-                        ? 0.5
-                        : undefined,
-                play(name, loop, scale) {
-                    this.log.push([name, loop, scale]);
-                    return true;
-                },
-                advance(seconds) {
-                    this.elapsed += seconds;
+                sample(clip) {
+                    this.log.push(clip);
                 },
                 setFacing(mirror) {
                     this.mirror = mirror;
@@ -99,24 +95,17 @@ function unit(key = "u:1", definitionId = "model", overrides = {}) {
         draggable: false,
         attackPulse: 0,
         hitFlash: 0,
+        clip: sample("idle", 0, true),
         ...overrides,
     };
 }
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 const surface = () => 0;
-function frame(renderer, units, timeSeconds, cues = [], revision = 1) {
-    renderer.setFrame({
-        timeSeconds,
-        revision,
-        units: units.map((u) => ({
-            unitKey: u.key,
-            attackIntervalSeconds: 0.25,
-            skillSlot: 0,
-            moving: false,
-        })),
-        cues: cues.map((cue) => ({ unitKey: "u:1", timeSeconds, ...cue })),
-    });
-    renderer.sync(units, surface, 1 / 60);
+function sample(name, localSeconds, loop = false) {
+    return { name, loop, localSeconds };
+}
+function frame(renderer, units, timeSeconds, departures = [], revision = 1) {
+    renderer.sync(units, surface, 0, undefined, { units, timeSeconds, departures, revision });
     renderer.group.updateMatrixWorld(true);
 }
 function ray(x = 0) {
@@ -147,9 +136,8 @@ test("Spine preloads the planned view or both if facing is undecided, without cr
     renderer.dispose();
 });
 
-test("the first attack waits for its unit binding shared with preload and both views", async t => {
+test("preload shares the binding across views and exposes model lengths synchronously", async t => {
     const runtime = fakeRuntime();
-    const pending = Promise.withResolvers();
     const requests = [];
     const resources = await loadSpineResources("https://example.test/", async url => {
         if (url.endsWith("/manifest.json")) {
@@ -159,30 +147,102 @@ test("the first attack waits for its unit binding shared with preload and both v
             } });
         }
         requests.push(url);
-        return pending.promise;
+        return Response.json({ enemy: { modes: [
+            { name: "Default", idle: "idle", actions: { cast: { body: "skill" } } },
+        ] } });
     });
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "unused", loadResources: async () => resources, loadRuntime: () => runtime,
     });
     t.after(() => renderer.dispose());
-    const preload = renderer.preload([{ definitionId: "model" }]);
-    await flush();
+    const pending = renderer.resolveAnimation("model", null, null);
+    assert.ok(pending instanceof Promise);
+    await renderer.preload([{ definitionId: "model" }]);
+    const front = renderer.resolveAnimation("model", "LEFT", null);
+    const back = renderer.resolveAnimation("model", "UP", 0);
+    assert.equal(front.duration("attack"), 0.5);
+    assert.equal(back.duration("attack"), 1);
+    assert.equal(back.duration("unknown"), undefined);
+    assert.equal(front.binding.animations.modes.Default.actions.cast.body, "skill");
+    assert.equal((await pending).binding, back.binding);
+    assert.equal(front.binding, back.binding);
+    assert.equal(renderer.resolveAnimation("unknown", null, null), undefined);
     assert.deepEqual(requests, ["https://example.test/bindings/model.json"]);
+    assert.equal(runtime.actors.length, 0);
+});
+
+test("late actors first display the current sample and retired creations cannot replace it", async t => {
+    const runtime = fakeRuntime();
+    const pending = Promise.withResolvers();
+    const create = runtime.create;
+    runtime.create = async model => {
+        const actor = await create(model);
+        await pending.promise;
+        return actor;
+    };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({ resolve: () => ({ front: resource, back: otherResource }) }),
+        loadRuntime: () => runtime,
+    });
+    t.after(() => renderer.dispose());
+    await renderer.preload([]);
+    const first = { ...unit(), clip: sample("deploy", 0) };
+    frame(renderer, [first], 0);
+    const turned = { ...first, deployDirection: "UP", clip: sample("attack", 0.1) };
+    frame(renderer, [turned], 0.1);
+    pending.resolve();
+    await flush();
+    const [stale, current] = runtime.actors;
+    assert.equal(stale.disposed, true);
+    assert.equal(current.object.parent, null);
+    assert.deepEqual(current.log, []);
+    frame(renderer, [{ ...turned, clip: sample("attack", 0.2) }], 0.2);
+    assert.deepEqual(current.log, [sample("attack", 0.2)]);
+    assert.ok(current.object.parent);
+});
+
+test("a new revision retries failed and pending actors for the same unit key", async t => {
+    const runtime = fakeRuntime();
+    const create = runtime.create;
+    const pending = Promise.withResolvers();
+    let loaded = false;
+    let attempts = 0;
+    runtime.preload = async models => {
+        loaded = models.includes(resource);
+    };
+    runtime.create = async model => {
+        attempts++;
+        if (!loaded) throw new Error("missing model");
+        const actor = await create(model);
+        if (attempts === 2) await pending.promise;
+        return actor;
+    };
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadResources: async () => ({ resolve: () => ({ front: resource }) }),
+        loadRuntime: () => runtime,
+    });
+    t.after(() => renderer.dispose());
     const units = [unit()];
-    frame(renderer, units, 0, [{ type: "ATTACK_STARTED", actionId: "cast" }]);
+    await renderer.preload([]);
+    frame(renderer, units, 0);
     await flush();
-    frame(renderer, units, 0.1);
-    assert.equal(runtime.actors.flatMap(actor => actor.log).length, 0);
-    pending.resolve(Response.json({ enemy: { modes: [
-        { name: "Default", idle: "idle", actions: { cast: { body: "skill" } } },
-    ] } }));
-    await preload;
+    frame(renderer, units, 0);
+    assert.equal(attempts, 1);
+    await renderer.preload(units);
+    frame(renderer, units, 0, [], 2);
     await flush();
-    frame(renderer, units, 0.2);
-    assert.equal(runtime.actors[0].log.at(-1)[0], "skill");
-    frame(renderer, [unit("u:1", "model", { deployDirection: "UP" })], 0.3);
+    assert.equal(attempts, 2);
+    frame(renderer, units, 0, [], 3);
     await flush();
-    assert.equal(requests.length, 1);
+    pending.resolve();
+    await flush();
+    frame(renderer, units, 0, [], 3);
+    const [stale, current] = runtime.actors;
+    assert.equal(stale.disposed, true);
+    assert.deepEqual(current.log, [units[0].clip]);
+    assert.ok(current.object.parent);
 });
 
 test("optional Spine renderer retains tactical picking with missing art or failed model", async () => {
@@ -192,7 +252,7 @@ test("optional Spine renderer retains tactical picking with missing art or faile
         loadResources: async () => ({ resolve: () => undefined }),
         loadRuntime: () => emptyRuntime,
     });
-    await fallback.preload(["model"]);
+    await fallback.preload([{ definitionId: "model" }]);
     frame(fallback, [unit()], 0);
     assert.equal(emptyRuntime.actors.length, 0);
     assert.equal(fallback.pickUnit(ray()), "u:1");
@@ -217,40 +277,57 @@ test("optional Spine renderer retains tactical picking with missing art or faile
     assert.equal(runtime.disposed, true);
 });
 
-test("a volley samples the strike together, delayed shots follow the pose and missing bones use mirrored offsets", async t => {
+test("mounts honor launch samples, indices and mirrored static offsets without borrowing a newer pose", async t => {
     const runtime = fakeRuntime();
     const mounts = {
         muzzle: { bone: "Muzzle", offset: [1, 0, 0] },
-        hit: { bone: "absent", offset: [0.5, 0.25, -0.5] },
+        hit: { bone: "Hit", offset: [0.5, 0.25, -0.5] },
         projectiles: { special: { points: [{ offset: [0, 1, 0] }, { offset: [0, 2, 0] }] } },
     };
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "https://example.test/",
         loadResources: base => loadSpineResources(base, async () =>
-            Response.json({ units: { model: { front: { ...resource, mounts } } } })),
+            Response.json({ units: { model: { front: { ...resource, mounts },
+                back: { ...otherResource, mounts, modelScale: 2 } } } })),
         loadRuntime: () => runtime,
     });
     t.after(() => renderer.dispose());
-    await flush();
-    const source = unit();
-    const launch = (key, kind = "normal") => renderer.launchAnchor(source, { key, kind, launchTimeSeconds: key === "c" ? 1.2 : 1.1 }, 0).toArray();
+    await renderer.preload([]);
+    const source = { ...unit(), clip: sample("attack", 0.1) };
+    const launch = (launchSource, launchPose, kind = "normal") =>
+        renderer.launchAnchor(source, { kind, launchSource, launchPose }, 0).toArray();
     frame(renderer, [source], 0);
     await flush();
-    runtime.actors[0].bonePosition = (bone, pose) =>
+    const [actor] = runtime.actors;
+    actor.bonePosition = (bone, pose) =>
         bone === "Muzzle" ? new THREE.Vector3(pose === "strike" ? -2 : -3, 1, 0) : null;
-    frame(renderer, [source], 1.2, [{ type: "ATTACK_STARTED", timeSeconds: 1 }]);
-    assert.deepEqual([launch("a"), launch("b")], [[-2, 1, 0], [-2, 1, 0]]);
-    assert.deepEqual(launch("c"), [-3, 1, 0]);
-    assert.deepEqual(launch("d", "special"), [0, 1, 0]);
-    const stunned = { ...source, statuses: [{ kind: "STUN" }] };
-    frame(renderer, [stunned], 1.8);
-    frame(renderer, [stunned], 2, [{ type: "ATTACK_STARTED", timeSeconds: 1.9 }]);
-    assert.equal(runtime.actors[0].log.at(-1)[0], "stun");
-    assert.deepEqual(launch("e", "special"), [0, 2, 0]);
+    frame(renderer, [source], 1.2);
+    assert.deepEqual(launch(source, "strike"), [-2, 1, 0]);
+    assert.deepEqual(launch(source, "current"), [-3, 1, 0]);
+    assert.deepEqual(launch({ ...source, attackIndex: 0 }, "strike", "special"), [0, 1, 0]);
+    assert.deepEqual(launch({ ...source, attackIndex: 1 }, "strike", "special"), [0, 2, 0]);
+    assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
+    actor.bonePosition = () => new THREE.Vector3(99, 99, 99);
+    const later = { ...source, clip: sample("attack", 0.3), position: [3, 1] };
+    frame(renderer, [later], 1.4);
+    assert.deepEqual(launch(source, "current"), [-1, 0, 0]);
+    assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
+    assert.deepEqual(launch({ ...later, clip: undefined }, "strike"), [2, 0, -1]);
+    assert.deepEqual(launch({ ...later, horizontalFacing: "RIGHT" }, "strike"), [4, 0, -1]);
+    actor.bonePositionAt = (bone, pose, clip, mirror) => {
+        assert.deepEqual([bone, pose, clip, mirror], ["Muzzle", "strike", source.clip, true]);
+        return new THREE.Vector3(1, 1, -1);
+    };
+    frame(renderer, [{ ...later, clip: sample("idle", 0, true) }], 1.6);
+    assert.deepEqual(launch(source, "strike"), [-2, 1, 0]);
+    assert.deepEqual(actor.log.at(-1), sample("idle", 0, true));
+    assert.deepEqual(launch({ ...source, deployDirection: "UP" }, "strike"), [-2, 0, 0]);
+    frame(renderer, [], 1.7);
+    assert.deepEqual(launch(source, "strike"), [-1, 0, 0]);
     assert.deepEqual(renderer.hitAnchor(source, 1).toArray(), [-0.5, 1.25, -0.5]);
 });
 
-test("Spine uses ordered cues, simulation time, fallback shell and timeline reset", async () => {
+test("Spine follows absolute samples across seeks and retains tactical picking and HUD", async () => {
     const runtime = fakeRuntime();
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "unused",
@@ -266,7 +343,7 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     });
     await flush();
     const units = [unit(), unit("u:2", "missing", { position: [1, 0], tile: [1, 0] })];
-    frame(renderer, units, 0, [{ type: "DEPLOYED" }]);
+    frame(renderer, units, 0);
     await flush();
     frame(renderer, units, 0);
     const actor = runtime.actors[0];
@@ -308,26 +385,17 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
     );
     assert.equal(renderer.pickUnit(ray()), "u:1");
     assert.equal(renderer.pickUnit(ray(1)), "u:2");
-    assert.deepEqual(
-        actor.log.at(-1),
-        ["deploy", false, 1],
-        "async model creation retains the deployment cue",
-    );
-
-    frame(renderer, [{ ...units[0], statuses: [{ kind: "STUN" }] }, units[1]], 0.05);
-    assert.equal(actor.log.at(-1)[0], "stun");
-    frame(renderer, units, 0.1, [{ type: "ATTACK_STARTED" }]);
-    assert.equal(actor.log.filter(([name]) => name === "attack").length, 1);
-    assert.deepEqual(actor.log.at(-1), ["attack", false, 2]);
-    const elapsed = actor.elapsed;
-    frame(renderer, units, 0.1);
-    assert.equal(actor.elapsed, elapsed, "paused time may not advance the animation");
-    frame(renderer, units, 0.36);
-    assert.equal(actor.log.at(-1)[0], "idle");
-    frame(renderer, units, 0.4, [{ type: "SKILL_ACTIVATED" }, { type: "SKILL_ENDED" }]);
-    assert.equal(actor.log.at(-1)[0], "skill", "instant skill remains visible");
-    frame(renderer, units, 0.2, [], 2);
-    assert.equal(actor.log.at(-1)[0], "idle", "seek clears transient animation");
+    const clips = [
+        sample("attack", 0.3), sample("attack", 0.3), sample("attack", 0),
+        sample("skill", 0.25, true), sample("skill", 0.1, false),
+    ];
+    const times = [0.3, 0.3, 0.4, 1.4, 0.2];
+    clips.forEach((clip, i) => {
+        frame(renderer, [{ ...units[0], clip, statuses: [{ kind: "STUN" }] }], times[i], [], i === 4 ? 2 : 1);
+    });
+    assert.deepEqual(actor.log.slice(-clips.length), clips);
+    frame(renderer, [{ ...units[0], clip: undefined }], 0.2, [], 2);
+    assert.deepEqual(actor.log.at(-1), sample("idle", 0, true));
 
     frame(renderer, [unit("u:1", "other")], 0.3, [], 3);
     assert.equal(actor.disposed, true, "reused unit IDs must not retain wrong art");
@@ -342,105 +410,38 @@ test("Spine uses ordered cues, simulation time, fallback shell and timeline rese
                 .distanceTo(replacement.object.getWorldPosition(new THREE.Vector3())) - 0.78,
         ) < 1e-6,
     );
-    const removal = {
-        type: "REMOVED",
-        death: true,
-        definitionId: "other",
-        position: [2, 1],
-        layer: "GROUND",
-    };
-    frame(renderer, [], 0.4, [removal], 3);
+    const departure = unit("u:1", "other", {
+        position: [2, 1], present: false, clip: sample("die", 0.15), supported: true,
+    });
+    frame(renderer, [], 0.4, [departure], 3);
     assert.ok(
-        replacement.object
-            .getWorldPosition(new THREE.Vector3())
-            .distanceTo(new THREE.Vector3(2, 0.06, -0.8)) < 1e-6,
-        "a move followed by death uses the removal point and keeps the artwork offset",
+        replacement.object.getWorldPosition(new THREE.Vector3())
+            .distanceTo(new THREE.Vector3(2, 0.525, -0.8)) < 1e-6,
+        "departure preserves the recorded support and artwork offset",
     );
-    assert.equal(replacement.log.at(-1)[0], "die");
-    assert.ok(
-        replacement.object.parent,
-        "death ghost remains rendered after removing the tactical shell",
-    );
-    assert.equal(renderer.pickUnit(ray()), null, "death ghost cannot be picked");
+    assert.deepEqual(replacement.log.at(-1), departure.clip);
+    assert.ok(replacement.object.parent);
+    assert.equal(renderer.pickUnit(ray(2)), null);
+    assert.equal(renderer.headAnchor(departure, camera), null);
     frame(renderer, [], 1, [], 3);
     assert.equal(replacement.disposed, true);
 
-    const branch = [unit(), unit("u:2", "other")];
-    frame(renderer, branch, 0.2, [], 4);
+    const airborne = { ...departure, layer: "AIR", supported: false, clip: sample("die", 0.4) };
+    frame(renderer, [], 0.5, [airborne], 4);
     await flush();
-    frame(renderer, branch, 0.2, [], 4);
-    const [departingActor, stale] = runtime.actors.slice(-2);
-    frame(
-        renderer,
-        [],
-        0.5,
-        [
-            { type: "ATTACK_STARTED", timeSeconds: 0.25 },
-            { ...removal, definitionId: "model", layer: "AIR", timeSeconds: 0.3 },
-            { ...removal, unitKey: "u:2", definitionId: "model", timeSeconds: 0.3 },
-        ],
-        5,
-    );
-    assert.deepEqual(
-        departingActor.log.slice(-2).map(([name]) => name),
-        ["attack", "die"],
-        "a fork replays ordered cues before discarding the starting model",
-    );
-    assert.ok(
-        departingActor.object
-            .getWorldPosition(new THREE.Vector3())
-            .distanceTo(new THREE.Vector3(2, 1.36, -0.8)) < 1e-6,
-    );
-    assert.equal(stale.disposed, true);
-    assert.equal(
-        stale.log.some(([name]) => name === "die"),
-        false,
-        "wrong branch model",
-    );
-    frame(renderer, [], 0.81, [], 5);
-    assert.equal(departingActor.disposed, true, "the ghost ages from its cue within the batch");
+    frame(renderer, [], 0.5, [airborne], 4);
+    const ghost = runtime.actors.at(-1);
+    assert.deepEqual(ghost.log, [airborne.clip]);
+    assert.ok(ghost.object.getWorldPosition(new THREE.Vector3())
+        .distanceTo(new THREE.Vector3(2, 1.36, -0.8)) < 1e-6);
+    frame(renderer, [], 0.5, [], 5);
+    assert.equal(ghost.disposed, true);
     renderer.dispose();
 });
 
-test("Spine startup plays Begin once, survives unrelated cancellation, and reconstructs on seek", async () => {
-    const runtime = fakeRuntime();
-    const model = {
-        ...resource,
-        animations: { ...resource.animations, skills: { 0: { begin: "begin", loop: "skill" } } },
-    };
-    const renderer = new SpineUnitRenderer({
-        resourceBaseUrl: "unused",
-        loadResources: async () => ({ resolve: () => ({ front: model }) }),
-        loadRuntime: () => runtime,
-    });
-    const skill = { sp: null, startup: false, activation: null, canActivate: true, trigger: "MANUAL" };
-    const idle = [unit("u:1", "model", { skill })];
-    const opening = [unit("u:1", "model", { skill: { ...skill, startup: true, canActivate: false } })];
-    const active = [unit("u:1", "model", {
-        skill: { ...skill, activation: { type: "INFINITE" }, canActivate: false },
-    })];
-    await flush();
-    frame(renderer, idle, 0);
-    await flush();
-    frame(renderer, idle, 0);
-    const actor = runtime.actors[0];
-    frame(renderer, idle, 0.1, [{ type: "ATTACK_STARTED" }]);
-    frame(renderer, opening, 0.2, [{ type: "SKILL_STARTUP_STARTED" }, { type: "ACTION_CANCELLED" }]);
-    assert.equal(actor.log.at(-1)[0], "begin");
-    frame(renderer, opening, 0.4, [{ type: "ACTION_CANCELLED" }]);
-    assert.equal(actor.log.at(-1)[0], "begin");
-    frame(renderer, active, 0.8, [{ type: "SKILL_ACTIVATED" }, { type: "SKILL_STARTUP_ENDED" }]);
-    assert.deepEqual(actor.log.at(-1), ["skill", true, 1]);
-    assert.equal(actor.log.filter(([name]) => name === "begin").length, 1);
-
-    frame(renderer, opening, 0.3, [], 2);
-    assert.equal(actor.log.at(-1)[0], "begin", "seek into startup restores Begin");
-    frame(renderer, idle, 0.4, [{ type: "SKILL_STARTUP_ENDED" }], 2);
-    assert.equal(actor.log.at(-1)[0], "idle", "cancelled startup returns to ordinary idle");
-    renderer.dispose();
-});
-
-test("planned actors idle while paused and become unpickable ghosts without advancing battle", async () => {
+test("planned actors idle while paused and become unpickable ghosts without advancing battle", async t => {
+    let now = 1000;
+    t.mock.method(performance, "now", () => now);
     const runtime = fakeRuntime();
     const renderer = new SpineUnitRenderer({
         resourceBaseUrl: "unused",
@@ -450,7 +451,7 @@ test("planned actors idle while paused and become unpickable ghosts without adva
     await flush();
     const battle = unit();
     const plan = unit("plan:model", "model", {
-        preview: "PLAN", position: [1, 0], tile: [1, 0], draggable: true,
+        preview: "PLAN", clip: sample("attack", 0.25), position: [1, 0], tile: [1, 0], draggable: true,
     });
     frame(renderer, [battle, plan], 0);
     await flush();
@@ -458,18 +459,19 @@ test("planned actors idle while paused and become unpickable ghosts without adva
     assert.equal(renderer.pickUnit(ray(1)), plan.key);
 
     const ghost = { ...plan, preview: "GHOST", position: [2, 0], tile: [2, 0], draggable: false };
+    now += 50;
     frame(renderer, [battle, ghost], 0);
     const [fighter, preview] = runtime.actors;
     assert.equal(runtime.actors.length, 2);
-    assert.equal(fighter.elapsed, 0);
-    assert.equal(preview.elapsed, 2 / 60);
-    assert.deepEqual(preview.log.map(([name]) => name), ["idle"]);
+    assert.deepEqual(fighter.log, [battle.clip, battle.clip]);
+    assert.deepEqual(preview.log, [sample("idle", 0, true), sample("idle", 0.05, true)]);
     assert.ok(preview.opacity > 0 && preview.opacity < 1);
     assert.equal(renderer.pickUnit(ray(1)), null);
     assert.equal(renderer.pickUnit(ray(2)), null);
 
+    now += 25;
     frame(renderer, [battle, plan], 1);
-    assert.equal(preview.elapsed, 3 / 60);
+    assert.deepEqual(preview.log.at(-1), sample("idle", 0.075, true));
     assert.equal(preview.opacity, 1);
     assert.equal(renderer.pickUnit(ray(1)), plan.key);
     renderer.dispose();

@@ -1,6 +1,6 @@
 import { resourceBase, resourceUrl } from "../resource-url.js";
 import { adaptLegacyBinding } from "./legacy.js";
-import type { SpineBinding } from "./bindings.js";
+import type { AnimationBinding } from "../presentation/bindings.js";
 
 export interface SpineAnimationSequence {
     readonly begin?: string;
@@ -22,6 +22,11 @@ export interface SpineAnimations {
     readonly move?: SpineAnimation;
     readonly stun?: SpineAnimation;
     readonly skills?: Readonly<Record<string, SpineAnimation>>;
+}
+
+export function idleName(animations: SpineAnimations): string {
+    const idle = animations.idle;
+    return typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin ?? "");
 }
 
 export interface SpineBounds {
@@ -65,7 +70,7 @@ export interface SpineResource {
 export interface SpineUnitResources {
     readonly front: SpineResource;
     readonly back?: SpineResource;
-    loadBinding?(): Promise<SpineBinding | undefined>;
+    loadBinding?(): Promise<AnimationBinding | undefined>;
 }
 
 export interface SpineResources {
@@ -332,7 +337,7 @@ function isSkill(skill: Record<string, unknown>): boolean {
 
 function isBinding(
     entry: Record<string, unknown>,
-): entry is Record<string, unknown> & SpineBinding {
+): entry is Record<string, unknown> & AnimationBinding {
     const poses = record(entry.poses);
     const animations = record(entry.animations);
     return (
@@ -355,7 +360,7 @@ function isBinding(
     );
 }
 
-function binding(value: unknown): SpineBinding | undefined {
+function binding(value: unknown): AnimationBinding | undefined {
     const data = record(value);
     if (!data || ("operator" in data && "enemy" in data)) {
         return undefined;
@@ -374,8 +379,8 @@ function binding(value: unknown): SpineBinding | undefined {
 const BINDING_TIMEOUT_MS = 10_000;
 
 function bindingLoader(url: string, fetcher: typeof fetch) {
-    let pending: Promise<SpineBinding | undefined> | undefined;
-    async function load(): Promise<SpineBinding | undefined> {
+    let pending: Promise<AnimationBinding | undefined> | undefined;
+    async function load(): Promise<AnimationBinding | undefined> {
         const response = await fetcher(url, { signal: AbortSignal.timeout(BINDING_TIMEOUT_MS) });
         if (response.ok) {
             return binding(await response.json());

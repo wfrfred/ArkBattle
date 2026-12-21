@@ -7,9 +7,9 @@ import type {
     Sequence,
     SkillAnimations,
     SkillPose,
-    SpineBinding,
+    AnimationBinding,
     Strike,
-} from "./bindings.js";
+} from "../presentation/bindings.js";
 import type { SpineAnimation, SpineAnimations } from "./resources.js";
 
 type Row = Record<string, unknown>;
@@ -45,7 +45,7 @@ function directional<T>(convert: (entry: Row) => T) {
     };
 }
 
-export function adaptLegacyBinding(entry: Row, kind: "operator" | "enemy"): SpineBinding {
+export function adaptLegacyBinding(entry: Row, kind: "operator" | "enemy"): AnimationBinding {
     const speeds = entry.speeds === undefined ? {} : row(entry.speeds);
     for (const speed of Object.values(speeds)) {
         if (typeof speed !== "number" || !Number.isFinite(speed) || speed <= 0) {
@@ -178,7 +178,24 @@ function role(value: SpineAnimation | undefined) {
     return typeof value === "string" ? { loop: value } : value;
 }
 
-export function legacyBinding(roles: SpineAnimations, skillSlot: number | null): SpineBinding {
+const legacyTables = new WeakMap<SpineAnimations, Map<number | null, AnimationBinding>>();
+
+export function legacyBinding(roles: SpineAnimations, skillSlot: number | null): AnimationBinding {
+    let slots = legacyTables.get(roles);
+    if (!slots) {
+        slots = new Map();
+        legacyTables.set(roles, slots);
+    }
+    const slot = roles.skills ? skillSlot : null;
+    let binding = slots.get(slot);
+    if (!binding) {
+        binding = fromRoles(roles, slot);
+        slots.set(slot, binding);
+    }
+    return binding;
+}
+
+function fromRoles(roles: SpineAnimations, skillSlot: number | null): AnimationBinding {
     const skill = role(
         roles.skills === undefined
             ? roles.skill

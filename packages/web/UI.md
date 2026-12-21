@@ -98,7 +98,7 @@ HP 和 EP 飘字读取 Event 实际变化量。小于 1 的正值保留两位有
 - 交互：拖动期间地块或资源变化、朝向确认前状态变化、取消、多指针、选择消失单位、时间轴跳转；详情读当前事实，失效命令仍由 Core 拒绝。
 - 资源：正常资源、缺失、加载失败、示意模型及简单 HUD 无需完整素材即可使用；加载完成或更换资源后不留下旧表现。
 
-现有实现集中于 [`projection/battle.ts`](src/projection/battle.ts)、[`projection/events.ts`](src/projection/events.ts)、[`stage/hud-layer.ts`](src/stage/hud-layer.ts)、[`stage/unit-renderer.ts`](src/stage/unit-renderer.ts)、[`stage/presentation.ts`](src/stage/presentation.ts) 与 [沙盒应用](../../apps/sandbox/src/)。验收扩充到实际 Web 行为测试，保留独立包集成、Core 行为和时间轴原有测试，不为单纯外观变化改写 Core 领域契约。
+现有实现集中于 [`projection/battle.ts`](src/projection/battle.ts)、[`projection/events.ts`](src/projection/events.ts)、[`stage/hud-layer.ts`](src/stage/hud-layer.ts)、[`stage/unit-renderer.ts`](src/stage/unit-renderer.ts)、[`presentation/board.ts`](src/presentation/board.ts) 与 [沙盒应用](../../apps/sandbox/src/)。验收扩充到实际 Web 行为测试，保留独立包集成、Core 行为和时间轴原有测试，不为单纯外观变化改写 Core 领域契约。
 
 ## 7. 参考依据
 

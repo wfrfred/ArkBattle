@@ -57,6 +57,8 @@ export class BoardStage {
     private height = 1;
     private lastMapRows = 0;
     private lastMapCols = 0;
+    private revision?: number;
+    private timeSeconds = 0;
 
     constructor(options: BoardStageOptions) {
         this.container = options.container;
@@ -133,7 +135,12 @@ export class BoardStage {
         return this.camera.worldToScreen(world, y, this.width, this.height);
     }
 
-    render(scene: BoardScene, dtSeconds: number): void {
+    render(scene: BoardScene): void {
+        const previousTime =
+            scene.revision === this.revision ? this.timeSeconds : scene.timeSeconds;
+        this.revision = scene.revision;
+        this.timeSeconds = Math.max(scene.timeSeconds, previousTime);
+        const dtSeconds = this.timeSeconds - previousTime;
         this.pointer.setScene(scene);
 
         if (scene.map.rows !== this.lastMapRows || scene.map.columns !== this.lastMapCols) {
@@ -145,7 +152,7 @@ export class BoardStage {
         this.surface.sync(scene.map);
         const surfaceHeightAt = (world: WorldCoord) => this.surface.surfaceHeightAt(world);
         const camera = this.camera.camera;
-        this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, camera);
+        this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, camera, scene);
         const shots = this.projectiles.place(scene, surfaceHeightAt, camera, this.unitRenderer);
         const claimed = this.effects?.sync(
             scene,

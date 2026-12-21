@@ -1,5 +1,11 @@
 import type * as THREE from "three";
-import type { BoardScene, UnitSide, UnitView, WorldCoord } from "../scene/index.js";
+import type {
+    BoardScene,
+    ProjectileBoundary,
+    UnitAnchor,
+    UnitSide,
+    WorldCoord,
+} from "../scene/index.js";
 import { chestAt, supportLift, supportTileKeys, unitVisualBaseY, worldToThree } from "./space.js";
 import type { UnitMounts } from "./unit-renderer.js";
 
@@ -13,15 +19,54 @@ export interface ProjectilePose {
 }
 
 interface Flight {
+    readonly boundaryTick: number;
+    readonly position: WorldCoord;
     readonly origin: WorldCoord;
     readonly targetKey: string | undefined;
     readonly launchOffset: THREE.Vector3;
+    readonly previousOffset: THREE.Vector3;
     readonly offset: THREE.Vector3;
-    heading: number;
+    readonly heading: number;
 }
 
 function distance(a: WorldCoord, b: WorldCoord): number {
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+function settle(
+    flight: Flight,
+    { tick, position, target }: ProjectileBoundary,
+    hitPoint: (unit: UnitAnchor) => THREE.Vector3,
+): Flight {
+    const changed = target && target.key !== flight.targetKey;
+    const origin = changed ? flight.position : flight.origin;
+    const launchOffset = changed ? flight.offset : flight.launchOffset;
+    let offset = flight.offset;
+    if (target) {
+        const traveled = distance(origin, position);
+        const total = traveled + distance(position, target.position);
+        if (total > 0) {
+            const hitOffset = hitPoint(target).clone().sub(worldToThree(target.position));
+            offset = launchOffset.clone().lerp(hitOffset, traveled / total);
+        }
+    }
+    const from = flight.position;
+    const stationary = from[0] === position[0] && from[1] === position[1];
+    const to = stationary && target ? target.position : position;
+    const heading =
+        from[0] === to[0] && from[1] === to[1]
+            ? flight.heading
+            : Math.atan2(to[1] - from[1], to[0] - from[0]);
+    return {
+        boundaryTick: tick,
+        position,
+        origin,
+        targetKey: target?.key,
+        launchOffset,
+        previousOffset: flight.offset,
+        offset,
+        heading,
+    };
 }
 
 export class ProjectileLayout {
@@ -35,12 +80,11 @@ export class ProjectileLayout {
         camera: THREE.Camera,
         mounts?: UnitMounts,
     ): ProjectilePose[] {
-        const revision = scene.revision ?? 0;
-        if (revision !== this.revision || scene.tick < this.tick) {
+        if (scene.revision !== this.revision || scene.tick < this.tick) {
             this.flights.clear();
         }
         this.tick = scene.tick;
-        this.revision = revision;
+        this.revision = scene.revision;
         if (scene.projectiles.length === 0) {
             this.flights.clear();
             return [];
@@ -50,15 +94,15 @@ export class ProjectileLayout {
             scene.units.filter((unit) => unit.present).map((unit) => [unit.key, unit]),
         );
         const supports = supportTileKeys(scene.units);
-        const baseY = (unit: UnitView) =>
+        const baseY = (unit: UnitAnchor) =>
             unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + supportLift(unit, supports);
-        const hitPoint = (target: UnitView) => {
+        const hitPoint = (target: UnitAnchor) => {
             const height = baseY(target);
-
             return mounts?.hitAnchor?.(target, height) ?? chestAt(target.position, height, camera);
         };
         const active = new Map<string, Flight>();
         const poses: ProjectilePose[] = [];
+        const { alpha } = scene;
         for (const shot of scene.projectiles) {
             const target = shot.targetKey === undefined ? undefined : units.get(shot.targetKey);
             if (shot.linked) {
@@ -78,55 +122,63 @@ export class ProjectileLayout {
             }
             let flight = this.flights.get(shot.key);
             if (!flight) {
-                const source = shot.sourceKey === undefined ? undefined : units.get(shot.sourceKey);
+                const source =
+                    shot.launchSource ??
+                    (shot.boundaries === undefined && shot.sourceKey !== undefined
+                        ? units.get(shot.sourceKey)
+                        : undefined);
                 const origin = shot.launchPosition ?? source?.position ?? shot.previousPosition;
                 const launchY = source
                     ? baseY({ ...source, position: origin })
                     : surfaceHeightAt(origin);
                 const muzzle = source && mounts?.launchAnchor?.(source, shot, launchY);
-                const launchOffset = (muzzle ?? chestAt(origin, launchY, camera))
+                const offset = (muzzle ?? chestAt(origin, launchY, camera))
                     .clone()
                     .sub(worldToThree(muzzle ? source.position : origin));
                 flight = {
+                    boundaryTick: -1,
+                    position: origin,
                     origin,
-                    targetKey: shot.targetKey,
-                    launchOffset,
-                    offset: launchOffset.clone(),
+                    targetKey: undefined,
+                    launchOffset: offset,
+                    previousOffset: offset,
+                    offset,
                     heading: 0,
                 };
-            } else if (target && target.key !== flight.targetKey) {
-                flight = {
-                    ...flight,
-                    origin: shot.previousPosition,
-                    targetKey: target.key,
-                    launchOffset: flight.offset.clone(),
-                };
             }
-            active.set(shot.key, flight);
 
-            if (target) {
-                const traveled = distance(flight.origin, shot.position);
-                const total = traveled + distance(shot.position, target.position);
-                if (total > 0) {
-                    const hit = hitPoint(target);
-                    const hitOffset = hit.clone().sub(worldToThree(target.position));
-                    // Blend only the visual offsets so turns and stalls keep the simulated path.
-                    flight.offset.lerpVectors(flight.launchOffset, hitOffset, traveled / total);
+            for (const boundary of shot.boundaries ?? []) {
+                if (boundary.tick > flight.boundaryTick) {
+                    flight = settle(flight, boundary, hitPoint);
                 }
             }
-            const [from, to] =
-                target && distance(shot.previousPosition, shot.position) === 0
-                    ? [shot.position, target.position]
-                    : [shot.previousPosition, shot.position];
-            if (from[0] !== to[0] || from[1] !== to[1]) {
-                flight.heading = Math.atan2(to[1] - from[1], to[0] - from[0]);
+            // A frame may be redrawn after its boundary samples have been consumed.
+            let offset: THREE.Vector3;
+            let heading = flight.heading;
+            if (flight.boundaryTick === scene.tick) {
+                offset = flight.previousOffset.clone().lerp(flight.offset, alpha);
+            } else {
+                // Snapshots and third-party scenes may have no right endpoint to interpolate.
+                const sample = settle(
+                    flight,
+                    {
+                        tick: flight.boundaryTick,
+                        position: shot.position,
+                        target: target ?? null,
+                    },
+                    hitPoint,
+                );
+                offset = sample.offset;
+                heading = sample.heading;
+                flight = alpha < 1 ? flight : sample;
             }
+            active.set(shot.key, flight);
             poses.push({
                 key: shot.key,
                 kind: shot.kind,
                 side: shot.side,
-                position: worldToThree(shot.position).add(flight.offset),
-                heading: flight.heading,
+                position: worldToThree(shot.position).add(offset),
+                heading,
             });
         }
         this.flights = active;

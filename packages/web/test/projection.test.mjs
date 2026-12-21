@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hooks } from "arkbattle/core/hook.js";
-import { install } from "arkbattle/core/effect/index.js";
+import { advance as advanceEffects, install } from "arkbattle/core/effect/index.js";
 import { disarm, forceDisarm, sleep } from "arkbattle/core/effects/abnormal/index.js";
 import { barrier, damageBlockOnce } from "arkbattle/core/effects/protection/index.js";
 import * as projectiles from "arkbattle/core/projectile/index.js";
 import * as units from "arkbattle/core/unit/index.js";
 import { impact, launch } from "arkbattle/content/common/projectiles/event.js";
-import { buildPreviewRanges, extractSceneEvents, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
+import { shieldHooks } from "arkbattle/content/operators/defender/juggernaut/mudrock/talent.js";
+import { BoardPresentation } from "arkbattle-web";
+import { buildPreviewRanges, BattleProjection, loadPresentation, projectBattleSnapshot, projectRangeTiles } from "arkbattle-web/integration";
 import { vitality } from "../../battle/test/helpers/attribute.js";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { effectInitial } from "../../battle/test/helpers/effect.js";
@@ -60,20 +62,45 @@ test("same-tick deaths and projectile termination preserve impact anchors and in
         state = damage(state, { source: null, target, attackHit: null, parameters: parameters(1, "TRUE") }).state;
         assert.equal(target.get(state), undefined);
     }
-    const events = extractSceneEvents(state);
-    const flight = events.filter(event => event.type.startsWith("PROJECTILE_"));
-    const key = `proj:${shot.value.id}`;
-    assert.deepEqual(flight.map(event => [event.type, event.projectileKey, event.kind, event.position]), [
-        ["PROJECTILE_LAUNCHED", key, "shell", [3, 1]],
-        ["PROJECTILE_IMPACT", key, "shell", [2.1, 1]],
-        ["PROJECTILE_ENDED", key, "shell", tile],
-    ]);
-    const [hit, airHit] = events.filter(event => event.type === "IMPACT");
-    assert.deepEqual(flight[1].target, { ...hit.target, position: [2.1, 1] });
+    const view = new BoardPresentation();
+    const projection = new BattleProjection(flyer.state, view);
+    projection.ingest({ ...state, tick: state.tick + 1 });
+    const scene = view.frame(1);
+    assert.equal(scene.projectiles.length, 0);
+    const [contact, hit, airHit] = scene.bursts;
+    assert.deepEqual([contact.source, contact.key], ["projectileHits", "shell"]);
+    assert.deepEqual(contact.target, { ...hit.target, position: [2.1, 1] });
+    assert.equal(hit.target.supported, true);
     assert.deepEqual([hit.target.role, hit.target.tile, hit.target.occupancySlot, hit.target.deployDirection],
         ["OPERATOR", tile, "OCCUPANT", "UP"]);
     assert.deepEqual([airHit.target.role, airHit.target.layer, airHit.target.horizontalFacing],
         ["ENEMY", "AIR", "LEFT"]);
+});
+
+test("Mudrock can lose and regain her shield in one tick without losing either burst", async () => {
+    const id = "char_311_mudrok";
+    const { state, ref } = spawn(battle(), {
+        id, vitality: vitality(100),
+        hooks: shieldHooks({ interval: 1, capacity: 1, initialLayers: 1, healRatio: 0, extraSp: 0 }),
+    }, [1, 1]);
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(state, board, { content: await loadPresentation([id]) });
+    const hit = before => damage({ ...before, events: [] }, {
+        target: ref, source: null, attackHit: null, parameters: parameters(1, "TRUE"),
+    }).state;
+    const restored = advanceEffects(hit(state));
+    projection.ingest({ ...restored, tick: 1 });
+    const first = board.frame(1);
+    assert.deepEqual(first.bursts.map(b => b.key), ["mudrok_buff_01_hit", "mudrok_buff_01_begin"]);
+    assert.deepEqual(first.attachments.map(a => a.effect), ["mudrok_buff_01_start"]);
+
+    const broken = hit({ ...restored, tick: 1 });
+    projection.ingest({ ...broken, tick: 2 });
+    projection.ingest({ ...advanceEffects({ ...broken, tick: 2, events: [] }), tick: 3 });
+    board.acknowledge(first);
+    const next = board.frame(1);
+    assert.notEqual(next.attachments[0].key, first.attachments[0].key);
+    assert.deepEqual(next.bursts.map(b => b.key), ["mudrok_buff_01_hit", "mudrok_buff_01_begin"]);
 });
 
 test("sleep grants invincibility and suppresses ordinary but not forced disarm", () => {

@@ -2,7 +2,7 @@
 
 `arkbattle-web` 是可选的 Three.js 棋盘表现层，不参与 ArkBattle 的战斗规则。
 
-- `arkbattle-web`：受控 `BoardStage`、Scene 类型、表现与拾取接口；不依赖 ArkBattle。
+- `arkbattle-web` 提供 `BoardPresentation`、`Player`、场景类型、受控 `BoardStage` 和拾取接口，可独立于 ArkBattle 使用。
 - `arkbattle-web/integration`：从 ArkBattle State 和 Event 投影 Scene，并提供历史记录 Runner。使用此入口的调用者同时安装 ArkBattle。
 - `arkbattle-web/spine`：可选的 Spine 3.8 资源兼容层，复用 AUE 的骨骼计算和 Three.js 网格绘制。读取调用者提供的资源，复用原有棋盘、拾取和状态标记。此入口也不依赖 ArkBattle。
 - `arkbattle-web/fx` 提供可选的 `FxRenderer`，复用 AUE 粒子播放器，读取调用者托管的 FX 清单和素材。
@@ -55,7 +55,7 @@ await exportMedia("/path/to/Stronghold-Protocol", "./site-media", "./assets");
 
 [沙盒本地资源](../../apps/sandbox/README.md#可选本地素材)按 `definitionId` 精确匹配。外部调用者自行托管规范化清单及资源。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
 
-外部调用示例：
+外部应用可以把 Spine 渲染器交给棋盘舞台。
 
 ```ts
 import { BoardStage } from "arkbattle-web";
@@ -63,33 +63,41 @@ import { SpineUnitRenderer } from "arkbattle-web/spine";
 
 const renderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
 const stage = new BoardStage({ container, unitRenderer: renderer });
-// 在每次 stage.render 前调用 renderer.setFrame(frame)，提供可选动画语义帧。
 ```
 
 已知参战单位时，可提前调用 `await renderer.preload([{ definitionId, deployDirection }])`。按部署朝向准备模型，尚未选定朝向时省略 `deployDirection` 可准备正反两面。内置运行时会保留解码结果，创建角色时复用。再次调用会替换预加载名单，仍在场的角色继续持有自己的模型。自定义 `SpineRuntime` 可以实现可选的 `preload(resources)`。
 
-使用 ArkBattle 时，从 `arkbattle-web/integration` 创建 `BattleProjection`。每个正向 Tick 调用一次 `ingest`，它按原队列顺序生成场景反馈并缓存动画提示。投影按执行 Ref 关联攻击起手、主段、释放、完成与中断。部署动画来自有 Card 来源的正式入场，初始化及跳转按快照恢复。
+使用 ArkBattle 时，每个战场创建一份 `BoardPresentation`，交给 `BattleProjection`。每个已结算的正向 Tick 按顺序交付一次，每次绘制只提交一份 `BoardScene`。同一场景包含单位姿态、弹道、特效、飘字和 HUD 所需数据。没有 Spine 时省略 `resolveAnimation`，其余表现仍可独立工作。
 
 ```ts
+import { BoardPresentation } from "arkbattle-web";
 import { BattleProjection, loadPresentation } from "arkbattle-web/integration";
 
-const contentPresentation = await loadPresentation(definitionIds);
-const projection = new BattleProjection(initial, resolveSkillSlot, contentPresentation);
-for (const state of stepped) {
-    presentation.ingestEvents(projection.ingest(state));
+const presentation = new BoardPresentation();
+const projection = new BattleProjection(initial, presentation, {
+    content: await loadPresentation(definitionIds),
+    resolveLabel,
+    resolveSkillSlot,
+    resolveAnimation: renderer.resolveAnimation.bind(renderer),
+});
+
+function draw(stepped, alpha, overlay) {
+    for (const state of stepped) projection.ingest(state);
+    const scene = presentation.frame(alpha, overlay);
+    stage.render(scene);
+    presentation.acknowledge(scene);
 }
-const prev = projection.snapshot(previous, resolveLabel);
-const next = projection.snapshot(current, resolveLabel);
-const scene = presentation.composeScene(prev, next, alpha, overlay);
-spineRenderer.setFrame(projection.spineFrame(previous, alpha));
-stage.render(scene, dtSeconds);
 ```
 
-回放跳转、重开和分叉时调用 `presentation.reset()` 和 `projection.reset(anchor)`。分叉的 anchor 取新分支第一步之前的快照。只用场景反馈的应用可调用 `extractSceneEvents`，它与 `ingest` 共用投影逻辑。
+`frame` 只采样，不消费任何数据。所有需要本帧的视图完成绘制后，调用 `acknowledge(scene)` 释放已交付的瞬时特效与弹道边界。旧场景的确认不会清除更新的事件，重置前的确认自动失效。
+
+`alpha` 在最近两个已结算 Tick 之间插值。暂停保留当前进度，单步取 1。回放跳转、重开和分叉时调用 `projection.reset(anchor)`，分叉取新分支第一步之前的状态。重置自动更新场景版本，丢弃旧轨道、粒子和待显示的瞬时反馈。需要静态快照时使用 `projection.snapshot(state)` 或 `projectBattleSnapshot`。
+
+自定义渲染器直接消费 `UnitView.clip` 的片段名、循环标志和局部秒数。自定义 `SpineRuntime` 通过 `resolveClips` 提供模型片段时长，`SpineActor.sample` 应用当前样本。时长与绑定可以先于模型实例就绪。
 
 `loadPresentation(definitionIds)` 按本场可能出现的定义 ID 异步装配可选的 `ContentPresentation`，包括专属动画判断、瞬时事件、持续特效和状态标记。名单应包括后续波次、预置单位和召唤物。未登记的 ID 使用通用投影。见[沙盒名单](../../apps/sandbox/src/scenario.ts)和[沙盒适配](../../apps/sandbox/src/content-presentation.ts)。
 
-单独查询当前模型状态时，调用 `projectSpineUnits(current, resolveSkillSlot?, contentPresentation?)`。场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，`IMPACT` 和 `PROJECTILE_IMPACT` 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
+场景快照和命中挂点共用 Unit 的能力查询。投影按 Ref 索引[本 Tick 的注销实例](../../docs/architecture/event.md)，在场与离场单位经过同一套投影。目标同 Tick 离场后，受击和弹道接触特效 仍按职业与敌人级别判断角色，按占格计算平台抬升，按部署方向和水平朝向选择模型与挂点。坐标取各自的命中位置。
 
 ### 巨型首领血条
 
@@ -99,18 +107,18 @@ stage.render(scene, dtSeconds);
 
 ### 干员动作绑定
 
-构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，内层条目为 `arkbattle-web/spine` 导出的 [SpineBinding](src/spine/bindings.ts)。
+构建素材清单时按单位 ID 匹配[默认皮肤动作表](../../assets/spine-bindings/operators.json)。有模型和绑定的条目通过 `units[id].binding` 指向单独的 JSON 文件，正背面共用。文件格式为 `{ "operator": <该干员条目> }` 或 `{ "enemy": <该敌人条目> }`，内层条目为 `arkbattle-web` 导出的 [AnimationBinding](src/presentation/bindings.ts)。
 
-`loadSpineResources` 仅解析索引。预加载该单位或首次创建模型时按需调用可选的 `SpineUnitResources.loadBinding()`。绑定与模型并行加载，等待期间每个角色最多保留最近 64 条待播提示。内置加载器复用在途请求和成功结果，单次绑定请求限时 10 秒，失败后下次加载可重试。
+`loadSpineResources` 仅解析索引。预加载该单位或首次创建模型时按需调用可选的 `SpineUnitResources.loadBinding()`。绑定与模型并行加载，等待期间每个角色最多暂存 64 条表现操作，超出时丢弃积压并继续按最新状态恢复。内置加载器复用在途请求和成功结果，单次绑定请求限时 10 秒，失败后下次加载可重试。
 
-`SpineUnitFrame.skillId` 指定技能，部署朝向选择方向变体。绑定内的 `clips` 保存片段名、循环标志和基础播速，`poses` 选择持续姿态，`animations` 选择事件演出，`transitions` 按来源和目标播放键选择过渡。形态内的切换规则优先，`null` 禁止切换。
+战斗投影从单位的技能定义读取技能 ID，部署朝向选择方向变体。绑定内的 `clips` 保存片段名、循环标志和基础播速，`poses` 选择持续姿态，`animations` 选择事件演出，`transitions` 按来源和目标播放键选择过渡。形态内的切换规则优先，`null` 禁止切换。
 
 [兼容层](src/spine/legacy.ts)将旧绑定的 `speeds` 和 `idleOnce` 转为片段配置，将旧 `transitions` 转为 `animations.events`。未配置绑定或加载失败时，播放器使用素材清单和从零开始的 `skillSlot`。旧数据无法还原全部原生播放键和切换规则。已有独立绑定时，仅提供槽位无法选择技能条目。
 
 - 空的 `attack: {}` 表示没有独立攻击动作。酒神 S3 的 `Skill_3_Loop` 属于待机，赫拉格 S3 的同名片段属于攻击。动作名、时长及命中帧均不参与归类。
-- [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的时点。攻击播速为片段基础播速除以当前段的正时长因子。定时引导在截止前预留收尾时间，截止时可直接接首击。蕾缪安 S2 瞄准由匹配的释放提示结束。普通连续攻击在会话结束时收尾。
+- [行动事件](../../docs/architecture/event.md#content-event)提供起手、主段和技能阶段的时点。攻击播速为片段基础播速除以当前段的正时长因子。定时引导在截止前预留收尾时间，截止时可直接接首击。蕾缪安 S2 瞄准由匹配的释放事件结束。普通连续攻击在会话结束时收尾。
 - 专属模块用 `mode` 查询持续形态，用 `actionMode` 解释起手时的行动 ID 和变体。黍 S3 区分攻击与治疗。等价候选按攻击序号轮换，跳转后重新计数，不消耗战斗随机数。
-- 跳转时按快照恢复持续姿态、仍在执行的有目标攻击关联和可采样的引导，一次性提示不重播。默认皮肤以外的映射、缺少对应事件的混合施法子动作（如歌蕾蒂娅 S3 末段捕网）、部署朝向与实际面向的差异仍有精度限制。乌尔比安 S3 使用落地形态的待机和攻击，返程播放离场和回场。原生 `ulpia_respawn_in_place` 的正值条件尚未确认。
+- 跳转时按快照恢复持续姿态、仍在执行的有目标攻击关联和可采样的引导，一次性演出不重播。默认皮肤以外的映射、缺少对应事件的混合施法子动作（如歌蕾蒂娅 S3 末段捕网）、部署朝向与实际面向的差异仍有精度限制。乌尔比安 S3 去程落在原格时选 B，其余选 A，返航由独立事件驱动。原格判定近似原生 `ulpia_respawn_in_place` 条件，尚未实机确认。
 
 仅更新绑定数据时需要本地 Windows 客户端资源目录、仓库中的原表及 Python 3.11 以上版本。在仓库根目录完成依赖安装后运行以下命令。
 
@@ -127,7 +135,7 @@ Spine 资源由使用者自行准备。AUE 的 `spineModel` / `createFigure` 直
 
 [敌人动作表](../../assets/spine-bindings/enemies.json)采用同一套单单位加载流程。[离线工具](tools/spine/enemies.py)读取已注册敌人的实际 `prefabKey`，沿 UnitMode 的 `_attack`、`_combat`、技能与组合能力引用解析动画，再应用该模式的 AnimatorHooker 替换和动画器播速。登记的接战行动对应 `_combat`。Content 与原生能力 ID 不同的映射集中在工具中。播放时无需加载敌人数据库或客户端资源包。
 
-- `SpineUnitFrame.mode` 决定当前待机、移动、眩晕和死亡姿态。未指定时使用绑定的默认形态。专属模块将业务事件转换为一次性 `MODE_TRANSITION` 提示，跳转后直接恢复持续姿态。
+- 专属模块的 `mode` 查询 决定当前待机、移动、眩晕和死亡姿态。未指定时使用绑定的默认形态。专属模块按业务事件请求一次性过渡，跳转后直接恢复持续姿态。
 - `ATTACK_STARTED` 与 `ACTION_STARTED` 按投影得出的起手形态、行动 ID 和本轮变体选招。投石机出手和收招可以处在不同形态。食人花的消化引导持续到该执行结束，取消时直接退出。没有原生动作键的触发器不借用普攻。
 - 剑、锤由停靠、出击、回港阶段选姿态，铳与簧分别读取冲锋和追逐状态。刺胄之弹的本体为 `EmptyAnimator`，由追踪弹绘制。`UnitVisualKind` 的 `PROJECTILE` 保留目标拾取，略过单位骨架和占位棋子。
 - 械根据尚未发射的甲切换 `WithArmor`，冲击之械由发射、飞行和落地阶段切换姿态。淤困之茧使用 `EmptyAnimator`，其表现模块按实例的强化标记选取本体特效 `enemy_acweb_01` 或 `enemy_acweb_02`，两种素材随淤困之茧预载。
@@ -147,13 +155,13 @@ python3 -B packages/web/tools/spine/enemies.py "/path/to/Arknights_Data/Streamin
 
 - 单位渲染器可通过 `UnitMounts.launchAnchor` 和 `hitAnchor` 返回世界坐标。Spine 优先读取对应姿态的骨骼，骨骼不可用时使用静态挂点。缺少挂点时沿用图形脚点沿相机上方 0.4 格的胸口位置。站立面包括射击台和飞行高度。
 - 正背面模型各自的 `SpineResource.mounts` 可提供 `muzzle`、`hit` 和按弹道 ID 索引的 `projectiles`。每个挂点的 `offset` 是相对单位根节点的 Three.js 偏移，按向右、向上、向南排列，尚未镜像或应用模型缩放。`bone` 可选。弹道指定的挂点组优先于默认发射点，按攻击次数轮换或根据单位和攻击序号确定伪随机位置。
-- 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`ProjectileView.launchTimeSeconds` 保留各弹道的发射时间，区分同一显示帧内的多次发射。未提供时按显示时间区分。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
+- 首轮齐射使用当前攻击动画首个 `OnAttack` 事件的姿态，缺少事件时取动画中点。延迟连发使用当下姿态。`ProjectileView` 记录发射时刻、发射者当时的朝向和姿态。`boundaries` 保留多步补算期间每个整 Tick 的位置和目标挂点，舞台逐步更新偏移，再对最后一步做插值。回放中途跳转无法恢复先前的发射姿态和轮换次数，已失去来源的弹道按首次可见位置估计高度。
 
 ```ts
 import { BoardStage } from "arkbattle-web";
 import { FxRenderer } from "arkbattle-web/fx";
 
-const effectRenderer = new FxRenderer({ resourceBaseUrl: "/user-fx/", ticksPerSecond: 30 });
+const effectRenderer = new FxRenderer({ resourceBaseUrl: "/user-fx/" });
 const stage = new BoardStage({ container, effectRenderer });
 await effectRenderer.preload({ unitIds, skillIds, terrains });
 ```
@@ -168,8 +176,9 @@ await effectRenderer.preload({ unitIds, skillIds, terrains });
 - `projectileHits` 按弹道 ID 提供命中预制体列表，`unitEffects` 按单位 ID 提供预加载的常驻和瞬时预制体，`meshes` 提供网格路径。沙盒收集所有已选预制体声明的网格路径，按预制体加载网格。已接入泥岩补盾、抵挡及各层常驻特效。
 - [纯特效本体表](../../assets/fx-bindings/unit-bodies.json)由调用方加载为 `ContentPresentation.bodyEffects`，将相同的配置传给 `projectUnitAppearance(definition, content)` 和 `BattleProjection`。投影在 `UnitSnapshot.bodyEffect` 指定预制体，保留原有角色和占格。普通附加特效继续使用 `loopEffects`。同一实例同一预制体只绘制一次，单位消失或离场时回收。
 - `EffectRenderer.drawnBodies` 可报告本帧已接管的单位键。舞台在绘制前调用 `UnitRenderer.hideBodyMarker` 隐藏这些单位的地面圆环。未加载、播放失败或未启用特效时保留圆环和拾取区域。普通单位缺少模型时仍显示战术示意模型。
-- `PROJECTILE_IMPACT` 和正值伤疗的 `IMPACT` 独立播放。即使弹道在发射当 Tick 就结束，也能从结束事件恢复弹道 ID 和定义 ID。各次接触保留发生位置，缺少模型时采用世界坐标回退。`PROJECTILE_ENDED` 只结束飞行，无法据此推断命中。`BoardPresentation.composeScene` 每帧取走待播通知。
-- 特效按场景 Tick 和插值进度推进，暂停后不重复播放。回放跳转、重置及分叉时调用 `BoardPresentation.reset()`，自建场景则更新 `BoardScene.revision`。清空旧特效后从当前场景重建持续表现，不还原跳转前的粒子历史。
+- 弹道接触和正值伤疗分别产生 `EffectBurst`。当 Tick 发射又结束的弹道仍可留下接触反馈，单独的 `PROJECTILE_ENDED` 只结束飞行。`frame` 包含尚未确认交付的瞬时效果，重复绘制同一场景按序号去重。资源未就绪时最多等待 0.2 模拟秒。
+- `EffectAttachment` 表示持续附着。移除再建立时更换实例键，即使两次绘制之间没有看见中间状态，旧实例也会退出。
+- 特效根据 `BoardScene.timeSeconds` 的差值推进。自建场景需在跳转时更换 `revision`。舞台清空旧特效后从当前场景重建持续表现，跳转前的粒子历史不保留。
 
 ## 视觉参数基准
 

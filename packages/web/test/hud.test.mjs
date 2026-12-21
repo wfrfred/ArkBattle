@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { create as modifier } from "arkbattle/core/common/modifier.js";
 import { update } from "arkbattle/core/unit/index.js";
 import { setSpContribution } from "arkbattle/core/unit/capability/skill/index.js";
+import { BoardPresentation } from "arkbattle-web";
 import { BattleProjection, loadPresentation, projectBattleSnapshot } from "arkbattle-web/integration";
 import { battle } from "../../battle/test/helpers/battle.js";
 import { advanceTo, target } from "../../battle/test/helpers/scenario.js";
@@ -210,7 +211,7 @@ test("Quintus shows a long bar at full HP after the entrance delay", async (t) =
     const content = await loadPresentation([id]);
     const initial = battle();
     const { state } = target(advanceTo(initial, 1), [5, 3], { id, rank: { value: "BOSS" } });
-    const projection = new BattleProjection(initial, undefined, content);
+    const projection = new BattleProjection(initial, new BoardPresentation(), { content });
     projection.ingest(state);
     const render = (current) => sync(projection.snapshot(current, String).units);
     const early = advanceTo(state, 15);

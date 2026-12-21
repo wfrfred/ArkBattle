@@ -13,10 +13,29 @@ import {
     type Skeleton,
 } from "@aue/spine";
 import { createFigure, SKELETON_SCALE, spineModel, type Figure, type Model } from "@aue/figure";
-import { normalizeSpineScale, type SpineResource } from "./resources.js";
-import type { SpineActor, SpineRuntime } from "./runtime.js";
+import { idleName, normalizeSpineScale, type SpineResource } from "./resources.js";
+import type { ClipSample } from "../scene/index.js";
+import type { SpineActor, SpineClips, SpineRuntime } from "./runtime.js";
+
+class ModelClips implements SpineClips {
+    private readonly times: ReturnType<typeof animationTimes>;
+
+    constructor(skeleton: Skeleton) {
+        this.times = animationTimes(skeleton);
+    }
+
+    duration(name: string): number | undefined {
+        return this.times[name]?.duration;
+    }
+
+    strike(name: string): number {
+        const timing = this.times[name];
+        return timing?.hits[0] ?? (timing?.duration ?? 0) / 2;
+    }
+}
 
 interface ModelAsset {
+    readonly clips: ModelClips;
     readonly model: Model;
     dispose(): void;
 }
@@ -116,7 +135,7 @@ async function loadModel(resource: SpineResource, signal: AbortSignal): Promise<
             textures,
             resource.premultipliedAlpha,
         );
-        return { model, dispose };
+        return { model, clips: new ModelClips(model.skeleton), dispose };
     } catch (error) {
         dispose();
         throw error;
@@ -176,24 +195,21 @@ class AueActor implements SpineActor {
     readonly headHeight: number;
     private readonly figure: Figure;
     private readonly skeleton: Skeleton;
+    private readonly clips: ModelClips;
     private readonly animations: ReadonlyMap<string, Animation>;
     private readonly boneScale: THREE.Vector2;
     private order?: Order;
-    private times?: ReturnType<typeof animationTimes>;
     private readonly samples: Partial<Record<"current" | "strike", BoneSample>> = {};
     private readonly uniforms = new Map<THREE.ShaderMaterial, THREE.IUniform<number>>();
     private readonly rotation = new THREE.Quaternion();
-    private clip = "";
-    private loop = true;
-    private clock = 0;
-    private timeScale = 1;
+    private clip: ClipSample;
     private mirror = false;
     private opacity = 1;
     private dirty = true;
     private disposed = false;
 
     constructor(
-        model: Model,
+        { model, clips }: ModelAsset,
         resource: SpineResource,
         private readonly release: () => void,
     ) {
@@ -201,18 +217,14 @@ class AueActor implements SpineActor {
         const scaleY = scaleX * (normalizeSpineScale(resource.modelScaleY, "vertical") ?? 1);
         this.figure = createFigure({ ...model, scale: [scaleX, scaleY] });
         this.skeleton = model.skeleton;
+        this.clips = clips;
         this.animations = new Map(
             this.skeleton.animations.map((animation) => [animation.name, animation]),
         );
         this.boneScale = new THREE.Vector2(scaleX, scaleY).multiplyScalar(SKELETON_SCALE);
 
         try {
-            const idle = resource.animations.idle;
-            const name =
-                typeof idle === "string" ? idle : (idle?.idle ?? idle?.loop ?? idle?.begin);
-            if (name !== undefined && this.animations.has(name)) {
-                this.clip = name;
-            }
+            this.clip = { name: idleName(resource.animations), loop: true, localSeconds: 0 };
             const top = this.updatePose();
             const fallback =
                 resource.bounds === undefined ? 380 : resource.bounds.y + resource.bounds.height;
@@ -225,7 +237,17 @@ class AueActor implements SpineActor {
     }
 
     bonePosition(name: string, pose: "current" | "strike"): THREE.Vector3 | null {
-        if (this.disposed) {
+        return this.bonePositionAt(name, pose, this.clip, this.mirror);
+    }
+
+    bonePositionAt(
+        name: string,
+        pose: "current" | "strike",
+        clip: ClipSample,
+        mirror: boolean,
+    ): THREE.Vector3 | null {
+        const animation = this.animations.get(clip.name);
+        if (this.disposed || !animation) {
             return null;
         }
         const index = this.skeleton.bones.findIndex((bone) => bone.name === name);
@@ -237,27 +259,17 @@ class AueActor implements SpineActor {
             return null;
         }
 
-        let time = this.clock;
-        const loop = pose === "current" && this.loop;
-        if (pose === "strike") {
-            // Figure.hit also returns zero for a missing event. A hit at zero is valid.
-            this.times ??= animationTimes(this.skeleton);
-            const timing = this.times[this.clip];
-            time = timing === undefined ? 0 : (timing.hits[0] ?? timing.duration / 2);
-        }
-
+        const time = pose === "strike" ? this.clips.strike(clip.name) : clip.localSeconds;
+        const loop = pose === "current" && clip.loop;
         let sample = this.samples[pose];
-        if (sample?.clip !== this.clip || sample.time !== time || sample.loop !== loop) {
+        if (sample?.clip !== clip.name || sample.time !== time || sample.loop !== loop) {
             const bones = sample?.pose ?? newPose(this.skeleton);
             if (sample !== undefined) {
                 setupPose(this.skeleton, bones);
             }
-            const animation = this.animations.get(this.clip);
-            if (animation !== undefined) {
-                applyAnimation(bones, this.skeleton, animation, time, { loop, order });
-            }
+            applyAnimation(bones, this.skeleton, animation, time, { loop, order });
             updateWorld(bones, this.skeleton, order);
-            sample = { pose: bones, clip: this.clip, time, loop };
+            sample = { pose: bones, clip: clip.name, time, loop };
             this.samples[pose] = sample;
         }
 
@@ -267,32 +279,21 @@ class AueActor implements SpineActor {
         }
         return this.figure.object.localToWorld(
             new THREE.Vector3(
-                bone.worldX * this.boneScale.x * (this.mirror ? -1 : 1),
+                bone.worldX * this.boneScale.x * (mirror ? -1 : 1),
                 bone.worldY * this.boneScale.y,
                 0,
             ),
         );
     }
 
-    animationDuration(name: string): number | undefined {
-        return this.animations.has(name) ? this.figure.duration(name) : undefined;
-    }
-
-    play(name: string, loop: boolean, timeScale = 1, startAtSeconds = 0): boolean {
-        if (this.disposed || !this.animations.has(name)) {
-            return false;
-        }
-        this.clip = name;
-        this.loop = loop;
-        this.timeScale = Number.isFinite(timeScale) ? Math.max(0, timeScale) : 1;
-        this.clock = Number.isFinite(startAtSeconds) ? Math.max(0, startAtSeconds) : 0;
-        this.dirty = true;
-        return true;
-    }
-
-    advance(seconds: number): void {
-        if (!this.disposed && seconds > 0 && Number.isFinite(seconds) && this.timeScale > 0) {
-            this.clock += seconds * this.timeScale;
+    sample(clip: ClipSample): void {
+        if (
+            !this.disposed &&
+            (this.clip.name !== clip.name ||
+                this.clip.loop !== clip.loop ||
+                this.clip.localSeconds !== clip.localSeconds)
+        ) {
+            this.clip = clip;
             this.dirty = true;
         }
     }
@@ -320,7 +321,7 @@ class AueActor implements SpineActor {
     }
 
     private updatePose(): number | undefined {
-        this.figure.show(this.clip, this.clock, this.loop, this.mirror);
+        this.figure.show(this.clip.name, this.clip.localSeconds, this.clip.loop, this.mirror);
         for (const material of this.figure.object.material) {
             let uniform = this.uniforms.get(material);
             if (uniform === undefined) {
@@ -368,6 +369,7 @@ class AueRuntime implements SpineRuntime {
     private readonly actors = new Set<AueActor>();
     private readonly assets = new Map<string, AssetEntry>();
     private readonly preloaded = new Map<string, AssetLease>();
+    private readonly clips = new Map<string, ModelClips | undefined>();
     private batch = 0;
     private readonly cameraRotation = new THREE.Quaternion();
     private disposed = false;
@@ -394,6 +396,7 @@ class AueRuntime implements SpineRuntime {
                     asset.dispose();
                     throw new Error("Spine resource no longer needed");
                 }
+                this.clips.set(key, asset.clips);
                 created.asset = asset;
                 return asset;
             });
@@ -440,19 +443,37 @@ class AueRuntime implements SpineRuntime {
                 if (this.disposed || batch !== this.batch) {
                     return;
                 }
-                const lease = this.preloaded.get(key) ?? this.acquire(wanted.get(key)!);
-                this.preloaded.set(key, lease);
-                try {
-                    await lease.promise;
-                } catch {
-                    if (this.preloaded.get(key) === lease) {
-                        this.preloaded.delete(key);
-                        lease.release();
-                    }
-                }
+                await this.warm(key, wanted.get(key)!);
             }
         };
         await Promise.all(Array.from({ length: Math.min(4, wanted.size) }, warm));
+    }
+
+    private async warm(key: string, resource: SpineResource): Promise<ModelClips | undefined> {
+        const lease = this.preloaded.get(key) ?? this.acquire(resource);
+        this.preloaded.set(key, lease);
+        try {
+            return (await lease.promise).clips;
+        } catch {
+            if (this.preloaded.get(key) === lease) {
+                this.preloaded.delete(key);
+                lease.release();
+                this.clips.set(key, undefined);
+            }
+            return undefined;
+        }
+    }
+
+    resolveClips(resource: SpineResource) {
+        if (this.disposed) {
+            return undefined;
+        }
+        const key = assetKey(resource);
+        if (this.clips.has(key)) {
+            return this.clips.get(key);
+        }
+        // Keep an on-demand model warm until the next preload, like an explicit batch.
+        return this.warm(key, resource);
     }
 
     async create(resource: SpineResource): Promise<SpineActor> {
@@ -461,7 +482,7 @@ class AueRuntime implements SpineRuntime {
         try {
             const asset = await lease.promise;
             this.requireActive();
-            const actor: AueActor = new AueActor(asset.model, resource, () => {
+            const actor: AueActor = new AueActor(asset, resource, () => {
                 this.actors.delete(actor);
                 lease.release();
             });
@@ -501,6 +522,7 @@ class AueRuntime implements SpineRuntime {
             entry.asset = null;
         }
         this.assets.clear();
+        this.clips.clear();
     }
 }
 

@@ -1,4 +1,3 @@
-import { isContentEvent } from "arkbattle/core/battle/index.js";
 import {
     flightStarted,
     pursuitResumed,
@@ -15,19 +14,17 @@ export const mode: NonNullable<PresentationModule["mode"]> = (_battle, unit) =>
 export const actionMode: NonNullable<PresentationModule["actionMode"]> = ({ actionId }) =>
     actionId === "bellone/pursuit" ? "S3_Resapwn" : null;
 
-export const transition: NonNullable<PresentationModule["transition"]> = (event) => {
-    if (isContentEvent(event, flightStarted)) {
-        return { host: event.payload.host, mode: "FLIGHT" };
-    }
-    if (isContentEvent(event, returnStarted)) {
-        return { host: event.payload.host, mode: "RETURN" };
-    }
-    if (isContentEvent(event, returnedHome)) {
-        return { host: event.payload.host, mode: "S3_Restore" };
-    }
-    if (isContentEvent(event, pursuitResumed)) {
-        return { host: event.payload.host, mode: "S3_Resapwn" };
-    }
-
-    return undefined;
+export const register: NonNullable<PresentationModule["register"]> = (on) => {
+    on(flightStarted, ({ host }, output) => {
+        output.transition(host, "FLIGHT");
+    });
+    on(returnStarted, ({ host }, output) => {
+        output.transition(host, "RETURN");
+    });
+    on(returnedHome, ({ host }, output) => {
+        output.transition(host, "S3_Restore");
+    });
+    on(pursuitResumed, ({ host }, output) => {
+        output.transition(host, "S3_Resapwn");
+    });
 };

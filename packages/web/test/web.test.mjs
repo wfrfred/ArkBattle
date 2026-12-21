@@ -187,7 +187,10 @@ test("BoardPresentation snaps position on APPEAR without interpolating from disa
     };
 
     const presentation = new BoardPresentation();
-    const scene = presentation.composeScene(prev, curr, 0.5, EMPTY_OVERLAY);
+    presentation.reset(prev, 10 / 30);
+    presentation.begin(curr, 11 / 30);
+    presentation.settle();
+    const scene = presentation.frame(0.5, EMPTY_OVERLAY);
     assert.deepEqual(scene.units[0].position, [2, 2]);
 });
 

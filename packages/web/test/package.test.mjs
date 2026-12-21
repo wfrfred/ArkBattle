@@ -144,23 +144,37 @@ test("standalone and integrated consumers resolve actual public package exports 
             import { exportMedia } from "arkbattle-web/build/media";
             export const publish: (from: string, to: string) => Promise<void> = exportMedia;
             import { Group } from "three";
-            import { BoardStage, type BoardSurface, type UnitRenderer } from "arkbattle-web";
+            import {
+                BoardStage, EMPTY_OVERLAY, type BoardScene, type BoardSurface,
+                type ClipSample, type UnitRenderer,
+            } from "arkbattle-web";
             import { SpineUnitRenderer } from "arkbattle-web/spine";
             import { FxRenderer } from "arkbattle-web/fx";
+            export function render(stage: BoardStage): void {
+                const scene: BoardScene = {
+                    revision: 1, tick: 1, alpha: 1, timeSeconds: 1 / 30,
+                    map: { rows: 1, columns: 1, tiles: [], markers: [] },
+                    units: [], projectiles: [], floatingEvents: [], overlay: EMPTY_OVERLAY,
+                };
+                stage.render(scene);
+            }
             export function createStage(container: HTMLElement): BoardStage {
                 const surface: BoardSurface = {
                     group: new Group(), sync() {}, surfaceHeightAt: () => 0,
                     tileTopHeight: () => 0, pickTile: () => null, dispose() {},
                 };
                 const unitRenderer: UnitRenderer = {
-                    group: new Group(), sync() {}, pickUnit: () => null,
+                    group: new Group(), pickUnit: () => null,
+                    sync(units, height, dt, camera, scene) {
+                        const clip: ClipSample | undefined = scene?.units[0]?.clip;
+                    },
                     headHeightOffset: () => 1, dispose() {},
                 };
                 return new BoardStage({ container, surface, unitRenderer });
             }
             export function createSpineStage(container: HTMLElement): BoardStage {
                 const unitRenderer: UnitRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/user-assets/" });
-                const effectRenderer = new FxRenderer({ resourceBaseUrl: "/fx/", ticksPerSecond: 30 });
+                const effectRenderer = new FxRenderer({ resourceBaseUrl: "/fx/" });
                 return new BoardStage({ container, unitRenderer, effectRenderer });
             }
         `);
@@ -172,12 +186,13 @@ test("standalone and integrated consumers resolve actual public package exports 
             import { exportMedia } from "arkbattle-web/build/media";
             assert.equal(typeof exportMedia, "function");
             assert.equal(typeof stage.BoardStage, "function");
-            assert.equal(typeof stage.BoardPresentation, "function");
+            assert.equal(typeof new stage.BoardPresentation().frame, "function");
+            assert.equal("BattleProjection" in stage, false);
             assert.equal("BattleRunner" in stage, false);
             assert.equal("BoardCamera" in stage, false);
             assert.equal("App" in stage, false);
             assert.equal("SpineUnitRenderer" in stage, false);
-            assert.equal(typeof spine.SpineUnitRenderer, "function");
+            assert.equal(typeof spine.SpineUnitRenderer.prototype.resolveAnimation, "function");
             assert.equal(typeof fx.FxRenderer, "function");
         `);
 
@@ -187,19 +202,27 @@ test("standalone and integrated consumers resolve actual public package exports 
         assert.equal(existsSync(path.join(consumerModules, "preact")), false);
         typecheck(consumer, `
             import { BoardPresentation, EMPTY_OVERLAY, type BoardScene } from "arkbattle-web";
-            import { BattleRunner, extractSceneEvents, projectBattleSnapshot } from "arkbattle-web/integration";
+            import { BattleProjection, BattleRunner } from "arkbattle-web/integration";
+            import type { SpineUnitRenderer } from "arkbattle-web/spine";
             import type { State } from "arkbattle/core/battle/index.js";
-            export function compose(state: State): BoardScene {
+            export function compose(state: State, renderer?: SpineUnitRenderer): BoardScene {
                 const runner = new BattleRunner(state);
                 const presentation = new BoardPresentation();
-                const snapshot = projectBattleSnapshot(runner.currentState(), (id) => id);
-                presentation.ingestEvents(extractSceneEvents(runner.currentState()));
-                return presentation.composeScene(snapshot, snapshot, 1, EMPTY_OVERLAY);
+                const projection = new BattleProjection(state, presentation, {
+                    resolveLabel: id => id,
+                    resolveSkillSlot: () => null,
+                    resolveAnimation: (id, direction, slot) =>
+                        renderer?.resolveAnimation(id, direction, slot),
+                });
+                projection.ingest(runner.stepOnce());
+                return presentation.frame(1, EMPTY_OVERLAY);
             }
         `);
         run(consumer, `
             import assert from "node:assert/strict";
-            import { BattleRunner, projectMap } from "arkbattle-web/integration";
+            import { BoardPresentation } from "arkbattle-web";
+            import { BattleProjection, BattleRunner, projectMap } from "arkbattle-web/integration";
+            import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
             import { initialize, initialUnit } from "arkbattle/core/battle/index.js";
             import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
             import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
@@ -234,7 +257,19 @@ test("standalone and integrated consumers resolve actual public package exports 
                 schedule: { waves: [], branches: {} },
             });
             assert.equal(projectMap(state.battlefield.map).tiles[0].terrain, "NORMAL");
-            new BattleRunner(state).stepOnce();
+            const presentation = new BoardPresentation();
+            const projection = new BattleProjection(state, presentation);
+            const next = new BattleRunner(state).stepOnce();
+            projection.ingest(next);
+            const scene = presentation.frame(0.5);
+            assert.equal(scene.tick, next.tick);
+            assert.equal(scene.timeSeconds, (state.tick + 0.5) / TICKS_PER_SECOND);
+            assert.equal(presentation.snapshot.tick, next.tick);
+            assert.ok(scene.units.some(unit => unit.definitionId === "external-probe"));
+            projection.reset(next);
+            const reset = presentation.frame(0);
+            assert.notEqual(reset.revision, scene.revision);
+            assert.equal(reset.timeSeconds, next.tick / TICKS_PER_SECOND);
             assert.equal(calls, 1, "Integration must share module identity with the consumer's Core");
         `);
     } finally {

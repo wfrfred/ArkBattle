@@ -1,7 +1,8 @@
 import type { BoardMapView, FacingDirection, TileCoord, WorldCoord } from "./board.js";
 import type {
     FloatingEventView,
-    ImpactEvent,
+    EffectAttachment,
+    EffectBurst,
     ProjectileSnapshot,
     ProjectileView,
     UnitSide,
@@ -21,15 +22,17 @@ export interface BoardSnapshot {
 /** Fully interpolated frame data rendered by stage/. */
 export interface BoardScene {
     /** Changes on seek, reset or timeline fork, even when the tick is unchanged. */
-    readonly revision?: number;
+    readonly revision: number;
+    readonly timeSeconds: number;
     readonly tick: number;
     readonly alpha: number;
     readonly map: BoardMapView;
     readonly units: readonly UnitView[];
     readonly projectiles: readonly ProjectileView[];
     readonly floatingEvents: readonly FloatingEventView[];
-    /** One-shot cues collected since the previous frame. */
-    readonly impacts?: readonly ImpactEvent[];
+    readonly departures?: readonly UnitView[];
+    readonly attachments?: readonly EffectAttachment[];
+    readonly bursts?: readonly EffectBurst[];
     readonly overlay: BoardOverlay;
 }
 

@@ -1,27 +1,46 @@
-import type { State as BattleState, ContentEvent } from "arkbattle/core/battle/index.js";
+import {
+    isContentEvent,
+    type State as BattleState,
+    type ContentEvent,
+    type ContentEventKey,
+} from "arkbattle/core/battle/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import type { Unit } from "arkbattle/core/unit/index.js";
 import type { ActionStart } from "arkbattle/content/common/actions/event.js";
-import type { GiantBossHud } from "../scene/index.js";
-import type { ContentPresentation } from "./events.js";
+import type { GiantBossHud, WorldCoord } from "../scene/index.js";
 import type { FlagStatusKind } from "./battle.js";
 import { loaders as enemies } from "./content/enemies/index.js";
 import { loaders as operators } from "./content/operators/index.js";
 
-interface Transition {
-    readonly host: Ref<Unit>;
-    readonly mode: string;
+export interface PresentationOutput {
+    transition(host: Ref<Unit>, mode: string): void;
+    effect(host: Ref<Unit>, position: WorldCoord, effect: string): void;
 }
+
+export interface ContentPresentation {
+    readonly modules?: ReadonlyMap<string, PresentationModule>;
+    readonly bodyEffects?: ReadonlyMap<string, string>;
+    readonly effectFlags?: ReadonlyMap<string, FlagStatusKind>;
+    readonly alwaysShowHp?: ReadonlySet<string>;
+    readonly spAsAmmo?: ReadonlySet<string>;
+    readonly loopEffects?: (battle: BattleState, unit: Unit) => readonly string[];
+    dispatch?(event: ContentEvent, output: PresentationOutput, battle: BattleState): void;
+}
+
+type Register = <P extends object>(
+    key: ContentEventKey<P>,
+    handle: (payload: Readonly<P>, output: PresentationOutput, battle: BattleState) => void,
+) => void;
 
 export interface PresentationModule extends Pick<
     ContentPresentation,
-    "effectFlags" | "event" | "loopEffects"
+    "effectFlags" | "loopEffects"
 > {
     readonly bodyEffect?: (battle: BattleState, unit: Unit) => string;
     readonly giantBossHud?: GiantBossHud & { readonly delaySeconds: number };
     readonly mode?: (battle: BattleState, unit: Unit) => string | null;
     readonly actionMode?: (start: ActionStart) => string | null | undefined;
-    readonly transition?: (event: ContentEvent) => Transition | undefined;
+    readonly register?: (on: Register) => void;
     readonly skillEndsAtTick?: (battle: BattleState, unit: Unit) => number | null | undefined;
     readonly endOnRelease?: (start: ActionStart) => boolean;
 }
@@ -56,22 +75,31 @@ export async function loadPresentation(ids: Iterable<string>): Promise<ContentPr
         }),
     );
 
-    const effectFlags = new Map<string, FlagStatusKind>();
-    const handlers: NonNullable<ContentPresentation["event"]>[] = [];
-    const transitions: NonNullable<PresentationModule["transition"]>[] = [];
     for (const { module, definitions } of loaded) {
         for (const id of definitions) {
             modules.set(id, module);
         }
+    }
+
+    const effectFlags = new Map<string, FlagStatusKind>();
+    const handlers = new Map<ContentEvent["key"], NonNullable<ContentPresentation["dispatch"]>[]>();
+    const on: Register = (key, handle) => {
+        let group = handlers.get(key);
+        if (!group) {
+            group = [];
+            handlers.set(key, group);
+        }
+        group.push((event, output, battle) => {
+            if (isContentEvent(event, key)) {
+                handle(event.payload, output, battle);
+            }
+        });
+    };
+    for (const module of new Set(modules.values())) {
         for (const [id, flag] of module.effectFlags ?? []) {
             effectFlags.set(id, flag);
         }
-        if (module.event) {
-            handlers.push(module.event);
-        }
-        if (module.transition) {
-            transitions.push(module.transition);
-        }
+        module.register?.(on);
     }
 
     return {
@@ -79,23 +107,10 @@ export async function loadPresentation(ids: Iterable<string>): Promise<ContentPr
         effectFlags,
         loopEffects: (battle, unit) =>
             modules.get(unit.definition.id)?.loopEffects?.(battle, unit) ?? [],
-        event(event, anchor) {
-            for (const handle of handlers) {
-                const result = handle(event, anchor);
-                if (result) {
-                    return result;
-                }
+        dispatch(event, output, battle) {
+            for (const handle of handlers.get(event.key) ?? []) {
+                handle(event, output, battle);
             }
-            return undefined;
-        },
-        transition(event) {
-            for (const handle of transitions) {
-                const result = handle(event);
-                if (result) {
-                    return result;
-                }
-            }
-            return undefined;
         },
     };
 }

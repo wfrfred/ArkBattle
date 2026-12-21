@@ -57,7 +57,7 @@ import {
 import { camouflage, invisible } from "arkbattle/core/effects/visibility.js";
 import { all as allProjectiles, resolveTarget } from "arkbattle/core/projectile/index.js";
 import * as terrains from "arkbattle/content/terrain/definition.js";
-import type { ContentPresentation } from "./events.js";
+import type { ContentPresentation } from "./presentations.js";
 import { displayAmount } from "./amount.js";
 import type {
     ActivationView,
@@ -265,7 +265,7 @@ export function projectUnitLayer(unit: Unit): UnitAnchor["layer"] | null {
     return hasLayer(unit) ? resolveType(unit) : null;
 }
 
-function unitLocation(unit: Unit, position = unit.position): Omit<Required<UnitAnchor>, "role"> {
+function unitLocation(unit: Unit, position = unit.position) {
     const occupant = hasOccupancy(unit) ? unit : null;
     return {
         key: unitKeyForId(unit.ref.id),
@@ -277,13 +277,10 @@ function unitLocation(unit: Unit, position = unit.position): Omit<Required<UnitA
         side: hasSide(unit) ? unit.side.value : "NEUTRAL",
         tile: occupant?.occupancy.tile ?? null,
         occupancySlot: occupant?.definition.occupancy.slot ?? null,
-    };
+    } satisfies Omit<UnitAnchor, "role">;
 }
 
-export function projectUnitAnchor(
-    unit: Unit,
-    position: UnitAnchor["position"],
-): Required<UnitAnchor> {
+export function projectUnitAnchor(unit: Unit, position: UnitAnchor["position"]): UnitAnchor {
     return { ...unitLocation(unit, position), role: unitRole(unit.definition) };
 }
 

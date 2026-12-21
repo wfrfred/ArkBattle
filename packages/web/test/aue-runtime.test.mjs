@@ -147,24 +147,41 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
     });
 
     let runtime;
+    let renderer;
     try {
         const { createAueSpineRuntime } = await server.ssrLoadModule("/src/spine/aue-runtime.ts");
+        const { SpineUnitRenderer } = await server.ssrLoadModule("/src/spine.ts");
         const { BoardCamera } = await server.ssrLoadModule("/src/stage/camera.ts");
         const boardCamera = new BoardCamera();
         boardCamera.fitMap(9, 9, 1200, 800);
         const { camera } = boardCamera;
         runtime = createAueSpineRuntime();
-        const previous = runtime.preload([resource, { ...resource, skeleton: root + "slow.skel" }]);
-        await runtime.preload([{ ...resource, modelScale: 0.5 }]);
+        const previous = runtime.preload([resource, {
+            ...resource, skeleton: root + "slow.skel", atlas: root + "slow.atlas",
+        }]);
+        const front = { ...resource, modelScale: 0.5 };
+        renderer = new SpineUnitRenderer({
+            resourceBaseUrl: root,
+            loadRuntime: () => runtime,
+            loadResources: async () => ({ resolve: () => ({ front }) }),
+        });
+        await renderer.preload([{ definitionId: "fixture" }]);
         await previous;
         assert.equal(calls.bitmaps.length, 1);
+        const model = renderer.resolveAnimation("fixture", "RIGHT", null);
+        assert.equal(model.duration("idle"), 0);
+        assert.equal(model.duration("attack"), 1);
+        assert.equal(model.duration("missing"), undefined);
+        assert.equal(model.binding.poses.modes.Default.idle, "idle");
         const [first, second, scaled] = await Promise.all([
             runtime.create(resource),
             runtime.create(resource),
             runtime.create({ ...resource, modelScale: 0.5, modelScaleY: 1.25 }),
         ]);
         assert.notEqual(first.object, second.object);
-        assert.equal(calls.fetch.filter((url) => url === resource.skeleton).length, 1);
+        for (const path of [resource.skeleton, resource.atlas, ...resource.textures]) {
+            assert.equal(calls.fetch.filter(url => url === path).length, 1, path);
+        }
         assert.equal(calls.bitmaps.length, 1);
         const mesh = first.object.children[0];
         const secondMesh = second.object.children[0];
@@ -195,12 +212,8 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         const positionVersion = mesh.geometry.attributes.position.version;
         runtime.render(camera);
         assert.equal(mesh.geometry.attributes.position.version, positionVersion, "unchanged pose does not refill geometry");
-        assert.equal(first.animationDuration("idle"), 0);
-        assert.equal(first.animationDuration("attack"), 1);
-        assert.equal(first.animationDuration("missing"), undefined);
-        assert.equal(first.play("missing", true), false);
-        assert.equal(first.play("attack", false, 2, 0.25), true);
-        first.advance(0.125); // 0.5 seconds into the one-second clip.
+        const attack = { name: "attack", loop: false, localSeconds: 0.5 };
+        first.sample(attack);
         runtime.render(camera);
         near(range(mesh, 0)[0], left + 25 * skeletonScale);
         near(range(mesh, 1)[0], 50 * skeletonScale);
@@ -213,6 +226,11 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         const strike = first.bonePosition("root", "strike");
         near(current.distanceTo(mesh.localToWorld(new THREE.Vector3(25, 50, 0).multiplyScalar(skeletonScale))), 0);
         near(strike.distanceTo(current.clone().multiplyScalar(0.5)), 0);
+        const earlier = first.bonePositionAt("root", "current", { ...attack, localSeconds: 0.25 }, true);
+        near(earlier.distanceTo(mesh.localToWorld(new THREE.Vector3(-12.5, 25, 0).multiplyScalar(skeletonScale))), 0);
+        assert.equal(first.bonePositionAt("root", "strike", { ...attack, name: "missing" }, false), null);
+        first.sample({ ...attack });
+        runtime.render(camera);
         assert.notEqual(current, first.bonePosition("root", "current"));
         near(first.bonePosition("root", "current").distanceTo(current), 0);
         assert.equal(mesh.geometry.attributes.position.version, version);
@@ -220,8 +238,7 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
 
         scaled.object.position.set(2, 3, -1);
         scaled.setFacing(true);
-        scaled.play("attack", true, 2, 0.75);
-        scaled.advance(0.5); // Wrap to 0.75 seconds.
+        scaled.sample({ ...attack, loop: true, localSeconds: 0.75 });
         first.setFacing(true);
         first.setOpacity(0.42);
         const unmirroredRight = range(mesh, 0)[1];
@@ -233,6 +250,12 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.equal(mesh.material[0].uniforms.arkbattleOpacity.value, 0.42);
         assert.match(mesh.material[0].fragmentShader, /gl_FragColor\.rgb \*= arkbattleOpacity/);
         assert.equal(secondMesh.material[0].uniforms.arkbattleOpacity.value, 1);
+        first.sample({ ...attack, localSeconds: 0.1 });
+        runtime.render(camera);
+        near(range(mesh, 1)[0], 10 * skeletonScale);
+        first.sample({ ...attack, name: "idle", localSeconds: 0 });
+        runtime.render(camera);
+        near(range(mesh, 1)[0], 0);
         first.setVisible(false);
         assert.equal(first.object.visible, false);
         first.setVisible(true);
@@ -247,14 +270,21 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.equal(textureDisposals, 1);
         assert.equal(calls.bitmaps[0].closed, 1);
 
-        const small = await runtime.create({ ...resource, skeleton: root + "small.skel" });
+        const smallResource = { ...resource, skeleton: root + "small.skel" };
+        const pendingClips = runtime.resolveClips(smallResource);
+        assert.ok(pendingClips instanceof Promise);
+        const small = await runtime.create(smallResource);
+        assert.equal((await pendingClips).duration("attack"), 1);
+        assert.equal(runtime.resolveClips(smallResource), await pendingClips);
+        assert.equal(calls.fetch.filter(url => url === smallResource.skeleton).length, 1);
+        await runtime.preload([]);
         near(small.headHeight, 165 * skeletonScale);
-        small.play("attack", false);
+        small.sample({ ...attack, localSeconds: 0 });
         runtime.render(camera);
         near(small.bonePosition("root", "strike").length(), Math.hypot(25, 50) * skeletonScale);
         small.dispose();
         const instant = await runtime.create({ ...resource, skeleton: root + "instant.skel" });
-        instant.play("attack", true, 1, 0.75);
+        instant.sample({ ...attack, loop: true, localSeconds: 0.75 });
         runtime.render(camera);
         near(instant.bonePosition("root", "strike").length(), 0);
         instant.dispose();
@@ -274,6 +304,7 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.equal(calls.bitmaps.length, beforeInvalid);
         const wrong = { ...resource, skeleton: root + "wrong.skel" };
         await runtime.preload([wrong]);
+        assert.equal(runtime.resolveClips(wrong), undefined);
         await assert.rejects(runtime.create(wrong), /not 3\.8/);
         assert.equal(calls.fetch.filter((url) => url === wrong.skeleton).length, 2);
         assert.equal(calls.bitmaps.at(-1).closed, 1, "invalid binary frees decoded images");
@@ -294,6 +325,7 @@ test("direct AUE runtime uses real Spine binary poses, preserves scale, and owns
         assert.ok(calls.bitmaps.every((bitmap) => bitmap.closed === 1), "all shared and late-decoded bitmaps close exactly once");
         await assert.rejects(runtime.create(resource), /disposed/);
     } finally {
+        renderer?.dispose();
         runtime?.dispose();
         for (const [name, descriptor] of globals) {
             if (descriptor) Object.defineProperty(globalThis, name, descriptor);

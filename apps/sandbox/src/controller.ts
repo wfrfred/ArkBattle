@@ -2,7 +2,6 @@ import type { Command, State as BattleState } from "arkbattle/core/battle/index.
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
-import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasDirection } from "arkbattle/core/unit/capability/occupancy/index.js";
@@ -17,7 +16,6 @@ import {
     BoardStage,
     type BoardInteractionHandlers,
     type BoardOverlay,
-    type BoardSnapshot,
     type DirectionPickerOverlay,
     type DragGhostOverlay,
     type FacingDirection,
@@ -68,6 +66,11 @@ function manualSkillRequests(battle: BattleState): Command[] {
     return commands;
 }
 
+interface SandboxRenderers {
+    readonly unitRenderer?: SpineUnitRenderer;
+    readonly effectRenderer?: FxRenderer;
+}
+
 interface DraggingCardState {
     readonly origin: "DECK" | "BOARD";
     readonly planOptions: ReturnType<typeof placementOptions> | null;
@@ -108,24 +111,16 @@ function sameTile(left: TileCoord | null, right: TileCoord | null): boolean {
  */
 export class SandboxController {
     private readonly runner: BattleRunner;
-    private readonly presentation = new BoardPresentation();
+    private presentation = new BoardPresentation();
     private projection: BattleProjection;
     private scenario: SandboxScenario;
     private readonly onUiChange: (snapshot: UiSnapshot) => void;
 
     private stage: BoardStage | null = null;
-    private renderers: { spine: SpineUnitRenderer; fx: FxRenderer } | null = null;
+    private renderers: SandboxRenderers = {};
     private loading: Promise<unknown> | null = null;
     private rafId = 0;
     private lastRevision: number;
-    private animationRevision = 0;
-    private snapshotCache: {
-        prevState: BattleState;
-        prevSnapshot: BoardSnapshot;
-        currState: BattleState;
-        currSnapshot: BoardSnapshot;
-    } | null = null;
-
     private selectedUnitKey: string | null = null;
     private hoveredTile: TileCoord | null = null;
     private hoveredUnitKey: string | null = null;
@@ -145,13 +140,19 @@ export class SandboxController {
             this.scenario.options.manual ? [] : manualSkillRequests(battle),
         );
         this.runner.setPaused(true);
-        this.projection = new BattleProjection(
-            this.runner.currentState(),
-            scenario.resolveSpineSkillSlot,
-            scenario.presentation,
-        );
+        this.projection = this.createProjection(this.runner.currentState(), scenario);
         this.lastRevision = this.runner.timelineRevision();
         this.prepareBoard(false);
+    }
+
+    private createProjection(initial: BattleState, scenario: SandboxScenario): BattleProjection {
+        return new BattleProjection(initial, this.presentation, {
+            content: scenario.presentation,
+            resolveLabel: scenario.resolveLabel,
+            resolveSkillSlot: scenario.resolveSkillSlot,
+            resolveAnimation: (id, direction, slot) =>
+                this.renderers.unitRenderer?.resolveAnimation(id, direction, slot),
+        });
     }
 
     private prepareBoard(keep: boolean): void {
@@ -242,13 +243,13 @@ export class SandboxController {
     }
 
     private preload(): void {
-        if (!this.renderers) {
+        const { unitRenderer, effectRenderer } = this.renderers;
+        if (!unitRenderer && !effectRenderer) {
             return;
         }
         const { squad, entries, additionalUnitIds } = this.scenario.plan;
-        const battle = this.currentState();
-        const { curr } = this.getSnapshots(battle, battle);
-        const units: SpinePreload[] = [...curr.units];
+        const { snapshot } = this.presentation;
+        const units: SpinePreload[] = [...snapshot.units];
         const skillIds: string[] = [];
         for (const operator of squad) {
             const placement = this.formation.find((entry) => entry.id === operator.id);
@@ -272,10 +273,10 @@ export class SandboxController {
             units.push({ definitionId, deployDirection: null });
         }
         const unitIds = [...new Set(units.map((unit) => unit.definitionId))];
-        const terrains = [...new Set(curr.map.tiles.map((tile) => tile.terrain))];
+        const terrains = [...new Set(snapshot.map.tiles.map((tile) => tile.terrain))];
         const pending = Promise.allSettled([
-            this.renderers.fx.preload({ unitIds, skillIds, terrains }),
-            this.renderers.spine.preload(units),
+            effectRenderer?.preload({ unitIds, skillIds, terrains }),
+            unitRenderer?.preload(units),
         ]);
         this.loading = pending;
         void pending.then(() => {
@@ -306,22 +307,28 @@ export class SandboxController {
         );
     }
 
-    mount(container: HTMLElement): () => void {
-        const spineRenderer = new SpineUnitRenderer({ resourceBaseUrl: "/__arkbattle-spine/" });
-        const fxRenderer = new FxRenderer({
-            resourceBaseUrl: "/__arkbattle-fx/",
-            ticksPerSecond: TICKS_PER_SECOND,
-        });
-        this.resetProjection(this.runner.currentState());
+    mount(container: HTMLElement, { spine = true, fx = true } = {}): () => void {
+        const renderers = {
+            ...(spine && {
+                unitRenderer: new SpineUnitRenderer({ resourceBaseUrl: "/__arkbattle-spine/" }),
+            }),
+            ...(fx && {
+                effectRenderer: new FxRenderer({ resourceBaseUrl: "/__arkbattle-fx/" }),
+            }),
+        };
         const stage = new BoardStage({
             container,
             handlers: this.buildInteractionHandlers(),
-            unitRenderer: spineRenderer,
-            effectRenderer: fxRenderer,
+            ...renderers,
         });
+        return this.attachStage(stage, renderers);
+    }
+
+    private attachStage(stage: BoardStage, renderers: SandboxRenderers): () => void {
         this.stage = stage;
-        this.renderers = { spine: spineRenderer, fx: fxRenderer };
+        this.renderers = renderers;
         this.preload();
+        this.resetProjection(this.currentState());
         this.emitUi();
 
         let lastTime = performance.now();
@@ -335,23 +342,9 @@ export class SandboxController {
             const wasPicking = this.pendingDirection !== null;
             const { stepped, alpha } = this.runner.advanceRealTime(dt);
             this.ingestStepped(anchor, stepped);
-            if (!this.runner.isPaused()) {
-                this.presentation.advance(dt);
-            }
 
-            const prevState = this.runner.previousState();
             const currState = this.runner.currentState();
-            const { prev, curr } = this.getSnapshots(prevState, currState);
-            const scene = this.presentation.composeScene(
-                prev,
-                curr,
-                alpha,
-                this.buildOverlay(currState),
-            );
-            spineRenderer.setFrame({
-                ...this.projection.spineFrame(prevState, alpha),
-                revision: this.animationRevision,
-            });
+            const scene = this.presentation.frame(alpha, this.buildOverlay(currState));
             const ref = this.draggingCard?.cardRef ?? this.pendingDirection?.cardRef;
             const definition = ref?.get(currState)?.unitDefinition;
             const formation = this.planning() ? this.formation : [];
@@ -368,8 +361,8 @@ export class SandboxController {
                     definition ? { definition, direction } : null,
                     this.scenario.presentation,
                 ),
-                dt,
             );
+            this.presentation.acknowledge(scene);
 
             const pickerClosed = wasPicking && this.pendingDirection === null;
             if (pickerClosed || (stepped.length > 0 && now - lastUiSync >= 90)) {
@@ -385,7 +378,7 @@ export class SandboxController {
         return () => {
             window.cancelAnimationFrame(this.rafId);
             this.loading = null;
-            this.renderers = null;
+            this.renderers = {};
             stage.dispose();
             this.stage = null;
         };
@@ -487,7 +480,6 @@ export class SandboxController {
         }
         this.runner.setPaused(true);
         this.stepRunnerOnce();
-        this.presentation.advance(1 / TICKS_PER_SECOND);
         this.emitUi();
     }
 
@@ -505,19 +497,13 @@ export class SandboxController {
     }
 
     private resetProjection(initial: BattleState, scenario = this.scenario): void {
-        // The renderer outlives each projection and needs a distinct revision even on a same-tick seek.
-        this.animationRevision++;
         this.lastRevision = this.runner.timelineRevision();
-        this.presentation.reset();
-        this.snapshotCache = null;
         if (scenario === this.scenario) {
             this.projection.reset(initial);
         } else {
-            this.projection = new BattleProjection(
-                initial,
-                scenario.resolveSpineSkillSlot,
-                scenario.presentation,
-            );
+            // Pending model lookups on the old projection may still resolve after a scene change.
+            this.presentation = new BoardPresentation();
+            this.projection = this.createProjection(initial, scenario);
         }
     }
 
@@ -647,15 +633,14 @@ export class SandboxController {
     private ingestStepped(anchor: BattleState, stepped: readonly BattleState[]): void {
         const revision = this.runner.timelineRevision();
         if (revision !== this.lastRevision) {
-            // Reset at the pre-step anchor, not at the newly produced state:
-            // the first tick on the new branch still has real animation cues.
+            // The first step on the new branch must still be ingested in full.
             this.resetProjection(anchor);
             // Clear stale selection whenever the timeline jumps or forks so reused IDs never bind wrongly.
             this.selectedUnitKey = null;
         }
 
         for (const state of stepped) {
-            this.presentation.ingestEvents(this.projection.ingest(state));
+            this.projection.ingest(state);
             if (this.draggingCard !== null) {
                 this.draggingCard = {
                     ...this.draggingCard,
@@ -678,34 +663,6 @@ export class SandboxController {
                 };
             }
         }
-    }
-
-    private getSnapshots(
-        prevState: BattleState,
-        currState: BattleState,
-    ): { readonly prev: BoardSnapshot; readonly curr: BoardSnapshot } {
-        const cached = this.snapshotCache;
-        if (cached !== null && cached.prevState === prevState && cached.currState === currState) {
-            return { prev: cached.prevSnapshot, curr: cached.currSnapshot };
-        }
-
-        const prevSnapshot =
-            cached !== null && cached.currState === prevState
-                ? cached.currSnapshot
-                : this.projection.snapshot(prevState, this.scenario.resolveLabel);
-        const currSnapshot =
-            prevState === currState
-                ? prevSnapshot
-                : this.projection.snapshot(currState, this.scenario.resolveLabel);
-
-        this.snapshotCache = {
-            prevState,
-            prevSnapshot,
-            currState,
-            currSnapshot,
-        };
-
-        return { prev: prevSnapshot, curr: currSnapshot };
     }
 
     private buildOverlay(battle: BattleState): BoardOverlay {

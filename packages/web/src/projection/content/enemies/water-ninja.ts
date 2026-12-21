@@ -1,4 +1,3 @@
-import { isContentEvent } from "arkbattle/core/battle/index.js";
 import {
     isRotating,
     rotationStarted,
@@ -9,13 +8,11 @@ import type { PresentationModule } from "../../presentations.js";
 export const mode: NonNullable<PresentationModule["mode"]> = (battle, unit) =>
     isRotating(battle, unit) ? "M1" : "Default";
 
-export const transition: NonNullable<PresentationModule["transition"]> = (event) => {
-    if (isContentEvent(event, rotationStarted)) {
-        return { host: event.payload.host, mode: "M1" };
-    }
-    if (isContentEvent(event, rotationEnded)) {
-        return { host: event.payload.host, mode: "Default" };
-    }
-
-    return undefined;
+export const register: NonNullable<PresentationModule["register"]> = (on) => {
+    on(rotationStarted, ({ host }, output) => {
+        output.transition(host, "M1");
+    });
+    on(rotationEnded, ({ host }, output) => {
+        output.transition(host, "Default");
+    });
 };

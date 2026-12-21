@@ -1,19 +1,21 @@
-# 单位动画与 Spine 绑定
+# 战场表现与 Spine 绑定
 
-[Web 使用说明](README.md#干员动作绑定)介绍资源加载与兼容范围。绑定格式以 [SpineBinding](src/spine/bindings.ts) 为准，投影与播放器之间传递 [SpineFrame](src/spine/frame.ts)。
+[Web 使用说明](README.md#干员动作绑定)介绍资源加载与兼容范围。静态动画表的格式见 [AnimationBinding](src/presentation/bindings.ts)。
 
-**表现层单向读取 Battle 的 State 和 Event。** Integration 解释战斗事实，Binding 提供指定皮肤的播放键和播放配置，Player 管理播放进度和切换。
+**一场战斗只需一个投影入口和一份场景。** 战斗投影读取状态和有序事件，向表现运行时发出操作。运行时按模拟时间生成 [BoardScene](src/scene/interaction.ts)。舞台将它交给单位、弹道、特效和 HUD 渲染器。
 
 ## 从战斗事实到画面
 
 | 层次 | 职责 | 风丸切换替身 |
 | --- | --- | --- |
 | Battle | 维护业务状态，提供只读查询，按发生顺序记录事件 | 傀儡师特性维护阶段，[phase](../battle/src/content/operators/specialist/dollkeeper/trait.ts) 返回 `DOLL` |
-| [Integration](src/projection/index.ts) | 读取当前事实和事件发生时的事实，选择姿态或发出演出命令 | 选择 `Stand` 形态下的待机姿态 |
+| [战斗投影](src/projection/battle-projection.ts) | 读取当前事实和事件发生时的事实，选择姿态或发出演出命令 | 选择 `Stand` 形态下的待机姿态 |
 | Binding | 按形态、方向和实际分支选择播放键 | `Stand` 的待机键为 `Idle_B` |
-| Player | 查播放配置，按模拟时钟处理覆盖、中断和衔接 | 按 `clips["Idle_B"]` 循环播放，后续相同姿态保持进度 |
+| [Player](src/presentation/player.ts) | 查播放配置，按模拟时钟处理覆盖、中断和衔接 | 按 `clips["Idle_B"]` 循环播放，后续相同姿态保持进度 |
+| [BoardPresentation](src/presentation/board.ts) | 维护主轨、附着、弹道记录、离场演出和瞬时反馈 | 在 `frame` 中给出替身的 `ClipSample` |
+| [BoardStage](src/stage/stage.ts) | 摆放对象，解析骨骼挂点，绘制一个场景 | Spine 按样本的局部秒数摆出替身姿态 |
 
-Integration 不向 Battle 登记表现 Hook，不回写状态。Content 提供业务查询和事件，表现形态名与播放键留在 Web。
+战斗投影单向读取 Battle，不向战斗登记表现 Hook 或回写状态。Content 提供业务查询和事件，表现形态名与播放键留在 Web。
 
 [泥岩表现模块](src/projection/content/operators/mudrock.ts)调用 [shieldLayers](../battle/src/content/operators/defender/juggernaut/mudrock/talent.ts) 决定常驻护盾特效，读取[回盾和破盾事件](../battle/src/content/operators/defender/juggernaut/mudrock/event.ts)播放瞬时特效。即使同 Tick 内先破盾再回盾，层数相同也不会掩盖这两次变化。
 
@@ -23,16 +25,16 @@ Integration 不向 Battle 登记表现 Hook，不回写状态。Content 提供�
 
 普通单位使用通用投影和静态绑定。需要解释专属事实时，在[干员登记表](src/projection/content/operators/index.ts)或[敌人登记表](src/projection/content/enemies/index.ts)按定义 ID 登记动态导入函数。多个 ID 可以共用一个函数，例如各类囚犯共用禁锢判断。模块也可复用查询，例如[归溟幽灵鲨](src/projection/content/operators/specter-the-unchained.ts)区分本体 S1 的施法和生效阶段，其余情况复用[傀儡师](src/projection/content/operators/dollkeeper.ts)的替身判断。
 
-`arkbattle-web/integration` 导出 [loadPresentation(ids: Iterable<string>)](src/projection/presentations.ts)，返回 `Promise<ContentPresentation>`。同次调用先去重 ID，再按加载函数去重并行导入。未登记的 ID 走通用投影。导入失败时 Promise 拒绝，错误包含该加载函数对应的本场 ID 和原始 `cause`。
+`arkbattle-web/integration` 导出 [loadPresentation(ids: Iterable<string>)](src/projection/presentations.ts)，返回 `Promise<ContentPresentation>`。同次调用先去重 ID，再按加载函数去重并行导入。解析后按模块对象去重，多个加载函数指向同一模块时只登记一次处理程序。未登记的 ID 走通用投影。导入失败时 Promise 拒绝，错误包含该加载函数对应的本场 ID 和原始 `cause`。
 
-[PresentationModule](src/projection/presentations.ts) 的成员均可选。装配后的 [ContentPresentation](src/projection/events.ts) 按以下方式分派。
+[PresentationModule](src/projection/presentations.ts) 的成员均可选。装配后的 [ContentPresentation](src/projection/presentations.ts) 按以下方式分派。
 
 | 入口 | 查找和用途 |
 | --- | --- |
 | `mode`、`loopEffects` | 按单位定义 ID 查询持续形态与常驻特效 |
 | `actionMode`、`endOnRelease` | 按执行宿主的定义 ID 查模块，用 `ActionStart` 决定起手形态与是否在释放时收尾 |
 | `skillEndsAtTick` | 覆盖技能引导期限，返回 `undefined` 时沿用激活期限，`null` 表示不定长 |
-| `event`、`transition` | 各自按装配顺序取首个匹配结果，分别生成场景反馈和一次性动画提示 |
+| `register(on)` | 按 Content 事件键登记处理程序。同键按装配顺序全部调用。处理程序接收 `(payload, output, battle)`，通过 `output.transition` 和 `output.effect` 请求动画与特效 |
 | `effectFlags` | 按 Effect 定义 ID 合并标记。罗比菈塔与造型仪共用一个模块，标记显示在实际受保护的单位上 |
 
 ### 全量发布与按需下载
@@ -53,7 +55,7 @@ Web 与 [Battle 构建工具](../battle/src/build/content.ts)各自独立，双�
 
 [沙盒场景](../../apps/sandbox/src/scenario.ts)并行展开出怪行和准备场地。场地加载后，`presentationIds` 收集出怪行、编队干员、卡片单位、`extraLabels` 和预置单位的 ID。[loadSandboxPresentation](../../apps/sandbox/src/content-presentation.ts) 并行加载表现模块与纯特效本体表，再补入沙盒的血条和弹药显示设置。
 
-[控制器](../../apps/sandbox/src/controller.ts)将本场映射传给 [BattleProjection](src/projection/spine.ts)。逐 Tick 投影和跳转只做同步查询，`reset` 重建动画关联并保留映射。切换场景时重新装配。依赖专属表现的后续出场单位也要提前列入名单，投影不会在收到事件时补加载。
+[控制器](../../apps/sandbox/src/controller.ts)将本场映射传给 [BattleProjection](src/projection/battle-projection.ts)。逐 Tick 投影和跳转只做同步查询，`reset` 重建动画关联并保留映射。切换场景时重新装配。依赖专属表现的后续出场单位也要提前列入名单，投影不会在收到事件时补加载。
 
 ## Binding 保存什么
 
@@ -93,14 +95,14 @@ type ClipTable = Readonly<Record<AnimKey, Clip>>;
 
 ### 选招与缺省
 
-- [UnitBindings](src/spine/bindings.ts) 依次取动态形态、激活时的 `active`、技能的 `base`、`poses.default`、`Default`。部署方向为上或下时优先取整条 `up` 或 `down`，没有方向条目时使用原条目。
+- [UnitBindings](src/projection/bindings.ts) 依次取动态形态、激活时的 `active`、技能的 `base`、`poses.default`、`Default`。部署方向为上或下时优先取整条 `up` 或 `down`，没有方向条目时使用原条目。
 - 行动优先匹配形态下的 `variants[variant]`、`actions[actionId]`，再取激活技能的 `attackByMode[mode]`、`attack` 或形态的 `attack`。选中的 `byAction` 或 `byVariant` 缺少对应分支时跳过。黍 S3 的攻击与治疗由战斗选招区分。等价候选数组 `variants` 按攻击序号轮换，不消耗战斗随机数。
-- `attack: {}` 表示没有独立动作。技能阶段按 `cast[index].body` 查找。一次性 `MODE_TRANSITION` 优先取 `animations.events[mode]`，再取对应形态的 `transition`。
-- `loop` 只决定片段在轨道内如何播放。起手、主体、收尾可分别指定播放键。Integration 根据战斗事实决定是否省略本轮起手、何时释放或结束。禁止按片段名称、长度或命中帧猜测用途。
+- `attack: {}` 表示没有独立动作。技能阶段按 `cast[index].body` 查找。一次性过渡 优先取 `animations.events[mode]`，再取对应形态的 `transition`。
+- `loop` 只决定片段在轨道内如何播放。起手、主体、收尾可分别指定播放键。战斗投影根据战斗事实决定是否省略本轮起手、何时释放或结束。禁止按片段名称、长度或命中帧猜测用途。
 
 ### 切换表
 
-[Track.play](src/spine/track.ts) 按 `transitions[from]?.[to]` 查询。来源是轨道当前键，目标是请求键。先查请求所用形态的 `animations.modes[mode].transitions`，仅在结果为 `undefined` 时再查皮肤规则。`null` 明确禁止切换。空轨道直接播放目标。
+[Player.play](src/presentation/player.ts) 按 `transitions[from]?.[to]` 查询。来源是轨道当前键，目标是请求键。先查请求所用形态的 `animations.modes[mode].transitions`，仅在结果为 `undefined` 时再查皮肤规则。`null` 明确禁止切换。空轨道直接播放目标。
 
 | 最终结果 | 对本次请求的处理 |
 | --- | --- |
@@ -108,7 +110,7 @@ type ClipTable = Readonly<Record<AnimKey, Clip>>;
 | `null` | 拒绝切换，保留当前播放和已安排的后继 |
 | 过渡播放键 `via` | 先播放 `clips[via]`，再按原请求播放 `clips[to]`，保留目标的播放参数 |
 
-过渡键无法起播时直接尝试目标。过渡期间当前键为 `via`。新的外部请求从 `via` 查表。过渡正常播完时直接接入已安排的目标，不递归查表。
+有绝对起点的序列仍遵守禁切，忽略普通过渡键，按起点直接定位。普通请求的过渡键无法起播时直接尝试目标。过渡期间当前键为 `via`。新的外部请求从 `via` 查表。过渡正常播完时直接接入已安排的目标，不递归查表。
 
 ### 离线生成
 
@@ -163,7 +165,16 @@ type ClipTable = Readonly<Record<AnimKey, Clip>>;
 
 **State 决定当前应维持的姿态。** 姿态变化或临时演出退出时，读取最新状态。轨道已在播放或正过渡到同一姿态时，重复提交不会重启播放。回放跳转时直接恢复当前姿态与仍有效的演出关联，不补播历史开场。
 
-**Event 提供瞬时时点。** [BattleProjection.ingest](src/projection/spine.ts) 按队列顺序积累提示，`spineFrame` 一次取走。采样时间为当前 Tick 加插值进度后换算的秒数，静止帧不外推。[渲染器](src/spine/unit-renderer.ts)先推进到各提示的时点，依序处理后再对齐持续状态。
+**Event 提供瞬时时点。** [BattleProjection.ingest](src/projection/battle-projection.ts) 每步先把已有播放推进到事件时刻，再按队列顺序执行[事件投影](src/projection/events.ts)，最后对齐持续目标。一次伤害可以同时产生受击特效、闪白和飘字。弹道接触、伤害和死亡各自按发生的事实处理。
+
+### 时钟与场景交付
+
+- 从 Tick `p` 推进到 `q = p + 1` 时，事件发生在 `p`。最近一步的采样时刻为 `(p + (q - p) * alpha) / TICKS_PER_SECOND`。正常播放比旧的 `q + alpha` 少外推一帧，在 30 Hz 下相差约 33 ms。
+- 单步取 `alpha = 1`，暂停保持当前分数进度。速度只在 Runner 换算一次。飘字、受击闪白、脉冲、动作和粒子共享模拟时间，布阵预览和镜头可使用 UI 时间。
+- 补算多步时逐个交付已结算状态。重复交付当前 Tick 无效，跳过中间步会抛错。`frame(alpha)` 是纯采样，连续调用保留相同的弹道边界和有序瞬时效果。绘制完成后用 `acknowledge(scene)` 确认交付。确认只清理该版本中截至该场景的弹道边界和瞬时效果，重复确认安全。单纯预览或读取样本无需确认。
+- `reset(state)` 即使在同一 Tick 也会清空旧播放关联、递增场景版本并重建持续项。分叉时以分支第一步之前的状态重置。跳转只恢复可查询的演出。已飞行弹道从当前位置接续，不回放历史伤害和粒子。
+
+### 战斗事实与表现选择
 
 | 战斗事实 | 表现处理 |
 | --- | --- |
@@ -172,7 +183,9 @@ type ClipTable = Readonly<Record<AnimKey, Clip>>;
 | 雪猎装填被取消 | 只停止对应轮次的装填，保留已经接管轨道的新演出 |
 | 乌尔比安 S3 开始返程 | 由返程事实触发独立演出，不依赖姿态切换是否发生 |
 
-[AnimationTrack](src/projection/animation.ts) 将 [Execution 或 Activation 引用](../../docs/architecture/event.md#实例与发生时的事实)映射为本条时间线内的数字 `owner`。播放器按归属配对主段、释放、结束和取消，独立会话结束按单位和行动 ID 匹配。跳转后重新分配归属。
+[UnitPlayback](src/projection/unit-playback.ts) 用 [Execution 或 Activation 引用](../../docs/architecture/event.md#实例与发生时的事实)关联本次演出。[UnitAnimation](src/projection/animation.ts) 按绑定选择播放计划，保留成功播放返回的 `Playback`。连续攻击会话按单位和行动 ID 关联。战斗 Ref 留在投影层，场景只含显示数据。
+
+例如引星棘刺 S3 的普攻和施法可以使用相同的播放键。普攻返回 A，技能重新播放同一键得到 B。随后到达的普攻取消调用 `A.stop()`。此时当前播放是 B，A 已失效，施法继续。
 
 同 Tick 内先攻击再变身时，需要区分的分支由事件中的 `actionId` 和 `variant` 保留。例如[囚犯](src/projection/content/enemies/confinement.ts)按攻击起手的禁锢阶段选择攻击，解禁后再按当前状态选择待机。[投石机](src/projection/content/enemies/catapult.ts)按行动 ID 选择起手形态，按投掷状态决定待机形态。`actionMode(start)` 返回 `null` 表示使用静态绑定，未提供或返回 `undefined` 时才查询当前 `mode`。后者无法还原 Tick 内已消失的中间状态。
 
@@ -180,33 +193,24 @@ type ClipTable = Readonly<Record<AnimKey, Clip>>;
 
 以[玫兰莎的三段单次攻击](../../docs/research/cases/07-action-timing-and-animation.md#L202)为例。`ATTACK_STARTED` 指明本轮有起手时，先播起手，收到 `ATTACK_BODY_STARTED` 再播主体。省略起手的轮次直接播主体。各段使用[行动提供的时间缩放](../battle/src/content/common/actions/event.ts)。独立的 `ACTION_STARTED` 可将主体排在起手之后。例如[歌蕾蒂娅 S3](../battle/src/content/operators/specialist/hookmaster/gladiia/s3.ts) 激活时播放施法动作，随后维持咏唱。只有 `gladiia/s3-net` 实际开始时才为收网动作启动引导。
 
-普通非引导攻击在匹配的完成提示处处理收尾。使用[连续攻击会话](../battle/src/content/common/actions/session.ts)时，单轮完成保留主体，收到匹配的 `ATTACK_SESSION_ENDED` 才处理收尾。取消跳过收尾。已被其他演出接管的轨道不会因旧行动结束而切回。
+普通非引导攻击在匹配的完成事件处处理收尾。使用[连续攻击会话](../battle/src/content/common/actions/session.ts)时，单轮完成保留主体，收到匹配的 `ATTACK_SESSION_ENDED` 才处理收尾。取消跳过收尾。已被其他演出接管的轨道不会因旧行动结束而切回。
 
-### 播放器保留的状态
+### 播放器的操作
 
-- **当前轨道**记录当前播放键、进度、演出归属和必要的后继请求。新请求成功替换轨道时丢弃旧后继。过渡本身不提供不可打断的保护期。
-- **本次播放参数**包括时间缩放、保持和后继请求。起播可指定片段内偏移。按行动缩放的片段使用 `clip.speed / timeFactor`，非正因子不启动播放。持续姿态使用自身播速。
-- **控制与死亡**分别处理。冻结暂停轨道推进，眩晕优先使用眩晕姿态，缺失时暂停推进。死亡接管后普通动作不能抢回轨道。不能从片段名 `Die` 推断单位已经死亡，也不能从动画播完推断行动结束。
+[Player](src/presentation/player.ts) 维护一条主轨。调用方给出播放键、时间和切换规则。播放器只比较播放引用，不读取战斗事件或行动类别。
+
+- `play(plan)` 成功时返回新引用，即使同键也从头播放。缺少片段或禁切时返回 `undefined`，原播放和后继仍然有效。过渡与待播目标共用一次播放，`key` 为当前键，`target` 为目标键。
+- `setFallback(plan)` 更新空闲时要显示的姿态或序列。同一目标保持进度。临时演出结束后，`settle()` 在同刻的所有请求处理完后接回最新目标。
+- `stop()` 清除当前播放及其后继，直接取消。正常 `finish(end?)` 保留来源键并按需请求收尾。两者只对仍在主轨上的那次播放生效。
+- `advanceTo(seconds)` 推进主轨，`sample(seconds)` 给出只读的片段名、循环设置和局部秒数。分数帧预览不改变下次事件的处理结果。片段实际播速为 `clip.speed / factor`，非正因子不启动播放。
+- 冻结暂停进度，眩晕优先使用眩晕姿态，缺失时暂停。暂停中仍会处理取消与持续目标的更新。死亡时已离场的单位只保留独立的离场演出，播完即移除。
+- 绑定尚未加载时，投影按单位暂存有时间戳的操作。到达后按原顺序执行到当前模拟时刻，再交付样本。重置、离场或换模型时废弃旧请求。实际模型晚于元数据到达时，直接应用当前样本。
 
 ## 三段引导
 
-定时引导需要在业务结束之前开始收尾。Integration 知道引导的起止时间，Spine 加载实际皮肤后才能知道要为收尾预留多久。两者在 Player 内合并求值。
+[战斗投影](src/projection/battle-projection.ts) 提供 `startedAtSeconds` 和 `endsAtSeconds`，绑定的 `channel` 保存 `begin`、`body`、`end` 三个可选播放键。[时间计算](src/presentation/channel.ts) 依据模型时长与播速划分区间。实时推进、跨段跳帧和跳转都按绝对时刻采样。循环段对片段原长取余，非循环段停在末帧。
 
-| 位置 | 职责 |
-| --- | --- |
-| [投影](src/projection/spine.ts)与[事件转换](src/projection/events.ts) | 提供演出归属、绑定查找条件、`startedAtSeconds` 和 `endsAtSeconds`，传递正常结束或取消。时间使用同一模拟时钟，截止时间可为 `null` |
-| Binding 的 `animations` | 在对应演出下用 `channel` 保存 `begin`、`body`、`end` 三个可选播放键。起止时间和片段时长均不入表 |
-| [ActorAnimation](src/spine/animation.ts) | 按状态和事件确定姿态、绑定分支和演出归属，向轨道提交请求 |
-| [Track](src/spine/track.ts) | 持有当前引导，从 [SpineActor](src/spine/runtime.ts) 取得片段时长。按采样结果切段，同段连续推进时保持轨道 |
-| [spine/channel.ts](src/spine/channel.ts) | 只做三段引导的时间计算。无独立时钟，不持有轨道，不读取 Battle |
-
-技能激活和快照中的待恢复攻击可携带时间范围。实时行动提示未传时间范围时，从当前演出时刻开始，等待业务通知。Player 内部用同一个纯函数处理正常推进、跨段跳帧和回放跳转。
-
-```ts
-declare function sample(channel: Channel, timeSeconds: number): Playback | null;
-```
-
-`Channel` 包含本次引导的时间范围及按皮肤解析好的各段播放键、基础播速和片段原长。`Playback` 给出当前段的播放键、实际播速与片段内偏移。偏移以片段自身的秒数表示，等于本段已经过的模拟秒数乘以实际播速。循环主体还要对片段原长取余，跳转时才能恢复循环相位。缺失或零长度的段跳过。首次采样为 `null` 时不建立引导。已建立的引导在截止时间前采样为空时保留当前轨道。
+技能有独立前摇时，技能开场在前摇执行期间播放，重置时用该执行的起点恢复。无独立前摇且引导自身没有起手时，使用技能开场作为起手。杰克 S2 在激活时开始防御动作，真言 S2 在前摇后直接进入非循环主体。
 
 ### 定时引导
 
@@ -219,19 +223,19 @@ declare function sample(channel: Channel, timeSeconds: number): Playback | null;
 
 ### 不定长引导与打断
 
-`endsAtSeconds === null` 表示等待业务通知。播完起手后循环主体，收到匹配的正常结束通知才播一次收尾，随后恢复当前姿态。Integration 可以用释放事件结束瞄准，无须等整个行动结束。
+`endsAtSeconds === null` 表示等待业务通知。播完起手后循环主体，收到匹配的正常结束通知才播一次收尾，随后恢复当前姿态。战斗投影可以用释放事件结束瞄准，无须等整个行动结束。
 
 两类引导共用以下规则。
 
 - 持续帧中技能引导的截止时间改变时保留原始起点，按新时间范围重新采样。
-- 跳转时从当前定向攻击或最近开始且仍在执行的独立行动恢复 `pendingAction` 对应的引导，其次恢复第 0 阶段的技能引导。普通攻击只恢复关联，不重播历史起手。仅有瞬时事件、快照中没有对应记录的演出无法恢复。
+- 跳转时从当前定向攻击或最近开始且仍在执行的独立行动恢复对应的引导，其次恢复第 0 阶段的技能引导。普通攻击只恢复关联，不重播历史起手。仅有瞬时事件、快照中没有对应记录的演出无法恢复。
 
 - 引导内部切段直接衔接，不查 `transitions`。外部请求仍按切换表判断。成功接管轨道后丢弃旧引导，旧通知不得影响新演出。
 - 取消立即停止对应引导，跳过余下各段并恢复当前姿态。若已由其他演出接管，则忽略旧取消。
 
 ### 泥岩 S3 示例
 
-[泥岩 S3](../battle/src/content/operators/defender/juggernaut/mudrock/s3/index.ts) 在庇护阶段的激活状态中保存 `startedAtTick + shelterTicks`。[泥岩表现模块](src/projection/content/operators/mudrock.ts) 通过 `shelterEndsAtTick(activation)` 读取庇护截止 Tick，覆盖整个技能的期限。[skillTime](src/projection/animation.ts) 将起止 Tick 换算为模拟秒数。
+[泥岩 S3](../battle/src/content/operators/defender/juggernaut/mudrock/s3/index.ts) 在庇护阶段的激活状态中保存 `startedAtTick + shelterTicks`。[泥岩表现模块](src/projection/content/operators/mudrock.ts) 通过 `shelterEndsAtTick(activation)` 读取庇护截止 Tick，覆盖整个技能的期限。[战斗投影](src/projection/battle-projection.ts) 将起止 Tick 换算为模拟秒数。
 
 默认正面皮肤的 `channel` 绑定如下。
 

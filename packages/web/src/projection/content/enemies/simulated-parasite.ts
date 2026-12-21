@@ -1,4 +1,3 @@
-import { isContentEvent } from "arkbattle/core/battle/index.js";
 import {
     isParasitic,
     parasiteAttached,
@@ -9,13 +8,11 @@ import type { PresentationModule } from "../../presentations.js";
 export const mode: NonNullable<PresentationModule["mode"]> = (battle, unit) =>
     isParasitic(battle, unit) ? "Parasitic" : "Default";
 
-export const transition: NonNullable<PresentationModule["transition"]> = (event) => {
-    if (isContentEvent(event, parasiteAttached)) {
-        return { host: event.payload.source, mode: "Parasitic" };
-    }
-    if (isContentEvent(event, parasiteReborn)) {
-        return { host: event.payload.host, mode: "Default" };
-    }
-
-    return undefined;
+export const register: NonNullable<PresentationModule["register"]> = (on) => {
+    on(parasiteAttached, ({ source }, output) => {
+        output.transition(source, "Parasitic");
+    });
+    on(parasiteReborn, ({ host }, output) => {
+        output.transition(host, "Default");
+    });
 };

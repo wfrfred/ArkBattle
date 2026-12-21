@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadSpineResources } from "arkbattle-web/spine";
+import { loadSpineResources, SpineUnitRenderer } from "arkbattle-web/spine";
 
 test("external Spine manifest loader resolves complete exact-ID resources relative to a configurable URL and falls back", async () => {
     const model = {
@@ -138,4 +138,38 @@ test("legacy enemies keep their first mode and directional channel actions", asy
     assert.equal(clips.Hold.loop, true);
     assert.equal(clips.Stop.loop, false);
     assert.equal(animations.modes.Walk.transition, "Land");
+});
+
+test("a missing binding uses a cached legacy table per view and selected skill slot", async t => {
+    const front = {
+        skeleton: "front.skel", atlas: "model.atlas", textures: ["model.png"],
+        animations: { idle: "Idle", skills: { 0: "One", 1: "Two" } },
+    };
+    const back = { ...front, skeleton: "back.skel", animations: { idle: "Back" } };
+    const units = { op: { front, back, binding: "bindings/op.json" } };
+    let requests = 0;
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "https://example.test/",
+        loadResources: base => loadSpineResources(base, async url => {
+            if (url.endsWith("manifest.json")) return Response.json({ units });
+            requests++;
+            return new Response(null, { status: 404 });
+        }),
+        loadRuntime: () => ({
+            resolveClips: () => ({ duration: () => 1 }),
+            create: async () => assert.fail("metadata cannot require an actor"),
+            render() {},
+            dispose() {},
+        }),
+    });
+    t.after(() => renderer.dispose());
+    await renderer.preload([{ definitionId: "op" }]);
+    const binding = (direction, slot) => renderer.resolveAnimation("op", direction, slot).binding;
+    const first = binding("RIGHT", 0);
+    assert.equal(first, binding("LEFT", 0));
+    assert.equal(first.animations.skills.skill.begin, "One");
+    assert.equal(binding("LEFT", 1).animations.skills.skill.begin, "Two");
+    assert.equal(binding("LEFT", null).animations.skills.skill.begin, undefined);
+    assert.equal(binding("UP", 0).poses.modes.Default.idle, "Back");
+    assert.equal(requests, 1);
 });

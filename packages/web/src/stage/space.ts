@@ -3,6 +3,7 @@ import type {
     TerrainKind,
     TileCoord,
     TileElevation,
+    UnitAnchor,
     UnitView,
     WorldCoord,
 } from "../scene/index.js";
@@ -57,9 +58,12 @@ export function supportTileKeys(
 }
 
 export function supportLift(
-    unit: Pick<UnitView, "occupancySlot" | "tile">,
+    unit: Pick<UnitAnchor, "occupancySlot" | "tile" | "supported">,
     supportTiles: ReadonlySet<string>,
 ): number {
+    if (unit.supported !== undefined) {
+        return unit.supported ? SUPPORT_LIFT_Y : 0;
+    }
     return unit.occupancySlot === "OCCUPANT" && unit.tile !== null
         ? supportLiftAt(unit.tile, supportTiles)
         : 0;

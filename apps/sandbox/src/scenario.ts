@@ -9,7 +9,7 @@ import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Hooks } from "arkbattle/core/hook.js";
 import { World, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { sandboxData } from "virtual:sandbox-data";
-import type { ContentPresentation, SpineSkillSlotResolver } from "arkbattle-web/integration";
+import type { ContentPresentation } from "arkbattle-web/integration";
 import { prepareBoss } from "./boss.js";
 import { loadSandboxPresentation } from "./content-presentation.js";
 import type { EnemyGroup, SandboxMap, Template } from "./data.js";
@@ -67,7 +67,7 @@ export interface SandboxScenario {
     readonly title: string;
     readonly subtitle: string;
     readonly resolveLabel: (definitionId: string) => string;
-    readonly resolveSpineSkillSlot?: SpineSkillSlotResolver;
+    readonly resolveSkillSlot: (definitionId: string, skillId: string) => number | null;
     readonly skillPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
     readonly effectPreviewsByUnitDefId: ReadonlyMap<string, readonly TilePosition[]>;
 }
@@ -360,7 +360,7 @@ export async function configureScenario(
         subtitle: plan.map.label,
         createInitialState: stateFactory(plan, schedule, field),
         resolveLabel: (id) => labels[id] ?? enemies.get(id)?.label ?? id,
-        resolveSpineSkillSlot: (definitionId, skillId) => {
+        resolveSkillSlot: (definitionId, skillId) => {
             const entry = byId.get(definitionId);
             return entry?.skillId === skillId ? entry.selection.skillIndex : null;
         },

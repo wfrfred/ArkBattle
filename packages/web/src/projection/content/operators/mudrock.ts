@@ -1,4 +1,3 @@
-import { isContentEvent } from "arkbattle/core/battle/index.js";
 import { ref } from "arkbattle/core/unit/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
 import {
@@ -20,15 +19,11 @@ export const loopEffects: NonNullable<PresentationModule["loopEffects"]> = (batt
     return layers > 0 ? [`mudrok_buff_0${layers}_start`] : [];
 };
 
-export const event: NonNullable<PresentationModule["event"]> = (event, anchor) => {
-    if (isContentEvent(event, shieldRecharged) || isContentEvent(event, shieldConsumed)) {
-        const { unit, position } = event.payload;
-        return {
-            type: "UNIT_EFFECT",
-            effect: event.key === shieldRecharged ? "mudrok_buff_01_begin" : "mudrok_buff_01_hit",
-            target: anchor(unit, position),
-        };
-    }
-
-    return undefined;
+export const register: NonNullable<PresentationModule["register"]> = (on) => {
+    on(shieldRecharged, ({ unit, position }, output) => {
+        output.effect(unit, position, "mudrok_buff_01_begin");
+    });
+    on(shieldConsumed, ({ unit, position }, output) => {
+        output.effect(unit, position, "mudrok_buff_01_hit");
+    });
 };

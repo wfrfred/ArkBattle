@@ -7,7 +7,7 @@ export {
     type UnitLabelResolver,
     type FlagStatusKind,
 } from "./battle.js";
-export { extractSceneEvents, type ContentPresentation } from "./events.js";
+export type { ContentPresentation, PresentationOutput } from "./presentations.js";
 export { loadPresentation, type PresentationModule } from "./presentations.js";
 export { buildPreviewRanges, projectRangeTiles } from "./range.js";
-export { BattleProjection, projectSpineUnits, type SpineSkillSlotResolver } from "./spine.js";
+export { BattleProjection, type ProjectionOptions } from "./battle-projection.js";

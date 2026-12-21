@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type {
+    BoardScene,
     FacingDirection,
     OccupancySlot,
     ProjectileView,
@@ -12,7 +13,7 @@ import { GRAPHIC, SUPPORT_LIFT_Y, supportLift, supportTileKeys, unitVisualBaseY 
 
 /** World-space points on the bodies drawn by the most recent sync. */
 export interface UnitMounts {
-    launchAnchor?(unit: UnitView, shot: ProjectileView, baseY: number): THREE.Vector3 | null;
+    launchAnchor?(unit: UnitAnchor, shot: ProjectileView, baseY: number): THREE.Vector3 | null;
     hitAnchor?(unit: UnitAnchor, baseY: number): THREE.Vector3 | null;
 }
 
@@ -29,6 +30,7 @@ export interface UnitRenderer extends UnitMounts {
         dtSeconds: number,
         /** Camera-aware bodies may orient their meshes without owning a camera. */
         camera?: THREE.Camera,
+        scene?: BoardScene,
     ): void;
     hideBodyMarker?(key: string): void;
     pickUnit(raycaster: THREE.Raycaster): string | null;

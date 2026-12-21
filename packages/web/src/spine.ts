@@ -17,6 +17,5 @@ export {
     type SpineAnimationSequence,
     type SpineBounds,
 } from "./spine/resources.js";
-export type { SpineActor, SpineRuntime } from "./spine/runtime.js";
-export type { SpineBinding } from "./spine/bindings.js";
-export type { SpineFrame, SpineUnitFrame, SpineCue, SpineCueType } from "./spine/frame.js";
+export type { SpineActor, SpineClips, SpineRuntime } from "./spine/runtime.js";
+export type { AnimationBinding as SpineBinding } from "./presentation/bindings.js";

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { resourceBase, resourceUrl } from "../resource-url.js";
-import type { TerrainKind } from "../scene/index.js";
+import type { EffectBurst, TerrainKind } from "../scene/index.js";
 import { convertPrefab } from "./convert.js";
 import { convertMesh, type Mesh } from "./mesh.js";
 
@@ -90,12 +90,18 @@ export class FxAssets {
         return this.manifest?.[group]?.[key];
     }
 
-    projectileHits(key: string): readonly string[] | undefined {
+    burstIds(source: EffectBurst["source"], key: string): readonly string[] | undefined {
+        if (source === "prefab") {
+            return [key];
+        }
         if (!this.manifest) {
             return undefined;
         }
-        const hits = this.manifest.projectileHits?.[key];
-        return hits ?? [];
+        if (source === "projectileHits") {
+            return this.manifest.projectileHits?.[key] ?? [];
+        }
+        const id = this.lookup("hits", key);
+        return id ? [id] : [];
     }
 
     async preload({ unitIds, skillIds, terrains }: FxPreload): Promise<void> {
@@ -122,7 +128,7 @@ export class FxAssets {
             ...skillIds.flatMap((id) => manifest.skillProjectiles?.[id] ?? []),
         ];
         for (const key of projectiles) {
-            for (const hit of this.projectileHits(key) ?? []) {
+            for (const hit of manifest.projectileHits?.[key] ?? []) {
                 ids.add(hit);
             }
             const id = this.lookup("projectiles", key);
