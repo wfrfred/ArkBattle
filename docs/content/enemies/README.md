@@ -13,6 +13,7 @@
 | [深池方阵](main-09/dublinn-phalanx.md) | 方阵成员之间的加防和叠加规则由家族维护。 |
 | [逐火者余烬](../../../packages/battle/src/content/enemies/mechanics/ember.ts) | [逐火战士](act22side/dublinn-flamechaser.md)和[逐火护卫](act22side/dublinn-flamechaser-guard.md)共用次数生命复生，各自提供上限。 |
 | [禁锢与解放](../../../packages/battle/src/content/enemies/mechanics/confinement.ts) | [杰斯顿](act15d0/jesselton.md)在切形时解放其他单位。[囚犯](act15d0/prisoner.md)与[重犯](act15d0/recidivist.md)各自装配解放后的能力。 |
+| [缴械与沉默](../../../packages/battle/src/content/enemies/mechanics/disarmed.ts) | [寻路者信使](act16side/pathfinder-messenger.md)与[冲击式施术单元](act37side/londinium-equipment.md)施加同一 `disarmed`，信使选敌读取该标记。 |
 
 ## 行动与形态
 
@@ -65,6 +66,7 @@
 | [生于黑夜](../../../packages/battle/src/content/enemies/act9d0/) | [萨卡兹穿刺手](act9d0/sarkaz-lancer.md) | `enemy_1072_dlancer` | 特殊敌候选、部分模式限制 |
 | [主线第七章](../../../packages/battle/src/content/enemies/main-07/) | [游击队盾卫](main-07/guerrilla-shieldguard.md) | `enemy_1081_sotisd` | h07_07 波次 |
 | [沃伦姆德的薄暮](../../../packages/battle/src/content/enemies/act11d0/) | [泥岩巨像](act11d0/mudrock-colossus.md) | `enemy_1092_mdgint` | 悬赏 |
+| [沃伦姆德的薄暮](../../../packages/battle/src/content/enemies/act11d0/) | [泥岩](act11d0/mudrock.md) | `enemy_1511_mdrock` | 悬赏目标 |
 | [密林悍将归来](../../../packages/battle/src/content/enemies/act12d0/) | [“巨大的丑东西”](act12d0/big-ugly-thing.md) | `enemy_1512_mcmstr` | `act12d0_08` 波次出兵 |
 | [刻俄柏的灰蕈迷境](../../../packages/battle/src/content/enemies/act12d6/) | [鸭爵](act12d6/duck-lord.md) | `enemy_2001_duckmi`、`enemy_2001_duckmi_2` | 悬赏、乐队抽选 |
 | [刻俄柏的灰蕈迷境](../../../packages/battle/src/content/enemies/act12d6/) | [高普尼克](act12d6/gopnik.md) | `enemy_2002_bearmi`、`enemy_2002_bearmi_2` | 悬赏、乐队抽选 |
@@ -87,6 +89,7 @@
 | [源石尘行动](../../../packages/battle/src/content/enemies/act17d0/) | [变异岩蛛、变异岩蛛α](act17d0/mutant-rock-spider.md) | `enemy_1132_sarchn`、`enemy_1132_sarchn_2` | 随队 |
 | [源石尘行动](../../../packages/battle/src/content/enemies/act17d0/) | [变异巨岩蛛、变异巨岩蛛α](act17d0/mutant-giant-rock-spider.md) | `enemy_1133_harchn`、`enemy_1133_harchn_2` | 特殊敌候选 |
 | [覆潮之下](../../../packages/battle/src/content/enemies/act18d3/) | [底海滑动者、富营养的滑动者](act18d3/deep-sea-slider.md) | `enemy_1148_dssbr`、`enemy_1148_dssbr_2` | 随队、悬赏 |
+| [覆潮之下](../../../packages/battle/src/content/enemies/act18d3/) | [盐风主教昆图斯](act18d3/quintus.md) | `enemy_1521_dslily` | h07_04、h07_04_s，含[子代](../devices/tentacle.md) |
 | [多索雷斯假日](../../../packages/battle/src/content/enemies/act12side/) | [潜水员](act12side/diver.md) | `enemy_1158_divman` | 随队 |
 | [多索雷斯假日](../../../packages/battle/src/content/enemies/act12side/) | [码头水手、码头水手长](act12side/dock-sailor.md) | `enemy_1160_hvyslr`、`enemy_1160_hvyslr_2` | 随队 |
 | [多索雷斯假日](../../../packages/battle/src/content/enemies/act12side/) | [控潮术师、领潮员](act12side/tide-caster.md) | `enemy_1161_tidmag`、`enemy_1161_tidmag_2` | 特殊敌候选、悬赏，控潮术师另由术师快艇派生 |
@@ -190,6 +193,7 @@
 | [泰拉饭](../../../packages/battle/src/content/enemies/act36side/) | [简饲源石虫](act36side/domesticated-originium-slug.md) | `enemy_10001_trslim` | 悬赏 |
 | [泰拉饭](../../../packages/battle/src/content/enemies/act36side/) | [暴走食人花](act36side/rampaging-maneater.md) | `enemy_10003_trwlpl_2` | 悬赏 |
 | [追迹日落以西](../../../packages/battle/src/content/enemies/act37side/) | [“帝国的甲胄”](act37side/imperial-armor.md) | `enemy_10027_vtsk` | h08_01 等波次 |
+| [追迹日落以西](../../../packages/battle/src/content/enemies/act37side/) | [未装配刀片、防护背心、冲击式施术单元](act37side/londinium-equipment.md) | `enemy_10028_vtswd`、`enemy_10029_vtshld`、`enemy_10030_vtwand` | h07_06、h07_06_s 引用 |
 | [揭幕者们](../../../packages/battle/src/content/enemies/act38side/) | [业余竞演者](act38side/amateur-performer.md) | `enemy_10031_cnvsld` | 随队 |
 | [揭幕者们](../../../packages/battle/src/content/enemies/act38side/) | [节日爵士乐手](act38side/festival-saxophonist.md) | `enemy_10034_cnvsax` | 特殊敌候选、悬赏 |
 | [揭幕者们](../../../packages/battle/src/content/enemies/act38side/) | [节日气球](act38side/festival-balloon.md) | `enemy_10040_cnvbln` | 悬赏本体，未接入狂欢活动装置 |
@@ -316,16 +320,21 @@
 
 ### 卫戍协议历史样本
 
-使用卫戍协议非教学关卡的原地图、路线与选定出兵动作。动作索引从 0 起算，均取首波首片段。下表只统计对应入口生成的单位，未覆盖整关及首领逻辑。
+使用卫戍协议非教学关卡的原地图、路线与选定出兵动作。动作索引从 0 起算，均取首波首片段。下表只统计选中入口的出生数量。
 
 | 关卡 | 入口 | 观察到的出生 |
 | --- | --- | --- |
 | `01` | 动作 2 | 妖怪 2 |
 | `03` | 动作 3 | 寒霜 2 |
 | `escaped_single`、`escaped_multi` | 各自动作 0、7 | 每关妖怪 5、法术大师 A1 5 |
+| `h07_04`、`h07_04_s` | 分别为动作 20、10，路线按 MOVE 解析 | 各有盐风主教昆图斯 1 |
 | `h07_01_s` | 显式触发 `boss_summon_enemy` 首阶段 | 妖怪 1 |
 | `h07_07` | 动作 16–19 | 冰爆源石虫 8、游击队盾卫 4 |
 | `h07_09` | 动作 16、17 | 恶尘源石虫 4 |
+
+两张昆图斯原图均按 `dslily_dstnta` 分支顺序激活四个预置别名，七个阶段依次激活 1、1、1、1、2、2、4 次。两关都将物种爆发的初冷与续冷覆写为 999 秒。见[隐藏预置激活](../../architecture/level.md#隐藏预置激活)及[关卡验收](../../../packages/battle/test/content/level/create.test.js)。
+
+`h07_06` 与 `h07_06_s` 仅在 `enemyDbRefs` 引用三件装备，不能据此增加出兵动作。当前覆盖装备入场后的拾取与持有，阿利斯泰尔本体及其投放程序另计。
 
 另在 47 张非教学原图上选择特殊攻击及多能力敌人的 319 个波次动作，并分别显式触发 32 个 `boss_escaped_walk` 分支入口。共观察到 1,055 次出生，覆盖 11 个 ID，均与选定入口的数量及运动模式一致。分支按测试显式触发，未运行首领。
 

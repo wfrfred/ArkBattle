@@ -1,25 +1,12 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import {
-    composeEffect,
-    duration,
-    install,
-    type Definition,
-} from "../../../../core/effect/index.js";
-import { disarm, silence } from "../../../../core/effects/abnormal/index.js";
+import { duration, install } from "../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";
-import type { Unit } from "../../../../core/unit/index.js";
 import { roundHit, type AttackDefinition } from "../../../common/actions/attack.js";
 import * as singleTarget from "../../../common/projectiles/single-target.js";
+import { disarmed } from "../../mechanics/disarmed.js";
 import type { Parameters } from "./parameters.js";
 import type { PathfinderMessenger } from "./unit.js";
-
-const mark: Definition<object, Unit> = {
-    id: "disarmed",
-    group: { type: "DEFAULT", id: "disarmed", priority: 0 },
-    initialize: () => ({}),
-};
-const lockdown = composeEffect(mark, [disarm, silence]);
 
 interface Shot {
     readonly power: number;
@@ -38,7 +25,7 @@ export function shot({
         },
         (battle, host, target, snapshot) => {
             if (snapshot.attackHit === "HIT") {
-                battle = install(battle, target, lockdown, {
+                battle = install(battle, target, disarmed, {
                     source: host,
                     scopes: [],
                     expiration: duration(disarmTicks),

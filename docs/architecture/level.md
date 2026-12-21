@@ -10,7 +10,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 | --- | --- |
 | [map.ts](../../packages/battle/src/content/level/map.ts) | `parseBattlefieldMap(raw, options)` 装配地图；options 明确传入沼泽、深水参数（无控制器时为 null）及原始地块 Prefab 提取结果（无条目时为空数组），仅解释命中地图地块身份的 Prefab，同一身份匹配首条资料；未命中条目不解析，每次装配按地块身份惰性缓存解析结果（含未命中）。调用者可用 consumeTileBlackboard 处理额外黑板字段；`parseSiteCondition(value, name)` 将无特殊条件的 0 转为 null，将已支持的单一高级部署条件掩码转为 SiteCondition，拒绝未知或多重条件；未接入的图层、地图标签及尚未确认消费语义的地图／地块 effects 暂明确拒绝。 |
 | [route.ts](../../packages/battle/src/content/level/route.ts) | `parseRouteDefinition(raw, destinationType = "EXIT")` 解析独立的运动方式和 Route Plan；可明确选择 MOVE，无固定终点保留 null。 |
-| [schedule.ts](../../packages/battle/src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
+| [schedule.ts](../../packages/battle/src/content/level/schedule.ts) | `compileSpawnSchedule(level, selection, resolveEnemy, rngState, resolveRoute?, resolveActivation?)` 按实际选中的主线 Action 和 Branch 名称编译，返回 schedule、rngState、omittedActions 和 inactiveBranches；敌人及路线由调用者的 resolver 决定，默认路线 resolver 使用 EXIT。 |
 | [predefined.ts](../../packages/battle/src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input。自带出兵规则的玩法可直接调用 `createField(level, sources)` 取得调度和随机种子以外的关卡输入。 |
 
@@ -20,7 +20,7 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 ## 出兵随机组与 Pack
 
-出兵编译只处理显式选择的主线 SPAWN 和指定 Branch 的完整 Phase。按原数组中非空 `randomSpawnGroupKey` 首次出现的顺序建组，每组按候选的 `weight` 抽一次。无组动作即使带权重也不消耗随机数。`randomSpawnGroupPackKey` 标识关联动作，允许成员分散在候选前后。组名与 Pack 名各自独立，缺失、null 和空串均按无键处理。
+编译显式选择的主线动作与指定 Branch 的完整 Phase，支持 SPAWN 和 ACTIVATE_PREDEFINED。按原数组中非空 `randomSpawnGroupKey` 首次出现的顺序建组，每组按候选的 `weight` 抽一次。无组动作即使带权重也不消耗随机数。`randomSpawnGroupPackKey` 标识关联动作，允许成员分散在候选前后。组名与 Pack 名各自独立，缺失、null 和空串均按无键处理。
 
 | 范围 | 抽取时点 | Pack 的处理 |
 | --- | --- | --- |
@@ -29,7 +29,15 @@ Level 是 Content 的关卡转换层，不是 Core 的运行领域。[Data](data
 
 主线先筛选，再解析敌人和路线并展开 `count`。未显式选择的动作只记入 `omittedActions`，不会触发关联删除。要复现整组结果，选择时须纳入全部关联动作。Branch 将每个候选及关联成员编译为一个 `WeightedEntries` 选项，整组抽取后依[同刻顺序](schedule.md#调度时间)与其他条目合并。一个 Pack 若含多个不同组的候选，独立抽取可能导致同一成员重复出生，当前 Branch 编译明确拒绝此组合。
 
-上述规则覆盖普通 SPAWN。隐藏组、非 ALWAYS 策略以及混入 EMPTY、ACTIVATE_PREDEFINED 等其他动作的完整抽取仍需具体玩法处理。原生路径和适用范围见[案例 30](../research/cases/30-scheduler-action-data-fields.md#pack-与交错随机组的实际范围)。
+隐藏组、非 ALWAYS 策略以及混入 EMPTY 等其他动作的完整抽取仍需具体玩法处理。原生路径和适用范围见[案例 30](../research/cases/30-scheduler-action-data-fields.md#pack-与交错随机组的实际范围)。
+
+## 隐藏预置激活
+
+[`createActivationResolver(level, tables)`](../../packages/battle/src/content/level/activation.ts) 将选中的 `ACTIVATE_PREDEFINED` 解析为 [Operation](schedule.md#静态计划)。`createLevel` 已装配该解析器。独立调用 `compileSpawnSchedule` 时，只有选中激活动作才需要传入它。激活与出兵共用计时、同刻顺序和抽取规则，装置不参加出怪统计、波次等待和漏怪扣血。
+
+动作的 `key` 匹配隐藏 `tokenInsts` 的别名，无别名时用 `inst.characterKey`。当前只支持占据 OCCUPANT 的预置 Unit。每次执行都按原位置创建新实例。同一别名再次激活时，先按 SCRIPT 移除旧实例，再尝试入场。格子已有其他单位占用时跳过本次激活。参见[昆图斯](../content/enemies/act18d3/quintus.md)及[子代](../content/devices/tentacle.md)。
+
+[关卡打包](../../packages/battle/src/build/level.ts)早于分支选择，保留隐藏装置引用的角色和所选技能资料。未选择的装置不在开场登记，也不执行能力解析。预置卡牌仍不在此入口范围内。
 
 ## 标准组合与外部调用
 

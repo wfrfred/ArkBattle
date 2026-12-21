@@ -6,9 +6,15 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { writeContent } from "../../../dist/build/content.js";
 import { prepareLevel } from "../../../dist/build/level.js";
-import { createLevel } from "../../../dist/content/level/create.js";
+import { createActivationResolver } from "../../../dist/content/level/activation.js";
+import { compileSpawnSchedule } from "../../../dist/content/level/schedule.js";
+import { parseRouteDefinition } from "../../../dist/content/level/route.js";
+import { createField, createLevel } from "../../../dist/content/level/create.js";
 import { createEnemyResolver } from "../../../dist/content/enemies/catalog.js";
 import { enemyDatabase } from "../../helpers/enemy-database.js";
+import { triggerBranch } from "../../../dist/core/battle/schedule/index.js";
+import { loadLevel } from "../../../dist/data/load.js";
+import { advanceUntil } from "../../helpers/scenario.js";
 import { initialize, initialCard, step } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../dist/core/battle/deployment/index.js";
@@ -176,4 +182,36 @@ test("a generated application loads its level, roster effect and overridden deat
     battle = remove(battle, spider.ref, { reason: "DEATH", killer: null });
     while (battle.tick < 8) battle = step(battle, []);
     assert.ok(all(battle).some(unit => unit.definition.id === "enemy_1138_tumor"));
+});
+
+test("Quintus summons hidden devices by alias from packaged level data and refreshes repeated positions", async () => {
+    const level = await loadLevel(new URL(
+        "../../../../../assets/arknights-game-data/zh_CN/gamedata/levels/activities/act3autochess/level_act3autochess_h07_04.json",
+        import.meta.url,
+    ));
+    level.predefines.tokenInsts.unshift({ hidden: true });
+    const { sources } = prepareLevel(level, { tables, tileDeploymentPrefabs: [] });
+    const branch = "dslily_dstnta";
+    const selection = {
+        actions: [{ waveIndex: 0, fragmentIndex: 0, actionIndex: 20 }],
+        branches: [branch],
+    };
+    const { schedule, rngState } = compileSpawnSchedule(
+        level, selection, createEnemyResolver(enemyDatabase), 1,
+        route => parseRouteDefinition(route, "MOVE"),
+        createActivationResolver(level, sources.tables),
+    );
+    const input = { ...createField(level, sources), schedule, rngState };
+    const atFirst = state => at(state.battlefield, [7, 4])?.occupant;
+    const start = initialize(input);
+    assert.equal(atFirst(start), undefined);
+    let state = advanceUntil(start, atFirst, 1600);
+    const first = atFirst(state);
+    assert.equal(first.get(state).definition.id, "trap_039_dstnta");
+    for (let i = 1; i < schedule.branches[branch].phases.length; i++) {
+        state = triggerBranch(state, branch, false);
+    }
+    assert.equal(first.get(state), undefined);
+    assert.deepEqual(all(state).filter(u => u.definition.id === "trap_039_dstnta").map(u => u.position).toArray(),
+        [[9, 2], [7, 2], [9, 4], [7, 4]]);
 });

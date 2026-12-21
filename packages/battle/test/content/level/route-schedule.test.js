@@ -135,7 +135,7 @@ test("main groups remove losing packs before resolving routes and expanding coun
         ),
         waves: [{ ...level.waves[0], fragments: [{ preDelay: 0, actions: [
             { ...actions[0], routeIndex: level.routes.length, randomSpawnGroupPackKey: "lost" },
-            { actionType: "ACTIVATE_PREDEFINED" },
+            { actionType: "EMPTY" },
             { ...actions[1], weight: 50, uiPreviewKey: "unused UI metadata" },
             { ...actions[2], randomSpawnGroupPackKey: "kept" },
             { ...actions[1], randomSpawnGroupPackKey: "lost" },

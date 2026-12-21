@@ -1,11 +1,15 @@
 export type JsonObject = Readonly<Record<string, unknown>>;
 
+export function isRecord(value: unknown): value is JsonObject {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 export function record(value: unknown, name: string): JsonObject {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    if (!isRecord(value)) {
         throw new TypeError(`${name} must be an object`);
     }
 
-    return value as JsonObject;
+    return value;
 }
 
 export function denseArray(value: unknown, name: string): readonly unknown[] {

@@ -8,6 +8,8 @@ import type {
     Branch,
     BranchPhase,
     Definition,
+    Entry,
+    Operation,
     Spawn,
     Wait,
 } from "../../core/battle/schedule/index.js";
@@ -43,21 +45,35 @@ export interface Compilation {
     readonly inactiveBranches: readonly string[];
 }
 
-interface SpawnAction {
+interface Action {
     readonly actionIndex: number;
     readonly key: string;
     readonly count: number;
     readonly preDelay: number;
     readonly interval: number;
+    readonly randomSpawnGroupKey: string | null;
+    readonly randomSpawnGroupPackKey: string | null;
+    readonly weight: number;
+}
+
+interface SpawnAction extends Action {
+    readonly type: "SPAWN";
     readonly routeIndex: number;
     readonly managedByScheduler: boolean;
     readonly notCountInTotal: boolean;
     readonly isUnharmfulAndAlwaysCountAsKilled: boolean;
-    readonly randomSpawnGroupKey: string | null;
-    readonly randomSpawnGroupPackKey: string | null;
-    readonly weight: number;
     readonly dontBlockWave: boolean;
     readonly forceBlockWaveInBranch: boolean;
+}
+
+type ScheduledAction = SpawnAction | (Action & { readonly type: "ACTIVATE_PREDEFINED" });
+
+export type ActivationResolver = (alias: string) => Operation["execute"];
+
+interface Resolvers {
+    readonly enemy: EnemyResolver;
+    readonly route: RouteResolver;
+    readonly activation: ActivationResolver | undefined;
 }
 
 function actionPath(selection: ActionSelection): string {
@@ -97,9 +113,9 @@ function randomKey(value: unknown, name: string): string | null {
     return value == null || value === "" ? null : string(value, name);
 }
 
-function parseAction(value: unknown, name: string, actionIndex: number): SpawnAction {
+function parseAction(value: unknown, name: string, actionIndex: number): ScheduledAction {
     const action = record(value, name);
-    if (action.actionType !== "SPAWN") {
+    if (action.actionType !== "SPAWN" && action.actionType !== "ACTIVATE_PREDEFINED") {
         throw new RangeError(`${name} has unsupported actionType ${String(action.actionType)}`);
     }
     if (
@@ -119,14 +135,28 @@ function parseAction(value: unknown, name: string, actionIndex: number): SpawnAc
     }
 
     assertPositiveSafeInteger(action.count, `${name}.count`);
-    assertNonnegativeSafeInteger(action.routeIndex, `${name}.routeIndex`);
-
-    return {
+    const common = {
         actionIndex,
         key: nonemptyString(action.key, `${name}.key`),
         count: action.count,
         preDelay: nonnegative(action.preDelay, `${name}.preDelay`),
         interval: nonnegative(action.interval, `${name}.interval`),
+        randomSpawnGroupKey: randomKey(action.randomSpawnGroupKey, `${name}.randomSpawnGroupKey`),
+        randomSpawnGroupPackKey: randomKey(
+            action.randomSpawnGroupPackKey,
+            `${name}.randomSpawnGroupPackKey`,
+        ),
+        weight: nonnegative(action.weight, `${name}.weight`),
+    };
+    if (action.actionType === "ACTIVATE_PREDEFINED") {
+        return { ...common, type: action.actionType };
+    }
+
+    assertNonnegativeSafeInteger(action.routeIndex, `${name}.routeIndex`);
+
+    return {
+        ...common,
+        type: action.actionType,
         routeIndex: action.routeIndex,
         managedByScheduler: boolean(action.managedByScheduler, `${name}.managedByScheduler`),
         notCountInTotal:
@@ -137,12 +167,6 @@ function parseAction(value: unknown, name: string, actionIndex: number): SpawnAc
             action.isUnharmfulAndAlwaysCountAsKilled,
             `${name}.isUnharmfulAndAlwaysCountAsKilled`,
         ),
-        randomSpawnGroupKey: randomKey(action.randomSpawnGroupKey, `${name}.randomSpawnGroupKey`),
-        randomSpawnGroupPackKey: randomKey(
-            action.randomSpawnGroupPackKey,
-            `${name}.randomSpawnGroupPackKey`,
-        ),
-        weight: nonnegative(action.weight, `${name}.weight`),
         dontBlockWave: boolean(action.dontBlockWave, `${name}.dontBlockWave`),
         forceBlockWaveInBranch: boolean(
             action.forceBlockWaveInBranch,
@@ -239,29 +263,38 @@ function statistics(
 
 function compileAction(
     level: JsonObject,
-    action: SpawnAction,
+    action: ScheduledAction,
     preDelay: number,
     fromBranch: boolean,
-    resolveEnemy: EnemyResolver,
-    resolveRoute: RouteResolver,
-): readonly Spawn[] {
-    const routeKey = fromBranch ? "extraRoutes" : "routes";
-    const rawRoute = denseArray(level[routeKey], `level.${routeKey}`)[action.routeIndex];
-    if (rawRoute === undefined) {
-        throw new RangeError(`spawn references missing route ${action.routeIndex}`);
+    resolve: Resolvers,
+): readonly Entry[] {
+    let entry: Omit<Spawn, "atTick"> | Omit<Operation, "atTick">;
+    if (action.type === "ACTIVATE_PREDEFINED") {
+        if (!resolve.activation) {
+            throw new RangeError(`missing predefined activation resolver for ${action.key}`);
+        }
+
+        entry = { order: action.actionIndex, execute: resolve.activation(action.key) };
+    } else {
+        const routeKey = fromBranch ? "extraRoutes" : "routes";
+        const rawRoute = denseArray(level[routeKey], `level.${routeKey}`)[action.routeIndex];
+        if (rawRoute === undefined) {
+            throw new RangeError(`spawn references missing route ${action.routeIndex}`);
+        }
+
+        entry = resolveActionSpawn(
+            level,
+            action,
+            resolve.route(rawRoute),
+            fromBranch,
+            resolve.enemy,
+        );
     }
 
-    const spawn = resolveActionSpawn(
-        level,
-        action,
-        resolveRoute(rawRoute),
-        fromBranch,
-        resolveEnemy,
-    );
     const preDelayTicks = secondsToTicks(preDelay);
 
     return Array.from({ length: action.count }, (_, index) => ({
-        ...spawn,
+        ...entry,
         atTick:
             secondsToTicks(preDelay + action.preDelay + index * action.interval) - preDelayTicks,
     }));
@@ -269,19 +302,18 @@ function compileAction(
 
 function compileBranchEntries(
     level: JsonObject,
-    actions: readonly SpawnAction[],
+    actions: readonly ScheduledAction[],
     preDelay: number,
-    resolveEnemy: EnemyResolver,
-    resolveRoute: RouteResolver,
+    resolve: Resolvers,
 ): BranchPhase["entries"] {
     const entries: BranchPhase["entries"][number][] = [];
-    const groups = new Map<string, { weight: number; entries: readonly Spawn[] }[]>();
-    const packs = new Map<string, { group: string | null; entries: Spawn[] }>();
+    const groups = new Map<string, { weight: number; entries: readonly Entry[] }[]>();
+    const packs = new Map<string, { group: string | null; entries: Entry[] }>();
 
     for (const action of actions) {
         const { randomSpawnGroupKey: group, randomSpawnGroupPackKey: packKey } = action;
-        const spawns = compileAction(level, action, preDelay, true, resolveEnemy, resolveRoute);
-        let candidate = spawns;
+        const compiled = compileAction(level, action, preDelay, true, resolve);
+        let candidate = compiled;
         if (packKey !== null) {
             const pack = packs.get(packKey) ?? { group: null, entries: [] };
             if (group !== null && pack.group !== null && pack.group !== group) {
@@ -289,14 +321,14 @@ function compileBranchEntries(
             }
 
             pack.group ??= group;
-            pack.entries.push(...spawns);
+            pack.entries.push(...compiled);
             packs.set(packKey, pack);
             candidate = pack.entries;
         }
 
         if (group === null) {
             if (packKey === null) {
-                entries.push(...spawns);
+                entries.push(...compiled);
             }
 
             continue;
@@ -322,10 +354,10 @@ function compileBranchEntries(
 }
 
 function selectActions(
-    actions: readonly SpawnAction[],
+    actions: readonly ScheduledAction[],
     seed: rng.Seed,
-): rng.Result<readonly SpawnAction[]> {
-    const groups = new Map<string, SpawnAction[]>();
+): rng.Result<readonly ScheduledAction[]> {
+    const groups = new Map<string, ScheduledAction[]>();
 
     for (const action of actions) {
         if (action.randomSpawnGroupKey !== null) {
@@ -335,7 +367,7 @@ function selectActions(
         }
     }
 
-    const excluded = new Set<SpawnAction>();
+    const excluded = new Set<ScheduledAction>();
     const excludedPacks = new Set<string>();
 
     for (const group of groups.values()) {
@@ -376,7 +408,9 @@ export function compileSpawnSchedule(
     resolveEnemy: EnemyResolver,
     rngState: rng.Seed,
     resolveRoute: RouteResolver = parseRouteDefinition,
+    resolveActivation?: ActivationResolver,
 ): Compilation {
+    const resolve = { enemy: resolveEnemy, route: resolveRoute, activation: resolveActivation };
     const waveRecords = denseArray(level.waves, "level.waves");
     const branchRecords = level.branches === null ? {} : record(level.branches, "level.branches");
     const selected = new Set<string>();
@@ -434,7 +468,7 @@ export function compileSpawnSchedule(
                     const path = `waves[${waveIndex}].fragments[${fragmentIndex}]`;
                     const fragment = record(value, path);
                     const preDelay = nonnegative(fragment.preDelay, `${path}.preDelay`);
-                    const selectedActions: SpawnAction[] = [];
+                    const selectedActions: ScheduledAction[] = [];
 
                     for (const [actionIndex, action] of denseArray(
                         fragment.actions,
@@ -455,14 +489,7 @@ export function compileSpawnSchedule(
                     return {
                         preDelayTicks,
                         entries: choice.value.flatMap((action) =>
-                            compileAction(
-                                level,
-                                action,
-                                preDelay,
-                                false,
-                                resolveEnemy,
-                                resolveRoute,
-                            ),
+                            compileAction(level, action, preDelay, false, resolve),
                         ),
                     };
                 },
@@ -487,13 +514,7 @@ export function compileSpawnSchedule(
 
                     return {
                         preDelayTicks: secondsToTicks(preDelay),
-                        entries: compileBranchEntries(
-                            level,
-                            actions,
-                            preDelay,
-                            resolveEnemy,
-                            resolveRoute,
-                        ),
+                        entries: compileBranchEntries(level, actions, preDelay, resolve),
                     };
                 }),
             },

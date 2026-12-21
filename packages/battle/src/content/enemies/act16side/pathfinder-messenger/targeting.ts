@@ -5,6 +5,7 @@ import { all, ref } from "../../../../core/unit/index.js";
 import type { AttackDefinition } from "../../../common/actions/attack.js";
 import { hatred } from "../../../common/targeting.js";
 import { selectBlocker } from "../../common/targeting.js";
+import { disarmed } from "../../mechanics/disarmed.js";
 import type { PathfinderMessenger } from "./unit.js";
 
 export function select(radius: number): AttackDefinition<PathfinderMessenger>["select"] {
@@ -27,7 +28,7 @@ export function select(radius: number): AttackDefinition<PathfinderMessenger>["s
                 (unit) =>
                     !forHost(battle, ref(unit)).some(
                         (effect) =>
-                            effect.definition.id === "disarmed" && effect.lifecycle !== "ENDING",
+                            effect.definition.id === disarmed.id && effect.lifecycle !== "ENDING",
                     ),
             ) ?? ordered[0];
 

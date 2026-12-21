@@ -27,9 +27,11 @@
 | ---: | --- | --- |
 | 10000 | [受击回复技力](../../packages/battle/src/core/unit/capability/skill/operations.ts) | 项目。[前置取消或归零不回技](../research/cases/38-damage-classification-and-permissions.md#L289)，本轮后续抵挡、闪避不回滚已获技力。 |
 | 1000 | [塔露拉 S2](../../packages/battle/src/content/operators/guard/primal-guard/talulah/s2.ts)、[造型机次数盾](../../packages/battle/src/content/operators/supporter/artificer/roberta/summons/machine/effect.ts) | 原生。[防护管理器](../research/evidence/reception-stages-20261115/content/programs.json#L32502)与[造型机](../research/evidence/reception-stages-20261115/content/programs.json#L4536)同级。先登记的塔露拉可先耗充能，再由盾抵挡。若先收到 BLOCKED，则不会开技。 |
+| 1000 | [防护背心](../../packages/battle/src/content/enemies/act37side/londinium-equipment/shield.ts) | 按[原生方向减伤](../research/evidence/enemy-e6-a-20261211/config.json#L37789)先读取当前朝向，再由装备屏障接收。 |
 | 10 | [车尔尼天赋反击](../../packages/battle/src/content/operators/defender/arts-protector/czerny/talent.ts) | 项目。先按本笔叠攻前的攻击力反击。[模板](../research/evidence/reception-stages-20261115/content/programs.json#L3624)为 0。 |
 | 0 | [闪避、次数盾、庇护、固定减伤](../../packages/battle/src/core/effects/protection/mitigation.ts)、[屏障](../../packages/battle/src/core/effects/protection/barrier.ts)、[脆弱](../../packages/battle/src/core/effects/damage.ts)、[驭法铁卫模组反击](../../packages/battle/src/content/operators/defender/arts-protector/trait.ts) | 标准工厂默认值。同级的减免、吸收、取消不可随意交换。庇护强度只决定组内选胜。 |
 | 0 | [机械师屏障与破盾处理](../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/barrier.ts) | 项目。同级按组件登记顺序先吸收伤害，后继才能读取本笔扣减后的余额并处理溢出。 |
+| 0 | [敌方装备](../content/enemies/act37side/londinium-equipment.md)、[泥岩](../content/enemies/act11d0/mudrock.md) | 装备先按战栗修正，再消耗屏障。泥岩按登记顺序依次消耗三层法术屏障。 |
 | 0 | [烛煌 PRI-Y 反击与重燃屏障](../../packages/battle/src/content/operators/caster/primal-caster/blaze-the-igniting-spark/rekindle.ts) | [倒地切入完成](../content/operators/caster/primal-caster/blaze-the-igniting-spark.md)后同级先登记反击，再装屏障。屏障能全额吸收的敌方伤害也可以触发反击。 |
 | 0 | [斥罪反伤](../../packages/battle/src/content/operators/defender/juggernaut/penance/talent.ts) | 原生。[反伤](../research/evidence/reception-stages-20261115/content/programs.json#L27331)击杀可在本笔 −1000 的屏障吸收前补充额度。 |
 | −10 | [车尔尼 S2 叠攻](../../packages/battle/src/content/operators/defender/arts-protector/czerny/s2.ts) | 项目。[模板](../research/evidence/reception-stages-20261115/content/programs.json#L2963)为 0。要守住天赋先于叠攻。将模组夹在两者之间、与其他 0 级机制拉开顺序的必要性待核。 |

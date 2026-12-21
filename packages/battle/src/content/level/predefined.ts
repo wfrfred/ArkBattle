@@ -18,6 +18,7 @@ import type { Tables } from "../../data/tables.js";
 import { parseTilePosition } from "../../data/level.js";
 import * as crate from "../devices/crate.js";
 import * as platform from "../devices/shooting-platform.js";
+import * as tentacle from "../devices/tentacle.js";
 import * as woodenWall from "../devices/wooden-wall.js";
 import { resolveParameters, type Configuration } from "../devices/parameters.js";
 import { createTerrainEffect } from "../terrain/controller.js";
@@ -268,6 +269,31 @@ export function parsePredefined(
     validateCustomization(instance);
 
     switch (id) {
+        case "trap_039_dstnta": {
+            const character = tableRecord(tables.characters, id, "predefined character");
+            const board = skillBlackboard(
+                instance,
+                character,
+                tables.skills,
+                "sktok_dstnta",
+                "sktok_dstnta",
+            );
+            const epDamageRatio = consumeNumber(board, "ep_damage_ratio");
+            rejectUnconsumed(board);
+            const definition = tentacle.create(tentacle.resolve(config, character, epDamageRatio));
+            const tile = parseTilePosition(instance.position, "predefined position");
+
+            return {
+                type: "UNIT",
+                unit: initialUnit<tentacle.Definition>({
+                    definition,
+                    position: Tile.center(tile),
+                    hooks: Hooks.empty(),
+                    initial: { occupancy: { tile, direction: null } },
+                }),
+            };
+        }
+
         case woodenWall.treeId: {
             const character = tableRecord(tables.characters, id, "predefined character");
             const board = skillBlackboard(

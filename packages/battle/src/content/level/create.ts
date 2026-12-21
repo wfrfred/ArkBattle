@@ -25,6 +25,7 @@ import {
     yinYangSwitch,
 } from "../terrain/definition.js";
 import { parseBattlefieldMap, type MapOptions } from "./map.js";
+import { createActivationResolver } from "./activation.js";
 import { parsePredefined } from "./predefined.js";
 import { compileSpawnSchedule, type Selection } from "./schedule.js";
 
@@ -182,6 +183,8 @@ export function createLevel(
         configuration.schedule,
         sources.resolveEnemy,
         configuration.rngState,
+        undefined,
+        createActivationResolver(level, sources.tables),
     );
 
     return { ...field, schedule, rngState };

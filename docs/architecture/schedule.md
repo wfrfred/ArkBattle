@@ -8,7 +8,7 @@ Definition 包含主 Waves 与按名称查找的 Branches。Wave 提供前延迟
 
 Entry 可以是 Spawn 或 Operation。两者均需提供前延迟后的相对时刻 `atTick` 和同刻顺序 `order`。Spawn 描述一次出生，包含完整 UnitDefinition、本次 Route Plan、Locomotion mode、固定 offset、随机半宽 randomRange、Wait、可空统计资格 statistics 和出口扣血量 lifePointLoss。主线 count／interval 与随机组在 Content 关卡装配中预处理为确定序列，Branch 随执行抽选。
 
-Operation 提供 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 负责出怪转换，其他操作由关卡组装。
+Operation 提供 `execute(battle): Result<boolean>`。条目到期时，关卡通过 execute 读取实时 BattleState，按业务规则同步调用各领域的正常入口。Content 的 `compileSpawnSchedule` 将出怪编译为 Spawn，将[隐藏预置激活](level.md#隐藏预置激活)编译为 Operation。其他操作由关卡组装。
 
 普通 Spawn 的定义必须有 Route 及其依赖 Locomotion，可选择 Facing 等其他能力；不支持 Occupancy／Deployable，因为出生不提供登记地块。创建同时提供 Route 的 Plan／offset、Locomotion 的 mode 和 Facing 的 RIGHT 初值；未声明 Facing 时按通用规则忽略额外已知输入。Plan 与实例偏移独立于共享 UnitDefinition，具体类型见 [schedule/index.ts](../../packages/battle/src/core/battle/schedule/index.ts)。
 
