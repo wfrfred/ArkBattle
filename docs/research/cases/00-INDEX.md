@@ -145,3 +145,7 @@
 ## 战斗界面
 
 - [115 · 单位 HUD：挂点与缩放、滑条布局、技能提示、EP 和弹药显示](115-unit-hud.md)
+
+## 多人同场与玩法边界
+
+- [116 · 多人同场的部署资源归属与跨玩家交互](116-player-side-deployment-and-coop-isolation.md)
