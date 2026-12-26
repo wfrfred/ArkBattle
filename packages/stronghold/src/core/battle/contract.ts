@@ -40,8 +40,8 @@ export interface LockedChess {
     readonly garrisons: readonly {
         readonly source: GarrisonSource;
         readonly definitionId: string;
+        readonly progress: number;
     }[];
-    readonly progress: readonly (readonly [number, number])[];
 }
 
 export interface CovenantBalance {

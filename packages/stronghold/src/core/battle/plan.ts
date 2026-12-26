@@ -1,6 +1,6 @@
 import { activeCovenants, benefitsFrom, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
-import { garrisonsOf } from "../garrison.js";
+import { garrisonProgress, garrisonsOf } from "../garrison.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { Encounter } from "../phase.js";
 import type { PlayerIndex } from "../player.js";
@@ -17,6 +17,8 @@ import type {
 function lockPlayer(match: MatchState, player: PlayerIndex, region: number): LockedPlayer {
     const self = match.players[player]!;
     const { bench, placements, deploymentLimit } = self.formation;
+    const grants = battleGrants(match, player);
+    const granted = new Set(grants.map((grant) => grant.id));
     const roster = [...self.inventory.chess.values()].filter(
         (c) => !self.inventory.pending.includes(c.id),
     );
@@ -26,7 +28,7 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
         lifePoints: self.lifePoints,
         strategyId: self.strategy.definition.id,
         formation: { bench, placements, deploymentLimit },
-        chess: roster.map(({ id, definition, equipment, progress }) => ({
+        chess: roster.map(({ id, definition, equipment }) => ({
             id,
             definitionId: definition.id,
             normalId: definition.normalId,
@@ -44,11 +46,13 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
                       },
             ),
             covenants: memberships(match, player, id),
-            garrisons: garrisonsOf(match, player, id).map((binding) => ({
-                source: binding.source,
-                definitionId: binding.definition.id,
-            })),
-            progress: [...progress],
+            garrisons: garrisonsOf(match, player, id)
+                .filter(({ source }) => "slot" in source || granted.has(source.effect))
+                .map(({ source, definition }) => ({
+                    source,
+                    definitionId: definition.id,
+                    progress: garrisonProgress(match, { player, source }),
+                })),
         })),
         covenants: activeCovenants(match, player).map((item) => ({
             id: item.definition.id,
@@ -63,7 +67,7 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
             count: item.count,
             tier: item.tier,
         })),
-        grants: battleGrants(match, player),
+        grants,
     };
 }
 

@@ -194,7 +194,10 @@ export function executePreparationFinished(
     );
 }
 
-export function garrisonProgress(match: MatchState, { player, source }: GarrisonContext): number {
+export function garrisonProgress(
+    match: MatchState,
+    { player, source }: Pick<GarrisonContext, "player" | "source">,
+): number {
     const self = match.players[player]!;
     return (
         ("slot" in source
@@ -205,7 +208,7 @@ export function garrisonProgress(match: MatchState, { player, source }: Garrison
 
 export function setGarrisonProgress(
     match: MatchState,
-    { player, source }: GarrisonContext,
+    { player, source }: Pick<GarrisonContext, "player" | "source">,
     value: number,
 ): MatchState {
     if (!current(match, player, source)) {

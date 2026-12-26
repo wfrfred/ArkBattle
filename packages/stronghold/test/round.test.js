@@ -15,6 +15,7 @@ import {
     replaceCommand,
     scheduleIncome,
     selectShared,
+    setGarrisonProgress,
     setReady,
     settleBatch,
     startMatch,
@@ -184,7 +185,7 @@ test("only selected battle grants expire and recurring income survives the one-o
     });
     let match = acquireChess(start, 0, operator("a"));
     match = installPlayerEffect(match, 0, {
-        definition: { id: "bonus", battle: "DEPLOYED" },
+        definition: { id: "bonus", battle: "DEPLOYED", garrison: { id: "trained" } },
         target: { type: "CHESS", chess: 0 },
         lifetime: "NEXT_BATTLE",
         amount: 8,
@@ -202,15 +203,23 @@ test("only selected battle grants expire and recurring income survives the one-o
         lifetime: "MATCH",
         amount: 1,
     });
-    const next = nextRound(scheduleIncome(match, 0, { source: "payout", amount: 2 }));
+    match = setGarrisonProgress(match, { player: 0, source: { chess: 0, effect: 0 } }, 7);
+    const benched = lockFormation(
+        scheduleIncome(match, 0, { source: "payout", amount: 2 }),
+        1,
+        "TIMEOUT",
+    );
+    assert.deepEqual(benched.phase.plan.battles[0].participants[0].chess[0].garrisons, []);
+    const next = settleBatch(benched, victory(benched));
     assert.equal(next.players[0].funds, 7);
     const placed = move(next, 0, {
         from: { bench: 9, entry: next.players[0].formation.bench[9] },
         to: { tile: [0, 0] },
     });
     const battle = lockFormation(placed, 2, "TIMEOUT");
-    const grant = battle.phase.plan.battles[0].participants[0].grants[0];
-    assert.equal(grant.amount, 8);
+    const participant = battle.phase.plan.battles[0].participants[0];
+    assert.equal(participant.grants[0].amount, 8);
+    assert.equal(participant.chess[0].garrisons[0].progress, 7);
     const third = settleBatch(battle, victory(battle));
     assert.equal(third.players[0].funds, 5);
     assert.deepEqual(

@@ -48,18 +48,58 @@ export interface PlayerEffectDefinition {
     };
 }
 
-export interface EffectInput {
-    readonly definition: PlayerEffectDefinition;
-    readonly target: EffectTarget;
+type ChessTarget = Extract<EffectTarget, { type: "CHESS" }>;
+
+type GeneralEffectDefinition = PlayerEffectDefinition & {
+    readonly garrison?: never;
+    readonly battle?: "HELD";
+    readonly inheritOnPromotion?: never;
+};
+
+type Assignment =
+    | { readonly target: ChessTarget; readonly definition: PlayerEffectDefinition }
+    | {
+          readonly target: Exclude<EffectTarget, ChessTarget>;
+          readonly definition: GeneralEffectDefinition;
+      };
+
+export type EffectInput = Assignment & {
     readonly lifetime: "MATCH" | "ROUND" | "NEXT_BATTLE";
     readonly amount: number;
     readonly source?: { readonly player: PlayerIndex; readonly chess?: ChessId };
-}
+};
 
-export interface PlayerEffect extends EffectInput {
+export type PlayerEffect = EffectInput & {
     readonly progress: number;
     readonly id: PlayerEffectId;
     readonly round: number;
+};
+
+function allowsNonChessTarget(
+    definition: PlayerEffectDefinition,
+): definition is GeneralEffectDefinition {
+    return (
+        !definition.garrison &&
+        definition.battle !== "DEPLOYED" &&
+        definition.inheritOnPromotion === undefined
+    );
+}
+
+function assignment(input: EffectInput): Assignment {
+    const { definition, target } = input;
+    if (target.type === "CHESS") {
+        return { definition, target: { type: target.type, chess: target.chess } };
+    }
+    if (!allowsNonChessTarget(definition)) {
+        throw new RangeError("this effect requires a chess target");
+    }
+    return {
+        definition,
+        target:
+            target.type === "TILE"
+                ? { type: target.type, tile: [...target.tile] }
+                : { type: target.type },
+    };
 }
 
 export function installPlayerEffect(
@@ -75,11 +115,20 @@ export function installPlayerEffect(
     ) {
         return match;
     }
-    if (input.lifetime === "NEXT_BATTLE" && !input.definition.battle) {
+    const { definition, source } = input;
+    if (input.lifetime === "NEXT_BATTLE" && !definition.battle) {
         throw new RangeError("a next battle effect must declare its battle scope");
     }
     const effect: PlayerEffect = {
-        ...input,
+        ...assignment(input),
+        amount: input.amount,
+        lifetime: input.lifetime,
+        ...(source && {
+            source:
+                source.chess === undefined
+                    ? { player: source.player }
+                    : { player: source.player, chess: source.chess },
+        }),
         progress: 0,
         id: self.nextEffectId as PlayerEffectId,
         round: match.round,
