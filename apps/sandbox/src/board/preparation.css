@@ -1,7 +1,6 @@
 .prep-hud,
 .prep-tools,
 .prep-scout,
-.prep-bonds,
 .prep-anchors,
 .prep-overflow {
     position: absolute;
@@ -29,7 +28,6 @@
 .prep-hud img,
 .shop img,
 .prep-scout img,
-.prep-bonds img,
 .prep-anchors img {
     pointer-events: none;
 }
@@ -252,53 +250,6 @@
     padding: 0 0.8em;
     border: 1px solid #44ebd670;
 }
-.prep-bonds {
-    top: 4em;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    max-width: 49%;
-    gap: 1.25em;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0.2em 0.55em 0.6em;
-}
-.prep-bonds span {
-    flex: none;
-    color: white;
-    font-weight: 600;
-    text-align: center;
-    line-height: 1.4;
-    text-shadow:
-        0 1px 3px black,
-        0 0 0.4em #000;
-    min-width: 3.8em;
-}
-.prep-bonds i {
-    display: grid;
-    place-items: center;
-    position: relative;
-    margin: auto auto 0.12em;
-    width: 3.25em;
-    height: 3.25em;
-    border-radius: 50%;
-    background: radial-gradient(#23eedc 30%, #17b6b6 63%, #091e24 65%);
-    border: 0.15em solid var(--aqua);
-    box-shadow: 0 0 0.5em #06e7d578;
-}
-.prep-bonds img {
-    width: 68%;
-    height: 68%;
-    object-fit: contain;
-    filter: brightness(0.14);
-}
-.prep-bonds b {
-    position: absolute;
-    bottom: -0.22em;
-    min-width: 1.1em;
-    color: white;
-    font: bold 0.94em/1 system-ui;
-}
 .prep-anchors {
     inset: 0;
     pointer-events: none;
@@ -386,8 +337,7 @@
 @media (max-aspect-ratio: 5/4) {
     .prep-hud,
     .prep-tools,
-    .prep-scout,
-    .prep-bonds {
+    .prep-scout {
         font-size: max(1vw, 10px);
     }
     .prep-scenario {
@@ -404,9 +354,6 @@
         min-width: 6em;
         font-size: 1em;
     }
-    .prep-bonds {
-        top: 6.6em;
-    }
     .prep-scout {
         top: 15%;
         right: 1.2%;
@@ -416,10 +363,6 @@
     .prep-round {
         top: 6.7em;
         width: 78%;
-    }
-    .prep-bonds {
-        top: 10em;
-        max-width: 90%;
     }
     .prep-scout,
     .prep-tools {

@@ -36,12 +36,6 @@ export function Preparation({ controller, dragging, equipment, swap, inspect }: 
             ? [{ id: card.unitDefId, tile, stock: card.stock }]
             : [];
     });
-    const bonds = new Map<string, { name: string; count: number }>();
-    for (const id of new Set(placements.map((entry) => entry.id))) {
-        for (const bond of chess.get(id)?.bonds ?? []) {
-            bonds.set(bond.id, { name: bond.name, count: (bonds.get(bond.id)?.count ?? 0) + 1 });
-        }
-    }
 
     function attach(tile: TileCoord) {
         return (element: HTMLElement | null) => {
@@ -93,24 +87,6 @@ export function Preparation({ controller, dragging, equipment, swap, inspect }: 
 
     return (
         <>
-            {bonds.size > 0 && (
-                <div class="prep-bonds" aria-label="场上盟约成员数">
-                    {[...bonds]
-                        .sort((a, b) => b[1].count - a[1].count)
-                        .map(([id, bond]) => (
-                            <span
-                                key={id}
-                                title={`${bond.name} · 场上 ${bond.count} 人，尚未启用加成`}
-                            >
-                                <i>
-                                    <Artwork kind="bond" id={id} />
-                                    <b>{bond.count}</b>
-                                </i>
-                                {bond.name}
-                            </span>
-                        ))}
-                </div>
-            )}
             <div class="prep-anchors">
                 {[...deployed, ...reserves].map(({ id, tile, stock }) => {
                     const operator = chess.get(id);
