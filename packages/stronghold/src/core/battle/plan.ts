@@ -1,9 +1,10 @@
-import { activeCovenants, benefitsFrom, memberships } from "../covenant/index.js";
+import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
 import { garrisonProgress, garrisonsOf } from "../garrison.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { Encounter } from "../phase.js";
 import type { PlayerIndex } from "../player.js";
+import { lockCovenants, resumeCovenants } from "./covenants.js";
 import { deriveSeed } from "../random.js";
 import type {
     BatchId,
@@ -22,51 +23,40 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
     const roster = [...self.inventory.chess.values()].filter(
         (c) => !self.inventory.pending.includes(c.id),
     );
+    const chess = roster.map(({ id, definition, equipment }) => ({
+        id,
+        definitionId: definition.id,
+        normalId: definition.normalId,
+        operatorId: definition.operatorId,
+        configuration: definition.configuration,
+        isGolden: definition.isGolden,
+        tier: definition.tier,
+        equipment: equipment.map((item) =>
+            item === null
+                ? null
+                : {
+                      id: item.id,
+                      definitionId: item.definition.id,
+                      progress: item.progress ?? 0,
+                  },
+        ),
+        covenants: memberships(match, player, id),
+        garrisons: garrisonsOf(match, player, id)
+            .filter(({ source }) => "slot" in source || granted.has(source.effect))
+            .map(({ source, definition }) => ({
+                source,
+                definitionId: definition.id,
+                progress: garrisonProgress(match, { player, source }),
+            })),
+    }));
     return {
         player,
         region,
         lifePoints: self.lifePoints,
         strategyId: self.strategy.definition.id,
         formation: { bench, placements, deploymentLimit },
-        chess: roster.map(({ id, definition, equipment }) => ({
-            id,
-            definitionId: definition.id,
-            normalId: definition.normalId,
-            operatorId: definition.operatorId,
-            configuration: definition.configuration,
-            isGolden: definition.isGolden,
-            tier: definition.tier,
-            equipment: equipment.map((item) =>
-                item === null
-                    ? null
-                    : {
-                          id: item.id,
-                          definitionId: item.definition.id,
-                          progress: item.progress ?? 0,
-                      },
-            ),
-            covenants: memberships(match, player, id),
-            garrisons: garrisonsOf(match, player, id)
-                .filter(({ source }) => "slot" in source || granted.has(source.effect))
-                .map(({ source, definition }) => ({
-                    source,
-                    definitionId: definition.id,
-                    progress: garrisonProgress(match, { player, source }),
-                })),
-        })),
-        covenants: activeCovenants(match, player).map((item) => ({
-            id: item.definition.id,
-            permanent: item.permanent,
-            temporary: item.temporary,
-            claimedMilestones: [...item.claimedMilestones],
-            milestones: item.definition.milestones ?? [],
-            members: item.members,
-            beneficiaries: roster
-                .filter((c) => benefitsFrom(match, player, c.id, item.definition.id))
-                .map((c) => c.id),
-            count: item.count,
-            tier: item.tier,
-        })),
+        chess,
+        covenants: lockCovenants(match, player, chess, activeCovenants(match, player)),
         grants,
     };
 }
@@ -173,19 +163,10 @@ export function planAssist(
     }
     const participants = helpers.map((battle, region) => {
         const locked = plan.battles.find((b) => b.id === battle.id)!.participants[0]!;
-        const result = battle.players[0]!;
         return {
             ...locked,
             region,
-            covenants: locked.covenants.map((c, index) => {
-                const balance = result.covenants[index]!;
-                return {
-                    ...c,
-                    permanent: balance.permanent,
-                    temporary: balance.temporary,
-                    claimedMilestones: [...c.claimedMilestones, ...(balance.newMilestones ?? [])],
-                };
-            }),
+            covenants: resumeCovenants(match, locked),
         };
     });
     const id: BatchId = `${plan.round}:ASSIST`;

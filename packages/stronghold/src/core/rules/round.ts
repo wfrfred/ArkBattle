@@ -104,6 +104,15 @@ export function notifyBattleSettled(
         if (strategy?.length) {
             candidates.push((state) => dispatch(state, strategy, context));
         }
+        for (const covenant of context.covenants) {
+            const definition = match.definition.covenantDefinitions!.find(
+                (d) => d.id === covenant.id,
+            )!;
+            const hooks = definition.hooks?.battleSettled;
+            if (hooks?.length) {
+                candidates.push((state) => dispatch(state, hooks, { ...context, covenant }));
+            }
+        }
         candidates.push(
             ...collectGarrisons(match, context, (definition) => definition.hooks?.battleSettled),
         );

@@ -1,3 +1,4 @@
+import type { BattleSettledContext, CovenantResult } from "../battle/index.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { Contribution, Hook } from "../hook.js";
 import type { PlayerIndex } from "../player.js";
@@ -91,6 +92,10 @@ export interface CovenantPreparationContext extends PreparationContext {
     readonly covenant: Covenant;
 }
 
+export interface CovenantSettledContext extends BattleSettledContext {
+    readonly covenant: CovenantResult;
+}
+
 export interface LayersChangedContext {
     readonly player: PlayerIndex;
     readonly covenant: Covenant;
@@ -128,5 +133,6 @@ export interface CovenantDefinition {
         readonly preparationFinished?: readonly Hook<CovenantPreparationContext>[];
         readonly shopRefreshed?: readonly Hook<ShopRefreshedContext>[];
         readonly layersChanged?: readonly Hook<LayersChangedContext>[];
+        readonly battleSettled?: readonly Hook<CovenantSettledContext>[];
     };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lockFormation, settleBatch } from "arkbattle-stronghold/core";
+import { lockFormation, scheduleIncome, settleBatch } from "arkbattle-stronghold/core";
 import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
 
 function lock(match) {
@@ -23,7 +23,27 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
             matchId: "room",
             versions: { rules: "1", battle: "2" },
             covenants: new Set(["YAN"]),
-            covenantDefinitions: [{ id: "YAN", area: "BOARD_AND_DECK", tiers: [{ count: 1 }] }],
+            covenantDefinitions: [
+                {
+                    id: "YAN",
+                    area: "BOARD_AND_DECK",
+                    tiers: [{ count: 1 }, { count: 1, layers: 7 }],
+                    benefits: (_, { target }) => target.tier === 2,
+                    milestones: [7],
+                    hooks: {
+                        battleSettled: [
+                            {
+                                accepts: (_, { covenant }) => covenant.newMilestones?.includes(7),
+                                invoke: (match, { player }) =>
+                                    scheduleIncome(match, player, {
+                                        source: "milestone",
+                                        amount: 4,
+                                    }),
+                            },
+                        ],
+                    },
+                },
+            ],
         },
     });
     const encounter = {
@@ -45,6 +65,7 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
     leak(normal.battles[1], 0, 15);
     const helper = normal.battles[2].players[0];
     helper.covenants[0].temporary = 7;
+    helper.covenants[0].newMilestones = [7];
     helper.continuation = {
         player: 2,
         summons: [],
@@ -67,7 +88,9 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
         battle.participants.map((p) => p.player),
         [2, 3],
     );
-    assert.equal(battle.participants[0].covenants[0].temporary, 7);
+    const resumed = battle.participants[0].covenants[0];
+    assert.equal(resumed.tier, 2);
+    assert.deepEqual(resumed.beneficiaries, [0]);
     assert.deepEqual(battle.continuation, [helper.continuation]);
     assert.deepEqual(
         battle.enemies.map((e) => [e.player, e.pendingLoss]),
@@ -95,7 +118,7 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
     );
     assert.deepEqual(
         next.players.map((p) => p.funds),
-        [0, 20, 3, 5],
+        [0, 20, 7, 5],
     );
     assert.equal(next.players[1].eliminatedRound, 1);
     assert.deepEqual(

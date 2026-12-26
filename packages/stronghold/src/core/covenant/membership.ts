@@ -100,15 +100,28 @@ function naturalStatus(
         members.push(candidate.chess.id);
         keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition.normalId);
     }
+    return resolveStatus(match, player, definition, {
+        members,
+        naturalCount: keys.size,
+        count: keys.size,
+    });
+}
+
+export function resolveStatus(
+    match: MatchState,
+    player: PlayerIndex,
+    definition: CovenantDefinition,
+    { members, naturalCount, count }: Pick<ActiveCovenant, "members" | "naturalCount" | "count">,
+): CovenantStatus {
     const state = balanceOf(match.players[player]!.covenants, definition.id);
     const layers = resolveLayers(state);
-    const tier = resolveTier(definition, keys.size, layers);
+    const tier = resolveTier(definition, count, layers);
     return {
         definition,
         ...state,
         members,
-        naturalCount: keys.size,
-        count: keys.size,
+        naturalCount,
+        count,
         layers,
         tier,
         active: tier > 0,
@@ -175,10 +188,17 @@ export function benefitsFrom(
     }
     const active = evaluate(match, player, roster).filter((item) => item.active);
     const target = active.find((item) => item.definition.id === covenant);
-    if (!target) {
-        return false;
-    }
-    const context = { player, covenant, target, ...candidate };
+    return target !== undefined && receivesBenefit(match, player, candidate, target, active);
+}
+
+export function receivesBenefit(
+    match: MatchState,
+    player: PlayerIndex,
+    candidate: Candidate,
+    target: ActiveCovenant,
+    active: readonly ActiveCovenant[],
+): boolean {
+    const context = { player, covenant: target.definition.id, target, ...candidate };
     if (
         target.definition.benefits?.(match, context) ??
         qualifies(match, target.definition, context)

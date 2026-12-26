@@ -51,6 +51,7 @@ export interface CovenantBalance {
 }
 
 export interface LockedCovenant extends CovenantBalance {
+    readonly naturalCount: number;
     readonly count: number;
     readonly tier: number;
     readonly members: readonly ChessId[];
