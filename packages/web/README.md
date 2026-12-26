@@ -69,6 +69,8 @@ await exportMedia("/path/to/Stronghold-Protocol", "./site-media", "./assets");
 
 [沙盒本地资源](../../apps/sandbox/README.md#可选本地素材)按 `definitionId` 精确匹配。外部调用者自行托管规范化清单及资源。规范化 `manifest.json` 的 `units` 为 `{ [definitionId]: { front: SpineResource, back?: SpineResource } }`；各文件 URL 均相对于资源根。`SpineResource` 类型由 `arkbattle-web/spine` 导出。可选 `modelScale` 和 `modelScaleY` 分别表示整体尺寸因子和纵横比例，缺失时为 1；Sandbox 只从本地敌人索引中抽取这两个视觉字段，不提供敌人原始索引或战斗数据。
 
+清单的可选字段 `shadow` 指向本地脚影贴图。构建时从 `battle/sprite_shadow` 读取，加载后由 `SpineResources.shadowUrl` 提供地址。地面角色的影子跟随图形脚点，空中角色投影到下方地形，站在支撑物上的角色使用支撑面。缺少贴图时仍显示模型。
+
 外部应用可以把 Spine 渲染器交给棋盘舞台。
 
 ```ts

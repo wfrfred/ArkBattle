@@ -51,6 +51,7 @@ interface ActorEntry {
     baseY: number;
     previewStartedAtMs?: number;
     actor: SpineActor | null;
+    shadow?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
     retired: boolean;
 }
 
@@ -119,6 +120,8 @@ function mountSeed(key: string, attack: number): number {
 
 function retire(entry: ActorEntry): void {
     entry.retired = true;
+    entry.shadow?.removeFromParent();
+    entry.shadow?.material.dispose();
     entry.actor?.object.removeFromParent();
     entry.actor?.dispose();
 }
@@ -137,6 +140,8 @@ export class SpineUnitRenderer implements UnitRenderer {
     private readonly ready: Promise<void>;
     private resources: SpineResources | null = null;
     private runtime: SpineRuntime | null | undefined;
+    private shadowReady?: Promise<void>;
+    private shadow?: { texture: THREE.Texture; geometry: THREE.PlaneGeometry };
     private revision?: number;
     private disposed = false;
 
@@ -183,7 +188,11 @@ export class SpineUnitRenderer implements UnitRenderer {
                     models.add(views.back);
                 }
             }
-            await Promise.allSettled([...bindings, this.runtime.preload?.([...models])]);
+            await Promise.allSettled([
+                ...bindings,
+                this.shadowReady,
+                this.runtime.preload?.([...models]),
+            ]);
         } catch {
             // A custom backend may still be able to create individual actors.
         }
@@ -314,14 +323,36 @@ export class SpineUnitRenderer implements UnitRenderer {
             entries.set(unit.key, entry);
         }
         entry.unit = unit;
-        entry.baseY =
-            unitVisualBaseY(unit, surfaceHeightAt(unit.position)) + supportLift(unit, supports);
+        const surfaceY = surfaceHeightAt(unit.position);
+        const lift = supportLift(unit, supports);
+        entry.baseY = unitVisualBaseY(unit, surfaceY) + lift;
         const actor = entry.actor;
         if (!actor) {
             return;
         }
         actor.setFacing(mirrored(unit));
-        actor.setOpacity(unitOpacity(unit));
+        const opacity = unitOpacity(unit);
+        actor.setOpacity(opacity);
+        const figure = unit.visualKind === "OPERATOR" || unit.visualKind === "ENEMY";
+        if (this.shadow) {
+            if (!entry.shadow) {
+                const material = new THREE.MeshBasicMaterial({
+                    map: this.shadow.texture,
+                    transparent: true,
+                    depthWrite: false,
+                });
+                entry.shadow = new THREE.Mesh(this.shadow.geometry, material);
+                entry.shadow.renderOrder = -2;
+                this.group.add(entry.shadow);
+            }
+            entry.shadow.visible = actor.object.visible;
+            entry.shadow.material.opacity = 0.5 * opacity;
+            entry.shadow.position.set(
+                unit.position[0],
+                surfaceY + lift + 0.012,
+                -unit.position[1] + (figure ? GRAPHIC.south : 0),
+            );
+        }
         if (unit.preview !== undefined || !unit.clip) {
             let localSeconds = 0;
             if (unit.preview !== undefined) {
@@ -338,7 +369,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                 this.departing.add(actor.object);
             }
             actor.object.position.copy(worldToThree(unit.position, entry.baseY));
-            if (unit.visualKind === "OPERATOR" || unit.visualKind === "ENEMY") {
+            if (figure) {
                 actor.object.position.y += GRAPHIC.up;
                 actor.object.position.z += GRAPHIC.south;
             } else {
@@ -423,6 +454,8 @@ export class SpineUnitRenderer implements UnitRenderer {
     dispose(): void {
         this.disposed = true;
         this.clearActors();
+        this.shadow?.geometry.dispose();
+        this.shadow?.texture.dispose();
         this.devices?.dispose();
         this.shell.dispose();
         this.runtime?.dispose();
@@ -444,8 +477,31 @@ export class SpineUnitRenderer implements UnitRenderer {
             }
             this.resources = resources;
             this.runtime = runtime;
+            if (resources.shadowUrl) {
+                this.shadowReady = this.loadShadow(resources.shadowUrl);
+            }
         } catch {
             this.runtime = null;
+        }
+    }
+
+    private async loadShadow(url: string): Promise<void> {
+        try {
+            const image = await new THREE.ImageLoader().loadAsync(url);
+            if (this.disposed) {
+                return;
+            }
+            const texture = new THREE.Texture(image);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.needsUpdate = true;
+            const geometry = new THREE.PlaneGeometry(
+                0.95,
+                (0.95 * 1.05 * image.height) / image.width,
+            );
+            geometry.rotateX(-Math.PI / 2);
+            this.shadow = { texture, geometry };
+        } catch {
+            // A missing ground sprite must not disable Spine bodies.
         }
     }
 

@@ -75,6 +75,7 @@ export interface SpineUnitResources {
 }
 
 export interface SpineResources {
+    readonly shadowUrl?: string;
     resolve(definitionId: string): SpineUnitResources | undefined;
 }
 
@@ -436,7 +437,8 @@ export async function loadSpineResources(
                 ...(url && { loadBinding: bindingLoader(url, fetcher) }),
             });
         }
-        return { resolve: (id) => units.get(id) };
+        const shadowUrl = resourceUrl(base, manifest?.shadow);
+        return { ...(shadowUrl && { shadowUrl }), resolve: (id) => units.get(id) };
     } catch {
         return emptyResources;
     }

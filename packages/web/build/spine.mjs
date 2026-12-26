@@ -274,10 +274,13 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false, bindin
         }
     }
     attachMounts(units, readJson(fileWithin(root, "local/fx/index.json")));
+    const shadow = asset(root, record(source.ui)["battle/sprite_shadow"], ".png", ["ui/battle"]);
+    if (shadow) files.set(shadow.url, shadow);
     return {
         bindings: attachBindings(units, bindingsRoot),
         artwork: includeArtwork ? artwork(source, localGroups, root, files) : undefined,
         manifest: {
+            ...(shadow && { shadow: shadow.url }),
             units: Object.fromEntries(units),
         },
         files,

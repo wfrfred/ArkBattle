@@ -509,3 +509,34 @@ test("planned actors idle while paused and become unpickable ghosts without adva
     assert.equal(renderer.pickUnit(ray(1)), plan.key);
     renderer.dispose();
 });
+
+test("Spine shadows follow the surface and actor opacity and retire with the body", async (t) => {
+    const image = { width: 507, height: 162 };
+    t.mock.method(THREE.ImageLoader.prototype, "loadAsync", async () => image);
+    const renderer = new SpineUnitRenderer({
+        resourceBaseUrl: "unused",
+        loadRuntime: fakeRuntime,
+        loadResources: async () => ({
+            shadowUrl: "shadow.png",
+            resolve: id => id === "model" ? { front: resource } : undefined,
+        }),
+    });
+    await renderer.preload([{ definitionId: "model" }]);
+    const units = [
+        unit("air", "model", { layer: "AIR", role: "ENEMY", position: [2, 3] }),
+        unit("preview", "model", { preview: "GHOST", supported: true }),
+        unit("fallback", "missing"),
+    ];
+    const shadows = () => renderer.group.children.filter(child => child.material?.map?.image === image);
+    renderer.sync(units, () => 0.42, 0);
+    await flush();
+    renderer.sync(units, () => 0.42, 0);
+    assert.equal(shadows().length, 2);
+    const [air, preview] = shadows();
+    assert.deepEqual(air.position.toArray(), [2, 0.432, -2.8]);
+    assert.equal(preview.position.y, 0.42 + 0.465 + 0.012);
+    assert.ok(preview.material.opacity < air.material.opacity);
+    frame(renderer, []);
+    assert.equal(shadows().length, 0);
+    renderer.dispose();
+});
