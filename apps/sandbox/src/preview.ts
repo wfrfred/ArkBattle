@@ -18,6 +18,7 @@ function previewUnit(
     position: WorldCoord,
     preview: "PLAN" | "GHOST",
     content: ContentPresentation,
+    clip?: UnitView["clip"],
 ): UnitView {
     return {
         key,
@@ -25,6 +26,7 @@ function previewUnit(
         definitionId: definition.id,
         label,
         preview,
+        ...(clip && { clip }),
         ...projectUnitAppearance(definition, content),
         side: hasSideDefinition(definition) ? definition.side.value : "NEUTRAL",
         occupancySlot: definition.occupancy?.slot ?? null,
@@ -98,14 +100,15 @@ export function previewScene(
         moving: Placement | null;
     } | null,
     content: ContentPresentation,
-    bench?: {
+    preparation?: {
         tiles: readonly TileCoord[];
         cards: Bench;
         dragging: Placement["cardRef"] | null;
         enemies: readonly UnitView[];
+        clip: (key: string) => UnitView["clip"];
     },
 ): BoardScene {
-    if (formation.length === 0 && ghost === null && !bench) {
+    if (formation.length === 0 && ghost === null && !preparation) {
         return scene;
     }
 
@@ -117,9 +120,10 @@ export function previewScene(
         const { id, cardRef, tile, direction } = placement;
         const card = cardRef.get(battle);
         if (card !== undefined) {
+            const key = placementKey(placement);
             units.push(
                 previewUnit(
-                    placementKey(placement),
+                    key,
                     card.unitDefinition,
                     labels(id),
                     direction,
@@ -127,16 +131,17 @@ export function previewScene(
                     tile,
                     "PLAN",
                     content,
+                    preparation?.clip(key),
                 ),
             );
         }
     }
 
-    if (bench) {
-        units.push(...bench.enemies);
-        for (const [index, tile] of bench.tiles.entries()) {
-            const entry = bench.cards[index];
-            if (!entry || entry.ref === bench.dragging) {
+    if (preparation) {
+        units.push(...preparation.enemies);
+        for (const [index, tile] of preparation.tiles.entries()) {
+            const entry = preparation.cards[index];
+            if (!entry || entry.ref === preparation.dragging) {
                 continue;
             }
             const card = entry.ref.get(battle);
@@ -151,6 +156,7 @@ export function previewScene(
                         tile,
                         "PLAN",
                         content,
+                        preparation.clip(entry.unitDefId),
                     ),
                 );
             }

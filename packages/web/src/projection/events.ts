@@ -79,10 +79,10 @@ export function startAction(
     effects?.start(start, mode, context);
 }
 
-function eventIndex(battle: BattleState) {
+function eventIndex(battle: BattleState, events: BattleState["events"]) {
     const removed = new Map<Ref<Unit>, Unit>();
     const ended = new Map<Ref<Projectile>, Projectile>();
-    for (const event of battle.events) {
+    for (const event of events) {
         if (event.type === "UNIT_REMOVED") {
             removed.set(unitRef(event.unit), event.unit);
         }
@@ -98,6 +98,7 @@ function eventIndex(battle: BattleState) {
 
 export function projectEvents(
     battle: BattleState,
+    events: BattleState["events"],
     view: BoardPresentation,
     previous: BoardSnapshot,
     tracks: Map<string, UnitPlayback>,
@@ -105,7 +106,7 @@ export function projectEvents(
     content?: ContentPresentation,
     effects?: EffectProjection,
 ): void {
-    const { unit, projectile } = eventIndex(battle);
+    const { unit, projectile } = eventIndex(battle, events);
     const prior = new Map(previous.units.map((u) => [u.key, u]));
     const active = new Set(previous.units.filter((u) => u.skill?.activation).map((u) => u.key));
     const supports = new Set(
@@ -154,7 +155,7 @@ export function projectEvents(
             });
         },
     };
-    for (const event of battle.events) {
+    for (const event of events) {
         switch (event.type) {
             case "UNIT_ENTERED": {
                 if (track(event.unit) && cardForUnit(battle, event.unit)) {

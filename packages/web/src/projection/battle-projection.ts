@@ -134,6 +134,7 @@ export class BattleProjection {
     private readonly hudStarts = new WeakMap<Ref<Unit>, number>();
     private readonly tracks = new Map<string, UnitPlayback>();
     private readonly effects: EffectProjection | undefined;
+    private eventCount = 0;
 
     constructor(
         initial: BattleState,
@@ -159,21 +160,26 @@ export class BattleProjection {
         }
         this.tracks.clear();
         this.effects?.reset();
+        this.eventCount = state.events.length;
         const snapshot = this.snapshot(state);
         const time = state.tick / TICKS_PER_SECOND;
         this.view.reset(snapshot, time);
-        this.project(state, time, true);
+        this.project(state, time);
     }
 
     ingest(state: BattleState): void {
         const tick = this.view.snapshot.tick;
-        if (state.tick === tick) {
+        const sameTick = state.tick === tick;
+        if (sameTick && state.events.length <= this.eventCount) {
             return;
         }
-        if (state.tick !== tick + 1) {
+        if (!sameTick && state.tick !== tick + 1) {
             throw new RangeError("Use reset to move across nonconsecutive battle ticks");
         }
-        for (const event of state.events) {
+        // Opening deployments append events before the first simulation step.
+        const events = sameTick ? state.events.slice(this.eventCount) : state.events;
+        this.eventCount = state.events.length;
+        for (const event of events) {
             if (event.type !== "UNIT_ENTERED") {
                 continue;
             }
@@ -186,14 +192,13 @@ export class BattleProjection {
         }
         const previous = this.view.snapshot;
         this.view.begin(this.snapshot(state), state.tick / TICKS_PER_SECOND);
-        this.project(state, tick / TICKS_PER_SECOND, false, previous);
+        this.project(state, tick / TICKS_PER_SECOND, { previous, events });
     }
 
     private project(
         battle: BattleState,
         time: number,
-        restoring: boolean,
-        previous?: BoardSnapshot,
+        update?: { previous: BoardSnapshot; events: BattleState["events"] },
     ): void {
         const units = new Map(all(battle).map((unit) => [unitKeyForId(unit.ref.id), unit]));
         const visible = new Map(
@@ -211,15 +216,24 @@ export class BattleProjection {
             }
             const form = content?.modules?.get(snapshot.definitionId);
             const track = this.bind(unit, snapshot, time);
-            if ((track || this.effects) && restoring && hasAction(unit)) {
+            if (!update && (track || this.effects) && hasAction(unit)) {
                 restoreAction(battle, unit, track, snapshot, form, this.effects);
             }
         };
         for (const key of visible.keys()) {
             ensure(key);
         }
-        if (previous) {
-            projectEvents(battle, this.view, previous, this.tracks, ensure, content, this.effects);
+        if (update) {
+            projectEvents(
+                battle,
+                update.events,
+                this.view,
+                update.previous,
+                this.tracks,
+                ensure,
+                content,
+                this.effects,
+            );
         }
         if (this.effects) {
             for (const [key, snapshot] of visible) {

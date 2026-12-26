@@ -68,6 +68,33 @@ function deploy(runner, tilePosition) {
     });
 }
 
+test("recruitment and new placements land once per piece, including separate copies of a summon", async t => {
+    const { Landings } = await loadSandbox("board/landings.ts");
+    const { placementKey } = await loadSandbox("formation.ts");
+    let now = 0;
+    t.mock.method(performance, "now", () => now);
+    const landings = new Landings();
+    const roberta = "char_484_robrta";
+    const squad = [{ id: roberta }];
+    landings.sync(squad, [], resolveAnimation);
+    assert.equal(landings.sample(roberta, now).name, "deploy-null-null");
+    now = 500;
+    const expanded = [...squad, { id: gravel }];
+    landings.sync(expanded, [], resolveAnimation);
+    assert.equal(landings.sample(roberta, now).localSeconds, 0.5);
+
+    now = 1500;
+    const owner = { id: roberta, tile: [1, 1], direction: "UP" };
+    const first = { id: "token_10018_robrta_mach", tile: [1, 2], direction: "UP" };
+    const second = { ...first, tile: [2, 2] };
+    landings.sync(expanded, [owner, first], resolveAnimation);
+    assert.equal(landings.sample(gravel, now), undefined);
+    now = 2700;
+    landings.sync(expanded, [owner, { ...first, direction: "RIGHT" }, second], resolveAnimation);
+    assert.equal(landings.sample(placementKey(first), now), undefined);
+    assert.equal(landings.sample(placementKey(second), now).name, "deploy-UP-null");
+});
+
 test("deployment samples the equipped slot from tick zero and seek restores the settled pose", async () => {
     const { catalog } = await loadSandbox("operators.ts");
     const mudrock = catalog.find((operator) => operator.id === "char_311_mudrok").initial;

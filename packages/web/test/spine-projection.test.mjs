@@ -107,6 +107,26 @@ test("only the card deployment plays Start, sampled within the completed step", 
     check(clipOf(run.frame(), ref), "Idle", true);
 });
 
+test("opening deployments play once per entry at tick zero while seeking restores the pose", () => {
+    const ignition = resolveEyjafjalla({ ...profile, skillIndex: 1 }, tables);
+    const { initial, state, ref } = deployOperator(eyjafjalla, ignition, [1, 1]);
+    const board = new BoardPresentation();
+    const projection = new BattleProjection(initial, board, {
+        resolveAnimation: id => ({ binding: operators[id], duration: () => 1 }),
+        resolveEffects: () => ({ start: { prefab: "landing" } }),
+    });
+    projection.ingest(state);
+    check(clipOf(board.frame(1), ref), "Start", false, 0);
+    const next = placeOperator(state, eyjafjalla.create(ignition), [2, 1]).state;
+    projection.ingest(next);
+    assert.deepEqual(board.frame(1).bursts.map(b => b.position), [[1, 1], [2, 1]]);
+    projection.ingest(step(next, []));
+    check(clipOf(board.frame(1), ref), "Start", false, 1 / 30);
+    projection.reset(state);
+    projection.ingest(state);
+    check(clipOf(board.frame(1), ref), "Idle", true);
+});
+
 test("a newly spawned enemy walks but does not walk while being pushed", async () => {
     const run = await watch(spawnEnemy(battle(), "enemy_1007_slime", "WALK"));
     run.tick();

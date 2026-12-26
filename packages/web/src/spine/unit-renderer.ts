@@ -353,7 +353,7 @@ export class SpineUnitRenderer implements UnitRenderer {
                 -unit.position[1] + (figure ? GRAPHIC.south : 0),
             );
         }
-        if (unit.preview !== undefined || !unit.clip) {
+        if (!unit.clip) {
             let localSeconds = 0;
             if (unit.preview !== undefined) {
                 const now = performance.now();

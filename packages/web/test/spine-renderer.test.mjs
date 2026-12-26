@@ -472,7 +472,7 @@ test("Spine follows absolute samples across seeks and retains tactical picking a
     renderer.dispose();
 });
 
-test("planned actors idle while paused and become unpickable ghosts without advancing battle", async t => {
+test("planned actors sample landings, then idle on UI time and become unpickable ghosts", async t => {
     let now = 1000;
     t.mock.method(performance, "now", () => now);
     const runtime = fakeRuntime();
@@ -484,27 +484,27 @@ test("planned actors idle while paused and become unpickable ghosts without adva
     await flush();
     const battle = unit();
     const plan = unit("plan:model", "model", {
-        preview: "PLAN", clip: sample("attack", 0.25), position: [1, 0], tile: [1, 0], draggable: true,
+        preview: "PLAN", clip: sample("Start", 0.25), position: [1, 0], tile: [1, 0], draggable: true,
     });
     frame(renderer, [battle, plan], 0);
     await flush();
     frame(renderer, [battle, plan], 0);
     assert.equal(renderer.pickUnit(ray(1)), plan.key);
 
-    const ghost = { ...plan, preview: "GHOST", position: [2, 0], tile: [2, 0], draggable: false };
+    const ghost = { ...plan, clip: undefined, preview: "GHOST", position: [2, 0], tile: [2, 0], draggable: false };
     now += 50;
     frame(renderer, [battle, ghost], 0);
     const [fighter, preview] = runtime.actors;
     assert.equal(runtime.actors.length, 2);
     assert.deepEqual(fighter.log, [battle.clip, battle.clip]);
-    assert.deepEqual(preview.log, [sample("idle", 0, true), sample("idle", 0.05, true)]);
+    assert.deepEqual(preview.log, [plan.clip, sample("idle", 0, true)]);
     assert.ok(preview.opacity > 0 && preview.opacity < 1);
     assert.equal(renderer.pickUnit(ray(1)), null);
     assert.equal(renderer.pickUnit(ray(2)), null);
 
     now += 25;
-    frame(renderer, [battle, plan], 1);
-    assert.deepEqual(preview.log.at(-1), sample("idle", 0.075, true));
+    frame(renderer, [battle, { ...plan, clip: undefined }], 1);
+    assert.deepEqual(preview.log.at(-1), sample("idle", 0.025, true));
     assert.equal(preview.opacity, 1);
     assert.equal(renderer.pickUnit(ray(1)), plan.key);
     renderer.dispose();

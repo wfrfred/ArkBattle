@@ -57,6 +57,7 @@ import { previewEnemies, previewScene } from "./preview.js";
 import type { SandboxSurface } from "./board/surface.js";
 import { arrangeBench, benchKey, type Bench, type BenchReturn } from "./bench.js";
 import { preparationArea } from "./board/area.js";
+import { Landings } from "./board/landings.js";
 import { routeTiles } from "./waves.js";
 
 function manualSkillRequests(battle: BattleState): Command[] {
@@ -140,6 +141,7 @@ export class SandboxController {
     private started = false;
     private layout: ReturnType<typeof planFormation> | null = null;
     private reserves: Bench = [];
+    private landings = new Landings();
     private enemies: ReturnType<typeof previewEnemies> = [];
     private routes: readonly (readonly TileCoord[])[] = [];
     private groundRoutes: readonly (readonly TileCoord[])[] = [];
@@ -328,6 +330,13 @@ export class SandboxController {
             effectRenderer?.preload({ unitIds, equippedSkills, terrains }),
             unitRenderer?.preload(units),
         ]);
+        if (unitRenderer && this.planning()) {
+            this.landings.sync(
+                squad,
+                this.placements(),
+                unitRenderer.resolveAnimation.bind(unitRenderer),
+            );
+        }
         this.loading = pending;
         void pending.then(() => {
             if (this.loading === pending) {
@@ -442,6 +451,7 @@ export class SandboxController {
                               tiles: preparationArea(this.scenario.plan).hand,
                               enemies: this.enemies,
                               cards: this.reserves,
+                              clip: (key) => this.landings.sample(key, now),
                               dragging: drag && !drag.moving ? drag.cardRef : null,
                           }
                         : undefined,
@@ -464,6 +474,7 @@ export class SandboxController {
             window.cancelAnimationFrame(this.rafId);
             this.loading = null;
             this.renderers = {};
+            this.landings = new Landings();
             stage.dispose();
             this.stage = null;
         };
@@ -552,7 +563,9 @@ export class SandboxController {
                     this.placements(),
                 );
                 this.runner.reset(initial);
-                this.resetProjection(initial);
+                this.lastRevision = this.runner.timelineRevision();
+                this.projection.ingest(initial);
+                this.landings = new Landings();
             } catch (error) {
                 this.issue = error instanceof Error ? error.message : String(error);
                 this.emitUi();
@@ -613,6 +626,9 @@ export class SandboxController {
             scenario.plan.map.id === this.scenario.plan.map.id &&
             !this.scenario.options.manual;
         let previous = keep ? this.placements() : null;
+        if (!keep) {
+            this.landings = new Landings();
+        }
         if (previous) {
             const dy = initial.battlefield.map.rows - this.currentState().battlefield.map.rows;
             if (dy !== 0) {
