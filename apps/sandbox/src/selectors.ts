@@ -1,4 +1,6 @@
 import { playerDeployment } from "./data.js";
+import { availableSummons } from "./formation.js";
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
 import * as deck from "arkbattle/core/battle/deployment/deck/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
@@ -97,6 +99,7 @@ export interface UiSnapshot {
     readonly dp: number;
     readonly dpMax: number;
     readonly slotsRemaining: number | null;
+    readonly slotsUsed: number;
     readonly slotsLimit: number | null;
     readonly lpBalance: number;
     readonly lpTemporary: number;
@@ -124,30 +127,36 @@ export function selectUiSnapshot(
     selectedUnitKey: string | null,
     draggingCardRef: Ref<Card> | null,
     pendingPickerLabel: string | null,
+    planned?: BattleState,
 ): UiSnapshot {
     const battle = runner.currentState();
     const account = playerDeployment(battle);
     const { dp } = account.get(battle)!;
     const dpMax = deployment.dp.resolveMax(dp);
-    const slotsLimit = deployment.slot.resolveLimit(battle, account);
-    const slotsRemaining = deployment.slot.remaining(battle, account);
+    const layout = planned ?? battle;
+    const slotsLimit = deployment.slot.resolveLimit(layout, account);
+    const slotsRemaining = deployment.slot.remaining(layout, account);
 
     const hand: DeckCardSummary[] = [];
-    for (const card of deck.ordered(battle, account)) {
-        if (!cards.isInHand(battle, card)) {
+    for (const initial of deck.ordered(battle, account)) {
+        const summon = planned && initial.owner?.type === "CARD";
+        const current = summon ? planned : battle;
+        const card = summon ? cards.ref(initial).get(current)! : initial;
+        const stock = summon ? availableSummons(current, card) : card.supply.stock;
+        if (summon ? stock === 0 : !cards.isInHand(current, card)) {
             continue;
         }
 
-        const cost = cards.dp.resolveCost(battle, card);
+        const cost = cards.dp.resolveCost(current, card);
         hand.push({
             ref: cards.ref(card),
             unitDefId: card.unitDefinition.id,
             label: scenario.resolveLabel(card.unitDefinition.id),
             cost,
-            stock: card.supply.stock,
+            stock,
             stockSufficient: card.supply.stock >= card.definition.supply.consumption,
-            cooldownSeconds: card.supply.cooldown / TICKS_PER_SECOND,
-            ready: cards.supply.isReady(card),
+            cooldownSeconds: summon ? 0 : card.supply.cooldown / TICKS_PER_SECOND,
+            ready: summon || cards.supply.isReady(card),
             affordable: deployment.dp.canPay(dp, cost),
         });
     }
@@ -242,6 +251,7 @@ export function selectUiSnapshot(
         dp: dp.balance,
         dpMax,
         slotsRemaining,
+        slotsUsed: account.get(layout)!.slot.used,
         slotsLimit,
         lpBalance: battle.lifePoints.balance,
         lpTemporary: battle.lifePoints.temporary,

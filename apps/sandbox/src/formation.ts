@@ -1,6 +1,8 @@
 import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
+import { Vec2 } from "arkbattle/core/common/vector.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import { replace } from "arkbattle/core/battle/deployment/deck/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import { Direction, DIRECTIONS } from "arkbattle/core/geometry/direction.js";
 import type { blocker } from "arkbattle/core/unit/capability/blocking/index.js";
@@ -15,6 +17,10 @@ export interface Placement {
 
 export type Formation = readonly Placement[];
 
+export function placementKey({ id, tile }: Placement): string {
+    return `plan:${id}:${tile[0]},${tile[1]}`;
+}
+
 interface PlacementOption {
     readonly tile: TileCoord;
     readonly directions: readonly (FacingDirection | null)[];
@@ -22,6 +28,31 @@ interface PlacementOption {
 
 export function findCard(state: BattleState, deployment: Ref<Deployment>, id: string) {
     return cards.all(state, deployment).find((card) => card.unitDefinition.id === id);
+}
+
+export function availableSummons(state: BattleState, card: cards.Card): number {
+    if (
+        card.owner?.type !== "CARD" ||
+        cards.resolveDeployment(card) !== cards.standardDeployment ||
+        !cards.isInHand(state, card)
+    ) {
+        return 0;
+    }
+    const limit = cards.supply.resolveActiveLimit(card);
+    return limit === null
+        ? card.supply.stock
+        : Math.min(card.supply.stock, Math.max(0, limit - card.units.length));
+}
+
+function preparePlacement(state: BattleState, card: cards.Card) {
+    if (card.owner?.type !== "CARD") {
+        return state;
+    }
+    if (!availableSummons(state, card)) {
+        return null;
+    }
+    // Multiple opening placements share stock, but do not wait for one another's cooldown.
+    return cards.supply.isReady(card) ? state : replace(state, cards.supply.setCooldown(card, 0));
 }
 
 function requestFor(card: cards.Card, tilePosition: TileCoord, direction: FacingDirection | null) {
@@ -37,32 +68,39 @@ function requestFor(card: cards.Card, tilePosition: TileCoord, direction: Facing
     };
 }
 
-function applyFormation(
+function place(state: BattleState, card: cards.Card, { tile, direction }: Placement) {
+    const prepared = preparePlacement(state, card);
+    if (!prepared) {
+        return state;
+    }
+    const next = cards.deploy(prepared, requestFor(card, tile, direction));
+    return next === prepared ? state : next;
+}
+
+export function planFormation(
     initial: BattleState,
     deployment: Ref<Deployment>,
     formation: Formation,
-    strict: boolean,
+    strict = false,
 ) {
     let state = initial;
-    const retained: Placement[] = [];
-    const ordered = [...formation].sort(({ tile: a }, { tile: b }) => a[0] - b[0] || b[1] - a[1]);
+    const placements: Placement[] = [];
+    const phase = (entry: Placement) => Number(entry.cardRef.get(initial)?.owner?.type === "CARD");
+    const ordered = [...formation].sort(
+        (a, b) => phase(a) - phase(b) || a.tile[0] - b.tile[0] || b.tile[1] - a.tile[1],
+    );
     for (const placement of ordered) {
-        const { id, tile, direction } = placement;
+        const { id, tile } = placement;
         const card = placement.cardRef.get(state);
-        const next =
-            card?.deployment === deployment
-                ? cards.deploy(state, requestFor(card, tile, direction))
-                : state;
-        if (next === state) {
-            if (strict) {
-                throw new Error(`无法在格子（${tile.join(", ")}）部署干员 ${id}`);
-            }
-            continue;
+        const next = card?.deployment === deployment ? place(state, card, placement) : state;
+        if (next !== state) {
+            placements.push(placement);
+            state = next;
+        } else if (strict) {
+            throw new Error(`无法在格子（${tile.join(", ")}）部署 ${id}`);
         }
-        state = next;
-        retained.push(placement);
     }
-    return { state, retained };
+    return { state, placements };
 }
 
 export function deployFormation(
@@ -70,15 +108,7 @@ export function deployFormation(
     deployment: Ref<Deployment>,
     formation: Formation,
 ): BattleState {
-    return applyFormation(initial, deployment, formation, true).state;
-}
-
-export function retainFormation(
-    initial: BattleState,
-    deployment: Ref<Deployment>,
-    formation: Formation,
-): Formation {
-    return applyFormation(initial, deployment, formation, false).retained;
+    return planFormation(initial, deployment, formation, true).state;
 }
 
 const choices = [null, ...DIRECTIONS];
@@ -109,11 +139,32 @@ export function placementOptions(
     deployment: Ref<Deployment>,
     formation: Formation,
     cardRef: Ref<cards.Card>,
+    moving: Placement | null,
 ): readonly PlacementOption[] {
-    const others = formation.filter((placement) => placement.cardRef !== cardRef);
-    const state = deployFormation(initial, deployment, others);
+    const others = formation.filter((placement) => placement !== moving);
+    const { state } = planFormation(initial, deployment, others);
     const card = cardRef.get(state);
-    return card?.deployment === deployment ? optionsFor(state, card) : [];
+    if (card?.deployment !== deployment) {
+        return [];
+    }
+    const prepared = preparePlacement(state, card);
+    if (!prepared) {
+        return [];
+    }
+    const options = optionsFor(prepared, card);
+    if (!moving || card.owner !== null) {
+        return options;
+    }
+
+    // Removing the owner from the trial layout also suppresses its summons.
+    const occupied = others.filter((entry) => {
+        const other = entry.cardRef.get(initial);
+        return (
+            other?.owner?.reference === cardRef &&
+            other.unitDefinition.occupancy.slot === card.unitDefinition.occupancy.slot
+        );
+    });
+    return options.filter(({ tile }) => !occupied.some((entry) => Vec2.equal(entry.tile, tile)));
 }
 
 function faceTarget({ tile, directions }: PlacementOption, target: TileCoord) {
@@ -163,7 +214,7 @@ export function autoFormation(
     squad: readonly string[],
     routes: readonly (readonly TileCoord[])[],
     columns = initial.battlefield.map.columns,
-): Formation {
+) {
     const lanes = routes.filter((route) => route.length).map((route) => ({ route, guards: 0 }));
     const formation: Placement[] = [];
     let state = initial;
@@ -191,5 +242,5 @@ export function autoFormation(
         }
     }
     // Squad order decides who gets a place. Opening effects run in board order.
-    return retainFormation(initial, deployment, formation);
+    return planFormation(initial, deployment, formation);
 }

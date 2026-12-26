@@ -46,7 +46,7 @@ test("scenarios share body assets and replace projections only on a scene change
     });
     const cardRef = controller.readUiSnapshot().deck.find(card => card.unitDefId === id).ref;
     const placement = { id, cardRef, tile, direction: "LEFT" };
-    const ghost = { definition: first.plan.squad[0].card.unitDefinition, direction: "LEFT" };
+    const ghost = { definition: first.plan.squad[0].card.unitDefinition, direction: "LEFT", moving: placement };
     for (const drag of [null, ghost]) {
         const preview = previewScene(
             scene,

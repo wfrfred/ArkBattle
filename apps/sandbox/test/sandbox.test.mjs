@@ -1133,7 +1133,7 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
             dragGhost: { tile: previewTile, label: machine.label, side: "ALLY", valid: true, worldPosition: null },
         }),
         state, [], scenario.resolveLabel,
-        { definition: machine.ref.get(state).unitDefinition, direction: "RIGHT" },
+        { definition: machine.ref.get(state).unitDefinition, direction: "RIGHT", moving: null },
         scenario.presentation,
     );
     assert.equal(preview.units.find((unit) => unit.preview === "GHOST").visualKind, "SUMMON");

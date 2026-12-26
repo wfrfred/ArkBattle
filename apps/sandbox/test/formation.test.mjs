@@ -55,10 +55,49 @@ test("opening deployment runs left to right, top to bottom and waives only DP", 
     }
 });
 
+test("devices can be arranged left of their owner and moved individually when the stack is empty", async () => {
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const owner = "char_484_robrta";
+    const machine = "token_10018_robrta_mach";
+    const scenario = await createSandboxScenario({
+        ...sandboxOptions, manual: false, mapId: "m03", squad: [owner],
+    });
+    const controller = new SandboxController(scenario, () => {});
+    const handlers = controller.buildInteractionHandlers();
+    const hand = id => controller.readUiSnapshot().deck.find(card => card.unitDefId === id);
+    const drop = x => {
+        handlers.onDrop([x, 0]);
+        handlers.onDirectionConfirm("RIGHT");
+    };
+    const place = (id, x) => {
+        controller.beginCardDrag(hand(id), 0, 0, 1);
+        drop(x);
+    };
+    place(owner, 7);
+    for (const x of [1, 2, 3]) place(machine, x);
+    assert.equal(hand(machine), undefined);
+    const middle = controller.placements().find(entry => entry.tile[0] === 2);
+    assert.ok(handlers.onUnitDragStart(formation.placementKey(middle)));
+    drop(4);
+    const opening = controller.currentState();
+    assert.equal(player(opening).get(opening).history.length, 0);
+    startPaused(controller);
+    const battle = controller.currentState();
+    assert.deepEqual(
+        player(battle).get(battle).history.map(({ unit }) => unit.get(battle).occupancy.tile),
+        [[7, 0], [1, 0], [3, 0], [4, 0]],
+    );
+    controller.reset();
+    controller.bench(owner);
+    assert.deepEqual(controller.placements(), []);
+    assert.equal(hand(machine), undefined);
+});
+
 test("dragging frees only the moving operator and reconfiguration drops invalid placements", () => {
     const first = { id: melantha, cardRef: cardRef(melantha), tile: [1, 1], direction: "LEFT" };
     const second = { id: mudrock, cardRef: cardRef(mudrock), tile: [1, 0], direction: "UP" };
-    const options = formation.placementOptions(initial, player(initial), [first, second], first.cardRef);
+    const options = formation.placementOptions(initial, player(initial), [first, second], first.cardRef, first);
     assert.ok(
         options.some(
             ({ tile: [x, y], directions }) => x === 1 && y === 1 && directions.includes("LEFT"),
@@ -71,7 +110,7 @@ test("dragging frees only the moving operator and reconfiguration drops invalid 
     const plan = [second, first, conflict, removed];
     assert.throws(() => formation.deployFormation(initial, player(initial), plan), /无法.*1, 1/);
     assert.equal(player(initial).get(initial).history.length, 0);
-    assert.deepEqual(formation.retainFormation(initial, player(initial), plan), [first, second]);
+    assert.deepEqual(formation.planFormation(initial, player(initial), plan).placements, [first, second]);
 });
 
 test("automatic blockers split between incoming lanes and face upstream", () => {
@@ -81,7 +120,7 @@ test("automatic blockers split between incoming lanes and face upstream", () => 
         [2, row],
     ]);
     const plan = formation.autoFormation(initial, player(initial), [melantha, mudrock], routes);
-    assert.deepEqual(plan, [
+    assert.deepEqual(plan.placements, [
         { id: mudrock, cardRef: cardRef(mudrock), tile: [1, 1], direction: "LEFT" },
         { id: melantha, cardRef: cardRef(melantha), tile: [1, 0], direction: "LEFT" },
     ]);

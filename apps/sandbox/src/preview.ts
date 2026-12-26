@@ -3,9 +3,10 @@ import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/
 import { hasSideDefinition } from "arkbattle/core/unit/capability/classification/index.js";
 import type { BoardScene, FacingDirection, TileCoord, UnitView, WorldCoord } from "arkbattle-web";
 import { projectUnitAppearance, type ContentPresentation } from "arkbattle-web/integration";
-import type { Formation } from "./formation.js";
+import { placementKey, type Formation, type Placement } from "./formation.js";
 
 function previewUnit(
+    key: string,
     definition: UnitDefinition,
     label: string,
     direction: FacingDirection | null,
@@ -15,7 +16,7 @@ function previewUnit(
     content: ContentPresentation,
 ): UnitView {
     return {
-        key: "plan:" + definition.id,
+        key,
         id: null,
         definitionId: definition.id,
         label,
@@ -45,7 +46,11 @@ export function previewScene(
     battle: BattleState,
     formation: Formation,
     labels: (id: string) => string,
-    ghost: { definition: UnitDefinition; direction: FacingDirection | null } | null,
+    ghost: {
+        definition: UnitDefinition;
+        direction: FacingDirection | null;
+        moving: Placement | null;
+    } | null,
     content: ContentPresentation,
 ): BoardScene {
     if (formation.length === 0 && ghost === null) {
@@ -53,14 +58,16 @@ export function previewScene(
     }
 
     const units = [...scene.units];
-    for (const { id, cardRef, tile, direction } of formation) {
-        if (id === ghost?.definition.id) {
+    for (const placement of formation) {
+        if (placement === ghost?.moving) {
             continue;
         }
+        const { id, cardRef, tile, direction } = placement;
         const card = cardRef.get(battle);
         if (card !== undefined) {
             units.push(
                 previewUnit(
+                    placementKey(placement),
                     card.unitDefinition,
                     labels(id),
                     direction,
@@ -79,6 +86,7 @@ export function previewScene(
         if (position !== null) {
             units.push(
                 previewUnit(
+                    "ghost:" + ghost.definition.id,
                     ghost.definition,
                     labels(ghost.definition.id),
                     ghost.direction,

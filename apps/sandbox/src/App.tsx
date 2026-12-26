@@ -87,12 +87,13 @@ export function App({ initial }: { initial: SandboxScenario }) {
     const manual = scenario.options.manual ?? false;
     const formation = controller.placements();
     const squad = scenario.plan.squad;
-    const listed = preview
-        ? squad.flatMap((entry) => {
-              const card = view.deck.find((item) => item.unitDefId === entry.id);
-              return card ? [card] : [];
-          })
-        : view.deck;
+    const listed =
+        preview && manual
+            ? squad.flatMap((entry) => {
+                  const card = view.deck.find((item) => item.unitDefId === entry.id);
+                  return card ? [card] : [];
+              })
+            : view.deck;
 
     function openSetup(page: SetupPage) {
         setSetup({ page, resume: !view.paused });
@@ -138,7 +139,7 @@ export function App({ initial }: { initial: SandboxScenario }) {
                         {!manual && (
                             <>
                                 <span class="ark-placed">
-                                    已上阵 {formation.length} / {view.slotsLimit ?? "∞"}
+                                    部署位 {view.slotsUsed} / {view.slotsLimit ?? "∞"}
                                 </span>
                                 <button
                                     class="ark-btn"
@@ -461,7 +462,7 @@ export function App({ initial }: { initial: SandboxScenario }) {
                             <span>
                                 {manual
                                     ? "开战后拖动手牌部署"
-                                    : "拖动换位 · 点选转向 · 拖回编队取消上阵"}
+                                    : "拖动上阵或放置装置 · 点选转向 · 拖回编队移除"}
                             </span>
                         </div>
                     )}
@@ -471,9 +472,7 @@ export function App({ initial }: { initial: SandboxScenario }) {
                                 key={card.ref}
                                 card={card}
                                 entry={squad.find((item) => item.id === card.unitDefId)}
-                                order={
-                                    formation.findIndex((item) => item.id === card.unitDefId) + 1
-                                }
+                                order={formation.findIndex((item) => item.cardRef === card.ref) + 1}
                                 manual={manual}
                                 active={view.draggingCardRef === card.ref}
                                 controller={controller}
@@ -503,7 +502,7 @@ export function HandCard({
 }) {
     return (
         <div
-            class={`ark-card${active ? " ark-card-dragging" : ""}${order ? " is-placed" : ""}`}
+            class={`ark-card${active ? " ark-card-dragging" : ""}${order && entry ? " is-placed" : ""}`}
             title={card.label}
             onPointerDown={(event) => {
                 if (event.button !== 0) {
@@ -515,9 +514,15 @@ export function HandCard({
         >
             {entry && <Artwork kind="portrait" id={card.unitDefId} elite={entry.selection.elite} />}
             <div class="ark-card-number">
-                {manual ? `${card.cost} 费` : order ? String(order).padStart(2, "0") : "候补"}
+                {manual
+                    ? `${card.cost} 费`
+                    : !entry
+                      ? `可放 ×${card.stock}`
+                      : order
+                        ? String(order).padStart(2, "0")
+                        : "候补"}
             </div>
-            {order > 0 && (
+            {entry && order > 0 && (
                 <button
                     aria-label={`取消上阵 ${card.label}`}
                     class="ark-bench"

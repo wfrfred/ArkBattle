@@ -48,7 +48,9 @@ import {
     findCard,
     deployFormation,
     placementOptions,
-    retainFormation,
+    placementKey,
+    planFormation,
+    type Placement,
     type Formation,
 } from "./formation.js";
 import { previewScene } from "./preview.js";
@@ -78,6 +80,7 @@ interface SandboxRenderers {
 
 interface DraggingCardState {
     readonly origin: "DECK" | "BOARD";
+    readonly moving: Placement | null;
     readonly planOptions: ReturnType<typeof placementOptions> | null;
     readonly cardRef: Ref<Card>;
     readonly label: string;
@@ -87,6 +90,7 @@ interface DraggingCardState {
 }
 
 interface PendingDirectionState {
+    readonly moving: Placement | null;
     readonly cardRef: Ref<Card>;
     readonly picker: DirectionPickerOverlay;
 }
@@ -132,7 +136,7 @@ export class SandboxController {
     private draggingCard: DraggingCardState | null = null;
     private pendingDirection: PendingDirectionState | null = null;
     private started = false;
-    private formation: Formation = [];
+    private layout: ReturnType<typeof planFormation> | null = null;
     private routes: readonly (readonly TileCoord[])[] = [];
     private groundRoutes: readonly (readonly TileCoord[])[] = [];
     private issue = "";
@@ -147,7 +151,7 @@ export class SandboxController {
         this.runner.setPaused(true);
         this.projection = this.createProjection(this.runner.currentState(), scenario);
         this.lastRevision = this.runner.timelineRevision();
-        this.prepareBoard(false);
+        this.prepareBoard(null);
     }
 
     private createProjection(initial: BattleState, scenario: SandboxScenario): BattleProjection {
@@ -161,7 +165,7 @@ export class SandboxController {
         });
     }
 
-    private prepareBoard(keep: boolean): void {
+    private prepareBoard(previous: Formation | null): void {
         const battle = this.currentState();
         const { rows, routes } = this.scenario.plan;
         const paths = new Map<string, readonly TileCoord[]>();
@@ -179,22 +183,22 @@ export class SandboxController {
         this.groundRoutes = [...ground.values()];
         this.issue = "";
         if (this.scenario.options.manual) {
-            this.formation = [];
-        } else if (keep) {
+            this.layout = null;
+        } else if (previous) {
             const account = playerDeployment(battle);
-            const rebound = this.formation.flatMap((placement) => {
+            const rebound = previous.flatMap((placement) => {
                 const card = findCard(battle, account, placement.id);
                 return card ? [{ ...placement, cardRef: cards.ref(card) }] : [];
             });
-            const retained = retainFormation(battle, account, rebound);
-            this.formation =
-                this.formation.length > 0 && retained.length === 0 ? this.arrange() : retained;
+            const layout = planFormation(battle, account, rebound);
+            this.layout =
+                previous.length > 0 && layout.placements.length === 0 ? this.arrange() : layout;
         } else {
-            this.formation = this.arrange();
+            this.layout = this.arrange();
         }
     }
 
-    private arrange(): Formation {
+    private arrange() {
         const battle = this.currentState();
         const { columns } = battle.battlefield.map;
         return autoFormation(
@@ -211,7 +215,7 @@ export class SandboxController {
     }
 
     placements(): Formation {
-        return this.formation;
+        return this.layout?.placements ?? [];
     }
 
     message(): string {
@@ -221,7 +225,7 @@ export class SandboxController {
     autoArrange(): void {
         if (this.planning()) {
             this.clearPlacement();
-            this.formation = this.arrange();
+            this.layout = this.arrange();
             this.issue = "";
             this.preload();
             this.emitUi();
@@ -229,13 +233,20 @@ export class SandboxController {
     }
 
     bench(id: string): void {
-        if (this.planning()) {
-            this.clearPlacement();
-            this.formation = this.formation.filter((entry) => entry.id !== id);
-            this.issue = "";
-            this.preload();
-            this.emitUi();
+        const placement = this.placements().find((entry) => entry.id === id);
+        if (this.planning() && placement) {
+            this.removePlacement(placement);
         }
+    }
+
+    private removePlacement(placement: Placement): void {
+        this.clearPlacement();
+        const battle = this.currentState();
+        const remaining = this.placements().filter((entry) => entry !== placement);
+        this.layout = planFormation(battle, playerDeployment(battle), remaining);
+        this.issue = "";
+        this.preload();
+        this.emitUi();
     }
 
     currentState(): BattleState {
@@ -264,7 +275,7 @@ export class SandboxController {
         const units: SpinePreload[] = [...snapshot.units];
         const equippedSkills = new Map<string, string>();
         for (const operator of squad) {
-            const placement = this.formation.find((entry) => entry.id === operator.id);
+            const placement = this.placements().find((entry) => entry.id === operator.id);
             if (!placement && !this.scenario.options.manual) {
                 continue;
             }
@@ -316,6 +327,7 @@ export class SandboxController {
             this.selectedUnitKey,
             this.draggingCard?.cardRef ?? null,
             this.pendingDirection?.picker.label ?? null,
+            this.planning() ? this.layout?.state : undefined,
         );
     }
 
@@ -357,20 +369,18 @@ export class SandboxController {
 
             const currState = this.runner.currentState();
             const scene = this.presentation.frame(alpha, this.buildOverlay(currState));
-            const ref = this.draggingCard?.cardRef ?? this.pendingDirection?.cardRef;
-            const definition = ref?.get(currState)?.unitDefinition;
-            const formation = this.planning() ? this.formation : [];
+            const drag = this.draggingCard ?? this.pendingDirection;
+            const definition = drag?.cardRef.get(currState)?.unitDefinition;
+            const formation = this.planning() ? this.placements() : [];
             const direction =
-                this.pendingDirection?.picker.direction ??
-                formation.find((entry) => entry.cardRef === ref)?.direction ??
-                "RIGHT";
+                this.pendingDirection?.picker.direction ?? drag?.moving?.direction ?? "RIGHT";
             stage.render(
                 previewScene(
                     scene,
                     currState,
                     formation,
                     this.scenario.resolveLabel,
-                    definition ? { definition, direction } : null,
+                    definition ? { definition, direction, moving: drag.moving } : null,
                     this.scenario.presentation,
                 ),
             );
@@ -402,29 +412,38 @@ export class SandboxController {
         clientY: number,
         pointerId: number,
     ): void {
-        if (this.startDrag(card, "DECK")) {
+        const moving =
+            this.planning() && card.ref.get(this.currentState())?.owner === null
+                ? (this.placements().find((entry) => entry.cardRef === card.ref) ?? null)
+                : null;
+        if (this.startDrag(card.ref, moving, "DECK")) {
             this.stage?.beginExternalDrag(clientX, clientY, pointerId);
         }
     }
 
-    private startDrag(card: DeckCardSummary, origin: DraggingCardState["origin"]): boolean {
+    private startDrag(
+        cardRef: Ref<Card>,
+        moving: Placement | null,
+        origin: DraggingCardState["origin"],
+    ): boolean {
         if (!this.planning() && !(this.started && this.scenario.options.manual)) {
             return false;
         }
         const battle = this.currentState();
         const account = playerDeployment(battle);
-        if (card.ref.get(battle)?.deployment !== account) {
+        const card = cardRef.get(battle);
+        if (card?.deployment !== account) {
             return false;
         }
         const planOptions = this.planning()
-            ? placementOptions(battle, account, this.formation, card.ref)
+            ? placementOptions(battle, account, this.placements(), cardRef, moving)
             : null;
         const validTiles =
-            planOptions?.map((entry) => entry.tile) ?? cards.positions(battle, card.ref);
+            planOptions?.map((entry) => entry.tile) ?? cards.positions(battle, cardRef);
         this.issue = "";
         if (validTiles.length === 0) {
             if (this.planning()) {
-                this.issue = "没有可用部署位，请先拖回一名上阵干员";
+                this.issue = "当前布阵没有可用落点";
                 this.emitUi();
             }
             return false;
@@ -435,9 +454,10 @@ export class SandboxController {
 
         this.draggingCard = {
             origin,
+            moving,
             planOptions,
-            cardRef: card.ref,
-            label: card.label,
+            cardRef,
+            label: this.scenario.resolveLabel(card.unitDefinition.id),
             validTiles,
             hoveredTile: null,
             worldPosition: null,
@@ -468,7 +488,11 @@ export class SandboxController {
         if (this.planning()) {
             try {
                 const battle = this.currentState();
-                const initial = deployFormation(battle, playerDeployment(battle), this.formation);
+                const initial = deployFormation(
+                    battle,
+                    playerDeployment(battle),
+                    this.placements(),
+                );
                 this.runner.reset(initial);
                 this.resetProjection(initial);
             } catch (error) {
@@ -528,10 +552,11 @@ export class SandboxController {
         const initial = scenario.createInitialState();
         const keep =
             scenario.plan.map.id === this.scenario.plan.map.id && !this.scenario.options.manual;
-        if (keep) {
+        let previous = keep ? this.placements() : null;
+        if (previous) {
             const dy = initial.battlefield.map.rows - this.currentState().battlefield.map.rows;
             if (dy !== 0) {
-                this.formation = this.formation.map(({ tile: [x, y], ...placement }) => ({
+                previous = previous.map(({ tile: [x, y], ...placement }) => ({
                     ...placement,
                     tile: [x, y + dy],
                 }));
@@ -547,7 +572,7 @@ export class SandboxController {
         this.runner.setPaused(true);
         this.resetProjection(initial, scenario);
         this.scenario = scenario;
-        this.prepareBoard(keep);
+        this.prepareBoard(previous);
         this.preload();
         this.emitUi();
     }
@@ -612,18 +637,22 @@ export class SandboxController {
         cardRef: Ref<Card>,
         tile: TileCoord,
         direction: FacingDirection | null,
+        moving: Placement | null,
     ): void {
         this.clearPlacement();
         if (this.planning()) {
             const battle = this.currentState();
             const id = cardRef.get(battle)!.unitDefinition.id;
-            const proposed = [
-                ...this.formation.filter((entry) => entry.id !== id),
-                { id, cardRef, tile, direction },
-            ];
-            const retained = retainFormation(battle, playerDeployment(battle), proposed);
-            if (retained.length === proposed.length) {
-                this.formation = retained;
+            const placement = { id, cardRef, tile, direction };
+            const others = this.placements().filter((entry) => entry !== moving);
+            const layout = planFormation(battle, playerDeployment(battle), [...others, placement]);
+            const compatible = others.every(
+                (entry) =>
+                    layout.placements.includes(entry) ||
+                    entry.cardRef.get(battle)?.owner?.reference === cardRef,
+            );
+            if (layout.placements.includes(placement) && compatible) {
+                this.layout = layout;
                 this.issue = "";
                 this.preload();
             } else {
@@ -675,7 +704,7 @@ export class SandboxController {
 
                 const direction = previewDirection(picker.direction, allowedDirections);
                 this.pendingDirection = {
-                    cardRef,
+                    ...this.pendingDirection,
                     picker: { ...picker, allowedDirections, direction },
                 };
             }
@@ -806,7 +835,7 @@ export class SandboxController {
 
         const allowedDirections = directions.filter((direction) => direction !== null);
         if (allowedDirections.length === 0) {
-            this.submitPlacement(current.cardRef, tile, null);
+            this.submitPlacement(current.cardRef, tile, null, current.moving);
 
             return;
         }
@@ -817,14 +846,13 @@ export class SandboxController {
             : (this.scenario.effectPreviewsByUnitDefId.get(definition.id) ?? []);
         this.draggingCard = null;
         this.pendingDirection = {
+            moving: current.moving,
             cardRef: current.cardRef,
             picker: {
                 label: current.label,
                 tile,
                 allowedDirections,
-                direction:
-                    this.formation.find((item) => item.cardRef === current.cardRef)?.direction ??
-                    null,
+                direction: current.moving?.direction ?? null,
                 previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
             },
         };
@@ -837,20 +865,14 @@ export class SandboxController {
             this.emitUi();
         };
 
-        const plannedCard = (key: string) => {
-            if (!this.planning()) {
-                return undefined;
-            }
-            const placement = this.formation.find((entry) => "plan:" + entry.id === key);
-            return (
-                placement &&
-                this.readUiSnapshot().deck.find((card) => card.ref === placement.cardRef)
-            );
-        };
+        const findPlacement = (key: string) =>
+            this.planning()
+                ? this.placements().find((entry) => placementKey(entry) === key)
+                : undefined;
         return {
             onUnitDragStart: (key) => {
-                const card = plannedCard(key);
-                return card ? this.startDrag(card, "BOARD") : false;
+                const placement = findPlacement(key);
+                return placement ? this.startDrag(placement.cardRef, placement, "BOARD") : false;
             },
             onHoverTile: (tile) => {
                 this.hoveredTile = tile;
@@ -859,10 +881,9 @@ export class SandboxController {
                 this.hoveredUnitKey = unitKey;
             },
             onSelectUnit: (unitKey) => {
-                const card = unitKey && plannedCard(unitKey);
-                if (card) {
-                    const placement = this.formation.find((entry) => entry.cardRef === card.ref);
-                    if (placement && this.startDrag(card, "BOARD")) {
+                const placement = unitKey && findPlacement(unitKey);
+                if (placement) {
+                    if (this.startDrag(placement.cardRef, placement, "BOARD")) {
                         this.pickDirection(placement.tile);
                     }
                 } else {
@@ -884,15 +905,12 @@ export class SandboxController {
                 if (
                     client &&
                     this.draggingCard?.origin === "BOARD" &&
+                    this.draggingCard.moving &&
                     this.planning() &&
                     document.elementFromPoint(client.x, client.y)?.closest(".ark-bottombar")
                 ) {
-                    const id = this.draggingCard.cardRef.get(this.currentState())?.unitDefinition
-                        .id;
-                    if (id) {
-                        this.bench(id);
-                        return;
-                    }
+                    this.removePlacement(this.draggingCard.moving);
+                    return;
                 }
                 this.pickDirection(tile);
             },
@@ -923,7 +941,12 @@ export class SandboxController {
                     return;
                 }
 
-                this.submitPlacement(pending.cardRef, pending.picker.tile, direction);
+                this.submitPlacement(
+                    pending.cardRef,
+                    pending.picker.tile,
+                    direction,
+                    pending.moving,
+                );
             },
             onDirectionCancel: cancelPlacement,
         };
