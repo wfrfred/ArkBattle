@@ -603,13 +603,45 @@ test("EXTEND and EXTEND_TIME renew the retained instance without creating incomi
     assert.notEqual(original.value.get(state), undefined);
 });
 
+test("a deployment starts at the supplied stack count and merges each grant once under its own policy", () => {
+    const trace = [];
+    const definition = {
+        id: "bonus",
+        group: {
+            type: "STACK", id: "bonus",
+            merge: (current, incoming) => current + incoming,
+            maxCount: 8, maxEffectiveCount: null, refreshAtMax: false, expirationPolicy: "END",
+        },
+        initialize: () => ({}),
+        onEnable(state, self) {
+            trace.push(["enable", self.stackCount]);
+            return state;
+        },
+        onStackChange(state, self, previous) {
+            trace.push(["change", previous, self.stackCount]);
+            return state;
+        },
+    };
+    const state = battle([], {
+        rosterEffects: [{ ...battleEffectInitial, definition, stackCount: 6 }],
+    });
+    const incoming = {
+        ...definition,
+        group: { ...definition.group, maxCount: 1, merge: Math.max },
+    };
+    effects.install(state, player(state), incoming, { ...effectInitial, stackCount: 3 });
+    assert.deepEqual(trace, [["enable", 6], ["change", 6, 8]]);
+});
+
 test("STACK separates effective output, manual consumption, and natural decay while preserving one instance", () => {
+    const stackInitial = { ...effectInitial, stackCount: 1 };
     const changes = [];
     let installations = 0;
     const stacked = {
         id: "stacked",
         group: {
             type: "STACK",
+            merge: (current) => current + 1,
             id: "stacked",
             maxCount: 3,
             maxEffectiveCount: 2,
@@ -653,11 +685,11 @@ test("STACK separates effective output, manual consumption, and natural decay wh
     let state = battle([{ hooks: Hooks.empty(), initial: {}, definition: operator, position: [1, 1] }]);
     const owner = units.ref(get(state, 0));
     assert.throws(() => effects.install(state, owner, stacked, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: { type: "DEADLINE", tick: 10 },
     }), TypeError);
     const first = effects.install(state, owner, stacked, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: effects.duration(2),
     });
     assert.throws(() => effects.setExpiration(first.state, first.value, {
@@ -671,15 +703,16 @@ test("STACK separates effective output, manual consumption, and natural decay wh
     };
     const second = effects.install(state, owner, incoming, {
         ...effectInitial,
+        stackCount: 3,
         expiration: effects.duration(5),
     });
     const third = effects.install(second.state, owner, stacked, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: effects.duration(2),
     });
     state = effects.advance({ ...third.state, tick: 2 });
     const full = effects.install(state, owner, incoming, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: effects.duration(6),
     });
     state = full.state;
@@ -726,7 +759,7 @@ test("STACK separates effective output, manual consumption, and natural decay wh
         },
     };
     const endFirst = effects.install(state, owner, endTogether, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: { type: "DEADLINE", tick: 11 },
     });
     assert.throws(
@@ -734,21 +767,21 @@ test("STACK separates effective output, manual consumption, and natural decay wh
             ...endTogether,
             id: "incompatible-decay",
             group: { ...endTogether.group, expirationPolicy: "DECAY" },
-        }, effectInitial),
+        }, stackInitial),
         { name: "TypeError", message: /end-together/ },
     );
     const endSecond = effects.install(endFirst.state, owner, endTogether, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: effects.duration(1),
     });
     const capped = effects.install(endSecond.state, owner, endTogether, {
-        ...effectInitial,
+        ...stackInitial,
         expiration: effects.duration(10),
     });
     state = effects.advance({ ...capped.state, tick: 11 });
     assert.equal(endFirst.value.get(state), undefined);
-    const consumed = effects.install(state, owner, endTogether, effectInitial);
-    state = effects.decreaseStack(consumed.state, consumed.value, 1);
+    const consumed = effects.install(state, owner, endTogether, { ...effectInitial, stackCount: 3 });
+    state = effects.decreaseStack(consumed.state, consumed.value, 2);
     assert.equal(consumed.value.get(state), undefined);
 });
 

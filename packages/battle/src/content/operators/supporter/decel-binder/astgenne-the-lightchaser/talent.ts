@@ -80,6 +80,7 @@ function modeling(source: Ref<Modeler>, config: NonNullable<Parameters["modeling
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: config.limit,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -117,7 +118,10 @@ function modeling(source: Ref<Modeler>, config: NonNullable<Parameters["modeling
                 },
                 invoke(current) {
                     return {
-                        state: effects.install(current, source, bonus, permanent(source)).state,
+                        state: effects.install(current, source, bonus, {
+                            ...permanent(source),
+                            stackCount: 1,
+                        }).state,
                         value: undefined,
                     };
                 },

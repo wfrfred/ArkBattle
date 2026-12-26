@@ -6,7 +6,7 @@ import type { Group } from "./group.js";
 
 export type Callback<Self> = (battle: BattleState, self: Self) => BattleState;
 
-export interface Definition<
+export interface BaseDefinition<
     S extends object = object,
     H extends Lifetime | null = Lifetime | null,
     Self extends Effect<S, H> = Effect<S, H>,
@@ -22,11 +22,19 @@ export interface Definition<
     readonly onEnd?: (battle: BattleState, self: Self, reason: string) => BattleState;
 }
 
+export interface Definition<
+    S extends object = object,
+    H extends Lifetime | null = Lifetime | null,
+    Self extends Effect<S, H> = Effect<S, H>,
+> extends BaseDefinition<S, H, Self> {
+    readonly group: Exclude<Group, { readonly type: "STACK" }> | null;
+}
+
 export interface StackDefinition<
     S extends object = object,
     H extends Lifetime | null = Lifetime | null,
     Self extends StackEffect<S, H> = StackEffect<S, H>,
-> extends Definition<S, H, Self> {
+> extends BaseDefinition<S, H, Self> {
     readonly group: Extract<Group, { readonly type: "STACK" }>;
     readonly onStackChange?: (battle: BattleState, self: Self, previous: number) => BattleState;
 }

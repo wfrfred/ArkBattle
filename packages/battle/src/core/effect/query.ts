@@ -3,8 +3,8 @@ import type { Ref } from "../common/ref.js";
 import type { Query } from "../common/query.js";
 import { available, type Lifetime } from "../lifetime/index.js";
 import { ref, type Effect, type StackEffect } from "./effect.js";
-import type { Definition, StackDefinition } from "./definition.js";
-import { compareGroupPriority } from "./group.js";
+import type { BaseDefinition, Definition, StackDefinition } from "./definition.js";
+import { compareGroupPriority, limitStack } from "./group.js";
 import { allowsEnable } from "./rules.js";
 
 export function get<S extends object, H extends Lifetime | null>(
@@ -90,7 +90,7 @@ export function canActivate(battle: BattleState, self: Effect): boolean {
         structurallyEligible(battle, self) &&
         wins(battle, self) &&
         allowsEnable(battle, { self }) &&
-        ((self.definition as Definition).canEnable?.(battle, self) ?? true)
+        ((self.definition as BaseDefinition).canEnable?.(battle, self) ?? true)
     );
 }
 
@@ -101,7 +101,5 @@ export function hasStack<S extends object, H extends Lifetime | null>(
 }
 
 export function stacks(self: StackEffect): number {
-    const maximum = self.definition.group.maxEffectiveCount;
-
-    return maximum === null ? self.stackCount : Math.min(self.stackCount, maximum);
+    return limitStack(self.stackCount, self.definition.group.maxEffectiveCount);
 }

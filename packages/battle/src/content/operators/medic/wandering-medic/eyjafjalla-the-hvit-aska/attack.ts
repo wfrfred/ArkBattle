@@ -39,6 +39,7 @@ function createMist(
         group: {
             id: mistId,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: talent.maxStacks,
             maxEffectiveCount: null,
             refreshAtMax: true,
@@ -101,6 +102,7 @@ export function createDirect({ mist, ratio }: Parameters): typeof receive {
             const attack = caster === undefined ? data.attack : resolveAttack(battle, caster);
             const definition = createMist(mist, ratio, attack);
             const result = effects.install(battle, target, definition, {
+                stackCount: 1,
                 source,
                 scopes: [],
                 enabled: true,

@@ -8,7 +8,15 @@ export {
 
 export type { Group } from "./group.js";
 
-export type { Effect, StackEffect, Id, Lifecycle, Initial, HostRef } from "./effect.js";
+export type {
+    Effect,
+    StackEffect,
+    Id,
+    Lifecycle,
+    Initial,
+    StackInitial,
+    HostRef,
+} from "./effect.js";
 
 export {
     duration,

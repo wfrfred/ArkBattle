@@ -51,7 +51,10 @@ function poisonDamage(poison: Poison) {
     });
 }
 
-function corrosion(poison: Poison, group: effects.Group): effects.Definition<State, Victim> {
+function corrosion(
+    poison: Poison,
+    group: NonNullable<effects.Definition["group"]>,
+): effects.Definition<State, Victim> {
     const parameters = poisonDamage(poison);
     const marked =
         poison.type === "STACKING"

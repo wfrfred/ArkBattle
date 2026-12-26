@@ -40,6 +40,7 @@ function growth(skill: Skill): effects.StackDefinition<object, Host> {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: skill.limit,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -123,6 +124,7 @@ export function createS3(skill: Skill, trait: Trait) {
             }
 
             return effects.install(battle, host, expansion, {
+                stackCount: 1,
                 source: host,
                 scopes: [activation],
                 expiration: { type: "INFINITE" },

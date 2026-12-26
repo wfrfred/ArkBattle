@@ -77,6 +77,7 @@ export function slowDown({
         group: {
             id: `${SLOW_DOWN}/${key}`,
             type: "STACK",
+            merge: (current) => current + 1,
             partition: (battle, source) =>
                 source === null ? null : (cardForUnit(battle, source) ?? source),
             maxCount: maxStacks,

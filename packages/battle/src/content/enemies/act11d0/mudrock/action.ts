@@ -37,6 +37,7 @@ export function createNormal(attackBonus: number) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: 6,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -66,6 +67,7 @@ export function createNormal(attackBonus: number) {
             }
 
             return effects.install(battle, host, charge, {
+                stackCount: 1,
                 source: host,
                 scopes: [],
                 expiration: { type: "INFINITE" },

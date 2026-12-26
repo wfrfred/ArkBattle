@@ -46,6 +46,7 @@ export function supply({ id, attackBonus, elementRatio, limit }: Parameters) {
         id: key,
         group: {
             type: "STACK",
+            merge: (current) => current + 1,
             id: key,
             maxCount: null,
             maxEffectiveCount: limit,
@@ -108,6 +109,7 @@ export function supply({ id, attackBonus, elementRatio, limit }: Parameters) {
         initialize: () => ({ stack: null }),
         onInstall(battle, self) {
             const result = effects.install(battle, self.ref.host, boost, {
+                stackCount: 1,
                 source: self.ref.host,
                 scopes: [],
                 expiration: { type: "INFINITE" },

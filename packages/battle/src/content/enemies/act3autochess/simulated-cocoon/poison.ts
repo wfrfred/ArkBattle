@@ -1,11 +1,11 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { ref, setState, type Definition, type Group } from "../../../../core/effect/index.js";
+import { ref, setState, type Definition } from "../../../../core/effect/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
 
 export function poison(
     id: string,
-    group: Group,
+    group: NonNullable<Definition["group"]>,
     power: number,
     intervalTicks: number,
 ): Definition<{ nextTick: number }, Unit & Vitality> {

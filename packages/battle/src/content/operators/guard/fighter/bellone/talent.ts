@@ -141,6 +141,7 @@ function createLayers(talent: Tactics): effects.StackDefinition<Layers, Target> 
         group: {
             id: stackId,
             type: "STACK",
+            merge: (current) => current + 1,
             partition: (_battle, source) => source,
             maxCount: talent.extended,
             maxEffectiveCount: null,
@@ -173,6 +174,7 @@ export function createTactics(talent: Parameters["tactics"]) {
         }
 
         return effects.install(battle, target, layers, {
+            stackCount: 1,
             ...infinite,
             source,
             scopes: [],

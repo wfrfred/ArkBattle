@@ -27,6 +27,8 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、当前竞争优先级 `groupPriority`、私有 state、expiration、enabled、lifecycle、`componentOf`、`resistable` 与 `durable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含六个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）、`resistable`（本次施加的可抵抗资格）及 `durable`（本实例是否在普通清洗中保留）。没有来源、额外依赖、到期限制、可抵抗资格或耐久时，分别显式提供 null、空数组、INFINITE 与相应的 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`、`durable: false`，不暴露给调用者任意覆盖。
 
+普通 `Definition` 与 `Initial` 配对，不能传层数。STACK 使用 `StackDefinition` 与 `StackInitial`，在上述六项之外必须提供本次施加的 `stackCount`。直接安装和两类开场安装遵循同一配对规则。
+
 私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。
 
 开场先安装 `Battle.Input.initialEffects` 中由 `Battle.initialEffect` 配对的无宿主效果，再安装各 `DeploymentInput.initialEffects` 中由 `Battle.initialDeploymentEffect` 配对的账户效果。两者都支持普通和叠层定义，`source` 为 `null`，`scopes` 为空。编队效果按 `self.ref.host` 区分账户。全场 Hook 仍需按实例登记与撤销，涉及账户资源时另查目标归属。
@@ -97,13 +99,20 @@ Effect 整体竞争、属性 Contribution 的有效项选择、Hook 的阶段顺
 | --- | --- |
 | DEFAULT | 新建并参与整体生效竞争。 |
 | UNIQUE | 拒绝安装，未生效实例也占位。 |
-| STACK | 保留实例、按上限加层，剩余时间取较大值；满层是否刷新由配置决定。 |
+| STACK | 保留实例，由其 `group.merge` 合并层数。实际加层时刷新期限，满层再施加时按 `refreshAtMax` 决定。 |
 | EXTEND | 保留实例，以本次完整持续时间补足剩余时间；无限输入可使其无限。 |
 | EXTEND_TIME | 保留实例，有限输入同时增加完整预算和剩余量；无限输入不参与加算。 |
 
 Definition 的 `group` 必填，`null` 表示不参与分组，这些安装互相独立。安装匹配到同一完整组中尚未进入 ENDING 的实例时，要求重复施加类型一致，STACK 还须采用相同的 END／DECAY 到期政策；实际合并要求新旧 resistable、durable 一致；DEFAULT 候补各自持有这些实例事实。配置冲突会抛出 TypeError。合并使用保留实例的规则，包括层数上限与满层刷新，并保留其 Definition、身份、来源、私有状态、组件及依赖。有限续时按当前时间形式写回，DEADLINE 依据当前 Tick 计算期限；EXTEND_TIME 对 DEADLINE 增加正有限时长时，新期限为 `max(旧期限, battle.tick) + ceil(增加时长)`。已到期但尚未移除的旧期限不会消耗新增加的时间；零或无限输入保持原期限。
 
-STACK 实际上限控制可积累层数，`stacks(self)` 返回受有效上限限制的业务层数，null 表示无上限。到期 END 结束整个实例；DECAY 尚有多层时减一并重置 `remaining = duration`，最后一层结束。无限期不会自然衰减。
+STACK 的 `stackCount`、非空的实际层数上限 `maxCount` 和合并结果都必须是正安全整数。`group.merge(current, incoming)` 是必填的纯函数，只决定合并后的层数。
+
+- 首次安装将本次层数限制到 `maxCount` 后直接创建实例。`onInstall` 和首次启用均可读取已有层数，无须补发逐层通知。
+- 再次施加时，保留实例以自身的实际层数和本次传入的原始层数调用一次 `merge`，然后按自身 `maxCount` 限制结果。传入定义的策略和上限不参与这次合并。
+- 实际层数增加时，剩余期限取两者较大值。已经满层且合并后仍满层时，仅在 `refreshAtMax` 开启时这样刷新。其余同层或降层保留原期限。
+- 原生普通叠层使用 `current => current + 1`。批量累加可用 `(current, incoming) => current + incoming`。例如账户开场六层、再施加三层、上限八层，首次启用读到六层，合并只通知一次从六层变为八层。
+
+`stacks(self)` 返回受 `maxEffectiveCount` 限制的业务层数。两种上限为 null 时各自不限。到期 END 结束整个实例。DECAY 尚有多层时减一并重置 `remaining = duration`，最后一层结束。无限期不会自然衰减。
 
 onStackChange 接收已经发布的新实例和旧实际层数 previous；实际层数改变即调用，即使有效层数未变。INACTIVE 也通知变层，内容须避免恢复已撤销的贡献；onEnable 按最新层数恢复输出。满层仅刷新时间不通知，初建由安装／启用程序处理。
 

@@ -46,6 +46,7 @@ export function momentum({ attackBonus, speedBonus, limit, delayTicks, rangeRadi
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: limit,
             maxEffectiveCount: null,
             expirationPolicy: "END",
@@ -99,6 +100,7 @@ export function momentum({ attackBonus, speedBonus, limit, delayTicks, rangeRadi
             ) {
                 const host = ref(source);
                 battle = effects.install(battle, host, stacks, {
+                    stackCount: 1,
                     source: host,
                     scopes: [],
                     expiration: { type: "INFINITE" },

@@ -463,6 +463,7 @@ const paralysis: effects.StackDefinition<ParalysisState, Unit> = {
     id: paralysisMechanism.id,
     group: {
         type: "STACK",
+        merge: (current) => current + 1,
         id: paralysisMechanism.id,
         // The standard limit must see rejected layers, including additions at full capacity.
         maxCount: null,
@@ -507,7 +508,7 @@ export function applyParalysis(battle: BattleState, host: Ref<Unit>, count: numb
     assertNonnegativeSafeInteger(count, "paralysis stacks");
 
     for (let i = 0; i < count && alive(battle, host); i++) {
-        battle = effects.install(battle, host, paralysis, initial).state;
+        battle = effects.install(battle, host, paralysis, { ...initial, stackCount: 1 }).state;
     }
 
     return battle;

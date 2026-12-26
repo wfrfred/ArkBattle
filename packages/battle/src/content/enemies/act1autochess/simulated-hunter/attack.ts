@@ -90,6 +90,7 @@ export function attacks({ radius, speedBonus, limit }: Parameters) {
             group: {
                 id,
                 type: "STACK",
+                merge: (current) => current + 1,
                 partition: () => target,
                 maxCount: limit,
                 maxEffectiveCount: null,
@@ -109,6 +110,7 @@ export function attacks({ radius, speedBonus, limit }: Parameters) {
         };
 
         return effects.install(battle, host, stacks, {
+            stackCount: 1,
             source: host,
             scopes: [],
             expiration: { type: "INFINITE" },

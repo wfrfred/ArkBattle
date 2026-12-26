@@ -1,3 +1,4 @@
+import type { State } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import {
     cancel,
@@ -5,6 +6,7 @@ import {
     type ReceivingHook,
 } from "../../../../../core/battle/resource/hp/decrease.js";
 import { chance } from "../../../../../core/battle/rng.js";
+import type { Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";
@@ -51,30 +53,58 @@ function blockMelee(self: effects.Effect): ReceivingHook {
     };
 }
 
-function shield(capacity: number | null): effects.Definition<object, Unit & Vitality> {
-    return {
+type Host = Unit & Vitality;
+
+function createShield(capacity: number | null): (battle: State, source: Ref<Host>) => State {
+    const base: Omit<effects.Definition<object, Host>, "group"> = {
         id,
-        group:
-            capacity === null
-                ? { type: "UNIQUE", id }
-                : {
-                      type: "STACK",
-                      id,
-                      maxCount: capacity,
-                      maxEffectiveCount: null,
-                      refreshAtMax: false,
-                      expirationPolicy: "END",
-                  },
         initialize: () => ({}),
         onEnable: (battle, self) =>
             update(battle, self.ref.host, setHook(receiving, blockMelee(self))),
         onDisable: (battle, self) =>
             update(battle, self.ref.host, removeHook(receiving, `@effect/${self.id}/block`)),
     };
+
+    function initial(source: Ref<Host>): effects.Initial {
+        return {
+            source,
+            scopes: [],
+            enabled: true,
+            resistable: false,
+            durable: false,
+            expiration: { type: "INFINITE" },
+        };
+    }
+
+    if (capacity === null) {
+        const definition: effects.Definition<object, Host> = {
+            ...base,
+            group: { type: "UNIQUE", id },
+        };
+
+        return (battle, source) =>
+            effects.install(battle, source, definition, initial(source)).state;
+    }
+
+    const definition: effects.StackDefinition<object, Host> = {
+        ...base,
+        group: {
+            type: "STACK",
+            merge: (current) => current + 1,
+            id,
+            maxCount: capacity,
+            maxEffectiveCount: null,
+            refreshAtMax: false,
+            expirationPolicy: "END",
+        },
+    };
+
+    return (battle, source) =>
+        effects.install(battle, source, definition, { ...initial(source), stackCount: 1 }).state;
 }
 
 export function shieldHooks(talent: NonNullable<Parameters["shield"]>, activeScale: number | null) {
-    const definition = shield(talent.capacity);
+    const installShield = createShield(talent.capacity);
     const probability =
         activeScale !== null
             ? (source: Unit) =>
@@ -100,14 +130,7 @@ export function shieldHooks(talent: NonNullable<Parameters["shield"]>, activeSca
                 battle = roll.state;
 
                 if (roll.value) {
-                    battle = effects.install(battle, ref(source), definition, {
-                        source: ref(source),
-                        scopes: [],
-                        enabled: true,
-                        resistable: false,
-                        durable: false,
-                        expiration: { type: "INFINITE" },
-                    }).state;
+                    battle = installShield(battle, ref(source));
                 }
             }
 

@@ -35,6 +35,7 @@ export function mastery(talent: Parameters["mastery"], owner: Owner | null) {
         id,
         group: {
             type: "STACK",
+            merge: (current) => current + 1,
             id,
             maxCount: limit,
             maxEffectiveCount: null,
@@ -62,6 +63,7 @@ export function mastery(talent: Parameters["mastery"], owner: Owner | null) {
         const host = ref(source);
 
         return effects.install(battle, host, stacks, {
+            stackCount: 1,
             source: host,
             scopes: [],
             enabled: true,

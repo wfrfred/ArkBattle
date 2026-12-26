@@ -1,6 +1,6 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { Modifier } from "../../../../../core/common/modifier.js";
-import type { Definition, Group } from "../../../../../core/effect/index.js";
+import type { Definition } from "../../../../../core/effect/index.js";
 import { side, type Sided } from "../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../core/unit/capability/occupancy/index.js";
 import { resolveRange, type Range } from "../../../../../core/unit/capability/range/index.js";
@@ -16,7 +16,7 @@ type Recipient = Unit & vitality.Vitality;
 export function resistance(
     id: string,
     modifier: Modifier,
-    group: Group | null,
+    group: Definition["group"],
 ): Definition<object, Recipient> {
     return {
         id,

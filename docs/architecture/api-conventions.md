@@ -124,7 +124,7 @@ const definition = {
 
 `ActionCapability<H>` 的配置用具体宿主检查行动列表并为 `select` 提供宿主类型。`SkillCapability<H>` 的配置以同样方式检查选定技能。具体 Action、Skill 和 Activation Definition 声明回调所需的最小宿主能力，再组装进单位 Definition。
 
-Effect 也通过 Definition 声明宿主要求，安装时显式提供统一的 Initial，由 Definition.initialize 构造私有状态。
+Effect 通过 Definition 声明宿主要求。普通安装传入 `Initial`，叠层安装传入带有本次层数的 `StackInitial`，私有状态由 `Definition.initialize` 构造。
 
 ### 公共机制的类型契约
 
@@ -244,4 +244,4 @@ const { set: setRestriction, remove: removeRestriction } =
 
 Effect 的 S、H 分别约束私有数据和宿主类型；`StackEffect` 直接继承 Effect 并表达叠层身份，精确 Ref 保留实例实际的配对。安装以 Definition 决定最低宿主要求；合并可能保留旧 Definition，不能借本次传入类型证明旧私有 state 的类型。
 
-`Definition` 和 `StackDefinition` 的 Self 泛型保留具体回调的实例要求；实例持有的 Definition 使用公共 `EraseCallbacks` 擦除回调输入，实际调用自身 Definition 时由 Core 恢复已建立的配对。安装必须提供独立于私有类型的完整 Initial，只有新实例才由 `Definition.initialize(battle)` 构造私有 state。叠层的 END／DECAY 到期形式由安装与时间写回边界检查。安装返回及类型擦除边界由 [Effect](effect.md#2-definition实例与泛型)维护。通用私有写回规则与其他实例相同，不另提供失去类型关联的写入口。
+`Definition` 和 `StackDefinition` 的 Self 泛型保留具体回调的实例要求。实例持有的 Definition 使用公共 `EraseCallbacks` 擦除回调输入，实际调用自身 Definition 时由 Core 恢复已建立的配对。只有新实例才由 `Definition.initialize(battle)` 构造私有 state。叠层的 `group.merge` 决定重复施加时如何合并层数，END／DECAY 到期形式由安装与时间写回边界检查。安装返回及类型擦除边界由 [Effect](effect.md#2-definition实例与泛型)维护。通用私有写回规则与其他实例相同，不另提供失去类型关联的写入口。

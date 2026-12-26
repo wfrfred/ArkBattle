@@ -169,6 +169,7 @@ function pendingSlashes(skill: Skill): effects.StackDefinition<object, cards.Car
         id,
         group: {
             type: "STACK",
+            merge: (current) => current + 1,
             id,
             maxCount: skill.layers,
             maxEffectiveCount: null,
@@ -265,6 +266,7 @@ export function createS2(skill: Skill, normal: string) {
                 }
                 for (const card of left(battle, eye)) {
                     battle = effects.install(battle, cards.ref(card), pending, {
+                        stackCount: 1,
                         source: host,
                         scopes: [],
                         expiration: { type: "INFINITE" },

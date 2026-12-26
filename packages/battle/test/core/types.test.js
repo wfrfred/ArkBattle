@@ -513,6 +513,7 @@ const layered = {
     id: 'layered',
     group: {
         type: 'STACK', id: 'layered',
+        merge: (current, incoming) => current + incoming,
         maxCount: 3, maxEffectiveCount: 2, refreshAtMax: true, expirationPolicy: 'DECAY',
     },
     initialize: () => ({ power: 1 }),
@@ -522,7 +523,10 @@ const layered = {
         return effects.setState(state, effects.ref(self), { power: self.state.power + 1 });
     },
 } satisfies effects.StackDefinition<{ power: number }, Unit & Offense>;
-const merged = effects.install(battle, owner, layered, effectInitial);
+const stackInitial: effects.StackInitial = { ...effectInitial, stackCount: 2 };
+const merged = effects.install(battle, owner, layered, stackInitial);
+// @ts-expect-error a STACK installation requires an explicit count.
+effects.install(battle, owner, layered, effectInitial);
 if (merged.value !== null) {
     merged.value.host.get(merged.state)!.offense satisfies Offense['offense'];
     effects.decreaseStack(merged.state, merged.value, 1);
@@ -546,6 +550,8 @@ const offenseParent: effects.Definition<{}, Unit & Offense> = {
 };
 const composition = effects.composeEffect(offenseParent, [ordinaryPart, offensePart]);
 effects.install(battle, owner, composition, effectInitial);
+// @ts-expect-error ordinary effects cannot consume a stack count.
+effects.install(battle, owner, composition, stackInitial);
 // @ts-expect-error composing a part must not widen the parent's actual host requirement.
 effects.composeEffect(ordinaryPart, [offensePart]);
 const untypedParent = { id: 'untyped-parent', group: null, initialize: () => ({}) };
@@ -735,6 +741,10 @@ const initialEffects: runtime.InitialEffect[] = [];
 const { expiration, enabled, resistable, durable } = effectInitial;
 initialEffects.push(runtime.initialEffect({ definition: counter, expiration, enabled, resistable, durable }));
 initialEffects.push(runtime.initialEffect({ definition: named, expiration, enabled, resistable, durable }));
+const openingStack = { ...counter, group: layered.group };
+initialEffects.push(runtime.initialEffect({ ...stackInitial, definition: openingStack }));
+// @ts-expect-error opening effects must pair the stack policy with an initial count.
+runtime.initialEffect({ ...effectInitial, definition: openingStack });
 const wrongEffect = { ...counter, initialize: () => ({ name: 'wrong' }) };
 // @ts-expect-error startup must preserve initializer and callback pairing before aggregation.
 runtime.initialEffect({ definition: wrongEffect, expiration, enabled, resistable, durable });

@@ -41,6 +41,7 @@
 | [Skill](skill.md) | 请求与实际支付分离，开场占位、取消与完成资格复查；资源门槛、SP 回复及激活生命周期独立，显式自然回复相位重置不改余额，TIME／AMMO／INFINITE 保有各自预算，弹药报告区分名义消耗与实扣（含免耗） | [Skill](../../packages/battle/test/core/skill.test.js) |
 | [Skill 接续](skill.md#接续-time-激活) | 同 Card 换身后用新 Activation 接续已付费 TIME 技能，保存周期相位及剩余时间，旧效果清理，手停与到期后的返程按普通入场处理 | [Skill resume](../../packages/battle/test/core/skill-resume.test.js) |
 | [Effect](effect.md) | 安装、保留意图、生效、到期与完整结束；DEFAULT 原位调强仅协调所属分区，竞争和合并保留正确实例及时间预算；清洗按当前强度先弱后强，尊重耐久和精确保留身份 | [Effect](../../packages/battle/test/core/effect.test.js) |
+| [STACK](effect.md#重复施加与叠层) | 开场直接取得初始层数，重复施加按保留组策略合并一次，区分实际与有效上限、手动消耗和到期衰减 | [Effect](../../packages/battle/test/core/effect.test.js) |
 | [Effect](effect.md#同宿主开始通知) | 独立输入同步开始、合并及组件边界、监听资格和候选重读、重入期间的竞争与精确终止 | [开始通知](../../packages/battle/test/core/effect-started.test.js) |
 | [Effect](effect.md) | 组合身份、宿主准入、生效限制及动态扣时正交；组件随父结束，竞争与候选重读正确 | [Effect 干预](../../packages/battle/test/core/effect-interactions.test.js) |
 | [Effect](effect.md) | 标准免疫、反制与净化依据机制身份，区分子项停用、根拒装／清除与瞬时净化 | [标准干预](../../packages/battle/test/core/effects/interventions.test.js) |

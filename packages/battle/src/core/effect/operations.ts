@@ -8,6 +8,7 @@ import {
     isComposite,
     validateComponent,
     validateComposition,
+    type BaseDefinition,
     type Definition,
     type StackDefinition,
 } from "./definition.js";
@@ -22,11 +23,18 @@ import {
     type EnableContext,
     type RateRule,
 } from "./rules.js";
-import { assertCompatible, compareGroupPriority, mergeStack, validateExpiration } from "./group.js";
+import {
+    assertCompatible,
+    compareGroupPriority,
+    initialStackCount,
+    mergeStack,
+    validateExpiration,
+} from "./group.js";
 import {
     type Effect,
     type StackEffect,
     type Initial,
+    type StackInitial,
     type HostRef,
     createEffectRef,
     ref as effectRef,
@@ -47,7 +55,7 @@ export function install<S extends object, H extends Lifetime | null>(
     battle: BattleState,
     host: HostRef<H>,
     definition: StackDefinition<S, H>,
-    initial: Initial,
+    initial: StackInitial,
 ): Result<Ref<StackEffect<object, H>> | null>;
 export function install<S extends object, H extends Lifetime | null>(
     battle: BattleState,
@@ -59,7 +67,7 @@ export function install(
     battle: BattleState,
     host: HostRef,
     definition: Effect["definition"],
-    initial: Initial,
+    initial: Initial | StackInitial,
 ): Result<Ref<Effect> | null> {
     validateComposition(definition);
 
@@ -70,11 +78,12 @@ function installInstance(
     battle: BattleState,
     host: HostRef,
     definition: Effect["definition"],
-    initial: Initial,
+    initial: Initial | StackInitial,
     componentOf: Ref<Effect> | null,
 ): Result<Ref<Effect> | null> {
     const { source, scopes, expiration, enabled, resistable, durable } = initial;
     const group = definition.group;
+    const stackCount = initialStackCount(group, initial.stackCount);
     const groupPriority = group?.type === "DEFAULT" ? group.priority : 0;
     assertFiniteNumber(groupPriority, "effect group priority");
     validateExpiration(group, expiration, resistable);
@@ -126,12 +135,12 @@ function installInstance(
             if (group.type !== "DEFAULT" && retained.durable !== durable) {
                 throw new TypeError("effect group cannot merge different durable values");
             }
-            if (hasStack(retained)) {
+            if (hasStack(retained) && initial.stackCount !== undefined) {
                 return {
                     state: updateStack(
                         battle,
                         retained,
-                        mergeStack(retained, expiration, battle.tick),
+                        mergeStack(retained, initial, battle.tick),
                     ),
                     value: effectRef(retained),
                 };
@@ -171,12 +180,12 @@ function installInstance(
         expiration,
         enabled,
         lifecycle: "INSTALLING",
-        ...(group?.type === "STACK" ? { stackCount: 1 } : {}),
+        ...(stackCount === undefined ? {} : { stackCount }),
     };
     battle = replaceIn(battle, ["execution", "nextEffectId"], id + 1);
     battle = replaceIn(battle, ["effects"], battle.effects.add(self));
     battle = register(battle, reference, host === null ? scopes : [host, ...scopes]);
-    battle = (definition as Definition).onInstall?.(battle, self) ?? battle;
+    battle = (definition as BaseDefinition).onInstall?.(battle, self) ?? battle;
 
     if (componentOf === null && isInstalling(battle, reference)) {
         battle = dispatchStarted(battle, reference);
@@ -399,7 +408,7 @@ const config: Effect["config"] = {
             battle = replaceEffect(battle, self);
 
             if (initial.lifecycle === "ACTIVE") {
-                battle = (initial.definition as Definition).onDisable?.(battle, self) ?? battle;
+                battle = (initial.definition as BaseDefinition).onDisable?.(battle, self) ?? battle;
             }
 
             battle = reconcileComponents(battle, initial);
@@ -410,7 +419,7 @@ const config: Effect["config"] = {
         },
         finalize(battle, reference, _initial, reason) {
             const self = reference.get(battle)!;
-            battle = (self.definition as Definition).onEnd?.(battle, self, reason) ?? battle;
+            battle = (self.definition as BaseDefinition).onEnd?.(battle, self, reason) ?? battle;
 
             return replaceIn(battle, ["effects"], battle.effects.remove(reference));
         },
@@ -492,8 +501,11 @@ export function advance(battle: BattleState): BattleState {
             }
             if (self.lifecycle === "ACTIVE") {
                 battle =
-                    (self.definition as Definition).onTick?.(battle, self, previousExpiration) ??
-                    battle;
+                    (self.definition as BaseDefinition).onTick?.(
+                        battle,
+                        self,
+                        previousExpiration,
+                    ) ?? battle;
             }
 
             battle = settleExpiration(battle, reference);
@@ -550,7 +562,7 @@ function updateLifecycle(battle: BattleState, reference: Ref<Effect>): BattleSta
         return battle;
     }
 
-    const definition = self.definition as Definition;
+    const definition = self.definition as BaseDefinition;
     const active = canActivate(battle, self);
     if (active === (self.lifecycle === "ACTIVE")) {
         return battle;

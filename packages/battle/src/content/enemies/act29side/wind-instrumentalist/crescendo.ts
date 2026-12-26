@@ -40,6 +40,7 @@ export function crescendo(attackPerStack: number, maxStacks: number) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: maxStacks,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -65,6 +66,7 @@ export function crescendo(attackPerStack: number, maxStacks: number) {
         const host = ref(owner);
 
         return effects.install(battle, host, boost, {
+            stackCount: 1,
             source: host,
             scopes: [],
             expiration: { type: "INFINITE" },

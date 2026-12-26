@@ -82,7 +82,7 @@ test("slowing the collector midway delays the split's remaining cast time", () =
     const parent = spawnEnemy(battle(), "enemy_1436_dsdivi", "WALK", { destination: null });
     const casting = advanceTo(hit(parent.state, parent.ref, 5000), 26);
     const slow = slowDown({ key: "test/slow", ratioPerStack: 0.5, maxStacks: 1 });
-    const delayed = install(casting, parent.ref, slow, effectInitial).state;
+    const delayed = install(casting, parent.ref, slow, { ...effectInitial, stackCount: 1 }).state;
     assert.equal([...all(advanceTo(delayed, 85))].length, 1);
     assert.equal([...all(advanceTo(delayed, 86))].length, 2);
 });

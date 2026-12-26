@@ -37,6 +37,7 @@ export function coldShield(shield: Parameters["shield"]): Hooks {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: shield.limit,
             maxEffectiveCount: null,
             expirationPolicy: "END",
@@ -71,6 +72,7 @@ export function coldShield(shield: Parameters["shield"]): Hooks {
             const host = ref(owner);
 
             return effects.install(battle, host, stacks, {
+                stackCount: 1,
                 source: host,
                 scopes: [],
                 expiration: { type: "INFINITE" },

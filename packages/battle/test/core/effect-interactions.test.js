@@ -69,10 +69,10 @@ test("host rates filter before competing and keep consuming inactive duration wi
 
 test("resistable and durable policies constrain merges and deadline changes", () => {
     const def = definition("timed", {group:{id:"stack",type:"STACK",maxCount:null,maxEffectiveCount:null,
-        refreshAtMax:true,expirationPolicy:"END"}});
-    const first = effects.install(battle([]), null, def, finite(3, true));
-    assert.throws(() => effects.install(first.state, null, def, finite(8)), /resistable/);
-    assert.throws(() => effects.install(first.state, null, def, {...finite(8, true), durable:true}), /durable/);
+        merge: (current) => current + 1, refreshAtMax:true,expirationPolicy:"END"}});
+    const first = effects.install(battle([]), null, def, { ...finite(3, true), stackCount: 1 });
+    assert.throws(() => effects.install(first.state, null, def, { ...finite(8), stackCount: 1 }), /resistable/);
+    assert.throws(() => effects.install(first.state, null, def, {...finite(8, true), durable:true, stackCount: 1}), /durable/);
     assert.throws(() => effects.setExpiration(first.state, first.value, {type:"DEADLINE", tick:3}), /deadline/);
 });
 

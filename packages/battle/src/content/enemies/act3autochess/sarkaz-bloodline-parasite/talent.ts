@@ -26,6 +26,7 @@ export function parasitism({ child, radius }: Parameters) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: null,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -67,6 +68,7 @@ export function parasitism({ child, radius }: Parameters) {
         onInstall(battle, self) {
             const host = self.ref.host;
             const { state, value: stack } = effects.install(battle, host, core, {
+                stackCount: 1,
                 source: host,
                 scopes: [],
                 expiration: { type: "INFINITE" },

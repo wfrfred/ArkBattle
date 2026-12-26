@@ -35,6 +35,7 @@ export function hatred({ attackBonus, limit }: Parameters) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: null,
             maxEffectiveCount: limit,
             refreshAtMax: false,
@@ -63,6 +64,7 @@ export function hatred({ attackBonus, limit }: Parameters) {
 
             const host = ref(source);
             const { state, value: stack } = effects.install(battle, host, boost, {
+                stackCount: 1,
                 source: host,
                 scopes: [],
                 expiration: { type: "INFINITE" },

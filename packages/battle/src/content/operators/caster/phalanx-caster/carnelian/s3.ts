@@ -17,6 +17,7 @@ const mark: effects.StackDefinition<object, Unit> = {
     group: {
         id,
         type: "STACK",
+        merge: (current) => current + 1,
         maxCount: 5,
         maxEffectiveCount: 5,
         expirationPolicy: "END",
@@ -37,6 +38,7 @@ export function createS3(
         }
 
         return effects.install(battle, target, mark, {
+            stackCount: 1,
             source,
             scopes: [ref(active)],
             expiration: { type: "INFINITE" },

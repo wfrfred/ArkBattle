@@ -1,5 +1,6 @@
 import {
     containsDefinition,
+    type BaseDefinition,
     type Definition,
     type StackDefinition,
 } from "../../effect/definition.js";
@@ -43,9 +44,16 @@ export function suppressWhile<S extends object, H extends Unit, Self extends Eff
     controls: readonly SuppressionControl[],
 ): Definition<S, H, Self>;
 export function suppressWhile<S extends object, H extends Unit, Self extends Effect<S, H>>(
-    definition: Definition<S, H, Self>,
+    definition: BaseDefinition<S, H, Self>,
     controls: readonly SuppressionControl[],
-): Definition<S, H, Self> {
+): BaseDefinition<S, H, Self> {
+    return suppress(definition, controls);
+}
+
+function suppress<S extends object, H extends Unit, Self extends Effect<S, H>>(
+    definition: BaseDefinition<S, H, Self>,
+    controls: readonly SuppressionControl[],
+): BaseDefinition<S, H, Self> {
     const mechanisms = controls.flatMap(controlDefinitions);
 
     if (mechanisms.some((mechanism) => containsDefinition(definition, mechanism.id))) {
@@ -75,7 +83,7 @@ export function silenceable<S extends object, H extends Unit, Self extends Effec
     definition: Definition<S, H, Self>,
 ): Definition<S, H, Self>;
 export function silenceable<S extends object, H extends Unit, Self extends Effect<S, H>>(
-    definition: Definition<S, H, Self>,
-): Definition<S, H, Self> {
-    return suppressWhile(definition, ["SILENCE"]);
+    definition: BaseDefinition<S, H, Self>,
+): BaseDefinition<S, H, Self> {
+    return suppress(definition, ["SILENCE"]);
 }

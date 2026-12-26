@@ -3,7 +3,6 @@ import * as decrease from "../battle/resource/hp/decrease.js";
 import type { State as PendingState, Pending, Next } from "../battle/resource/receiving.js";
 import { ref, type Effect } from "../effect/effect.js";
 import type { Definition } from "../effect/definition.js";
-import type { Group } from "../effect/group.js";
 import type { Vitality } from "../unit/capability/vitality/capability.js";
 import { removeHook, setHook } from "../unit/hook.js";
 import { update } from "../unit/operations.js";
@@ -22,7 +21,7 @@ type Receive<S extends object> = <T extends PendingState, R extends decrease.Rea
 
 export function receivingEffect<S extends object>(
     id: string,
-    group: Group | null,
+    group: Definition["group"],
     initialize: Definition<S, DamageReceivingHost>["initialize"],
     priority: number,
     receive: Receive<S>,

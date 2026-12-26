@@ -62,6 +62,7 @@ function createStacks(skill: Skill): effects.StackDefinition<object, Host> {
         id,
         group: {
             type: "STACK",
+            merge: (current) => current + 1,
             id,
             maxCount: skill.limit,
             maxEffectiveCount: null,
@@ -333,6 +334,7 @@ export function createS2(skill: Skill) {
                 battle = skills.setActivationState(battle, active, { protection: installed.value });
 
                 return effects.install(battle, host, stacks, {
+                    stackCount: 1,
                     source: host,
                     scopes: [],
                     expiration: effects.duration(skill.stackTicks),

@@ -759,10 +759,10 @@ test("slowdown stacks refresh per source and the strongest remaining source driv
         return [moveSpeed(current, host), actions.resolveSpeed(unit), actions.resolveTimeRate(unit),
             effects.resolveRate(current, status.value.get(current))];
     };
-    const short = { ...timed(3), source };
+    const short = { ...timed(3), source, stackCount: 1 };
     const steady = slowDown({ key: "test", ratioPerStack: 0.375, maxStacks: 1 });
     const first = effects.install(status.state, host, slow, short);
-    let work = effects.install(first.state, host, steady, { ...timed(8), source: other.ref }).state;
+    let work = effects.install(first.state, host, steady, { ...timed(8), source: other.ref, stackCount: 1 }).state;
     assert.deepEqual(rates(work), [0.625, 62.5, 0.625, 0.625]);
     work = effects.install(work, host, slow, short).state;
     assert.deepEqual(rates(work), [0.5, 50, 0.5, 0.5]);
@@ -783,7 +783,7 @@ test("slowdown excludes its own mechanism from slowing but still accepts resista
     const { state, host } = controlFixture(actor([]));
     const provider = effects.install(state, host, resistance(0.5), effectInitial);
     const slow = slowDown({ key: "test", ratioPerStack: 0.5, maxStacks: 1 });
-    const applied = effects.install(provider.state, host, slow, { ...timed(8), resistable: true });
+    const applied = effects.install(provider.state, host, slow, { ...timed(8), resistable: true, stackCount: 1 });
     const status = effects.install(applied.state, host, bind, { ...timed(8), resistable: true });
     const ordinary = effects.install(status.state, host, bind, timed(8));
     let work = advance(ordinary.state, 1);

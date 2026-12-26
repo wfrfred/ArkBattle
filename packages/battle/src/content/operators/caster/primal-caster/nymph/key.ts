@@ -66,6 +66,7 @@ function stacks({
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: limit,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -124,6 +125,7 @@ export function key(talent: Parameters["key"]) {
         }
 
         return effects.install(battle, ref(source), bonus, {
+            stackCount: 1,
             source: owner,
             scopes: [],
             enabled: true,

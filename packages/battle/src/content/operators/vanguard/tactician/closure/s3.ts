@@ -123,6 +123,7 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>, normal: string) 
                 const recipient = target.get(battle);
                 if (recipient !== undefined && presentEnemy(recipient)) {
                     battle = effects.install(battle, target, slow, {
+                        stackCount: 1,
                         source: host,
                         scopes: [],
                         expiration: effects.duration(skill.slowTicks),

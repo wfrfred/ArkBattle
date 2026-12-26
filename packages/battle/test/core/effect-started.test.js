@@ -68,11 +68,12 @@ test("rejection, renewal, stacking and ending during onInstall produce no extra 
         { id: "renew", type: "EXTEND" },
         { id: "extend", type: "EXTEND_TIME" },
         { id: "stack", type: "STACK", maxCount: 2, maxEffectiveCount: null,
-            expirationPolicy: "END", refreshAtMax: false },
+            merge: (current) => current + 1, expirationPolicy: "END", refreshAtMax: false },
     ]) {
         const target = definition(group.id, { group });
         const apply = (state, ticks) => effects.install(state, null, target, {
             ...effectInitial, expiration: effects.duration(ticks),
+            ...(group.type === "STACK" ? { stackCount: 1 } : {}),
         });
         const first = apply(observer.state, 2);
         apply(first.state, 5);

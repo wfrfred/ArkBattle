@@ -69,6 +69,7 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: 10,
             maxEffectiveCount: null,
             expirationPolicy: "END",
@@ -106,6 +107,7 @@ export function rage({ attackBonus, speedBonus, threshold }: Parameters) {
                         ) {
                             const host = ref(source);
                             battle = effects.install(battle, host, boost, {
+                                stackCount: 1,
                                 source: host,
                                 scopes: [],
                                 expiration: { type: "INFINITE" },

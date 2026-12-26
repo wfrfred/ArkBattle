@@ -168,12 +168,13 @@ test("a stack-group specialist provider contributes actual rather than effective
         ...abnormalResistance(status, 0.3),
         group: {
             id: "test/stacked-resistance", type: "STACK", maxCount: 4,
+            merge: (current) => current + 1,
             maxEffectiveCount: 1, refreshAtMax: false, expirationPolicy: "END",
         },
     };
     const timedStatus = effects.install(state, host, status, timed(100));
-    const first = effects.install(timedStatus.state, host, stacked, effectInitial);
-    const second = effects.install(first.state, host, stacked, effectInitial);
+    const first = effects.install(timedStatus.state, host, stacked, { ...effectInitial, stackCount: 1 });
+    const second = effects.install(first.state, host, stacked, { ...effectInitial, stackCount: 1 });
     assert.equal(second.value, first.value);
     assert.equal(effects.stacks(second.value.get(second.state)), 1);
     const work = tick(second.state);

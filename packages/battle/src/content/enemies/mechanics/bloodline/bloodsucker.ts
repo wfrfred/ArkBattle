@@ -108,6 +108,7 @@ function extraCapacity(amount: number, limit: number) {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: null,
             maxEffectiveCount: limit,
             refreshAtMax: false,
@@ -134,6 +135,7 @@ function extraCapacity(amount: number, limit: number) {
             }
 
             const { state, value: stack } = effects.install(battle, relation.blocker, capacity, {
+                stackCount: 1,
                 source: relation.blocker,
                 scopes: [],
                 expiration: { type: "INFINITE" },

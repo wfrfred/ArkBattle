@@ -60,6 +60,7 @@ function createLock(skill: Skill): effects.StackDefinition<object, Target> {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             partition: (_battle, source) => source,
             maxCount: skill.maxStacks,
             maxEffectiveCount: null,
@@ -141,6 +142,7 @@ export function createS2(skill: Skill, evolution: Parameters["evolution"]) {
             }
 
             const installed = effects.install(battle, target, lock, {
+                stackCount: 1,
                 source: host,
                 scopes: [ref(active)],
                 enabled: true,

@@ -57,7 +57,7 @@ test("slowdown delays the volley cooldown while disarm still permits the indepen
     const aim = target(enemy.state, [5, 1], { side: { value: "ALLY" } });
     const disarmed = install(aim.state, enemy.ref, disarm, effectInitial).state;
     const slow = slowDown({ key: "test", ratioPerStack: 0.5, maxStacks: 1 });
-    const slowed = install(disarmed, enemy.ref, slow, effectInitial).state;
+    const slowed = install(disarmed, enemy.ref, slow, { ...effectInitial, stackCount: 1 }).state;
     const launched = advanceUntil(slowed, state => all(state).some(() => true), 160);
     assert.equal(launched.tick, 152);
 });

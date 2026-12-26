@@ -1,6 +1,6 @@
 import type { Unit } from "../unit/unit.js";
 import type { State as BattleState } from "../battle/state.js";
-import type { Definition, StackDefinition } from "./definition.js";
+import type { BaseDefinition, StackDefinition } from "./definition.js";
 import type { EraseCallbacks } from "../common/callback.js";
 import { createRef, type Ref } from "../common/ref.js";
 import type { Config, Lifetime } from "../lifetime/index.js";
@@ -19,7 +19,7 @@ export interface Effect<
 > extends Lifetime<{ readonly host: HostRef<H> }> {
     readonly config: Config<Effect, string>;
     readonly id: Id;
-    readonly definition: EraseCallbacks<Definition<S, H>>;
+    readonly definition: EraseCallbacks<BaseDefinition<S, H>>;
     readonly state: S;
     readonly source: Ref<Unit> | null;
     readonly componentOf: Ref<Effect> | null;
@@ -40,13 +40,21 @@ export interface StackEffect<
     readonly stackCount: number;
 }
 
-export interface Initial {
+interface BaseInitial {
     readonly source: Ref<Unit> | null;
     readonly resistable: boolean;
     readonly durable: boolean;
     readonly scopes: readonly Ref<Lifetime>[];
     readonly expiration: Expiration;
     readonly enabled: boolean;
+}
+
+export interface Initial extends BaseInitial {
+    readonly stackCount?: never;
+}
+
+export interface StackInitial extends BaseInitial {
+    readonly stackCount: number;
 }
 
 export { ref } from "../common/ref.js";

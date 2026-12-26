@@ -39,6 +39,7 @@ function acceleration(skill: Skill): effects.StackDefinition<object, Host> {
         group: {
             id,
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: skill.limit,
             maxEffectiveCount: null,
             refreshAtMax: false,
@@ -104,6 +105,7 @@ export function createS3(skill: Skill, refresh: RefreshContacts) {
 
             return end.type === "FINISHED" && active.get(battle)?.lifecycle === "ACTIVE"
                 ? effects.install(battle, host, speed, {
+                      stackCount: 1,
                       source: host,
                       scopes: [active],
                       expiration: { type: "INFINITE" },

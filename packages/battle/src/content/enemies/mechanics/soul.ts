@@ -19,6 +19,7 @@ const stored: effects.StackDefinition<object, Unit> = {
     group: {
         id: "soul-vortex/stored",
         type: "STACK",
+        merge: (current) => current + 1,
         maxCount: 3,
         maxEffectiveCount: null,
         refreshAtMax: false,
@@ -74,6 +75,7 @@ const contact: effects.Definition<object, Unit> = {
         // Storing a soul can synchronously bring another collector into range.
         battle = effects.setEnabled(battle, ref(marker), false);
         const result = effects.install(battle, host, stored, {
+            stackCount: 1,
             source: host,
             scopes: [],
             expiration: { type: "INFINITE" },

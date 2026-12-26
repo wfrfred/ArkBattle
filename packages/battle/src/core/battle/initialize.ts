@@ -5,6 +5,7 @@ import {
     type StackDefinition as StackEffectDefinition,
     type HostRef,
     type Initial as EffectInitial,
+    type StackInitial,
 } from "../effect/index.js";
 import { assert, assertNonnegativeNumber } from "../common/assert.js";
 import { create as createBattlefield } from "../battlefield/state.js";
@@ -34,20 +35,19 @@ export type InitialCard = CardInput<any> & {
     readonly [checked]: "CARD";
 };
 
-interface EffectInput<S extends object, H extends Deployment | null> extends Omit<
-    EffectInitial,
-    "source" | "scopes"
-> {
-    readonly definition: EffectDefinition<S, H> | StackEffectDefinition<S, H>;
-}
+type EffectInput<S extends object, H extends Deployment | null> =
+    | (Omit<EffectInitial, "source" | "scopes"> & { readonly definition: EffectDefinition<S, H> })
+    | (Omit<StackInitial, "source" | "scopes"> & {
+          readonly definition: StackEffectDefinition<S, H>;
+      });
 
-export interface InitialEffect extends EffectInput<any, null> {
+export type InitialEffect = EffectInput<any, null> & {
     readonly [checked]: "EFFECT";
-}
+};
 
-export interface InitialDeploymentEffect extends EffectInput<any, Deployment> {
+export type InitialDeploymentEffect = EffectInput<any, Deployment> & {
     readonly [checked]: "DEPLOYMENT_EFFECT";
-}
+};
 
 export type InitialUnit = UnitInput<UnitDefinition & Partial<CapabilityDefinitions>> & {
     readonly [checked]: "UNIT";
@@ -101,12 +101,12 @@ function installEffects<H extends Deployment | null>(
     host: HostRef<H>,
     effects: readonly EffectInput<any, H>[],
 ): State {
-    for (const { definition, ...initial } of effects) {
-        battle = install(battle, host, definition as EffectDefinition<any, H>, {
-            ...initial,
-            source: null,
-            scopes: [],
-        }).state;
+    for (const { definition, stackCount, ...initial } of effects) {
+        const common = { ...initial, source: null, scopes: [] };
+        battle =
+            stackCount === undefined
+                ? install(battle, host, definition, common).state
+                : install(battle, host, definition, { ...common, stackCount }).state;
     }
 
     return battle;

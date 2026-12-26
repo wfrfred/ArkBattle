@@ -1,8 +1,9 @@
 import type { State as BattleState } from "../battle/state.js";
+import { assertPositiveSafeInteger } from "../common/assert.js";
 import type { Lifetime } from "../lifetime/index.js";
 import type { Ref } from "../common/ref.js";
 import type { Unit } from "../unit/unit.js";
-import type { Effect, StackEffect } from "./effect.js";
+import type { Effect, StackEffect, StackInitial } from "./effect.js";
 import { refreshTime, remainingTime, validate, type Expiration } from "./expiration.js";
 
 export type Group = {
@@ -13,6 +14,7 @@ export type Group = {
     | { readonly type: "UNIQUE" | "EXTEND" | "EXTEND_TIME" }
     | {
           readonly type: "STACK";
+          readonly merge: (current: number, incoming: number) => number;
           readonly maxCount: number | null;
           readonly maxEffectiveCount: number | null;
           readonly refreshAtMax: boolean;
@@ -58,15 +60,44 @@ export function validateExpiration(
     }
 }
 
-export function mergeStack(self: StackEffect, incoming: Expiration, tick: number): StackEffect {
+export function limitStack(count: number, maximum: number | null): number {
+    return maximum === null ? count : Math.min(count, maximum);
+}
+
+export function initialStackCount(
+    group: Group | null,
+    count: number | undefined,
+): number | undefined {
+    if (group?.type !== "STACK") {
+        if (count !== undefined) {
+            throw new TypeError("only STACK effects accept a stack count");
+        }
+
+        return undefined;
+    }
+
+    assertPositiveSafeInteger(count, "effect stack count");
+
+    if (typeof group.merge !== "function") {
+        throw new TypeError("STACK effects require a merge function");
+    }
+    if (group.maxCount !== null) {
+        assertPositiveSafeInteger(group.maxCount, "effect stack limit");
+    }
+
+    return limitStack(count, group.maxCount);
+}
+
+export function mergeStack(self: StackEffect, incoming: StackInitial, tick: number): StackEffect {
     const policy = self.definition.group;
-    const stackCount =
-        policy.maxCount === null
-            ? self.stackCount + 1
-            : Math.min(self.stackCount + 1, policy.maxCount);
+    const merged = policy.merge(self.stackCount, incoming.stackCount);
+    assertPositiveSafeInteger(merged, "merged effect stack count");
+    const stackCount = limitStack(merged, policy.maxCount);
+    const refreshAtMax =
+        policy.refreshAtMax && stackCount === self.stackCount && stackCount === policy.maxCount;
     const expiration =
-        stackCount > self.stackCount || policy.refreshAtMax
-            ? refreshTime(self.expiration, remainingTime(incoming, tick), tick)
+        stackCount > self.stackCount || refreshAtMax
+            ? refreshTime(self.expiration, remainingTime(incoming.expiration, tick), tick)
             : self.expiration;
 
     return stackCount === self.stackCount && expiration === self.expiration

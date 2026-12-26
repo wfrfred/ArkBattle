@@ -25,6 +25,7 @@ export function lightning(enhanced: Enhanced, { normal, power }: Parameters) {
         group: {
             id: "aceel[atk-stack]",
             type: "STACK",
+            merge: (current) => current + 1,
             maxCount: enhanced.limit,
             maxEffectiveCount: null,
             refreshAtMax: true,
@@ -51,6 +52,7 @@ export function lightning(enhanced: Enhanced, { normal, power }: Parameters) {
         }
 
         return effects.install(battle, main, mark, {
+            stackCount: 1,
             source: host,
             scopes: [host],
             expiration: { type: "INFINITE" },
