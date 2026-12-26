@@ -28,12 +28,14 @@
 
 同名 `UNIQUE` 组在宿主内保证单实例。激活查询只返回本账户生效的盟约，未激活时查不到实例，已激活且零层时能取得实例。派生效果有自己的机制 ID，不能靠前缀或属性贡献反推玩家激活了哪些盟约。
 
-**棋子所属的盟约独立于玩家是否激活它。** 建议按以下顺序处理。
+**棋子所属的盟约独立于玩家是否激活它。** 整备按[成员查询](src/core/covenant/membership.ts)求值，战斗中的应用留给运行器。
 
 1. 以[棋子配置](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L455667) `charChessDataDict[chessId].bondIds` 为基础，保留顺序。[简易通讯机](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L436987)等规则要读取第一盟约，不能按名称、当前层数或激活顺序重排。
 2. 按棋子实例合入[变形同构体](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L436891)等来源追加的身份，保序去重。整备时从基础名单和当前来源重新求值，移除一件装备不误删其他来源仍然提供的身份。名单保留未激活项，模式资格与激活条件在计数时处理。
 3. [整备与战斗交接调查](../../docs/research/cases/117-stronghold-preparation-and-battle.md)表明持有实例、预摆位置与本场 Card 不保证一一对应。同一主人可在多个格预摆召唤物，共用一张召唤卡。位置与当前角色须另行区分，具体关联方式待定。
 4. 重部署换 Unit 后仍是同一枚干员棋子，替补则有自己的身份。召唤物、装置等按明确规则判定收益，不能仅凭同一玩家或同一来源继承全部身份。
+
+锁阵只采纳随战资格成立的授予。成员身份、人数和受益者从同一个锁阵版本取得。联防沿用锁阵身份和人数，用普通战后的余额重算档位与受益者。受益判定读取锁定的目标和盟约事实，不能回查已消费的整备授予。[战后归并](src/core/battle/covenants.ts)根据锁阵前后的固定层、临时层和已领里程碑推导跨档收益，由整轮通知兑现一次。
 
 整备授层还需保留未激活项的计数。[同一棋子的获得与部署特质](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L460251)分别允许给未激活盟约加层、只给已激活盟约加层。战斗中只装配已激活盟约，不能据此丢弃对局中的未激活记录。
 
