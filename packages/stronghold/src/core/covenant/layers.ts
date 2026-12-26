@@ -1,4 +1,4 @@
-import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -7,6 +7,7 @@ import type {
     Covenant,
     CovenantDefinition,
     CovenantState,
+    LayerKind,
     LayersChangedContext,
 } from "./covenant.js";
 import { listCovenants } from "./membership.js";
@@ -15,56 +16,88 @@ export interface LayerBudget {
     readonly remaining: (match: MatchState, player: PlayerIndex) => number;
     readonly partial: boolean;
     readonly charge: "GRANTED" | "RECEIVED";
+    // 扣额属于本次授层的提交，只能写回来源进度，不能派发新业务。
     readonly consume: (match: MatchState, player: PlayerIndex, amount: number) => MatchState;
 }
 
 export interface LayerGrantOptions {
-    readonly kind?: LayersChangedContext["reason"];
-    readonly allowInactive?: boolean;
-    readonly budget?: LayerBudget;
+    readonly kind: LayerKind;
+    readonly allowInactive: boolean;
+    readonly budget: LayerBudget | null;
+}
+
+function resolveAmount(
+    match: MatchState,
+    player: PlayerIndex,
+    amount: number,
+    budget: LayerBudget | null,
+): number {
+    if (budget === null) {
+        return amount;
+    }
+
+    assert(typeof budget.partial === "boolean", "missing partial grant policy", TypeError);
+    assert(
+        ["GRANTED", "RECEIVED"].includes(budget.charge),
+        "invalid layer budget charge",
+        RangeError,
+    );
+    const remaining = budget.remaining(match, player);
+    assertNonnegativeSafeInteger(remaining, "remaining layer budget");
+
+    if (remaining >= amount) {
+        return amount;
+    }
+
+    return budget.partial ? remaining : 0;
 }
 
 export function grantLayers(
     match: MatchState,
     player: PlayerIndex,
-    target: Covenant | readonly Covenant[],
+    targets: readonly Covenant[],
     amount: number,
-    options: LayerGrantOptions = {},
+    { kind, allowInactive, budget }: LayerGrantOptions,
 ): MatchState {
     assertNonnegativeSafeInteger(amount, "layer grant");
+    assert(Array.isArray(targets), "layer targets must be an array", TypeError);
+    assert(["permanent", "temporary"].includes(kind), "invalid layer kind", RangeError);
+    assert(typeof allowInactive === "boolean", "missing inactive grant policy", TypeError);
     const self = match.players[player];
     if (
         self?.eliminatedRound !== null ||
         match.phase.type === "FINISHED" ||
-        match.phase.type === "BATTLE" ||
-        amount === 0
+        (match.phase.type === "BATTLE" && !match.phase.settling) ||
+        amount === 0 ||
+        !targets.length
     ) {
         return match;
     }
-    const { budget, kind = "permanent" } = options;
-    if (budget) {
-        const remaining = budget.remaining(match, player);
-        assertNonnegativeSafeInteger(remaining, "remaining layer budget");
-        if (remaining === 0 || (!budget.partial && remaining < amount)) {
-            return match;
-        }
-        amount = Math.min(amount, remaining);
+
+    const granted = resolveAmount(match, player, amount, budget);
+    if (granted === 0) {
+        return match;
     }
 
-    const targets = new Set(typeof target === "string" ? [target] : target);
+    const selected = new Set<Covenant>(targets);
     const covenants = new Map(self.covenants);
     const changes: { definition: CovenantDefinition; context: LayersChangedContext }[] = [];
     let received = 0;
-    for (const { definition, active } of listCovenants(match, player)) {
-        if (!targets.delete(definition.id) || (!active && !options.allowInactive)) {
+
+    for (const { definition, tier } of listCovenants(match, player)) {
+        if (!selected.has(definition.id) || (!allowInactive && tier === 0)) {
             continue;
         }
-        const before = balanceOf(covenants, definition.id);
-        const change = resolveLayerGrant(definition, before, kind, amount);
+
+        const before = balanceOf(self.covenants, definition.id);
+        const change = resolveLayerGrant(definition, before, kind, granted);
         if (change) {
             covenants.set(definition.id, change.after);
-            changes.push({ definition, context: { player, ...change } });
-            // 同一份额度覆盖所有目标，按实收计费时只扣最大一份。
+            changes.push({
+                definition,
+                context: { player, covenant: definition.id, reason: kind, before, ...change },
+            });
+            // 一份额度同时覆盖多个目标，实收按其中最大一份扣除。
             received = Math.max(received, change.after[kind] - before[kind]);
         }
     }
@@ -73,12 +106,14 @@ export function grantLayers(
     }
 
     match = updatePlayer(match, player, (current) => ({ ...current, covenants }));
-    if (budget) {
-        match = budget.consume(match, player, budget.charge === "RECEIVED" ? received : amount);
+
+    if (budget !== null) {
+        match = budget.consume(match, player, budget.charge === "RECEIVED" ? received : granted);
     }
     for (const { definition, context } of changes) {
         match = dispatch(match, definition.hooks?.layersChanged, context);
     }
+
     return match;
 }
 
@@ -102,13 +137,16 @@ export function restoreCovenant(
 ): MatchState {
     assertNonnegativeSafeInteger(state.permanent, "permanent layers");
     assertNonnegativeSafeInteger(state.temporary, "temporary layers");
+
     if (state.permanent > layerLimit || state.temporary > layerLimit) {
         throw new RangeError("covenant balance exceeds the layer limit");
     }
+
     const self = match.players[player];
-    if (!self || !match.definition.covenants.has(id)) {
+    if (!self || !match.definition.covenants.some((definition) => definition.id === id)) {
         return match;
     }
+
     const before = balanceOf(self.covenants, id);
     const claimedMilestones = new Set([...before.claimedMilestones, ...state.claimedMilestones]);
     if (
@@ -118,6 +156,7 @@ export function restoreCovenant(
     ) {
         return match;
     }
+
     return writeBalance(match, player, id, {
         permanent: state.permanent,
         temporary: state.temporary,
@@ -125,21 +164,19 @@ export function restoreCovenant(
     });
 }
 
-export function convertTemporaryLayers(
+function convertTemporaryLayers(
     match: MatchState,
     player: PlayerIndex,
     id: Covenant,
+    state: CovenantState,
     amount: number,
 ): MatchState {
     assertNonnegativeSafeInteger(amount, "layer conversion");
-    const state = match.players[player]?.covenants.get(id);
-    if (!state || !match.definition.covenants.has(id)) {
-        return match;
-    }
     const converted = Math.min(amount, state.temporary, layerLimit - state.permanent);
     if (!converted) {
         return match;
     }
+
     return writeBalance(match, player, id, {
         ...state,
         permanent: state.permanent + converted,
@@ -151,26 +188,27 @@ export function clearTemporaryLayers(match: MatchState, player: PlayerIndex): Ma
     if (!match.players[player]) {
         return match;
     }
-    for (const { id, contributions } of match.definition.covenantDefinitions ?? []) {
-        if (!match.definition.covenants.has(id)) {
-            continue;
-        }
+    for (const { id, contributions } of match.definition.covenants) {
         for (const convert of contributions?.conversion ?? []) {
             const balance = match.players[player]!.covenants.get(id);
             if (!balance?.temporary || balance.permanent === layerLimit) {
                 break;
             }
+
             const amount = convert(match, { player, covenant: id });
-            match = convertTemporaryLayers(match, player, id, amount);
+            match = convertTemporaryLayers(match, player, id, balance, amount);
         }
     }
+
     const covenants = new Map(match.players[player]!.covenants);
     let changed = false;
+
     for (const [id, state] of covenants) {
         if (state.temporary > 0) {
             covenants.set(id, { ...state, temporary: 0 });
             changed = true;
         }
     }
+
     return changed ? updatePlayer(match, player, (current) => ({ ...current, covenants })) : match;
 }

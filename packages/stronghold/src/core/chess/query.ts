@@ -1,26 +1,58 @@
-import { memberships } from "../covenant/index.js";
-import { targetEffects } from "../effects.js";
-import { garrisonsOf } from "../garrison.js";
+import { memberships, type Covenant } from "../covenant/index.js";
+import { targetEffects, type ChessEffect } from "../effects.js";
+import type { Placement } from "../formation/formation.js";
+import { garrisonsOf, type GarrisonBinding } from "../garrison.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
-import type { ChessId } from "./chess.js";
+import type { PlayerIndex, PlayerState } from "../player.js";
+import type { Chess, ChessId } from "./chess.js";
 
-export function getChessDetails(match: MatchState, player: PlayerIndex, id: ChessId) {
-    const self = match.players[player];
-    const chess = self?.inventory.chess.get(id);
-    if (!self || !chess || self.inventory.pending.includes(id)) {
+export type ChessLocation =
+    | { readonly type: "BOARD"; readonly placement: Placement }
+    | { readonly type: "BENCH"; readonly slot: number };
+
+export interface ChessDetails {
+    readonly chess: Chess;
+    readonly location: ChessLocation;
+    readonly covenants: readonly Covenant[];
+    readonly garrisons: readonly GarrisonBinding[];
+    readonly effects: readonly ChessEffect[];
+}
+
+export function locateChess(
+    state: PlayerState,
+    id: ChessId,
+): Pick<ChessDetails, "chess" | "location"> | null {
+    const chess = state.inventory.chess.get(id);
+    if (!chess) {
         return null;
     }
-    const { placements, bench } = self.formation;
+
+    const { placements, bench } = state.formation;
     const placement = placements.find(
         ({ entry }) => entry.type === "OPERATOR" && entry.chess === id,
     );
+    if (placement) {
+        return { chess, location: { type: "BOARD", placement } };
+    }
+
+    const slot = bench.findIndex((entry) => entry?.type === "OPERATOR" && entry.chess === id);
+
+    return slot < 0 ? null : { chess, location: { type: "BENCH", slot } };
+}
+
+export function getChessDetails(
+    match: MatchState,
+    player: PlayerIndex,
+    id: ChessId,
+): ChessDetails | null {
+    const self = match.players[player];
+    const located = self && locateChess(self, id);
+    if (!located) {
+        return null;
+    }
+
     return {
-        chess,
-        placement: placement ?? null,
-        bench: placement
-            ? null
-            : bench.findIndex((entry) => entry?.type === "OPERATOR" && entry.chess === id),
+        ...located,
         covenants: memberships(match, player, id),
         garrisons: garrisonsOf(match, player, id),
         effects: targetEffects(match, player, id),

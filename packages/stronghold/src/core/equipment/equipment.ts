@@ -1,5 +1,5 @@
-import type { ChessId } from "../chess/chess.js";
-import type { ChoiceId } from "../decision.js";
+import type { Chess, ChessId } from "../chess/chess.js";
+import type { ChoiceId } from "../decision/decision.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Hook } from "../hook.js";
 import type { MatchState } from "../match.js";
@@ -10,10 +10,9 @@ export type EquipmentId = number & { readonly equipment: unique symbol };
 export interface EquipmentDefinition {
     readonly id: string;
     readonly upgrade: EquipmentDefinition | null;
-    readonly tier?: number;
-    readonly covenant?: Covenant;
-    readonly consumeOnEquip?: boolean;
-    readonly requiresSlot?: boolean;
+    readonly tier: number;
+    readonly memberships?: (item: Equipment, carrier: Chess) => readonly Covenant[];
+    readonly usage: "WEAR" | "CONSUME" | "CONSUME_SLOT";
     readonly canEquip?: (match: MatchState, context: EquipContext) => boolean;
     readonly onEquip?: (match: MatchState, context: EquipContext) => MatchState;
     readonly hooks?: {
@@ -25,7 +24,7 @@ export interface EquipmentDefinition {
 export interface Equipment {
     readonly id: EquipmentId;
     readonly definition: EquipmentDefinition;
-    readonly progress?: number;
+    readonly progress: number;
 }
 
 export interface EquipmentContext {
@@ -34,9 +33,10 @@ export interface EquipmentContext {
     readonly chess: ChessId | null;
 }
 
-export interface EquipContext extends EquipmentContext {
+export interface EquipContext {
+    readonly player: PlayerIndex;
     readonly chess: ChessId;
-    readonly slot: number;
+    readonly slot: number | null;
     readonly item: Equipment;
 }
 
@@ -52,16 +52,13 @@ export interface EquipmentReplacement {
 export interface Recipe {
     readonly materials: readonly [string, string];
     readonly product: EquipmentDefinition;
-    readonly upgrade?: boolean;
+    readonly upgrade: boolean;
 }
 
 export interface EquipmentMergedContext {
     readonly player: PlayerIndex;
-    readonly kind: "SAME" | "FUSION";
-    readonly recipe: Recipe;
     readonly materials: readonly [Equipment, Equipment];
     readonly product: Equipment;
-    readonly upgraded: boolean;
     readonly ordinal: number;
     readonly upgradeOrdinal: number | null;
 }

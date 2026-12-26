@@ -1,8 +1,15 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
-import type { ChessId, InventoryState } from "../chess/chess.js";
+import { isPendingChess, type ChessId, type InventoryState } from "../chess/chess.js";
 import { type MatchState, updatePlayer } from "../match.js";
 import type { PlayerState } from "../player.js";
-import type { Equipment, EquipmentContext, EquipmentId } from "./equipment.js";
+import type { Equipment, EquipmentContext, EquipmentDefinition, EquipmentId } from "./equipment.js";
+
+export function createEquipment(inventory: InventoryState, definition: EquipmentDefinition) {
+    const id = inventory.nextEquipmentId as EquipmentId;
+    const item: Equipment = { id, definition, progress: 0 };
+
+    return { item, inventory: { ...inventory, nextEquipmentId: id + 1 } };
+}
 
 export interface EquipmentLocation {
     readonly chess: ChessId | null;
@@ -17,17 +24,19 @@ export function availableEquipment(inventory: InventoryState): EquipmentLocation
             result.push({ chess: null, slot, item });
         }
     });
-    const carriers = [...inventory.chess.values()].sort((a, b) => a.id - b.id);
-    for (const carrier of carriers) {
-        if (inventory.pending.includes(carrier.id)) {
+
+    for (const carrier of inventory.chess.values()) {
+        if (isPendingChess(inventory, carrier.id)) {
             continue;
         }
+
         carrier.equipment.forEach((item, slot) => {
             if (item) {
                 result.push({ chess: carrier.id, slot, item });
             }
         });
     }
+
     return result;
 }
 
@@ -36,17 +45,19 @@ export function locateEquipment(
     { player, chess, equipment }: EquipmentContext,
 ): EquipmentLocation | undefined {
     const inventory = match.players[player]?.inventory;
-    if (!inventory || (chess !== null && inventory.pending.includes(chess))) {
+    if (!inventory || (chess !== null && isPendingChess(inventory, chess))) {
         return undefined;
     }
+
     const slots = chess === null ? inventory.equipment : inventory.chess.get(chess)?.equipment;
     const slot = slots?.findIndex((item) => item?.id === equipment) ?? -1;
     const item = slots?.[slot];
+
     return item ? { chess, slot, item } : undefined;
 }
 
-export function equipmentProgress(match: MatchState, context: EquipmentContext): number {
-    return locateEquipment(match, context)?.item.progress ?? 0;
+export function equipmentProgress(match: MatchState, context: EquipmentContext): number | null {
+    return locateEquipment(match, context)?.item.progress ?? null;
 }
 
 export function setEquipmentProgress(
@@ -56,9 +67,10 @@ export function setEquipmentProgress(
 ): MatchState {
     assertFiniteNumber(progress, "equipment progress");
     const source = locateEquipment(match, context);
-    if (!source || (source.item.progress ?? 0) === progress) {
+    if (!source || source.item.progress === progress) {
         return match;
     }
+
     return updatePlayer(match, context.player, (state) => ({
         ...state,
         inventory: setSlot(state.inventory, source.chess, source.slot, {
@@ -77,11 +89,14 @@ export function setSlot(
     if (chess === null) {
         const equipment = inventory.equipment.slice();
         equipment[slot] = item;
+
         return { ...inventory, equipment };
     }
+
     const carrier = inventory.chess.get(chess)!;
     const equipment = carrier.equipment.slice();
     equipment[slot] = item;
+
     return {
         ...inventory,
         chess: new Map(inventory.chess).set(chess, { ...carrier, equipment }),
@@ -90,8 +105,9 @@ export function setSlot(
 
 export function store(inventory: InventoryState, item: Equipment): InventoryState {
     const slot = inventory.equipment.indexOf(null);
+
     return slot < 0
-        ? { ...inventory, pending: [...inventory.pending, item] }
+        ? { ...inventory, pending: [...inventory.pending, { type: "EQUIPMENT", item }] }
         : setSlot(inventory, null, slot, item);
 }
 
@@ -101,5 +117,6 @@ export function invalidateReplacements(state: PlayerState, ...removed: Equipment
             choice.type !== "REPLACEMENT" ||
             (!removed.includes(choice.equipment) && !removed.includes(choice.previous)),
     );
+
     return choices.length === state.choices.length ? state : { ...state, choices };
 }

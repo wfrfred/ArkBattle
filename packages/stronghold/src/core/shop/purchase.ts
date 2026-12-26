@@ -1,3 +1,4 @@
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { acquireChess } from "../chess/acquire.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/index.js";
@@ -6,6 +7,7 @@ import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { purchaseAdjustments } from "../rules/shop.js";
 import {
+    canUseBenefit,
     consumeBenefits,
     replaceOffer,
     sameIdentifiers,
@@ -20,9 +22,9 @@ export interface PurchaseContext {
     readonly offer: Offer;
 }
 
-export type PriceAdjustment = { readonly benefit?: string } & (
+export type PurchaseAdjustment = { readonly benefit: string | null } & (
     | { readonly type: "PRICE"; readonly price: number }
-    | { readonly type: "DISCOUNT"; readonly amount: number; readonly minimum?: number }
+    | { readonly type: "DISCOUNT"; readonly amount: number; readonly minimum: number }
     | { readonly type: "UPGRADE" }
 );
 
@@ -33,10 +35,10 @@ export interface PurchasedContext extends PurchaseContext {
 }
 
 export interface PurchaseQuote {
+    readonly round: number;
+    readonly player: PlayerIndex;
     readonly slot: number;
     readonly offer: OfferId;
-    readonly type: Product["type"];
-    readonly productId: string;
     readonly deliveryId: string;
     readonly price: number;
     readonly benefits: readonly string[];
@@ -45,9 +47,12 @@ export interface PurchaseQuote {
 function upgraded(product: Product): Product | null {
     if (product.type === "OPERATOR") {
         const promotion = product.definition.promotion;
+
         return promotion && { type: "OPERATOR", definition: promotion.target };
     }
+
     const equipment = product.definition.upgrade;
+
     return equipment && { type: "EQUIPMENT", definition: equipment };
 }
 
@@ -60,10 +65,12 @@ function resolvePurchase(
     if (!self || !Number.isSafeInteger(slot) || slot < 0) {
         return null;
     }
+
     const offer = self.shop.slots[slot];
-    if (!offer || !Number.isSafeInteger(offer.price) || offer.price < 0) {
+    if (!offer) {
         return null;
     }
+
     const { product } = offer;
     const destination =
         product.type === "OPERATOR" ? self.formation.bench : self.inventory.equipment;
@@ -72,46 +79,55 @@ function resolvePurchase(
     }
 
     const context = { player, slot, offer };
-    const adjustments = purchaseAdjustments(match, context).filter(
-        (change) =>
-            change.benefit === undefined || (self.shop.benefits.get(change.benefit) ?? 0) > 0,
-    );
-    const benefits = new Set<string>();
-    let price = offer.price;
-    let delivery = product;
-    const fixed = adjustments
-        .filter((change) => change.type === "PRICE")
-        .sort((a, b) => a.price - b.price)[0];
-    if (fixed) {
-        price = fixed.price;
-        if (fixed.benefit !== undefined) {
-            benefits.add(fixed.benefit);
+    const adjustments = purchaseAdjustments(match, context);
+    const benefits: string[] = [];
+    let fixed: Extract<PurchaseAdjustment, { type: "PRICE" }> | null = null;
+
+    for (const change of adjustments) {
+        if (change.type !== "PRICE" || !canUseBenefit(self.shop, benefits, change.benefit)) {
+            continue;
+        }
+
+        assertNonnegativeSafeInteger(change.price, "fixed purchase price");
+
+        if (!fixed || change.price < fixed.price) {
+            fixed = change;
         }
     }
+    if (fixed && fixed.benefit !== null) {
+        benefits.push(fixed.benefit);
+    }
+
+    let price = fixed ? fixed.price : offer.price;
+    let delivery = product;
+
     for (const change of adjustments) {
+        if (change.type === "PRICE" || !canUseBenefit(self.shop, benefits, change.benefit)) {
+            continue;
+        }
         if (change.type === "DISCOUNT") {
-            const reduced = Math.max(change.minimum ?? 0, price - change.amount);
+            assertNonnegativeSafeInteger(change.amount, "purchase discount");
+            assertNonnegativeSafeInteger(change.minimum, "minimum purchase price");
+            const reduced = Math.max(change.minimum, price - change.amount);
             if (reduced >= price) {
                 continue;
             }
+
             price = reduced;
-        } else if (change.type === "UPGRADE" && delivery === product) {
-            const target = upgraded(product);
+        } else {
+            const target = delivery === product && upgraded(product);
             if (!target) {
                 continue;
             }
+
             delivery = target;
-        } else {
-            continue;
         }
-        if (change.benefit !== undefined) {
-            benefits.add(change.benefit);
+        if (change.benefit !== null) {
+            benefits.push(change.benefit);
         }
     }
-    if (!Number.isSafeInteger(price) || price < 0 || price > self.funds) {
-        return null;
-    }
-    return { ...context, price, delivery, benefits: [...benefits] };
+
+    return price <= self.funds ? { ...context, price, delivery, benefits } : null;
 }
 
 export function quotePurchase(
@@ -123,12 +139,14 @@ export function quotePurchase(
     if (!current) {
         return null;
     }
+
     const { offer, price, delivery, benefits } = current;
+
     return {
+        player,
         slot,
+        round: match.round,
         offer: offer.id,
-        type: offer.product.type,
-        productId: offer.product.definition.id,
         deliveryId: delivery.definition.id,
         price,
         benefits,
@@ -146,17 +164,21 @@ export function takeOffer(match: MatchState, player: PlayerIndex, offerId: Offer
     if (!offer) {
         return match;
     }
+
     const removed = replaceOffer(match, player, offerId, null);
+
     return removed === match ? match : deliver(removed, player, offer.product);
 }
 
 export function purchase(match: MatchState, player: PlayerIndex, quote: PurchaseQuote): MatchState {
     const current = resolvePurchase(match, player, quote.slot);
+    if (!current) {
+        return match;
+    }
     if (
-        !current ||
+        match.round !== quote.round ||
         current.offer.id !== quote.offer ||
-        current.offer.product.type !== quote.type ||
-        current.offer.product.definition.id !== quote.productId ||
+        current.player !== quote.player ||
         current.delivery.definition.id !== quote.deliveryId ||
         current.price !== quote.price ||
         !sameIdentifiers(current.benefits, quote.benefits)
@@ -168,11 +190,13 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
     const paid = updatePlayer(spend(match, player, current.price), player, (self) => {
         const slots = self.shop.slots.slice();
         slots[current.slot] = null;
+
         return {
             ...self,
             shop: { ...consumeBenefits(self.shop, current.benefits), slots },
             roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
         };
     });
+
     return dispatch(deliver(paid, player, current.delivery), hooks, current);
 }

@@ -1,128 +1,114 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+    acquireChess,
+    acquireEquipment,
     activeCovenants,
     benefitsFrom,
-    clearTemporaryLayers,
-    convertTemporaryLayers,
+    equip,
+    garrisonProgress,
+    garrisonsOf,
     grantLayers,
     listCovenants,
+    lockFormation,
     memberships,
-    restoreCovenant,
+    move,
+    setGarrisonProgress,
+    settleBatch,
 } from "arkbattle-stronghold/core";
-import { makeMatch, operator } from "./helpers.js";
+import { equipment, makeMatch, operator, victory } from "./helpers.js";
 
-function setup(covenantDefinitions, board = [], bench = []) {
-    const covenants = new Set(covenantDefinitions.map((item) => item.id));
-    const match = makeMatch({ definition: { covenants, covenantDefinitions } });
-    const [self, other] = match.players;
-    const chess = new Map(
-        [...board, ...bench].map((definition, id) => [
-            id,
-            { id, definition, equipment: [null, null], progress: new Map(), sellPrice: 1 },
-        ]),
-    );
-    const placements = board.map((_, id) => ({
-        id,
-        entry: { type: "OPERATOR", chess: id },
-        direction: "RIGHT",
-        tile: [id, 0],
-    }));
-    const slots = self.formation.bench.slice();
-    bench.forEach((_, index) => {
-        slots[index] = { type: "OPERATOR", chess: board.length + index };
-    });
-    const formation = {
-        ...self.formation,
-        bench: slots,
-        placements,
-        nextPlacementId: board.length,
-    };
-    const inventory = { ...self.inventory, chess, nextChessId: chess.size };
-    return { ...match, players: [{ ...self, inventory, formation }, other] };
+const permanent = { kind: "permanent", allowInactive: false, budget: null };
+const temporary = { kind: "temporary", allowInactive: false, budget: null };
+
+function deploy(match, ...ids) {
+    for (const chess of ids) {
+        const { bench } = match.players[0].formation;
+        const index = bench.findIndex((entry) => entry?.chess === chess);
+        match = move(match, 0, {
+            from: { bench: index, entry: bench[index] },
+            to: { tile: [chess, 0], direction: "RIGHT" },
+        });
+    }
+    return match;
 }
 
-test("count bonuses read natural members and benefits do not confer membership", () => {
-    const match = setup(
-        [
-            { id: "YAN", tiers: [{ count: 2 }, { count: 3 }] },
-            { id: "AEGIR", tiers: [{ count: 1 }] },
-            {
-                id: "SWIFTNESS",
-                tiers: [{ count: 1 }],
-                contributions: {
-                    countBonus: [
-                        (_, { target }) =>
-                            target.naturalCount && target.definition.id !== "SWIFTNESS" ? 1 : 0,
-                    ],
-                    benefit: [(_, { source, chess }) => source.members.includes(chess.id)],
-                },
+test("count bonuses use natural membership and extend benefits without changing identity", () => {
+    const covenants = [
+        {
+            id: "YAN",
+            tiers: [{ count: 2 }],
+            contributions: { countBonus: [() => 1] },
+        },
+        { id: "AEGIR", tiers: [{ count: 1 }] },
+        {
+            id: "HARMONY",
+            tiers: [{ count: 1 }],
+            extendsBenefits: ({ source, chess }) => source.members.includes(chess.id),
+            contributions: {
+                countBonus: [
+                    (_, { target }) =>
+                        target.definition.id === "YAN" && target.naturalCount > 0 ? 1 : 0,
+                ],
             },
-        ],
-        [
-            operator("a", { covenants: ["YAN"] }),
-            operator("elite", { normalId: "a", isGolden: true, covenants: ["YAN"] }),
-            operator("b", { covenants: ["SWIFTNESS"] }),
-        ],
-        [operator("c", { covenants: ["AEGIR"] })],
+        },
+    ];
+    let match = makeMatch({ definition: { covenants } });
+    match = acquireChess(match, 0, operator("a", { covenants: ["YAN"] }));
+    match = acquireChess(
+        match,
+        0,
+        operator("elite", { normalId: "a", isGolden: true, covenants: ["YAN"] }),
     );
+    match = acquireChess(match, 0, operator("b", { covenants: ["HARMONY"] }));
+    match = acquireChess(match, 0, operator("c", { covenants: ["AEGIR"] }));
+    match = deploy(match, 0, 1, 2);
 
-    const [first, absent] = listCovenants(match, 0);
-    assert.deepEqual(first.members, [0, 1]);
-    assert.deepEqual([first.naturalCount, first.count, first.tier], [1, 2, 1]);
-    assert.equal(absent.count, 0);
+    const [yan, aegir] = listCovenants(match, 0);
+    assert.deepEqual(yan.members, [0, 1]);
+    assert.deepEqual([yan.naturalCount, yan.count, yan.tier], [1, 2, 1]);
+    assert.equal(aegir.count, 0);
     assert.equal(benefitsFrom(match, 0, 2, "YAN"), true);
     assert.equal(benefitsFrom(match, 0, 2, "AEGIR"), false);
-    assert.deepEqual(memberships(match, 0, 2), ["SWIFTNESS"]);
+    assert.deepEqual(memberships(match, 0, 2), ["HARMONY"]);
     assert.deepEqual(activeCovenants(match, 1), []);
 });
 
-test("ordered identities stay instance-specific and counting rules can ignore labels", () => {
-    const match = setup(
-        [
-            { id: "YAN", area: "BOARD_AND_DECK", tiers: [{ count: 1, maxCount: 1 }] },
-            {
-                id: "AEGIR",
-                tiers: [{ count: 2 }],
-                counts: (_, { chess }) => chess.definition.isGolden,
-                countKey: (_, { chess }) => chess.id,
-            },
-        ],
-        [
-            operator("a", { isGolden: true, covenants: ["KJERAG", "YAN"] }),
-            operator("a", { isGolden: true }),
-        ],
-        [operator("b", { covenants: ["YAN"] })],
-    );
-    const { chess } = match.players[0].inventory;
-    chess.get(1).equipment[0] = {
-        id: 1,
-        definition: { id: "badge", covenant: "YAN", upgrade: null },
-    };
-    chess.get(1).equipment[1] = {
-        id: 2,
-        definition: { id: "copy", covenant: "YAN", upgrade: null },
-    };
-    assert.deepEqual(memberships(match, 0, 0), ["KJERAG", "YAN"]);
-    assert.deepEqual(memberships(match, 0, 1), ["YAN"]);
-    const [first, second] = listCovenants(match, 0);
-    assert.equal(first.count, 2);
-    assert.equal(first.active, false);
-    assert.equal(second.count, 2);
-    assert.equal(benefitsFrom(match, 0, 1, "AEGIR"), true);
-    assert.deepEqual(
-        activeCovenants(match, 0).map((item) => item.definition.id),
-        ["AEGIR"],
-    );
+test("equipment grants an ordered identity while a custom count grants no benefit", () => {
+    const covenants = [
+        { id: "YAN", area: "BOARD_AND_BENCH", tiers: [{ count: 1, maxCount: 1 }] },
+        {
+            id: "MASTERY",
+            tiers: [{ count: 2 }],
+            counts: (_, { chess }) => chess.definition.isGolden,
+            countKey: (_, { chess }) => chess.id,
+        },
+    ];
+    let match = makeMatch({ definition: { covenants } });
+    const elite = operator("a", { isGolden: true, covenants: ["KJERAG"] });
+    match = acquireChess(match, 0, elite);
+    match = acquireChess(match, 0, elite);
+    match = deploy(match, 0, 1);
+    match = acquireEquipment(match, 0, equipment("badge", { memberships: () => ["YAN"] }));
+    match = equip(match, 0, 0, 1, 0);
+    assert.deepEqual(memberships(match, 0, 0), ["KJERAG"]);
+    assert.deepEqual(memberships(match, 0, 1), ["KJERAG", "YAN"]);
+    assert.equal(benefitsFrom(match, 0, 1, "YAN"), true);
+    assert.equal(benefitsFrom(match, 0, 1, "MASTERY"), false);
+
+    match = acquireChess(match, 0, operator("b", { covenants: ["YAN"] }));
+    const [yan, mastery] = listCovenants(match, 0);
+    assert.deepEqual([yan.count, yan.tier], [2, 0]);
+    assert.deepEqual([mastery.count, mastery.tier], [2, 1]);
 });
 
-test("one grant commits every milestone before a nested response and re-crossing only repeats intervals", () => {
+test("nested grants see committed milestones and re-crossing only repeats intervals", () => {
     const events = [];
-    const definition = {
-        id: "YAN",
-        tiers: [{ count: 1 }, { count: 1, layers: 100 }],
-        milestones: [80, 100],
-        rewardInterval: 10,
+    const covenant = {
+        id: "FORESIGHT",
+        tiers: [{ count: 0 }, { count: 0, layers: 3 }],
+        milestones: [3, 2],
+        rewardInterval: 1,
         hooks: {
             layersChanged: [
                 {
@@ -130,143 +116,106 @@ test("one grant commits every milestone before a nested response and re-crossing
                         assert.deepEqual(match.players[player].covenants.get(covenant), after);
                         events.push([crossings, newMilestones]);
                         return newMilestones.length
-                            ? grantLayers(match, player, covenant, 1)
+                            ? grantLayers(match, player, [covenant], 1, permanent)
                             : match;
                     },
                 },
             ],
         },
     };
-    const initial = setup([definition], [operator("a", { covenants: ["YAN"] })]);
-    const restored = restoreCovenant(initial, 0, "YAN", {
-        permanent: 78,
-        temporary: 0,
-        claimedMilestones: new Set(),
-    });
-    const earned = grantLayers(restored, 0, "YAN", 24, { kind: "temporary" });
+    const initial = makeMatch({ players: 1, definition: { covenants: [covenant] } });
+    const earned = grantLayers(initial, 0, ["FORESIGHT"], 3, temporary);
     assert.equal(activeCovenants(earned, 0)[0].tier, 2);
-    assert.equal(earned.players[0].covenants.get("YAN").permanent, 79);
-    assert.equal(earned.players[1], initial.players[1]);
-    const cleared = clearTemporaryLayers(earned, 0);
-    assert.equal(activeCovenants(cleared, 0)[0].tier, 1);
-    grantLayers(cleared, 0, "YAN", 23);
+    const locked = lockFormation(earned, earned.round, "TIMEOUT");
+    const next = settleBatch(locked, victory(locked));
+    assert.equal(activeCovenants(next, 0)[0].tier, 1);
+    grantLayers(next, 0, ["FORESIGHT"], 2, permanent);
     assert.deepEqual(events, [
-        [3, [80, 100]],
-        [0, []],
-        [3, []],
+        [3, [3, 2]],
+        [1, []],
+        [2, []],
     ]);
-    assert.equal(initial.players[0].covenants.size, 0);
 });
 
-test("inactive grants require opt-in and conversion never creates a grant", () => {
-    let responses = 0;
-    const initial = setup([
-        {
-            id: "YAN",
-            tiers: [{ count: 1 }],
-            hideLayers: true,
-            hooks: {
-                layersChanged: [
-                    {
-                        invoke(match) {
-                            responses++;
-                            return match;
-                        },
-                    },
-                ],
-            },
+test("only settlement can grant after lock and conversion uses the remaining temporary layers", () => {
+    const covenant = {
+        id: "URSUS",
+        tiers: [{ count: 1 }],
+        milestones: [1, 4],
+        contributions: {
+            conversion: [
+                () => 2,
+                (match, { player, covenant }) =>
+                    Math.floor(match.players[player].covenants.get(covenant).temporary / 2),
+            ],
         },
-    ]);
-    assert.equal(grantLayers(initial, 0, "YAN", 1), initial);
-    const restored = restoreCovenant(initial, 0, "YAN", {
-        permanent: 10,
-        temporary: 4,
-        claimedMilestones: new Set(),
-    });
-    const converted = convertTemporaryLayers(restored, 0, "YAN", 2);
-    const state = listCovenants(converted, 0)[0];
-    assert.deepEqual([state.permanent, state.temporary, state.layers], [12, 2, 14]);
-    const rest = convertTemporaryLayers(converted, 0, "YAN", 10);
-    assert.equal(rest.players[0].covenants.get("YAN").permanent, 14);
-    assert.equal(clearTemporaryLayers(rest, 0), rest);
-    const full = grantLayers(converted, 0, "YAN", 1000, { allowInactive: true });
-    const capped = listCovenants(full, 0)[0];
-    assert.deepEqual([capped.permanent, capped.temporary, capped.layers], [999, 2, 999]);
-    assert.equal(grantLayers(full, 0, "YAN", 1, { allowInactive: true }), full);
-    assert.equal(responses, 1);
-});
-
-test("a shared source budget is debited once before either target responds", () => {
-    const responses = [];
-    const budget = {
-        partial: true,
-        charge: "RECEIVED",
-        remaining: (match, player) => match.players[player].funds,
-        consume(match, player, amount) {
-            const players = match.players.slice();
-            players[player] = { ...players[player], funds: players[player].funds - amount };
-            return { ...match, players };
+        hooks: {
+            battleSettled: [
+                {
+                    invoke(match, { player, covenant }) {
+                        assert.deepEqual(covenant.newMilestones, [4]);
+                        return grantLayers(match, player, [covenant.id], 1, permanent);
+                    },
+                },
+            ],
         },
     };
+    const initial = makeMatch({ players: 1, definition: { covenants: [covenant] } });
+    const bench = acquireChess(initial, 0, operator("a", { covenants: ["URSUS"] }));
+    assert.equal(grantLayers(bench, 0, ["URSUS"], 1, permanent), bench);
+    const earned = grantLayers(bench, 0, ["URSUS"], 1, { ...permanent, allowInactive: true });
+    const locked = lockFormation(deploy(earned, 0), earned.round, "TIMEOUT");
+    assert.equal(grantLayers(locked, 0, ["URSUS"], 1, permanent), locked);
+    const result = victory(locked);
+    const [battle] = result.battles;
+    const covenants = [{ id: "URSUS", permanent: 1, temporary: 4 }];
+    const next = settleBatch(locked, {
+        ...result,
+        battles: [{ ...battle, players: [{ ...battle.players[0], covenants }] }],
+    });
+    assert.deepEqual(next.players[0].covenants.get("URSUS"), {
+        permanent: 5,
+        temporary: 0,
+        claimedMilestones: new Set([1, 4]),
+    });
+});
+
+test("one binding pays the largest receipt once before either target responds", () => {
+    const responses = [];
     const hooks = {
         layersChanged: [
             {
+                accepts: (_, { after }) => after.permanent === 999,
                 invoke(match, { player, covenant }) {
                     responses.push(covenant);
-                    assert.equal(match.players[player].funds, 0);
+                    assert.equal(garrisonsOf(match, player, 0)[0].progress, 3);
                     assert.equal(match.players[player].covenants.get("YAN").permanent, 999);
-                    assert.equal(match.players[player].covenants.get("AEGIR").permanent, 20);
+                    assert.equal(match.players[player].covenants.get("AEGIR").permanent, 999);
                     return match;
                 },
             },
         ],
     };
-    const initial = setup(
-        ["YAN", "AEGIR"].map((id) => ({ id, tiers: [{ count: 1 }], hooks })),
-        [operator("a", { covenants: ["YAN", "AEGIR"] })],
-    );
-    const restored = restoreCovenant(initial, 0, "YAN", {
-        permanent: 998,
-        temporary: 4,
-        claimedMilestones: new Set(),
+    const covenants = ["YAN", "AEGIR"].map((id) => ({ id, tiers: [{ count: 1 }], hooks }));
+    const initial = makeMatch({ definition: { covenants } });
+    const source = operator("a", {
+        covenants: ["YAN", "AEGIR"],
+        garrisons: [{ id: "limited", location: "BOARD" }],
     });
-    const earned = grantLayers(restored, 0, ["YAN", "AEGIR", "YAN"], 24, { budget });
-    assert.equal(grantLayers(earned, 0, "AEGIR", 1, { budget }), earned);
+    let match = deploy(acquireChess(initial, 0, source), 0);
+    const binding = { player: 0, source: garrisonsOf(match, 0, 0)[0].source };
+    const budget = {
+        partial: true,
+        charge: "RECEIVED",
+        remaining: (match) => 5 - garrisonProgress(match, binding),
+        consume: (match, player, amount) =>
+            setGarrisonProgress(match, binding, garrisonProgress(match, binding) + amount),
+    };
+    match = grantLayers(match, 0, ["YAN"], 998, permanent);
+    match = grantLayers(match, 0, ["YAN"], 2, temporary);
+    match = grantLayers(match, 0, ["AEGIR"], 996, permanent);
+    match = grantLayers(match, 0, ["AEGIR", "YAN", "AEGIR"], 8, { ...permanent, budget });
     assert.deepEqual(responses, ["YAN", "AEGIR"]);
-    assert.equal(listCovenants(earned, 0)[0].layers, 999);
-});
-
-test("round conversion uses the remaining temporary balance and preserves restored claims", () => {
-    const initial = setup([
-        {
-            id: "YAN",
-            tiers: [{ count: 1 }],
-            milestones: [10, 12],
-            contributions: {
-                conversion: [
-                    () => 2,
-                    (match, { player, covenant }) =>
-                        Math.floor(match.players[player].covenants.get(covenant).temporary / 2),
-                ],
-            },
-            hooks: { layersChanged: [{ invoke: () => assert.fail("unexpected grant") }] },
-        },
-    ]);
-    const previous = restoreCovenant(initial, 0, "YAN", {
-        permanent: 10,
-        temporary: 0,
-        claimedMilestones: new Set([10]),
-    });
-    const settled = restoreCovenant(previous, 0, "YAN", {
-        permanent: 10,
-        temporary: 4,
-        claimedMilestones: new Set([12]),
-    });
-    const next = clearTemporaryLayers(settled, 0);
-    assert.deepEqual(next.players[0].covenants.get("YAN"), {
-        permanent: 13,
-        temporary: 0,
-        claimedMilestones: new Set([10, 12]),
-    });
-    assert.equal(clearTemporaryLayers(next, 0), next);
+    assert.equal(listCovenants(match, 0)[0].layers, 999);
+    assert.equal(grantLayers(match, 0, ["YAN"], 1, { ...permanent, budget }), match);
 });

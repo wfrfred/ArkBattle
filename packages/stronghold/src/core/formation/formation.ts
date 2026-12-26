@@ -28,6 +28,7 @@ export interface FormationState {
 export function emptyFormation(benchSize: number, deploymentLimit: number): FormationState {
     assertNonnegativeSafeInteger(benchSize, "bench size");
     assertNonnegativeSafeInteger(deploymentLimit, "deployment limit");
+
     return {
         bench: new Array<null>(benchSize).fill(null),
         placements: [],

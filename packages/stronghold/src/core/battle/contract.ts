@@ -1,12 +1,12 @@
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
-import type { Covenant } from "../covenant/index.js";
+import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
 import type { EquipmentId } from "../equipment/index.js";
 import type { FormationState, Placement } from "../formation/index.js";
 import type { GarrisonSource } from "../garrison.js";
 import type { MatchState } from "../match.js";
-import type { Bounty } from "../phase.js";
+import type { Bounty, EncounterEnemy } from "../phase.js";
 import type { PlayerIndex } from "../player.js";
 
 export interface VersionSet {
@@ -15,11 +15,17 @@ export interface VersionSet {
 }
 
 export interface BattleRules {
-    readonly assist?: boolean;
-    readonly assistStageId?: string;
+    readonly assistStageId: string | null;
     readonly localObjectives?: (match: MatchState, player: PlayerIndex) => readonly string[];
-    readonly unlockHidden?: (match: MatchState, plan: BattlePlan, result: BatchResult) => boolean;
 }
+
+export type BossDefinition =
+    | { readonly type: "FINAL"; readonly id: string }
+    | {
+          readonly type: "HIDDEN";
+          readonly id: string;
+          readonly unlock: (match: MatchState, plan: BattlePlan, result: BatchResult) => boolean;
+      };
 
 export interface LockedEquipment {
     readonly id: EquipmentId;
@@ -44,10 +50,8 @@ export interface LockedChess {
     }[];
 }
 
-export interface CovenantBalance {
+export interface CovenantBalance extends LayerBalance {
     readonly id: Covenant;
-    readonly permanent: number;
-    readonly temporary: number;
 }
 
 export interface LockedCovenant extends CovenantBalance {
@@ -57,7 +61,6 @@ export interface LockedCovenant extends CovenantBalance {
     readonly members: readonly ChessId[];
     readonly beneficiaries: readonly ChessId[];
     readonly claimedMilestones: readonly number[];
-    readonly milestones: readonly number[];
 }
 
 export interface LockedPlayer {
@@ -69,6 +72,7 @@ export interface LockedPlayer {
     readonly formation: Pick<FormationState, "bench" | "placements" | "deploymentLimit">;
     readonly covenants: readonly LockedCovenant[];
     readonly grants: readonly BattleGrant[];
+    readonly continuation: Continuation | null;
 }
 
 export interface OperatorSnapshot {
@@ -84,17 +88,13 @@ export interface SummonSnapshot {
 }
 
 export interface Continuation {
-    readonly player: PlayerIndex;
     readonly operators: readonly OperatorSnapshot[];
     readonly summons: readonly SummonSnapshot[];
 }
 
-export interface PlannedEnemy {
+export interface PlannedEnemy extends EncounterEnemy {
     readonly id: string;
     readonly player: PlayerIndex;
-    readonly enemy: string;
-    readonly bounty: Bounty | null;
-    readonly pendingLoss?: number;
 }
 
 export interface LocalObjective {
@@ -107,6 +107,7 @@ export interface ObjectiveResult extends LocalObjective {
 }
 
 export type BatchId = `${number}:${"NORMAL" | "ASSIST" | "BOSS"}`;
+
 export type BattleId = `${BatchId}:${number}`;
 
 export interface PlannedBattle {
@@ -116,18 +117,12 @@ export interface PlannedBattle {
     readonly participants: readonly LockedPlayer[];
     readonly enemies: readonly PlannedEnemy[];
     readonly localObjectives: readonly LocalObjective[];
-    readonly continuation: readonly Continuation[] | null;
     readonly defenseLife: number | null;
 }
 
 export interface SharedObjectivePlan {
     readonly id: string;
     readonly battles: readonly BattleId[];
-}
-
-export interface RoundSettlement {
-    readonly cleared: boolean;
-    readonly normal: readonly BattleResult[];
 }
 
 export interface BattlePlan {
@@ -138,29 +133,40 @@ export interface BattlePlan {
     readonly type: "NORMAL" | "ASSIST" | "BOSS";
     readonly battles: readonly PlannedBattle[];
     readonly sharedObjectives: readonly SharedObjectivePlan[];
-    readonly encounter: readonly PlannedEnemy[];
-    readonly settlement: RoundSettlement;
 }
 
-export interface CovenantResult extends CovenantBalance {
-    readonly newMilestones?: readonly number[];
-    readonly crossings?: number;
-}
-
-export interface PlayerResult {
-    readonly player: PlayerIndex;
+export interface PlayerPerformance {
     readonly survived: boolean;
     readonly perfect: boolean;
-    readonly covenants: readonly CovenantResult[];
-    readonly continuation?: Continuation;
+    readonly survivingOperators: number;
 }
 
-export interface ResolvedEnemy {
-    readonly id: string;
+export interface PlayerResult extends PlayerPerformance {
     readonly player: PlayerIndex;
+    readonly covenants: readonly CovenantBalance[];
+    readonly continuation: Continuation | null;
+}
+
+export interface DefeatedEnemy {
+    readonly id: string;
+    readonly type: "DEFEATED";
     readonly defeatedBy: PlayerIndex | null;
+}
+
+export interface LeakedEnemy {
+    readonly id: string;
+    readonly type: "LEAKED";
     readonly lifeLoss: number;
 }
+
+export type ResolvedEnemy =
+    | DefeatedEnemy
+    | LeakedEnemy
+    | {
+          readonly id: string;
+          readonly type: "LEAKED";
+          readonly lifeLoss: null;
+      };
 
 export interface SharedObjectiveContribution {
     readonly id: string;
@@ -174,7 +180,6 @@ export interface SharedObjectiveResult {
 
 export interface BattleResult {
     readonly id: BattleId;
-    readonly end: "VICTORY" | "DEFEAT";
     readonly players: readonly PlayerResult[];
     readonly enemies: readonly ResolvedEnemy[];
     readonly localObjectives: readonly ObjectiveResult[];
@@ -190,16 +195,31 @@ export interface BatchResult {
     readonly sharedObjectives: readonly SharedObjectiveResult[];
 }
 
-export interface BattleSettledContext {
+export type CovenantResult = CovenantBalance & LayerRewards;
+
+interface SettledPlayer extends PlayerPerformance {
     readonly player: PlayerIndex;
-    readonly survived: boolean;
-    readonly perfect: boolean;
-    readonly assist: PlayerResult | null;
-    readonly lifeLoss: number;
-    readonly defeated: readonly ResolvedEnemy[];
-    readonly leaked: readonly ResolvedEnemy[];
-    readonly bounties: readonly Bounty[];
-    readonly localObjectives: readonly ObjectiveResult[];
     readonly covenants: readonly CovenantResult[];
+    readonly localObjectives: readonly ObjectiveResult[];
+}
+
+export interface NormalSettlement {
+    readonly players: readonly SettledPlayer[];
+    readonly enemies: readonly (EncounterEnemy & {
+        readonly player: PlayerIndex;
+        readonly result: DefeatedEnemy | LeakedEnemy;
+    })[];
+}
+
+export interface SettledEnemy extends PlannedEnemy {
+    readonly initial: Omit<DefeatedEnemy, "id"> | Omit<LeakedEnemy, "id">;
+    readonly assist: Omit<DefeatedEnemy, "id"> | { readonly type: "LEAKED" } | null;
+}
+
+export interface BattleSettledContext extends SettledPlayer {
+    readonly assist: PlayerPerformance | null;
+    readonly lifeLoss: number;
+    readonly enemies: readonly SettledEnemy[];
+    readonly bounties: readonly Bounty[];
     readonly sharedObjectives: readonly SharedObjectiveResult[];
 }

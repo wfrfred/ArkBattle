@@ -1,14 +1,14 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { activeCovenants, memberships, type Covenant } from "../covenant/index.js";
-import type { EquipmentId } from "../equipment/equipment.js";
+import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import type { Chess, ChessDefinition, ChessId } from "./chess.js";
+import { isPendingChess, type Chess, type ChessDefinition, type ChessId } from "./chess.js";
 import { createChess, insert } from "./inventory.js";
 import { refill } from "./pending.js";
-import { resolvePromotion } from "./promotion.js";
+import { promote } from "./promotion.js";
 
 export interface OperatorGainedContext {
     readonly player: PlayerIndex;
@@ -17,8 +17,9 @@ export interface OperatorGainedContext {
     readonly covenants: readonly Covenant[];
 }
 
-export function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId): number {
+function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId): number {
     let count = 1;
+
     for (const covenant of activeCovenants(match, player)) {
         for (const resolve of covenant.definition.contributions?.gainCount ?? []) {
             const value = resolve(match, { player, chess, covenant });
@@ -26,55 +27,21 @@ export function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId
             count = Math.max(count, value);
         }
     }
+
     return count;
 }
 
-function resolveGainPromotion(
-    match: MatchState,
-    player: PlayerIndex,
-    chess: ChessId,
-    previous: ReadonlyMap<ChessId, Chess>,
-): MatchState {
-    const promoted = resolvePromotion(match, player, chess);
-    if (promoted !== match) {
-        return promoted;
-    }
-    const { inventory } = match.players[player]!;
-    const current = inventory.chess.get(chess);
-    if (!current?.definition.promotion || inventory.pending.includes(chess)) {
-        return match;
-    }
-    // 内层发放时外层材料尚在获得中。只重试这次取得期间新增的待补位材料。
-    for (const id of inventory.pending) {
-        if (
-            typeof id === "number" &&
-            !previous.has(id) &&
-            !inventory.acquiring.has(id) &&
-            inventory.chess.get(id)?.definition.id === current.definition.id
-        ) {
-            return resolvePromotion(match, player, id);
-        }
-    }
-    return match;
-}
-
-function receive(
-    match: MatchState,
-    player: PlayerIndex,
-    item: Chess,
-    nextEquipmentId: number,
-): MatchState {
-    const { inventory, strategy, roundStats } = match.players[player]!;
-    const { acquiring } = inventory;
+function receive(match: MatchState, player: PlayerIndex, item: Chess): MatchState {
+    const { strategy, roundStats } = match.players[player]!;
     const ordinal = roundStats.acquired + 1;
     match = updatePlayer(match, player, (state) => {
-        const next = insert(state, item);
+        const next = insert(state, item, null);
+
         return {
             ...next,
             inventory: {
                 ...next.inventory,
-                nextEquipmentId,
-                acquiring: new Set(acquiring).add(item.id),
+                acquiring: new Set(next.inventory.acquiring).add(item.id),
             },
             roundStats: {
                 ...roundStats,
@@ -83,18 +50,21 @@ function receive(
             },
         };
     });
-    const context = {
+    const context: OperatorGainedContext = {
         player,
         chess: item,
         ordinal,
         covenants: memberships(match, player, item.id),
     };
     match = repeatGain(match, player, item.id, gainCount(match, player, item.id));
-    match = updatePlayer(match, player, (self) => ({
-        ...self,
-        inventory: { ...self.inventory, acquiring },
-    }));
-    match = refill(resolveGainPromotion(match, player, item.id, inventory.chess), player);
+    match = updatePlayer(match, player, (self) => {
+        const acquiring = new Set(self.inventory.acquiring);
+        acquiring.delete(item.id);
+
+        return { ...self, inventory: { ...self.inventory, acquiring } };
+    });
+    match = refill(promote(match, player, item.id, "GAIN"), player);
+
     return dispatch(match, strategy.definition.hooks?.operatorGained, context);
 }
 
@@ -107,33 +77,35 @@ export function acquireChess(
     if (self?.eliminatedRound !== null) {
         return match;
     }
-    return receive(match, player, createChess(self, definition), self.inventory.nextEquipmentId);
+
+    return receive(match, player, createChess(self, definition));
 }
 
 export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {
     const self = match.players[player];
     const original = self?.inventory.chess.get(chess);
-    if (
-        !self ||
-        !original ||
-        self.eliminatedRound !== null ||
-        self.inventory.pending.includes(chess)
-    ) {
+    if (self?.eliminatedRound !== null || !original || isPendingChess(self.inventory, chess)) {
         return match;
     }
-    let nextEquipmentId = self.inventory.nextEquipmentId;
-    const equipment = original.equipment.map(
-        (item) => item && { id: nextEquipmentId++ as EquipmentId, definition: item.definition },
-    );
-    return receive(
-        match,
-        player,
-        { ...createChess(self, original.definition), equipment },
-        nextEquipmentId,
-    );
+
+    let { inventory } = self;
+    const equipment = original.equipment.map((item) => {
+        if (!item) {
+            return null;
+        }
+
+        const copy = createEquipment(inventory, item.definition);
+        inventory = copy.inventory;
+
+        return copy.item;
+    });
+    const next = updatePlayer(match, player, (state) => ({ ...state, inventory }));
+
+    return receive(next, player, { ...createChess(self, original.definition), equipment });
 }
 
 export function promoteChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {
-    const promoted = resolvePromotion(match, player, chess, true);
-    return promoted === match ? match : refill(promoted, player);
+    const next = promote(match, player, chess, "DIRECT");
+
+    return next === match ? match : refill(next, player);
 }

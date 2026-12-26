@@ -1,6 +1,4 @@
 export {
-    initializeShop,
-    openingShop,
     grantShopBenefit,
     replaceOffer,
     setShopFrozen,
@@ -14,28 +12,31 @@ export {
     type ShopLevel,
     type EquipmentListing,
 } from "./shop.js";
+
 export {
     purchase,
     quotePurchase,
     takeOffer,
     type PurchaseContext,
-    type PriceAdjustment,
+    type PurchaseAdjustment,
     type PurchasedContext,
     type PurchaseQuote,
 } from "./purchase.js";
-export { drawPromotionOptions, rerollOffer, type RefreshRequirement } from "./stock.js";
+
+export { rerollOffer, type RefreshTerm, type RefreshRequirement } from "./stock.js";
+
 export {
-    replenish,
     quoteRefresh,
     refreshShop,
     grantRefreshes,
-    canRefreshByCommand,
-    refreshByCommand,
+    canRefreshByRule,
+    refreshByRule,
     type RefreshQuote,
     type RefreshReason,
     type RefreshContext,
     type ShopRefreshedContext,
 } from "./refresh.js";
+
 export {
     quoteUpgrade,
     upgradeShop,

@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     confirmChoice,
+    currentDecision,
+    lockFormation,
     move,
-    createMatchState,
     purchase,
     quotePurchase,
+    settleBatch,
 } from "arkbattle-stronghold";
-import { restoreCovenant } from "arkbattle-stronghold/core";
+import { acquireEquipment, grantLayers } from "arkbattle-stronghold/core";
+import { makeMatch, equipment, operator, offer, victory } from "./helpers.js";
 import {
     investor as investorDefinition,
     czerny,
@@ -15,79 +18,16 @@ import {
     ingeniousDesign,
 } from "arkbattle-stronghold/content";
 
-const operator = {
-    id: "normal",
-    normalId: "normal",
-    tier: 3,
-    isGolden: false,
-    operatorId: "operator",
-    configuration: czerny.configuration,
-    sellPrice: 1,
-    equipmentSlots: 2,
-    covenants: [],
-    promotion: null,
-};
-
-function recruit(definition, price = 3) {
-    return { product: { type: "OPERATOR", definition }, price, frozen: false };
-}
-
-function equipment(definition, price) {
-    return { product: { type: "EQUIPMENT", definition }, price, frozen: false };
-}
-
-function openShop(slots, strategy = { id: "standard", command: null }) {
-    const player = {
-        roster: new Map(
-            slots
-                .map(({ product }) => product)
-                .filter((product) => product.type === "OPERATOR")
-                .map(({ definition }) => [definition.id, definition]),
-        ),
-        lifePoints: 10,
-        funds: 10,
-        shop: {
-            level: 4,
-            upgradePrice: 12,
-            refreshPrice: 1,
-            freeRefreshes: 0,
-            specialRefreshes: 0,
-            slots,
-        },
-        strategy,
-    };
-    return createMatchState({
-        definition: {
-            matchId: "test",
-            versions: { rules: "1", battle: "1" },
-            modeId: "mode_multi_abyss",
-            stageId: "test",
-            rounds: [{ specialPreparation: false, bossId: null }],
-            enemyTypes: [],
-            covenants: new Set(["INVESTOR"]),
-            covenantDefinitions: [investorDefinition],
-            shop: {
-                equipment: [
-                    leithanienDrum,
-                    { id: "sword", upgrade: null },
-                    { id: "shield", upgrade: null },
-                    badge,
-                ].map((definition) => ({ definition, price: 2 })),
-            },
-            benchSize: 10,
-            equipmentSlots: 5,
-            initialDeploymentLimit: 8,
-        },
-        players: [player, player],
-        encounter: { enemies: new Map() },
-        selection: null,
-        seed: 3,
-    });
-}
+const normal = operator("normal", { tier: 3 });
+const badge = equipment("badge", { upgrade: equipment("upgraded-badge") });
 
 test("a purchase rechecks the quoted slot and only delivers that copy", () => {
-    const match = openShop([recruit(operator), recruit(operator), equipment(leithanienDrum, 0)]);
+    const match = makeMatch({
+        funds: 10,
+        slots: [offer(normal, 3), offer(normal, 3), offer(leithanienDrum)],
+    });
     const quote = JSON.parse(JSON.stringify(quotePurchase(match, 0, 1)));
+    assert.equal(purchase(match, 0, { ...quote, price: 2 }), match);
     const bought = purchase(match, 0, quote);
     const player = bought.players[0];
     const [chess] = player.inventory.chess.values();
@@ -108,35 +48,53 @@ test("a purchase rechecks the quoted slot and only delivers that copy", () => {
 });
 
 function investor(id, normalId = id) {
-    return {
-        ...operator,
-        id,
+    return operator(id, {
+        tier: 3,
         normalId,
         operatorId: normalId,
         isGolden: id !== normalId,
         covenants: ["INVESTOR"],
-    };
+    });
 }
 
-const badge = { id: "badge", upgrade: { id: "upgraded-badge", upgrade: null } };
-
 function beforeCzerny(third, strategy) {
-    const investors = [investor("A"), investor("B"), third].map((chess) => recruit(chess, 0));
-    const slots = [recruit(czerny), equipment(badge, 2), ...investors, recruit(operator)];
-    let match = openShop(slots, strategy);
+    const investors = [investor("A"), investor("B"), third].map((unit) => offer(unit));
+    const pool = [leithanienDrum, equipment("sword"), equipment("shield"), badge];
+    const shop = {
+        levels: [1, 2, 3, 4].map((level) => ({
+            operatorSlots: level === 1 ? 1 : 5,
+            equipmentSlots: 1,
+            upgradePrice: level === 4 ? null : 5,
+        })),
+        equipment: pool.map((definition) => ({ definition, price: 2, weight: 1 })),
+    };
+    let match = makeMatch({
+        funds: 10,
+        slots: [offer(czerny, 3), offer(badge, 2), ...investors, offer(normal, 3)],
+        strategy,
+        shop: { level: 4 },
+        definition: { shop, covenants: [investorDefinition] },
+    });
     for (const slot of [2, 3, 4]) {
         match = purchase(match, 0, quotePurchase(match, 0, slot));
     }
-
     const entry = match.players[0].formation.bench[9];
-    return move(match, 0, { from: { bench: 9, entry }, to: { tile: [1, 1] } });
+    return move(match, 0, { from: { bench: 9, entry }, to: { tile: [1, 1], direction: "RIGHT" } });
 }
 
 test("Investor counts distinct operators across board and bench before applying stacks", () => {
     function drums(third, temporary) {
         const match = beforeCzerny(third);
-        const balance = { permanent: 99, temporary, claimedMilestones: new Set() };
-        const ready = restoreCovenant(match, 0, "INVESTOR", balance);
+        const base = grantLayers(match, 0, ["INVESTOR"], 99, {
+            kind: "permanent",
+            allowInactive: true,
+            budget: null,
+        });
+        const ready = grantLayers(base, 0, ["INVESTOR"], temporary, {
+            kind: "temporary",
+            allowInactive: true,
+            budget: null,
+        });
         const after = purchase(ready, 0, quotePurchase(ready, 0, 0));
         return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition);
     }
@@ -193,16 +151,32 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     assert.equal(confirmChoice(resolved, 0, choice.id, badge.id), resolved);
 });
 
-test("a stale quote cannot spend funds after repricing or fill an occupied bench", () => {
-    const offer = recruit(operator);
-    const match = openShop([offer, offer]);
-    const quote = quotePurchase(match, 0, 0);
-    const repriced = openShop([recruit(operator, 2)]);
-    assert.equal(purchase(repriced, 0, quote), repriced);
-
-    const player = match.players[0];
-    const formation = { ...player.formation, bench: [null] };
-    const small = { ...match, players: [{ ...player, formation }] };
-    const filled = purchase(small, 0, quotePurchase(small, 0, 1));
-    assert.equal(purchase(filled, 0, quote), filled);
+test("a first equipment upgrade during settlement opens its reward at the next preparation", () => {
+    const grant = {
+        invoke: (state, { player }) => acquireEquipment(state, player, badge),
+    };
+    const start = makeMatch({
+        players: 1,
+        strategy: ingeniousDesign,
+        roster: [normal],
+        definition: {
+            covenants: [{ id: "YAN", tiers: [{ count: 0 }], hooks: { battleSettled: [grant] } }],
+            shop: {
+                levels: [{ operatorSlots: 0, equipmentSlots: 1, upgradePrice: null }],
+                equipment: ["sword", "shield", "staff"].map((id) => ({
+                    definition: equipment(id),
+                    price: 1,
+                })),
+            },
+        },
+    });
+    const locked = lockFormation(acquireEquipment(start, 0, badge), 1, "TIMEOUT");
+    const next = settleBatch(locked, victory(locked));
+    const choice = currentDecision(next, 0);
+    assert.equal(choice.source, ingeniousDesign.id);
+    const resolved = confirmChoice(next, 0, choice.id, "shield");
+    assert.deepEqual(
+        resolved.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition.id),
+        ["upgraded-badge", "shield"],
+    );
 });

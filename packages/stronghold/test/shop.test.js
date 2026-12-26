@@ -1,27 +1,28 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+    credit,
     discountUpgrade,
-    drawPromotionOptions,
     grantRefreshes,
     grantShopBenefit,
     lockFormation,
-    openingShop,
     purchase,
     quotePurchase,
     quoteRefresh,
     quoteUpgrade,
-    refreshByCommand,
+    canRefreshByRule,
+    quoteCommand,
+    useCommand,
+    refreshByRule,
     refreshShop,
     replaceOffer,
-    replenish,
     rerollOffer,
     setShopFrozen,
     settleBatch,
     takeOffer,
     upgradeShop,
 } from "arkbattle-stronghold/core";
-import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
+import { buy, equipment, makeMatch, offer, opening, operator, victory } from "./helpers.js";
 
 const levels = [
     { operatorSlots: 2, equipmentSlots: 0, upgradePrice: 5 },
@@ -29,20 +30,32 @@ const levels = [
     { operatorSlots: 3, equipmentSlots: 0, upgradePrice: null },
 ];
 
-function stocked(roster, shop = {}, strategy = { id: "default", command: null }) {
-    const match = makeMatch({ roster, definition: { shop: { levels, ...shop } }, strategy });
-    return replenish(match, 0);
+function stocked(roster, shop = {}, strategy) {
+    return opening({
+        roster,
+        definition: { shop: { levels, ...shop } },
+        strategy,
+        funds: 10,
+        players: 2,
+    });
 }
 
 function ids(match) {
     return match.players[0].shop.slots.map((item) => item?.product.definition.id);
 }
 
-test("a new listing of the same template invalidates a serialized purchase quote", () => {
-    const unit = operator("A");
-    const match = stocked([unit]);
+function nextRound(match) {
+    const locked = lockFormation(match, match.round, "TIMEOUT");
+    return settleBatch(locked, victory(locked));
+}
+
+test("a listing belongs to one seat and expires even when the same template is drawn", () => {
+    const match = stocked([operator("A")]);
     const quote = JSON.parse(JSON.stringify(quotePurchase(match, 0, 0)));
-    const refresh = quoteRefresh(match, 0);
+    const refresh = quoteRefresh(match, 0, "MANUAL");
+    assert.equal(purchase(match, 1, quote), match);
+    assert.equal(refreshShop(match, 1, refresh), match);
+    assert.equal(upgradeShop(match, 1, quoteUpgrade(match, 0)), match);
     const next = refreshShop(match, 0, refresh);
     assert.equal(refreshShop(next, 0, refresh), next);
     assert.equal(purchase(next, 0, quote), next);
@@ -51,69 +64,93 @@ test("a new listing of the same template invalidates a serialized purchase quote
     assert.equal(next.players[1], match.players[1]);
     assert.deepEqual(refreshShop(match, 0, refresh), next);
 
-    const rerolled = rerollOffer(match, 0, quote.offer);
+    const rerolled = rerollOffer(match, 0, quote.offer, []);
     assert.equal(purchase(rerolled, 0, quote), rerolled);
     assert.equal(rerolled.players[0].shop.slots[1], match.players[0].shop.slots[1]);
-    const id = rerolled.players[0].shop.slots[0].id;
-    const replaced = replaceOffer(rerolled, 0, id, offer(unit, quote.price));
-    assert.equal(replaceOffer(replaced, 0, id, null), replaced);
-    const removed = replaceOffer(replaced, 0, replaced.players[0].shop.slots[0].id, null);
+    assert.deepEqual(rerolled.players[0].roundStats, match.players[0].roundStats);
+    const removed = replaceOffer(match, 0, quote.offer, null);
     assert.equal(removed.players[0].shop.slots[0], null);
-    assert.deepEqual(removed.players[0].roundStats, match.players[0].roundStats);
-    const taken = takeOffer(match, 0, quote.offer);
-    assert.equal(takeOffer(taken, 0, quote.offer), taken);
+    assert.equal(refreshShop(removed, 0, refresh), removed);
+});
+
+test("fixed shops allow targeted replacement and taking without opening paid services", () => {
+    const match = makeMatch({ slots: [offer(operator("A"), 2)] });
+    assert.equal(quoteRefresh(match, 0, "MANUAL"), null);
+    assert.equal(quoteUpgrade(match, 0), null);
+    const quote = quotePurchase(match, 0, 0);
+    const replaced = replaceOffer(match, 0, quote.offer, offer(operator("B"), 2));
+    assert.equal(replaceOffer(replaced, 0, quote.offer, null), replaced);
+    const id = replaced.players[0].shop.slots[0].id;
+    const taken = takeOffer(replaced, 0, id);
+    assert.equal(takeOffer(taken, 0, id), taken);
     assert.equal(taken.players[0].roundStats.acquired, 1);
     assert.equal(taken.players[0].roundStats.purchases, 0);
     assert.equal(taken.players[0].roundStats.spent, 0);
 });
 
-test("fixed price precedes discounts and finite benefits are spent before delivery", () => {
-    const upgraded = { id: "advanced", upgrade: null };
-    const item = { id: "basic", upgrade: upgraded };
+test("each applied discount reserves a use before gain, then purchase observes the delivered version", () => {
+    const elite = operator("elite", { normalId: "basic", isGolden: true });
+    const unit = operator("basic", { promotion: { count: 2, target: elite } });
+    const discount = () => ({ type: "DISCOUNT", amount: 1, minimum: 0, benefit: "voucher" });
     const strategy = {
         id: "pricing",
-        command: null,
+        initialCommand: null,
         contributions: {
-            purchasePrice: [
-                () => ({ type: "DISCOUNT", amount: 1, benefit: "voucher" }),
-                () => ({ type: "PRICE", price: 1 }),
+            purchase: [
+                discount,
+                () => ({ type: "PRICE", price: 2, benefit: null }),
+                discount,
                 () => ({ type: "UPGRADE", benefit: "quality" }),
             ],
         },
         hooks: {
+            operatorGained: [
+                {
+                    invoke(match, { player, chess }) {
+                        const self = match.players[player];
+                        assert.equal(chess.definition, elite);
+                        assert.equal(self.shop.slots[0], null);
+                        assert.equal(self.shop.benefits.size, 0);
+                        assert.equal(self.roundStats.purchases, 1);
+                        return grantShopBenefit(match, player, "received", 1);
+                    },
+                },
+            ],
             purchased: [
                 {
                     invoke(match, context) {
-                        const self = match.players[context.player];
-                        assert.equal(context.offer.product.definition, item);
-                        assert.equal(context.delivery.definition, upgraded);
-                        assert.equal(self.inventory.equipment[0].definition, upgraded);
-                        assert.equal(self.shop.benefits.size, 0);
-                        return match;
+                        assert.equal(context.offer.product.definition, unit);
+                        assert.equal(context.delivery.definition, elite);
+                        assert.equal(
+                            match.players[context.player].shop.benefits.get("received"),
+                            1,
+                        );
+                        return grantShopBenefit(match, context.player, "purchased", 1);
                     },
                 },
             ],
         },
     };
-    const match = makeMatch({ slots: [offer(item, 4), offer(item, 4)], strategy });
-    const discounted = grantShopBenefit(match, 0, "voucher");
-    const ready = grantShopBenefit(discounted, 0, "quality");
+    const match = makeMatch({ slots: [offer(unit, 4)], strategy });
+    const one = grantShopBenefit(match, 0, "voucher", 1);
+    assert.equal(quotePurchase(one, 0, 0).price, 1);
+    const two = grantShopBenefit(one, 0, "voucher", 1);
+    const ready = grantShopBenefit(two, 0, "quality", 1);
     const quote = quotePurchase(ready, 0, 0);
     assert.equal(quote.price, 0);
-    assert.equal(quote.deliveryId, upgraded.id);
-    assert.deepEqual(quotePurchase(ready, 0, 0), quote);
-    assert.equal(purchase(ready, 0, quotePurchase(discounted, 0, 0)), ready);
-    assert.equal(purchase(ready, 0, { ...quote, benefits: [] }), ready);
+    assert.equal(quote.deliveryId, elite.id);
+    assert.deepEqual(quote.benefits, ["voucher", "voucher", "quality"]);
+    assert.equal(purchase(ready, 0, quotePurchase(two, 0, 0)), ready);
+    assert.equal(purchase(ready, 0, { ...quote, benefits: ["voucher", "quality"] }), ready);
     const bought = purchase(ready, 0, JSON.parse(JSON.stringify(quote)));
-    assert.equal(bought.players[0].roundStats.purchases, 1);
+    assert.equal(bought.players[0].shop.benefits.get("purchased"), 1);
     assert.equal(bought.players[0].roundStats.spent, 0);
-    assert.equal(quotePurchase(bought, 0, 1).price, 1);
 });
 
 test("a possible immediate merge cannot bypass the free slot check", () => {
-    const item = { id: "item", upgrade: { id: "advanced", upgrade: null } };
+    const item = equipment("item", { upgrade: equipment("advanced") });
     const unit = operator("A", {
-        promotion: { count: 2, target: operator("A+", { isGolden: true }) },
+        promotion: { count: 2, target: operator("A+", { normalId: "A", isGolden: true }) },
     });
     const start = makeMatch({
         definition: { benchSize: 1, equipmentSlots: 1 },
@@ -129,16 +166,16 @@ test("a possible immediate merge cannot bypass the free slot check", () => {
 test("free manual refresh consumes the old use before the hook and preserves a frozen listing", () => {
     const strategy = {
         id: "refund",
-        command: null,
+        initialCommand: null,
         hooks: {
             shopRefreshed: [
                 {
                     accepts: (_, context) => context.manualNumber === 1,
                     invoke(match, context) {
-                        assert.equal(context.free, true);
+                        assert.equal(context.useFreeRefresh, true);
                         assert.equal(context.offers.length, 1);
                         assert.equal(match.players[0].shop.freeRefreshes, 0);
-                        return grantRefreshes(match, 0, 1);
+                        return grantRefreshes(match, 0, 1, "FREE");
                     },
                 },
             ],
@@ -146,12 +183,12 @@ test("free manual refresh consumes the old use before the hook and preserves a f
     };
     const match = stocked([operator("A")], { retainFrozenOnRefresh: true }, strategy);
     const frozen = setShopFrozen(match, 0, true, match.players[0].shop.slots[0].id);
-    const ready = grantRefreshes(frozen, 0, 1);
-    const first = refreshShop(ready, 0, quoteRefresh(ready, 0));
+    const ready = grantRefreshes(frozen, 0, 1, "FREE");
+    const first = refreshShop(ready, 0, quoteRefresh(ready, 0, "MANUAL"));
     assert.equal(first.players[0].shop.slots[0], ready.players[0].shop.slots[0]);
     assert.equal(first.players[0].shop.freeRefreshes, 1);
     assert.equal(first.players[0].roundStats.manualRefreshes, 1);
-    const command = refreshByCommand(first, 0);
+    const command = refreshByRule(first, 0, []);
     assert.equal(command.players[0].roundStats.manualRefreshes, 1);
     assert.equal(command.players[0].shop.freeRefreshes, 1);
     const special = grantRefreshes(command, 0, 1, "SPECIAL");
@@ -168,30 +205,99 @@ test("overlapping guarantees precede preferences and cannot force extra above-le
     const higher = operator("C", { tier: 2 });
     const match = stocked([a, b, higher]);
     const high = {
+        id: "higher",
         type: "GUARANTEE",
         count: 1,
+        benefit: null,
         allowNextTier: true,
         matches: (p) => p.definition === higher,
     };
-    const prefer = { type: "PREFER", matches: (p) => p.definition === a };
-    const overlap = { type: "GUARANTEE", count: 2, matches: (p) => p.definition !== a };
-    assert.deepEqual(ids(refreshByCommand(match, 0, [prefer, high, overlap])).sort(), ["B", "C"]);
-    assert.deepEqual(ids(refreshByCommand(match, 0, [prefer, high])), ["A", "C"]);
-    assert.deepEqual(ids(refreshByCommand(match, 0, [prefer])), ["A", "A"]);
-    const conflict = { type: "FILTER", matches: (p) => p.definition !== higher };
-    assert.equal(refreshByCommand(match, 0, [high, conflict]), match);
+    const prefer = {
+        id: "A",
+        type: "PREFER",
+        count: 2,
+        benefit: null,
+        matches: (p) => p.definition === a,
+    };
+    const overlap = {
+        id: "other",
+        type: "GUARANTEE",
+        count: 2,
+        benefit: null,
+        allowNextTier: false,
+        matches: (p) => p.definition !== a,
+    };
+    assert.deepEqual(ids(refreshByRule(match, 0, [prefer, high, overlap])).sort(), ["B", "C"]);
+    assert.deepEqual(ids(refreshByRule(match, 0, [prefer, high])), ["A", "C"]);
+    const conflict = {
+        id: "not-higher",
+        type: "FILTER",
+        benefit: null,
+        matches: (p) => p.definition !== higher,
+    };
+    assert.equal(refreshByRule(match, 0, [high, conflict]), null);
+});
+
+test("an unavailable rule refresh refuses the command before or after payment", () => {
+    const requirements = [
+        {
+            id: "pair",
+            type: "GUARANTEE",
+            benefit: null,
+            count: 2,
+            allowNextTier: false,
+            matches: () => true,
+        },
+    ];
+    const initialCommand = {
+        id: "pair",
+        cost: 1,
+        usage: { type: "ROUND", count: 1 },
+        target: "NONE",
+        duringRecruitment: false,
+        accepts: (state, { player }) => canRefreshByRule(state, player, requirements),
+        execute: (state, { player }) => refreshByRule(state, player, requirements),
+    };
+    const strategy = {
+        id: "target",
+        initialCommand,
+        contributions: {
+            refresh: [
+                (state, { player }) =>
+                    state.players[player].funds === 0
+                        ? [{ id: "no-funds", type: "FILTER", benefit: null, matches: () => false }]
+                        : [],
+            ],
+        },
+    };
+    const match = opening({
+        funds: 1,
+        roster: [operator("A")],
+        strategy,
+        definition: { shop: { levels, retainFrozenOnRefresh: true } },
+    });
+    const quote = quoteCommand(match, 0, { type: "NONE" });
+    const frozen = setShopFrozen(match, 0, true, null);
+    assert.equal(useCommand(frozen, 0, quote), frozen);
+    assert.equal(useCommand(match, 0, quote), match);
 });
 
 test("failed manual guarantees preserve the random stream and the next targeted use", () => {
     const strategy = {
         id: "target",
-        command: null,
+        initialCommand: null,
         contributions: {
             refresh: [
-                (_, context) =>
-                    context.reason === "MANUAL"
-                        ? [{ type: "GUARANTEE", count: 2, benefit: "pair", matches: () => true }]
-                        : [],
+                (state, { player }) => [
+                    {
+                        id: "pair",
+                        type: "GUARANTEE",
+                        count: state.players[player].funds > 10 ? 1 : 2,
+                        allowNextTier: false,
+                        benefit: "pair",
+                        matches: () => true,
+                    },
+                ],
             ],
         },
     };
@@ -199,44 +305,112 @@ test("failed manual guarantees preserve the random stream and the next targeted 
         stocked([operator("A")], { retainFrozenOnRefresh: true }, strategy),
         0,
         "pair",
+        1,
     );
-    const quote = quoteRefresh(match, 0);
+    const quote = quoteRefresh(match, 0, "MANUAL");
+    const weaker = credit(match, 0, 1);
+    assert.equal(refreshShop(weaker, 0, quote), weaker);
     const frozen = setShopFrozen(match, 0, true, match.players[0].shop.slots[0].id);
-    assert.equal(quoteRefresh(frozen, 0), null);
+    assert.equal(quoteRefresh(frozen, 0, "MANUAL"), null);
     assert.equal(refreshShop(frozen, 0, quote), frozen);
-    const thawed = setShopFrozen(frozen, 0, false);
+    const thawed = setShopFrozen(frozen, 0, false, null);
     const next = refreshShop(thawed, 0, quote);
     assert.deepEqual(next, refreshShop(match, 0, quote));
     assert.equal(next.players[0].shop.benefits.has("pair"), false);
 });
 
-test("round refill uses a later tier allowance to honor the first guarantee", () => {
-    const a = operator("A");
-    const b = operator("B", { tier: 2 });
-    function guarantee(unit, benefit) {
-        return { type: "GUARANTEE", count: 1, benefit, matches: (p) => p.definition === unit };
-    }
+test("automatic refill can drop an impossible filter without admitting disabled operators", () => {
+    const banned = operator("banned");
     const strategy = {
-        id: "priority",
-        command: null,
+        id: "filter",
+        initialCommand: null,
         contributions: {
             refresh: [
                 () => [
-                    guarantee(b, "first"),
-                    guarantee(a, "conflict"),
-                    { ...guarantee(b, "higher"), allowNextTier: true },
+                    {
+                        id: "banned",
+                        type: "FILTER",
+                        benefit: "target",
+                        matches: (p) => p.definition === banned,
+                    },
                 ],
             ],
         },
     };
-    function nextRound(match) {
-        const locked = lockFormation(match, match.round, "TIMEOUT");
-        return settleBatch(locked, victory(locked));
+    const match = stocked(
+        [operator("A"), banned],
+        { disabledOperators: new Set([banned.id]) },
+        strategy,
+    );
+    const ready = grantShopBenefit(match, 0, "target", 1);
+    assert.equal(quoteRefresh(ready, 0, "MANUAL"), null);
+    const next = nextRound(ready);
+    assert.deepEqual(ids(next), ["A", "A"]);
+    assert.equal(next.players[0].shop.benefits.get("target"), 1);
+    assert.notEqual(next.players[0].shop.slots[0].id, ready.players[0].shop.slots[0].id);
+});
+
+test("restocking only equipment leaves an operator preference for the next draw", () => {
+    const strategy = {
+        id: "preferred",
+        initialCommand: null,
+        contributions: {
+            refresh: [
+                () => [
+                    {
+                        id: "operator",
+                        type: "PREFER",
+                        count: 1,
+                        benefit: "priority",
+                        matches: (product) => product.type === "OPERATOR",
+                    },
+                ],
+            ],
+        },
+    };
+    const shop = {
+        levels: [{ operatorSlots: 1, equipmentSlots: 1, upgradePrice: null }],
+        equipment: [{ definition: equipment("item"), price: 1 }],
+    };
+    const start = stocked([operator("a")], shop, strategy);
+    const quote = quotePurchase(start, 0, 0);
+    const frozen = setShopFrozen(start, 0, true, quote.offer);
+    const next = nextRound(grantShopBenefit(frozen, 0, "priority", 1));
+    assert.equal(purchase(next, 0, quote), next);
+    assert.equal(next.players[0].shop.benefits.get("priority"), 1);
+    assert.equal(nextRound(next).players[0].shop.benefits.has("priority"), false);
+});
+
+test("round refill uses a later tier allowance to honor the first guarantee", () => {
+    const a = operator("A");
+    const b = operator("B", { tier: 2 });
+    function guarantee(unit, benefit, allowNextTier) {
+        return {
+            id: unit.id,
+            type: "GUARANTEE",
+            count: 1,
+            benefit,
+            allowNextTier,
+            matches: (p) => p.definition === unit,
+        };
     }
+    const strategy = {
+        id: "priority",
+        initialCommand: null,
+        contributions: {
+            refresh: [
+                () => [
+                    guarantee(b, "first", false),
+                    guarantee(a, "conflict", false),
+                    guarantee(b, "higher", true),
+                ],
+            ],
+        },
+    };
     const shop = { levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }] };
     let match = stocked([a, b], shop, strategy);
     for (const benefit of ["first", "conflict", "higher"]) {
-        match = grantShopBenefit(match, 0, benefit);
+        match = grantShopBenefit(match, 0, benefit, 1);
     }
     const second = nextRound(match);
     assert.deepEqual(ids(second), ["B"]);
@@ -246,39 +420,50 @@ test("round refill uses a later tier allowance to honor the first guarantee", ()
     assert.equal(third.players[0].shop.benefits.size, 0);
 });
 
-test("opening, retention, natural discounts and level changes have separate boundaries", () => {
-    const shop = openingShop({});
-    assert.equal(shop.slots.length, 4);
-    assert.equal(shop.upgradePrice, 5);
-    const first = stocked([operator("A")], { stockOnUpgrade: true });
+test("initial stock can omit empty slots but cannot lose a frozen listing on refill", () => {
+    const definition = { shop: { levels } };
+    const frozen = { ...offer(operator("A")), frozen: true };
+    const initial = makeMatch({ definition, slots: [frozen], shop: { upgradePrice: 3 } });
+    assert.equal(initial.players[0].shop.slots[1], null);
+    assert.equal(quoteUpgrade(initial, 0).price, 3);
+    assert.throws(() => makeMatch({ definition, slots: [null, null, frozen] }), RangeError);
+    assert.throws(() => makeMatch({ definition, slots: [offer(equipment("item"))] }), RangeError);
+    assert.throws(() => makeMatch({ definition, shop: { upgradePrice: 6 } }), RangeError);
+});
+
+test("round retention and discounts end independently at the next upgrade", () => {
+    const first = stocked([operator("A")], { stockOnUpgrade: true, upgradeDiscount: 2 });
     assert.equal(first.players[0].shop.upgradePrice, 5);
     const saved = first.players[0].shop.slots[0];
     const frozen = setShopFrozen(first, 0, true, saved.id);
-    const next = replenish({ ...frozen, round: 2 }, 0);
+    const next = nextRound(frozen);
     assert.equal(next.players[0].shop.slots[0].id, saved.id);
     assert.equal(next.players[0].shop.slots[0].frozen, false);
     assert.notEqual(next.players[0].shop.slots[1].id, first.players[0].shop.slots[1].id);
-    assert.equal(next.players[0].shop.upgradePrice, 4);
-    const reduced = discountUpgrade(next, 0, 4, "once");
-    assert.equal(discountUpgrade(reduced, 0, 4, "once"), reduced);
+    assert.equal(next.players[0].shop.upgradePrice, 3);
+    const reduced = discountUpgrade(next, 0, 4);
+    assert.equal(quoteUpgrade(reduced, 0).price, 0);
     assert.equal(upgradeShop(reduced, 0, quoteUpgrade(next, 0)), reduced);
     const up = upgradeShop(reduced, 0, quoteUpgrade(reduced, 0));
     assert.equal(up.players[0].shop.slots[0], next.players[0].shop.slots[0]);
     assert.equal(up.players[0].shop.slots[2].price, 2);
     assert.equal(up.players[0].shop.upgradePrice, 8);
-    const second = discountUpgrade(up, 0, 2, "once");
+    const second = discountUpgrade(up, 0, 2);
     const max = upgradeShop(second, 0, quoteUpgrade(second, 0));
     assert.equal(max.players[0].roundStats.spent, 6);
     assert.equal(quoteUpgrade(max, 0), null);
 });
 
-test("promotion candidates are distinct normal templates exactly one tier higher", () => {
-    const roster = ["A", "B", "C", "D"].map((id) => operator(id, { tier: 2 }));
-    roster.push(operator("gold", { tier: 2, isGolden: true }), operator("base"));
-    const match = stocked(roster, { disabledOperators: new Set(["D"]) });
-    const draw = drawPromotionOptions(match, 0);
-    assert.deepEqual(draw.value.map((item) => item.id).sort(), ["A", "B", "C"]);
-    assert.deepEqual(drawPromotionOptions(match, 0), draw);
-    assert.notEqual(draw.state.players[0].rngState, match.players[0].rngState);
-    assert.equal(draw.state.players[1], match.players[1]);
+test("promotion samples distinct eligible templates one tier higher", () => {
+    const base = operator("base", {
+        promotion: { count: 2, target: operator("elite", { normalId: "base", isGolden: true }) },
+    });
+    const roster = ["A", "B", "C"].map((id) => operator(id, { tier: 2 }));
+    roster.push(operator("gold", { tier: 2, isGolden: true }), base);
+    const match = stocked(roster, { disabledOperators: new Set(["C"]), promotionOptions: 2 });
+    const promoted = buy(buy(match, 0), 1);
+    const [choice] = promoted.players[0].choices;
+    assert.deepEqual(choice.options.map((item) => item.id).sort(), ["A", "B"]);
+    assert.notEqual(promoted.players[0].rngState, match.players[0].rngState);
+    assert.equal(promoted.players[1], match.players[1]);
 });

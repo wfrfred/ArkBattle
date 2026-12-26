@@ -1,4 +1,3 @@
-import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { containsTile } from "arkbattle/core/geometry/range.js";
 import type { ChessId } from "../chess/chess.js";
 import { updatePlayer, type MatchState } from "../match.js";
@@ -11,16 +10,6 @@ import {
     type Placement,
 } from "./formation.js";
 
-type SummonEntry = Extract<FormationEntry, { type: "SUMMON" }>;
-
-interface Group {
-    readonly entry: SummonEntry;
-    readonly owner: Placement;
-    readonly definition: SummonDefinition;
-    remaining: number;
-    bench: number | null;
-}
-
 export interface SummonGroup {
     readonly owner: ChessId;
     readonly summonId: string;
@@ -28,30 +17,72 @@ export interface SummonGroup {
     readonly bench: number | null;
 }
 
-function groupsFor(player: PlayerState, placements: readonly Placement[]): Group[] {
+interface SummonResolution {
+    readonly formation: FormationState;
+    readonly recalled: readonly Placement[];
+}
+
+interface Group {
+    readonly entry: Extract<FormationEntry, { type: "SUMMON" }>;
+    readonly owner: Pick<Placement, "tile" | "direction">;
+    readonly definition: SummonDefinition;
+    remaining: number;
+    bench: number | null;
+}
+
+function groupsFor(
+    player: PlayerState,
+    formation: FormationState,
+    accepts?: (group: Group, placement: Placement) => boolean,
+) {
     const groups: Group[] = [];
-    for (const owner of placements) {
-        if (owner.entry.type !== "OPERATOR") {
+
+    for (const { entry, tile, direction } of formation.placements) {
+        if (entry.type !== "OPERATOR") {
             continue;
         }
-        const chess = player.inventory.chess.get(owner.entry.chess);
-        const ids = new Set<string>();
-        for (const definition of chess?.definition.summons ?? []) {
-            assertNonnegativeSafeInteger(definition.limit, "summon limit");
-            if (ids.has(definition.id)) {
-                throw new RangeError(`duplicate summon type ${definition.id}`);
-            }
-            ids.add(definition.id);
+
+        const chess = player.inventory.chess.get(entry.chess);
+        if (!chess) {
+            continue;
+        }
+        for (const definition of chess.definition.summons) {
             groups.push({
-                entry: { type: "SUMMON", owner: owner.entry.chess, summonId: definition.id },
-                owner,
+                entry: { type: "SUMMON", owner: entry.chess, summonId: definition.id },
+                owner: { tile, direction },
                 definition,
                 remaining: definition.limit,
                 bench: null,
             });
         }
     }
-    return groups;
+
+    const recalled: Placement[] = [];
+
+    for (const placement of formation.placements) {
+        if (placement.entry.type !== "SUMMON") {
+            continue;
+        }
+
+        const group = groups.find((item) => sameEntry(item.entry, placement.entry));
+        if (!group || group.remaining === 0 || (accepts && !accepts(group, placement))) {
+            recalled.push(placement);
+        } else {
+            group.remaining--;
+        }
+    }
+    for (const [index, entry] of formation.bench.entries()) {
+        if (entry?.type !== "SUMMON") {
+            continue;
+        }
+
+        const group = groups.find((item) => sameEntry(item.entry, entry));
+        if (group && group.remaining > 0 && group.bench === null) {
+            group.bench = index;
+        }
+    }
+
+    return { groups, recalled };
 }
 
 export function listSummons(match: MatchState, player: PlayerIndex): readonly SummonGroup[] {
@@ -59,81 +90,69 @@ export function listSummons(match: MatchState, player: PlayerIndex): readonly Su
     if (!state) {
         return [];
     }
-    const { bench, placements } = state.formation;
-    return groupsFor(state, placements).map(({ entry, remaining }) => {
-        const slot = bench.findIndex((item) => item !== null && sameEntry(item, entry));
-        return {
-            owner: entry.owner,
-            summonId: entry.summonId,
-            remaining: remaining - placements.filter((item) => sameEntry(item.entry, entry)).length,
-            bench: slot < 0 ? null : slot,
-        };
-    });
-}
 
-export interface MovePreview {
-    readonly formation: FormationState;
-    readonly recalled: readonly Placement[];
+    const { groups } = groupsFor(state, state.formation);
+
+    return groups.map(({ entry, remaining, bench }) => ({
+        owner: entry.owner,
+        summonId: entry.summonId,
+        remaining,
+        bench,
+    }));
 }
 
 export function resolveSummons(
     match: MatchState,
     player: PlayerIndex,
     formation: FormationState,
-): MovePreview {
-    const groups = groupsFor(match.players[player]!, formation.placements);
-    const recalled: Placement[] = [];
-    const placements = formation.placements.filter((placement) => {
-        const { entry, tile } = placement;
-        if (entry.type === "OPERATOR") {
-            return true;
-        }
-        const group = groups.find((item) => sameEntry(item.entry, entry));
-        if (group && group.remaining > 0) {
-            const {
-                owner,
-                definition: { range },
-            } = group;
-            if (
-                (!range || containsTile(owner.tile, range, owner.direction)(tile)) &&
-                acceptsPlacement(match, player, placement, owner)
-            ) {
-                group.remaining--;
-                return true;
-            }
-        }
-        recalled.push(placement);
-        return false;
-    });
+): SummonResolution {
+    const { groups, recalled } = groupsFor(
+        match.players[player]!,
+        formation,
+        ({ owner, definition }, placement) => {
+            const { range } = definition;
 
-    const bench = formation.bench.map((entry, index) => {
-        if (entry?.type !== "SUMMON") {
-            return entry;
-        }
-        const group = groups.find((item) => sameEntry(item.entry, entry));
-        if (!group || group.remaining === 0 || group.bench !== null) {
-            return null;
-        }
-        group.bench = index;
-        return entry;
-    });
+            return (
+                (range === null ||
+                    containsTile(owner.tile, range, owner.direction)(placement.tile)) &&
+                acceptsPlacement(match, player, placement, definition.placement, owner)
+            );
+        },
+    );
+    const bench = formation.bench.map((entry, index) =>
+        entry?.type !== "SUMMON" || groups.some((group) => group.bench === index) ? entry : null,
+    );
+
     for (const group of groups) {
         if (group.remaining > 0 && group.bench === null) {
             const slot = bench.lastIndexOf(null);
             if (slot < 0) {
                 break;
             }
+
             bench[slot] = group.entry;
         }
     }
-    const changed =
-        recalled.length > 0 || bench.some((entry, index) => entry !== formation.bench[index]);
-    return { formation: changed ? { ...formation, placements, bench } : formation, recalled };
+
+    const placements =
+        recalled.length === 0
+            ? formation.placements
+            : formation.placements.filter(({ id }) => !recalled.some((item) => item.id === id));
+    const changed = bench.some((entry, index) => entry !== formation.bench[index]);
+    if (!changed && placements === formation.placements) {
+        return { formation, recalled };
+    }
+
+    return {
+        formation: { ...formation, placements, bench: changed ? bench : formation.bench },
+        recalled,
+    };
 }
 
 export function reconcileFormation(match: MatchState, player: PlayerIndex): MatchState {
     return updatePlayer(match, player, (state) => {
         const { formation } = resolveSummons(match, player, state.formation);
+
         return formation === state.formation ? state : { ...state, formation };
     });
 }

@@ -1,10 +1,10 @@
 import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
-import { previewBench, refill } from "../chess/pending.js";
+import { refill } from "../chess/pending.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
-import { acceptsPlacement, deploymentUsed, slotOf } from "./board.js";
+import { acceptsFormation, slotOf } from "./board.js";
 import {
     sameEntry,
     type FormationEntry,
@@ -12,24 +12,43 @@ import {
     type Placement,
     type PlacementId,
 } from "./formation.js";
-import { resolveSummons, type MovePreview } from "./summons.js";
+import { resolveSummons } from "./summons.js";
+
+export interface BenchDestination {
+    readonly bench: number;
+    readonly replacement: { readonly entry: FormationEntry; readonly direction: Direction } | null;
+}
 
 export interface FormationMove {
     readonly from:
         | { readonly bench: number; readonly entry: FormationEntry }
         | { readonly placement: PlacementId };
-    readonly to:
-        | { readonly bench: number }
-        | { readonly tile: TilePosition; readonly direction?: Direction };
+    readonly to: BenchDestination | { readonly tile: TilePosition; readonly direction: Direction };
 }
 
-function reorder(formation: FormationState, from: number, to: number): FormationState | null {
+export interface MovePreview {
+    readonly formation: Pick<FormationState, "bench" | "deploymentLimit"> & {
+        readonly placements: readonly (Omit<Placement, "id"> & {
+            readonly id: PlacementId | null;
+        })[];
+    };
+    readonly recalled: readonly Placement[];
+}
+
+interface Candidate {
+    readonly formation: FormationState;
+    readonly required: readonly PlacementId[];
+}
+
+function reorder(formation: FormationState, from: number, to: number): Candidate | null {
     if (from === to) {
         return null;
     }
+
     const bench = formation.bench.slice();
     [bench[from], bench[to]] = [bench[to]!, bench[from]!];
-    return { ...formation, bench };
+
+    return { formation: { ...formation, bench }, required: [] };
 }
 
 function deploy(
@@ -38,7 +57,7 @@ function deploy(
     tile: TilePosition,
     direction: Direction,
     displaced: Placement | undefined,
-): FormationState | null {
+): Candidate | null {
     const bench = formation.bench.slice();
     const entry = bench[index]!;
     if (displaced && (!bench.includes(null) || sameEntry(entry, displaced.entry))) {
@@ -50,41 +69,59 @@ function deploy(
     if (displaced && !bench.some((item) => item && sameEntry(item, displaced.entry))) {
         bench[index] = displaced.entry;
     }
+
     const placement: Placement = {
         id: formation.nextPlacementId as PlacementId,
         entry,
         tile: [...tile],
         direction,
     };
-    const placements = formation.placements.filter((item) => item !== displaced);
+    const placements = formation.placements.filter((item) => item.id !== displaced?.id);
     placements.push(placement);
-    return { ...formation, bench, placements, nextPlacementId: placement.id + 1 };
+
+    return {
+        formation: { ...formation, bench, placements, nextPlacementId: placement.id + 1 },
+        required: [placement.id],
+    };
 }
 
-function withdraw(state: PlayerState, source: Placement, index: number): FormationState | null {
+function withdraw(
+    state: PlayerState,
+    source: Placement,
+    { bench: index, replacement }: BenchDestination,
+): Candidate | null {
     const { formation } = state;
     const bench = formation.bench.slice();
     if (!bench.includes(null)) {
         return null;
     }
+
     const target = bench[index];
-    if (target && !sameEntry(target, source.entry)) {
-        if (slotOf(state, target) !== slotOf(state, source.entry)) {
+    if (replacement !== null) {
+        if (
+            !target ||
+            !sameEntry(target, replacement.entry) ||
+            slotOf(state, target) !== slotOf(state, source.entry) ||
+            !Direction.is(replacement.direction)
+        ) {
             return null;
         }
-        return deploy(formation, index, source.tile, "RIGHT", source);
+
+        return deploy(formation, index, source.tile, replacement.direction, source);
+    }
+    if (target && !sameEntry(target, source.entry)) {
+        return null;
     }
     if (!bench.some((item) => item && sameEntry(item, source.entry))) {
         bench[index] = source.entry;
     }
-    return {
-        ...formation,
-        bench,
-        placements: formation.placements.filter((item) => item !== source),
-    };
+
+    const placements = formation.placements.filter((item) => item.id !== source.id);
+
+    return { formation: { ...formation, bench, placements }, required: [] };
 }
 
-function candidate(state: PlayerState, { from, to }: FormationMove): FormationState | null {
+function candidate(state: PlayerState, { from, to }: FormationMove): Candidate | null {
     const { formation } = state;
     const { bench, placements } = formation;
     const source =
@@ -100,15 +137,19 @@ function candidate(state: PlayerState, { from, to }: FormationMove): FormationSt
         if (!Number.isSafeInteger(to.bench) || bench[to.bench] === undefined) {
             return null;
         }
-        return "bench" in from
-            ? reorder(formation, from.bench, to.bench)
-            : withdraw(state, source!, to.bench);
+
+        if ("bench" in from) {
+            return to.replacement === null ? reorder(formation, from.bench, to.bench) : null;
+        }
+
+        return source ? withdraw(state, source, to) : null;
     }
 
-    const { tile, direction = source?.direction ?? "RIGHT" } = to;
+    const { tile, direction } = to;
     if (!Tile.is(tile) || !Direction.is(direction)) {
         return null;
     }
+
     const slot = slotOf(state, entry);
     const target = placements.find(
         (item) => Vec2.equal(item.tile, tile) && slotOf(state, item.entry) === slot,
@@ -116,55 +157,49 @@ function candidate(state: PlayerState, { from, to }: FormationMove): FormationSt
     if ("bench" in from) {
         return deploy(formation, from.bench, tile, direction, target);
     }
-    if (!source || (target === source && direction === source.direction)) {
+    if (!source || (target?.id === source.id && direction === source.direction)) {
         return null;
     }
-    if (target && target !== source && !bench.includes(null)) {
+
+    const swap = target && target.id !== source.id;
+    if (swap && !bench.includes(null)) {
         return null;
     }
+
+    const moved = placements.map((item): Placement => {
+        if (item.id === source.id) {
+            return { ...source, tile: [...tile], direction };
+        }
+
+        return item.id === target?.id ? { ...item, tile: source.tile } : item;
+    });
+
     return {
-        ...formation,
-        placements: placements.map((item) => {
-            if (item === source) {
-                return { ...source, tile: [...tile], direction };
-            }
-            return item === target ? { ...item, tile: source.tile } : item;
-        }),
+        formation: { ...formation, placements: moved },
+        required: swap ? [source.id, target.id] : [source.id],
     };
 }
 
-function planMove(
-    match: MatchState,
-    player: PlayerIndex,
-    request: FormationMove,
-): MovePreview | null {
+function planMove(match: MatchState, player: PlayerIndex, request: FormationMove) {
     const state = editablePlayer(match, player);
     if (!state) {
         return null;
     }
+
     const next = candidate(state, request);
     if (!next) {
         return null;
     }
-    for (const placement of next.placements) {
-        const { entry } = placement;
-        if (
-            entry.type === "OPERATOR" &&
-            (!state.inventory.chess.has(entry.chess) ||
-                !acceptsPlacement(match, player, placement, null))
-        ) {
-            return null;
-        }
-    }
-    const preview = resolveSummons(match, player, next);
-    // 移动主人时可以收回原地失效的召唤物，不能借此忽略主动指定的非法落点。
-    if (preview.recalled.some((item) => !state.formation.placements.includes(item))) {
+
+    const plan = resolveSummons(match, player, next.formation);
+    if (
+        plan.recalled.some(({ id }) => next.required.includes(id)) ||
+        !acceptsFormation(match, player, plan.formation)
+    ) {
         return null;
     }
-    if (deploymentUsed(state, preview.formation.placements) > next.deploymentLimit) {
-        return null;
-    }
-    return preview;
+
+    return plan;
 }
 
 export function previewMove(
@@ -172,25 +207,33 @@ export function previewMove(
     player: PlayerIndex,
     request: FormationMove,
 ): MovePreview | null {
-    const preview = planMove(match, player, request);
-    if (!preview || !preview.formation.bench.includes(null)) {
-        return preview;
+    const plan = planMove(match, player, request);
+    if (!plan) {
+        return null;
     }
-    const next = updatePlayer(match, player, (state) => ({
-        ...state,
-        formation: preview.formation,
-    }));
-    return { ...preview, formation: previewBench(next, player) };
+
+    const { bench, placements, deploymentLimit } = plan.formation;
+    const { nextPlacementId } = match.players[player]!.formation;
+
+    return {
+        formation: {
+            bench,
+            deploymentLimit,
+            placements: placements.map((placement) =>
+                placement.id === nextPlacementId ? { ...placement, id: null } : placement,
+            ),
+        },
+        recalled: plan.recalled,
+    };
 }
 
 export function move(match: MatchState, player: PlayerIndex, request: FormationMove): MatchState {
-    const preview = planMove(match, player, request);
-    if (!preview) {
+    const plan = planMove(match, player, request);
+    if (!plan) {
         return match;
     }
-    const next = updatePlayer(match, player, (state) => ({
-        ...state,
-        formation: preview.formation,
-    }));
+
+    const next = updatePlayer(match, player, (state) => ({ ...state, formation: plan.formation }));
+
     return refill(next, player);
 }

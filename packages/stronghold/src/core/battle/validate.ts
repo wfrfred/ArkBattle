@@ -1,19 +1,18 @@
-import { layerLimit, resolveLayerRewards } from "../covenant/balance.js";
-import type { CovenantDefinition } from "../covenant/index.js";
+import { layerLimit } from "../covenant/balance.js";
 import type {
     BatchResult,
     BattlePlan,
     BattleResult,
-    CovenantResult,
-    LockedCovenant,
-    LockedPlayer,
     LocalObjective,
+    LockedPlayer,
+    NormalSettlement,
     PlannedBattle,
     PlayerResult,
+    ResolvedEnemy,
 } from "./contract.js";
 
 function record(value: unknown): boolean {
-    return typeof value === "object" && value !== null;
+    return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function list(value: unknown): boolean {
@@ -29,14 +28,19 @@ function ordered<T, K>(
     if (!list(values) || (!partial && values.length !== keys.length)) {
         return null;
     }
+
     const byKey = new Map<K, T>();
+
     for (const value of values) {
         if (!record(value)) {
             return null;
         }
-        byKey.set(keyOf(value), { ...value });
+
+        byKey.set(keyOf(value), value);
     }
+
     const result = keys.flatMap((key) => (byKey.has(key) ? [byKey.get(key)!] : []));
+
     return result.length === values.length ? result : null;
 }
 
@@ -48,87 +52,67 @@ function ratio(value: number): boolean {
     return Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
-function validateBalance(
-    definition: CovenantDefinition,
-    locked: LockedCovenant,
-    result: CovenantResult,
-): CovenantResult | null {
-    const { id, permanent, temporary, newMilestones, crossings } = result;
-    // 战内只授层，转正和清理临时层在下一轮开始时进行。
-    if (
-        !count(permanent) ||
-        permanent < locked.permanent ||
-        permanent > layerLimit ||
-        !count(temporary) ||
-        temporary < locked.temporary ||
-        temporary > layerLimit
-    ) {
-        return null;
-    }
-    const before = {
-        permanent: locked.permanent,
-        temporary: locked.temporary,
-        claimedMilestones: new Set(locked.claimedMilestones),
-    };
-    const rewards = resolveLayerRewards(definition, before, result);
-    if (!count(rewards.crossings) || (crossings !== undefined && crossings !== rewards.crossings)) {
-        return null;
-    }
-    if (newMilestones !== undefined) {
-        if (!list(newMilestones) || newMilestones.length !== rewards.newMilestones.length) {
-            return null;
-        }
-        const reported = new Set(newMilestones);
-        if (!rewards.newMilestones.every((mark) => reported.has(mark))) {
-            return null;
-        }
-    }
-    return { id, permanent, temporary, ...rewards };
-}
-
 function validatePlayer(
     type: BattlePlan["type"],
-    definitions: readonly CovenantDefinition[],
     locked: LockedPlayer,
     result: PlayerResult,
 ): PlayerResult | null {
-    if (typeof result.perfect !== "boolean" || typeof result.survived !== "boolean") {
+    const { player, perfect, survived, survivingOperators, continuation } = result;
+    if (
+        typeof perfect !== "boolean" ||
+        typeof survived !== "boolean" ||
+        !count(survivingOperators)
+    ) {
         return null;
     }
+
     const writable = type === "ASSIST" ? [] : locked.covenants;
-    const covenants = ordered(
+    const balances = ordered(
         result.covenants,
         writable.map((c) => c.id),
         (c) => c.id,
     );
-    if (!covenants) {
+    if (!balances) {
         return null;
     }
-    for (const [index, balance] of covenants.entries()) {
-        const definition = definitions.find((d) => d.id === balance.id);
-        const valid = definition && validateBalance(definition, writable[index]!, balance);
-        if (!valid) {
+    // 战内只授层，转正和清理临时层在下一轮开始时进行。
+    for (const [index, { permanent, temporary }] of balances.entries()) {
+        const before = writable[index]!;
+        if (
+            !count(permanent) ||
+            permanent < before.permanent ||
+            permanent > layerLimit ||
+            !count(temporary) ||
+            temporary < before.temporary ||
+            temporary > layerLimit
+        ) {
             return null;
         }
-        covenants[index] = valid;
     }
-    const snapshot = result.continuation;
-    if (snapshot === undefined) {
-        return { ...result, covenants };
+
+    const facts = {
+        player,
+        perfect,
+        survived,
+        survivingOperators,
+        covenants: balances.map(({ id, permanent, temporary }) => ({ id, permanent, temporary })),
+    };
+    if (continuation === null) {
+        return { ...facts, continuation };
     }
-    if (type !== "NORMAL" || !record(snapshot) || snapshot.player !== result.player) {
+    if (type !== "NORMAL" || !record(continuation)) {
         return null;
     }
+
     const operators = ordered(
-        snapshot.operators,
+        continuation.operators,
         locked.chess.map((c) => c.id),
         (c) => c.chess,
         true,
     );
-    const placements = locked.formation.placements.filter((p) => p.entry.type === "SUMMON");
     const summons = ordered(
-        snapshot.summons,
-        placements.map((p) => p.id),
+        continuation.summons,
+        locked.formation.placements.filter((p) => p.entry.type === "SUMMON").map((p) => p.id),
         (s) => s.placement,
         true,
     );
@@ -138,7 +122,73 @@ function validatePlayer(
     ) {
         return null;
     }
-    return { ...result, covenants, continuation: { player: result.player, operators, summons } };
+
+    return {
+        ...facts,
+        continuation: {
+            operators: operators.map(({ chess, hpRatio, spRatio, respawnRatio }) => ({
+                chess,
+                hpRatio,
+                spRatio,
+                respawnRatio,
+            })),
+            summons: summons.map(({ placement, spRatio }) => ({ placement, spRatio })),
+        },
+    };
+}
+
+function validateEnemies(
+    battle: PlannedBattle,
+    results: readonly ResolvedEnemy[],
+): ResolvedEnemy[] | null {
+    const reported = ordered(
+        results,
+        battle.enemies.map((e) => e.id),
+        (e) => e.id,
+    );
+    if (!reported) {
+        return null;
+    }
+
+    const enemies: ResolvedEnemy[] = [];
+
+    for (const enemy of reported) {
+        const { id, type } = enemy;
+
+        switch (type) {
+            case "DEFEATED": {
+                const { defeatedBy } = enemy;
+                if (
+                    "lifeLoss" in enemy ||
+                    (defeatedBy !== null &&
+                        !battle.participants.some((p) => p.player === defeatedBy))
+                ) {
+                    return null;
+                }
+
+                enemies.push({ id, type, defeatedBy });
+                break;
+            }
+
+            case "LEAKED": {
+                if ("defeatedBy" in enemy) {
+                    return null;
+                }
+                if (enemy.lifeLoss !== null && !count(enemy.lifeLoss)) {
+                    return null;
+                }
+
+                enemies.push({ id, type, lifeLoss: enemy.lifeLoss });
+
+                break;
+            }
+
+            default:
+                return null;
+        }
+    }
+
+    return enemies;
 }
 
 function objectiveKey({ player, id }: LocalObjective): string {
@@ -147,79 +197,77 @@ function objectiveKey({ player, id }: LocalObjective): string {
 
 function validateBattle(
     plan: BattlePlan,
-    definitions: readonly CovenantDefinition[],
     battle: PlannedBattle,
     result: BattleResult,
 ): BattleResult | null {
-    const seats = battle.participants.map((p) => p.player);
-    const reported = ordered(result.players, seats, (p) => p.player);
-    const enemies = ordered(
-        result.enemies,
-        battle.enemies.map((e) => e.id),
-        (e) => e.id,
+    const { defenseLife } = result;
+    if (
+        battle.defenseLife === null
+            ? defenseLife !== null
+            : defenseLife === null || !count(defenseLife)
+    ) {
+        return null;
+    }
+
+    const reported = ordered(
+        result.players,
+        battle.participants.map((p) => p.player),
+        (p) => p.player,
     );
-    const objectives = plan.sharedObjectives.filter((o) => o.battles.includes(battle.id));
+    const enemies = validateEnemies(battle, result.enemies);
     const localObjectives = ordered(
         result.localObjectives,
         battle.localObjectives.map(objectiveKey),
-        (o) => objectiveKey(o),
+        objectiveKey,
     );
     const contributions = ordered(
         result.contributions,
-        objectives.map((o) => o.id),
+        plan.sharedObjectives.filter((o) => o.battles.includes(battle.id)).map((o) => o.id),
         (c) => c.id,
     );
     if (
         !reported ||
         !enemies ||
-        !localObjectives?.every(
-            (o) => count(o.player) && typeof o.id === "string" && typeof o.completed === "boolean",
-        ) ||
+        !localObjectives?.every((o) => typeof o.completed === "boolean") ||
         !contributions?.every((c) => Number.isFinite(c.damage) && c.damage >= 0)
     ) {
         return null;
     }
+
     const players: PlayerResult[] = [];
+
     for (const [index, player] of reported.entries()) {
-        const valid = validatePlayer(plan.type, definitions, battle.participants[index]!, player);
+        const valid = validatePlayer(plan.type, battle.participants[index]!, player);
         if (!valid) {
             return null;
         }
+
         players.push(valid);
     }
-    for (const [i, enemy] of enemies.entries()) {
-        const target = battle.enemies[i]!;
-        if (
-            enemy.player !== target.player ||
-            (target.pendingLoss !== undefined &&
-                enemy.lifeLoss > 0 &&
-                enemy.lifeLoss !== target.pendingLoss) ||
-            !count(enemy.lifeLoss) ||
-            (enemy.defeatedBy !== null && (!seats.includes(enemy.defeatedBy) || enemy.lifeLoss > 0))
-        ) {
-            return null;
-        }
-    }
-    if (battle.defenseLife === null) {
-        const leaked = enemies.some((e) => e.lifeLoss > 0);
-        if (
-            result.defenseLife !== null ||
-            result.end !== (leaked ? "DEFEAT" : "VICTORY") ||
-            (plan.type === "NORMAL" && leaked && players[0]!.perfect)
-        ) {
-            return null;
-        }
-    } else if (result.defenseLife === null || !count(result.defenseLife)) {
+    if (plan.type === "NORMAL" && players[0]!.perfect && enemies.some((e) => e.type === "LEAKED")) {
         return null;
     }
-    return { ...result, players, enemies, localObjectives, contributions };
+
+    return {
+        id: battle.id,
+        players,
+        enemies,
+        localObjectives: localObjectives.map(({ player, id, completed }) => ({
+            player,
+            id,
+            completed,
+        })),
+        contributions: contributions.map(({ id, damage }) => ({ id, damage })),
+        defenseLife,
+    };
 }
 
-export function validateBatch(
-    plan: BattlePlan,
-    definitions: readonly CovenantDefinition[],
-    result: BatchResult,
-): BatchResult | null {
+interface ValidatedBatch {
+    readonly result: BatchResult;
+    readonly initialEnemies: NormalSettlement["enemies"];
+}
+
+export function validateBatch(plan: BattlePlan, result: BatchResult): ValidatedBatch | null {
     if (
         !record(result) ||
         !record(result.versions) ||
@@ -230,6 +278,7 @@ export function validateBatch(
     ) {
         return null;
     }
+
     const reported = ordered(
         result.battles,
         plan.battles.map((b) => b.id),
@@ -246,21 +295,46 @@ export function validateBatch(
     ) {
         return null;
     }
+
     const battles: BattleResult[] = [];
+    const initialEnemies: NormalSettlement["enemies"][number][] = [];
+
     for (const [i, battle] of reported.entries()) {
-        const valid = validateBattle(plan, definitions, plan.battles[i]!, battle);
+        const planned = plan.battles[i]!;
+        const valid = validateBattle(plan, planned, battle);
         if (!valid) {
             return null;
         }
+        for (const [index, outcome] of valid.enemies.entries()) {
+            if (plan.type === "ASSIST") {
+                if (outcome.type === "LEAKED" && outcome.lifeLoss !== null) {
+                    return null;
+                }
+
+                continue;
+            }
+            if (outcome.type === "LEAKED" && outcome.lifeLoss === null) {
+                return null;
+            }
+
+            const { player, enemy, bounty } = planned.enemies[index]!;
+            initialEnemies.push({ player, enemy, bounty, result: outcome });
+        }
+
         battles.push(valid);
     }
-    if (plan.type === "BOSS") {
-        const won =
-            sharedObjectives.every((o) => o.remainingLife === 0) &&
-            battles.some((b) => b.defenseLife! > 0);
-        if (battles.some((b) => b.end !== (won ? "VICTORY" : "DEFEAT"))) {
-            return null;
-        }
-    }
-    return { ...result, battles, sharedObjectives };
+
+    return {
+        initialEnemies,
+        result: {
+            matchId: plan.matchId,
+            batchId: plan.id,
+            versions: plan.versions,
+            battles,
+            sharedObjectives: sharedObjectives.map(({ id, remainingLife }) => ({
+                id,
+                remainingLife,
+            })),
+        },
+    };
 }

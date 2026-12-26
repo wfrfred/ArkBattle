@@ -1,23 +1,29 @@
-import type { BattlePlan } from "./battle/index.js";
-import type { SharedSelection } from "./decision.js";
+import type { BattlePlan, NormalSettlement } from "./battle/contract.js";
+import type { SharedSelection } from "./decision/decision.js";
 import type { PlayerIndex } from "./player.js";
 
-export interface Bounty {
+export interface BountyDefinition {
     readonly id: string;
-    readonly player: PlayerIndex;
-    readonly enemy: string;
     readonly reward: number;
     readonly condition: "DEFEAT" | "PERFECT";
 }
 
+export interface Bounty extends BountyDefinition {
+    readonly player: PlayerIndex;
+}
+
+export interface EncounterEnemy {
+    readonly enemy: string;
+    readonly bounty: Bounty | null;
+}
+
 export interface Encounter {
-    readonly enemies: ReadonlyMap<PlayerIndex, readonly string[]>;
-    readonly selections?: readonly {
+    readonly enemies: ReadonlyMap<PlayerIndex, readonly EncounterEnemy[]>;
+    readonly selections: readonly {
         readonly player: PlayerIndex;
         readonly selection: string;
         readonly option: string;
     }[];
-    readonly bounties?: readonly Bounty[];
 }
 
 export interface MatchOutcome {
@@ -38,5 +44,10 @@ export type MatchPhase =
           readonly closing: boolean;
           readonly ready: ReadonlySet<PlayerIndex>;
       }
-    | { readonly type: "BATTLE"; readonly plan: BattlePlan }
+    | {
+          readonly type: "BATTLE";
+          readonly plan: BattlePlan;
+          readonly normal: NormalSettlement | null;
+          readonly settling: boolean;
+      }
     | { readonly type: "FINISHED"; readonly outcome: MatchOutcome };

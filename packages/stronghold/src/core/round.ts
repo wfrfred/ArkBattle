@@ -1,99 +1,80 @@
-import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { planBattles } from "./battle/plan.js";
 import { discardOverflow, refill } from "./chess/pending.js";
-import { resolvePending } from "./choice.js";
+import { resolvePending } from "./decision/operations.js";
 import { resetRoundUses } from "./command.js";
 import { clearTemporaryLayers } from "./covenant/index.js";
-import { choiceOptions, currentDecision, type SharedSelection } from "./decision.js";
-import { resolveIncome } from "./economy.js";
+import { currentDecision, startSelection } from "./decision/decision.js";
+import { settleIncome } from "./economy.js";
+import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "./effects.js";
+import { createEncounter } from "./encounter.js";
 import { reconcileFormation } from "./formation/summons.js";
-import { activePlayers, updatePlayer, type MatchState, type RoundDefinition } from "./match.js";
-import type { Encounter, MatchPhase } from "./phase.js";
+import {
+    activePlayer,
+    activePlayers,
+    updatePlayer,
+    type MatchState,
+    type RoundDefinition,
+} from "./match.js";
+import type { MatchPhase } from "./phase.js";
 import { emptyStatistics, type PlayerIndex, type PlayerState } from "./player.js";
 import { notifyPreparation } from "./rules/round.js";
-import { assertCompletable } from "./selection.js";
+import { assertCompletable } from "./decision/eligibility.js";
 import { replenish } from "./shop/refresh.js";
 
 export function preparationPhase(
     round: RoundDefinition,
     players: readonly PlayerState[],
-    encounter: Encounter,
-    selection: SharedSelection | null,
 ): MatchPhase {
-    if (!round.specialPreparation) {
-        if (selection) {
-            throw new RangeError("shared selection outside special preparation");
-        }
-        return { type: "PREPARATION", encounter, closing: false, ready: new Set() };
+    const encounter = createEncounter(round.enemies, players.length);
+    if (round.specialPreparation) {
+        const selection = startSelection(round.specialPreparation.selection, players);
+
+        return { type: "SPECIAL_PREPARATION", encounter, selection };
     }
-    if (selection) {
-        const { queue, currentIndex } = selection;
-        if (
-            !Number.isSafeInteger(currentIndex) ||
-            currentIndex < 0 ||
-            currentIndex >= queue.length ||
-            queue.some((index) => !Number.isSafeInteger(index) || !players[index])
-        ) {
-            throw new RangeError("invalid shared selection queue");
-        }
-        const eligible = queue
-            .slice(currentIndex)
-            .filter((index) => players[index]!.eliminatedRound === null);
-        if (eligible.length) {
-            selection = {
-                id: selection.id,
-                options: choiceOptions(selection.options, eligible.length),
-                queue: [...queue.slice(0, currentIndex), ...eligible],
-                currentIndex,
-                waitForPersonalChoice: selection.waitForPersonalChoice ?? false,
-            };
-        } else {
-            selection = null;
-        }
-    }
-    return { type: "SPECIAL_PREPARATION", encounter, selection };
+
+    return { type: "PREPARATION", encounter, closing: false, ready: new Set() };
+}
+
+function resetRound(self: PlayerState, round: number): PlayerState {
+    return {
+        ...expireRoundEffects(self, round),
+        roundStats: emptyStatistics(),
+        strategy: { ...self.strategy, command: resetRoundUses(self.strategy.command) },
+    };
 }
 
 export function enterPreparation(match: MatchState): MatchState {
     const players = activePlayers(match);
-    for (const player of players) {
-        if (match.round > 1) {
+    if (match.round > 1) {
+        for (const player of players) {
+            match = updatePlayer(match, player, (self) => resetRound(self, match.round));
+        }
+        for (const player of players) {
             match = clearTemporaryLayers(match, player);
         }
     }
-    const incomes = players.map((player) => ({ player, funds: resolveIncome(match, player) }));
-    for (const { player, funds } of incomes) {
-        assertNonnegativeSafeInteger(funds, "round income");
-        match = updatePlayer(match, player, (self) => ({
-            ...self,
-            funds,
-            nextRoundIncome: [],
-            roundStats: emptyStatistics(),
-            effects: self.effects.filter(
-                (effect) => effect.lifetime !== "ROUND" || effect.round === match.round,
-            ),
-            strategy: { ...self.strategy, command: resetRoundUses(self.strategy.command) },
-        }));
-    }
+
+    match = settleIncome(match);
+
     for (const player of players) {
         match = replenish(match, player);
     }
+
     match = notifyPreparation(match, "preparationStarted");
+
     for (const player of players) {
         match = refill(reconcileFormation(match, player), player);
     }
+
     assertCompletable(match);
+
     return match;
 }
 
 export function advanceRound(match: MatchState): MatchState {
     const round = match.definition.rounds[match.round]!;
-    const phase = preparationPhase(
-        round,
-        match.players,
-        round.encounter ?? { enemies: new Map() },
-        round.selection ?? null,
-    );
+    const phase = preparationPhase(round, match.players);
+
     return enterPreparation({ ...match, round: match.round + 1, phase });
 }
 
@@ -102,7 +83,11 @@ export function finishSpecialPreparation(
     round: number,
     reason: "COMPLETE" | "TIMEOUT",
 ): MatchState {
-    if (match.round !== round || match.phase.type !== "SPECIAL_PREPARATION") {
+    if (
+        match.round !== round ||
+        match.phase.type !== "SPECIAL_PREPARATION" ||
+        !["COMPLETE", "TIMEOUT"].includes(reason)
+    ) {
         return match;
     }
     if (reason === "TIMEOUT") {
@@ -115,6 +100,7 @@ export function finishSpecialPreparation(
     ) {
         return match;
     }
+
     return {
         ...match,
         phase: {
@@ -128,23 +114,25 @@ export function finishSpecialPreparation(
 
 export function setReady(match: MatchState, player: PlayerIndex, ready: boolean): MatchState {
     const { phase } = match;
-    const self = match.players[player];
+    const self = activePlayer(match, player);
     if (
         phase.type !== "PREPARATION" ||
         phase.closing ||
         typeof ready !== "boolean" ||
-        self?.eliminatedRound !== null ||
+        !self ||
         phase.ready.has(player) === ready ||
         (ready && self.choices.length > 0)
     ) {
         return match;
     }
+
     const seats = new Set(phase.ready);
     if (ready) {
         seats.add(player);
     } else {
         seats.delete(player);
     }
+
     return { ...match, phase: { ...phase, ready: seats } };
 }
 
@@ -157,28 +145,27 @@ export function lockFormation(
     if (round !== match.round || phase.type !== "PREPARATION" || phase.closing) {
         return match;
     }
-    if (reason !== "TIMEOUT" && !activePlayers(match).every((index) => phase.ready.has(index))) {
+    if (
+        !["TIMEOUT", "READY"].includes(reason) ||
+        (reason === "READY" && !activePlayers(match).every((index) => phase.ready.has(index)))
+    ) {
         return match;
     }
+
     match = resolvePending({ ...match, phase: { ...phase, closing: true } });
     match = resolvePending(notifyPreparation(match, "preparationFinished"));
+
     for (const index of activePlayers(match)) {
         match = discardOverflow(match, index);
     }
-    const plan = planBattles(match);
+
+    const plan = planBattles({ ...match, players: match.players.map(withBattleEffects) });
+
     for (const { participants } of plan.battles) {
         for (const { player, grants } of participants) {
-            if (!grants.length) {
-                continue;
-            }
-            const used = new Set(grants.map((grant) => grant.id));
-            match = updatePlayer(match, player, (self) => ({
-                ...self,
-                effects: self.effects.filter(
-                    (effect) => effect.lifetime !== "NEXT_BATTLE" || !used.has(effect.id),
-                ),
-            }));
+            match = updatePlayer(match, player, (self) => consumeBattleEffects(self, grants));
         }
     }
-    return { ...match, phase: { type: "BATTLE", plan } };
+
+    return { ...match, phase: { type: "BATTLE", plan, normal: null, settling: false } };
 }

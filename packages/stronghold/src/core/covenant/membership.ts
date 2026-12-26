@@ -1,13 +1,14 @@
-import type { Chess, ChessId } from "../chess/chess.js";
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import type { ChessId } from "../chess/chess.js";
 import { additionalCovenants } from "../effects.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { balanceOf, resolveLayers } from "./balance.js";
 import type {
-    ActiveCovenant,
     Covenant,
+    CovenantCandidate,
     CovenantDefinition,
-    CovenantMemberContext,
+    CovenantMembers,
     CovenantStatus,
 } from "./covenant.js";
 
@@ -20,102 +21,93 @@ export function memberships(
     if (!chess) {
         return [];
     }
+
     const result = new Set(chess.definition.covenants);
+
     for (const item of chess.equipment) {
-        const covenant = item?.definition.covenant;
-        if (covenant !== undefined) {
-            result.add(covenant);
+        if (item?.definition.memberships) {
+            for (const covenant of item.definition.memberships(item, chess)) {
+                result.add(covenant);
+            }
         }
     }
     for (const covenant of additionalCovenants(match, player, id)) {
         result.add(covenant);
     }
+
     return [...result];
 }
 
-interface Candidate {
-    readonly chess: Chess;
-    readonly memberships: readonly Covenant[];
-    readonly onBoard: boolean;
-}
-
-function candidates(match: MatchState, player: PlayerIndex): Candidate[] {
+function candidates(match: MatchState, player: PlayerIndex): CovenantCandidate[] {
     const { formation, inventory } = match.players[player]!;
-    const result: Candidate[] = [];
+    const result: CovenantCandidate[] = [];
     const board = formation.placements.map(({ entry }) => entry);
+
     for (const [index, entry] of [...board, ...formation.bench].entries()) {
-        if (entry?.type !== "OPERATOR") {
-            continue;
-        }
-        const chess = inventory.chess.get(entry.chess);
-        if (chess) {
+        if (entry?.type === "OPERATOR") {
             result.push({
-                chess,
-                memberships: memberships(match, player, chess.id),
+                chess: inventory.chess.get(entry.chess)!,
+                memberships: memberships(match, player, entry.chess),
                 onBoard: index < board.length,
             });
         }
     }
+
     return result;
 }
 
-function qualifies(
+function naturalMembers(
     match: MatchState,
+    player: PlayerIndex,
     definition: CovenantDefinition,
-    context: CovenantMemberContext,
-): boolean {
-    return definition.counts?.(match, context) ?? context.memberships.includes(definition.id);
+    roster: readonly CovenantCandidate[],
+): CovenantMembers {
+    const members: ChessId[] = [];
+    const keys = new Set<string | number>();
+
+    for (const candidate of roster) {
+        if (!candidate.onBoard && definition.area === "BOARD") {
+            continue;
+        }
+
+        const context = { player, covenant: definition.id, ...candidate };
+        const counts = definition.counts
+            ? definition.counts(match, context)
+            : candidate.memberships.includes(definition.id);
+        if (counts) {
+            members.push(candidate.chess.id);
+            keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition.normalId);
+        }
+    }
+
+    return { definition, members, naturalCount: keys.size };
 }
 
 function resolveTier(definition: CovenantDefinition, count: number, layers: number): number {
     let result = 0;
+
     for (const [index, tier] of definition.tiers.entries()) {
         if (
             count >= tier.count &&
-            (tier.maxCount === undefined || count <= tier.maxCount) &&
-            layers >= (tier.layers ?? 0)
+            (tier.maxCount === null || count <= tier.maxCount) &&
+            layers >= tier.layers
         ) {
             result = index + 1;
         }
     }
-    return result;
-}
 
-function naturalStatus(
-    match: MatchState,
-    player: PlayerIndex,
-    definition: CovenantDefinition,
-    roster: readonly Candidate[],
-): CovenantStatus {
-    const members: ChessId[] = [];
-    const keys = new Set<string | number>();
-    for (const candidate of roster) {
-        if (!candidate.onBoard && definition.area !== "BOARD_AND_DECK") {
-            continue;
-        }
-        const context = { player, covenant: definition.id, ...candidate };
-        if (!qualifies(match, definition, context)) {
-            continue;
-        }
-        members.push(candidate.chess.id);
-        keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition.normalId);
-    }
-    return resolveStatus(match, player, definition, {
-        members,
-        naturalCount: keys.size,
-        count: keys.size,
-    });
+    return result;
 }
 
 export function resolveStatus(
     match: MatchState,
     player: PlayerIndex,
     definition: CovenantDefinition,
-    { members, naturalCount, count }: Pick<ActiveCovenant, "members" | "naturalCount" | "count">,
+    { members, naturalCount, count }: Pick<CovenantStatus, "members" | "naturalCount" | "count">,
 ): CovenantStatus {
     const state = balanceOf(match.players[player]!.covenants, definition.id);
     const layers = resolveLayers(state);
-    const tier = resolveTier(definition, count, layers);
+
     return {
         definition,
         ...state,
@@ -123,53 +115,58 @@ export function resolveStatus(
         naturalCount,
         count,
         layers,
-        tier,
-        active: tier > 0,
+        tier: resolveTier(definition, count, layers),
     };
-}
-
-export function listCovenants(match: MatchState, player: PlayerIndex): readonly CovenantStatus[] {
-    if (
-        !match.players[player] ||
-        !match.definition.covenantDefinitions?.length ||
-        !match.definition.covenants.size
-    ) {
-        return [];
-    }
-    return evaluate(match, player, candidates(match, player));
 }
 
 function evaluate(
     match: MatchState,
     player: PlayerIndex,
-    roster: readonly Candidate[],
+    roster: readonly CovenantCandidate[],
 ): readonly CovenantStatus[] {
-    const { covenants, covenantDefinitions = [] } = match.definition;
-    const natural = covenantDefinitions
-        .filter((definition) => covenants.has(definition.id))
-        .map((definition) => naturalStatus(match, player, definition, roster));
-
-    // 修正来源和目标都只读自然档位，避免激活顺序影响人数。
-    const sources = natural.filter(
-        (item) => item.active && item.definition.contributions?.countBonus?.length,
+    const natural = match.definition.covenants.map((definition) =>
+        naturalMembers(match, player, definition, roster),
     );
-    if (!sources.length) {
-        return natural;
-    }
+    // 人数修正不能再激活另一份人数修正。
+    const sources = natural.flatMap((source) => {
+        const { definition, naturalCount } = source;
+        const bonuses = definition.contributions?.countBonus;
+        if (!bonuses?.length) {
+            return [];
+        }
+
+        const balance = balanceOf(match.players[player]!.covenants, definition.id);
+        const tier = resolveTier(definition, naturalCount, resolveLayers(balance));
+
+        return tier > 0 ? [{ source, bonuses }] : [];
+    });
+
     return natural.map((target) => {
-        let count = target.naturalCount;
-        for (const source of sources) {
-            for (const bonus of source.definition.contributions?.countBonus ?? []) {
-                count += bonus(match, { player, source, target });
+        const { definition, members, naturalCount } = target;
+        let count = naturalCount;
+
+        for (const { source, bonuses } of sources) {
+            for (const bonus of bonuses) {
+                const value = bonus(match, { player, source, target });
+                assertNonnegativeSafeInteger(value, "covenant count bonus");
+                count += value;
             }
         }
-        const tier = resolveTier(target.definition, count, target.layers);
-        return { ...target, count, tier, active: tier > 0 };
+
+        return resolveStatus(match, player, definition, { members, naturalCount, count });
     });
 }
 
-export function activeCovenants(match: MatchState, player: PlayerIndex): readonly ActiveCovenant[] {
-    return listCovenants(match, player).filter((item) => item.active);
+export function listCovenants(match: MatchState, player: PlayerIndex): readonly CovenantStatus[] {
+    if (!match.players[player] || !match.definition.covenants.length) {
+        return [];
+    }
+
+    return evaluate(match, player, candidates(match, player));
+}
+
+export function activeCovenants(match: MatchState, player: PlayerIndex): readonly CovenantStatus[] {
+    return listCovenants(match, player).filter((item) => item.tier > 0);
 }
 
 export function benefitsFrom(
@@ -181,33 +178,35 @@ export function benefitsFrom(
     if (!match.players[player]) {
         return false;
     }
+
     const roster = candidates(match, player);
     const candidate = roster.find((item) => item.chess.id === id);
     if (!candidate) {
         return false;
     }
-    const active = evaluate(match, player, roster).filter((item) => item.active);
+
+    const active = evaluate(match, player, roster).filter((item) => item.tier > 0);
     const target = active.find((item) => item.definition.id === covenant);
-    return target !== undefined && receivesBenefit(match, player, candidate, target, active);
+
+    return target !== undefined && receivesBenefit(player, candidate, target, active);
 }
 
+// 联防仍按锁阵时的棋子身份求受益者，不能再查已消费的整备授予。
 export function receivesBenefit(
-    match: MatchState,
     player: PlayerIndex,
-    candidate: Candidate,
-    target: ActiveCovenant,
-    active: readonly ActiveCovenant[],
+    candidate: CovenantCandidate,
+    target: CovenantStatus,
+    active: readonly CovenantStatus[],
 ): boolean {
-    const context = { player, covenant: target.definition.id, target, ...candidate };
-    if (
-        target.definition.benefits?.(match, context) ??
-        qualifies(match, target.definition, context)
-    ) {
+    if (target.tier === 0) {
+        return false;
+    }
+
+    const context = { player, target, ...candidate };
+    const { benefits, id } = target.definition;
+    if (benefits ? benefits(context) : candidate.memberships.includes(id)) {
         return true;
     }
-    return active.some((source) =>
-        source.definition.contributions?.benefit?.some((benefit) =>
-            benefit(match, { ...context, source }),
-        ),
-    );
+
+    return active.some((source) => source.definition.extendsBenefits?.({ ...context, source }));
 }

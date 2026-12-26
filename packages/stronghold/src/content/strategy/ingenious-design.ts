@@ -1,17 +1,16 @@
-import { sample } from "arkbattle/core/common/rng.js";
-import { offerChoice } from "../../core/decision.js";
-import type { EquipmentMergedContext } from "../../core/equipment/index.js";
-import { updatePlayer, type MatchState } from "../../core/match.js";
-import type { StrategyDefinition } from "../../core/strategy.js";
+import {
+    offerChoice,
+    sampleForPlayer,
+    type EquipmentMergedContext,
+    type MatchState,
+    type StrategyDefinition,
+} from "../../core/index.js";
 
 function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): MatchState {
     const self = match.players[player]!;
     const listings = match.definition.shop?.equipment ?? [];
     const pool = listings
-        .filter(
-            ({ definition, weight }) =>
-                (definition.tier ?? 1) <= self.shop.level + 1 && (weight ?? 1) > 0,
-        )
+        .filter(({ definition, weight }) => definition.tier <= self.shop.level + 1 && weight > 0)
         .map((item) => item.definition);
     if (pool.length < 3 || new Set(pool.map((item) => item.id)).size !== pool.length) {
         throw new RangeError(
@@ -19,9 +18,10 @@ function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): 
         );
     }
 
-    const { state: rngState, value } = sample(self.rngState, pool, 3);
-    match = updatePlayer(match, player, (current) => ({ ...current, rngState }));
-    return offerChoice(match, player, {
+    const { state, value } = sampleForPlayer(match, player, pool, 3);
+
+    return offerChoice(state, player, {
+        deliverTogether: false,
         source: ingeniousDesign.id,
         phase: "PREPARATION",
         remaining: 1,
@@ -36,7 +36,7 @@ function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): 
 
 export const ingeniousDesign: StrategyDefinition = {
     id: "band_equipment",
-    command: null,
+    initialCommand: null,
     hooks: {
         equipmentMerged: [
             {

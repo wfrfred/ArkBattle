@@ -1,14 +1,14 @@
 import type { BattleSettledContext } from "./battle/index.js";
 import type { PromotedContext } from "./chess/promotion.js";
 import type { OperatorGainedContext } from "./chess/acquire.js";
-import type { SaleContext, SaleDisposition } from "./chess/sale.js";
+import type { ExchangeContext, ExchangeTerms } from "./chess/sale.js";
 import type { CommandDefinition, CommandState } from "./command.js";
 import type { IncomeContext } from "./economy.js";
 import type { EquipmentMergedContext } from "./equipment/index.js";
 import type { Contribution, Hook } from "./hook.js";
 import type { PreparationContext } from "./rules/round.js";
 import type {
-    PriceAdjustment,
+    PurchaseAdjustment,
     PurchaseContext,
     PurchasedContext,
     RefreshContext,
@@ -31,12 +31,12 @@ export interface StrategyHooks {
 
 export interface StrategyDefinition {
     readonly id: string;
-    readonly command: CommandDefinition | null;
+    readonly initialCommand: CommandDefinition | null;
     readonly hooks?: StrategyHooks;
     readonly contributions?: {
-        readonly purchasePrice?: readonly Contribution<PurchaseContext, PriceAdjustment | null>[];
+        readonly purchase?: readonly Contribution<PurchaseContext, PurchaseAdjustment | null>[];
         readonly refresh?: readonly Contribution<RefreshContext, readonly RefreshRequirement[]>[];
-        readonly sale?: Contribution<SaleContext, SaleDisposition>;
+        readonly exchange?: Contribution<ExchangeContext, ExchangeTerms | null>;
         readonly income?: Contribution<IncomeContext, number>;
     };
 }

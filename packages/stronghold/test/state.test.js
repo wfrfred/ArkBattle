@@ -1,50 +1,34 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createMatchState, finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
+import { finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
+import { createMatchState } from "arkbattle-stronghold/core";
+import { matchDefinition } from "./helpers.js";
 
 const player = {
-    roster: new Map(),
+    roster: [],
     lifePoints: 10,
     funds: 4,
     shop: {
         level: 1,
-        upgradePrice: 5,
-        refreshPrice: 1,
+        upgradePrice: null,
         freeRefreshes: 0,
         specialRefreshes: 0,
         slots: [],
     },
-    strategy: { id: "standard", command: null },
+    strategy: { id: "standard", initialCommand: null },
 };
 
 const input = {
-    definition: {
-        matchId: "test",
-        versions: { rules: "1", battle: "1" },
-        modeId: "mode_multi_abyss",
-        stageId: "test",
-        rounds: [{ specialPreparation: false, bossId: null }],
-        enemyTypes: [],
-        covenants: new Set(),
-        benchSize: 10,
-        equipmentSlots: 5,
-        initialDeploymentLimit: 8,
-    },
-    players: [player, { ...player, lifePoints: 12 }],
-    encounter: { enemies: new Map() },
-    selection: null,
+    matchId: "test",
+    definition: matchDefinition(),
+    initialPlayers: [player, { ...player, lifePoints: 12 }],
     seed: 37,
 };
 
 test("opening preparation keeps seat order and separates the three capacity limits", () => {
     const match = createMatchState(input);
     assert.equal(match.round, 1);
-    assert.deepEqual(match.phase, {
-        type: "PREPARATION",
-        encounter: input.encounter,
-        closing: false,
-        ready: new Set(),
-    });
+    assert.equal(match.phase.type, "PREPARATION");
     assert.deepEqual(
         match.players.map((self) => self.lifePoints),
         [10, 12],
@@ -58,10 +42,6 @@ test("opening preparation keeps seat order and separates the three capacity limi
 });
 
 test("a shared turn leaves an affordable answer for every remaining seat", () => {
-    const definition = {
-        ...input.definition,
-        rounds: [{ specialPreparation: true, bossId: null }],
-    };
     const selection = {
         id: "equipment",
         options: ["free", "paid"].map((id, price) => ({
@@ -70,20 +50,18 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
             result: { type: "REWARD", reward: { type: "FUNDS", amount: 2 } },
         })),
         queue: [1, 0],
-        currentIndex: 0,
         waitForPersonalChoice: false,
     };
-    const players = [
+    const initialPlayers = [
         { ...player, funds: 0 },
         { ...player, funds: 1 },
     ];
-    const match = createMatchState({ ...input, definition, players, selection });
-    assert.equal(selectShared(match, 1, "equipment", "free"), match);
+    const definition = matchDefinition({ rounds: [{ specialPreparation: { selection } }] });
+    const match = createMatchState({ ...input, definition, initialPlayers });
+    assert.equal(selectShared(match, 1, 1, "free"), match);
     const next = finishSpecialPreparation(match, 1, "TIMEOUT");
     assert.deepEqual(
         next.phase.encounter.selections.map((s) => s.option),
         ["paid", "free"],
     );
-    assert.equal(createMatchState({ ...input, definition }).phase.type, "SPECIAL_PREPARATION");
-    assert.throws(() => createMatchState({ ...input, selection }), RangeError);
 });

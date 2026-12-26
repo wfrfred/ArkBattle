@@ -1,8 +1,8 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { releaseTargets } from "../effects.js";
-import type { Equipment } from "../equipment/equipment.js";
-import { restoreEquipment } from "../equipment/merge.js";
-import { reconcileFormation } from "../formation/summons.js";
+import { store } from "../equipment/inventory.js";
+import { mergeEquipment } from "../equipment/merge.js";
+import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -11,6 +11,12 @@ import type { Chess, ChessDefinition, ChessId } from "./chess.js";
 export function createChess(state: PlayerState, definition: ChessDefinition): Chess {
     assertNonnegativeSafeInteger(definition.equipmentSlots, "equipment slots");
     assertNonnegativeSafeInteger(definition.sellPrice, "sell price");
+    assertPlacementRules(definition.placement, definition.summons);
+    const { promotion } = definition;
+    if (promotion && (!Number.isSafeInteger(promotion.count) || promotion.count < 2)) {
+        throw new RangeError("a promotion requires at least two materials");
+    }
+
     return {
         id: state.inventory.nextChessId as ChessId,
         definition,
@@ -20,7 +26,7 @@ export function createChess(state: PlayerState, definition: ChessDefinition): Ch
     };
 }
 
-export function insert(state: PlayerState, item: Chess, placement?: Placement): PlayerState {
+export function insert(state: PlayerState, item: Chess, placement: Placement | null): PlayerState {
     const { inventory, formation } = state;
     const entry: FormationEntry = { type: "OPERATOR", chess: item.id };
     const slot = formation.bench.lastIndexOf(null);
@@ -38,8 +44,9 @@ export function insert(state: PlayerState, item: Chess, placement?: Placement): 
         bench[slot] = entry;
         next = { ...formation, bench };
     } else {
-        pending = [...pending, item.id];
+        pending = [...pending, entry];
     }
+
     return {
         ...state,
         formation: next,
@@ -55,22 +62,26 @@ export function insert(state: PlayerState, item: Chess, placement?: Placement): 
 export function removeFromInventory(
     state: PlayerState,
     ids: ReadonlySet<ChessId>,
-    product?: ChessId,
+    product: ChessId | null,
 ): PlayerState {
     const { formation, inventory } = state;
     const chess = new Map(inventory.chess);
+
     for (const id of ids) {
         chess.delete(id);
     }
     function removed(entry: FormationEntry): boolean {
         return ids.has(entry.type === "OPERATOR" ? entry.chess : entry.owner);
     }
+
     return {
         ...state,
         inventory: {
             ...inventory,
             chess,
-            pending: inventory.pending.filter((item) => typeof item !== "number" || !ids.has(item)),
+            pending: inventory.pending.filter(
+                (item) => item.type !== "OPERATOR" || !ids.has(item.chess),
+            ),
         },
         formation: {
             ...formation,
@@ -84,18 +95,38 @@ export function removeFromInventory(
     };
 }
 
-export function reclaimEquipment(
+export function removeCarriers(
+    state: PlayerState,
+    ids: ReadonlySet<ChessId>,
+    product: ChessId | null,
+): PlayerState {
+    const next = removeFromInventory(state, ids, product);
+    let { inventory } = next;
+
+    for (const id of ids) {
+        for (const item of state.inventory.chess.get(id)!.equipment) {
+            if (item) {
+                inventory = store(inventory, item);
+            }
+        }
+    }
+
+    return { ...next, inventory };
+}
+
+export function mergeReturnedEquipment(
     match: MatchState,
     player: PlayerIndex,
     materials: readonly Chess[],
 ): MatchState {
-    match = reconcileFormation(match, player);
-    const items = materials.flatMap((item) =>
-        item.equipment.filter((value): value is Equipment => value !== null),
-    );
-    for (const item of items) {
-        match = restoreEquipment(match, player, item);
+    for (const carrier of materials) {
+        for (const item of carrier.equipment) {
+            if (item) {
+                match = mergeEquipment(match, player, item.id);
+            }
+        }
     }
+
     return match;
 }
 
@@ -110,6 +141,7 @@ export function setSellPrice(
     if (!item || item.sellPrice === price) {
         return match;
     }
+
     return updatePlayer(match, player, (state) => ({
         ...state,
         inventory: {

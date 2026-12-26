@@ -1,9 +1,11 @@
+import type { InventoryState } from "../chess/chess.js";
 import { dispatch } from "../hook.js";
 import { type MatchState, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { Equipment, EquipmentId, EquipmentMergedContext, Recipe } from "./equipment.js";
 import {
     availableEquipment,
+    createEquipment,
     type EquipmentLocation,
     invalidateReplacements,
     setSlot,
@@ -14,23 +16,37 @@ function findPair(
     item: Equipment,
     available: readonly EquipmentLocation[],
     recipes: readonly Recipe[],
-): { recipe: Recipe; partner: EquipmentLocation } | undefined {
+) {
     const { id, upgrade } = item.definition;
     const find = (material: string) =>
         available.find(
             (entry) => entry.item.id !== item.id && entry.item.definition.id === material,
         );
+
     for (const recipe of recipes) {
         const [a, b] = recipe.materials;
-        const partner = id === a ? find(b) : id === b ? find(a) : undefined;
+        if (id !== a && id !== b) {
+            continue;
+        }
+
+        const partner = find(id === a ? b : a);
         if (partner) {
-            return { recipe, partner };
+            return { partner, product: recipe.product, upgrade: recipe.upgrade, first: id === a };
         }
     }
+
     const partner = upgrade && find(id);
-    if (upgrade && partner) {
-        return { recipe: { materials: [id, id], product: upgrade }, partner };
+
+    return upgrade && partner ? { partner, product: upgrade, upgrade: true, first: false } : null;
+}
+
+function pendingEquipment(inventory: InventoryState, id: EquipmentId) {
+    for (const entry of inventory.pending) {
+        if (entry.type === "EQUIPMENT" && entry.item.id === id) {
+            return entry;
+        }
     }
+
     return undefined;
 }
 
@@ -43,73 +59,34 @@ export function mergeEquipment(
         const { inventory, roundStats, strategy } = match.players[player]!;
         const available = availableEquipment(inventory);
         const source = available.find((entry) => entry.item.id === id);
-        // 溢出物中仅本次发放的物品可立即参与合成。
-        const item =
-            source?.item ??
-            inventory.pending.find(
-                (entry): entry is Equipment => typeof entry !== "number" && entry.id === id,
-            );
-        const pair = item && findPair(item, available, match.definition.recipes ?? []);
+        const pending = source ? undefined : pendingEquipment(inventory, id);
+        const item = source?.item ?? pending?.item;
+        const pair = item && findPair(item, available, match.definition.recipes);
         if (!item || !pair) {
             return match;
         }
-        const { recipe, partner } = pair;
+
+        const { partner, upgrade } = pair;
         const remaining = setSlot(inventory, partner.chess, partner.slot, null);
         const consumed = source
             ? setSlot(remaining, source.chess, source.slot, null)
-            : { ...remaining, pending: remaining.pending.filter((entry) => entry !== item) };
-        const product = {
-            id: inventory.nextEquipmentId as EquipmentId,
-            definition: recipe.product,
-        };
-        const same = recipe.materials[0] === recipe.materials[1];
-        const upgraded = recipe.upgrade ?? same;
+            : { ...remaining, pending: remaining.pending.filter((entry) => entry !== pending) };
+        const { item: product, inventory: next } = createEquipment(consumed, pair.product);
         const equipmentMerges = roundStats.equipmentMerges + 1;
-        const equipmentUpgrades = roundStats.equipmentUpgrades + Number(upgraded);
+        const equipmentUpgrades = roundStats.equipmentUpgrades + Number(upgrade);
         const context: EquipmentMergedContext = {
             player,
-            kind: same ? "SAME" : "FUSION",
-            recipe,
-            materials:
-                recipe.materials[0] === partner.item.definition.id
-                    ? [partner.item, item]
-                    : [item, partner.item],
+            materials: pair.first ? [item, partner.item] : [partner.item, item],
             product,
-            upgraded,
             ordinal: equipmentMerges,
-            upgradeOrdinal: upgraded ? equipmentUpgrades : null,
+            upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
         const merged = updatePlayer(match, player, (state) => ({
             ...invalidateReplacements(state, item.id, partner.item.id),
-            inventory: store({ ...consumed, nextEquipmentId: product.id + 1 }, product),
+            inventory: store(next, product),
             roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
         }));
         match = dispatch(merged, strategy.definition.hooks?.equipmentMerged, context);
         id = product.id;
     }
-}
-
-export function restoreEquipment(
-    match: MatchState,
-    player: PlayerIndex,
-    item: Equipment,
-): MatchState {
-    const inventory = match.players[player]?.inventory;
-    if (!inventory || availableEquipment(inventory).some((entry) => entry.item.id === item.id)) {
-        return match;
-    }
-    const pending = inventory.pending.find(
-        (entry): entry is Equipment => typeof entry !== "number" && entry.id === item.id,
-    );
-    if (pending && !inventory.equipment.includes(null)) {
-        return match;
-    }
-    const remaining = pending
-        ? { ...inventory, pending: inventory.pending.filter((entry) => entry !== pending) }
-        : inventory;
-    const restored = updatePlayer(match, player, (state) => ({
-        ...invalidateReplacements(state, item.id),
-        inventory: store(remaining, pending ?? item),
-    }));
-    return mergeEquipment(restored, player, item.id);
 }

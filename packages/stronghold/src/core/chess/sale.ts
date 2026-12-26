@@ -1,119 +1,206 @@
 import { memberships, type Covenant } from "../covenant/index.js";
 import { credit } from "../economy.js";
-import type { Placement } from "../formation/formation.js";
+import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { consumeBenefits, replaceOffer, type OfferId } from "../shop/shop.js";
+import { sampleForPlayer } from "../random.js";
+import {
+    canUseBenefit,
+    consumeBenefits,
+    replaceOffer,
+    type Offer,
+    type OfferId,
+} from "../shop/shop.js";
 import { acquireChess } from "./acquire.js";
-import type { Chess, ChessId } from "./chess.js";
-import { reclaimEquipment, removeFromInventory } from "./inventory.js";
+import type { Chess, ChessDefinition, ChessId } from "./chess.js";
+import { mergeReturnedEquipment, removeCarriers } from "./inventory.js";
 import { refill } from "./pending.js";
+import { locateChess, type ChessLocation } from "./query.js";
 
 export interface SaleContext {
     readonly player: PlayerIndex;
     readonly chess: Chess;
-    readonly placement: Placement | null;
+    readonly location: ChessLocation;
     readonly covenants: readonly Covenant[];
 }
 
 export interface SoldContext extends SaleContext {
-    readonly price: number;
     readonly ordinal: number;
 }
 
-export type SaleDisposition =
-    | { readonly type: "SELL" }
-    | { readonly type: "EXCHANGE"; readonly offer: OfferId; readonly benefit: string };
+export interface ExchangeContext extends SaleContext {
+    readonly offer: Offer;
+}
 
-export type SaleQuote =
+export interface ExchangeTerms {
+    readonly price: number;
+    readonly frozen: boolean;
+    readonly benefit: string | null;
+}
+
+export interface ExchangeOption extends ExchangeTerms {
+    readonly offer: OfferId;
+}
+
+export type SaleQuote = {
+    readonly round: number;
+    readonly player: PlayerIndex;
+    readonly chess: ChessId;
+} & (
     | { readonly type: "SELL"; readonly price: number }
-    | { readonly type: "EXCHANGE"; readonly offer: OfferId };
+    | { readonly type: "EXCHANGE"; readonly options: readonly ExchangeOption[] }
+);
 
-function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId) {
+interface Sale {
+    readonly context: SaleContext;
+    readonly candidates: readonly {
+        readonly option: ExchangeOption;
+        readonly definition: ChessDefinition;
+    }[];
+}
+
+function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId): Sale | null {
     const self = match.players[player];
-    const chess = self?.inventory.chess.get(id);
-    if (!chess || !self || self.eliminatedRound !== null || self.inventory.pending.includes(id)) {
+    const located = self && locateChess(self, id);
+    if (!located || self.eliminatedRound !== null) {
         return null;
     }
-    const placement =
-        self.formation.placements.find(
-            ({ entry }) => entry.type === "OPERATOR" && entry.chess === id,
-        ) ?? null;
-    const context = { player, chess, placement, covenants: memberships(match, player, id) };
-    const disposition = self.strategy.definition.contributions?.sale?.(match, context);
-    if (disposition?.type === "EXCHANGE" && self.shop.benefits.get(disposition.benefit)) {
-        const offer = self.shop.slots.find((offer) => offer?.id === disposition.offer);
-        if (offer?.product.type === "OPERATOR") {
-            return {
-                context,
-                exchange: {
-                    ...disposition,
-                    definition: offer.product.definition,
-                    price: offer.price,
-                },
-            };
-        }
+
+    const context = { player, ...located, covenants: memberships(match, player, id) };
+    const exchange = self.strategy.definition.contributions?.exchange;
+    if (!exchange) {
+        return { context, candidates: [] };
     }
-    return { context, exchange: null };
+
+    const candidates = self.shop.slots.flatMap((offer) => {
+        if (offer?.product.type !== "OPERATOR") {
+            return [];
+        }
+
+        const terms = exchange(match, { ...context, offer });
+        if (!terms || !canUseBenefit(self.shop, [], terms.benefit)) {
+            return [];
+        }
+
+        const { price, frozen, benefit } = terms;
+
+        return [
+            {
+                option: { offer: offer.id, price, frozen, benefit },
+                definition: offer.product.definition,
+            },
+        ];
+    });
+
+    return { context, candidates };
 }
 
 export function quoteSale(match: MatchState, player: PlayerIndex, id: ChessId): SaleQuote | null {
     if (!editablePlayer(match, player)) {
         return null;
     }
+
     const sale = resolveSale(match, player, id);
     if (!sale) {
         return null;
     }
-    return sale.exchange
-        ? { type: "EXCHANGE", offer: sale.exchange.offer }
-        : { type: "SELL", price: sale.context.chess.sellPrice };
+
+    const identity = { round: match.round, player, chess: id };
+
+    return sale.candidates.length
+        ? { ...identity, type: "EXCHANGE", options: sale.candidates.map(({ option }) => option) }
+        : { ...identity, type: "SELL", price: sale.context.chess.sellPrice };
 }
 
-export function sellChess(match: MatchState, player: PlayerIndex, id: ChessId): MatchState {
-    const sale = resolveSale(match, player, id);
-    if (!sale) {
-        return match;
+function matchesQuote({ context, candidates }: Sale, quote: SaleQuote): boolean {
+    switch (quote.type) {
+        case "SELL":
+            return candidates.length === 0 && quote.price === context.chess.sellPrice;
+
+        case "EXCHANGE":
+            return (
+                Array.isArray(quote.options) &&
+                candidates.length > 0 &&
+                candidates.length === quote.options.length &&
+                candidates.every(({ option }, index) => {
+                    const expected = quote.options[index];
+
+                    return (
+                        expected?.offer === option.offer &&
+                        expected.price === option.price &&
+                        expected.frozen === option.frozen &&
+                        expected.benefit === option.benefit
+                    );
+                })
+            );
+
+        default:
+            return false;
     }
-    const { context, exchange } = sale;
-    const { chess } = context;
-    const sold = garrisonsOf(match, player, id);
-    const ordinal = match.players[player]!.roundStats.sold + 1;
-    match = updatePlayer(match, player, (state) => removeFromInventory(state, new Set([id])));
-    if (exchange) {
-        match = replaceOffer(match, player, exchange.offer, {
+}
+
+function commitSale(match: MatchState, { context, candidates }: Sale): MatchState {
+    const { chess, player } = context;
+    const { id } = chess;
+    const sold = candidates.length ? [] : garrisonsOf(match, player, id);
+    match = updatePlayer(match, player, (state) => removeCarriers(state, new Set([id]), null));
+    match = reconcileFormation(match, player);
+
+    if (candidates.length) {
+        const draw = sampleForPlayer(match, player, candidates, 1);
+        const { definition, option } = draw.value[0]!;
+        match = replaceOffer(draw.state, player, option.offer, {
             product: { type: "OPERATOR", definition: chess.definition },
-            price: exchange.price,
-            frozen: false,
+            price: option.price,
+            frozen: option.frozen,
         });
-        match = updatePlayer(match, player, (state) => ({
-            ...state,
-            shop: consumeBenefits(state.shop, [exchange.benefit]),
-        }));
-        match = reclaimEquipment(match, player, [chess]);
-        return acquireChess(match, player, exchange.definition);
+        const { benefit } = option;
+        if (benefit !== null) {
+            match = updatePlayer(match, player, (state) => ({
+                ...state,
+                shop: consumeBenefits(state.shop, [benefit]),
+            }));
+        }
+
+        match = mergeReturnedEquipment(match, player, [chess]);
+
+        return acquireChess(match, player, definition);
     }
+
+    const ordinal = match.players[player]!.roundStats.sold + 1;
     match = updatePlayer(match, player, (state) => ({
         ...state,
         roundStats: { ...state.roundStats, sold: ordinal },
     }));
-    match = reclaimEquipment(match, player, [chess]);
+    match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
-    for (const { source, definition } of sold) {
+
+    for (const { source, definition, progress } of sold) {
         match = dispatch(match, definition.hooks?.sold, {
             ...context,
-            price: chess.sellPrice,
             ordinal,
             source,
-            path: [{ player, source }],
-            retriggered: false,
+            progress,
         });
     }
+
     return refill(match, player);
 }
 
-export function sell(match: MatchState, player: PlayerIndex, id: ChessId): MatchState {
-    return editablePlayer(match, player) ? sellChess(match, player, id) : match;
+export function sellChess(match: MatchState, player: PlayerIndex, id: ChessId): MatchState {
+    const sale = resolveSale(match, player, id);
+
+    return sale ? commitSale(match, sale) : match;
+}
+
+export function sell(match: MatchState, player: PlayerIndex, quote: SaleQuote): MatchState {
+    if (quote.round !== match.round || quote.player !== player || !editablePlayer(match, player)) {
+        return match;
+    }
+
+    const sale = resolveSale(match, player, quote.chess);
+
+    return sale && matchesQuote(sale, quote) ? commitSale(match, sale) : match;
 }

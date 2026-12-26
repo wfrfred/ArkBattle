@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { normal as normalSite, tide } from "arkbattle/content/terrain/condition.js";
 import { normal } from "arkbattle/content/terrain/definition.js";
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
@@ -12,17 +13,16 @@ import {
     move,
     previewMove,
     remainingDeployments,
+    setReady,
 } from "arkbattle-stronghold/core";
 import { boardFromMap } from "arkbattle-stronghold";
-import { buy, makeMatch, offer, operator } from "./helpers.js";
+import { makeMatch, operator } from "./helpers.js";
 
 function recruit(definitions, definition = {}) {
-    const match = makeMatch({
-        definition,
-        roster: [...new Set(definitions)],
-        slots: definitions.map((item) => offer(item)),
-    });
-    return definitions.reduce((state, _, index) => buy(state, index), match);
+    return definitions.reduce(
+        (match, chess) => acquireChess(match, 0, chess),
+        makeMatch({ definition }),
+    );
 }
 
 function hand(match, bench) {
@@ -41,31 +41,42 @@ test("hand order and source identity survive rejected moves, including a full be
         initialDeploymentLimit: 2,
     });
     const first = hand(start, 2);
-    let match = move(start, 0, { from: first, to: { bench: 0 } });
+    let match = move(start, 0, { from: first, to: { bench: 0, replacement: null } });
     assert.deepEqual(hand(match, 0).entry, first.entry);
-    assert.equal(move(match, 0, { from: first, to: { tile: [0, 0] } }), match);
+    assert.equal(move(match, 0, { from: first, to: { tile: [0, 0], direction: "DOWN" } }), match);
 
     match = place(match, hand(match, 0), [0, 0], "DOWN");
     match = place(match, hand(match, 1), [1, 0], "UP");
-    assert.equal(move(match, 0, { from: hand(match, 2), to: { tile: [2, 0] } }), match);
+    assert.equal(
+        move(match, 0, { from: hand(match, 2), to: { tile: [2, 0], direction: "RIGHT" } }),
+        match,
+    );
     const [a, b] = listPlacements(match, 0);
-    const swap = { from: { placement: a.id }, to: { tile: b.tile } };
+    const swap = { from: { placement: a.id }, to: { tile: b.tile, direction: a.direction } };
     const preview = previewMove(match, 0, swap);
     const swapped = move(match, 0, swap);
-    assert.deepEqual(swapped.players[0].formation, preview.formation);
+    assert.deepEqual(listPlacements(swapped, 0), preview.formation.placements);
     assert.deepEqual(listPlacements(swapped, 0), [
         { ...a, tile: b.tile },
         { ...b, tile: a.tile },
     ]);
     assert.deepEqual(listPlacements(match, 0), [a, b]);
     assert.equal(swapped.players[1], match.players[1]);
-    const ready = { ...match, phase: { ...match.phase, ready: new Set([0]) } };
+    const replacement = { entry: hand(match, 2).entry, direction: "LEFT" };
+    const exchanged = move(match, 0, { from: { placement: a.id }, to: { bench: 2, replacement } });
+    assert.equal(
+        listPlacements(exchanged, 0).find((p) => p.entry.chess === replacement.entry.chess)
+            .direction,
+        "LEFT",
+    );
+
+    const ready = setReady(match, 0, true);
     assert.equal(previewMove(ready, 0, swap), null);
     assert.equal(move(ready, 0, swap), ready);
 });
 
 test("static terrain and the player's area constrain both sides of a swap", () => {
-    function tile(placement, elevation) {
+    function tile(placement, elevation, siteCondition = normalSite) {
         return createTile({
             terrain: normal.create({}),
             initial: {
@@ -75,38 +86,57 @@ test("static terrain and the player's area constrain both sides of a swap", () =
                 walkCost: 1,
                 allowsBlocking: false,
                 collision: null,
-                siteCondition: null,
+                siteCondition,
             },
         });
     }
     const high = tile("RANGED", "HIGHLAND");
     const low = tile("MELEE", "LOWLAND");
-    const tiles = Tiles.empty().add(high).add(low).add(low).add(tile("NONE", "LOWLAND")).add(low);
+    const tiles = Tiles.empty()
+        .add(high)
+        .add(low)
+        .add(tile("MELEE", "LOWLAND", tide))
+        .add(low);
     const board = {
-        ...boardFromMap(createMap(1, 5, tiles, [], [])),
-        inArea: (_, player, [x]) => (player === 0 ? x < 4 : x === 4),
+        ...boardFromMap(createMap(1, 4, tiles, [], [])),
+        inArea: (player, [x]) => (player === 0 ? x < 3 : x === 3),
     };
     let match = recruit(
         [
-            operator("high", { placement: { position: "RANGED" } }),
-            operator("low", { placement: { position: "MELEE" } }),
+            operator("high", {
+                placement: {
+                    position: "RANGED",
+                    accepts: ({ direction }) => direction === "RIGHT",
+                },
+            }),
+            operator("low", {
+                placement: {
+                    position: "MELEE",
+                    allowsSiteCondition: (condition) => condition === tide,
+                },
+            }),
         ],
         { board },
     );
-    match = place(match, hand(match, 9), [0, 0]);
-    match = place(match, hand(match, 8), [1, 0]);
-    const from = { placement: listPlacements(match, 0)[0].id };
-    for (const tile of [
-        [1, 0],
-        [3, 0],
-        [4, 0],
-        [0, 1],
-    ]) {
-        assert.equal(move(match, 0, { from, to: { tile } }), match);
-    }
-    assert.equal(boardTile(match, 1, [4, 0]).placement, "MELEE");
-    match = place(match, from, [2, 0]);
-    assert.deepEqual(listPlacements(match, 0)[0].tile, [2, 0]);
+    match = place(match, hand(match, 9), [0, 0], "RIGHT");
+    match = place(match, hand(match, 8), [1, 0], "RIGHT");
+    const [ranged, melee] = listPlacements(match, 0);
+    const from = { placement: ranged.id };
+    const swap = { from, to: { tile: melee.tile, direction: ranged.direction } };
+    assert.equal(move(match, 0, swap), match);
+    assert.equal(boardTile(match, 0, [0, 1]), undefined);
+    assert.equal(boardTile(match, 0, [3, 0]), undefined);
+    assert.deepEqual(boardTile(match, 1, [3, 0]), {
+        placement: "MELEE",
+        elevation: "LOWLAND",
+        passability: "NONE",
+        siteCondition: null,
+    });
+    const special = { tile: [2, 0], direction: "RIGHT" };
+    assert.equal(move(match, 0, { from, to: special }), match);
+    match = place(match, { placement: melee.id }, special.tile, special.direction);
+    match = place(match, from, melee.tile, "RIGHT");
+    assert.deepEqual(listPlacements(match, 0)[0].tile, melee.tile);
 });
 
 test("swapping identical owners checks each summon against its own final facing and position", () => {
@@ -131,12 +161,12 @@ test("swapping identical owners checks each summon against its own final facing 
     const stack = hand(match, first.bench);
     match = place(match, stack, [1, 2], "LEFT");
     match = place(match, stack, [3, 2], "UP");
-    assert.equal(move(match, 0, { from: stack, to: { tile: [5, 2] } }), match);
+    assert.equal(hand(match, first.bench).entry, null);
     match = place(match, hand(match, second.bench), [3, 0], "DOWN");
     match = place(match, hand(match, second.bench), [1, 0], "RIGHT");
     const [, , a1, a2, b1, b2] = listPlacements(match, 0);
     assert.notEqual(a1.id, a2.id);
-    const swap = { from: { placement: a.id }, to: { tile: b.tile } };
+    const swap = { from: { placement: a.id }, to: { tile: b.tile, direction: a.direction } };
     assert.deepEqual(previewMove(match, 0, swap).recalled, [a1, b1]);
     match = move(match, 0, swap);
     assert.deepEqual(listPlacements(match, 0).slice(2), [a2, b2]);
@@ -150,7 +180,7 @@ test("swapping identical owners checks each summon against its own final facing 
         listSummons(match, 0).map((group) => group.remaining),
         [2, 1],
     );
-    match = move(match, 0, { from: { placement: b.id }, to: { bench: 0 } });
+    match = move(match, 0, { from: { placement: b.id }, to: { bench: 0, replacement: null } });
     assert.deepEqual(hand(match, 0).entry, b.entry);
     assert.equal(listPlacements(match, 0).length, 1);
     assert.equal(listSummons(match, 0).length, 1);
@@ -168,12 +198,12 @@ test("a full hand permits empty field moves, and a hidden group returns on the n
         ],
     });
     let match = recruit([owner, operator("other")], { benchSize: 2, initialDeploymentLimit: 1 });
-    match = place(match, hand(match, 1), [0, 0]);
+    match = place(match, hand(match, 1), [0, 0], "RIGHT");
     const from = { placement: listPlacements(match, 0)[0].id };
     assert.equal(listSummons(match, 0)[1].bench, null);
-    assert.equal(move(match, 0, { from, to: { bench: 0 } }), match);
-    match = place(match, from, [1, 0]);
-    match = place(match, hand(match, 1), [1, 0]);
+    assert.equal(move(match, 0, { from, to: { bench: 0, replacement: null } }), match);
+    match = place(match, from, [1, 0], "RIGHT");
+    match = place(match, hand(match, 1), [1, 0], "RIGHT");
     assert.equal(listPlacements(match, 0).length, 2);
     assert.equal(remainingDeployments(match, 0), 0);
     assert.equal(hand(match, 1).entry.summonId, "second");
@@ -193,36 +223,45 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
         ],
     });
     let match = recruit([owner]);
-    match = place(match, hand(match, 9), [0, 0]);
+    match = place(match, hand(match, 9), [0, 0], "RIGHT");
     const stack = hand(match, 9);
-    match = place(match, stack, [1, 0]);
-    match = place(match, stack, [2, 0]);
+    match = place(match, stack, [1, 0], "RIGHT");
+    match = place(match, stack, [2, 0], "RIGHT");
     const [parent, a, b] = listPlacements(match, 0);
-    const swap = { from: { placement: parent.id }, to: { tile: a.tile } };
+    const swap = {
+        from: { placement: parent.id },
+        to: { tile: a.tile, direction: parent.direction },
+    };
     assert.equal(previewMove(match, 0, swap), null);
     assert.equal(move(match, 0, swap), match);
     match = place(match, { placement: a.id }, a.tile, "LEFT");
     assert.deepEqual(listPlacements(match, 0).slice(1), [{ ...a, direction: "LEFT" }, b]);
-    const recall = { from: { placement: a.id }, to: { bench: 0 } };
+    const recall = { from: { placement: a.id }, to: { bench: 0, replacement: null } };
+    assert.deepEqual(previewMove(match, 0, recall).recalled, []);
     match = move(match, 0, recall);
     assert.equal(hand(match, 0).entry, null);
     assert.equal(listSummons(match, 0)[0].remaining, 2);
-    match = place(match, stack, a.tile);
+    match = place(match, stack, a.tile, "RIGHT");
     assert.notEqual(listPlacements(match, 0).at(-1).id, a.id);
     assert.equal(move(match, 0, recall), match);
 });
 
-test("previewing a hidden pair restores the same promoted occupant without committing the move", () => {
+test("preview places the original operator and only committing refills the bench and promotes", () => {
     const elite = operator("elite", { isGolden: true });
     const pair = operator("a", { promotion: { target: elite, count: 2 } });
-    let state = recruit([operator("one"), operator("two")], { benchSize: 2 });
-    state = acquireChess(acquireChess(state, 0, pair), 0, pair);
-    state = place(state, hand(state, 0), [0, 0]);
-    const request = { from: hand(state, 1), to: { tile: [1, 0] } };
-    const preview = previewMove(state, 0, request);
-    const result = move(state, 0, request);
-    request.to.tile[0] = 55;
-    assert.deepEqual(result.players[0].formation, preview.formation);
-    assert.equal(result.players[0].roundStats.promotions, 1);
-    assert.equal(listPlacements(result, 0)[1].tile[0], 1);
+    let match = recruit([operator("one"), pair, pair], { benchSize: 1 });
+    match = place(match, hand(match, 0), [0, 0], "RIGHT");
+    const request = { from: hand(match, 0), to: { tile: [1, 0], direction: "RIGHT" } };
+    const { formation } = previewMove(match, 0, request);
+    assert.deepEqual(formation.bench, [null]);
+    assert.deepEqual(formation.placements[1], {
+        id: null,
+        entry: request.from.entry,
+        ...request.to,
+    });
+
+    const result = move(match, 0, request);
+    const product = listPlacements(result, 0)[1];
+    assert.deepEqual(product.tile, request.to.tile);
+    assert.equal(result.players[0].inventory.chess.get(product.entry.chess).definition, elite);
 });

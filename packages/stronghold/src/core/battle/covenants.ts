@@ -1,14 +1,21 @@
-import type { ActiveCovenant } from "../covenant/index.js";
+import { resolveLayerRewards } from "../covenant/balance.js";
+import type { CovenantStatus } from "../covenant/index.js";
 import { receivesBenefit, resolveStatus } from "../covenant/membership.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import type { LockedChess, LockedCovenant, LockedPlayer } from "./contract.js";
+import type {
+    CovenantBalance,
+    CovenantResult,
+    LockedChess,
+    LockedCovenant,
+    LockedPlayer,
+} from "./contract.js";
 
 export function lockCovenants(
     match: MatchState,
     player: PlayerIndex,
     chess: readonly LockedChess[],
-    active: readonly ActiveCovenant[],
+    active: readonly CovenantStatus[],
 ): readonly LockedCovenant[] {
     const { inventory, formation } = match.players[player]!;
     const deployed = new Set(
@@ -21,15 +28,15 @@ export function lockCovenants(
         memberships: covenants,
         onBoard: deployed.has(id),
     }));
+
     return active.map((item) => ({
         id: item.definition.id,
         permanent: item.permanent,
         temporary: item.temporary,
         claimedMilestones: [...item.claimedMilestones],
-        milestones: item.definition.milestones ?? [],
         members: item.members,
         beneficiaries: roster
-            .filter((c) => receivesBenefit(match, player, c, item, active))
+            .filter((c) => receivesBenefit(player, c, item, active))
             .map((c) => c.chess.id),
         naturalCount: item.naturalCount,
         count: item.count,
@@ -42,11 +49,25 @@ export function resumeCovenants(
     locked: LockedPlayer,
 ): readonly LockedCovenant[] {
     // 联防沿用锁阵时的人数和成员，重新读取普通战结算后的层数。
-    const active = locked.covenants
-        .map((item) => {
-            const definition = match.definition.covenantDefinitions!.find((d) => d.id === item.id)!;
-            return resolveStatus(match, locked.player, definition, item);
-        })
-        .filter((item) => item.active);
+    const active = locked.covenants.map((item) => {
+        const definition = match.definition.covenants.find((d) => d.id === item.id)!;
+
+        return resolveStatus(match, locked.player, definition, item);
+    });
+
     return lockCovenants(match, locked.player, locked.chess, active);
+}
+
+export function resolveCovenantResults(
+    match: MatchState,
+    locked: LockedPlayer,
+    balances: readonly CovenantBalance[],
+): readonly CovenantResult[] {
+    return balances.map((balance, index) => {
+        const definition = match.definition.covenants.find((d) => d.id === balance.id)!;
+        const { permanent, temporary, claimedMilestones } = locked.covenants[index]!;
+        const before = { permanent, temporary, claimedMilestones: new Set(claimedMilestones) };
+
+        return { ...balance, ...resolveLayerRewards(definition, before, balance) };
+    });
 }

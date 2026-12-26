@@ -1,7 +1,9 @@
-import type { ChessDefinition } from "../../core/chess/index.js";
-import { acquireEquipment } from "../../core/equipment/index.js";
-import type { GarrisonContext } from "../../core/garrison.js";
-import type { Hook } from "../../core/hook.js";
+import {
+    acquireEquipment,
+    type ChessDefinition,
+    type GarrisonContext,
+    type Hook,
+} from "../../core/index.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
 
 const grantDrum: Hook<GarrisonContext> = {
@@ -13,6 +15,8 @@ const shared = {
     tier: 3,
     operatorId: "char_4047_pianst",
     equipmentSlots: 2,
+    placement: { position: "MELEE", slot: "OCCUPANT", deploymentCost: 1 },
+    summons: [],
     sellPrice: 1,
     covenants: ["LEITHANIEN", "FORTITUDE"],
 } as const;
@@ -31,7 +35,13 @@ const goldenCzerny: ChessDefinition = {
         module: { id: "uniequip_002_pianst", level: 1 },
     },
     promotion: null,
-    garrisons: [{ id: "garrison_210_b", hooks: { gain: [grantDrum, grantDrum] } }],
+    garrisons: [
+        {
+            id: "garrison_210_b",
+            location: "BOARD_AND_BENCH",
+            hooks: { gain: [grantDrum, grantDrum] },
+        },
+    ],
 };
 
 export const czerny: ChessDefinition = {
@@ -48,5 +58,7 @@ export const czerny: ChessDefinition = {
         module: null,
     },
     promotion: { count: 3, target: goldenCzerny },
-    garrisons: [{ id: "garrison_210_a", hooks: { gain: [grantDrum] } }],
+    garrisons: [
+        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrum] } },
+    ],
 };

@@ -8,6 +8,9 @@ export type {
     Recipe,
     EquipmentMergedContext,
 } from "./equipment.js";
+
 export { acquireEquipment, upgradeEquipment } from "./acquire.js";
+
 export { equip, confirmReplacement, destroyEquipment, consumeEquipment } from "./equip.js";
+
 export { equipmentProgress, setEquipmentProgress } from "./inventory.js";

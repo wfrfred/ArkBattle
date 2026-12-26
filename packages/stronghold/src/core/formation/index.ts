@@ -7,13 +7,21 @@ export {
     type PlacementDefinition,
     type SummonDefinition,
 } from "./board.js";
+
 export {
-    emptyFormation,
     listPlacements,
     type FormationEntry,
     type FormationState,
     type Placement,
     type PlacementId,
 } from "./formation.js";
-export { move, previewMove, type FormationMove } from "./move.js";
-export { listSummons, reconcileFormation, type MovePreview, type SummonGroup } from "./summons.js";
+
+export {
+    move,
+    previewMove,
+    type BenchDestination,
+    type FormationMove,
+    type MovePreview,
+} from "./move.js";
+
+export { listSummons, type SummonGroup } from "./summons.js";

@@ -1,13 +1,20 @@
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { InventoryState, PlayerRoster } from "./chess/chess.js";
-import type { PersonalDecision } from "./decision.js";
+import type { PersonalDecision } from "./decision/decision.js";
 import type { Covenant, CovenantState } from "./covenant/index.js";
 import type { PlayerEffect } from "./effects.js";
 import type { FormationState } from "./formation/index.js";
 import type { InitialShop, ShopState } from "./shop/index.js";
 import type { StrategyDefinition, StrategyState } from "./strategy.js";
 
-export type PlayerIndex = number;
+export type PlayerIndex = number & { readonly player: unique symbol };
+
+export function playerIndex(index: number): PlayerIndex {
+    assertNonnegativeSafeInteger(index, "player index");
+
+    return index as PlayerIndex;
+}
 
 export interface Income {
     readonly source: string;

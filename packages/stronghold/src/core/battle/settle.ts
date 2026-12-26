@@ -1,70 +1,107 @@
 import { restoreCovenant } from "../covenant/index.js";
 import { scheduleIncome } from "../economy.js";
 import { activePlayers, updatePlayer, type MatchState } from "../match.js";
+import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
 import { advanceRound } from "../round.js";
 import { notifyBattleSettled } from "../rules/round.js";
-import type { BatchResult, BattlePlan, BattleSettledContext } from "./contract.js";
+import type {
+    BatchResult,
+    BattlePlan,
+    BattleSettledContext,
+    NormalSettlement,
+    PlayerPerformance,
+    SettledEnemy,
+} from "./contract.js";
+import { resolveCovenantResults } from "./covenants.js";
 import { planAssist } from "./plan.js";
 import { validateBatch } from "./validate.js";
 
-function writeBalances(match: MatchState, result: BatchResult): MatchState {
-    for (const battle of result.battles) {
-        for (const { player, covenants } of battle.players) {
-            for (const { id, permanent, temporary, newMilestones } of covenants) {
-                match = restoreCovenant(match, player, id, {
-                    permanent,
-                    temporary,
-                    claimedMilestones: new Set(newMilestones),
-                });
-            }
+function settlePlayers(
+    match: MatchState,
+    plan: BattlePlan,
+    result: BatchResult,
+): NormalSettlement["players"] {
+    return result.battles.flatMap((battle, i) =>
+        battle.players.map((facts, j) => ({
+            player: facts.player,
+            ...performance(facts),
+            localObjectives: battle.localObjectives.filter((o) => o.player === facts.player),
+            covenants: resolveCovenantResults(
+                match,
+                plan.battles[i]!.participants[j]!,
+                facts.covenants,
+            ),
+        })),
+    );
+}
+
+function writeBalances(match: MatchState, settlement: NormalSettlement): MatchState {
+    for (const { player, covenants } of settlement.players) {
+        for (const { id, permanent, temporary, newMilestones } of covenants) {
+            match = restoreCovenant(match, player, id, {
+                permanent,
+                temporary,
+                claimedMilestones: new Set(newMilestones),
+            });
         }
     }
+
     return match;
 }
 
-function roundResults(plan: BattlePlan, result: BatchResult): BattleSettledContext[] {
-    const assisting = plan.type === "ASSIST";
-    const initial = assisting ? plan.settlement.normal : result.battles;
-    const players = initial.flatMap((b) => b.players);
-    const localObjectives = initial.flatMap((b) => b.localObjectives);
-    const assist = assisting ? result.battles[0] : undefined;
-    const replacements = new Map(assist?.enemies.map((e) => [e.id, e]));
-    const enemies = initial.flatMap((battle) =>
-        battle.enemies.map((e) => replacements.get(e.id) ?? e),
-    );
-    const resolved = new Map(enemies.map((e) => [e.id, e]));
+function performance({
+    survived,
+    perfect,
+    survivingOperators,
+}: PlayerPerformance): PlayerPerformance {
+    return { survived, perfect, survivingOperators };
+}
 
-    return players.map(({ player, survived, perfect, covenants }) => {
-        const leaked = enemies.filter((e) => e.player === player && e.lifeLoss > 0);
-        const bounties = plan.encounter.flatMap(({ id, bounty }) => {
+function roundResults(
+    settlement: NormalSettlement,
+    type: BattlePlan["type"],
+    batch: BatchResult,
+): BattleSettledContext[] {
+    const assist = type === "ASSIST" ? batch.battles[0] : null;
+    const rescues = new Map(assist?.enemies.map(({ id, ...outcome }) => [id, outcome]));
+    const enemies: SettledEnemy[] = settlement.enemies.map(({ result, ...spawn }) => {
+        const { id, ...initial } = result;
+
+        return { ...spawn, id, initial, assist: rescues.get(id) ?? null };
+    });
+
+    return settlement.players.map((facts) => {
+        const { player } = facts;
+        const helper = assist?.players.find((p) => p.player === player);
+        const loss = enemies.reduce(
+            (total, { player: owner, initial, assist }) =>
+                owner === player && initial.type === "LEAKED" && assist?.type !== "DEFEATED"
+                    ? total + initial.lifeLoss
+                    : total,
+            0,
+        );
+        const bounties = enemies.flatMap(({ bounty, initial, assist }) => {
             if (!bounty) {
                 return [];
             }
+
+            const result = assist ?? initial;
             const awarded =
                 bounty.condition === "PERFECT"
-                    ? bounty.player === player && perfect
-                    : resolved.get(id)!.defeatedBy === player;
+                    ? bounty.player === player && facts.perfect
+                    : result.type === "DEFEATED" && result.defeatedBy === player;
+
             return awarded ? [bounty] : [];
         });
+
         return {
-            player,
-            survived,
-            perfect,
-            covenants,
-            assist: assist?.players.find((p) => p.player === player) ?? null,
-            lifeLoss:
-                plan.type === "BOSS"
-                    ? 0
-                    : Math.min(
-                          10,
-                          leaked.reduce((sum, e) => sum + e.lifeLoss, 0),
-                      ),
-            defeated: enemies.filter((e) => e.defeatedBy === player),
-            leaked,
+            ...facts,
+            assist: helper ? performance(helper) : null,
+            lifeLoss: type === "BOSS" ? 0 : Math.min(10, loss),
+            enemies,
             bounties,
-            localObjectives: localObjectives.filter((o) => o.player === player),
-            sharedObjectives: result.sharedObjectives,
+            sharedObjectives: batch.sharedObjectives,
         };
     });
 }
@@ -81,24 +118,29 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
             match = scheduleIncome(match, player, { source: bounty.id, amount: bounty.reward });
         }
     }
+
     match = notifyBattleSettled(match, contexts);
+
     for (const player of activePlayers(match)) {
         if (match.players[player]!.lifePoints === 0) {
             match = updatePlayer(match, player, (self) => ({
                 ...self,
                 eliminatedRound: match.round,
+                choices: [],
             }));
         }
     }
+
     return match;
 }
 
 function finish(match: MatchState, reason: MatchOutcome["reason"], cleared: boolean): MatchState {
     const ranking = match.players
-        .map((_, i) => i)
+        .map((_, i) => i as PlayerIndex)
         .sort((a, b) => {
             const left = match.players[a]!;
             const right = match.players[b]!;
+
             return (
                 (right.eliminatedRound ?? match.round + 1) -
                     (left.eliminatedRound ?? match.round + 1) ||
@@ -106,42 +148,68 @@ function finish(match: MatchState, reason: MatchOutcome["reason"], cleared: bool
                 a - b
             );
         });
-    return { ...match, phase: { type: "FINISHED", outcome: { reason, cleared, ranking } } };
+
+    const players = match.players.map((self) =>
+        self.choices.length ? { ...self, choices: [] } : self,
+    );
+
+    return {
+        ...match,
+        players,
+        phase: { type: "FINISHED", outcome: { reason, cleared, ranking } },
+    };
 }
 
 export function settleBatch(match: MatchState, input: BatchResult): MatchState {
-    if (match.phase.type !== "BATTLE" || match.phase.plan.round !== match.round) {
+    const { phase } = match;
+    if (phase.type !== "BATTLE" || phase.settling) {
         return match;
     }
-    const { plan } = match.phase;
-    const result = validateBatch(plan, match.definition.covenantDefinitions ?? [], input);
-    if (!result) {
+
+    const { plan } = phase;
+    const validated = validateBatch(plan, input);
+    if (!validated) {
         return match;
     }
-    match = writeBalances(match, result);
-    if (plan.type === "NORMAL") {
-        const assist = planAssist(match, plan, result.battles);
-        if (assist) {
-            return { ...match, phase: { type: "BATTLE", plan: assist } };
+
+    const { result, initialEnemies } = validated;
+    let settlement = phase.normal;
+    if (settlement === null) {
+        settlement = { players: settlePlayers(match, plan, result), enemies: initialEnemies };
+        match = writeBalances(match, settlement);
+
+        if (plan.type === "NORMAL") {
+            const assist = planAssist(match, plan, result.battles, initialEnemies);
+            if (assist) {
+                return { ...match, phase: { ...phase, plan: assist, normal: settlement } };
+            }
         }
     }
-    match = settleRound(match, roundResults(plan, result));
+
+    const contexts = roundResults(settlement, plan.type, result);
+    match = settleRound({ ...match, phase: { ...phase, normal: null, settling: true } }, contexts);
     const next = match.definition.rounds[match.round];
     const alive = activePlayers(match).length > 0;
     if (plan.type === "BOSS") {
-        const won = result.battles[0]!.end === "VICTORY";
+        const won =
+            result.sharedObjectives.every((o) => o.remainingLife === 0) &&
+            result.battles.some((b) => b.defenseLife! > 0);
         if (
             alive &&
             won &&
-            next?.hidden &&
-            (match.definition.battle?.unlockHidden?.(match, plan, result) ?? true)
+            next?.boss?.type === "HIDDEN" &&
+            next.boss.unlock(match, plan, result)
         ) {
             return advanceRound(match);
         }
-        return finish(match, won ? "BOSS_DEFEATED" : "BOSS_FAILED", plan.settlement.cleared || won);
+
+        const cleared = won || match.definition.rounds[match.round - 1]!.boss?.type === "HIDDEN";
+
+        return finish(match, won ? "BOSS_DEFEATED" : "BOSS_FAILED", cleared);
     }
-    if (!alive || !next || next.hidden) {
-        return finish(match, alive ? "COMPLETED" : "ELIMINATED", alive && !next);
+    if (!alive || !next) {
+        return finish(match, alive ? "COMPLETED" : "ELIMINATED", alive);
     }
+
     return advanceRound(match);
 }

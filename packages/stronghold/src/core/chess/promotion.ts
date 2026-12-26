@@ -1,10 +1,13 @@
-import { offerChoice } from "../decision.js";
+import { offerChoice } from "../decision/decision.js";
+import { acceptsFormation } from "../formation/board.js";
+import { reconcileFormation } from "../formation/summons.js";
 import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { drawPromotionOptions } from "../shop/stock.js";
-import type { Chess, ChessId } from "./chess.js";
-import { createChess, insert, reclaimEquipment, removeFromInventory } from "./inventory.js";
+import { sampleForPlayer } from "../random.js";
+import { availableOperators } from "../shop/shop.js";
+import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
+import { createChess, insert, mergeReturnedEquipment, removeCarriers } from "./inventory.js";
 
 export interface PromotedContext {
     readonly player: PlayerIndex;
@@ -15,15 +18,25 @@ export interface PromotedContext {
 }
 
 function recruit(match: MatchState, player: PlayerIndex): MatchState {
-    const { state, value } = drawPromotionOptions(match, player);
+    const shop = match.definition.shop;
+    if (!shop?.promotionOptions) {
+        return match;
+    }
+
+    const self = match.players[player]!;
+    const tier = Math.min(6, self.shop.level + 1);
+    const pool = availableOperators(self, shop).filter((item) => item.tier === tier);
+    const { state, value } = sampleForPlayer(match, player, pool, shop.promotionOptions);
     if (!value.length) {
         return state;
     }
+
     return offerChoice(state, player, {
         source: "promotion",
         phase: "PREPARATION",
         remaining: 1,
         recruitment: true,
+        deliverTogether: false,
         options: value.map((definition) => ({
             id: definition.id,
             price: 0,
@@ -32,76 +45,100 @@ function recruit(match: MatchState, player: PlayerIndex): MatchState {
     });
 }
 
-export function planPromotion(
+function mergeMaterials(
+    inventory: InventoryState,
+    current: Chess,
+    count: number,
+    trigger: "GAIN" | "REFILL",
+): Chess[] | null {
+    const visible: Chess[] = [];
+    let incoming: Chess | undefined;
+
+    for (const item of inventory.chess.values()) {
+        if (inventory.acquiring.has(item.id) || item.definition.id !== current.definition.id) {
+            continue;
+        }
+        if (!isPendingChess(inventory, item.id)) {
+            visible.push(item);
+        } else if (trigger === "GAIN" && item.id >= current.id) {
+            // 本次取得期间新发的待放棋子可发起晋升，但不能作为另一枚棋子的材料。
+            incoming ??= item;
+        }
+    }
+
+    const source = visible.length >= count ? current : incoming;
+    if (!source) {
+        return null;
+    }
+
+    const partners = visible.filter((item) => item.id !== source.id).slice(0, count - 1);
+
+    return partners.length === count - 1 ? [source, ...partners] : null;
+}
+
+export function promote(
     match: MatchState,
     player: PlayerIndex,
     chess: ChessId,
-    direct = false,
-) {
+    trigger: "GAIN" | "REFILL" | "DIRECT",
+): MatchState {
     const self = match.players[player];
     const current = self?.inventory.chess.get(chess);
     const promotion = current?.definition.promotion;
-    if (!self || !current || !promotion || (direct && self.inventory.pending.includes(chess))) {
-        return null;
-    }
-    if (!Number.isSafeInteger(promotion.count) || promotion.count < 2) {
-        throw new RangeError("a promotion requires at least two materials");
-    }
-    const materials = [current];
-    if (!direct) {
-        for (const item of self.inventory.chess.values()) {
-            if (
-                item.id !== chess &&
-                !self.inventory.pending.includes(item.id) &&
-                !self.inventory.acquiring.has(item.id) &&
-                item.definition.id === current.definition.id
-            ) {
-                materials.push(item);
-                if (materials.length === promotion.count) {
-                    break;
-                }
-            }
-        }
-        if (materials.length < promotion.count) {
-            return null;
-        }
-    }
-    const ids = new Set(materials.map((item) => item.id));
-    const placement = self.formation.placements.find(
-        ({ entry }) => entry.type === "OPERATOR" && ids.has(entry.chess),
-    );
-    const product = createChess(self, promotion.target);
-    const ordinal = self.roundStats.promotions + 1;
-    const next = updatePlayer(match, player, (state) => ({
-        ...insert(removeFromInventory(state, ids, product.id), product, placement),
-        roundStats: { ...state.roundStats, promotions: ordinal },
-    }));
-    return {
-        next,
-        context: {
-            player,
-            materials,
-            product,
-            ordinal,
-            cause: direct ? "DIRECT" : "MERGE",
-        } satisfies PromotedContext,
-    };
-}
-
-export function resolvePromotion(
-    match: MatchState,
-    player: PlayerIndex,
-    chess: ChessId,
-    direct = false,
-): MatchState {
-    const plan = planPromotion(match, player, chess, direct);
-    if (!plan) {
+    if (
+        !self ||
+        !current ||
+        !promotion ||
+        (trigger === "DIRECT" && isPendingChess(self.inventory, chess))
+    ) {
         return match;
     }
-    const hooks = match.players[player]!.strategy.definition.hooks?.promoted;
-    match = reclaimEquipment(plan.next, player, plan.context.materials);
-    if (!direct) {
+
+    const materials =
+        trigger === "DIRECT"
+            ? [current]
+            : mergeMaterials(self.inventory, current, promotion.count, trigger);
+    if (!materials) {
+        return match;
+    }
+
+    const product = createChess(self, promotion.target);
+    const ordinal = self.roundStats.promotions + 1;
+    const context: PromotedContext = {
+        player,
+        materials,
+        product,
+        ordinal,
+        cause: trigger === "DIRECT" ? "DIRECT" : "MERGE",
+    };
+    const ids = new Set(materials.map((item) => item.id));
+    const remaining = removeCarriers(self, ids, product.id);
+    const state = { ...remaining, roundStats: { ...remaining.roundStats, promotions: ordinal } };
+
+    for (const placement of self.formation.placements) {
+        if (placement.entry.type !== "OPERATOR" || !ids.has(placement.entry.chess)) {
+            continue;
+        }
+
+        const candidate = updatePlayer(match, player, () => insert(state, product, placement));
+        const next = reconcileFormation(candidate, player);
+        if (acceptsFormation(next, player, next.players[player]!.formation)) {
+            return settlePromotion(next, context);
+        }
+    }
+
+    const next = updatePlayer(match, player, () => insert(state, product, null));
+
+    return settlePromotion(reconcileFormation(next, player), context);
+}
+
+function settlePromotion(next: MatchState, context: PromotedContext): MatchState {
+    const { player, materials, cause } = context;
+    const hooks = next.players[player]!.strategy.definition.hooks?.promoted;
+    let match = mergeReturnedEquipment(next, player, materials);
+    if (cause === "MERGE") {
         match = recruit(match, player);
     }
-    return dispatch(match, hooks, plan.context);
+
+    return dispatch(match, hooks, context);
 }

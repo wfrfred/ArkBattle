@@ -1,8 +1,10 @@
 import type {
     Covenant,
-    CovenantDefinition,
     CovenantState,
-    LayersChangedContext,
+    LayerBalance,
+    LayerKind,
+    LayerRewardRule,
+    LayerRewards,
 } from "./covenant.js";
 
 export const layerLimit = 999;
@@ -14,58 +16,47 @@ export function balanceOf(
     return states.get(id) ?? { permanent: 0, temporary: 0, claimedMilestones: new Set<number>() };
 }
 
-export function resolveLayers(state: Pick<CovenantState, "permanent" | "temporary">): number {
-    return Math.min(layerLimit, state.permanent + state.temporary);
+export function resolveLayers(balance: LayerBalance): number {
+    return Math.min(layerLimit, balance.permanent + balance.temporary);
 }
 
 export function resolveLayerRewards(
-    definition: Pick<CovenantDefinition, "milestones" | "rewardBasis" | "rewardInterval">,
+    definition: LayerRewardRule,
     before: CovenantState,
-    after: Pick<CovenantState, "permanent" | "temporary">,
-): Pick<LayersChangedContext, "newMilestones" | "crossings"> {
-    const value =
-        definition.rewardBasis === "PERMANENT"
-            ? (state: typeof after) => state.permanent
-            : resolveLayers;
-    const from = value(before);
-    const to = value(after);
-    const newMilestones = [...new Set(definition.milestones)]
-        .filter((mark) => from < mark && mark <= to && !before.claimedMilestones.has(mark))
-        .sort((a, b) => a - b);
+    after: LayerBalance,
+): LayerRewards {
+    const permanentOnly = definition.rewardBasis === "PERMANENT";
+    const from = permanentOnly ? before.permanent : resolveLayers(before);
+    const to = permanentOnly ? after.permanent : resolveLayers(after);
+    const newMilestones = definition.milestones.filter(
+        (mark) => from < mark && mark <= to && !before.claimedMilestones.has(mark),
+    );
     const interval = definition.rewardInterval;
     const crossings =
-        interval !== undefined && interval > 0
-            ? Math.floor(to / interval) - Math.floor(from / interval)
-            : 0;
+        interval === null ? 0 : Math.floor(to / interval) - Math.floor(from / interval);
+
     return { newMilestones, crossings };
 }
 
+interface LayerGrant extends LayerRewards {
+    readonly after: CovenantState;
+}
+
 export function resolveLayerGrant(
-    definition: Pick<CovenantDefinition, "id" | "milestones" | "rewardBasis" | "rewardInterval">,
+    definition: LayerRewardRule,
     before: CovenantState,
-    reason: LayersChangedContext["reason"],
+    kind: LayerKind,
     amount: number,
-): Omit<LayersChangedContext, "player"> | null {
-    if (
-        !Number.isSafeInteger(before[reason]) ||
-        !Number.isSafeInteger(amount) ||
-        amount <= 0 ||
-        before[reason] >= layerLimit
-    ) {
+): LayerGrant | null {
+    if (amount === 0 || before[kind] === layerLimit) {
         return null;
     }
-    const balance = { ...before, [reason]: Math.min(layerLimit, before[reason] + amount) };
-    const { newMilestones, crossings } = resolveLayerRewards(definition, before, balance);
-    const claimedMilestones = newMilestones.length
-        ? new Set([...before.claimedMilestones, ...newMilestones])
+
+    const balance = { ...before, [kind]: Math.min(layerLimit, before[kind] + amount) };
+    const rewards = resolveLayerRewards(definition, before, balance);
+    const claimedMilestones = rewards.newMilestones.length
+        ? new Set([...before.claimedMilestones, ...rewards.newMilestones])
         : before.claimedMilestones;
 
-    return {
-        covenant: definition.id,
-        reason,
-        before,
-        after: { ...balance, claimedMilestones },
-        newMilestones,
-        crossings,
-    };
+    return { after: { ...balance, claimedMilestones }, ...rewards };
 }

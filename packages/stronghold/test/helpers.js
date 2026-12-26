@@ -1,4 +1,25 @@
-import { createMatchState, purchase, quotePurchase } from "arkbattle-stronghold/core";
+import { operatorPrices } from "arkbattle-stronghold/content";
+import { createMatchState, purchase, quotePurchase, startMatch } from "arkbattle-stronghold/core";
+
+const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
+
+export function garrison(id, overrides = {}) {
+    return { id, location: "BOARD", ...overrides };
+}
+
+export function effect(id, overrides = {}) {
+    return { id, battle: null, ...overrides };
+}
+
+export function chessEffect(id, overrides = {}) {
+    return {
+        ...effect(id),
+        inheritOnPromotion: false,
+        garrison: null,
+        covenant: null,
+        ...overrides,
+    };
+}
 
 export function operator(id, overrides = {}) {
     return {
@@ -21,7 +42,18 @@ export function operator(id, overrides = {}) {
         covenants: [],
         promotion: null,
         ...overrides,
+        placement: { ...placement, ...overrides.placement },
+        garrisons: (overrides.garrisons ?? []).map((item) => garrison(item.id, item)),
+        summons: (overrides.summons ?? []).map((item) => ({
+            range: null,
+            ...item,
+            placement: { ...placement, ...item.placement },
+        })),
     };
+}
+
+export function equipment(id, overrides = {}) {
+    return { id, tier: 1, usage: "WEAR", upgrade: null, ...overrides };
 }
 
 export function offer(definition, price = 0) {
@@ -29,52 +61,135 @@ export function offer(definition, price = 0) {
     return { product: { type, definition }, price, frozen: false };
 }
 
-export function makeMatch({
-    players = 2,
-    slots = [],
-    definition = {},
-    strategy = { id: "standard", command: null },
-    roster = slots.flatMap((entry) =>
-        entry?.product.type === "OPERATOR" ? [entry.product.definition] : [],
-    ),
-    funds = 20,
-    rounds = 3,
-} = {}) {
+export function shopDefinition(overrides = {}) {
+    return {
+        levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }],
+        operatorPrices,
+        operatorWeight: () => 1,
+        disabledOperators: new Set(),
+        refreshPrice: 1,
+        upgradeDiscount: 1,
+        stockOnUpgrade: false,
+        retainFrozenOnRefresh: false,
+        promotionOptions: 3,
+        ...overrides,
+        equipment: (overrides.equipment ?? []).map((item) => ({ weight: 1, ...item })),
+    };
+}
+
+function covenant({ tiers, ...definition }) {
+    return {
+        area: "BOARD",
+        milestones: [],
+        rewardBasis: "TOTAL",
+        rewardInterval: null,
+        ...definition,
+        tiers: tiers.map((tier) => ({ layers: 0, maxCount: null, ...tier })),
+    };
+}
+
+function round(overrides) {
+    return {
+        stageId: "test",
+        specialPreparation: null,
+        boss: null,
+        income: 0,
+        enemies: new Map(),
+        ...overrides,
+    };
+}
+
+export function matchDefinition(overrides = {}) {
+    const { rounds = [{}, {}, {}], shop, board, covenants = [], battle, ...rest } = overrides;
+    return {
+        versions: { rules: "rules-test", battle: "battle-test" },
+        modeId: "mode_multi_abyss",
+        rounds: rounds.map(round),
+        benchSize: 10,
+        equipmentSlots: 5,
+        initialDeploymentLimit: 8,
+        board: {
+            rows: 10,
+            columns: 10,
+            tile: () => ({
+                placement: "MELEE",
+                elevation: "LOWLAND",
+                passability: "ALL",
+                siteCondition: null,
+            }),
+            ...board,
+        },
+        covenants: covenants.map(covenant),
+        battle: { assistStageId: "assist", ...battle },
+        recipes: [],
+        shop: shop ? shopDefinition(shop) : null,
+        ...rest,
+    };
+}
+
+function input(
+    {
+        matchId = "test",
+        seed = 3,
+        players = 2,
+        slots = [],
+        shop = {},
+        definition = {},
+        strategy = { id: "standard", initialCommand: null },
+        roster,
+        funds = 20,
+        rounds = 3,
+    },
+    income,
+) {
+    const rules = matchDefinition({
+        rounds: Array.from({ length: rounds }, () => ({ income })),
+        ...definition,
+    });
+    const level = shop.level ?? 1;
     const player = {
-        roster: new Map(roster.map((chess) => [chess.id, chess])),
+        roster: roster ?? [
+            ...new Map(
+                slots.flatMap((entry) =>
+                    entry?.product.type === "OPERATOR"
+                        ? [[entry.product.definition.id, entry.product.definition]]
+                        : [],
+                ),
+            ).values(),
+        ],
         lifePoints: 10,
         funds,
         strategy,
         shop: {
-            level: 1,
-            upgradePrice: 5,
-            refreshPrice: 1,
+            level,
+            upgradePrice: rules.shop?.levels[level - 1]?.upgradePrice ?? null,
             freeRefreshes: 0,
             specialRefreshes: 0,
             slots,
+            ...shop,
         },
     };
-    return createMatchState({
-        definition: {
-            matchId: "test",
-            versions: { rules: "rules-test", battle: "battle-test" },
-            modeId: "mode_multi_abyss",
-            stageId: "test",
-            rounds: Array.from({ length: rounds }, () => ({
-                specialPreparation: false,
-                bossId: null,
-            })),
-            enemyTypes: [],
-            covenants: new Set(),
-            benchSize: 10,
-            equipmentSlots: 5,
-            initialDeploymentLimit: 8,
-            ...definition,
-        },
-        players: Array.from({ length: players }, () => player),
-        encounter: { enemies: new Map() },
-        selection: null,
-        seed: 3,
+    return {
+        matchId,
+        seed,
+        definition: rules,
+        initialPlayers: Array.from({ length: players }, () => player),
+    };
+}
+
+export function makeMatch(options = {}) {
+    return createMatchState(input(options, 0));
+}
+
+export function opening(options = {}) {
+    const { initialPlayers, ...setup } = input(options, options.funds ?? 20);
+    return startMatch({
+        ...setup,
+        players: initialPlayers.map(({ roster, lifePoints, strategy }) => ({
+            roster,
+            lifePoints,
+            strategy,
+        })),
     });
 }
 
@@ -92,7 +207,6 @@ export function victory({ phase: { plan } }) {
         battles: plan.battles.map(
             ({ id, participants, enemies, defenseLife, localObjectives }) => ({
                 id,
-                end: "VICTORY",
                 defenseLife,
                 localObjectives: localObjectives.map((o) => ({ ...o, completed: true })),
                 contributions: plan.sharedObjectives.map(({ id }) => ({ id, damage: 100 })),
@@ -100,6 +214,8 @@ export function victory({ phase: { plan } }) {
                     player,
                     perfect: true,
                     survived: true,
+                    survivingOperators: 0,
+                    continuation: null,
                     covenants:
                         plan.type === "ASSIST"
                             ? []
@@ -109,11 +225,10 @@ export function victory({ phase: { plan } }) {
                                   temporary,
                               })),
                 })),
-                enemies: enemies.map(({ id, player }) => ({
+                enemies: enemies.map(({ id }) => ({
                     id,
-                    player,
+                    type: "DEFEATED",
                     defeatedBy: participants[0].player,
-                    lifeLoss: 0,
                 })),
             }),
         ),

@@ -1,9 +1,15 @@
-import type { CovenantDefinition } from "../../core/covenant/index.js";
+import type { CovenantDefinition } from "../../core/index.js";
 
 export const investor: CovenantDefinition = {
     id: "INVESTOR",
-    area: "BOARD_AND_DECK",
-    tiers: [{ count: 3 }, { count: 3, layers: 100 }],
+    area: "BOARD_AND_BENCH",
+    tiers: [
+        { count: 3, maxCount: null, layers: 0 },
+        { count: 3, maxCount: null, layers: 100 },
+    ],
+    milestones: [],
+    rewardBasis: "TOTAL",
+    rewardInterval: null,
     contributions: {
         gainCount: [(_, { covenant }) => (covenant.tier === 2 ? 3 : 2)],
     },
