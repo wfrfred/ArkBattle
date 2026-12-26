@@ -92,7 +92,7 @@
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
 | [Resource](resource.md) | 请求构造仅补确定的数值默认，保留显式身份、攻击命中上下文及处置政策 | [HP Request](../../packages/battle/test/core/resource/request.test.js) |
-| [Resource](resource.md) | Formula、Output、Apply 独立接续 State 和原 Request，阶段失效保留已发生业务。HP 物法穿透在双方公式 Hook 后读取有效公式来源，并入单笔加算；空公式来源与单纯排除 Hook 不同，真实输出与击杀归属不变 | [Formula / Output](../../packages/battle/test/core/resource/calculation.test.js) |
+| [Resource](resource.md) | Formula、Output、Apply 独立接续 State 和原 Request，阶段失效保留已发生业务。HP 物法穿透在双方公式 Hook 后读取有效公式来源，并入单笔加算；空公式来源与单纯排除 Hook 不同，真实输出与击杀归属不变。弱点在 Output 前按防抗后金额择优，平手保留请求类型，只结算一次 | [Formula / Output](../../packages/battle/test/core/resource/calculation.test.js) |
 | [Resource](resource.md#固定-request-与当前工作值) | 伤害的 Basis 保留最终类型和防抗前威力；公式金额、接收初值各归所属阶段。应用只依赖 Prepared，派发前校验初值和伤害威力，首个接收 Hook 读取初值，数值固定与取消权限分别结算 | [Formula / Output](../../packages/battle/test/core/resource/calculation.test.js) · [Apply](../../packages/battle/test/core/resource/application.test.js) |
 | [Resource](resource.md) | 接收资格与豁免，目标接收和来源结算的分轮改量、取消与复检，HP 调整共享方向结算。提交报告不追溯改写，Applied／Completed 与死亡归属保持顺序 | [Apply](../../packages/battle/test/core/resource/application.test.js) |
 | [Resource](resource.md#攻击命中快照) | 攻击快照失手在准入后、HIT 回复与闪避前取消，独立原因权限、常规接收派发及来源离场后快照有效；BUFF 和独立输出不因此取消 | [Apply](../../packages/battle/test/core/resource/application.test.js) |

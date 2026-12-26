@@ -43,7 +43,7 @@
 
 当前 `AttackInfo` 是值类型，unboxed `atkAddition` 位于 `+0x20`。三参数构造器 #65917 在 `0x180676fee` 将 `FP.Zero`（静态字段偏移0x38）写入它；四参数构造器 #65918 另接受atkAddition，但 `TryGetWeakDamage` 两个分支没有调用它。**所以当前普通native弱点候选仍未带入当前atkAddition。**
 
-[PRTS伤害分类](https://prts.wiki/index.php?title=伤害分类&oldid=450401)（自述2.7.91）将攻击力附加值列入理论比较项。该差异已从旧指纹重新核到当前指纹，仍需有效XLua或客户端运行证据才能判断线上行为；没有用Wiki覆盖原体，也没有把fallback提升为线上实测。ArkBattle已确认的完整双Calculate仍是项目选择，本次不撤销或额外简化。
+[PRTS伤害分类](https://prts.wiki/index.php?title=伤害分类&oldid=450401)（自述2.7.91）将攻击力附加值列入理论比较项。该差异已从旧指纹重新核到当前指纹，仍需有效XLua或客户端运行证据才能判断线上行为；没有用Wiki覆盖原体，也没有把fallback提升为线上实测。ArkBattle 在 [Formula 内试算](../../architecture/resource.md#弱点伤害的项目规则)，两个候选均保留当前攻击加算。
 
 ## 5. 证据边界与项目契约
 

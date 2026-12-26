@@ -32,7 +32,7 @@ export type { Penetration } from "../../../../unit/capability/offense/capability
 
 export type Parameters =
     | {
-          readonly type: "PHYSICAL" | "ARTS";
+          readonly type: "PHYSICAL" | "ARTS" | "WEAK";
           readonly attack: AttackParameters;
           readonly penetration: Penetration;
       }
@@ -50,7 +50,7 @@ export interface Request {
     readonly source: Ref<Unit> | null;
     readonly killer: Ref<Unit> | null;
     readonly target: Ref<Unit & Vitality>;
-    readonly parameters: Parameters;
+    readonly parameters: Parameters & { readonly type: DamageType };
 }
 
 export type AttackParametersInput = Pick<AttackParameters, "power"> &

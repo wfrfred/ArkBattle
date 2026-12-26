@@ -172,6 +172,44 @@ test("HP-01: calculation exposes each stage and Apply starts reception with the 
     assert.deepEqual(phases, ["source formula", "target formula", "output", "before receive", "before receive"]);
 });
 
+test("weak damage compares mitigated amounts before Output and keeps the requested type on ties", () => {
+    const phases = [];
+    const source = spawn(battle(), {
+        id: "source", offense: { attack: defineAttribute(200) },
+        hooks: Hooks.empty()
+            .set(hpDamage.sourceFormula, {
+                id: "weak", priority: 0,
+                invoke(state, _, value) {
+                    phases.push("formula");
+                    return { state, value: { ...value, type: "WEAK" } };
+                },
+            })
+            .set(hpDamage.sourceOutput, {
+                id: "halve-arts", priority: 0,
+                invoke(state, { basis }, amount) {
+                    phases.push(basis.type);
+                    return { state, value: basis.type === "ARTS" ? amount / 2 : amount };
+                },
+            }),
+    }, [0, 0]);
+    const target = spawn(source.state, {
+        id: "target", hooks: Hooks.empty(),
+        vitality: defineVitality(1000, { defense: defineAttribute(110), resistance: defineAttribute(60) }),
+    }, [1, 0]);
+    const state = update(target.state, source.ref, offense.setPenetrationContribution(
+        "ARTS", "fixed", { id: "pierce", group: null, value: [modifier.create({ addition: 10 })] },
+    ));
+    const hit = (type, power) => hpDamage.deal(state, damageRequest(
+        source.ref, target.ref, power, type, { fixed: 10, proportional: 0 },
+    )).value.application.hpLoss;
+
+    assert.equal(hit("PHYSICAL", 200), 60);
+    assert.deepEqual(phases, ["formula", "ARTS"]);
+    assert.equal(hit("ARTS", 300), 200);
+    assert.equal(hit("ARTS", 250), 75);
+    assert.equal(hit("PHYSICAL", 250), 150);
+});
+
 test("HP penetration merges per-hit additions into the current source's final-type attributes", () => {
     const sourceDefinition = { id: "source", hooks: Hooks.empty(), offense: { attack: defineAttribute(1000) } };
     const entry = (id, input) => ({ id, group: null, value: [modifier.create(input)] });

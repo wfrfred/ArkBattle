@@ -627,6 +627,11 @@ fixedDamage.initial.type satisfies 'FIXED';
 // @ts-expect-error Apply must decide whether an HP damage output is cancelled.
 const cancelledDamage: resource.hp.damage.Prepared = { ...prepared, initial: cancelled };
 declare const request: resource.hp.damage.Request;
+request.parameters.type satisfies resource.hp.damage.DamageType;
+prepared.basis.type satisfies resource.hp.damage.DamageType;
+if (request.parameters.type === 'PHYSICAL') {
+    ({ ...request.parameters, type: 'WEAK' }) satisfies resource.hp.damage.Parameters;
+}
 const { killer, ...damageWithoutAttribution } = request;
 // @ts-expect-error attribution is explicit even if the output already has a source.
 damageWithoutAttribution satisfies resource.hp.damage.Request;

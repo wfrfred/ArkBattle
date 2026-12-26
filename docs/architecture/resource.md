@@ -44,7 +44,7 @@ Request 保存来源、目标、初始 parameters 及发起时确定的事实。
 
 `formula(battle, request, source)` 的第三个参数是公式来源。`FormulaContext.source` 决定来源公式 Hook 的宿主及 HP 物法穿透。来源公式 Hook 自查位置、阻挡关系或给自身回复技力时使用该宿主。`request.source` 仍决定来源输出、应用与通知。传 `null` 时不派来源公式、不取来源穿透，仍执行目标公式、保留逐笔穿透及真实归属。仅排除 `sourceFormula` 不会跳过穿透。[距离伤害](../research/cases/105-hookmaster-harpoon-and-vortex.md#x-距离伤实际采样公式来源与归属分离)
 
-Formula 以原始 Parameters 为初值逐项接续。伤害按双方 Hook 后的最终类型计算防抗与保底，不重新读取 `request.parameters.type`。伤害的 Formulated 和 Prepared 共享同一个不可变 Basis，治疗没有伤害类型或跨阶段威力，不带 Basis。
+Formula 以原始 Parameters 为初值逐项接续。伤害按双方 Hook 后的工作值计算防抗与保底。仅在弱点试算平手时用 `request.parameters.type` 决胜。伤害的 Formulated 和 Prepared 共享同一个不可变 Basis，治疗没有伤害类型或跨阶段威力，不带 Basis。
 
 | 字段 | 取值时点 |
 | --- | --- |
@@ -114,7 +114,11 @@ HP Damage 使用 `p=max(0, power×multiplier+addition)`。power 不必来自 ATK
 
 ### 弱点伤害的项目规则
 
-物理、法术从同一输入 State 分别执行 Formula 和 Output，以 Prepared.initial.amount 选较高分支，将该分支的 State、Request 和 Prepared 一并传给 Apply，仅应用一次。未选分支的事件、RNG、ID 与嵌套结果全部丢弃；不串行接续两次计算，也不选中后重算。这依赖纯状态契约，区别于[原生无事件试算](../research/cases/10-weak-damage-and-critical.md)。相等结果和固定弱点的选择归具体内容，尚未接入。
+HP 伤害的 Formula Hook 可将当前物理或法术工作值改为 `{ ...value, type: "WEAK" }`。`WEAK` 只用于公式阶段。原始请求、`Basis` 和伤害事件都使用实际伤害类型。
+
+双方 Formula Hook 各派发一轮。最终工作值仍为 `WEAK` 时，按同一份威力和逐笔穿透修正，分别读取公式来源的物理、法术穿透，比较防抗和保底后的金额。取较高者，金额相等时保留原请求的物理或法术类型。选中的类型与金额进入后续流程，Output 和 Apply 各执行一次。输出倍率、接收减免与失手判定均不参与择优。
+
+两次试算都保留工作值中的攻击加算。已归档的[原生试算](../research/cases/10-weak-damage-and-critical.md)在候选构造时将加算置零，项目在此处沿用统一威力公式。
 
 ## 接收工作值、数值固定与取消
 

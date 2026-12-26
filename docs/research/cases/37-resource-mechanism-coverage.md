@@ -27,7 +27,7 @@
 | 机制 | 实际使用或区分样例 | 证据与结论 |
 | --- | --- | --- |
 | 物理、法术、真实、元素HP公式 | 普通攻击、阿米娅／妮芙输出、标准元素爆发 | [10](10-weak-damage-and-critical.md)、[27](27-attack-additions-and-damage-events.md)、[38](38-damage-classification-and-permissions.md)：数学类型与EP类型分开，防御／穿透采样及基础保底先于后续修正 |
-| 弱点双分支、暴击与随机倍率 | 已绑定的WeakDamage／AtkScaleUp内容 | [10](10-weak-damage-and-critical.md)：原生无事件比较与最终事件路径分开；项目完整双Calculate另列选择 |
+| 弱点双分支、暴击与随机倍率 | 已绑定的WeakDamage／AtkScaleUp内容 | [10](10-weak-damage-and-critical.md)：原生无事件比较与最终事件路径分开。项目在 [Formula 内试算](../../architecture/resource.md#弱点伤害的项目规则) |
 | NORMAL／SPLASH／BUFF／ADDITION | 奥达动态主／扩散、锡人S1 Buff输出、仇白附加伤害 | [38](38-damage-classification-and-permissions.md)：不是普攻／技能分类，实际节点及Filter均已核对 |
 | MELEE／RANGED／ALL／NONE | 响石S2、仇白天赋、反伤 | [38](38-damage-classification-and-permissions.md)：施加途径与Unit运动层、动画分开 |
 | 来源存在、当前ATK、缓存输入、无来源输入 | 锡人S1、实际弹道、仇白附加伤害 | [18](18-projectile-source-and-target-lifecycles.md)、[38](38-damage-classification-and-permissions.md)：保留来源不保证派发来源公式事件；缓存ATK不等于全部来源快照 |

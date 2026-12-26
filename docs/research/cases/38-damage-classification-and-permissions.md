@@ -174,7 +174,7 @@
 
 `CalculateCachedAtkDamageFromProjectile #79616` 在来源存在时先执行 `OnCalculateCachedProjectileDamage` (`0x180b3f7b9`)，再使用已缓存输入，进入 targetEvent=true、sourceEvent=false 的公式调用 (`0x180b3f812`)。其可选参数还可以清除公式来源。这不是完整来源状态快照：缓存的输入与后续当前目标、防御／抗性、来源穿透及事件选择必须分别分析。旧 Case18 的实际弹道来源退场例证可复用，但不能因此宣称发射时采样全部属性。
 
-`CalculateDamageNoEvent #65899` 仍会计算防御／抗性与相应穿透，和直接应用已计算伤害不同。弱点分支的原生静默比较与 ArkBattle 已确认的双完整 Calculate 是项目选择，不在本次调查中撤销。
+`CalculateDamageNoEvent #65899` 仍会计算防御／抗性与相应穿透，和直接应用已计算伤害不同。ArkBattle 的[弱点试算](../../architecture/resource.md#弱点伤害的项目规则)在 Formula 内比较物理与法术金额，选定结果后再进入 Output。
 
 ### Modifier 复制不是一个统一操作
 
