@@ -1,8 +1,8 @@
 import { defineConfig } from "eslint/config";
-import { typescriptRules } from "../../eslint.shared.mjs";
+import { domainRules } from "../../eslint.shared.mjs";
 
 export default defineConfig(
-    typescriptRules(import.meta.dirname, "arkbattle-web", "arkbattle-sandbox"),
+    domainRules(import.meta.dirname, "arkbattle-web", "arkbattle-sandbox"),
     {
         files: ["src/core/**/*.ts"],
         rules: {
@@ -19,6 +19,22 @@ export default defineConfig(
                             regex: "^arkbattle/content/",
                             allowTypeImports: true,
                             message: "Adapt battle content outside Stronghold Core.",
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+    {
+        files: ["src/content/**/*.ts"],
+        rules: {
+            "no-restricted-imports": [
+                "error",
+                {
+                    patterns: [
+                        {
+                            regex: "^(?:arkbattle-stronghold(?:/|$)|(?:\\.\\./)+core/(?!index\\.js$))",
+                            message: "Use the Stronghold Core rule entry point.",
                         },
                     ],
                 },
