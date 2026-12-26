@@ -6,6 +6,7 @@ export {
     setShopFrozen,
     type Product,
     type Offer,
+    type OfferId,
     type InitialOffer,
     type ShopState,
     type InitialShop,

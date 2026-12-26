@@ -1,4 +1,5 @@
 import type { ChessId } from "../chess/chess.js";
+import type { ChoiceId } from "../decision.js";
 import { refill } from "../chess/pending.js";
 import { editablePlayer, type MatchState, preparingPlayer, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -35,7 +36,7 @@ function wear(
     if (useSlot && previous && !confirmed) {
         const proposal: EquipmentReplacement = {
             type: "REPLACEMENT",
-            id: nextChoiceId,
+            id: nextChoiceId as ChoiceId,
             equipment,
             chess,
             slot,
@@ -71,7 +72,7 @@ export function equip(
 export function confirmReplacement(
     match: MatchState,
     player: PlayerIndex,
-    id: number,
+    id: ChoiceId,
     accept: boolean,
 ): MatchState {
     const choice = preparingPlayer(match, player)?.choices[0];

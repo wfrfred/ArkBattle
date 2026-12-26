@@ -10,6 +10,7 @@ import {
     replaceOffer,
     sameIdentifiers,
     type Offer,
+    type OfferId,
     type Product,
 } from "./shop.js";
 
@@ -33,7 +34,7 @@ export interface PurchasedContext extends PurchaseContext {
 
 export interface PurchaseQuote {
     readonly slot: number;
-    readonly offer: number;
+    readonly offer: OfferId;
     readonly type: Product["type"];
     readonly productId: string;
     readonly deliveryId: string;
@@ -140,7 +141,7 @@ function deliver(match: MatchState, player: PlayerIndex, product: Product): Matc
         : acquireEquipment(match, player, product.definition);
 }
 
-export function takeOffer(match: MatchState, player: PlayerIndex, offerId: number): MatchState {
+export function takeOffer(match: MatchState, player: PlayerIndex, offerId: OfferId): MatchState {
     const offer = match.players[player]?.shop.slots.find((item) => item?.id === offerId);
     if (!offer) {
         return match;

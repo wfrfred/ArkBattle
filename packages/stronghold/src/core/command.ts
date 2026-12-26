@@ -6,12 +6,13 @@ import { boardTile } from "./formation/board.js";
 import type { EquipmentId } from "./equipment/index.js";
 import { preparingPlayer, updatePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
+import type { OfferId } from "./shop/index.js";
 
 export type CommandTarget =
     | { readonly type: "NONE" }
     | { readonly type: "CHESS"; readonly chess: ChessId }
     | { readonly type: "EQUIPMENT"; readonly equipment: EquipmentId }
-    | { readonly type: "OFFER"; readonly slot: number; readonly offer: number }
+    | { readonly type: "OFFER"; readonly slot: number; readonly offer: OfferId }
     | { readonly type: "TILE"; readonly tile: TilePosition };
 
 export interface CommandContext {

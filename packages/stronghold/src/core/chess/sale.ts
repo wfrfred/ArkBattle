@@ -5,7 +5,7 @@ import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { consumeBenefits, replaceOffer } from "../shop/shop.js";
+import { consumeBenefits, replaceOffer, type OfferId } from "../shop/shop.js";
 import { acquireChess } from "./acquire.js";
 import type { Chess, ChessId } from "./chess.js";
 import { reclaimEquipment, removeFromInventory } from "./inventory.js";
@@ -25,11 +25,11 @@ export interface SoldContext extends SaleContext {
 
 export type SaleDisposition =
     | { readonly type: "SELL" }
-    | { readonly type: "EXCHANGE"; readonly offer: number; readonly benefit: string };
+    | { readonly type: "EXCHANGE"; readonly offer: OfferId; readonly benefit: string };
 
 export type SaleQuote =
     | { readonly type: "SELL"; readonly price: number }
-    | { readonly type: "EXCHANGE"; readonly offer: number };
+    | { readonly type: "EXCHANGE"; readonly offer: OfferId };
 
 function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId) {
     const self = match.players[player];

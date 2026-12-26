@@ -4,8 +4,9 @@ import {
     canCompleteChoice,
     currentDecision,
     optionAvailable,
-    type PersonalChoice,
+    type ChoiceId,
     type ChoiceOption,
+    type PersonalChoice,
     type ChoiceResult,
     type Reward,
 } from "./decision.js";
@@ -53,7 +54,7 @@ function deliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): 
 export function confirmChoice(
     match: MatchState,
     player: PlayerIndex,
-    id: number,
+    id: ChoiceId,
     optionId: string,
 ): MatchState {
     const choice = currentDecision(match, player);

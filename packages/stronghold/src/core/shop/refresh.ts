@@ -3,7 +3,7 @@ import { spend } from "../economy.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { notifyRefresh, refreshRequirements } from "../rules/shop.js";
-import { consumeBenefits, sameIdentifiers, slotTypes, type Offer } from "./shop.js";
+import { consumeBenefits, sameIdentifiers, slotTypes, type Offer, type OfferId } from "./shop.js";
 import { planStock, type RefreshRequirement, type StockPlan, type StockSlot } from "./stock.js";
 import { discountUpgrade } from "./upgrade.js";
 
@@ -30,7 +30,7 @@ export interface RefreshQuote {
     readonly price: number;
     readonly useFreeRefresh: boolean;
     readonly nextOfferId: number;
-    readonly retained: readonly number[];
+    readonly retained: readonly OfferId[];
     readonly benefits: readonly string[];
 }
 

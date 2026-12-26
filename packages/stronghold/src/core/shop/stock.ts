@@ -2,7 +2,13 @@ import { sample, weighted, type Seed } from "arkbattle/core/common/rng.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
-import { consumeBenefits, type Offer, type Product, type ShopDefinition } from "./shop.js";
+import {
+    consumeBenefits,
+    type Offer,
+    type OfferId,
+    type Product,
+    type ShopDefinition,
+} from "./shop.js";
 
 interface Guarantee {
     readonly type: "GUARANTEE";
@@ -244,7 +250,7 @@ export function planStock(
                 needs = remaining(needs, value);
                 preferences = remaining(preferences, value);
                 offers.set(slot, {
-                    id: nextOfferId++,
+                    id: nextOfferId++ as OfferId,
                     product: value.product,
                     price: value.price,
                     frozen: false,
@@ -258,7 +264,7 @@ export function planStock(
 export function rerollOffer(
     match: MatchState,
     player: PlayerIndex,
-    offerId: number,
+    offerId: OfferId,
     requirements: readonly RefreshRequirement[] = [],
 ): MatchState {
     const self = match.players[player];

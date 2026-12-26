@@ -1,4 +1,5 @@
 import type { ChessId } from "../chess/chess.js";
+import type { ChoiceId } from "../decision.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Hook } from "../hook.js";
 import type { MatchState } from "../match.js";
@@ -41,7 +42,7 @@ export interface EquipContext extends EquipmentContext {
 
 export interface EquipmentReplacement {
     readonly type: "REPLACEMENT";
-    readonly id: number;
+    readonly id: ChoiceId;
     readonly equipment: EquipmentId;
     readonly chess: ChessId;
     readonly slot: number;

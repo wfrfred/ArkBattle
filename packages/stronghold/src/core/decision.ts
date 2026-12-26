@@ -6,6 +6,8 @@ import type { Bounty } from "./phase.js";
 import type { PlayerIndex } from "./player.js";
 import type { Product } from "./shop/index.js";
 
+export type ChoiceId = number & { readonly choice: unique symbol };
+
 export type Reward = Product | { readonly type: "FUNDS"; readonly amount: number };
 
 export type ChoiceResult =
@@ -35,7 +37,7 @@ export interface ChoiceInput {
 
 export interface PersonalChoice extends ChoiceInput {
     readonly type: "CHOICE";
-    readonly id: number;
+    readonly id: ChoiceId;
     readonly selected: readonly ChoiceOption[];
 }
 
@@ -125,7 +127,7 @@ export function offerChoice(
             recruitment: input.recruitment,
             deliverTogether: input.deliverTogether ?? false,
             options,
-            id: self.nextChoiceId,
+            id: self.nextChoiceId as ChoiceId,
             selected: [],
         };
         return { ...self, choices: [...self.choices, choice], nextChoiceId: self.nextChoiceId + 1 };

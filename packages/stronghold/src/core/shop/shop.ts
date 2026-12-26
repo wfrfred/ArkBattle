@@ -4,6 +4,8 @@ import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 
+export type OfferId = number & { readonly offer: unique symbol };
+
 export type Product =
     | { readonly type: "OPERATOR"; readonly definition: ChessDefinition }
     | { readonly type: "EQUIPMENT"; readonly definition: EquipmentDefinition };
@@ -15,7 +17,7 @@ export interface InitialOffer {
 }
 
 export interface Offer extends InitialOffer {
-    readonly id: number;
+    readonly id: OfferId;
 }
 
 export interface InitialShop {
@@ -94,24 +96,24 @@ export function slotTypes(definition: ShopDefinition, level: number): Product["t
 
 export function initializeShop(input: InitialShop): ShopState {
     let nextOfferId = 0;
-    const slots = input.slots.map((offer) => offer && { ...offer, id: nextOfferId++ });
+    const slots = input.slots.map((offer) => offer && { ...offer, id: nextOfferId++ as OfferId });
     return { ...input, slots, nextOfferId, benefits: new Map(), upgradeDiscounts: new Set() };
 }
 
-export function openingShop(definition: ShopDefinition): ShopState {
+export function openingShop(definition: ShopDefinition): InitialShop {
     const levels = shopLevels(definition);
     if (!levels.length) {
         throw new RangeError("a shop requires at least one level");
     }
     slotTypes(definition, levels.length);
-    return initializeShop({
+    return {
         level: 1,
         upgradePrice: levels.length === 1 ? null : levels[0]!.upgradePrice,
         refreshPrice: definition.refreshPrice ?? 1,
         specialRefreshes: 0,
         freeRefreshes: 0,
         slots: slotTypes(definition, 1).map(() => null),
-    });
+    };
 }
 
 export function grantShopBenefit(
@@ -159,7 +161,7 @@ export function setShopFrozen(
     match: MatchState,
     player: PlayerIndex,
     frozen: boolean,
-    offerId?: number,
+    offerId?: OfferId,
 ): MatchState {
     const self = editablePlayer(match, player);
     if (!self || typeof frozen !== "boolean") {
@@ -181,7 +183,7 @@ export function setShopFrozen(
 export function replaceOffer(
     match: MatchState,
     player: PlayerIndex,
-    offerId: number,
+    offerId: OfferId,
     replacement: InitialOffer | null,
 ): MatchState {
     const current = match.players[player];
@@ -195,7 +197,7 @@ export function replaceOffer(
     }
     const slots = shop.slots.slice();
     let nextOfferId = shop.nextOfferId;
-    slots[slot] = replacement && { ...replacement, id: nextOfferId++ };
+    slots[slot] = replacement && { ...replacement, id: nextOfferId++ as OfferId };
     return updatePlayer(match, player, (self) => ({
         ...self,
         shop: { ...shop, slots, nextOfferId },
