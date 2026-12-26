@@ -1,0 +1,265 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+    acquireChess,
+    confirmChoice,
+    credit,
+    currentDecision,
+    finishSpecialPreparation,
+    installPlayerEffect,
+    lockFormation,
+    move,
+    offerChoice,
+    quoteCommand,
+    removePlayerEffect,
+    replaceCommand,
+    scheduleIncome,
+    selectShared,
+    setReady,
+    settleBatch,
+    startMatch,
+    useCommand,
+} from "arkbattle-stronghold/core";
+import { makeMatch, operator, victory } from "./helpers.js";
+
+function reward(id, amount) {
+    return { id, price: 0, result: { type: "REWARD", reward: { type: "FUNDS", amount } } };
+}
+
+function pick(options, overrides = {}) {
+    return {
+        source: "gift",
+        phase: "PREPARATION",
+        remaining: 1,
+        recruitment: false,
+        options,
+        ...overrides,
+    };
+}
+
+function nextRound(match) {
+    const locked = lockFormation(match, match.round, "TIMEOUT");
+    return settleBatch(locked, victory(locked));
+}
+
+test("opening stocks once and personal decisions do not consume another seat's shared turn", () => {
+    const unit = operator("a");
+    const base = makeMatch({ roster: [unit] });
+    const selection = {
+        id: "shared",
+        queue: [1, 0],
+        currentIndex: 0,
+        options: [reward("a", 2), reward("b", 3)],
+    };
+    const definition = {
+        ...base.definition,
+        rounds: [{ specialPreparation: true, bossId: null, income: 4, selection }],
+        shop: { levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }] },
+    };
+    const start = startMatch({
+        definition,
+        seed: 11,
+        players: base.players.map((self) => ({
+            roster: self.roster,
+            lifePoints: self.lifePoints,
+            strategy: self.strategy.definition,
+        })),
+    });
+    let match = offerChoice(start, 0, pick([reward("later", 1)]));
+    match = offerChoice(match, 0, pick([reward("early", 5)], { phase: "SPECIAL_PREPARATION" }));
+    assert.equal(selectShared(match, 0, "shared", "b"), match);
+    match = selectShared(match, 1, "shared", "b");
+    assert.equal(finishSpecialPreparation(match, 1, "COMPLETE"), match);
+    const ordinary = finishSpecialPreparation(match, 1, "TIMEOUT");
+    assert.deepEqual(
+        ordinary.players.map((p) => p.funds),
+        [11, 7],
+    );
+    assert.equal(currentDecision(ordinary, 0).options[0].id, "later");
+    assert.equal(ordinary.players[0].shop, start.players[0].shop);
+    assert.equal(ordinary.players[0].shop.slots[0].product.definition, unit);
+});
+
+test("multi-pick consumes the current option before appending nested rewards", () => {
+    const unit = operator("a", {
+        garrisons: [
+            {
+                id: "gift",
+                hooks: {
+                    gain: [
+                        {
+                            invoke: (state, { player }) =>
+                                offerChoice(state, player, pick([reward("bonus", 2)])),
+                        },
+                    ],
+                },
+            },
+        ],
+    });
+    const choices = [
+        {
+            id: "a",
+            price: 0,
+            result: { type: "REWARD", reward: { type: "OPERATOR", definition: unit } },
+        },
+        reward("b", 3),
+        reward("c", 7),
+    ];
+    const start = offerChoice(
+        setReady(makeMatch({ funds: 0 }), 0, true),
+        0,
+        pick(choices, { remaining: 2 }),
+    );
+    assert.equal(start.phase.ready.has(0), false);
+    const first = confirmChoice(start, 0, 0, "a");
+    assert.equal(confirmChoice(first, 0, 0, "a"), first);
+    const second = confirmChoice(first, 0, 0, "b");
+    assert.equal(currentDecision(second, 0).options[0].id, "bonus");
+    assert.equal(confirmChoice(second, 0, 1, "bonus").players[0].funds, 5);
+});
+
+test("phase candidates are fixed for all seats and lock resolves new decisions only once", () => {
+    const gift = {
+        id: "gift",
+        hooks: {
+            preparationFinished: [
+                {
+                    invoke: (match, { player }) =>
+                        offerChoice(match, player, pick([reward("take", 4)])),
+                },
+            ],
+        },
+    };
+    const strategy = {
+        id: "prepare",
+        command: null,
+        hooks: {
+            preparationFinished: [
+                {
+                    accepts: (_, ctx) => ctx.player === 0,
+                    invoke: (state) => {
+                        const removed = removePlayerEffect(state, 1, 0);
+                        return installPlayerEffect(removed, 1, {
+                            definition: gift,
+                            target: { type: "PLAYER" },
+                            lifetime: "MATCH",
+                            amount: 1,
+                        });
+                    },
+                },
+            ],
+        },
+    };
+    let match = makeMatch({ strategy, funds: 0 });
+    for (const player of [0, 1]) {
+        match = installPlayerEffect(match, player, {
+            definition: gift,
+            target: { type: "PLAYER" },
+            lifetime: "MATCH",
+            amount: 1,
+        });
+        match = setReady(match, player, true);
+    }
+    match = setReady(match, 0, false);
+    assert.equal(lockFormation(match, 1, "READY"), match);
+    const locked = lockFormation(setReady(match, 0, true), 1, "READY");
+    assert.deepEqual(
+        locked.players.map((p) => p.funds),
+        [4, 0],
+    );
+    assert.equal(lockFormation(locked, 1, "TIMEOUT"), locked);
+});
+
+test("only selected battle grants expire and recurring income survives the one-off payment", () => {
+    const start = makeMatch({
+        definition: {
+            rounds: Array.from({ length: 3 }, () => ({
+                specialPreparation: false,
+                bossId: null,
+                income: 4,
+            })),
+        },
+    });
+    let match = acquireChess(start, 0, operator("a"));
+    match = installPlayerEffect(match, 0, {
+        definition: { id: "bonus", battle: "DEPLOYED" },
+        target: { type: "CHESS", chess: 0 },
+        lifetime: "NEXT_BATTLE",
+        amount: 8,
+    });
+    match = installPlayerEffect(match, 0, {
+        definition: {
+            id: "recurring",
+            hooks: {
+                preparationStarted: [
+                    { invoke: (state, { player, effect }) => credit(state, player, effect.amount) },
+                ],
+            },
+        },
+        target: { type: "PLAYER" },
+        lifetime: "MATCH",
+        amount: 1,
+    });
+    const next = nextRound(scheduleIncome(match, 0, { source: "payout", amount: 2 }));
+    assert.equal(next.players[0].funds, 7);
+    const placed = move(next, 0, {
+        from: { bench: 9, entry: next.players[0].formation.bench[9] },
+        to: { tile: [0, 0] },
+    });
+    const battle = lockFormation(placed, 2, "TIMEOUT");
+    const grant = battle.phase.plan.battles[0].participants[0].grants[0];
+    assert.equal(grant.amount, 8);
+    const third = settleBatch(battle, victory(battle));
+    assert.equal(third.players[0].funds, 5);
+    assert.deepEqual(
+        lockFormation(third, 3, "TIMEOUT").phase.plan.battles[0].participants[0].grants,
+        [],
+    );
+});
+
+test("replacing even the same command invalidates its quote and round uses reset independently", () => {
+    const command = {
+        id: "pay",
+        cost: 2,
+        target: "NONE",
+        usage: { type: "ROUND", count: 1 },
+        execute: (match) => scheduleIncome(match, 1, { source: "gift", amount: 5 }),
+    };
+    const match = makeMatch({ strategy: { id: "strategy", command } });
+    const target = { type: "NONE" };
+    const stale = quoteCommand(match, 0, target);
+    const replaced = replaceCommand(match, 0, command);
+    assert.equal(useCommand(replaced, 0, stale), replaced);
+    const used = useCommand(replaced, 0, quoteCommand(replaced, 0, target));
+    assert.equal(quoteCommand(used, 0, target), null);
+    const next = nextRound(used);
+    assert.equal(next.players[1].funds, 5);
+    assert.equal(quoteCommand(credit(next, 0, 2), 0, target).price, 2);
+});
+
+test("multiple picks reserve distinct bounties and enough funds to complete the selection", () => {
+    function bounty(id, enemy, price) {
+        return {
+            id,
+            price,
+            result: {
+                type: "BOUNTY",
+                bounty: { id: enemy, enemy, condition: "PERFECT", reward: 2 },
+            },
+        };
+    }
+    const options = [bounty("paid", "a", 1), bounty("free", "a", 0), bounty("second", "b", 1)];
+    const pending = offerChoice(
+        makeMatch({ funds: 1 }),
+        0,
+        pick(options, { remaining: 2, deliverTogether: true }),
+    );
+    assert.equal(confirmChoice(pending, 0, 0, "paid"), pending);
+    const first = confirmChoice(pending, 0, 0, "free");
+    assert.equal(confirmChoice(first, 0, 0, "paid"), first);
+    const resolved = confirmChoice(first, 0, 0, "second");
+    assert.deepEqual(
+        resolved.phase.encounter.bounties.map((b) => b.enemy),
+        ["a", "b"],
+    );
+});

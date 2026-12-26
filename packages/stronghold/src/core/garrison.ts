@@ -1,0 +1,229 @@
+import type { BattleSettledContext } from "./battle/index.js";
+import type { ChessId } from "./chess/chess.js";
+import type { SoldContext } from "./chess/sale.js";
+import { targetEffects, type PlayerEffectId } from "./effects.js";
+import { dispatch, invokeAll, type Contribution, type Hook, type Invocation } from "./hook.js";
+import { updatePlayer, type MatchState } from "./match.js";
+import type { PlayerIndex } from "./player.js";
+import type { PriceAdjustment, PurchaseContext, ShopRefreshedContext } from "./shop/index.js";
+
+export type GarrisonSource =
+    | { readonly chess: ChessId; readonly slot: number }
+    | { readonly chess: ChessId; readonly effect: PlayerEffectId };
+
+export interface GarrisonContext {
+    readonly player: PlayerIndex;
+    readonly source: GarrisonSource;
+    readonly path: readonly { readonly player: PlayerIndex; readonly source: GarrisonSource }[];
+    readonly retriggered: boolean;
+}
+
+export interface GarrisonDefinition {
+    readonly id: string;
+    readonly location?: "BOARD" | "BOARD_AND_BENCH";
+    readonly contributions?: {
+        readonly purchasePrice?: readonly Contribution<PurchaseContext, PriceAdjustment | null>[];
+    };
+    readonly hooks?: {
+        readonly gain?: readonly Hook<GarrisonContext>[];
+        readonly sold?: readonly Hook<SoldContext & GarrisonContext>[];
+        readonly preparationStarted?: readonly Hook<GarrisonContext>[];
+        readonly preparationFinished?: readonly Hook<GarrisonContext>[];
+        readonly shopRefreshed?: readonly Hook<ShopRefreshedContext & GarrisonContext>[];
+        readonly battleSettled?: readonly Hook<BattleSettledContext & GarrisonContext>[];
+    };
+}
+
+export interface GarrisonBinding {
+    readonly source: GarrisonSource;
+    readonly definition: GarrisonDefinition;
+}
+
+export function garrisonsOf(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+): readonly GarrisonBinding[] {
+    const self = match.players[player]?.inventory.chess.get(chess);
+    if (!self) {
+        return [];
+    }
+    const bindings: GarrisonBinding[] = (self.definition.garrisons ?? []).map(
+        (definition, slot) => ({ source: { chess, slot }, definition }),
+    );
+    for (const effect of targetEffects(match, player, chess)) {
+        const definition = effect.definition.garrison;
+        if (definition) {
+            bindings.push({ source: { chess, effect: effect.id }, definition });
+        }
+    }
+    return bindings;
+}
+
+function current(
+    match: MatchState,
+    player: PlayerIndex,
+    source: GarrisonSource,
+): GarrisonDefinition | undefined {
+    if ("slot" in source) {
+        return match.players[player]!.inventory.chess.get(source.chess)?.definition.garrisons?.[
+            source.slot
+        ];
+    }
+    return targetEffects(match, player, source.chess).find((effect) => effect.id === source.effect)
+        ?.definition.garrison;
+}
+
+function eligible(match: MatchState, player: PlayerIndex, binding: GarrisonBinding): boolean {
+    const { formation } = match.players[player]!;
+    const chess = binding.source.chess;
+    return (
+        formation.placements.some(
+            ({ entry }) => entry.type === "OPERATOR" && entry.chess === chess,
+        ) ||
+        (binding.definition.location === "BOARD_AND_BENCH" &&
+            formation.bench.some((entry) => entry?.type === "OPERATOR" && entry.chess === chess))
+    );
+}
+
+function sameSource(a: GarrisonSource, b: GarrisonSource): boolean {
+    return (
+        a.chess === b.chess &&
+        ("slot" in a ? "slot" in b && a.slot === b.slot : "effect" in b && a.effect === b.effect)
+    );
+}
+
+export function collectGarrisons<C extends { readonly player: PlayerIndex }>(
+    match: MatchState,
+    context: C,
+    hooks: (definition: GarrisonDefinition) => readonly Hook<C & GarrisonContext>[] | undefined,
+): readonly Invocation[] {
+    const { player } = context;
+    const candidates: Invocation[] = [];
+    for (const chess of match.players[player]!.inventory.chess.keys()) {
+        for (const binding of garrisonsOf(match, player, chess)) {
+            const entries = hooks(binding.definition);
+            if (!entries?.length || !eligible(match, player, binding)) {
+                continue;
+            }
+            const { source } = binding;
+            candidates.push((state) =>
+                dispatch(
+                    state,
+                    entries,
+                    { ...context, source, path: [{ player, source }], retriggered: false },
+                    (next) =>
+                        current(next, player, source) === binding.definition &&
+                        eligible(next, player, binding),
+                ),
+            );
+        }
+    }
+    return candidates;
+}
+
+function collectTarget(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+    timing: "gain" | "preparationFinished",
+    parent?: GarrisonContext | null,
+    only?: GarrisonSource,
+): readonly Invocation[] {
+    const retriggered = parent !== undefined;
+    if (retriggered && match.players[player]?.inventory.pending.includes(chess)) {
+        return [];
+    }
+    const path = parent?.path ?? [];
+    const candidates: Invocation[] = [];
+    for (const { source, definition } of garrisonsOf(match, player, chess)) {
+        if (
+            (only && !sameSource(only, source)) ||
+            path.some((prior) => prior.player === player && sameSource(prior.source, source))
+        ) {
+            continue;
+        }
+        const hooks = definition.hooks?.[timing];
+        if (hooks?.length) {
+            candidates.push((state) =>
+                dispatch(
+                    state,
+                    hooks,
+                    { player, source, path: [...path, { player, source }], retriggered },
+                    (next) => current(next, player, source) === definition,
+                ),
+            );
+        }
+    }
+    return candidates;
+}
+
+export function repeatGain(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+    count: number,
+): MatchState {
+    const candidates = collectTarget(match, player, chess, "gain");
+    for (let i = 0; i < count; i++) {
+        match = invokeAll(match, candidates);
+    }
+    return match;
+}
+
+export function executeGain(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+    parent: GarrisonContext | null,
+    only?: GarrisonSource,
+): MatchState {
+    return invokeAll(match, collectTarget(match, player, chess, "gain", parent, only));
+}
+
+export function executePreparationFinished(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+    parent: GarrisonContext | null,
+    only?: GarrisonSource,
+): MatchState {
+    return invokeAll(
+        match,
+        collectTarget(match, player, chess, "preparationFinished", parent, only),
+    );
+}
+
+export function garrisonProgress(match: MatchState, { player, source }: GarrisonContext): number {
+    const self = match.players[player]!;
+    return (
+        ("slot" in source
+            ? self.inventory.chess.get(source.chess)?.progress.get(source.slot)
+            : self.effects.find((effect) => effect.id === source.effect)?.progress) ?? 0
+    );
+}
+
+export function setGarrisonProgress(
+    match: MatchState,
+    { player, source }: GarrisonContext,
+    value: number,
+): MatchState {
+    if (!current(match, player, source)) {
+        return match;
+    }
+    return updatePlayer(match, player, (self) => {
+        if ("effect" in source) {
+            const effects = self.effects.map((effect) =>
+                effect.id === source.effect ? { ...effect, progress: value } : effect,
+            );
+            return { ...self, effects };
+        }
+        const chess = new Map(self.inventory.chess);
+        const owner = chess.get(source.chess)!;
+        chess.set(source.chess, {
+            ...owner,
+            progress: new Map(owner.progress).set(source.slot, value),
+        });
+        return { ...self, inventory: { ...self.inventory, chess } };
+    });
+}

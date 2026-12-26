@@ -33,3 +33,4 @@ export type { FormationEntry, FormationState, Placement } from "./formation.js";
 export type { Offer, Product, ShopState } from "./shop/shop.js";
 export { purchase, quotePurchase, type PurchaseQuote } from "./shop/purchase.js";
 export { createIngeniousDesign } from "./strategy/ingenious-design.js";
+export { boardFromMap } from "./board.js";
