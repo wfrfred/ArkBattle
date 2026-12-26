@@ -32,7 +32,7 @@ ArkBattle 是一个使用 TypeScript 实现的**确定性、不可变状态**《
 
 - **仍在完善**：尚未覆盖全部干员、技能、敌人、关卡及卫戍协议涉及的全部战内机制。
 - **暂不支持**：生息演算、保全派驻等特殊模式及船运寻路。
-- **卫戍协议玩法**由独立的 [Stronghold 工作区](packages/stronghold/README.md)承载。已支持首轮建局、固定商品交易和从车尔尼招募到精巧设计选奖的结算。[沙盒调度中心](apps/sandbox/README.md#调度中心)仍独立演示购买、刷新、冻结、升级和地图布阵。正式补货、回合流程与胜负裁决待接入。
+- **卫戍协议玩法**由独立的 [Stronghold 工作区](packages/stronghold/README.md)承载。对局 Core 支持商店、晋升、装备、布阵、轮选和盟约查询。锁阵后生成战斗计划，接收外部战果，推进联防、领袖轮和终局。实际战场装配和战果采集待接入。[沙盒调度中心](apps/sandbox/README.md#调度中心)仍独立演示整备操作。
 
 具体支持情况与已知缺口分别维护于 [战术机制支持边界](docs/architecture/semantics.md)、[内容备忘](docs/content/) 和 [Web UI 实现清单](packages/web/UI.md)。
 

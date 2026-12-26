@@ -86,7 +86,7 @@ function resolveLayers(state: CovenantState): number {
 }
 ```
 
-这是战斗内盟约私有状态的公共部分。卡西米尔的部署次数、阿戈尔的复活名额等由各盟约自行扩展。有效层数随用随算，不另存第三个计数。跨轮的[玩家盟约状态](src/covenant/covenant.ts)还记录已经领取的里程碑，按玩家和盟约分别保存。
+这是战斗内盟约私有状态的公共部分。卡西米尔的部署次数、阿戈尔的复活名额等由各盟约自行扩展。有效层数随用随算，不另存第三个计数。跨轮的[玩家盟约状态](src/core/covenant/covenant.ts)还记录已经领取的里程碑，按玩家和盟约分别保存。
 
 1. **初始化。** 以本场输入的固定层和临时层创建状态，按当前人数和层数启用一次。恢复已有层数不触发授层奖励。
 2. **授层。** 由 Stronghold 内部的 `addLayers(battle, ref, amount, kind)` 统一处理，`kind` 选择固定层或临时层。两项各自限在 0 至 999。读取最新状态，只替换本次变化的计数，保留盟约其他私有数据。实际数值未变时返回原 BattleState。
@@ -106,7 +106,7 @@ function resolveLayers(state: CovenantState): number {
 - **生命周期。** 跨宿主派生使用 [`effects.install` 和 `scopes`](../../docs/architecture/effect.md)，由成员效果持有盟约 Ref。需要按来源合并和到期的独立效果，如伊比利亚持续伤害，仍可用 Core 的 `STACK`。盟约计数不使用 `STACK`，也不改变其正整数及耗尽移除契约。
 - **[玩家边界](../../docs/research/cases/116-player-side-deployment-and-coop-isolation.md)。** 通过 [`belongsTo`](../battle/src/core/unit/capability/classification/ownership.ts) 和 Card 的 Deployment 匹配本方。只检查 `ALLY` 会混入队友。炎和奥术的全场敌方效果按共享区域聚合，避免双人各装一次后重复结算。
 
-建议把棋子身份、编队判定、层数计算和整备奖励放在 `packages/stronghold/src/covenants/`，战斗装配和各盟约实现放在 `packages/stronghold/src/battle/covenants/`。两端共用同一份规则参数与层数计算。保留 [Battle 的部署账户](../../docs/architecture/deployment.md)、[属性](../../docs/architecture/attribute.md)、[资源结算](../../docs/architecture/resource.md)及[技能](../../docs/architecture/skill.md)接口，以下实现建议不要求新增 Core 协议。
+[盟约领域](src/core/covenant/index.ts)负责成员、人数档位、层数和里程碑。具名规则在 Content 中声明，见[投资人](src/content/covenant/investor.ts)。[锁阵与联防](src/core/battle/covenants.ts)保留成员和人数，按当前余额计算档位与受益人。实际战斗装配留待运行器接入，双方共用规则参数与层数算法。保留 [Battle 的部署账户](../../docs/architecture/deployment.md)、[属性](../../docs/architecture/attribute.md)、[资源结算](../../docs/architecture/resource.md)及[技能](../../docs/architecture/skill.md)接口，以下实现建议不要求新增 Battle Core 协议。
 
 ### 回合交接
 
@@ -218,7 +218,7 @@ function resolveLayers(state: CovenantState): number {
 | 调和 `maniShip` | **1 人** 场上核心盟约的激活人数 +1，调和干员享受已激活核心盟约的效果。自身效果与层数无关 | 先取自然成员，建议对已有成员的核心盟约一次性补 1，再扩充受益者。受益者不反向增加人数，也不授予层数。多个调和、同人已有标签、能否补足六人档待核。 |
 | 远见 `visiShip` | **2 人** 每 10 层 +2 资金。首次达到 80、150 层，各使远见干员购买价格永久 −1 | 资金按跨档次数发放，两个永久折扣分别记录已领取事实，后续购买报价读取。 |
 | 奇迹 `miraShip` | **2 人** 刷新调度中心时以 `min(100, 18 + 0.25L)%` 概率令下次刷新免费。首次达到 100 层后，刷新时保底出现一名与调度中心同级的干员 | 分开处理本次免费资格消耗、下次资格抽取和当次商品保底。已有免费次数时的抽取条件与替换位置需对照刷新流程。 |
-| 投资人 `investShip` | **3 人** 干员的“获得时”特质每次共触发 2 次。**100 层** 改为共 3 次 | 已接入[整备期触发次数](src/covenant/investor.ts)。[干员入手](src/chess/acquire.ts)后判定人数，再重复执行同一实例的获得特质。入队、购买扣款、棋子创建各执行一次。 |
+| 投资人 `investShip` | **3 人** 干员的“获得时”特质每次共触发 2 次。**100 层** 改为共 3 次 | 已接入[整备期触发次数](src/content/covenant/investor.ts)。[干员入手](src/core/chess/acquire.ts)后判定人数，再重复执行同一实例的获得特质。入队、购买扣款、棋子创建各执行一次。 |
 
 ## 建议接入顺序与验收
 
