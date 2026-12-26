@@ -1,3 +1,5 @@
+import { layerLimit, resolveLayerRewards } from "../covenant/balance.js";
+import type { CovenantDefinition } from "../covenant/index.js";
 import type {
     BatchResult,
     BattlePlan,
@@ -46,24 +48,47 @@ function ratio(value: number): boolean {
     return Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
-function validBalance(locked: LockedCovenant, result: CovenantResult): boolean {
-    const marks = result.newMilestones ?? [];
-    return (
-        count(result.permanent) &&
-        result.permanent <= 999 &&
-        count(result.temporary) &&
-        result.temporary <= 999 &&
-        count(result.crossings ?? 0) &&
-        list(marks) &&
-        new Set(marks).size === marks.length &&
-        marks.every(
-            (mark) => locked.milestones.includes(mark) && !locked.claimedMilestones.includes(mark),
-        )
-    );
+function validateBalance(
+    definition: CovenantDefinition,
+    locked: LockedCovenant,
+    result: CovenantResult,
+): CovenantResult | null {
+    const { id, permanent, temporary, newMilestones, crossings } = result;
+    // 战内只授层，转正和清理临时层在下一轮开始时进行。
+    if (
+        !count(permanent) ||
+        permanent < locked.permanent ||
+        permanent > layerLimit ||
+        !count(temporary) ||
+        temporary < locked.temporary ||
+        temporary > layerLimit
+    ) {
+        return null;
+    }
+    const before = {
+        permanent: locked.permanent,
+        temporary: locked.temporary,
+        claimedMilestones: new Set(locked.claimedMilestones),
+    };
+    const rewards = resolveLayerRewards(definition, before, result);
+    if (!count(rewards.crossings) || (crossings !== undefined && crossings !== rewards.crossings)) {
+        return null;
+    }
+    if (newMilestones !== undefined) {
+        if (!list(newMilestones) || newMilestones.length !== rewards.newMilestones.length) {
+            return null;
+        }
+        const reported = new Set(newMilestones);
+        if (!rewards.newMilestones.every((mark) => reported.has(mark))) {
+            return null;
+        }
+    }
+    return { id, permanent, temporary, ...rewards };
 }
 
 function validatePlayer(
     type: BattlePlan["type"],
+    definitions: readonly CovenantDefinition[],
     locked: LockedPlayer,
     result: PlayerResult,
 ): PlayerResult | null {
@@ -76,13 +101,16 @@ function validatePlayer(
         writable.map((c) => c.id),
         (c) => c.id,
     );
-    if (!covenants?.every((c, i) => validBalance(writable[i]!, c))) {
+    if (!covenants) {
         return null;
     }
     for (const [index, balance] of covenants.entries()) {
-        if (balance.newMilestones) {
-            covenants[index] = { ...balance, newMilestones: balance.newMilestones.slice() };
+        const definition = definitions.find((d) => d.id === balance.id);
+        const valid = definition && validateBalance(definition, writable[index]!, balance);
+        if (!valid) {
+            return null;
         }
+        covenants[index] = valid;
     }
     const snapshot = result.continuation;
     if (snapshot === undefined) {
@@ -119,6 +147,7 @@ function objectiveKey({ player, id }: LocalObjective): string {
 
 function validateBattle(
     plan: BattlePlan,
+    definitions: readonly CovenantDefinition[],
     battle: PlannedBattle,
     result: BattleResult,
 ): BattleResult | null {
@@ -152,7 +181,7 @@ function validateBattle(
     }
     const players: PlayerResult[] = [];
     for (const [index, player] of reported.entries()) {
-        const valid = validatePlayer(plan.type, battle.participants[index]!, player);
+        const valid = validatePlayer(plan.type, definitions, battle.participants[index]!, player);
         if (!valid) {
             return null;
         }
@@ -186,7 +215,11 @@ function validateBattle(
     return { ...result, players, enemies, localObjectives, contributions };
 }
 
-export function validateBatch(plan: BattlePlan, result: BatchResult): BatchResult | null {
+export function validateBatch(
+    plan: BattlePlan,
+    definitions: readonly CovenantDefinition[],
+    result: BatchResult,
+): BatchResult | null {
     if (
         !record(result) ||
         !record(result.versions) ||
@@ -215,7 +248,7 @@ export function validateBatch(plan: BattlePlan, result: BatchResult): BatchResul
     }
     const battles: BattleResult[] = [];
     for (const [i, battle] of reported.entries()) {
-        const valid = validateBattle(plan, plan.battles[i]!, battle);
+        const valid = validateBattle(plan, definitions, plan.battles[i]!, battle);
         if (!valid) {
             return null;
         }

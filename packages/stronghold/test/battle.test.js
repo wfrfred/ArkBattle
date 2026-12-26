@@ -1,6 +1,13 @@
+// Contract: ../README.md#回合与战果
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lockFormation, scheduleIncome, settleBatch } from "arkbattle-stronghold/core";
+import {
+    createMatchState,
+    grantLayers,
+    lockFormation,
+    scheduleIncome,
+    settleBatch,
+} from "arkbattle-stronghold/core";
 import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
 
 function lock(match) {
@@ -15,7 +22,7 @@ function leak(battle, index, lifeLoss) {
 
 test("assistance keeps original seats, resumes the helper and pays each bounty once", () => {
     const unit = operator("a", { covenants: ["YAN"] });
-    const start = makeMatch({
+    const { definition, players, seed } = makeMatch({
         players: 4,
         roster: [unit],
         slots: [offer(unit)],
@@ -57,15 +64,34 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
             { id: "b", player: 2, enemy: "guard", condition: "PERFECT", reward: 3 },
         ],
     };
-    const initial = lock(buy({ ...start, phase: { ...start.phase, encounter } }, 0, 2));
+    const start = createMatchState({
+        definition,
+        seed,
+        encounter,
+        selection: null,
+        players: players.map(({ roster, lifePoints, funds, shop, strategy }) => ({
+            roster,
+            lifePoints,
+            funds,
+            shop,
+            strategy: strategy.definition,
+        })),
+    });
+    const initial = lock(buy(start, 0, 2));
     const plan = initial.phase.plan;
     assert.deepEqual(JSON.parse(JSON.stringify(plan)), plan);
     const normal = victory(initial);
     leak(normal.battles[0], 0, 4);
     leak(normal.battles[1], 0, 15);
     const helper = normal.battles[2].players[0];
-    helper.covenants[0].temporary = 7;
-    helper.covenants[0].newMilestones = [7];
+    const [balance] = helper.covenants;
+    helper.covenants = [{ ...balance, newMilestones: [7] }];
+    assert.equal(settleBatch(initial, normal), initial);
+    helper.covenants = [{ ...balance, temporary: 7, newMilestones: [] }];
+    assert.equal(settleBatch(initial, normal), initial);
+    helper.covenants = [{ ...balance, temporary: 7, crossings: 1 }];
+    assert.equal(settleBatch(initial, normal), initial);
+    helper.covenants = [{ ...balance, temporary: 7 }];
     helper.continuation = {
         player: 2,
         summons: [],
@@ -90,6 +116,7 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
     );
     const resumed = battle.participants[0].covenants[0];
     assert.equal(resumed.tier, 2);
+    assert.deepEqual(resumed.claimedMilestones, [7]);
     assert.deepEqual(resumed.beneficiaries, [0]);
     assert.deepEqual(battle.continuation, [helper.continuation]);
     assert.deepEqual(
@@ -125,6 +152,46 @@ test("assistance keeps original seats, resumes the helper and pays each bounty o
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),
         [0, 2, 3],
     );
+});
+
+test("permanent rewards count only intervals crossed since formation lock", () => {
+    const start = makeMatch({
+        players: 1,
+        definition: {
+            covenants: new Set(["YAN"]),
+            covenantDefinitions: [
+                {
+                    id: "YAN",
+                    tiers: [{ count: 0 }],
+                    rewardBasis: "PERMANENT",
+                    rewardInterval: 3,
+                    milestones: [7, 12],
+                    hooks: {
+                        battleSettled: [
+                            {
+                                invoke: (match, { player, covenant }) =>
+                                    scheduleIncome(match, player, {
+                                        source: "interval",
+                                        amount: covenant.crossings,
+                                    }),
+                            },
+                        ],
+                    },
+                },
+            ],
+        },
+    });
+    const initial = lock(grantLayers(start, 0, "YAN", 5));
+    const result = victory(initial);
+    const player = result.battles[0].players[0];
+    player.covenants = [{ id: "YAN", permanent: 4, temporary: 6 }];
+    assert.equal(settleBatch(initial, result), initial);
+    player.covenants = [{ id: "YAN", permanent: 10, temporary: 6, crossings: 3 }];
+    assert.equal(settleBatch(initial, result), initial);
+    player.covenants = [{ id: "YAN", permanent: 10, temporary: 6, newMilestones: [7] }];
+    const next = settleBatch(initial, result);
+    assert.equal(next.players[0].funds, 2);
+    assert.deepEqual(next.players[0].covenants.get("YAN").claimedMilestones, new Set([7]));
 });
 
 test("paired fronts share one verdict and a hidden defeat preserves the round 14 clear", () => {

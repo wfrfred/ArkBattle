@@ -114,7 +114,7 @@ export function settleBatch(match: MatchState, input: BatchResult): MatchState {
         return match;
     }
     const { plan } = match.phase;
-    const result = validateBatch(plan, input);
+    const result = validateBatch(plan, match.definition.covenantDefinitions ?? [], input);
     if (!result) {
         return match;
     }
