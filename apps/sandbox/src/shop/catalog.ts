@@ -1,7 +1,6 @@
 export interface ShopCatalog {
     readonly levels: readonly ShopLevel[];
     readonly refreshPrice: number;
-    readonly benchSize: number;
     readonly equipmentSlots: number;
     readonly operators: readonly ShopOperator[];
     readonly items: readonly ShopItem[];

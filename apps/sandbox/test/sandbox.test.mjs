@@ -937,7 +937,7 @@ test("hand drag follows the live deployment even while cooling down and unafford
     const drop = (target = tile) => {
         const card = controller.readUiSnapshot().deck.find((entry) => entry.unitDefId === id);
         assert.ok(!card.affordable && card.cost > 0 && !card.ready && card.cooldownSeconds > 0);
-        const view = HandCard({ card, entry: undefined, order: 0, manual: true, active: false, controller });
+        const view = HandCard({ card, entry: undefined, active: false, controller });
         view.props.onPointerDown({ button: 0, clientX: 0, clientY: 0, pointerId: 1, preventDefault() {} });
         assert.equal(controller.readUiSnapshot().draggingCardRef, card.ref);
         handlers.onDrop(target);

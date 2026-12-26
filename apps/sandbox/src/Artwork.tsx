@@ -12,14 +12,16 @@ type Kind =
     | "enemy"
     | "bond"
     | "item"
-    | "shop";
+    | "shop"
+    | "theme";
 type ArtworkIndex = Partial<Record<Kind | "avatarE2" | "portraitE2", Record<string, string>>> & {
     readonly skillReady?: string;
     readonly boss?: string;
+    readonly scenes?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 };
 
 export const ArtworkContext = createContext<ArtworkIndex>({});
-const base = "/__arkbattle-spine/";
+export const base = "/__arkbattle-spine/";
 const options = new Map(catalog.map((entry) => [entry.id, entry]));
 const modules = new Map(
     catalog.flatMap((entry) => entry.modules.map((module) => [module.id, module.icon] as const)),

@@ -1,6 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { SandboxSurface } from "./board/surface.js";
+import { Shop } from "./shop/Shop.js";
 import { Roster } from "./Roster.js";
-import { Artwork } from "./Artwork.js";
+import { Artwork, ArtworkContext, base } from "./Artwork.js";
 import type { OperatorEntry } from "./operators.js";
 import {
     createSandboxScenario,
@@ -14,7 +16,27 @@ import { formatTime, type DeckCardSummary, type UiSnapshot } from "./selectors.j
 
 function StartBattle({ controller }: { controller: SandboxController }) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const button = useRef<HTMLButtonElement>(null);
     const loading = controller.isPreloading();
+    useEffect(() => {
+        function key(event: KeyboardEvent) {
+            if (
+                event.code === "KeyC" &&
+                !event.repeat &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.altKey &&
+                !document.querySelector("dialog[open]") &&
+                !button.current?.closest("[inert]")
+            ) {
+                button.current?.click();
+            }
+        }
+        window.addEventListener("keydown", key);
+        return () => {
+            window.removeEventListener("keydown", key);
+        };
+    }, []);
 
     useEffect(() => {
         if (!loading && dialog.current?.open) {
@@ -26,7 +48,9 @@ function StartBattle({ controller }: { controller: SandboxController }) {
     return (
         <>
             <button
-                class="ark-btn ark-btn-primary"
+                ref={button}
+                class="prep-ready"
+                aria-keyshortcuts="C"
                 onClick={() => {
                     if (loading) {
                         dialog.current?.showModal();
@@ -35,7 +59,8 @@ function StartBattle({ controller }: { controller: SandboxController }) {
                     }
                 }}
             >
-                开始战斗 ▶
+                <Artwork kind="theme" id="ready_icon" />
+                准备就绪<kbd>C</kbd>
             </button>
             <dialog class="ark-setup ark-loading" ref={dialog} aria-labelledby="loading-title">
                 <div class="ark-setup-body">
@@ -64,134 +89,202 @@ function StartBattle({ controller }: { controller: SandboxController }) {
 
 export function App({ initial }: { initial: SandboxScenario }) {
     const [rosterOpen, setRosterOpen] = useState(false);
-    const [shop, setShop] = useState<typeof import("./shop/Shop.js")>();
-    const [shopOpen, setShopOpen] = useState(false);
-    const shopLoader = useRef<HTMLDialogElement>(null);
-    const [shopError, setShopError] = useState("");
+    const [briefing, setBriefing] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [shopReset, setShopReset] = useState(0);
     const [setup, setSetup] = useState<{ page: SetupPage; resume: boolean } | null>(null);
     const stageHostRef = useRef<HTMLDivElement | null>(null);
     const [ui, setUi] = useState<UiSnapshot | null>(null);
-
+    const artwork = useContext(ArtworkContext);
     const controller = useMemo(() => new SandboxController(initial, setUi), [initial]);
+    const surface = useMemo(
+        () =>
+            new SandboxSurface(initial.plan, (group, key) => {
+                const path = artwork.scenes?.[group]?.[key];
+                return path && base + path;
+            }),
+        [initial, artwork],
+    );
     const scenario = controller.currentScenario();
-
-    useLayoutEffect(() => {
-        const host = stageHostRef.current;
-        if (host === null) {
-            return;
-        }
-
-        return controller.mount(host);
-    }, [controller]);
-
     const view = ui ?? controller.readUiSnapshot();
-
     const started = controller.hasStarted();
     const preview = !started;
     const manual = scenario.options.manual ?? false;
-    const formation = controller.placements();
-    const squad = scenario.plan.squad;
+    const { squad, round, map, rows } = scenario.plan;
     const listed =
         preview && manual
-            ? squad.flatMap((entry) => {
-                  const card = view.deck.find((item) => item.unitDefId === entry.id);
-                  return card ? [card] : [];
-              })
+            ? squad.flatMap((entry) => view.deck.filter((card) => card.unitDefId === entry.id))
             : view.deck;
 
+    useLayoutEffect(() => {
+        surface.configure(scenario.plan, preview && !manual);
+    }, [surface, scenario.plan, preview, manual]);
+
+    useLayoutEffect(() => {
+        const host = stageHostRef.current!;
+        return controller.mount(host, { surface });
+    }, [controller, surface]);
+
+    function closeBriefing() {
+        setBriefing(false);
+        controller.previewRoute([]);
+    }
+
     function openSetup(page: SetupPage) {
+        closeBriefing();
         setSetup({ page, resume: !view.paused });
         controller.pauseForSetup();
     }
 
-    async function openShop() {
-        controller.pauseForSetup();
-        if (!shop) {
-            const loader = shopLoader.current!;
-            setShopError("");
-            loader.showModal();
-            try {
-                const panel = await import("./shop/Shop.js");
-                if (!loader.open) {
-                    return;
-                }
-                loader.close();
-                setShop(panel);
-            } catch (error) {
-                setShopError(error instanceof Error ? error.message : String(error));
-                return;
-            }
-        }
-        setShopOpen(true);
-    }
-
-    function replace(next: SandboxScenario, layout: "KEEP" | "AUTO" = "KEEP") {
+    function replace(next: SandboxScenario) {
         if (controller.currentScenario() !== scenario || controller.hasStarted() !== started) {
             return;
         }
-        controller.reset(next, layout);
-        if (next.options.seed !== scenario.options.seed) {
-            setShop(undefined);
-        }
+        controller.reset(next);
+        setBriefing(false);
         setSetup(null);
     }
 
-    return (
-        <div class={`ark-shell${preview ? " is-preview" : ""}${manual ? " is-manual" : ""}`}>
-            <div class="ark-stage-host" ref={stageHostRef} />
+    async function reset() {
+        setBusy(true);
+        try {
+            replace(await createSandboxScenario({ ...scenario.options, squad: [] }));
+            setShopReset((value) => value + 1);
+        } finally {
+            setBusy(false);
+        }
+    }
 
-            <header class="ark-topbar">
-                <div class="ark-brand">
-                    <strong>ArkBattle</strong>
-                    <span>{scenario.subtitle}</span>
-                    <span class="ark-mode">
-                        {preview && controller.isPreloading()
-                            ? "资源加载中…"
-                            : manual
-                              ? "手动调试"
-                              : preview
-                                ? "战前布阵"
-                                : "自动战斗"}
-                    </span>
-                </div>
-                {preview ? (
-                    <div class="ark-controls">
+    return (
+        <div
+            class={`ark-shell${preview ? " is-preview" : ""}${manual ? " is-manual" : ""}`}
+            inert={busy}
+        >
+            <div class="ark-stage-host" ref={stageHostRef} />
+            {preview ? (
+                <>
+                    <header class="prep-hud">
+                        <div class="prep-scenario">
+                            <button
+                                class="prep-config"
+                                aria-label="战斗配置"
+                                title="战斗配置"
+                                onClick={() => {
+                                    openSetup("scene");
+                                }}
+                            >
+                                <svg
+                                    viewBox="0 0 32 32"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.6"
+                                >
+                                    <path d="M21 10V5H4v22h17v-5M29 16H12m6-6-6 6 6 6" />
+                                </svg>
+                            </button>
+                            <div>
+                                <strong>
+                                    <Artwork kind="theme" id="icon_sword_red" />
+                                    {manual
+                                        ? "手动调试"
+                                        : scenario.plan.bossEnemyId
+                                          ? "首领作战"
+                                          : "终极模拟"}
+                                </strong>
+                                <button
+                                    onClick={() => {
+                                        openSetup("scene");
+                                    }}
+                                >
+                                    {map.label} <span>⌄</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="prep-round">
+                            <span>
+                                回合 <b>{round}</b>
+                            </span>
+                            <strong>
+                                <Artwork kind="theme" id="icon_rest" />
+                                {manual ? "作战准备" : "休息一下"}
+                            </strong>
+                            <span title="防线耐久">
+                                <Artwork kind="theme" id="icon_hp" />
+                                {view.lpBalance}
+                            </span>
+                        </div>
+                        <StartBattle controller={controller} />
+                    </header>
+                    <nav class="prep-tools" aria-label="沙盒工具">
                         <button
-                            class="ark-btn"
                             onClick={() => {
-                                openSetup("scene");
+                                controller.pauseForSetup();
+                                setRosterOpen(true);
                             }}
                         >
-                            战斗配置
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="10" cy="7" r="4" />
+                                <path d="M2 21v-2a7 6 0 0 1 14 0v2m0-11h7m-3.5-3.5v7" />
+                            </svg>
+                            自由编队
                         </button>
                         {!manual && (
                             <>
                                 <button
-                                    class="ark-btn ark-shop-open"
-                                    onClick={() => {
-                                        void openShop();
-                                    }}
-                                >
-                                    <Artwork kind="shop" id="shopPanel/icon" />
-                                    调度中心
-                                </button>
-                                <span class="ark-placed">
-                                    部署位 {view.slotsUsed} / {view.slotsLimit ?? "∞"}
-                                </span>
-                                <button
-                                    class="ark-btn"
+                                    disabled={!squad.length}
                                     onClick={() => {
                                         controller.autoArrange();
                                     }}
                                 >
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm11 3h8m-4-4v8" />
+                                    </svg>
                                     自动布阵
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (confirm("清空编队和装备，重置商店与资金？")) {
+                                            void reset();
+                                        }
+                                    }}
+                                >
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M4 10a8.5 8.5 0 1 1 1.4 8M4 3v7h7" />
+                                    </svg>
+                                    重置
                                 </button>
                             </>
                         )}
-                        <StartBattle controller={controller} />
-                    </div>
-                ) : (
-                    <>
+                    </nav>
+                    <button
+                        class="prep-scout"
+                        aria-expanded={briefing}
+                        aria-label="敌情预览"
+                        onClick={() => {
+                            if (briefing) {
+                                closeBriefing();
+                            } else {
+                                setBriefing(true);
+                            }
+                        }}
+                    >
+                        <span>{briefing ? "收起" : "查看"}</span>
+                        {rows[0] && <Artwork kind="enemy" id={rows[0].enemyId} />}
+                        <strong>{scenario.plan.entries.length}</strong>
+                    </button>
+                    {briefing && (
+                        <Briefing
+                            key={scenario.options.seed}
+                            scenario={scenario}
+                            controller={controller}
+                            open={openSetup}
+                            replace={replace}
+                        />
+                    )}
+                </>
+            ) : (
+                <>
+                    <header class="ark-topbar">
                         <div class="ark-metrics">
                             <b title={`Tick ${view.tick}`}>{formatTime(view.tick)}</b>
                             <span>
@@ -265,70 +358,33 @@ export function App({ initial }: { initial: SandboxScenario }) {
                                 {view.paused ? "继续" : "暂停"}
                             </button>
                         </div>
-                    </>
-                )}
-            </header>
-
-            {preview ? (
-                <Briefing
-                    key={scenario.options.seed}
-                    scenario={scenario}
-                    controller={controller}
-                    open={openSetup}
-                    replace={replace}
-                />
-            ) : (
-                <div class="ark-timeline">
-                    <span class="ark-timeline-label">时间轴回放</span>
-                    <input
-                        class="ark-timeline-slider"
-                        type="range"
-                        aria-label="回放进度"
-                        min={0}
-                        max={Math.max(0, view.historyLength - 1)}
-                        value={view.cursorIndex}
-                        onInput={(event) => {
-                            controller.seek(Number(event.currentTarget.value));
-                        }}
-                    />
-                    <span class="ark-timeline-meta">
-                        {view.cursorIndex} / {view.historyLength - 1}
-                    </span>
-                </div>
-            )}
-
-            {shop ? (
-                <shop.Shop
-                    seed={scenario.options.seed}
-                    started={started}
-                    open={shopOpen}
-                    close={() => {
-                        setShopOpen(false);
-                    }}
-                    apply={async (selections) => {
-                        const next = await createSandboxScenario({
-                            ...scenario.options,
-                            squad: selections,
-                        });
-                        replace(next, "AUTO");
-                        setShopOpen(false);
-                    }}
-                />
-            ) : (
-                <dialog class="ark-setup ark-loading" ref={shopLoader} aria-label="加载调度中心">
-                    <div class="ark-setup-body">{shopError || "正在加载调度中心…"}</div>
-                    <footer>
-                        <button
-                            class="ark-btn"
-                            onClick={() => {
-                                shopLoader.current?.close();
+                    </header>
+                    <div class="ark-timeline">
+                        <span class="ark-timeline-label">时间轴回放</span>
+                        <input
+                            class="ark-timeline-slider"
+                            type="range"
+                            aria-label="回放进度"
+                            min={0}
+                            max={Math.max(0, view.historyLength - 1)}
+                            value={view.cursorIndex}
+                            onInput={(event) => {
+                                controller.seek(Number(event.currentTarget.value));
                             }}
-                        >
-                            返回布阵
-                        </button>
-                    </footer>
-                </dialog>
+                        />
+                        <span class="ark-timeline-meta">
+                            {view.cursorIndex} / {view.historyLength - 1}
+                        </span>
+                    </div>
+                </>
             )}
+            <Shop
+                key={`${scenario.options.seed}:${shopReset}`}
+                controller={controller}
+                view={view}
+                busy={busy}
+                setBusy={setBusy}
+            />
             {rosterOpen && (
                 <Roster
                     squad={squad.map((entry) => entry.selection)}
@@ -514,35 +570,15 @@ export function App({ initial }: { initial: SandboxScenario }) {
                 </aside>
             )}
 
-            {(preview || manual) && (
+            {manual && (
                 <footer class="ark-bottombar">
-                    {preview && (
-                        <div class="ark-hint">
-                            <strong>编队 {squad.length} 人</strong>
-                            <button
-                                class="ark-link"
-                                onClick={() => {
-                                    controller.pauseForSetup();
-                                    setRosterOpen(true);
-                                }}
-                            >
-                                选人和配置 ›
-                            </button>
-                            <span>
-                                {manual
-                                    ? "开战后拖动手牌部署"
-                                    : "拖动上阵或放置装置 · 点选转向 · 拖回编队移除"}
-                            </span>
-                        </div>
-                    )}
+                    {preview && <div class="ark-hint">开战后拖动手牌部署</div>}
                     <div class="ark-deck">
                         {listed.map((card) => (
                             <HandCard
                                 key={card.ref}
                                 card={card}
                                 entry={squad.find((item) => item.id === card.unitDefId)}
-                                order={formation.findIndex((item) => item.cardRef === card.ref) + 1}
-                                manual={manual}
                                 active={view.draggingCardRef === card.ref}
                                 controller={controller}
                             />
@@ -557,60 +593,33 @@ export function App({ initial }: { initial: SandboxScenario }) {
 export function HandCard({
     card,
     entry,
-    order,
-    manual,
     active,
     controller,
 }: {
     card: DeckCardSummary;
     entry: OperatorEntry | undefined;
-    order: number;
-    manual: boolean;
     active: boolean;
     controller: SandboxController;
 }) {
     return (
         <div
-            class={`ark-card${active ? " ark-card-dragging" : ""}${order && entry ? " is-placed" : ""}`}
+            class={`ark-card${active ? " ark-card-dragging" : ""}`}
             title={card.label}
             onPointerDown={(event) => {
-                if (event.button !== 0) {
-                    return;
+                if (event.button === 0) {
+                    event.preventDefault();
+                    controller.beginCardDrag(card, event.clientX, event.clientY, event.pointerId);
                 }
-                event.preventDefault();
-                controller.beginCardDrag(card, event.clientX, event.clientY, event.pointerId);
             }}
         >
             {entry && <Artwork kind="portrait" id={card.unitDefId} elite={entry.selection.elite} />}
-            <div class="ark-card-number">
-                {manual
-                    ? `${card.cost} 费`
-                    : !entry
-                      ? `可放 ×${card.stock}`
-                      : order
-                        ? String(order).padStart(2, "0")
-                        : "候补"}
-            </div>
-            {entry && order > 0 && (
-                <button
-                    aria-label={`取消上阵 ${card.label}`}
-                    class="ark-bench"
-                    onPointerDown={(event) => {
-                        event.stopPropagation();
-                    }}
-                    onClick={() => {
-                        controller.bench(card.unitDefId);
-                    }}
-                >
-                    ×
-                </button>
-            )}
+            <div class="ark-card-number">{card.cost} 费</div>
             <div class="ark-card-name">
                 <strong>{card.label}</strong>
-                {manual && card.stock !== 1 && <span>×{card.stock}</span>}
+                {card.stock !== 1 && <span>×{card.stock}</span>}
                 {entry && <span>S{entry.selection.skillIndex + 1}</span>}
             </div>
-            {manual && (!card.ready || !card.affordable || !card.stockSufficient) && (
+            {(!card.ready || !card.affordable || !card.stockSufficient) && (
                 <div class="ark-card-cost">
                     {!card.ready
                         ? `${card.cooldownSeconds.toFixed(1)}s`

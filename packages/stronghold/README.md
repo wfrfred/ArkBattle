@@ -56,7 +56,7 @@
 
 对局协议由玩法层定义。重算所需的资料包括匹配的规则与战斗内容版本、初始配置、种子和服务端接受的有序输入，包括超时和阶段推进。客户端取得输入后在本地装配并推进战斗。玩家效果可以捕获固定参数，重放授予操作时重建。序列化范围不包含函数、运行时 Ref 或中途 BattleState。
 
-[沙盒](../../apps/sandbox/)目前保留[调度中心](../../apps/sandbox/README.md#调度中心)、[布阵](../../apps/sandbox/src/formation.ts)、[波次](../../apps/sandbox/src/waves.ts)和[双人首领](../../apps/sandbox/src/boss-pair.ts)演示。正式接入时按确认的玩法规则迁移，调试选项和演示预设留在沙盒。
+[沙盒](../../apps/sandbox/)在整备地图上直接演示[调度中心](../../apps/sandbox/README.md#调度中心)、[布阵](../../apps/sandbox/src/formation.ts)、[波次](../../apps/sandbox/src/waves.ts)和[双人首领](../../apps/sandbox/src/boss-pair.ts)。演示商店由应用自行抽取和结算，不改变玩法包的玩家状态。正式接入时按确认的玩法规则迁移，调试选项和演示预设留在沙盒。
 
 ## 开发
 

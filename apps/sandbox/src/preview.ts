@@ -1,13 +1,17 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/index.js";
+import type { Spawn } from "arkbattle/core/battle/schedule/index.js";
 import { hasSideDefinition } from "arkbattle/core/unit/capability/classification/index.js";
 import type { BoardScene, FacingDirection, TileCoord, UnitView, WorldCoord } from "arkbattle-web";
 import { projectUnitAppearance, type ContentPresentation } from "arkbattle-web/integration";
+import { benchKey, type Bench } from "./bench.js";
 import { placementKey, type Formation, type Placement } from "./formation.js";
+import type { SandboxScenario } from "./scenario.js";
+import { preparationArea } from "./board/area.js";
 
 function previewUnit(
     key: string,
-    definition: UnitDefinition,
+    definition: UnitDefinition | Spawn["definition"],
     label: string,
     direction: FacingDirection | null,
     tile: TileCoord | null,
@@ -23,7 +27,7 @@ function previewUnit(
         preview,
         ...projectUnitAppearance(definition, content),
         side: hasSideDefinition(definition) ? definition.side.value : "NEUTRAL",
-        occupancySlot: definition.occupancy.slot,
+        occupancySlot: definition.occupancy?.slot ?? null,
         layer: "GROUND",
         position,
         tile,
@@ -41,6 +45,48 @@ function previewUnit(
     };
 }
 
+export function previewEnemies({ plan, resolveLabel, presentation }: SandboxScenario): UnitView[] {
+    const { pen, entrances } = preparationArea(plan);
+    if (!pen.length || !entrances.length) {
+        return [];
+    }
+    const lane = (row: number) =>
+        entrances.reduce((closest, gate) =>
+            Math.abs(gate[1] - row) < Math.abs(closest[1] - row) ? gate : closest,
+        );
+    const enemies: UnitView[] = [];
+    const spawns = [...plan.entries].sort((a, b) => a.atTick - b.atTick);
+    for (const entrance of entrances) {
+        const cells = pen.filter(([, row]) => lane(row) === entrance).sort(([a], [b]) => a - b);
+        for (const spawn of spawns) {
+            if (lane(spawn.plan.startPosition[1]) !== entrance) {
+                continue;
+            }
+            const tile = cells.shift();
+            if (!tile) {
+                break;
+            }
+            const { definition } = spawn;
+            enemies.push({
+                ...previewUnit(
+                    "pen:" + tile.join(","),
+                    definition,
+                    resolveLabel(definition.id),
+                    null,
+                    null,
+                    tile,
+                    "PLAN",
+                    presentation,
+                ),
+                horizontalFacing: "LEFT",
+                layer: spawn.mode === "FLY" ? "AIR" : "GROUND",
+                draggable: false,
+            });
+        }
+    }
+    return enemies;
+}
+
 export function previewScene(
     scene: BoardScene,
     battle: BattleState,
@@ -52,8 +98,14 @@ export function previewScene(
         moving: Placement | null;
     } | null,
     content: ContentPresentation,
+    bench?: {
+        tiles: readonly TileCoord[];
+        cards: Bench;
+        dragging: Placement["cardRef"] | null;
+        enemies: readonly UnitView[];
+    },
 ): BoardScene {
-    if (formation.length === 0 && ghost === null) {
+    if (formation.length === 0 && ghost === null && !bench) {
         return scene;
     }
 
@@ -77,6 +129,31 @@ export function previewScene(
                     content,
                 ),
             );
+        }
+    }
+
+    if (bench) {
+        units.push(...bench.enemies);
+        for (const [index, tile] of bench.tiles.entries()) {
+            const entry = bench.cards[index];
+            if (!entry || entry.ref === bench.dragging) {
+                continue;
+            }
+            const card = entry.ref.get(battle);
+            if (card) {
+                units.push(
+                    previewUnit(
+                        benchKey(entry, index),
+                        card.unitDefinition,
+                        entry.label,
+                        null,
+                        tile,
+                        tile,
+                        "PLAN",
+                        content,
+                    ),
+                );
+            }
         }
     }
 

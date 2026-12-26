@@ -21,65 +21,79 @@ body,
         sans-serif;
 }
 
-.ark-shell {
-    --edge: clamp(12px, 2.2vw, 42px);
-    --sidebar: clamp(265px, 24vw, 355px);
-    --deck: clamp(130px, 20vh, 180px);
-    --top: 84px;
-    display: grid;
-    height: 100%;
-    padding: 0 var(--edge) 16px;
-    grid-template-rows: var(--top) minmax(0, 1fr) auto;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0 16px;
-    background: #0c141b;
-    position: relative;
+button {
+    font: inherit;
+    cursor: pointer;
 }
-.ark-shell.is-preview {
-    grid-template-columns: minmax(0, 1fr) var(--sidebar);
+button:disabled {
+    cursor: default;
+}
+button:focus-visible {
+    outline: 2px solid #ffcd4c;
+    outline-offset: 2px;
+}
+.ark-shell {
+    --deck: clamp(110px, 18vh, 170px);
+    --ui: min(1vw, 1.78vh);
+    --aqua: #13e2d0;
+    position: relative;
+    height: 100%;
+    isolation: isolate;
+    overflow: hidden;
+    background: #181e20;
 }
 .ark-stage-host {
-    grid-area: 2 / 1;
-    min-height: 0;
-    min-width: 0;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
-    border-radius: 10px;
-    border: 1px solid #263844;
+}
+.is-manual .ark-stage-host {
+    bottom: var(--deck);
+}
+.ark-shell::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: "";
+    z-index: 1;
+    background:
+        linear-gradient(#030608ce, transparent 18%, transparent 77%, #0007),
+        radial-gradient(ellipse at center, transparent 48%, #06152136 100%);
+}
+.ark-shell > :not(.ark-stage-host) {
+    z-index: 2;
+}
+@media (orientation: portrait) {
+    .ark-shell::before {
+        background: linear-gradient(
+            #0b111bf5,
+            #0b111bcc 16%,
+            transparent 36% 62%,
+            #0b111bdd 80%,
+            #0b111b
+        );
+    }
+}
+.ark-shell .ark-banner {
+    z-index: 5;
 }
 .ark-topbar {
-    grid-area: 1 / 1 / 2 / -1;
+    position: absolute;
+    inset: 0 0 auto;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    padding: 12px 2vw;
+    gap: 1vw;
     white-space: nowrap;
+    background: #0b1117d9;
 }
-.ark-brand,
 .ark-controls,
 .ark-metrics {
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: 14px;
-}
-.ark-brand {
-    border-left: 5px solid #c3f575;
-    padding-left: 14px;
-    gap: 18px;
-}
-.ark-brand strong {
-    font-size: 23px;
-    letter-spacing: -0.7px;
-}
-.ark-brand span {
-    font-weight: 600;
-}
-.ark-mode {
-    color: #c3f575;
-    font-size: 13px;
-    background: #20332a;
-    border-radius: 4px;
-    padding: 6px 10px;
 }
 .ark-metrics {
     font-variant-numeric: tabular-nums;
@@ -110,11 +124,6 @@ body,
 .ark-progress progress::-moz-progress-bar {
     background: #ff4949;
 }
-.ark-placed {
-    padding: 0 8px;
-    font-weight: 600;
-}
-
 .ark-speeds {
     display: flex;
     gap: 1px;
@@ -143,29 +152,11 @@ body,
     border-color: rgba(148, 163, 184, 0.5);
 }
 
-.ark-shop-open {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #ffdf98;
-    background: #322b1f;
-    border-color: #836339;
-}
-.ark-shop-open img {
-    width: 18px;
-    height: 18px;
-}
-.ark-shop-open:hover {
-    background: #4b3a24;
-}
 .ark-btn-primary {
     background: #c3f575;
     border-color: #c3f575;
     color: #0c141b;
     font-weight: 750;
-}
-.is-preview .ark-controls .ark-btn-primary {
-    padding-inline: 28px;
 }
 .ark-btn-primary:hover {
     background: #d2ff92;
@@ -327,28 +318,21 @@ body,
 }
 
 .ark-bottombar {
-    grid-area: 3 / 1 / 4 / -1;
-    height: var(--deck);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    padding-top: 10px;
+    height: var(--deck);
+    background: #091119de;
+    padding: 8px;
 }
 .ark-hint {
-    display: flex;
-    align-items: center;
-    gap: 16px;
+    font-size: 14px;
     margin-bottom: 6px;
-    font-size: 15px;
-}
-.ark-hint span {
-    margin-left: auto;
-    font-size: 13px;
-    color: #a3b9c6;
-}
-.ark-hint .ark-link {
-    font-size: 15px;
-    font-weight: 600;
+    color: #bcc8ce;
+    text-align: center;
 }
 .ark-deck {
     display: flex;
@@ -370,10 +354,6 @@ body,
     cursor: grab;
     touch-action: none;
 }
-.ark-card.is-placed {
-    border-color: #53949f;
-    background: linear-gradient(135deg, #225765, #142a31);
-}
 .ark-card:hover {
     border-color: #c3f575;
 }
@@ -391,8 +371,7 @@ body,
     opacity: 0.45;
 }
 .ark-card-number,
-.ark-card-cost,
-.ark-bench {
+.ark-card-cost {
     position: absolute;
     top: 5px;
     left: 5px;
@@ -402,18 +381,6 @@ body,
     font-weight: 700;
     padding: 4px 7px;
     border-radius: 4px;
-}
-.ark-bench {
-    left: auto;
-    right: 5px;
-    border: 0;
-    cursor: pointer;
-    color: #fff;
-    line-height: 18px;
-    font-size: 18px;
-}
-.ark-bench:hover {
-    color: #ffac96;
 }
 .ark-card-cost {
     top: 37%;
@@ -454,7 +421,12 @@ body,
 }
 
 .ark-briefing {
-    grid-area: 2 / 2;
+    position: absolute;
+    top: 14%;
+    right: clamp(108px, 10vw, 210px);
+    width: min(360px, 74vw);
+    max-height: 65%;
+    box-shadow: 0 10px 40px #0008;
     overflow: auto;
     padding: clamp(14px, 1.55vw, 26px);
     background: #16212a;
@@ -799,91 +771,30 @@ select:disabled {
 
 @media (max-width: 1150px) {
     .ark-controls .ark-btn {
-        padding: 8px;
+        padding: 7px;
     }
     .ark-controls,
     .ark-metrics {
-        gap: 6px;
+        gap: 5px;
         font-size: 13px;
-    }
-    .ark-brand {
-        gap: 9px;
-    }
-    .ark-shell:not(.is-preview) .ark-brand strong {
-        display: none;
     }
 }
 @media (max-width: 930px) {
-    .ark-brand strong,
-    .ark-shell:not(.is-preview) .ark-brand {
-        display: none;
-    }
-    .ark-topbar {
-        gap: 6px;
-    }
-    .ark-card {
-        flex-basis: 104px;
-    }
-    .ark-shell {
-        --top: 70px;
-    }
-    .ark-speeds .ark-btn {
-        padding-inline: 6px;
-    }
-}
-@media (max-width: 760px) {
-    .ark-shell,
-    .ark-shell.is-preview {
-        --top: 94px;
-        --deck: 130px;
-        grid-template-columns: minmax(0, 1fr);
-        padding-bottom: 6px;
-    }
     .ark-topbar {
         flex-direction: column;
-        justify-content: center;
+        gap: 6px;
+        padding: 6px;
     }
     .ark-controls {
-        width: 100%;
+        max-width: 98vw;
         overflow: auto;
-        justify-content: safe center;
     }
-    .ark-hint span {
-        display: none;
-    }
-    .ark-shell.is-preview {
-        grid-template-rows: var(--top) minmax(0, 1fr) min(24vh, 170px) auto;
-    }
-    .ark-shell.is-preview .ark-bottombar {
-        grid-row: 4;
-    }
-    .ark-briefing {
-        grid-area: 3 / 1;
-        padding: 10px;
-    }
-    .ark-briefing h2 {
-        margin: 0;
-        font-size: 18px;
-    }
-    .ark-briefing .ark-section-title {
-        float: right;
-        gap: 6px;
-    }
-    .ark-briefing .ark-section-title strong {
-        display: none;
-    }
-    .ark-briefing .ark-composition {
-        display: flex;
-        overflow: auto;
-        gap: 16px;
-    }
-    .ark-briefing .ark-composition li {
-        margin: 0;
-        white-space: nowrap;
+    .ark-controls .ark-btn {
+        font-size: 12px;
     }
     .ark-inspector,
     .ark-banner {
-        top: var(--top);
+        top: 80px;
     }
     .ark-inspector {
         max-height: 65vh;
@@ -893,15 +804,18 @@ select:disabled {
         width: 90vw;
         text-align: center;
     }
-    .is-preview .ark-controls .ark-btn-primary {
-        padding-inline: 10px;
-    }
-    .ark-placed {
-        padding: 0;
-    }
-    .ark-controls .ark-btn {
+    .ark-metrics {
         font-size: 12px;
     }
+    .ark-briefing {
+        padding: 12px;
+        right: clamp(80px, 13vw, 126px);
+    }
+    .ark-briefing h2 {
+        font-size: 18px;
+    }
+}
+@media (max-width: 760px) {
     .ark-scene {
         grid-template-columns: 1fr;
         gap: 4px;
@@ -924,14 +838,5 @@ select:disabled {
     }
     .ark-table-scroll {
         max-height: 40dvh;
-    }
-}
-@media (max-width: 450px) {
-    .is-preview .ark-placed,
-    .ark-shop-open img {
-        display: none;
-    }
-    .is-preview .ark-controls .ark-btn {
-        padding-inline: 6px;
     }
 }

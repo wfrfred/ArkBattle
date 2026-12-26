@@ -52,7 +52,7 @@ function shopItem(season, card) {
 }
 
 export function shopCatalog(season, mode, operatorModules) {
-    const { shopRefreshPrice, maxDeckChessCnt, maxDeckEquipmentChessCnt } = season.constData;
+    const { shopRefreshPrice, maxDeckEquipmentChessCnt } = season.constData;
     const levels = Object.values(season.shopLevelDataDict[mode]).map((row, index, rows) => ({
         level: row.shopLevel,
         upgradePrice: index === rows.length - 1 ? null : row.initialUpgradePrice,
@@ -68,7 +68,6 @@ export function shopCatalog(season, mode, operatorModules) {
     return {
         levels,
         refreshPrice: shopRefreshPrice,
-        benchSize: maxDeckChessCnt,
         equipmentSlots: maxDeckEquipmentChessCnt,
         operators: shopOperators(season, operatorModules),
         items,

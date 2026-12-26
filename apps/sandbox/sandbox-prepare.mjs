@@ -16,13 +16,42 @@ const notes = {
 };
 const skipped = new Set(["trap_1112_acblzd", "trap_013_blower", "trap_196_cnnon"]);
 
-function crop(id, raw, source, { width, height, bottom }) {
+const fieldBounds = { left: 2, width: 9, height: 5, bottom: 2 };
+const bossBounds = { left: 2, width: 17, height: 6, bottom: 1 };
+
+function preparation({ mapData }, group, { left, bottom, width }) {
+    const hand = [];
+    const equipment = [];
+    const entrances = [];
+    const pen = [];
+    for (const [index, row] of mapData.map.entries()) {
+        const y = mapData.map.length - 1 - index - bottom;
+        for (const [col, tile] of row.entries()) {
+            const { tileKey: key, blackboard } = mapData.tiles[tile];
+            const x = col - left;
+            if (key === "tile_start" && x >= width) entrances.push([x, y]);
+            if (
+                key === "tile_floor" &&
+                x >= width &&
+                !blackboard?.some(({ key, value }) => key === "previewNotAlloed" && value)
+            ) {
+                pen.push([x, y]);
+            }
+            if (group === "sub_03" && col >= mapData.map[0].length / 2) continue;
+            if (key === "tile_achand") hand.push([x, y]);
+            if (key === "tile_acbag") equipment.push([x, y]);
+        }
+    }
+    return { group, left, bottom, hand, equipment, entrances, pen };
+}
+
+function crop(id, raw, source, { left, width, height, bottom }) {
     const { mapData, predefines } = raw;
     const tiles = [];
     const end = mapData.map.length - bottom;
     const forbidden = mapData.tiles.find((tile) => tile.tileKey === "tile_forbidden");
     const map = mapData.map.slice(end - height, end).map((row) =>
-        row.slice(2, 2 + width).map((index) => {
+        row.slice(left, left + width).map((index) => {
             const tile = mapData.tiles[index];
             // The reserve bench is outside the battle even when it shares the portal row.
             return tiles.push(tile.tileKey === "tile_acbag" ? forbidden : tile) - 1;
@@ -38,15 +67,15 @@ function crop(id, raw, source, { width, height, bottom }) {
         const { col, row } = instance.position;
         const key = instance.inst.characterKey;
         if (
-            col < 2 ||
-            col >= 2 + width ||
+            col < left ||
+            col >= left + width ||
             row < bottom ||
             row >= bottom + height ||
             instance.hidden ||
             skipped.has(key)
         )
             continue;
-        tokenInsts.push({ ...instance, position: { col: col - 2, row: row - bottom } });
+        tokenInsts.push({ ...instance, position: { col: col - left, row: row - bottom } });
     }
     return prepareLevel(
         {
@@ -74,14 +103,16 @@ async function prepareMap({ stageId, weight }, read, source, levels) {
     const single = await read(prefix + "_sub_01");
     const dual = await read(prefix + "_sub_03");
     const bossMapId = id + "_boss";
-    const field = crop(id, single, source, { width: 9, height: 5, bottom: 2 });
-    const bossField = crop(bossMapId, dual, source, { width: 17, height: 6, bottom: 1 });
+    const field = crop(id, single, source, fieldBounds);
+    const bossField = crop(bossMapId, dual, source, bossBounds);
     levels.set(id, field);
     levels.set(bossMapId, bossField);
     return {
         id,
         bossMapId,
         stageId,
+        preparation: preparation(single, "sub_01", fieldBounds),
+        bossPreparation: preparation(dual, "sub_03", bossBounds),
         label: `战场 #${id.slice(1)}`,
         weight,
         notes: notes[id] ?? [],

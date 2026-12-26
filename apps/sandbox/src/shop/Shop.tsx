@@ -1,15 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { shopCatalog } from "virtual:sandbox-shop";
 import { Artwork } from "../Artwork.js";
-import type { OperatorSelection } from "../catalog.js";
-import { Details, Goods, nameOf, Price } from "./Goods.js";
+import { Preparation } from "../board/Preparation.js";
+import type { SandboxController } from "../controller.js";
+import type { UiSnapshot } from "../selectors.js";
+import { Details, Goods, numerals, Price } from "./Goods.js";
 import {
     openShop,
     purchase,
     purchaseBlock,
+    recruit,
     refresh,
     restock,
-    selection,
+    swapEquipment,
     upgrade,
     type Offer,
     type ShopSession,
@@ -17,276 +20,263 @@ import {
 import "./shop.css";
 
 interface ShopProps {
-    readonly seed: number;
-    readonly started: boolean;
-    readonly open: boolean;
-    readonly close: () => void;
-    readonly apply: (squad: readonly OperatorSelection[]) => Promise<void>;
+    readonly controller: SandboxController;
+    readonly view: UiSnapshot;
+    readonly busy: boolean;
+    readonly setBusy: (value: boolean) => void;
 }
 
-function Inventory({
-    title,
-    capacity,
-    offers,
-    inspect,
-}: {
-    title: string;
-    capacity: number;
-    offers: readonly Offer[];
-    inspect: (offer: Offer) => void;
-}) {
-    return (
-        <div class="shop-inventory">
-            <div>
-                {title} <b>{offers.length}</b> / {capacity}
-            </div>
-            <div>
-                {Array.from({ length: capacity }, (_, i) => {
-                    const offer = offers[i];
-                    if (!offer) {
-                        return <span key={i} />;
-                    }
-                    return (
-                        <button
-                            key={i}
-                            class={`tier-${offer.tier}`}
-                            title={nameOf(offer)}
-                            aria-label={`${title} · ${nameOf(offer)}`}
-                            onClick={() => {
-                                inspect(offer);
-                            }}
-                        >
-                            {"operatorId" in offer ? (
-                                <Artwork kind="avatar" id={offer.operatorId} />
-                            ) : (
-                                <Artwork kind="item" id={offer.iconId} />
-                            )}
-                            <span>{nameOf(offer).slice(0, 2)}</span>
-                        </button>
-                    );
-                })}
-            </div>
-        </div>
-    );
-}
+export function Shop({ controller, view, busy, setBusy }: ShopProps) {
+    const scenario = controller.currentScenario();
+    const owned = scenario.plan.squad.map((entry) => entry.id);
+    const started = controller.hasStarted();
+    const [session, setSession] = useState(() => openShop(scenario.options.seed, owned));
+    const [collapsed, setCollapsed] = useState(false);
+    const [detail, setDetail] = useState<Offer | null>(null);
+    const [error, setError] = useState("");
+    const shelf = useRef<HTMLDivElement>(null);
+    const { level, upgradePrice, operatorCount } = session.level;
+    const { refreshPrice } = shopCatalog;
+    const space = controller.benchCards().includes(null);
+    const visible = !started && !scenario.options.manual;
+    const busyBoard = busy || view.draggingCardRef !== null || view.pendingPickerLabel !== null;
 
-export function Shop({ seed, started, open, close, apply }: ShopProps) {
-    const [session, setSession] = useState(() => openShop(seed));
     useEffect(() => {
-        if (started) {
-            setSession(restock);
+        if (started && !scenario.options.manual) {
+            setSession((current) =>
+                restock(
+                    current,
+                    scenario.plan.squad.map((entry) => entry.id),
+                ),
+            );
+            setDetail(null);
+            setError("");
         }
-    }, [started]);
-    if (!open) {
-        return null;
+    }, [started, scenario]);
+
+    function update(next: (current: ShopSession) => ShopSession) {
+        setError("");
+        setDetail(null);
+        setSession(next);
     }
 
-    return (
-        <Panel
-            session={session}
-            change={setSession}
-            reset={() => {
-                setSession(openShop(seed));
-            }}
-            close={close}
-            apply={apply}
-        />
-    );
-}
+    function reroll() {
+        update((current) => refresh(current, owned));
+    }
 
-interface PanelProps extends Pick<ShopProps, "close" | "apply"> {
-    readonly session: ShopSession;
-    readonly change: (next: ShopSession) => void;
-    readonly reset: () => void;
-}
+    function toggleFreeze() {
+        update((current) => ({ ...current, frozen: !current.frozen }));
+    }
 
-function Panel({ session, change, reset, close, apply }: PanelProps) {
-    const dialog = useRef<HTMLDialogElement>(null);
-    const [selected, setSelected] = useState<number | Offer | null>(null);
-    const [confirmReset, setConfirmReset] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [error, setError] = useState("");
-    const { slots, recruits, equipment, funds, frozen } = session;
-    const detail = typeof selected === "number" ? slots[selected] : selected;
-    const { level, upgradePrice } = session.level;
-    const { refreshPrice, benchSize, equipmentSlots } = shopCatalog;
+    async function buy(slot: number) {
+        const offer = session.slots[slot];
+        if (!offer || busyBoard) {
+            return;
+        }
+        const blocked = purchaseBlock(session, offer, owned, space);
+        if (blocked) {
+            setError(blocked);
+            return;
+        }
+        if ("operatorId" in offer) {
+            setBusy(true);
+            try {
+                const battle = await recruit(scenario, offer);
+                if (scenario !== controller.currentScenario() || controller.hasStarted()) {
+                    return;
+                }
+                controller.reset(battle);
+            } catch (reason) {
+                setError(reason instanceof Error ? reason.message : String(reason));
+                return;
+            } finally {
+                setBusy(false);
+            }
+        }
+        update((current) => purchase(current, slot, owned, space));
+    }
 
-    useLayoutEffect(() => {
-        const panel = dialog.current!;
-        panel.showModal();
-        return () => {
-            panel.close();
-        };
-    }, []);
-
-    function inspect(target: number | Offer | null) {
-        setSelected(target);
-        setConfirmReset(false);
+    function hide() {
+        setCollapsed((value) => !value);
+        setDetail(null);
         setError("");
     }
 
-    function update(next: ShopSession) {
-        if (next === session) {
+    useLayoutEffect(() => {
+        if (!visible || busyBoard) {
             return;
         }
-        inspect(null);
-        change(next);
-    }
-
-    async function deploy() {
-        setSaving(true);
-        try {
-            await apply(recruits.map(selection));
-        } catch (reason) {
-            setError(reason instanceof Error ? reason.message : String(reason));
-            setSaving(false);
+        function key(event: KeyboardEvent) {
+            if (
+                event.repeat ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey ||
+                document.querySelector("dialog[open]")
+            ) {
+                return;
+            }
+            switch (event.code) {
+                case "KeyD":
+                    reroll();
+                    break;
+                case "KeyS":
+                    toggleFreeze();
+                    break;
+                case "KeyX":
+                    hide();
+                    break;
+                case "Escape":
+                    setDetail(null);
+                    setError("");
+                    break;
+            }
         }
+        window.addEventListener("keydown", key);
+        return () => {
+            window.removeEventListener("keydown", key);
+        };
+    });
+
+    useEffect(() => {
+        if (!detail) {
+            return;
+        }
+        function outside(event: PointerEvent) {
+            if (!shelf.current?.contains(event.target as Node)) {
+                setDetail(null);
+            }
+        }
+        document.addEventListener("pointerdown", outside);
+        return () => {
+            document.removeEventListener("pointerdown", outside);
+        };
+    }, [detail]);
+
+    if (!visible) {
+        return null;
     }
+    const slots = session.slots.map((offer, index) =>
+        offer ? (
+            <Goods
+                key={index}
+                offer={offer}
+                frozen={session.frozen}
+                blocked={purchaseBlock(session, offer, owned, space)}
+                inspect={() => {
+                    setDetail(detail === offer ? null : offer);
+                    setError("");
+                }}
+                buy={() => {
+                    void buy(index);
+                }}
+            />
+        ) : (
+            <span key={index} class="shop-empty" aria-label="空货位" />
+        ),
+    );
 
     return (
-        <dialog
-            ref={dialog}
-            class="shop"
-            aria-labelledby="shop-title"
-            onCancel={(event) => {
-                event.preventDefault();
-                if (!saving) {
-                    close();
-                }
-            }}
-            onClick={(event) => {
-                if (!saving && event.target === event.currentTarget) {
-                    close();
-                }
-            }}
-        >
-            <fieldset disabled={saving}>
-                {detail && <Details offer={detail} />}
-                <div class="shop-bench">
-                    <Inventory
-                        title="候补区"
-                        capacity={benchSize}
-                        offers={recruits}
-                        inspect={inspect}
+        <>
+            <Preparation
+                controller={controller}
+                dragging={view.draggingCardRef}
+                equipment={session.equipment}
+                swap={(from, to) => {
+                    update((current) => swapEquipment(current, from, to));
+                }}
+                inspect={setDetail}
+            />
+            <div
+                ref={shelf}
+                class={`shop${collapsed ? " is-collapsed" : ""}`}
+                aria-label="调度中心"
+                aria-busy={busy}
+            >
+                {detail && (
+                    <Details
+                        offer={detail}
+                        close={() => {
+                            setDetail(null);
+                        }}
                     />
-                    <Inventory
-                        title="装备区"
-                        capacity={equipmentSlots}
-                        offers={equipment}
-                        inspect={inspect}
-                    />
-                    <div class="shop-apply">
-                        <button
-                            onClick={() => {
-                                void deploy();
-                            }}
-                            disabled={!recruits.length}
-                        >
-                            {saving ? "正在布阵…" : "带入布阵 ›"}
-                        </button>
-                        <small>替换当前编队并自动布阵</small>
-                    </div>
-                </div>
-                <div class="shop-tools">
-                    <h2 id="shop-title">调度中心</h2>
-                    <span role="status">
-                        {error ||
-                            (frozen
-                                ? "下次战后保留未购商品，主动刷新会解冻"
-                                : "点选查看详情，再次点击购买")}
+                )}
+                {error && (
+                    <span role="alert" class="shop-error">
+                        {error}
+                    </span>
+                )}
+                <div class="shop-controls">
+                    <span class="shop-remaining">
+                        剩余可放置角色 <b>{view.slotsRemaining ?? "∞"}</b>
                     </span>
                     <button
-                        class="shop-reset"
-                        onClick={() => {
-                            inspect(null);
-                            if (confirmReset) {
-                                reset();
-                            } else {
-                                setConfirmReset(true);
-                            }
-                        }}
-                    >
-                        {confirmReset ? "确认清空并重置" : "重置商店"}
-                    </button>
-                    <button
                         class="shop-freeze"
-                        aria-pressed={frozen}
-                        title="保留未购商品至下一次战后补货"
-                        onClick={() => {
-                            update({ ...session, frozen: !frozen });
-                        }}
+                        disabled={busyBoard}
+                        aria-pressed={session.frozen}
+                        onClick={toggleFreeze}
                     >
-                        <Artwork kind="shop" id="shopPanel/frozen_icon" />
-                        {frozen ? "解冻" : "冻结"}
+                        <Artwork
+                            kind="theme"
+                            id={session.frozen ? "frozen_icon2" : "frozen_icon"}
+                        />
+                        {session.frozen ? "解冻" : "冻结"}
+                        <kbd>S</kbd>
                     </button>
                     <button
                         class="shop-refresh"
-                        disabled={funds < refreshPrice}
-                        onClick={() => {
-                            update(refresh(session));
-                        }}
+                        disabled={busyBoard || session.funds < refreshPrice}
+                        onClick={reroll}
                     >
-                        <Artwork kind="shop" id="shopPanel/refresh_icon" />
-                        刷新 <Price value={refreshPrice} />
+                        <Artwork kind="theme" id="refresh_icon" />
+                        刷新
+                        <Price value={refreshPrice} />
+                        <kbd>D</kbd>
                     </button>
                 </div>
-                <div class="shop-shelf">
-                    <button
-                        class={`shop-level tier-${level}`}
-                        disabled={upgradePrice === null || funds < upgradePrice}
-                        title="解锁更高阶商品，新栏位在下次刷新或补货时填充"
-                        onClick={() => {
-                            update(upgrade(session));
-                        }}
-                    >
-                        <Artwork kind="shop" id="shopPanel/icon" />
-                        <strong>
-                            LV.<b>{level}</b>
-                        </strong>
-                        <span>
-                            {upgradePrice === null ? (
-                                "已满级"
-                            ) : (
-                                <>
-                                    升级 <Price value={upgradePrice} />
-                                </>
-                            )}
-                        </span>
-                    </button>
-                    <div class="shop-stock">
-                        {slots.map((offer, index) =>
-                            offer ? (
-                                <Goods
-                                    key={index}
-                                    offer={offer}
-                                    selected={selected === index}
-                                    frozen={frozen}
-                                    blocked={purchaseBlock(session, offer)}
-                                    inspect={() => {
-                                        inspect(index);
-                                    }}
-                                    buy={() => {
-                                        update(purchase(session, index));
-                                    }}
-                                />
-                            ) : (
-                                <div key={index} class="shop-empty">
-                                    待补货
-                                </div>
-                            ),
-                        )}
-                    </div>
-                    <div class="shop-funds">
-                        <span>调度资金</span>
-                        <strong aria-live="polite">
-                            <Price value={funds} />
-                        </strong>
-                        <button onClick={close}>
-                            收起 <b>⌄</b>
+                {!collapsed && (
+                    <div class="shop-shelf">
+                        <button
+                            class="shop-upgrade"
+                            title={`商店等级 ${level}`}
+                            disabled={
+                                busyBoard || upgradePrice === null || session.funds < upgradePrice
+                            }
+                            onClick={() => {
+                                update(upgrade);
+                            }}
+                        >
+                            {upgradePrice !== null && <Price value={upgradePrice} />}
+                            <span>
+                                LEVEL<b>{numerals[level]}</b>
+                            </span>
+                            {upgradePrice === null ? "已满级" : "升级"}
                         </button>
+                        <div
+                            class="shop-stock"
+                            style={{
+                                gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))`,
+                            }}
+                        >
+                            {slots.slice(operatorCount)}
+                            {slots.slice(0, operatorCount)}
+                        </div>
                     </div>
-                </div>
-            </fieldset>
-        </dialog>
+                )}
+                <button class="shop-wallet" aria-expanded={!collapsed} onClick={hide}>
+                    <span class="shop-funds">
+                        <i aria-hidden="true" />
+                        <strong>{session.funds}</strong>
+                    </span>
+                    <Artwork kind="theme" id={collapsed ? "bg_close" : "bg_open"} />
+                    <svg viewBox="0 0 50 55" aria-hidden="true">
+                        <path d="M8 20h34l-3 23H11zM14 20v-4a11 11 0 0 1 22 0v4M20 31l5-5 5 5-5 5z" />
+                    </svg>
+                    <span>
+                        {collapsed ? "调度中心" : "收起"} <kbd>X</kbd>
+                    </span>
+                </button>
+            </div>
+        </>
     );
 }

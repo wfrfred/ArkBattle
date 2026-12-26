@@ -2,6 +2,7 @@ import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import type { JsonObject } from "arkbattle/data/json.js";
+import type { PreparationArea } from "./board/area.js";
 
 export const playerId = "player";
 
@@ -54,6 +55,8 @@ export interface BossStage {
 export interface SandboxMap {
     readonly stageId: string;
     readonly bossMapId: string;
+    readonly preparation: PreparationArea;
+    readonly bossPreparation: PreparationArea;
     readonly id: string;
     readonly label: string;
     readonly weight: number;

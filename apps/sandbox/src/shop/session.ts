@@ -1,7 +1,8 @@
 import { sample } from "arkbattle/core/common/rng.js";
 import { shopCatalog } from "virtual:sandbox-shop";
-import { catalog } from "../operators.js";
+import { catalog, loadOperator } from "../operators.js";
 import type { OperatorSelection } from "../catalog.js";
+import { configureScenario, type SandboxScenario } from "../scenario.js";
 import type { ShopItem, ShopLevel, ShopOperator } from "./catalog.js";
 
 export type Offer = ShopOperator | ShopItem;
@@ -12,8 +13,7 @@ export interface ShopSession {
     readonly level: ShopLevel;
     readonly frozen: boolean;
     readonly slots: readonly (Offer | null)[];
-    readonly recruits: readonly ShopOperator[];
-    readonly equipment: readonly ShopItem[];
+    readonly equipment: readonly (ShopItem | null)[];
 }
 
 export const operators = new Map(catalog.map((operator) => [operator.id, operator]));
@@ -29,24 +29,26 @@ export function selection(offer: ShopOperator): OperatorSelection {
     };
 }
 
-export function openShop(seed: number): ShopSession {
-    return restock({
-        seed,
-        funds: 50,
-        level: shopCatalog.levels[2]!,
-        frozen: false,
-        slots: [],
-        recruits: [],
-        equipment: [],
-    });
+export function openShop(seed: number, owned: readonly string[]): ShopSession {
+    return restock(
+        {
+            seed,
+            funds: 50,
+            level: shopCatalog.levels[2]!,
+            frozen: false,
+            slots: [],
+            equipment: Array<null>(shopCatalog.equipmentSlots).fill(null),
+        },
+        owned,
+    );
 }
 
-export function restock(session: ShopSession): ShopSession {
+export function restock(session: ShopSession, owned: readonly string[]): ShopSession {
     const { level, operatorCount, itemCount } = session.level;
     const slots = Array.from({ length: operatorCount + itemCount }, (_, i) =>
         session.frozen ? (session.slots[i] ?? null) : null,
     );
-    const excluded = new Set(session.recruits.map((card) => card.operatorId));
+    const excluded = new Set(owned);
     for (const offer of slots) {
         if (offer && "operatorId" in offer) {
             excluded.add(offer.operatorId);
@@ -62,20 +64,27 @@ export function restock(session: ShopSession): ShopSession {
         shopCatalog.items.filter((item) => item.tier <= level),
         slots.slice(operatorCount).filter((offer) => !offer).length,
     );
-    const stock = [...recruits.value, ...items.value];
+    const operatorStock = recruits.value.values();
+    const itemStock = items.value.values();
     return {
         ...session,
         seed: items.state,
         frozen: false,
-        slots: slots.map((offer) => offer ?? stock.shift() ?? null),
+        slots: slots.map((offer, index) => {
+            const stock = index < operatorCount ? operatorStock : itemStock;
+            return offer ?? stock.next().value ?? null;
+        }),
     };
 }
 
-export function refresh(session: ShopSession): ShopSession {
+export function refresh(session: ShopSession, owned: readonly string[]): ShopSession {
     if (session.funds < shopCatalog.refreshPrice) {
         return session;
     }
-    return restock({ ...session, funds: session.funds - shopCatalog.refreshPrice, frozen: false });
+    return restock(
+        { ...session, funds: session.funds - shopCatalog.refreshPrice, frozen: false },
+        owned,
+    );
 }
 
 export function upgrade(session: ShopSession): ShopSession {
@@ -95,33 +104,67 @@ export function upgrade(session: ShopSession): ShopSession {
     return { ...session, level: next, funds: session.funds - upgradePrice, slots };
 }
 
-export function purchaseBlock(session: ShopSession, offer: Offer): string | null {
+export function purchaseBlock(
+    session: ShopSession,
+    offer: Offer,
+    owned: readonly string[],
+    space: boolean,
+): string | null {
     if (session.funds < offer.price) {
         return "资金不足";
     }
     if ("operatorId" in offer) {
-        if (session.recruits.length >= shopCatalog.benchSize) {
-            return "候补区已满";
+        if (owned.includes(offer.operatorId)) {
+            return "已在编队";
         }
-    } else if (session.equipment.length >= shopCatalog.equipmentSlots) {
+        if (!space) {
+            return "整备区已满";
+        }
+    } else if (!session.equipment.includes(null)) {
         return "装备区已满";
     }
     return null;
 }
 
-export function purchase(session: ShopSession, slot: number): ShopSession {
+export function purchase(
+    session: ShopSession,
+    slot: number,
+    owned: readonly string[],
+    space: boolean,
+): ShopSession {
     const offer = session.slots[slot];
-    if (!offer || purchaseBlock(session, offer)) {
+    if (!offer || purchaseBlock(session, offer, owned, space)) {
         return session;
     }
-    const inventory =
-        "operatorId" in offer
-            ? { recruits: [...session.recruits, offer] }
-            : { equipment: [...session.equipment, offer] };
+    const equipment = session.equipment.slice();
+    if (!("operatorId" in offer)) {
+        equipment[equipment.indexOf(null)] = offer;
+    }
     return {
         ...session,
-        ...inventory,
+        equipment,
         funds: session.funds - offer.price,
         slots: session.slots.map((current, i) => (i === slot ? null : current)),
     };
+}
+
+export async function recruit(
+    scenario: SandboxScenario,
+    offer: ShopOperator,
+): Promise<SandboxScenario> {
+    const entry = await loadOperator(selection(offer));
+    return configureScenario(scenario.options, [...scenario.plan.squad, entry]);
+}
+
+export function swapEquipment(session: ShopSession, from: number, to: number): ShopSession {
+    const { equipment } = session;
+    const source = equipment[from];
+    const target = equipment[to];
+    if (!source || target === undefined || from === to) {
+        return session;
+    }
+    const slots = equipment.slice();
+    slots[from] = target;
+    slots[to] = source;
+    return { ...session, equipment: slots };
 }

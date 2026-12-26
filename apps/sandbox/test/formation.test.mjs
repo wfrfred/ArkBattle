@@ -55,6 +55,66 @@ test("opening deployment runs left to right, top to bottom and waives only DP", 
     }
 });
 
+test("reserve swaps survive recruitment and a cancelled placement keeps its original slot", async () => {
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const { preparationArea } = await loadSandbox("board/area.ts");
+    const { benchKey } = await loadSandbox("bench.ts");
+    const scenario = squad => createSandboxScenario({ ...sandboxOptions, manual: false, mapId: "m03", squad });
+    const first = await scenario([melantha, mudrock]);
+    const controller = new SandboxController(first, () => {});
+    const handlers = controller.buildInteractionHandlers();
+    const { hand, equipment } = preparationArea(first.plan);
+    const target = controller.placements().find(p => p.id === melantha).tile;
+    const drag = (key, tile) => {
+        assert.ok(handlers.onUnitDragStart(key));
+        handlers.onDrop(tile);
+    };
+    const reserve = i => benchKey(controller.benchCards()[i], i);
+    const slots = () => controller.benchCards().map(card => card?.unitDefId);
+    for (const piece of controller.placements()) {
+        drag(formation.placementKey(piece), hand[piece.id === melantha ? 4 : 5]);
+    }
+    drag(reserve(4), hand[5]);
+    controller.reset(await scenario([gravel, mudrock, melantha]));
+    assert.equal(slots()[0], gravel);
+    assert.deepEqual(slots().slice(4, 6), [mudrock, melantha]);
+
+    drag(reserve(5), equipment[0]);
+    drag(reserve(5), target);
+    handlers.onDirectionCancel();
+    assert.equal(slots()[5], melantha);
+    drag(reserve(5), target);
+    handlers.onDirectionConfirm("LEFT");
+    assert.deepEqual(positions(controller.placements()), [{ id: melantha, tile: target, direction: "LEFT" }]);
+    assert.equal(controller.benchCards()[5], null);
+});
+
+test("full deployment still permits bench swaps and external overflow drags", async () => {
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const { preparationArea } = await loadSandbox("board/area.ts");
+    const { benchKey } = await loadSandbox("bench.ts");
+    const { catalog } = await loadSandbox("operators.ts");
+    const squad = catalog.slice(0, 20).map(entry => entry.id);
+    const scenario = await createSandboxScenario({ ...sandboxOptions, manual: false, mapId: "m03", squad });
+    const controller = new SandboxController(scenario, () => {});
+    const handlers = controller.buildInteractionHandlers();
+    const { hand } = preparationArea(scenario.plan);
+    const before = controller.benchCards();
+    const layout = controller.placements();
+    assert.equal(controller.readUiSnapshot().slotsRemaining, 0);
+    assert.ok(before.length > hand.length);
+    assert.ok(handlers.onUnitDragStart(benchKey(before[0], 0)));
+    handlers.onDrop(hand[1]);
+    assert.deepEqual(controller.benchCards().slice(0, 2), [before[1], before[0]]);
+    controller.beginCardDrag(before[10], 0, 0, 1);
+    handlers.onDrop(hand[0]);
+    assert.equal(controller.benchCards()[0], before[10]);
+    assert.equal(controller.benchCards()[10], before[1]);
+    assert.equal(controller.placements(), layout);
+});
+
 test("devices can be arranged left of their owner and moved individually when the stack is empty", async () => {
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
     const { SandboxController } = await loadSandbox("controller.ts");
@@ -75,8 +135,12 @@ test("devices can be arranged left of their owner and moved individually when th
         drop(x);
     };
     place(owner, 7);
-    for (const x of [1, 2, 3]) place(machine, x);
-    assert.equal(hand(machine), undefined);
+    const stack = () => controller.benchCards().filter(card => card?.unitDefId === machine);
+    for (const x of [1, 2, 3]) {
+        assert.deepEqual(stack().map(card => card.stock), [4 - x]);
+        place(machine, x);
+    }
+    assert.deepEqual(stack(), []);
     const middle = controller.placements().find(entry => entry.tile[0] === 2);
     assert.ok(handlers.onUnitDragStart(formation.placementKey(middle)));
     drop(4);
@@ -92,6 +156,7 @@ test("devices can be arranged left of their owner and moved individually when th
     controller.bench(owner);
     assert.deepEqual(controller.placements(), []);
     assert.equal(hand(machine), undefined);
+    assert.deepEqual(stack(), []);
 });
 
 test("dragging frees only the moving operator and reconfiguration drops invalid placements", () => {
@@ -183,7 +248,14 @@ test("round 14 uses the selected battlefield's two halves, keeping the squad on 
     assert.deepEqual(positions(controller.placements()), positions(placements).map(({ tile: [x, y], ...rest }) => ({
         ...rest, tile: [x, y + 1],
     })));
+    const handlers = controller.buildInteractionHandlers();
+    const moving = controller.placements()[0];
+    assert.ok(handlers.onUnitDragStart(formation.placementKey(moving)));
+    handlers.onDrop([7, -1]);
+    assert.equal(controller.benchCards().length, 10);
+    assert.equal(controller.benchCards()[9].ref, moving.cardRef);
     controller.autoArrange();
+    assert.ok(controller.benchCards().every(card => card === null));
     assert.ok(controller.placements().every(({ tile: [x] }) => x < 8));
     let state = controller.currentState();
     const crates = all(state).filter(unit => unit.definition.id === "trap_1105_accrate");
@@ -277,9 +349,14 @@ test("the player hand and deployment command ignore an earlier account with the 
     assert.equal(view.deck.length, 1);
     const [card] = view.deck;
     assert.equal(card.ref.get(battle).deployment, player(battle));
+    assert.deepEqual(controller.benchCards(), []);
     startPaused(controller);
     controller.beginCardDrag(card, 0, 0, 1);
     const handlers = controller.buildInteractionHandlers();
+    handlers.onDrop([2, -2]);
+    assert.equal(controller.readUiSnapshot().pendingPickerLabel, null);
+    assert.equal(controller.currentState(), battle);
+    controller.beginCardDrag(card, 0, 0, 2);
     handlers.onDrop([1, 1]);
     handlers.onDirectionConfirm("LEFT");
     const state = controller.currentState();
