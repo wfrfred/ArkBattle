@@ -1,6 +1,7 @@
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { Covenant } from "../covenant/covenant.js";
 import type { Equipment } from "../equipment/equipment.js";
+import type { PlayerState } from "../player.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
 export type ChessDefinitionId = string;
@@ -19,6 +20,7 @@ export interface ChessDefinition {
         readonly count: number;
         readonly target: ChessDefinition;
     } | null;
+    readonly onAcquire?: (player: PlayerState, id: ChessId) => PlayerState;
 }
 
 export type PlayerRoster = ReadonlyMap<ChessDefinitionId, ChessDefinition>;

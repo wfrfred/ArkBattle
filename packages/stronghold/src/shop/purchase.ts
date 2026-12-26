@@ -67,7 +67,7 @@ export function purchase(match: MatchState, index: PlayerIndex, quote: PurchaseQ
             },
         };
         return product.type === "OPERATOR"
-            ? acquireChess(paid, product.definition)
+            ? acquireChess(paid, product.definition, match.definition)
             : acquireEquipment(paid, product.definition);
     });
 }

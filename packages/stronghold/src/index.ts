@@ -19,6 +19,8 @@ export type {
     PlayerRoster,
 } from "./chess/chess.js";
 export type { Equipment, EquipmentDefinition, EquipmentId } from "./equipment/equipment.js";
+export { leithanienDrum } from "./equipment/leithanien-drum.js";
+export { czerny } from "./garrison/czerny.js";
 export type { ChoiceOption, PersonalChoice, SharedSelection } from "./choice.js";
 export type { Covenant, CovenantState } from "./covenant/covenant.js";
 export type { FormationEntry, FormationState, Placement } from "./formation.js";

@@ -1,7 +1,13 @@
+import { gainTriggerCount } from "../covenant/investor.js";
+import type { MatchDefinition } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Chess, ChessDefinition, ChessId } from "./chess.js";
 
-export function acquireChess(player: PlayerState, definition: ChessDefinition): PlayerState {
+export function acquireChess(
+    player: PlayerState,
+    definition: ChessDefinition,
+    rules: MatchDefinition,
+): PlayerState {
     const { inventory, formation, roundStats } = player;
     const id = inventory.nextChessId as ChessId;
     const chess: Chess = {
@@ -17,7 +23,7 @@ export function acquireChess(player: PlayerState, definition: ChessDefinition): 
     }
     bench[slot] = { type: "OPERATOR", chess: id };
 
-    return {
+    let next: PlayerState = {
         ...player,
         inventory: {
             ...inventory,
@@ -27,4 +33,12 @@ export function acquireChess(player: PlayerState, definition: ChessDefinition): 
         formation: { ...formation, bench },
         roundStats: { ...roundStats, acquired: roundStats.acquired + 1 },
     };
+
+    if (definition.onAcquire) {
+        const count = gainTriggerCount(rules, next);
+        for (let i = 0; i < count; i++) {
+            next = definition.onAcquire(next, id);
+        }
+    }
+    return next;
 }
