@@ -217,3 +217,4 @@ uv run "$skill/scripts/archive.py" docs/research/evidence
 | [card-attributes-20261213](card-attributes-20261213/README.md) | Card 场下快照、后置增益与普通天赋挂载 |
 | [card-deployment-20261213](card-deployment-20261213/README.md) | 手动投放字段与方向、流形窗口的格内条件、风雪之眼的重叠回调与回收 |
 | [unit-hud-20261220](unit-hud-20261220/README.md) | 单位 HUD 的跟随、网格、颜色、技能提示、EP、敌方血条和弹药显示 |
+| [stronghold-board-20261226](stronghold-board-20261226/README.md) | 规程的整备操作、召唤物预摆、倒地与回补、手牌替补、领袖战叠层和联防接续 |

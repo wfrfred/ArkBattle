@@ -2,7 +2,7 @@
 
 `arkbattle-stronghold` 承载卫戍协议的对局规则，供客户端与服务端共用。当前已接入构建和检查，尚无公开玩法接口。
 
-[规程盟约接入设计](COVENANTS.md)列出终极模拟的 26 个盟约、激活条件、层数与效果，以及战斗和整备阶段各自的职责。
+[整备、占格与战斗交接](../../docs/research/cases/117-stronghold-preparation-and-battle.md)梳理从招募、布阵到联防与领袖战的规则和证据。[规程盟约接入设计](COVENANTS.md)列出终极模拟的 26 个盟约、激活条件、层数与效果。
 
 ## 职责
 

@@ -1,0 +1,835 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-26"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-26",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "selectors.json#/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "selectors.json#/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "selectors.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "selectors.json",
+        "kind": "record",
+        "bytes": 62770,
+        "sha256": "834bf60b18f48a365ee90bb85f92d69b7f1654e18ec42cf20d3822fe995532ae"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 67280,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/37"
+          ],
+          "fullname": "Torappu.Battle.Deck.SpawnCharacterOrToken",
+          "address": "0x18070ebc0"
+        },
+        {
+          "index": 67331,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/38"
+          ],
+          "fullname": "Torappu.Battle.Deck/Card.get_uniqueId",
+          "address": "0x180705c80"
+        },
+        {
+          "index": 81383,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/40"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleTrigger._TryDeployAvailableChessInst",
+          "address": "0x180bc4fa0"
+        },
+        {
+          "index": 81385,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/41"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleTrigger._AutoDeploy",
+          "address": "0x180bc2cd0"
+        },
+        {
+          "index": 81860,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/45"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager.DestroyEntityToDummy",
+          "address": "0x180bdd7d0"
+        },
+        {
+          "index": 81866,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/49"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._TrySwitchWithHandChess",
+          "address": "0x180be0390"
+        },
+        {
+          "index": 81880,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/36"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._TryDeployChessInst",
+          "address": "0x180bdff40"
+        },
+        {
+          "index": 81883,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/48"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager/SwitchOption.VerifyTarget",
+          "address": "0x180bf2480"
+        },
+        {
+          "index": 81939,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/35"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager/<_DoPreSpawn>d__43.MoveNext",
+          "address": "0x180bf4030"
+        },
+        {
+          "index": 82032,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/27"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager._RefreshDeployStatus",
+          "address": "0x180bfa480"
+        },
+        {
+          "index": 82033,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/47"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager.SetCharacter",
+          "address": "0x180bf9590"
+        },
+        {
+          "index": 82042,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/46"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager.CreateDeadLikeDummy",
+          "address": "0x180bf68e0"
+        },
+        {
+          "index": 82055,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/26"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager._UpdateDummyOnTile",
+          "address": "0x180bfa8b0"
+        },
+        {
+          "index": 82305,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqMoveChess",
+          "address": "0x180c05b50"
+        },
+        {
+          "index": 82306,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqUseMagic",
+          "address": "0x180c06850"
+        },
+        {
+          "index": 82307,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqEquipItem",
+          "address": "0x180c057c0"
+        },
+        {
+          "index": 82308,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqSellOrDestroy",
+          "address": "0x180c06470"
+        },
+        {
+          "index": 82309,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqShopFrozen",
+          "address": "0x180c065e0"
+        },
+        {
+          "index": 82310,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqShopUpgrade",
+          "address": "0x180c06720"
+        },
+        {
+          "index": 82311,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqShopRefresh",
+          "address": "0x180c06690"
+        },
+        {
+          "index": 82312,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqBuyChess",
+          "address": "0x180c052b0"
+        },
+        {
+          "index": 82313,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqReplaceEquipFinish",
+          "address": "0x180c05f50"
+        },
+        {
+          "index": 82314,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqPrepareReady",
+          "address": "0x180c05e10"
+        },
+        {
+          "index": 82319,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/61"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqAddBondStackCount",
+          "address": "0x180c04fd0"
+        },
+        {
+          "index": 82327,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/10"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqSpPrepareSelect",
+          "address": "0x180c067b0"
+        },
+        {
+          "index": 82328,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/11"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqSelfChoiceSelect",
+          "address": "0x180c063d0"
+        },
+        {
+          "index": 82333,
+          "mode": "metadata",
+          "records": [
+            "selectors.json#/methods/12"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqUsePlayerSkill",
+          "address": "0x180c068f0"
+        },
+        {
+          "index": 82364,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/16"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._ApplyOperation",
+          "address": "0x180c28280"
+        },
+        {
+          "index": 82366,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/21"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoMoveToken",
+          "address": "0x180c29290"
+        },
+        {
+          "index": 82367,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/18"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoMoveChar",
+          "address": "0x180c28c20"
+        },
+        {
+          "index": 82369,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/20"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoWithdraw",
+          "address": "0x180c295e0"
+        },
+        {
+          "index": 82371,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/19"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._CheckChessBuildable",
+          "address": "0x180c28550"
+        },
+        {
+          "index": 82372,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/17"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._CheckOperationValid",
+          "address": "0x180c28860"
+        },
+        {
+          "index": 82385,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/59"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._CheckCanAddBond",
+          "address": "0x180c16860"
+        },
+        {
+          "index": 82386,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/60"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager.AddBondStackCount",
+          "address": "0x180c14c10"
+        },
+        {
+          "index": 82399,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/54"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._BondCheckSpecifiedBondCharacterInHand",
+          "address": "0x180c15980"
+        },
+        {
+          "index": 82403,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/53"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondIdsSelfAndInfront",
+          "address": "0x180c19420"
+        },
+        {
+          "index": 82417,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/56"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondAddCountByCharGained",
+          "address": "0x180c17e40"
+        },
+        {
+          "index": 82418,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/57"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondAddCountByChessGained",
+          "address": "0x180c18080"
+        },
+        {
+          "index": 82419,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/58"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondAddCountByGoldSpend",
+          "address": "0x180c18150"
+        },
+        {
+          "index": 82570,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/62"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessStepModeManager.ReqAddBondStackCount",
+          "address": "0x180c37ab0"
+        },
+        {
+          "index": 82693,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/29"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel.ProcessBattleData",
+          "address": "0x180c2ee00"
+        },
+        {
+          "index": 82698,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/63"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel.PrepareLevelForHelpBattle",
+          "address": "0x180c2e520"
+        },
+        {
+          "index": 82699,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/64"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel.PrepareLevelForBossBattle",
+          "address": "0x180c2dd10"
+        },
+        {
+          "index": 82702,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/30"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel._LoadBattleChessInsts",
+          "address": "0x180c2f360"
+        },
+        {
+          "index": 82703,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/31"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel._LoadHandChessInsts",
+          "address": "0x180c30410"
+        },
+        {
+          "index": 82704,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/32"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleDataModel._LoadBattlePlayerData",
+          "address": "0x180c2fa30"
+        },
+        {
+          "index": 82781,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/51"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.ReqChangePositionInBattle",
+          "address": "0x180c5a040"
+        },
+        {
+          "index": 82782,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.UpdateData",
+          "address": "0x180c5a420"
+        },
+        {
+          "index": 82785,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/14"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._FromPositionInfos",
+          "address": "0x180c5ae60"
+        },
+        {
+          "index": 82788,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/22"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.OptimizeMapTokens",
+          "address": "0x180c59030"
+        },
+        {
+          "index": 82789,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/23"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._IsTokenChessValid",
+          "address": "0x180c5b090"
+        },
+        {
+          "index": 82791,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/24"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._SendTokenToValidHand",
+          "address": "0x180c5b440"
+        },
+        {
+          "index": 82793,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/15"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.AddChessInst",
+          "address": "0x180c58d50"
+        },
+        {
+          "index": 82803,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/34"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessInst.CompareTo",
+          "address": "0x180c583b0"
+        },
+        {
+          "index": 82807,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/33"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessInst.get_isToken",
+          "address": "0x180c58c40"
+        },
+        {
+          "index": 82810,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/39"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessInst.get_validInBattle",
+          "address": "0x180c58ca0"
+        },
+        {
+          "index": 82858,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/55"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.AddBondCount",
+          "address": "0x180c5c620"
+        },
+        {
+          "index": 82934,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/25"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleUtil.HasOtherPosTokenInHand",
+          "address": "0x180c4af40"
+        },
+        {
+          "index": 82981,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/44"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleUtil.TryGetCharacterChessInst",
+          "address": "0x180c4c7c0"
+        },
+        {
+          "index": 82998,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/43"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleUtil.IsSkillTargetTileBuildable",
+          "address": "0x180c4bb80"
+        },
+        {
+          "index": 83835,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/28"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/AutoChessGameMode._CheckBuildableInPrepare",
+          "address": "0x180c95eb0"
+        },
+        {
+          "index": 83836,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/42"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/AutoChessGameMode._CheckBuildableInBattle",
+          "address": "0x180c95c00"
+        },
+        {
+          "index": 84074,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/65"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/AutoChessGameMode/MainGameInHelpBattle._ApplyChessStatus",
+          "address": "0x180caaee0"
+        },
+        {
+          "index": 84075,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/67"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/AutoChessGameMode/MainGameInHelpBattle._ApplyChessStatus",
+          "address": "0x180caacf0"
+        },
+        {
+          "index": 84076,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/66"
+          ],
+          "fullname": "Torappu.Battle.GameMode.GameModeFactory/AutoChessGameMode/MainGameInHelpBattle._ApplyChessStatusInBattle",
+          "address": "0x180caa7a0"
+        },
+        {
+          "index": 98945,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/50"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AutoChessRebuildCharacterOnTile.Execute",
+          "address": "0x1810d38f0"
+        },
+        {
+          "index": 98952,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/52"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AutoChessSwitchCharacter.Execute",
+          "address": "0x1810d6910"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessBattleDataModel",
+          "records": [
+            "selectors.json#/types/18"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessDummyManager",
+          "records": [
+            "selectors.json#/types/19"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData",
+          "records": [
+            "selectors.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessStepModeManager",
+          "records": [
+            "selectors.json#/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.BattleEffectStatus",
+          "records": [
+            "selectors.json#/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.BondAddInfo",
+          "records": [
+            "selectors.json#/types/21"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.CharChess",
+          "records": [
+            "selectors.json#/types/13"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessGoods",
+          "records": [
+            "selectors.json#/types/10"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessInst",
+          "records": [
+            "selectors.json#/types/16"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessMapInfo",
+          "records": [
+            "selectors.json#/types/17"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessPositionInfo",
+          "records": [
+            "selectors.json#/types/15"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChooseStateSlot",
+          "records": [
+            "selectors.json#/types/11"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.EquipChess",
+          "records": [
+            "selectors.json#/types/14"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.GarrisonBond",
+          "records": [
+            "selectors.json#/types/20"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.HelpBattleData",
+          "records": [
+            "selectors.json#/types/22"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.HelpBattleData/BattleChessStatus",
+          "records": [
+            "selectors.json#/types/23"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.NChooseOneStateData",
+          "records": [
+            "selectors.json#/types/12"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.PlayerBattleData",
+          "records": [
+            "selectors.json#/types/8"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.PlayerSkillStatus",
+          "records": [
+            "selectors.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.PreparationRoundAnalytics",
+          "records": [
+            "selectors.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.RunTimeScenePlayerData",
+          "records": [
+            "selectors.json#/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.SceneGameData",
+          "records": [
+            "selectors.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.SceneStateData",
+          "records": [
+            "selectors.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ShopData",
+          "records": [
+            "selectors.json#/types/9"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.BattleCharacterData",
+          "records": [
+            "selectors.json#/types/24"
+          ]
+        },
+        {
+          "name": "Torappu.GridPosition",
+          "records": [
+            "selectors.json#/types/25"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}

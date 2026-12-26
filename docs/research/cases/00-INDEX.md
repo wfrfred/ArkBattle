@@ -149,3 +149,4 @@
 ## 多人同场与玩法边界
 
 - [116 · 多人同场的部署资源归属与跨玩家交互](116-player-side-deployment-and-coop-isolation.md)
+- [117 · 卫戍协议的整备、占格与战斗交接](117-stronghold-preparation-and-battle.md)
