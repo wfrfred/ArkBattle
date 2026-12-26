@@ -11,6 +11,7 @@ import { activePlayers, updatePlayer, type MatchState, type RoundDefinition } fr
 import type { Encounter, MatchPhase } from "./phase.js";
 import { emptyStatistics, type PlayerIndex, type PlayerState } from "./player.js";
 import { notifyPreparation } from "./rules/round.js";
+import { assertCompletable } from "./selection.js";
 import { replenish } from "./shop/refresh.js";
 
 export function preparationPhase(
@@ -81,6 +82,7 @@ export function enterPreparation(match: MatchState): MatchState {
     for (const player of players) {
         match = refill(reconcileFormation(match, player), player);
     }
+    assertCompletable(match);
     return match;
 }
 

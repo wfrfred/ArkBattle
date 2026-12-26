@@ -408,10 +408,18 @@ test("recruitment preserves the quoted options and reserves enough funds through
         execute: (match) => match,
     };
     const match = makeMatch({ strategy: { id: "strategy", command }, funds: 2 });
-    const options = [{ ...reward("grant", 3), price: 1 }];
+    const options = [
+        { ...reward("full", 0), price: 2 },
+        { ...reward("grant", 3), price: 1 },
+    ];
     const pending = offerChoice(match, 0, pick(options, { recruitment: true }));
-    options[0].price = 0;
-    options[0].result.reward.amount = 10;
+    options[1].price = 0;
+    options[1].result.reward.amount = 10;
+
+    const queued = offerChoice(pending, 0, pick([{ ...reward("second", 0), price: 1 }]));
+    assert.equal(confirmChoice(queued, 0, 0, "full"), queued);
+    assert.equal(quoteCommand(queued, 0, target), null);
+    assert.equal(lockFormation(queued, 1, "TIMEOUT").players[0].funds, 3);
 
     const quote = quoteCommand(pending, 0, target);
     const used = useCommand(pending, 0, quote);

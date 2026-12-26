@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createMatchState } from "arkbattle-stronghold";
+import { createMatchState, finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
 
 const player = {
     roster: new Map(),
@@ -57,28 +57,33 @@ test("opening preparation keeps seat order and separates the three capacity limi
     assert.equal(formation.deploymentLimit, 8);
 });
 
-test("opening a shared selection preserves its queue before players can ready up", () => {
+test("a shared turn leaves an affordable answer for every remaining seat", () => {
     const definition = {
         ...input.definition,
         rounds: [{ specialPreparation: true, bossId: null }],
     };
     const selection = {
         id: "equipment",
-        options: ["a", "b"].map((id) => ({
+        options: ["free", "paid"].map((id, price) => ({
             id,
-            price: 0,
+            price,
             result: { type: "REWARD", reward: { type: "FUNDS", amount: 2 } },
         })),
         queue: [1, 0],
         currentIndex: 0,
         waitForPersonalChoice: false,
     };
-    const match = createMatchState({ ...input, definition, selection });
-    assert.deepEqual(match.phase, {
-        type: "SPECIAL_PREPARATION",
-        encounter: input.encounter,
-        selection,
-    });
+    const players = [
+        { ...player, funds: 0 },
+        { ...player, funds: 1 },
+    ];
+    const match = createMatchState({ ...input, definition, players, selection });
+    assert.equal(selectShared(match, 1, "equipment", "free"), match);
+    const next = finishSpecialPreparation(match, 1, "TIMEOUT");
+    assert.deepEqual(
+        next.phase.encounter.selections.map((s) => s.option),
+        ["paid", "free"],
+    );
     assert.equal(createMatchState({ ...input, definition }).phase.type, "SPECIAL_PREPARATION");
     assert.throws(() => createMatchState({ ...input, selection }), RangeError);
 });

@@ -1,9 +1,7 @@
 import { acquireChess } from "./chess/acquire.js";
 import { replaceCommand } from "./command.js";
 import {
-    canCompleteChoice,
     currentDecision,
-    optionAvailable,
     type ChoiceId,
     type ChoiceOption,
     type ChoiceResult,
@@ -13,6 +11,7 @@ import {
 import { credit, spend } from "./economy.js";
 import { acquireEquipment } from "./equipment/index.js";
 import { activePlayers, updatePlayer, type MatchState } from "./match.js";
+import { canCompleteSelections } from "./selection.js";
 import type { PlayerIndex } from "./player.js";
 
 export function grantReward(match: MatchState, player: PlayerIndex, reward: Reward): MatchState {
@@ -76,32 +75,41 @@ function choose(
     optionId: string,
 ): MatchState {
     const option = choice.options.find((item) => item.id === optionId);
-    if (!option || !optionAvailable(match, player, option)) {
+    if (!option) {
         return match;
     }
     const remaining = choice.remaining - 1;
     const options = choice.options.filter((item) => item !== option);
     const selected = [...choice.selected, option];
-    if (!canCompleteChoice(match, player, { selected, options, remaining }, option.price)) {
-        return match;
+    const consumed = updatePlayer(match, player, (self) => {
+        const choices = self.choices.flatMap((item) => {
+            if (item !== choice) {
+                return [item];
+            }
+            return remaining ? [{ ...choice, options, remaining, selected }] : [];
+        });
+        return { ...self, choices };
+    });
+    let delivering = [option];
+    if (choice.deliverTogether) {
+        delivering = remaining ? [] : selected;
     }
-    match = updatePlayer(spend(match, player, option.price), player, (self) => ({
-        ...self,
-        choices: self.choices.flatMap((item) =>
-            item !== choice
-                ? [item]
-                : remaining
-                  ? [{ ...choice, options, remaining, selected }]
-                  : [],
-        ),
-    }));
-    if (!choice.deliverTogether) {
-        return deliver(match, player, option.result);
+    return settleChoice(match, consumed, player, option.price, delivering);
+}
+
+function settleChoice(
+    original: MatchState,
+    consumed: MatchState,
+    player: PlayerIndex,
+    price: number,
+    delivering: readonly ChoiceOption[],
+): MatchState {
+    if (!canCompleteSelections(consumed, { player, price, delivering })) {
+        return original;
     }
-    if (!remaining) {
-        for (const item of selected) {
-            match = deliver(match, player, item.result);
-        }
+    let match = spend(consumed, player, price);
+    for (const item of delivering) {
+        match = deliver(match, player, item.result);
     }
     return match;
 }
@@ -134,7 +142,7 @@ export function selectShared(
         return match;
     }
     const option = selection.options.find((item) => item.id === optionId);
-    if (!option || !optionAvailable(match, player, option) || option.price > self.funds) {
+    if (!option) {
         return match;
     }
     const currentIndex = selection.currentIndex + 1;
@@ -150,11 +158,11 @@ export function selectShared(
                   currentIndex,
                   options: selection.options.filter((item) => item !== option),
               };
-    match = {
+    const consumed = {
         ...match,
         phase: { ...phase, selection: next, encounter: { ...encounter, selections } },
     };
-    return deliver(spend(match, player, option.price), player, option.result);
+    return settleChoice(match, consumed, player, option.price, [option]);
 }
 
 function chooseFirst(

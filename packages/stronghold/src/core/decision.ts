@@ -4,6 +4,7 @@ import type { EquipmentReplacement } from "./equipment/index.js";
 import { updatePlayer, type MatchState } from "./match.js";
 import type { Bounty } from "./phase.js";
 import type { PlayerIndex } from "./player.js";
+import { canCompleteSelections } from "./selection.js";
 import type { Product } from "./shop/index.js";
 
 export type ChoiceId = number & { readonly choice: unique symbol };
@@ -112,13 +113,14 @@ export function offerChoice(
         return match;
     }
     const options = choiceOptions(input.options, input.remaining);
+    const original = match;
     const { phase } = match;
     if (phase.type === "PREPARATION" && !phase.closing && phase.ready.has(player)) {
         const ready = new Set(phase.ready);
         ready.delete(player);
         match = { ...match, phase: { ...phase, ready } };
     }
-    return updatePlayer(match, player, (self) => {
+    const next = updatePlayer(match, player, (self) => {
         const choice: PersonalChoice = {
             type: "CHOICE",
             source: input.source,
@@ -132,6 +134,7 @@ export function offerChoice(
         };
         return { ...self, choices: [...self.choices, choice], nextChoiceId: self.nextChoiceId + 1 };
     });
+    return canCompleteSelections(next, null) ? next : original;
 }
 
 export function currentDecision(
@@ -146,66 +149,4 @@ export function currentDecision(
     return self.choices.find((item) =>
         item.type === "REPLACEMENT" ? phase.type === "PREPARATION" : item.phase === phase.type,
     );
-}
-
-export function optionAvailable(
-    match: MatchState,
-    player: PlayerIndex,
-    { result }: ChoiceOption,
-): boolean {
-    const { phase } = match;
-    if (phase.type !== "PREPARATION" && phase.type !== "SPECIAL_PREPARATION") {
-        return false;
-    }
-    if (result.type === "BOUNTY") {
-        return !phase.encounter.bounties?.some(
-            (b) => b.player === player && b.id === result.bounty.id,
-        );
-    }
-    return (
-        result.type !== "COOPERATION" ||
-        result.players.some((index) => match.players[index]?.eliminatedRound === null)
-    );
-}
-
-export function canCompleteChoice(
-    match: MatchState,
-    player: PlayerIndex,
-    { selected, options, remaining }: Pick<PersonalChoice, "selected" | "options" | "remaining">,
-    price: number,
-): boolean {
-    const funds = match.players[player]!.funds;
-    if (price > funds) {
-        return false;
-    }
-    const bounties = new Set<string>();
-    for (const { result } of selected) {
-        if (result.type === "BOUNTY") {
-            if (bounties.has(result.bounty.id)) {
-                return false;
-            }
-            bounties.add(result.bounty.id);
-        }
-    }
-    if (!remaining) {
-        return true;
-    }
-    // 同一悬赏可有多个报价，余下选择至多能使用最低价的那份。
-    for (const candidate of [...options].sort((a, b) => a.price - b.price)) {
-        if (!optionAvailable(match, player, candidate)) {
-            continue;
-        }
-        const { result } = candidate;
-        if (result.type === "BOUNTY") {
-            if (bounties.has(result.bounty.id)) {
-                continue;
-            }
-            bounties.add(result.bounty.id);
-        }
-        price += candidate.price;
-        if (--remaining === 0) {
-            return price <= funds;
-        }
-    }
-    return false;
 }

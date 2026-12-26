@@ -16,6 +16,7 @@ import {
     type SelectedPlayer,
 } from "./player.js";
 import { enterPreparation, preparationPhase } from "./round.js";
+import { assertCompletable } from "./selection.js";
 import { initializeShop, openingShop } from "./shop/shop.js";
 
 export interface MatchInput {
@@ -70,7 +71,7 @@ function createPlayerState(
     };
 }
 
-export function createMatchState(input: MatchInput): MatchState {
+function initialize(input: MatchInput): MatchState {
     const { definition, players, encounter, selection } = input;
     const first = definition.rounds[0];
     if (!first || !players.length) {
@@ -110,10 +111,16 @@ export function createMatchState(input: MatchInput): MatchState {
     };
 }
 
+export function createMatchState(input: MatchInput): MatchState {
+    const match = initialize(input);
+    assertCompletable(match);
+    return match;
+}
+
 export function startMatch({ definition, players, seed }: StartInput): MatchState {
     const shop = openingShop(definition.shop ?? {});
     const first = definition.rounds[0];
-    const match = createMatchState({
+    const match = initialize({
         definition,
         seed,
         players: players.map((player) => ({ ...player, funds: 0, shop })),
