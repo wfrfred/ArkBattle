@@ -157,7 +157,7 @@ function planMove(
         }
     }
     const preview = resolveSummons(match, player, next);
-    // Only stationary dependents can be recalled as a consequence of moving their owner.
+    // 移动主人时可以收回原地失效的召唤物，不能借此忽略主动指定的非法落点。
     if (preview.recalled.some((item) => !state.formation.placements.includes(item))) {
         return null;
     }

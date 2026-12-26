@@ -43,7 +43,7 @@ export function mergeEquipment(
         const { inventory, roundStats, strategy } = match.players[player]!;
         const available = availableEquipment(inventory);
         const source = available.find((entry) => entry.item.id === id);
-        // Only the current delivery may participate before leaving overflow.
+        // 溢出物中仅本次发放的物品可立即参与合成。
         const item =
             source?.item ??
             inventory.pending.find(

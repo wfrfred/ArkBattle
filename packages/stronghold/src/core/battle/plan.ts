@@ -4,7 +4,6 @@ import { garrisonProgress, garrisonsOf } from "../garrison.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { Encounter } from "../phase.js";
 import type { PlayerIndex } from "../player.js";
-import { lockCovenants, resumeCovenants } from "./covenants.js";
 import { deriveSeed } from "../random.js";
 import type {
     BatchId,
@@ -14,6 +13,7 @@ import type {
     PlannedBattle,
     PlannedEnemy,
 } from "./contract.js";
+import { lockCovenants, resumeCovenants } from "./covenants.js";
 
 function lockPlayer(match: MatchState, player: PlayerIndex, region: number): LockedPlayer {
     const self = match.players[player]!;

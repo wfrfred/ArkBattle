@@ -1,6 +1,6 @@
 import type { ChessId } from "../chess/chess.js";
-import type { ChoiceId } from "../decision.js";
 import { refill } from "../chess/pending.js";
+import type { ChoiceId } from "../decision.js";
 import { editablePlayer, type MatchState, preparingPlayer, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { EquipContext, EquipmentId, EquipmentReplacement } from "./equipment.js";

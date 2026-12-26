@@ -127,14 +127,12 @@ function collectTarget(
     player: PlayerIndex,
     chess: ChessId,
     timing: "gain" | "preparationFinished",
-    parent?: GarrisonContext | null,
+    { path, retriggered }: Pick<GarrisonContext, "path" | "retriggered">,
     only?: GarrisonSource,
 ): readonly Invocation[] {
-    const retriggered = parent !== undefined;
     if (retriggered && match.players[player]?.inventory.pending.includes(chess)) {
         return [];
     }
-    const path = parent?.path ?? [];
     const candidates: Invocation[] = [];
     for (const { source, definition } of garrisonsOf(match, player, chess)) {
         if (
@@ -164,7 +162,10 @@ export function repeatGain(
     chess: ChessId,
     count: number,
 ): MatchState {
-    const candidates = collectTarget(match, player, chess, "gain");
+    const candidates = collectTarget(match, player, chess, "gain", {
+        path: [],
+        retriggered: false,
+    });
     for (let i = 0; i < count; i++) {
         match = invokeAll(match, candidates);
     }
@@ -178,7 +179,8 @@ export function executeGain(
     parent: GarrisonContext | null,
     only?: GarrisonSource,
 ): MatchState {
-    return invokeAll(match, collectTarget(match, player, chess, "gain", parent, only));
+    const context = { path: parent?.path ?? [], retriggered: true };
+    return invokeAll(match, collectTarget(match, player, chess, "gain", context, only));
 }
 
 export function executePreparationFinished(
@@ -188,9 +190,10 @@ export function executePreparationFinished(
     parent: GarrisonContext | null,
     only?: GarrisonSource,
 ): MatchState {
+    const context = { path: parent?.path ?? [], retriggered: true };
     return invokeAll(
         match,
-        collectTarget(match, player, chess, "preparationFinished", parent, only),
+        collectTarget(match, player, chess, "preparationFinished", context, only),
     );
 }
 

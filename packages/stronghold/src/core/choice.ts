@@ -6,8 +6,8 @@ import {
     optionAvailable,
     type ChoiceId,
     type ChoiceOption,
-    type PersonalChoice,
     type ChoiceResult,
+    type PersonalChoice,
     type Reward,
 } from "./decision.js";
 import { credit, spend } from "./economy.js";
