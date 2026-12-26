@@ -11,7 +11,6 @@ import { register } from "../../../../unit/operations.js";
 import { ref } from "../../../../unit/query.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { createBattleState, type State as BattleState } from "../../../state.js";
-import { initialize as initializeDeployment } from "../../deployment.js";
 import type { Card } from "./card.js";
 import { unitInitHooks, type UnitInitHook } from "./hook.js";
 
@@ -49,13 +48,8 @@ function createDummyBattle(): BattleState {
         },
     });
     const map = createMap(1, 1, Tiles.empty().add(tile), [], []);
-    const deployment = initializeDeployment({
-        costCeiling: 0,
-        dp: { initial: 0, min: 0, max: 0, recoveryInterval: null },
-        slot: { limit: 0 },
-    });
 
-    return createBattleState(createBattlefield(map), deployment);
+    return createBattleState(createBattlefield(map));
 }
 
 /** Return only query data. References and objects from the temporary battle must not escape. */

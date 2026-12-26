@@ -1,3 +1,4 @@
+import { deploymentOf } from "../classification/ownership.js";
 import type * as contribution from "../../../common/contribution.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
@@ -71,11 +72,11 @@ export function initialize<
                 invoke: (current, departure) => {
                     const unit = departure.unit as Unit & Deployable;
                     const { slots } = unit.deployable;
-                    const { reason } = departure;
-                    current =
-                        reason === "DEATH"
-                            ? release(current, slots, TICKS_PER_SECOND)
-                            : release(current, slots);
+                    const deployment = deploymentOf(unit);
+                    if (deployment !== null) {
+                        const delay = departure.reason === "DEATH" ? TICKS_PER_SECOND : 0;
+                        current = release(current, deployment, slots, delay);
+                    }
 
                     return { state: current, value: undefined };
                 },

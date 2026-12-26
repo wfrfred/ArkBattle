@@ -258,13 +258,14 @@ function create(fields, extreme) {
             rngState: SEED,
             moveMultiplier: 1,
             pushMultiplier: 0.5,
-            deployment: {
+            deployments: [{
+                id: "player",
                 costCeiling: 99,
                 dp: { initial: 0, min: 0, max: 99, recoveryInterval: null },
                 slot: { limit: null },
-            },
+                initialCards: [], initialEffects: [], initialUnits: [],
+            }],
             lifePoints: { balance: 1000, temporary: 0 },
-            initialCards: [],
             initialEffects: extreme
                 ? [
                       initialEffect({

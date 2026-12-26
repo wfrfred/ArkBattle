@@ -6,6 +6,11 @@ import type {
     Card,
     SelectionRestriction,
 } from "../../../core/battle/deployment/deck/card/index.js";
+import {
+    deploymentOf,
+    setOwnership,
+    type Ownership,
+} from "../../../core/unit/capability/classification/index.js";
 import type { Unit } from "../../../core/unit/index.js";
 
 export type Owner =
@@ -16,6 +21,22 @@ export function ownerOf(battle: BattleState, host: Ref<Unit>): Owner {
     const reference = cardForUnit(battle, host);
 
     return reference === null ? { type: "UNIT", reference: host } : { type: "CARD", reference };
+}
+
+export function ownerDeployment(battle: BattleState, owner: Owner) {
+    if (owner.type === "CARD") {
+        return owner.reference.get(battle)?.deployment ?? null;
+    }
+
+    const unit = owner.reference.get(battle);
+
+    return unit === undefined ? null : deploymentOf(unit);
+}
+
+export function inheritOwnership<U extends Unit & Ownership>(unit: U, source: Unit | undefined): U {
+    const deployment = source === undefined ? null : deploymentOf(source);
+
+    return deployment === null ? unit : setOwnership(unit, deployment);
 }
 
 export function activeOwner(owner: Owner): (battle: BattleState) => Ref<Unit> | undefined {

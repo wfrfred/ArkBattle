@@ -7,6 +7,7 @@ export function machine(owner: Owner, parameters: MachineParameters) {
     const definition = {
         id: tokenId,
         deviceOwner: owner.reference,
+        ownership: {},
         side: { value: "ALLY" } as const,
         profession: { base: "TOKEN", sub: null, extra: [] } as const,
         tags: { groups: [], filters: [] },

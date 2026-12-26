@@ -18,7 +18,7 @@ import {
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { activeOwner, inheritOwnership, type Owner } from "../../../../common/summon-owner.js";
 import { lowlandSite } from "../../card.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
 import { baseToken } from "../../token.js";
@@ -112,7 +112,7 @@ function spawn(
             position: Tile.center(tile),
             initial: { occupancy: { tile, direction: null }, facing: { direction: "RIGHT" } },
         });
-        battle = add(created.state, created.value);
+        battle = add(created.state, inheritOwnership(created.value, car));
     }
 
     return battle;

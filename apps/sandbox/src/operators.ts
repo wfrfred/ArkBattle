@@ -1,4 +1,4 @@
-import type { InitialCard, InitialEffect } from "arkbattle/core/battle/index.js";
+import type { InitialCard, InitialDeploymentEffect } from "arkbattle/core/battle/index.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { selectRange } from "arkbattle/content/operators/common/parameters/range.js";
 import { selectSkill } from "arkbattle/content/operators/common/parameters/skill.js";
@@ -14,7 +14,7 @@ export interface OperatorEntry {
     readonly selection: OperatorSelection;
     readonly skillId: string;
     readonly card: InitialCard;
-    readonly effects: readonly InitialEffect[];
+    readonly effects: readonly InitialDeploymentEffect[];
     readonly skillPreview?: readonly TilePosition[];
     readonly extraLabels?: Readonly<Record<string, string>>;
     readonly effectPreviews?: ReadonlyMap<string, readonly TilePosition[]>;

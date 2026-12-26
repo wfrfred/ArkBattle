@@ -6,6 +6,7 @@ import { ref, type Ref } from "../../../../../../core/common/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { forceDisarm } from "../../../../../../core/effects/abnormal/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";
+import { deploymentOf } from "../../../../../../core/unit/capability/classification/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../../common/actions/attack.js";
@@ -41,7 +42,7 @@ const transition: effects.Definition<object, Main> = {
 
 const change = effects.composeEffect(transition, [forceDisarm]);
 
-const deny: cards.Deployment = { canDeploy: () => false, deploy: (battle) => battle };
+const deny: cards.DeploymentBehavior = { canDeploy: () => false, deploy: (battle) => battle };
 
 interface Window {
     readonly cards: readonly Ref<cards.Card>[];
@@ -55,7 +56,7 @@ export function createCopy(
     const resolveOwner = activeOwner(owner);
     const { id: skillId, sp, cost, durationTicks } = flow.window;
 
-    function selection(host: Ref<Main>, active: skills.ActivationRef): cards.Deployment {
+    function selection(host: Ref<Main>, active: skills.ActivationRef): cards.DeploymentBehavior {
         return {
             canDeploy(battle, { card, tilePosition, direction }) {
                 const donor = card.get(battle);
@@ -138,10 +139,12 @@ export function createCopy(
                 return battle;
             }
 
+            const deployment = deploymentOf(host.get(battle)!);
             const card = cardForUnit(battle, host);
 
-            return card &&
-                battle.deployment.history.find((entry) => entry.card === card)?.unit === host
+            return deployment &&
+                card &&
+                deployment.get(battle)!.history.find((entry) => entry.card === card)?.unit === host
                 ? skills.modify(battle, host, flow.firstSp, false).state
                 : battle;
         },
@@ -156,14 +159,23 @@ export function createCopy(
 
                 return (
                     source !== undefined &&
+                    deploymentOf(host.get(battle)!) !== null &&
                     isLive(battle, host) &&
                     (!skills.hasSkill(source) || source.skill.activation === null)
                 );
             },
-            initialize: (battle) => ({
-                state: { cards: cards.all(battle).map(cards.ref).toArray() },
-                duration: { type: "TIME", durationTicks },
-            }),
+            initialize(battle, host) {
+                const deployment = deploymentOf(host.get(battle)!);
+
+                return {
+                    state: {
+                        cards: deployment
+                            ? cards.all(battle, deployment).map(cards.ref).toArray()
+                            : [],
+                    },
+                    duration: { type: "TIME", durationTicks },
+                };
+            },
             onStart(battle, host, self) {
                 const copy = selection(host, ref(self));
 

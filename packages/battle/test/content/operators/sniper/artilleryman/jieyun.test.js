@@ -9,7 +9,7 @@ import * as projectiles from "../../../../../dist/core/projectile/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolve as resolveAttribute } from "../../../../../dist/core/unit/attribute.js";
 import { attribute } from "../../../../helpers/attribute.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target } from "../../../../helpers/scenario.js";
 
@@ -21,7 +21,7 @@ test("Jieyun's first deployment alone receives the cost discount and persistent 
         initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 1 } },
     });
-    const card = cards.ref(cards.all(state).find(entry => entry.unitDefinition.id === "char_4078_bdhkgt"));
+    const card = cards.ref(cards.all(state, player(state)).find(entry => entry.unitDefinition.id === "char_4078_bdhkgt"));
     const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null };
 
     state = cards.deploy(state, request);

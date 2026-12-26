@@ -1,4 +1,6 @@
-export type { Definition, DeploymentRecord, State } from "./deployment.js";
+export type { Definition, DeploymentRecord, Deployment } from "./deployment.js";
+
+export { ref } from "../../common/ref.js";
 
 export { initialize } from "./deployment.js";
 

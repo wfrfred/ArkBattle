@@ -16,17 +16,18 @@ import {
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import type { ActionCapability } from "../../../../../../core/unit/capability/action/index.js";
-import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";
 import {
     resolveAttack,
     type Offense,
 } from "../../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../../core/unit/capability/vitality/index.js";
+import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";
 import * as units from "../../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
 import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import { necrosis } from "../module.js";
 
 import type { Ebenholz } from "../unit.js";
@@ -202,6 +203,7 @@ function create(owner: Ref<Ebenholz>, parameters: Parameters, born: number) {
     return {
         id: tokenId,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
         targetable: capabilities.targetable("DEVICE", "CREATION_ORDER", attributes.taunt),
@@ -250,5 +252,7 @@ export function place(
         }),
     );
 
-    return units.add(battle, remnant.value);
+    const source = owner.get(battle);
+
+    return units.add(battle, inheritOwnership(remnant.value, source));
 }

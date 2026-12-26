@@ -9,6 +9,7 @@ import { Hooks } from "../../../../../../core/hook.js";
 import { blocker, sides } from "../../../../../../core/unit/capability/blocking/index.js";
 import * as units from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import { tokenId, type S2 } from "../parameters.js";
 
 export function belongsTo(unit: units.Unit, owner: Ref<units.Unit>) {
@@ -29,6 +30,7 @@ export function spawn(
         id: tokenId,
         owner,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),
@@ -82,7 +84,9 @@ export function spawn(
         hooks: Hooks.empty(),
     });
 
-    return units.add(created.state, created.value);
+    const source = owner.get(created.state);
+
+    return units.add(created.state, inheritOwnership(created.value, source));
 }
 
 export const cleanup = Hooks.empty().set(units.removing, {

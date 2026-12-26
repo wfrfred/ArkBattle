@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, account } from "../../../../helpers/battle.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -254,8 +254,8 @@ test("an ally's elite kill resumes S3 around the original tile with one payment 
         payments.map((p) => p.amount),
         [35],
     );
-    assert.equal(second.deployment.dp.balance, state.deployment.dp.balance);
-    assert.equal(second.deployment.slot.used, 1);
+    assert.equal(account(second).dp.balance, account(state).dp.balance);
+    assert.equal(account(second).slot.used, 1);
     assert.equal(card.get(second).dp.stage, 0);
 
     const lost = remove(current, bond, { reason: "SCRIPT" });
@@ -340,7 +340,7 @@ test("returning without Bond or to an unbuildable origin forces defeat without a
             "DEATH",
         );
         assert.equal(card.get(failed).units.length, 0);
-        assert.equal(failed.deployment.dp.balance, state.deployment.dp.balance);
+        assert.equal(account(failed).dp.balance, account(state).dp.balance);
         assert.equal(bond.get(failed), undefined);
     }
 });

@@ -16,7 +16,7 @@ import { cancelForUnit } from "../../../../dist/core/unit/capability/action/inde
 import { unbalance } from "../../../../dist/core/unit/capability/shifting/index.js";
 import { remove, removing, setHook, tick, update } from "../../../../dist/core/unit/index.js";
 import { attribute, vitality } from "../../../helpers/attribute.js";
-import { battle } from "../../../helpers/battle.js";
+import { battle, player } from "../../../helpers/battle.js";
 import { createCardDefinition } from "../../../helpers/deployable.js";
 import { effectInitial } from "../../../helpers/effect.js";
 import { spawnEnemy } from "../../../helpers/enemy.js";
@@ -48,6 +48,7 @@ function ally(overrides = {}, options = {}) {
             vitality: vitality(),
             hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
             occupancy: { slot: "OCCUPANT" },
+            ownership: {},
             deployable: { placement: "ALL", refund: null, retreatRestrictions: [] },
             ...overrides,
         },
@@ -56,7 +57,7 @@ function ally(overrides = {}, options = {}) {
 
 function encounter(input = ally()) {
     const initial = battle([], { initialCards: [input] });
-    const [card] = cards.all(initial);
+    const [card] = cards.all(initial, player(initial));
     const deployed = cards.deploy(initial, request(card.ref));
     const [victim] = card.ref.get(deployed).units;
     assert.ok(victim);
@@ -124,7 +125,7 @@ test("the first card update determines which cooldown survives an early rescue",
 
 test("Death during digestion invalidates only this plant's timer and keeps unrelated locks", () => {
     const initial = battle([], { initialCards: [ally(), ally()] });
-    const [first, second] = cards.all(initial).map(cards.ref);
+    const [first, second] = cards.all(initial, player(initial)).map(cards.ref);
     const one = plant(cards.deploy(initial, request(first)));
     const two = plant(cards.deploy(advanceTo(one.state, 25), request(second)));
     const held = advanceTo(two.state, 75);

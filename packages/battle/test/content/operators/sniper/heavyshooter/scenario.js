@@ -1,3 +1,4 @@
+import { player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import {
     resolve,
@@ -23,7 +24,7 @@ export function configuration(skillIndex, module = null, potential = 1) {
 export function setup(skillIndex, module = null, potential = 1) {
     const parameters = configuration(skillIndex, module, potential);
     const host = deployOperator(pozemka, parameters, [2, 2], { rows: 7, columns: 9, rngState: 1 });
-    const card = cards.all(host.state).find((c) => c.unitDefinition.id === tokenId);
+    const card = cards.all(host.state, player(host.state)).find((c) => c.unitDefinition.id === tokenId);
     return { ...host, machine: card.ref, parameters };
 }
 

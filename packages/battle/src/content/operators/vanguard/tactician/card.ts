@@ -1,15 +1,17 @@
+import type { Deployment } from "../../../../core/battle/deployment/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { at } from "../../../../core/battlefield/occupancy.js";
+import type { Ref } from "../../../../core/common/ref.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
 import { containsTile } from "../../../../core/geometry/range.js";
 import { Hooks } from "../../../../core/hook.js";
-import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
+import { deploymentOf } from "../../../../core/unit/capability/classification/index.js";
 import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
 import { hasRange, resolveRangeTiles } from "../../../../core/unit/capability/range/index.js";
-import { entered, removing, ref, remove, type Unit } from "../../../../core/unit/index.js";
+import { entered, removing, ref, remove } from "../../../../core/unit/index.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
 import { activeOwner, ownerOf, requireActiveOwner, type Owner } from "../../common/summon-owner.js";
 import { reinforcements } from "./owner.js";
@@ -73,12 +75,12 @@ function createCard(
 export function supplyHooks(
     tokenId: string,
     cooldown: number,
-    createUnit: (owner: Owner) => (Unit & Deployable)["definition"],
+    createUnit: (owner: Owner) => card.UnitDefinition,
     site: typeof lowlandSite,
 ) {
-    function findCard(battle: BattleState, owner: Owner) {
+    function findCard(battle: BattleState, deployment: Ref<Deployment>, owner: Owner) {
         return card
-            .all(battle)
+            .all(battle, deployment)
             .find(
                 ({ unitDefinition }) =>
                     unitDefinition.id === tokenId &&
@@ -92,8 +94,13 @@ export function supplyHooks(
             id: "tactician/rally-supply",
             priority: 0,
             invoke(battle, unit) {
+                const deployment = deploymentOf(unit);
+                if (!deployment) {
+                    return { state: battle, value: undefined };
+                }
+
                 const owner = ownerOf(battle, ref(unit));
-                const existing = findCard(battle, owner);
+                const existing = findCard(battle, deployment, owner);
                 if (existing !== undefined) {
                     const empty = card.supply.consume(existing, existing.supply.stock);
 
@@ -106,7 +113,7 @@ export function supplyHooks(
                     };
                 }
 
-                const initialized = card.initialize(battle, {
+                const initialized = card.initialize(battle, deployment, {
                     unitDefinition: createUnit(owner),
                     definition: createCard(owner, cooldown, site),
                 });

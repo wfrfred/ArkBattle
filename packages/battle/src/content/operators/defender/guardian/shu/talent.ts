@@ -1,6 +1,7 @@
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import {
-    initialEffect,
-    type InitialEffect,
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
@@ -8,12 +9,14 @@ import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/common/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {
+    belongsTo,
+    deploymentOf,
     hasProfession,
     hasSideDefinition,
     side,
@@ -48,14 +51,28 @@ type Seasons = NonNullable<Parameters["seasons"]>;
 const sui = alliedGroup("sui");
 const suiRecoveryId = "shu/sui-recovery";
 
-function fourSui(battle: BattleState) {
-    return cards.all(battle).filter(sui).take(4).toArray().length === 4;
+function fourSui(battle: BattleState, deployment: Ref<Deployment>) {
+    return cards.all(battle, deployment).filter(sui).take(4).toArray().length === 4;
 }
 
 function receivesSuiBonus(battle: BattleState, source: Unit) {
-    return effects
-        .forHost(battle, ref(source))
-        .some((effect) => effect.definition.id === suiRecoveryId && effect.lifecycle === "ACTIVE");
+    const deployment = deploymentOf(source);
+    if (deployment === null) {
+        return false;
+    }
+
+    return effects.forHost(battle, ref(source)).some((effect) => {
+        const { state } = effect;
+
+        return (
+            effect.definition.id === suiRecoveryId &&
+            effect.lifecycle === "ACTIVE" &&
+            "parent" in state &&
+            effects
+                .forHost(battle, deployment)
+                .some((roster) => roster.lifecycle === "ACTIVE" && ref(roster) === state.parent)
+        );
+    });
 }
 
 function recipient(card: cards.Card) {
@@ -66,32 +83,39 @@ function recipient(card: cards.Card) {
     );
 }
 
-function roster(seasons: Seasons): effects.Definition<object, null> {
-    const recovery: effects.Definition<PeriodicTimer, Unit & skills.SkillCapability> = {
-        id: suiRecoveryId,
-        group: null,
-        initialize: () => periodic(seasons.intervalTicks),
-        onTick(battle, self) {
-            const { timer, triggered } = advance(self.state, 1);
-            battle = effects.setState(battle, ref(self), timer);
-
-            return triggered
-                ? skills.modify(battle, self.ref.host, seasons.sp, false).state
-                : battle;
-        },
-    };
-
-    function grant(battle: BattleState, self: effects.Effect<object, null>) {
+function roster(seasons: Seasons): effects.Definition<object, Deployment> {
+    function grant(battle: BattleState, self: effects.Effect<object, Deployment>) {
         const id = `@effect/${self.id}/sui`;
         const parent = ref(self);
+        const deployment = self.ref.host;
+        const recovery: effects.Definition<
+            { readonly timer: PeriodicTimer; readonly parent: typeof parent },
+            Unit & skills.SkillCapability
+        > = {
+            id: suiRecoveryId,
+            group: null,
+            initialize: () => ({ timer: periodic(seasons.intervalTicks), parent }),
+            onTick(battle, self) {
+                const { timer, triggered } = advance(self.state.timer, 1);
+                battle = effects.setState(battle, ref(self), { timer, parent });
+
+                return triggered
+                    ? skills.modify(battle, self.ref.host, seasons.sp, false).state
+                    : battle;
+            },
+        };
 
         function attach(battle: BattleState, target: Unit) {
-            if (!hasDeployable(target) || !skills.hasSkill(target)) {
+            if (
+                !belongsTo(target, deployment) ||
+                !hasDeployable(target) ||
+                !skills.hasSkill(target)
+            ) {
                 return battle;
             }
 
             const card = target.deployable.card?.get(battle);
-            if (card === undefined || !recipient(card)) {
+            if (card?.deployment !== deployment || !recipient(card)) {
                 return battle;
             }
 
@@ -105,7 +129,7 @@ function roster(seasons: Seasons): effects.Definition<object, null> {
             }).state;
         }
 
-        battle = setRosterBonus(battle, id, recipient, (key) =>
+        battle = setRosterBonus(battle, deployment, id, recipient, (key) =>
             optional(
                 offense.hasOffense,
                 offense.setAttackContribution({
@@ -133,27 +157,34 @@ function roster(seasons: Seasons): effects.Definition<object, null> {
         group: null,
         initialize: () => ({}),
         onEnable(battle, self) {
-            if (fourSui(battle)) {
+            const deployment = self.ref.host;
+            if (fourSui(battle, deployment)) {
                 return grant(battle, self);
             }
 
             const id = `@effect/${self.id}/count-sui`;
 
-            return deck.setHook(battle, deck.cardAdded, {
+            return deck.setHook(battle, deployment, deck.cardAdded, {
                 id,
                 priority: 0,
-                accepts: (battle, card) => sui(card) && fourSui(battle),
+                accepts: (battle, card) => sui(card) && fourSui(battle, deployment),
                 invoke: (battle) => ({
-                    state: grant(deck.removeHook(battle, deck.cardAdded, id), self),
+                    state: grant(deck.removeHook(battle, deployment, deck.cardAdded, id), self),
                     value: undefined,
                 }),
             });
         },
         onDisable(battle, self) {
+            const deployment = self.ref.host;
             const id = `@effect/${self.id}/sui`;
-            battle = deck.removeHook(battle, deck.cardAdded, `@effect/${self.id}/count-sui`);
+            battle = deck.removeHook(
+                battle,
+                deployment,
+                deck.cardAdded,
+                `@effect/${self.id}/count-sui`,
+            );
             battle = observers.removeHook(battle, observers.entered, id);
-            battle = removeRosterBonus(battle, id, (key) =>
+            battle = removeRosterBonus(battle, deployment, id, (key) =>
                 optional(offense.hasOffense, offense.removeAttackContribution(key)),
             );
 
@@ -161,7 +192,10 @@ function roster(seasons: Seasons): effects.Definition<object, null> {
                 battle = effects.removeMatching(
                     battle,
                     ref(target),
-                    (effect) => effect.definition === recovery,
+                    (effect) =>
+                        effect.definition.id === suiRecoveryId &&
+                        "parent" in effect.state &&
+                        effect.state.parent === ref(self),
                     "ROSTER_ENDED",
                 );
             }
@@ -171,11 +205,11 @@ function roster(seasons: Seasons): effects.Definition<object, null> {
     };
 }
 
-export function createRosterEffects({ seasons }: Parameters): readonly InitialEffect[] {
+export function createRosterEffects({ seasons }: Parameters): readonly InitialDeploymentEffect[] {
     return seasons === null
         ? []
         : [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: roster(seasons),
                   expiration: { type: "INFINITE" },
                   resistable: false,

@@ -7,7 +7,7 @@ import { at } from "../../../../battlefield/occupancy.js";
 import { get as getTile } from "../../../../battlefield/map/map.js";
 import type { State as BattleState } from "../../../state.js";
 import type { Card } from "./card.js";
-import type { Deployment } from "./definition.js";
+import type { DeploymentBehavior } from "./definition.js";
 import { resolveCost } from "./dp/query.js";
 import { allowsSelection, type SelectionContext } from "./restriction.js";
 import { hasSupply, resolveActiveLimit } from "./supply/query.js";
@@ -35,7 +35,7 @@ export function isInHand(battle: BattleState, self: Card): boolean {
     return canSelect(battle, self, "IN_HAND");
 }
 
-export function resolveDeployment(self: Card): Deployment {
+export function resolveDeployment(self: Card): DeploymentBehavior {
     return resolveEntries(self.deploymentContributions)[0]?.value ?? self.definition.deployment;
 }
 
@@ -58,7 +58,10 @@ export function admittedCard(battle: BattleState, request: DeployRequest): Card 
     return self;
 }
 
-export function authorized(battle: BattleState, request: DeployRequest): Deployment | undefined {
+export function authorized(
+    battle: BattleState,
+    request: DeployRequest,
+): DeploymentBehavior | undefined {
     const self = admittedCard(battle, request);
     if (self === undefined) {
         return undefined;
@@ -119,12 +122,12 @@ export function canPlaceUnit(battle: BattleState, request: DeployRequest): boole
 
     if (
         self.supply.stock < quote.stock ||
-        (quote.dp !== null && !canPay(battle.deployment.dp, quote.dp))
+        (quote.dp !== null && !canPay(self.deployment.get(battle)!.dp, quote.dp))
     ) {
         return false;
     }
 
-    const available = remaining(battle);
+    const available = remaining(battle, self.deployment);
     const limit = resolveActiveLimit(self);
     if (
         (available !== null && quote.slots > available) ||

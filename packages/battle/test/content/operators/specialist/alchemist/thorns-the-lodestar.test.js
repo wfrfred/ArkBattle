@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import {
     target,
     placeOperator,
@@ -176,7 +176,7 @@ test("T2 uses the opening walkable lowland runs, with one shared extra speed fro
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
     state = updateTile(updateTile(state, [2, 1], base), [2, 0], { ...base, passability: "NONE" });
-    const [card] = cards.all(state);
+    const [card] = cards.all(state, player(state));
     const host = deployUnit(state, {
         card: card.ref,
         tilePosition: [1, 1],

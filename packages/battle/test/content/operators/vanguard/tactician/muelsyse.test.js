@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { attribute, elemental, vitality } from "../../../../helpers/attribute.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
@@ -45,12 +45,12 @@ function setup(skillIndex, module = null, donor = card(astgenne, ranged)) {
     const p = resolve({ ...profile, skillIndex, module }, tables);
     const initial = battle([], {
         initialCards: [card(muelsyse, p), donor, card(melantha, melee), card(astgenne, ranged)],
-        initialEffects: createRosterEffects(p),
+        rosterEffects: createRosterEffects(p),
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 85 } },
     });
-    const [ownerCard, rangedCard, guardCard, other] = cards.all(initial).map(cards.ref);
+    const [ownerCard, rangedCard, guardCard, other] = cards.all(initial, player(initial)).map(cards.ref);
     const owner = deploy(initial, ownerCard, [2, 1], "RIGHT");
-    const token = cards.all(owner.state).find(item => item.unitDefinition.id === tokenId);
+    const token = cards.all(owner.state, player(owner.state)).find(item => item.unitDefinition.id === tokenId);
     const main = deploy(owner.state, token.ref, center);
     return { initial, state: main.state, main: main.value, owner: owner.value, ownerCard, rangedCard, guardCard, other, p };
 }
@@ -78,7 +78,7 @@ function hit(state, source, target, power, type = "TRUE") {
 test("Rhine's first discount is spent once and Y3 grants SP to the copied Card only", () => {
     let { initial, state, ownerCard, main, owner, rangedCard, other, p } = setup(0, { id: "uniequip_003_mlyss", level: 3 });
     assert.equal(cards.dp.resolveCost(initial, rangedCard.get(initial)), ranged.attributes.cost - 3);
-    assert.equal(state.deployment.dp.balance, 85 - (p.attributes.cost - 3));
+    assert.equal(account(state).dp.balance, 85 - (p.attributes.cost - 3));
     assert.equal(cards.dp.resolveCost(state, rangedCard.get(state)), ranged.attributes.cost - 2);
     assert.equal(cards.dp.resolveCost(state, ownerCard.get(state)), p.attributes.cost - 2);
     state = copy(state, main, rangedCard);
@@ -89,11 +89,40 @@ test("Rhine's first discount is spent once and Y3 grants SP to the copied Card o
     assert.equal(match.value.get(match.state).skill.sp.value, ranged.skill.sp.initial + 10);
 });
 
+test("copy selects only the owner's cards while S3 refreshes adjacent Flows across deployments", () => {
+    const p = resolve({ ...profile, skillIndex: 2 }, tables);
+    const roster = {
+        ...emptyDeployment,
+        dp: { ...emptyDeployment.dp, initial: 85 },
+        initialCards: [card(muelsyse, p), card(astgenne, ranged)],
+        initialEffects: createRosterEffects(p),
+        initialUnits: [],
+    };
+    const initial = battle([], { deployments: [{ ...roster, id: "a" }, { ...roster, id: "b" }] });
+    const [a, b] = initial.deployments.keys();
+    function place(state, deployment, row) {
+        const [ownerCard, donor] = cards.all(state, deployment).map(cards.ref);
+        const owner = deploy(state, ownerCard, [2, row], "RIGHT");
+        const token = cards.all(owner.state, deployment).find(item => item.unitDefinition.id === tokenId);
+        const flow = deploy(owner.state, token.ref, [4, row]);
+        return { state: flow.state, owner: owner.value, donor, flow: flow.value };
+    }
+
+    const left = place(initial, a, 1);
+    const right = place(left.state, b, 2);
+    const opened = chargeAndRequest(right.state, left.flow, 100);
+    assert.equal(cards.canDeploy(opened, request(right.donor, center, "RIGHT")), false);
+    const copied = cards.deploy(opened, request(left.donor, center, "RIGHT"));
+    const injured = hit(copied, null, right.flow, 100);
+    const active = activate(injured, left.owner);
+    assert.equal(right.flow.get(active).vitality.health.hp, right.flow.get(copied).vitality.health.hp);
+});
+
 test("a cooling card supplies its effective panel and direction without consuming deployment resources", () => {
     let { state, main, rangedCard } = setup(0);
     const first = deploy(state, rangedCard, [0, 1], "RIGHT");
     state = retreat(first.state, first.value);
-    state = dp.modify(state, -state.deployment.dp.balance);
+    state = dp.modify(state, player(state), -account(state).dp.balance);
     const bonus = { id: "test/panel", group: null, value: [modifier({ addition: 50 })] };
     state = cards.setHook(state, rangedCard, cards.unitInitHooks, initialChange("test/panel",
         compose(setAttackContribution(bonus), setSpeedContribution(bonus))));
@@ -115,7 +144,7 @@ test("a cooling card supplies its effective panel and direction without consumin
     assert.equal(unit.facing.direction, "LEFT");
     assert.equal(unit.skill.activation, null);
     for (const key of ["supply", "dp", "units"]) assert.deepEqual(rangedCard.get(state)[key], rangedCard.get(opened)[key]);
-    for (const key of ["history", "dp", "slot"]) assert.deepEqual(state.deployment[key], opened.deployment[key]);
+    for (const key of ["history", "dp", "slot"]) assert.deepEqual(account(state)[key], account(opened)[key]);
     const enemy = target(state, [1, 1], { layer: { type: "AIR" }, vitality: vitality(10000, { defense: attribute(1000) }) });
     state = advanceUntil(enemy.state, current => enemy.ref.get(current).vitality.health.hp < 10000, 70);
     near(enemy.ref.get(state).vitality.health.hp, 10000 - (attack + 50) * 0.9);
@@ -143,7 +172,7 @@ test("STOP, expiry and owner activation close the copy window, S1 buffs the pair
     assert.equal(main.get(state).skill.activation, null);
     assert.equal(cards.resolveDeployment(rangedCard.get(state)), cards.standardDeployment);
     state = chargeAndRequest(state, main, 100);
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     const base = resolveAttack(state, main.get(state));
     state = chargeAndRequest(state, owner, 100);
     const start = state.tick;
@@ -154,9 +183,9 @@ test("STOP, expiry and owner activation close the copy window, S1 buffs the pair
     state = skills.modify(state, main, 100, true).state;
     assert.equal(skills.request(state, main.get(state).skill.ref).value, false);
     state = advanceTo(state, start + 36);
-    assert.equal(state.deployment.dp.balance, balance + 1);
+    assert.equal(account(state).dp.balance, balance + 1);
     state = advanceTo(state, start + 451);
-    assert.equal(state.deployment.dp.balance, balance + 13);
+    assert.equal(account(state).dp.balance, balance + 13);
     near(resolveAttack(state, main.get(state)), base);
 });
 

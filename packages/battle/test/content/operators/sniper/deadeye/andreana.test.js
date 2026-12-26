@@ -1,7 +1,7 @@
 // Contract: [Andreana](../../../../../../../docs/content/operators/sniper/deadeye/andreana.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { createCardDefinition } from "../../../../helpers/deployable.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { forHost, remove } from "../../../../../dist/core/effect/index.js";
@@ -28,24 +28,24 @@ test("Abyssal Intuition reaches later hunter cards before deployment and leaves 
     const token = {
         id: "abyssal-token", hooks: Hooks.empty(), side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] }, tags: { groups: ["abyssal"], filters: [] },
-        occupancy: { slot: "OCCUPANT" }, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         action: { speed: attribute(100, 20), interval: attribute(30), engagementAttack: null, definitions: [] },
     };
     const initial = battle([], {
-        initialEffects: createRosterEffects(p),
+        rosterEffects: createRosterEffects(p),
         initialCards: [
             { definition: createCard(p), unitDefinition: create(p) },
             { definition: createCardDefinition(), unitDefinition: token },
         ],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [source, summon] = cards.all(initial);
-    const [intuition] = forHost(initial, null);
+    const [source, summon] = cards.all(initial, player(initial));
+    const [intuition] = forHost(initial, player(initial));
     const sample = (state, card) => cards.queryUnit(state, card.ref, (_, unit) => resolveSpeed(unit));
     near(sample(initial, source), p.attributes.attackSpeed + p.speed);
     assert.equal(sample(initial, summon), 100);
 
-    const added = cards.initialize(initial, {
+    const added = cards.initialize(initial, player(initial), {
         definition: specter.createCard(teammate), unitDefinition: specter.create(teammate),
     });
     const state = cards.add(added.state, added.value);

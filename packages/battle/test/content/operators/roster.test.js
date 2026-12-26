@@ -1,4 +1,5 @@
 // Contract: [content](../../../../../docs/architecture/content.md).
+import { player } from "../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../helpers/tables.js";
@@ -199,8 +200,12 @@ function battle(initialCards) {
     return initialize({
         map: createMap(1, 2, tiles, [], []), moveMultiplier: 1, pushMultiplier: 0.5, rngState: 11,
         schedule: { waves: [], branches: {} }, lifePoints: { balance: 3, temporary: 0 },
-        deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: 30 }, slot: { limit: 9 } },
-        initialCards, initialEffects: [], initialUnits: [],
+        deployments: [{
+            id: "player", costCeiling: 99,
+            dp: { initial: 99, min: 0, max: 99, recoveryInterval: 30 }, slot: { limit: 9 },
+            initialCards, initialEffects: [], initialUnits: [],
+        }],
+        initialEffects: [], initialUnits: [],
     });
 }
 
@@ -212,7 +217,7 @@ test("each supported operator deploys its real card and binds each selected skil
             const selected = card(entry, configuration(entry, skillIndex));
             if (skillIndex !== 0) continue;
             const state = battle([selected]);
-            const [hand] = cards.all(state);
+            const [hand] = cards.all(state, player(state));
             assert.deepEqual(cards.positions(state, hand.ref), entry.positions, entry.id);
             for (const tilePosition of entry.positions) {
                 const deployed = cards.deploy(state, {

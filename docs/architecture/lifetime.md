@@ -18,7 +18,7 @@ B 登记 A 的 Ref 就建立 B → A。一个节点可依赖多个目标，也�
 
 Lifetime 配置提供 `end.prepare`、`end.finalize` 和必填的 `end.dependencyEnd: E | null`。`end(battle, reference, payload)` 从 Ref 的具体 `Config<T, E>` 约束结束输入。首次有效结束请求使用 `ref.get(battle)` 取得 `initial`，并固定当时接受的 `end`。通用调度在回调派发边界恢复实例始终持有的 Config 配对。领域的结束回调取得 `battle`、`ref`、`initial` 和 `end`。需要清理过程产生的新事实时，回调使用 Ref 读取最新版本。
 
-依赖者配置 `dependencyEnd` 来描述自己在任一上游结束时接受的输入；null 表示不允许成为依赖者。Action Execution 因宿主结束接收 `SOURCE_ABSENT` 取消，依附这轮 Action 的 Effect 接收自身配置的 `CANCELLED`。上游结束原因保留在上游业务。Unit、Projectile 可以作为依赖目标，两者当前只接受显式的结束请求。Card 使用 `Config<Card, never>`，登记后可以作为依赖目标，静态类型禁止请求结束它。
+依赖者配置 `dependencyEnd` 来描述自己在任一上游结束时接受的输入；null 表示不允许成为依赖者。Action Execution 因宿主结束接收 `SOURCE_ABSENT` 取消，依附这轮 Action 的 Effect 接收自身配置的 `CANCELLED`。上游结束原因保留在上游业务。Unit、Projectile 可以作为依赖目标，两者当前只接受显式的结束请求。Deployment 和 Card 分别使用 `Config<Deployment, never>` 和 `Config<Card, never>`，登记后可以作为依赖目标，静态类型禁止请求结束两者。
 
 Unit 以 `End` 请求结束。Lifetime 固定 `initial` 与 `End`，Unit 据此为 removing／removed 构造 `Departure`。DEATH 的 killer 来自首次请求。EXIT 表示自然路线出口或内容触发的强制出口，两者均使用 Unit.remove 的同一生命周期；SCRIPT 表示其他脚本清除。注销时从最新 Unit 取 removed 候选与优先级，注销后、派发 removed 前写入 [`UNIT_REMOVED`](event.md)，保留注销前的最终 `Unit`、首次请求的原因和当前 Tick。离场 Hook 的 `Departure.unit` 始终是开始结束时的历史快照。 [死亡归属与击杀响应](resource.md#生命状态通知与离场)
 

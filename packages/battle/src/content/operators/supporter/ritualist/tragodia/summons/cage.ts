@@ -40,6 +40,7 @@ import {
     type Unit,
 } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import type { S3 } from "../parameters.js";
 
 const ownerKey = Symbol("tragodia/cage-owner");
@@ -218,6 +219,7 @@ function definition(owner: Ref<Unit>, { id, attributes, groupTags }: S3["token"]
         id,
         hooks,
         [ownerKey]: owner,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
@@ -263,13 +265,14 @@ export function imprison(
         return refresh && owned(current, owner) ? capture(battle, ref(current)) : battle;
     }
 
+    const source = owner.get(battle);
     const created = initialize(battle, {
         definition: definition(owner, skill.token),
         position: Tile.center(tile),
         initial: { occupancy: { tile, direction: null } },
         hooks: Hooks.empty(),
     });
-    battle = add(created.state, created.value);
+    battle = add(created.state, inheritOwnership(created.value, source));
 
     return capture(battle, ref(created.value));
 }

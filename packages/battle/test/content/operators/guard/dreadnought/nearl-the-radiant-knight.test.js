@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import {
     advanceTo,
@@ -54,6 +54,7 @@ function extraCard(id, profession, groups) {
             profession: { ...profession, extra: [] },
             tags: { groups, filters: [] },
             occupancy: { slot: "OCCUPANT" },
+            ownership: {},
             deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         },
     };
@@ -68,7 +69,7 @@ function roster(p) {
             extraCard("other", { base: "GUARD", sub: "DREADNOUGHT" }, []),
         ],
     });
-    const [knight, token, actor, other] = cards.all(state).map(cards.ref);
+    const [knight, token, actor, other] = cards.all(state, player(state)).map(cards.ref);
     return { state, knight, token, actor, other };
 }
 function deploy(state, card, tilePosition) {
@@ -87,8 +88,8 @@ test("S2 ignores slots and intervening tokens, snapshots the combo through early
     const summoned = deploy(retreat(first.state, first.value), token, [0, 0]);
     const enemy = target(summoned.state, [2, 1], { vitality: vitality(50000) });
     const self = deploy(enemy.state, actor, [1, 1]);
-    assert.equal(self.state.deployment.slot.used, 1);
-    assert.equal(self.state.deployment.dp.balance, enemy.state.deployment.dp.balance - p.attributes.cost);
+    assert.equal(account(self.state).slot.used, 1);
+    assert.equal(account(self.state).dp.balance, account(enemy.state).dp.balance - p.attributes.cost);
     assert.equal(hits(self.state, enemy.ref).length, 2);
     near(hits(self.state, enemy.ref)[0].amount, p.attributes.attack * 2.6);
     const stuns = effects
@@ -139,7 +140,7 @@ test("S2 consumes only successful blocks, preserves death and applies the penalt
         parameters: parameters(9000, "TRUE"),
     });
     assert.equal(killed.value.killed, true);
-    assert.equal(killed.state.deployment.dp.balance, state.deployment.dp.balance);
+    assert.equal(account(killed.state).dp.balance, account(state).dp.balance);
     const cooldown = p.attributes.redeployTime * 30;
     assert.equal(card.get(killed.state).supply.cooldown, cooldown * 1.25);
     assert.equal(cards.supply.resolveCooldown(card.get(killed.state)), cooldown);
@@ -154,7 +155,7 @@ test("S2 timeout returns deployment points and recycles the card with the non-co
     const { state, ref, card } = deployOperator(nearl, p, [1, 1]);
     const ended = advanceUntil(state, (s) => ref.get(s) === undefined, 820);
     assert.equal(ended.events.find((e) => e.type === "UNIT_REMOVED").reason, "RETREAT");
-    assert.equal(ended.deployment.dp.balance, state.deployment.dp.balance + Math.floor(p.attributes.cost / 2));
+    assert.equal(account(ended).dp.balance, account(state).dp.balance + Math.floor(p.attributes.cost / 2));
     assert.equal(card.get(ended).supply.cooldown, p.attributes.redeployTime * 30 * 1.25);
 });
 

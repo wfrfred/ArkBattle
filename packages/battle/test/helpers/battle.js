@@ -1,6 +1,6 @@
-import { initialize, initialCard, initialUnit, initialEffect } from "../../dist/core/battle/index.js";
+import assert from "node:assert/strict";
+import { initialize, initialCard, initialUnit, initialEffect, initialDeploymentEffect } from "../../dist/core/battle/index.js";
 import { createBattleState as createState } from "../../dist/core/battle/state.js";
-import { initialize as initializeDeployment } from "../../dist/core/battle/deployment/index.js";
 import { create as createMap } from "../../dist/core/battlefield/map/map.js";
 import { create as createTile } from "../../dist/core/battlefield/map/tile.js";
 import { Tiles } from "../../dist/core/battlefield/map/tiles.js";
@@ -14,11 +14,22 @@ export const emptyDeployment = {
 };
 
 export function createBattleState(battlefield) {
-    return createState(battlefield, initializeDeployment(emptyDeployment));
+    return createState(battlefield);
+}
+
+export function player(state) {
+    assert.equal(state.deployments.size, 1, "expected a single deployment");
+    const [ref] = state.deployments.keys();
+    return ref;
+}
+
+export function account(state) {
+    return player(state).get(state);
 }
 
 export function battle(initialUnits = [], {
-    rows = 3, columns = 8, siteCondition = null, initialCards = [], initialEffects = [], ...options
+    rows = 3, columns = 8, siteCondition = null, initialCards = [], initialEffects = [],
+    deployment = emptyDeployment, rosterEffects = [], ...options
 } = {}) {
     const definition = {
         terrain: normal.create({}),
@@ -44,8 +55,13 @@ export function battle(initialUnits = [], {
         schedule: { waves: [], branches: {} },
         moveMultiplier: 1,
         pushMultiplier: 0.5,
-        deployment: emptyDeployment,
-        initialCards: initialCards.map(initialCard),
+        deployments: [{
+            id: "player",
+            ...deployment,
+            initialCards: initialCards.map(initialCard),
+            initialEffects: rosterEffects.map(initialDeploymentEffect),
+            initialUnits: [],
+        }],
         rngState: 7,
         ...options,
     });

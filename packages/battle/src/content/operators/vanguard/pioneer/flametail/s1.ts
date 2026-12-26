@@ -1,10 +1,10 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import * as decrease from "../../../../../core/battle/resource/hp/decrease.js";
 import * as effects from "../../../../../core/effect/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, removeHook, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { recoverDp } from "../../dp.js";
 import type { Parameters } from "./parameters.js";
 import type { Flametail } from "./unit.js";
 
@@ -66,7 +66,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
             onStart(battle, host) {
-                battle = dp.modify(battle, skill.dp);
+                battle = recoverDp(battle, host, skill.dp);
 
                 return effects.install(battle, host, dodgeOnce, {
                     source: host,

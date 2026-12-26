@@ -25,6 +25,7 @@ import {
     removeAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { inheritOwnership } from "../../../common/summon-owner.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
 import { normal as normalSite } from "../../../../terrain/condition.js";
@@ -173,7 +174,7 @@ export function createS2(
                     paper: ref(created.value),
                 });
 
-                return add(battle, created.value);
+                return add(battle, inheritOwnership(created.value, host.get(battle)));
             },
             onEnd(battle, host, self) {
                 battle = update(battle, host, removeAttackContribution(id));

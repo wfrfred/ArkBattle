@@ -14,8 +14,14 @@ export const sandboxOptions = {
     groupId: "enemy_1041_lazerd",
 };
 
+export function player(state) {
+    const account = state.deployments.keys().find(ref => ref.id === "player");
+    assert.ok(account);
+    return account;
+}
+
 export function deploymentTiles(state, id) {
-    const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+    const card = cards.all(state, player(state)).find((entry) => entry.unitDefinition.id === id);
     assert.ok(card, `missing card ${id}`);
     const tiles = cards.positions(state, cards.ref(card));
     assert.ok(tiles.length, `no legal deployment for ${id}`);

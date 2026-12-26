@@ -51,7 +51,7 @@ function requireEmpty(value: unknown, name: string): void {
 
 function options(
     value: unknown,
-): Pick<BattleInput, "deployment" | "lifePoints" | "moveMultiplier" | "pushMultiplier"> {
+): Pick<BattleInput, "deployments" | "lifePoints" | "moveMultiplier" | "pushMultiplier"> {
     const source = record(value, "level options");
     const { initialCost, maxCost, costIncreaseTime, characterLimit, maxLifePoint, moveMultiplier } =
         source;
@@ -76,16 +76,22 @@ function options(
     requireEmpty(source.configBlackBoard, "level options blackboard");
 
     return {
-        deployment: {
-            costCeiling: 99,
-            dp: {
-                initial: initialCost,
-                min: 0,
-                max: maxCost,
-                recoveryInterval: secondsToTicks(costIncreaseTime),
+        deployments: [
+            {
+                id: "player",
+                initialCards: [],
+                initialEffects: [],
+                initialUnits: [],
+                costCeiling: 99,
+                dp: {
+                    initial: initialCost,
+                    min: 0,
+                    max: maxCost,
+                    recoveryInterval: secondsToTicks(costIncreaseTime),
+                },
+                slot: { limit: characterLimit },
             },
-            slot: { limit: characterLimit },
-        },
+        ],
         lifePoints: { balance: maxLifePoint, temporary: 0 },
         moveMultiplier: 1,
         pushMultiplier: moveMultiplier,
@@ -169,7 +175,7 @@ export function createField(
         }
     }
 
-    return { ...rules, map, initialCards: [], initialUnits, initialEffects };
+    return { ...rules, map, initialUnits, initialEffects };
 }
 
 export function createLevel(

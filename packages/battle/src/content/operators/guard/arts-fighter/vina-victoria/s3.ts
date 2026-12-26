@@ -20,6 +20,7 @@ import {
     update,
     type Unit,
 } from "../../../../../core/unit/index.js";
+import { inheritOwnership } from "../../../common/summon-owner.js";
 import { create, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { hatred, retainPrimary } from "../../../../common/targeting.js";
@@ -157,10 +158,11 @@ export function createS3(skill: Skill, normalAttackId: string, area: Parameters[
                         break;
                     }
 
+                    const summon = inheritOwnership(created.value, source);
                     battle = skills.setActivationState(battle, activation, {
-                        summons: [...active.state.summons, ref(created.value)],
+                        summons: [...active.state.summons, ref(summon)],
                     });
-                    battle = add(battle, created.value);
+                    battle = add(battle, summon);
                 }
 
                 return battle;

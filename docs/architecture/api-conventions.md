@@ -149,7 +149,9 @@ export type BarrierDefinition = Definition<BarrierState, DamageReceivingHost>;
 
 调用者先确定具体构造分支，不单独维护联合 Definition 校验层。Unit Initial 由 Catalog 推导：所选能力要求的输入必填，额外的已知能力输入允许提供并忽略，未知键由普通对象类型检查。精确构造约束见 [Capability](capability.md#初始化与装配)。
 
-`Battle.Input` 使用非泛型的 `InitialCard`、`InitialEffect`、`InitialUnit` 只读数组。在开场集合中储存尚未构造的异构输入前，调用者分别用 `Battle.initialCard`、`Battle.initialEffect`、`Battle.initialUnit` 传入具备准确配对的创建参数。这三个入口只在类型层面标记已校验的擦除输入，不构造实例、不运行 Definition 程序也不改写输入；Battle 初始化在内部恢复必要类型并按数组次序调用领域构造与登记入口。不要求 Content 使用断言或以泛型元组描述整个集合。
+`Battle.Input` 顶层用 `initialEffect` 配对无宿主的 `InitialEffect`，每个 `DeploymentInput` 用 `initialCard` 和 `initialDeploymentEffect` 配对 `InitialCard` 和以账户为宿主的 `InitialDeploymentEffect`。两处的 `initialUnit<D>` 均校验能力初值并保留 `definition: D`，账户预置必须声明 `ownership`。这些入口只校验类型，实例由 Battle 按[开场顺序](ARCHITECTURE.md)构造。
+
+账户操作统一把 `deployment: Ref<Deployment>` 放在 `battle` 后。单卡操作沿用 Card 或其 Ref，从 `card.deployment` 取得账户。`card.definition.deployment` 的类型为 `DeploymentBehavior`。
 
 ### 持久化集合
 

@@ -9,7 +9,7 @@ import { Tiles } from "../../../../../dist/core/battlefield/map/tiles.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
 import { shifter } from "../../../../../dist/core/unit/capability/shifting/index.js";
 import { update } from "../../../../../dist/core/unit/index.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { advanceTo, near, target } from "../../../../helpers/scenario.js";
 import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { deploy, loss, movable, setup, x, y } from "./scenario.js";
@@ -59,16 +59,16 @@ test("PUS-X needs full DP up front and returns half of the current deployment on
         initialCards: [{ definition, unitDefinition }],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 19 } },
     });
-    const [card] = cards.all(initial);
+    const [card] = cards.all(initial, player(initial));
     assert.deepEqual(cards.positions(initial, card.ref), []);
-    const ready = dp.modify(initial, 1);
-    assert.equal(deploy(ready, card.ref, [0, 0]).state.deployment.dp.balance, 0);
-    assert.equal(deploy(ready, card.ref, [1, 0]).state.deployment.dp.balance, 10);
-    assert.equal(h.state.deployment.dp.balance, 89);
+    const ready = dp.modify(initial, player(initial), 1);
+    assert.equal(account(deploy(ready, card.ref, [0, 0]).state).dp.balance, 0);
+    assert.equal(account(deploy(ready, card.ref, [1, 0]).state).dp.balance, 10);
+    assert.equal(account(h.state).dp.balance, 89);
     const back = retreat(h.state, h.ref);
     const next = advanceTo(back, h.card.get(back).supply.cooldown);
     assert.equal(
-        next.deployment.dp.balance - deploy(next, h.card, [1, 1]).state.deployment.dp.balance,
+        account(next).dp.balance - account(deploy(next, h.card, [1, 1]).state).dp.balance,
         15,
     );
 });

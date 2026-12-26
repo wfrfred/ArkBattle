@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
+import { recoverDp } from "../../dp.js";
 import { createRangedAttack } from "./attack.js";
 import type { Skill } from "./parameters.js";
 import { createSupport } from "./support.js";
@@ -33,7 +33,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>) {
 
         battle = skills.setActivationState(battle, ref(active), { next: next + skill.interval });
 
-        return dp.modify(battle, skill.dp);
+        return recoverDp(battle, active.ref.host, skill.dp);
     }
 
     const definition: skills.Definition<object, Income, Muelsyse> = {

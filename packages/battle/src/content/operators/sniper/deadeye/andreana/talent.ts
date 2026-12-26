@@ -1,4 +1,8 @@
-import { initialEffect, type InitialEffect } from "../../../../../core/battle/index.js";
+import {
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
+} from "../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Definition } from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
@@ -6,7 +10,7 @@ import { optional } from "../../../../../core/unit/index.js";
 import { alliedGroup, removeRosterBonus, setRosterBonus } from "../../../common/roster.js";
 import type { Parameters } from "./parameters.js";
 
-function abyssalSpeed(speed: number): Definition<object, null> {
+function abyssalSpeed(speed: number): Definition<object, Deployment> {
     const id = "andreana/abyssal-intuition";
     const abyssal = alliedGroup("abyssal");
 
@@ -17,7 +21,7 @@ function abyssalSpeed(speed: number): Definition<object, null> {
         onEnable(battle, self) {
             const registration = `@effect/${self.id}/intuition`;
 
-            return setRosterBonus(battle, registration, abyssal, (key) =>
+            return setRosterBonus(battle, self.ref.host, registration, abyssal, (key) =>
                 optional(
                     actions.hasAction,
                     actions.setSpeedContribution({
@@ -31,18 +35,18 @@ function abyssalSpeed(speed: number): Definition<object, null> {
         onDisable(battle, self) {
             const registration = `@effect/${self.id}/intuition`;
 
-            return removeRosterBonus(battle, registration, (key) =>
+            return removeRosterBonus(battle, self.ref.host, registration, (key) =>
                 optional(actions.hasAction, actions.removeSpeedContribution(key)),
             );
         },
     };
 }
 
-export function createRosterEffects(parameters: Parameters): readonly InitialEffect[] {
+export function createRosterEffects(parameters: Parameters): readonly InitialDeploymentEffect[] {
     return parameters.speed === 0
         ? []
         : [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: abyssalSpeed(parameters.speed),
                   resistable: false,
                   durable: false,

@@ -1,3 +1,5 @@
+import type { Ref } from "../../../common/ref.js";
+import { replace, type Deployment } from "../deployment.js";
 import {
     assertFiniteNumber,
     assertNonnegativeNumber,
@@ -51,9 +53,11 @@ export function initialize(definition: Definition): State {
 
 export function setMinContribution(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     entry: Contribution<Modifier>,
 ): BattleState {
-    const { dp } = battle.deployment;
+    const account = deployment.get(battle)!;
+    const { dp } = account;
     const next = replaceIn(dp, ["min"], entries.set(dp.min, entry));
     if (next === dp) {
         return battle;
@@ -61,15 +65,19 @@ export function setMinContribution(
 
     const min = resolveMin(next);
 
-    return replaceIn(
+    return replace(
         battle,
-        ["deployment", "dp"],
-        next.balance < min ? replaceIn(next, ["balance"], min) : next,
+        replaceIn(account, ["dp"], next.balance < min ? replaceIn(next, ["balance"], min) : next),
     );
 }
 
-export function removeMinContribution(battle: BattleState, id: string): BattleState {
-    const { dp } = battle.deployment;
+export function removeMinContribution(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    id: string,
+): BattleState {
+    const account = deployment.get(battle)!;
+    const { dp } = account;
     const next = replaceIn(dp, ["min"], entries.remove(dp.min, id));
     if (next === dp) {
         return battle;
@@ -77,58 +85,68 @@ export function removeMinContribution(battle: BattleState, id: string): BattleSt
 
     const min = resolveMin(next);
 
-    return replaceIn(
+    return replace(
         battle,
-        ["deployment", "dp"],
-        next.balance < min ? replaceIn(next, ["balance"], min) : next,
+        replaceIn(account, ["dp"], next.balance < min ? replaceIn(next, ["balance"], min) : next),
     );
 }
 
 export function setMaxContribution(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     entry: Contribution<Modifier>,
     clamp: boolean,
 ): BattleState {
-    const { dp } = battle.deployment;
+    const account = deployment.get(battle)!;
+    const { dp } = account;
     const next = replaceIn(dp, ["max"], entries.set(dp.max, entry));
     if (!clamp) {
-        return replaceIn(battle, ["deployment", "dp"], next);
+        return replace(battle, replaceIn(account, ["dp"], next));
     }
 
     const max = resolveMax(next);
 
-    return replaceIn(
+    return replace(
         battle,
-        ["deployment", "dp"],
-        next.balance > max ? replaceIn(next, ["balance"], max) : next,
+        replaceIn(account, ["dp"], next.balance > max ? replaceIn(next, ["balance"], max) : next),
     );
 }
 
-export function removeMaxContribution(battle: BattleState, id: string): BattleState {
-    const { dp } = battle.deployment;
+export function removeMaxContribution(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    id: string,
+): BattleState {
+    const account = deployment.get(battle)!;
+    const { dp } = account;
 
-    return replaceIn(battle, ["deployment", "dp", "max"], entries.remove(dp.max, id));
+    return replace(battle, replaceIn(account, ["dp", "max"], entries.remove(dp.max, id)));
 }
 
 export function setRecoverySpeedContribution(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     entry: Contribution<Modifier>,
 ): BattleState {
-    const { dp } = battle.deployment;
+    const account = deployment.get(battle)!;
+    const { dp } = account;
 
-    return replaceIn(
+    return replace(
         battle,
-        ["deployment", "dp", "recoverySpeed"],
-        entries.set(dp.recoverySpeed, entry),
+        replaceIn(account, ["dp", "recoverySpeed"], entries.set(dp.recoverySpeed, entry)),
     );
 }
 
-export function removeRecoverySpeedContribution(battle: BattleState, id: string): BattleState {
-    const { dp } = battle.deployment;
+export function removeRecoverySpeedContribution(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    id: string,
+): BattleState {
+    const account = deployment.get(battle)!;
+    const { dp } = account;
 
-    return replaceIn(
+    return replace(
         battle,
-        ["deployment", "dp", "recoverySpeed"],
-        entries.remove(dp.recoverySpeed, id),
+        replaceIn(account, ["dp", "recoverySpeed"], entries.remove(dp.recoverySpeed, id)),
     );
 }

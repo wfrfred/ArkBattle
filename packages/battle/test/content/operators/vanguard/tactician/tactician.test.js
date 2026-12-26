@@ -1,4 +1,5 @@
 // Contract: [战术家](../../../../../../../docs/content/operators/vanguard/tactician/README.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -24,12 +25,12 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
         assert.equal(cards.canDeploy(state, denied), false);
         assert.equal(cards.deploy(state, denied), state);
     }
-    const dp = state.deployment.dp.balance;
+    const dp = account(state).dp.balance;
     const placed = deploy(state, tokenCard, [3, 1]);
     const car = placed.value;
     state = placed.state;
-    assert.equal(state.deployment.dp.balance, dp);
-    assert.equal(slot.remaining(state), 0);
+    assert.equal(account(state).dp.balance, dp);
+    assert.equal(slot.remaining(state, player(state)), 0);
     assert.equal(tokenCard.get(state).supply.stock, 0);
 
     state = damage(state, { attackHit: null, source: null, target: car, parameters: parameters(100000, "TRUE") }).state;
@@ -95,7 +96,7 @@ test("TAC-X reduces only incoming damage from the reinforcement's own blockee", 
         module: { id: "uniequip_002_vigil", level: 1 },
     }, tables);
     const owner = deployOperator(vigil, config, [2, 1]);
-    const card = cards.all(owner.state).find(card => card.unitDefinition.id === tokenId);
+    const card = cards.all(owner.state, player(owner.state)).find(card => card.unitDefinition.id === tokenId);
     const wolf = deploy(owner.state, card.ref, [3, 1]);
     const enemy = target(wolf.state, [3.5, 1], { blockable: { volume: 1, restrictions: [] } });
     const loss = state => damage(state, {

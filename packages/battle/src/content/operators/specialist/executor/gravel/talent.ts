@@ -6,6 +6,7 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
+    deploymentOf,
     side,
     hasTagsDefinition,
 } from "../../../../../core/unit/capability/classification/index.js";
@@ -80,8 +81,13 @@ function kazimierz(card: cards.Card): boolean {
     return hasTagsDefinition(definition) && definition.tags.groups.includes("kazimierz");
 }
 
-function shortenRedeployment(battle: BattleState, ticks: number): BattleState {
-    for (const card of cards.all(battle)) {
+function shortenRedeployment(battle: BattleState, self: units.Unit, ticks: number): BattleState {
+    const deployment = deploymentOf(self);
+    if (deployment === null) {
+        return battle;
+    }
+
+    for (const card of cards.all(battle, deployment)) {
         if (
             card.policy === "UNIQUE" &&
             card.units.length === 0 &&
@@ -124,7 +130,10 @@ export function hooks(parameters: Parameters): Hooks {
         hooks = hooks.set(units.entered, {
             id: "gravel/vassal",
             priority: 0,
-            invoke: (battle) => ({ state: shortenRedeployment(battle, ticks), value: undefined }),
+            invoke: (battle, self) => ({
+                state: shortenRedeployment(battle, self, ticks),
+                value: undefined,
+            }),
         });
     }
 

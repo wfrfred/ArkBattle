@@ -1,6 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import * as deck from "../../../../../core/battle/deployment/deck/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { isOperator, profession } from "../../../common/roster.js";
 import type { Eye } from "./summons/eye.js";
@@ -56,31 +57,36 @@ export function preferred(card: cards.Card) {
     return base === "GUARD" || base === "SNIPER" || base === "CASTER";
 }
 
-export function listed(battle: BattleState) {
+export function listed(battle: BattleState, deployment: Ref<Deployment>) {
     return deck
-        .ordered(battle)
+        .ordered(battle, deployment)
         .filter(isOperator)
         .filter((card) => cards.isListed(battle, card));
 }
 
 export function left(battle: BattleState, eye: Ref<Eye>) {
-    const order = battle.deployment.deck.order;
-    const index = cards.isListed(battle, eye.get(battle)!) ? order.indexOf(eye) : -1;
+    const anchor = eye.get(battle)!;
+    const order = anchor.deployment.get(battle)!.deck.order;
+    const index = cards.isListed(battle, anchor) ? order.indexOf(eye) : -1;
 
-    return listed(battle).filter((card) => order.indexOf(cards.ref(card)) < index);
+    return listed(battle, anchor.deployment).filter(
+        (card) => order.indexOf(cards.ref(card)) < index,
+    );
 }
 
 export function neighbor(battle: BattleState, eye: Ref<Eye>) {
-    if (!cards.isListed(battle, eye.get(battle)!)) {
+    const anchor = eye.get(battle)!;
+    if (!cards.isListed(battle, anchor)) {
         return;
     }
 
-    const order = battle.deployment.deck.order;
+    const { deployment } = anchor;
+    const order = deployment.get(battle)!.deck.order;
     const index = order.indexOf(eye);
     let fallback: cards.Card | undefined;
     let right: cards.Card | undefined;
 
-    for (const card of listed(battle)) {
+    for (const card of listed(battle, deployment)) {
         if (order.indexOf(cards.ref(card)) < index) {
             fallback = card;
         } else if (preferred(card)) {

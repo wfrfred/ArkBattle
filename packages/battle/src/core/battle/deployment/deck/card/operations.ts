@@ -1,3 +1,5 @@
+import { replace as replaceDeployment } from "../../deployment.js";
+import { setOwnership } from "../../../../unit/capability/classification/ownership.js";
 import type { Ref } from "../../../../common/ref.js";
 import { replaceIn } from "../../../../common/object.js";
 import type { State as BattleState, Result } from "../../../state.js";
@@ -12,7 +14,7 @@ import { Tile } from "../../../../geometry/coordinate.js";
 import { Hooks } from "../../../../hook.js";
 import { replace } from "../operations.js";
 import type { Card } from "./card.js";
-import type { Deployment } from "./definition.js";
+import type { DeploymentBehavior } from "./definition.js";
 import { resolveBaseCost, resolveCost, resolveIncrease } from "./dp/query.js";
 import { consume, enqueue, recharge, setCooldown } from "./supply/operations.js";
 import { isReady, resolveCooldown } from "./supply/query.js";
@@ -50,12 +52,12 @@ export function draw(battle: BattleState, reference: Ref<Card>, count: number): 
 }
 
 /** Base for manual behaviors that supply their own availability and quote. */
-export const unitDeployment: Deployment = {
+export const unitDeployment: DeploymentBehavior = {
     canDeploy: canPlaceUnit,
     deploy: (battle, request) => placeUnit(battle, request).state,
 };
 
-export const standardDeployment: Deployment = {
+export const standardDeployment: DeploymentBehavior = {
     canDeploy: (battle, request) =>
         isReady(request.card.get(battle)!) && canPlaceUnit(battle, request),
     deploy: unitDeployment.deploy,
@@ -78,7 +80,7 @@ export function redeployUnit(
 function checkedPlacement(
     battle: BattleState,
     request: DeployRequest,
-    canPlace: Deployment["canDeploy"],
+    canPlace: DeploymentBehavior["canDeploy"],
 ): Result<Ref<Unit & Deployable> | null> {
     if (admittedCard(battle, request) === undefined || !canPlace(battle, request)) {
         return { state: battle, value: null };
@@ -95,10 +97,10 @@ function placeUnit(battle: BattleState, request: DeployRequest): Result<Ref<Unit
     const baseCost = resolveBaseCost(self);
     const quote = request.quote ?? defaultQuote(self, cost);
     if (quote.dp !== null) {
-        battle = dp.pay(battle, quote.dp).state;
+        battle = dp.pay(battle, self.deployment, quote.dp).state;
     }
 
-    battle = slot.occupy(battle, quote.slots);
+    battle = slot.occupy(battle, self.deployment, quote.slots);
     battle = draw(battle, request.card, quote.stock);
     const prepared = dispatchBeforeDeploy(battle, request, {
         definition: self.unitDefinition,
@@ -135,7 +137,7 @@ function placeUnit(battle: BattleState, request: DeployRequest): Result<Ref<Unit
             },
         }),
     });
-    const unit = setDeployment(initialized.value, {
+    const unit = setDeployment(setOwnership(initialized.value, self.deployment), {
         card: request.card,
         cost,
         baseCost,
@@ -145,11 +147,9 @@ function placeUnit(battle: BattleState, request: DeployRequest): Result<Ref<Unit
     battle = initialized.state;
     const latestCard = request.card.get(battle)!;
     battle = replace(battle, replaceIn(latestCard, ["units"], [...latestCard.units, reference]));
-    battle = replaceIn(
-        battle,
-        ["deployment", "history"],
-        [...battle.deployment.history, { card: request.card, unit: reference }],
-    );
+    const account = self.deployment.get(battle)!;
+    const history = [...account.history, { card, unit: reference }];
+    battle = replaceDeployment(battle, replaceIn(account, ["history"], history));
     battle = registerUnit(battle, unit, snapshot);
     battle = enter(battle, reference);
 

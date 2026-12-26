@@ -252,11 +252,17 @@ export function createS2(skill: Skill, normal: string) {
                     return battle;
                 }
 
-                const eye = cards.ref(findEye(battle, host)!);
+                const anchor = findEye(battle, host);
+                if (!anchor) {
+                    return battle;
+                }
+
+                const eye = cards.ref(anchor);
                 const target = neighbor(battle, eye);
                 if (target) {
                     battle = sort(
                         changePrice(battle, eye, cards.ref(target), { discount: skill.discount }),
+                        anchor.deployment,
                     );
                 }
                 for (const card of left(battle, eye)) {

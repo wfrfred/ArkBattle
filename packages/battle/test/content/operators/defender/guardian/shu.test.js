@@ -257,24 +257,30 @@ test("Four Sui cards grant ATK and periodic SP off field, while Shu Y3 counts li
             unitDefinition: { ...baseUnit(id, { base, sub }, p), hooks: Hooks.empty() },
         };
     }
-    const three = battle([], {
+    const squad = {
+        ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 },
         initialCards: [
             { definition: shu.createCard(p), unitDefinition: shu.create(p) },
             { definition: saria.createCard(ally), unitDefinition: saria.create(ally) },
             member("guard", "GUARD", "FIGHTER"), member("caster", "CASTER", "CORE_CASTER"),
         ],
-        initialEffects: shu.createRosterEffects(p),
-        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
-    });
-    const [actor, teammate, guard, caster] = cards.all(three);
+        initialEffects: shu.createRosterEffects(p), initialUnits: [],
+    };
+    const three = battle([], { deployments: [{ ...squad, id: "a" }, { ...squad, id: "b" }] });
+    const [a, b] = three.deployments.keys();
+    const [actor, teammate, guard, caster] = cards.all(three, a);
+    const [otherShu, otherTeammate] = cards.all(three, b);
     near(cards.queryUnit(three, actor.ref, resolveAttack), p.attributes.attack);
-    const fourth = cards.initialize(three, member("defender", "DEFENDER", "PROTECTOR"));
+    const fourth = cards.initialize(three, a, member("defender", "DEFENDER", "PROTECTOR"));
     const defender = fourth.value;
     const initial = cards.add(fourth.state, defender);
     const place = (state, card, col) => deployUnit(state, {
         card: card.ref, tilePosition: [col, 1], direction: "RIGHT", quote: null,
     });
     near(cards.queryUnit(initial, actor.ref, resolveAttack), p.attributes.attack * 1.16);
+    near(cards.queryUnit(initial, otherShu.ref, resolveAttack), p.attributes.attack);
+    const other = place(initial, otherTeammate, 0);
+    assert.equal(other.value.get(advanceTo(other.state, 120)).skill.sp.value, 4);
     const placed = place(initial, teammate, 1);
     const unit = placed.value;
     const maxHp = state => resolveMaxHp(unit.get(state).definition.vitality, unit.get(state).vitality);

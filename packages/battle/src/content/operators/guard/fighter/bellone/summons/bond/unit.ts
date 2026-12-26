@@ -12,6 +12,7 @@ import {
 } from "../../../../../../../core/effects/abnormal/index.js";
 import { invincible } from "../../../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../../../core/hook.js";
+import { setOwnership } from "../../../../../../../core/unit/capability/classification/index.js";
 import * as units from "../../../../../../../core/unit/index.js";
 import { hasTargetable } from "../../../../../../../core/unit/capability/targetable/capability.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
@@ -28,6 +29,7 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
         id: tokenId,
         owner,
         first: journey.first,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         targetable: capabilities.targetable("DEVICE", "CREATION_ORDER", attributes.taunt),
@@ -80,5 +82,7 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
         hooks: Hooks.empty(),
     });
 
-    return { state: units.add(created.state, created.value), value: ref(created.value) };
+    const bond = setOwnership(created.value, owner.get(created.state)!.deployment);
+
+    return { state: units.add(created.state, bond), value: ref(bond) };
 }

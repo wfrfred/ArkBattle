@@ -19,6 +19,7 @@ import {
     update,
     type Unit,
 } from "../../../../../core/unit/index.js";
+import { inheritOwnership } from "../../../common/summon-owner.js";
 import {
     createPrepared,
     faceTarget,
@@ -130,7 +131,7 @@ export function createS3(parameters: Extract<Parameters["skill"], { type: "S3" }
                 }
 
                 const created = initialize(battle, {
-                    definition: sun.create(sword, host, hasCombo(battle, null)),
+                    definition: sun.create(sword, host, hasCombo(battle, owner, "CURRENT")),
                     position: Tile.center(tile),
                     hooks: Hooks.empty(),
                     initial: { occupancy: { tile, direction: owner.occupancy.direction } },
@@ -141,7 +142,7 @@ export function createS3(parameters: Extract<Parameters["skill"], { type: "S3" }
                     sword: ref(created.value),
                 });
 
-                return add(battle, created.value);
+                return add(battle, inheritOwnership(created.value, owner));
             },
             onEnd(battle, host) {
                 const owner = host.get(battle)!;

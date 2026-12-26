@@ -7,7 +7,12 @@ import { secondsToTicks } from "../../../../../../core/tick.js";
 import { hasDeployable } from "../../../../../../core/unit/capability/deployable/index.js";
 import { entered, ref, removing } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import type { TypewriterProgram } from "../unit.js";
 import { create } from "./unit.js";
@@ -94,9 +99,14 @@ export function supply(parameters: Parameters, program: TypewriterProgram) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null) {
+                return { state: battle, value: undefined };
+            }
+
             if (
                 cards
-                    .all(battle)
+                    .all(battle, deployment)
                     .some(
                         ({ unitDefinition: d }) =>
                             d.id === tokenId &&
@@ -108,7 +118,7 @@ export function supply(parameters: Parameters, program: TypewriterProgram) {
             }
 
             const unit = create(owner, typewriter, program);
-            const result = cards.initialize(battle, {
+            const result = cards.initialize(battle, deployment, {
                 definition: card(owner, parameters),
                 unitDefinition: { ...unit, hooks: unit.hooks.merge(recycling) },
             });

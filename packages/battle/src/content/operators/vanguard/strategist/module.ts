@@ -1,14 +1,21 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { cardForUnit } from "../../../../core/battle/deployment/index.js";
+import { cardForUnit, type Deployment } from "../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../core/battle/deployment/deck/card/index.js";
 import * as deck from "../../../../core/battle/deployment/deck/index.js";
+import type { Ref } from "../../../../core/common/ref.js";
 import { Hooks } from "../../../../core/hook.js";
+import { deploymentOf } from "../../../../core/unit/capability/classification/index.js";
 import { entered, ref } from "../../../../core/unit/index.js";
 import { isOperator } from "../../common/roster.js";
 
-function discountLeftmost(battle: BattleState, adjustment: number, id: string) {
+function discountLeftmost(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    adjustment: number,
+    id: string,
+) {
     const target = deck
-        .ordered(battle)
+        .ordered(battle, deployment)
         .filter(isOperator)
         .find(
             (card) =>
@@ -47,18 +54,26 @@ export function firstDeployment(adjustment: number | null): Hooks {
               id: "strategist/first-deployment",
               priority: 1,
               invoke(battle, self) {
+                  const deployment = deploymentOf(self);
+                  if (!deployment) {
+                      return { state: battle, value: undefined };
+                  }
+
                   const owner = cardForUnit(battle, ref(self));
                   const repeat =
                       owner !== null &&
-                      battle.deployment.history.some(
-                          (entry) => entry.card === owner && entry.unit !== ref(self),
-                      );
+                      deployment
+                          .get(battle)!
+                          .history.some(
+                              (entry) => entry.card === owner && entry.unit !== ref(self),
+                          );
 
                   return {
                       state: repeat
                           ? battle
                           : discountLeftmost(
                                 battle,
+                                deployment,
                                 adjustment,
                                 `strategist/discount/${self.ref.id}`,
                             ),

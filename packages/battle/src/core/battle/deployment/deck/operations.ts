@@ -1,22 +1,27 @@
 import { replaceIn } from "../../../common/object.js";
+import type { Ref } from "../../../common/ref.js";
 import type { State as BattleState } from "../../state.js";
+import { replace as replaceDeployment, type Deployment } from "../deployment.js";
 import { ref, type Card } from "./card/card.js";
 import { advance as advanceCard } from "./card/operations.js";
-import { all } from "./deck.js";
 import { dispatchCardAdded } from "./hook.js";
 import { register } from "../../../lifetime/operations.js";
 import { sort as sortCards } from "../../../common/collection/order.js";
 import { ordered } from "./order.js";
 
 export function add(battle: BattleState, self: Card): BattleState {
-    const { deck } = battle.deployment;
+    const account = self.deployment.get(battle)!;
+    const { deck } = account;
     const reference = ref(self);
 
-    battle = replaceIn(battle, ["deployment", "deck"], {
-        ...deck,
-        cards: deck.cards.add(reference, self),
-        order: [...deck.order, reference],
-    });
+    battle = replaceDeployment(
+        battle,
+        replaceIn(account, ["deck"], {
+            ...deck,
+            cards: deck.cards.add(reference, self),
+            order: [...deck.order, reference],
+        }),
+    );
 
     battle = register(battle, reference, []);
 
@@ -24,32 +29,38 @@ export function add(battle: BattleState, self: Card): BattleState {
 }
 
 export function replace(battle: BattleState, self: Card): BattleState {
-    const { deck } = battle.deployment;
+    const account = self.deployment.get(battle)!;
+    const cards = account.deck.cards.replace(ref(self), self);
 
-    return replaceIn(battle, ["deployment", "deck", "cards"], deck.cards.replace(ref(self), self));
+    return replaceDeployment(battle, replaceIn(account, ["deck", "cards"], cards));
 }
 
 export function advance(battle: BattleState): BattleState {
-    const candidates = all(battle);
+    const accounts = battle.deployments.values();
 
-    for (const candidate of candidates) {
-        battle = advanceCard(battle, ref(candidate));
+    for (const account of accounts) {
+        for (const card of account.deck.cards.keys()) {
+            battle = advanceCard(battle, card);
+        }
+
+        battle = sort(battle, ref(account));
     }
 
-    return sort(battle);
+    return battle;
 }
 
-export function sort(battle: BattleState): BattleState {
-    const { ordering, order: previous } = battle.deployment.deck;
+export function sort(battle: BattleState, deployment: Ref<Deployment>): BattleState {
+    const account = deployment.get(battle)!;
+    const { ordering, order: previous } = account.deck;
     if (ordering === null) {
         return battle;
     }
 
-    const order = sortCards(ordered(battle), (left, right) => ordering(battle, left, right)).map(
-        ref,
-    );
+    const order = sortCards(ordered(battle, deployment), (left, right) =>
+        ordering(battle, left, right),
+    ).map(ref);
 
     return order.every((ref, index) => ref === previous[index])
         ? battle
-        : replaceIn(battle, ["deployment", "deck", "order"], order);
+        : replaceDeployment(battle, replaceIn(account, ["deck", "order"], order));
 }

@@ -18,7 +18,7 @@ import { camouflage } from "../../../../../dist/core/effects/visibility.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { next } from "../../../../../dist/core/common/rng.js";
 import { update, remove, setHook } from "../../../../../dist/core/unit/index.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { vitality, attribute } from "../../../../helpers/attribute.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -78,7 +78,7 @@ test("S1 makes ordinary and extra Arts output in each charged round, sharing a s
         }),
     }));
     state = skills.modify(state, source.ref, p.skill.cost * 2, false).state;
-    state = advanceUntil(state, current => current.deployment.dp.balance === p.skill.dp, 10);
+    state = advanceUntil(state, current => account(current).dp.balance === p.skill.dp, 10);
     near(hp(state, victim.ref), 10000);
     state = advanceUntil(state, current => release(current, source.ref), 50);
     near(10000 - hp(state, victim.ref), 1.2 * p.attributes.attack * (1 + p.skill.damageScale + 2 * p.pursuit.scale));
@@ -92,7 +92,7 @@ test("S1 makes ordinary and extra Arts output in each charged round, sharing a s
     state = advanceUntil(state, current => release(current, source.ref), 60);
     near(hp(state, victim.ref), before);
     assert.equal(state.execution.rngState, next(seed).state);
-    assert.equal(state.deployment.dp.balance, p.skill.dp * 2);
+    assert.equal(account(state).dp.balance, p.skill.dp * 2);
 });
 
 test("T2 increases natural DP recovery while deployed and heals continuously only after four seconds without damage", () => {
@@ -109,7 +109,7 @@ test("T2 increases natural DP recovery while deployed and heals continuously onl
     };
     let state = hurt(source.state);
     const baseline = hp(state, source.ref);
-    near(resolveRecoverySpeed(state.deployment.dp), p.buildup.dpScale / 30);
+    near(resolveRecoverySpeed(account(state).dp), p.buildup.dpScale / 30);
     state = advanceTo(state, 135);
     near(hp(state, source.ref), baseline + p.attributes.maxHp * p.buildup.recoveryRatio * 0.5, p.attributes.maxHp * p.buildup.recoveryRatio / 30 + 1e-7);
     state = hurt(state);
@@ -119,7 +119,7 @@ test("T2 increases natural DP recovery while deployed and heals continuously onl
     state = advanceTo(state, 270);
     assert.ok(hp(state, source.ref) > damaged);
     state = retreat(state, source.ref);
-    near(resolveRecoverySpeed(state.deployment.dp), 1 / 30);
+    near(resolveRecoverySpeed(account(state).dp), 1 / 30);
 });
 
 test("S2 can spend a charge without a target and only stuns targets already Sluggish before this release", () => {
@@ -129,7 +129,7 @@ test("S2 can spend a charge without a target and only stuns targets already Slug
     const finish = state => advanceUntil(state, current => source.ref.get(current).skill.activation === null &&
         !actions.hasExecution(current, source.ref, null), 50);
     let state = finish(cast(source.state));
-    assert.equal(state.deployment.dp.balance, p.skill.dp);
+    assert.equal(account(state).dp.balance, p.skill.dp);
 
     const victim = target(state, [4, 1]);
     state = advanceUntil(cast(victim.state), current => isSluggish(current, victim.ref), 20);
@@ -153,7 +153,7 @@ test("S3 selects by blocking capacity, samples speed on attack start, and lets i
     assert.equal(first.ref.get(state), undefined);
     assert.ok(hp(state, second.ref) < 10000);
     near(hp(state, third.ref), 10000);
-    assert.equal(state.deployment.dp.balance, p.skill.dp);
+    assert.equal(account(state).dp.balance, p.skill.dp);
     const speed = actions.resolveSpeed(source.ref.get(state));
     state = advanceTo(state, state.tick + 1);
     near(actions.resolveSpeed(source.ref.get(state)), speed);
@@ -186,7 +186,7 @@ test("SOL-Y grants camouflage only on first Card deployment, retries after an in
     }), create(p), [1, 2]);
     let state = advanceTo(preset.state, 16);
     assert.equal(concealed(state, preset.ref), false);
-    const card = cards.ref(cards.all(state).find(entry => entry.unitDefinition.id === "char_4026_vulpis"));
+    const card = cards.ref(cards.all(state, player(state)).find(entry => entry.unitDefinition.id === "char_4026_vulpis"));
     const request = { card, tilePosition: [2, 1], direction: "RIGHT", quote: null };
     const first = deployUnit(state, request);
     assert.ok(first.value);

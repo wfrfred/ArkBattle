@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import {
     advanceTo,
     advanceUntil,
@@ -100,7 +100,7 @@ test("Nightlight redeploys on the same card, competes with the caster and disapp
     const host = deployOperator(unit, config(1), [2, 1]);
     const friend = ally(host.state, [4, 1]);
     const state = chargeAndRequest(friend.state, host.ref, 24);
-    const card = cards.all(state).find((c) => c.unitDefinition.id === tokenId).ref;
+    const card = cards.all(state, player(state)).find((c) => c.unitDefinition.id === tokenId).ref;
     const request = { card, tilePosition: [5, 1], direction: null, quote: null };
     const first = deployUnit(state, request);
     assert.ok(first.value);

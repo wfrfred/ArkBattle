@@ -1,4 +1,8 @@
-import { initialEffect, type InitialEffect } from "../../../../../core/battle/index.js";
+import {
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
+} from "../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Definition } from "../../../../../core/effect/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
@@ -7,7 +11,10 @@ import { compose, optional } from "../../../../../core/unit/index.js";
 import { alliedGroup, removeRosterBonus, setRosterBonus } from "../../../common/roster.js";
 import type { Parameters } from "./parameters.js";
 
-function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Definition<object, null> {
+function predator({
+    attack,
+    maxHp,
+}: NonNullable<Parameters["abyssal"]>): Definition<object, Deployment> {
     const id = "skadi/abyssal-predator";
     const abyssal = alliedGroup("abyssal");
 
@@ -18,7 +25,7 @@ function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Defini
         onEnable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
 
-            return setRosterBonus(battle, registration, abyssal, (key) =>
+            return setRosterBonus(battle, self.ref.host, registration, abyssal, (key) =>
                 compose(
                     optional(
                         offense.hasOffense,
@@ -42,7 +49,7 @@ function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Defini
         onDisable(battle, self) {
             const registration = `@effect/${self.id}/predator`;
 
-            return removeRosterBonus(battle, registration, (key) =>
+            return removeRosterBonus(battle, self.ref.host, registration, (key) =>
                 compose(
                     optional(offense.hasOffense, offense.removeAttackContribution(key)),
                     optional(vitality.hasVitality, vitality.removeMaxHpContribution(key)),
@@ -52,11 +59,11 @@ function predator({ attack, maxHp }: NonNullable<Parameters["abyssal"]>): Defini
     };
 }
 
-export function createRosterEffects({ abyssal }: Parameters): readonly InitialEffect[] {
+export function createRosterEffects({ abyssal }: Parameters): readonly InitialDeploymentEffect[] {
     return abyssal === null
         ? []
         : [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: predator(abyssal),
                   resistable: false,
                   durable: false,

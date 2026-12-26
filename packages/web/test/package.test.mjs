@@ -242,11 +242,12 @@ test("standalone and integrated consumers resolve actual public package exports 
             })), [], []);
             const state = initialize({
                 moveMultiplier: 1, pushMultiplier: 1, rngState: 1, map,
-                deployment: {
+                deployments: [{
+                    id: "player", initialCards: [], initialEffects: [], initialUnits: [],
                     costCeiling: 99, dp: { initial: 10, min: 0, max: 99, recoveryInterval: 30 },
                     slot: { limit: 1 },
-                },
-                lifePoints: { balance: 1, temporary: 0 }, initialCards: [], initialEffects: [],
+                }],
+                lifePoints: { balance: 1, temporary: 0 }, initialEffects: [],
                 initialUnits: [initialUnit({
                     definition: { id: "external-probe", hooks: Hooks.empty().set(tick, {
                         id: "external/probe", priority: 0,

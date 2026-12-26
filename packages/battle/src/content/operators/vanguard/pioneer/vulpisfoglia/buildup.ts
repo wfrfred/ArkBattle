@@ -3,6 +3,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
+import { deploymentOf } from "../../../../../core/unit/capability/classification/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import {
     compose,
@@ -30,11 +31,15 @@ export function buildupHooks(talent: NonNullable<Parameters["buildup"]>): Hooks 
             const effect = ref(self);
             const host = self.ref.host;
             const id = `@effect/${self.id}/buildup`;
-            battle = dp.setRecoverySpeedContribution(battle, {
-                id,
-                group: null,
-                value: modifier({ finalScaler: talent.dpScale }),
-            });
+            const deployment = deploymentOf(host.get(battle)!);
+            if (deployment) {
+                battle = dp.setRecoverySpeedContribution(battle, deployment, {
+                    id,
+                    group: null,
+                    value: modifier({ finalScaler: talent.dpScale }),
+                });
+            }
+
             battle = effects.setState(battle, effect, { readyAt: battle.tick + talent.waitTicks });
 
             return update(
@@ -88,8 +93,13 @@ export function buildupHooks(talent: NonNullable<Parameters["buildup"]>): Hooks 
         onDisable(battle, self) {
             const id = `@effect/${self.id}/buildup`;
 
+            const deployment = deploymentOf(self.ref.host.get(battle)!);
+            if (deployment) {
+                battle = dp.removeRecoverySpeedContribution(battle, deployment, id);
+            }
+
             return update(
-                dp.removeRecoverySpeedContribution(battle, id),
+                battle,
                 self.ref.host,
                 compose(
                     removeHook(damage.targetApplied, id),

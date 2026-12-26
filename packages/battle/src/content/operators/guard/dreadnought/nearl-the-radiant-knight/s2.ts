@@ -119,12 +119,13 @@ export function createS2(
         sp,
         initialize: (battle) => ({ state: battle, value: {} }),
         onEnter(battle, host) {
-            const card = host.get(battle)!.deployable.card;
+            const owner = host.get(battle)!;
+            const card = owner.deployable.card;
             if (card === null) {
                 return battle;
             }
 
-            const scale = hasCombo(battle, host) ? skill.comboScale : skill.redeployScale;
+            const scale = hasCombo(battle, owner, "ENTRY") ? skill.comboScale : skill.redeployScale;
 
             return update(battle, host, withdraw(card, scale));
         },

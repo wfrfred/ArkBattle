@@ -1,4 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
+import type { Deployment } from "../../../../core/battle/deployment/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { Ref } from "../../../../core/common/ref.js";
@@ -7,7 +8,12 @@ import { all, entered, ref, type Unit } from "../../../../core/unit/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { normal as normalSite } from "../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../common/summon-owner.js";
 
 export interface SupplyParameters {
     readonly attributes: { readonly cost: number; readonly redeployTime: number };
@@ -26,9 +32,14 @@ function matchesDevice(definition: Unit["definition"], owner: Owner, tokenId: st
     );
 }
 
-function deviceCard(battle: BattleState, owner: Owner, tokenId: string): card.Card | undefined {
+function deviceCard(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    owner: Owner,
+    tokenId: string,
+): card.Card | undefined {
     return card
-        .all(battle)
+        .all(battle, deployment)
         .find((candidate) => matchesDevice(candidate.unitDefinition, owner, tokenId));
 }
 
@@ -49,7 +60,13 @@ export function recharge(
     tokenId: string,
     count: number,
 ): BattleState {
-    const current = deviceCard(battle, ownerOf(battle, host), tokenId);
+    const owner = ownerOf(battle, host);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const current = deviceCard(battle, deployment, owner, tokenId);
 
     return current === undefined ? battle : replace(battle, card.supply.recharge(current, count));
 }
@@ -62,7 +79,12 @@ function initializeSupply(
     device: (owner: Owner) => DeviceDefinition,
 ): BattleState {
     const owner = ownerOf(battle, host);
-    const existing = deviceCard(battle, owner, tokenId);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const existing = deviceCard(battle, deployment, owner, tokenId);
     if (existing !== undefined) {
         const empty = card.supply.consume(existing, existing.supply.stock);
 
@@ -72,7 +94,7 @@ function initializeSupply(
         );
     }
 
-    const initialized = card.initialize(battle, {
+    const initialized = card.initialize(battle, deployment, {
         unitDefinition: device(owner),
         definition: createCard(owner, parameters),
     });

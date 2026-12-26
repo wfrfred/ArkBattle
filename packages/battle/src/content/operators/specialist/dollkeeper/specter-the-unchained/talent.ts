@@ -1,14 +1,15 @@
 import {
-    initialEffect,
-    type InitialEffect,
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
-import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
+import { cardForUnit, type Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { spRecover, type SpRecoverDefinition } from "../../../../../core/effects/attribute.js";
+import { belongsTo } from "../../../../../core/unit/capability/classification/index.js";
 import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { all, optional, type Unit } from "../../../../../core/unit/index.js";
@@ -21,13 +22,18 @@ interface State {
     readonly recovery: SpRecoverDefinition | null;
 }
 
-function attach(battle: BattleState, parent: Ref<effects.Effect<State, null>>, host: Ref<Unit>) {
+function attach(
+    battle: BattleState,
+    parent: Ref<effects.Effect<State, Deployment>>,
+    host: Ref<Unit>,
+) {
     const self = parent.get(battle);
     const unit = host.get(battle);
     if (
         self?.lifecycle !== "ACTIVE" ||
         self.state.recovery === null ||
         unit?.lifecycle !== "ACTIVE" ||
+        !belongsTo(unit, self.ref.host) ||
         !hasSkill(unit)
     ) {
         return battle;
@@ -57,7 +63,7 @@ function attach(battle: BattleState, parent: Ref<effects.Effect<State, null>>, h
 function depths({
     maxHp,
     recovery,
-}: NonNullable<Parameters["abyssal"]>): effects.Definition<State, null> {
+}: NonNullable<Parameters["abyssal"]>): effects.Definition<State, Deployment> {
     const id = "specter-the-unchained/abyssal-depths";
 
     return {
@@ -66,7 +72,7 @@ function depths({
         initialize: () => ({ recovery: recovery === 0 ? null : spRecover(recovery) }),
         onEnable(battle, self) {
             const registration = `@effect/${self.id}/depths`;
-            battle = setRosterBonus(battle, registration, isAbyssal, (key) =>
+            battle = setRosterBonus(battle, self.ref.host, registration, isAbyssal, (key) =>
                 optional(
                     vitality.hasVitality,
                     vitality.setMaxHpContribution({
@@ -99,7 +105,7 @@ function depths({
         onDisable(battle, self) {
             const registration = `@effect/${self.id}/depths`;
             battle = observers.removeHook(battle, observers.entered, registration);
-            battle = removeRosterBonus(battle, registration, (key) =>
+            battle = removeRosterBonus(battle, self.ref.host, registration, (key) =>
                 optional(vitality.hasVitality, vitality.removeMaxHpContribution(key)),
             );
 
@@ -117,11 +123,11 @@ function depths({
     };
 }
 
-export function createRosterEffects({ abyssal }: Parameters): readonly InitialEffect[] {
+export function createRosterEffects({ abyssal }: Parameters): readonly InitialDeploymentEffect[] {
     return abyssal === null
         ? []
         : [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: depths(abyssal),
                   expiration: { type: "INFINITE" },
                   enabled: true,

@@ -1,4 +1,5 @@
 // Contract: [SilverAsh the Reignfrost](../../../../../../../docs/content/operators/vanguard/strategist/silverash-the-reignfrost.md).
+import { account, battle, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceTo, advanceUntil, chargeAndRequest, near, target } from "../../../../helpers/scenario.js";
@@ -19,12 +20,12 @@ import * as actions from "../../../../../dist/core/unit/capability/action/index.
 import * as offense from "../../../../../dist/core/unit/capability/offense/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { ally, deploy, price, setup } from "./scenario.js";
+import { ally, deploy, price, setup, squad } from "./scenario.js";
 
 function enter(skill, allies, level = null) {
     const { state, owner, others, parameters } = setup(skill, allies, level);
     const deployed = deploy(state, owner);
-    const eye = cards.all(deployed.state).find((card) => card.unitDefinition.id === parameters.eye.id).ref;
+    const eye = cards.all(deployed.state, player(deployed.state)).find((card) => card.unitDefinition.id === parameters.eye.id).ref;
     return { state: deployed.state, host: deployed.value, owner, others, eye, parameters };
 }
 
@@ -58,9 +59,9 @@ test("opening snapshots the eye's left side, including tied cards, and X3 applie
     assert.equal(one.value.get(two.state).skill.sp.value, 4);
     assert.equal(two.value.get(two.state).skill.sp.value, 0);
     near(offense.resolveAttack(two.state, one.value.get(two.state)), 110);
-    const order = two.state.deployment.deck.order;
+    const order = account(two.state).deck.order;
     const removed = retreat(two.state, host);
-    assert.deepEqual(removed.deployment.deck.order, order);
+    assert.deepEqual(account(removed).deck.order, order);
     assert.equal(cards.isListed(removed, eye.get(removed)), false);
     const recycled = retreat(removed, one.value);
     assert.equal(left.get(recycled).supply.cooldown, 90);
@@ -104,7 +105,7 @@ test("S1 prefers a farther guard, stacks discounts and transfers just one cast-t
     } = enter(0, [ally("guard", 29), ally("medic", 17, [], { base: "MEDIC", sub: "PHYSICIAN" })]);
     const twice = advanceUntil(state, (s) => price(s, guard) === 19, 1200);
     assert.equal(price(twice, medic), 17);
-    assert.equal(twice.deployment.dp.balance - state.deployment.dp.balance, 20);
+    assert.equal(account(twice).dp.balance - account(state).dp.balance, 20);
     assert.deepEqual(cards.positions(twice, eye), []);
     const changed = units.update(
         twice,
@@ -182,7 +183,7 @@ test("S3 requires two candidates and no deck-wide cost conflict, then exchanges 
     const first = activate(unavailable.state, host);
     assert.equal(price(first, low), 6);
     const end = advanceTo(first, host.get(first).skill.activation.duration.endsAtTick + 1);
-    assert.equal(end.deployment.dp.balance - unavailable.state.deployment.dp.balance, 33);
+    assert.equal(account(end).dp.balance - account(unavailable.state).dp.balance, 33);
     const returned = retreat(end, unavailable.value);
     const override = cards.dp.setCostContribution(owner.get(returned), {
         id: "test/override",
@@ -213,6 +214,23 @@ test("S3 requires two candidates and no deck-wide cost conflict, then exchanges 
     assert.ok(marked(replacement.state, replacement.value));
 });
 
+test("two SilverAsh casts exchange prices independently and ending one preserves the other listener", () => {
+    const { input } = squad(2, [ally("low", 6), ally("high", 24)]);
+    const initial = battle([], { deployments: [{ ...input, id: "a" }, { ...input, id: "b" }] });
+    const [a, b] = initial.deployments.keys();
+    const [left, lowA] = cards.all(initial, a).map(cards.ref);
+    const [right, lowB] = cards.all(initial, b).map(cards.ref);
+    const first = deploy(initial, left);
+    const second = deploy(first.state, right, [0, 1]);
+    const one = activate(second.state, first.value);
+    assert.deepEqual([price(one, lowA), price(one, lowB)], [24, 6]);
+    const both = activate(one, second.value);
+    assert.equal(price(both, lowB), 24);
+    const ended = skills.finish(both, first.value.get(both).skill.activation.ref);
+    const placed = deploy(ended, lowB, [1, 1]);
+    assert.ok(marked(placed.state, placed.value));
+});
+
 test("the first S3 mark can move over a support without paying or spawning, only on acceptance", () => {
     const {
         state,
@@ -231,8 +249,8 @@ test("the first S3 mark can move over a support without paying or spawning, only
     const second = deploy(first.state, b, [2, 0]);
     const request = { card: eye, tilePosition: [2, 0], direction: null, quote: null };
     assert.deepEqual(cards.positions(second.state, eye), [[2, 0]]);
-    const ready = dp.modify(second.state, 19 - second.state.deployment.dp.balance);
-    assert.equal(cards.canDeploy(dp.modify(ready, -1), request), false);
+    const ready = dp.modify(second.state, player(second.state), 19 - account(second.state).dp.balance);
+    assert.equal(cards.canDeploy(dp.modify(ready, player(ready), -1), request), false);
     const immune = effects.setAdmissionRestriction(ready, second.value, {
         id: "test/deny",
         group: null,
@@ -240,8 +258,8 @@ test("the first S3 mark can move over a support without paying or spawning, only
     });
     assert.equal(cards.deploy(immune, request), immune);
     const moved = cards.deploy(ready, request);
-    assert.equal(moved.deployment.dp.balance, 19);
-    assert.equal(moved.deployment.history, ready.deployment.history);
+    assert.equal(account(moved).dp.balance, 19);
+    assert.equal(account(moved).history, account(ready).history);
     assert.equal(eye.get(moved).supply.cooldown, 450);
     assert.equal(marked(moved, first.value), false);
     assert.ok(marked(moved, second.value));

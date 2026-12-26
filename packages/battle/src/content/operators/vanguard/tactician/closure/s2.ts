@@ -1,4 +1,4 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
+import { dp, type Deployment } from "../../../../../core/battle/deployment/index.js";
 import type { Card } from "../../../../../core/battle/deployment/deck/card/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
@@ -6,7 +6,11 @@ import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import { hasProfession } from "../../../../../core/unit/capability/classification/index.js";
+import {
+    belongsTo,
+    deploymentOf,
+    hasProfession,
+} from "../../../../../core/unit/capability/classification/index.js";
 import {
     hasDeployable,
     type Deployable,
@@ -98,7 +102,11 @@ function defense(skill: S2): OnMark {
     };
 }
 
-function observeDeployments(battle: BattleState, active: Ref<skills.Activation<State>>) {
+function observeDeployments(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    active: Ref<skills.Activation<State>>,
+) {
     const id = `closure/refund/${active.host.id}`;
     battle = observers.setHook(battle, observers.removed, {
         id,
@@ -108,6 +116,7 @@ function observeDeployments(battle: BattleState, active: Ref<skills.Activation<S
             if (
                 current?.lifecycle === "ACTIVE" &&
                 (reason === "REDEPLOY_SELF" || reason === "REDEPLOY_EXTERNAL") &&
+                belongsTo(unit, deployment) &&
                 hasDeployable(unit) &&
                 unit.deployable.card !== null
             ) {
@@ -128,6 +137,7 @@ function observeDeployments(battle: BattleState, active: Ref<skills.Activation<S
             const current = active.get(battle);
             if (
                 current?.lifecycle !== "ACTIVE" ||
+                !belongsTo(unit, deployment) ||
                 !hasDeployable(unit) ||
                 unit.deployable.card === null ||
                 !hasProfession(unit) ||
@@ -162,7 +172,8 @@ function observeDeployments(battle: BattleState, active: Ref<skills.Activation<S
 function income(battle: BattleState, active: skills.Activation<State>, skill: S2) {
     battle = periodicIncome(battle, active, skill.intervalTicks, skill.periodicDp);
 
-    if (active.state.refunds.length === 0) {
+    const deployment = deploymentOf(active.ref.host.get(battle)!);
+    if (!deployment || active.state.refunds.length === 0) {
         return battle;
     }
 
@@ -180,7 +191,7 @@ function income(battle: BattleState, active: skills.Activation<State>, skill: S2
                         effect.lifecycle === "ACTIVE",
                 )
         ) {
-            battle = dp.modify(battle, Math.ceil(unit.deployable.cost * skill.refund));
+            battle = dp.modify(battle, deployment, Math.ceil(unit.deployable.cost * skill.refund));
         }
     }
 
@@ -230,7 +241,12 @@ export function createS2(skill: S2, normal: string) {
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, active) {
-                battle = observeDeployments(dp.modify(battle, skill.dp), ref(active));
+                const deployment = deploymentOf(host.get(battle)!);
+                if (deployment) {
+                    battle = dp.modify(battle, deployment, skill.dp);
+                    battle = observeDeployments(battle, deployment, ref(active));
+                }
+
                 battle = resetAttack(update(battle, host, bonus), host, attack);
 
                 for (const target of all(battle).filter(vitality.living)) {

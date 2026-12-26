@@ -1,4 +1,8 @@
-import { initialCard, type InitialCard, type InitialEffect } from "../../core/battle/index.js";
+import {
+    initialCard,
+    type InitialCard,
+    type InitialDeploymentEffect,
+} from "../../core/battle/index.js";
 import type { Tables } from "../../data/tables.js";
 import type { Configuration, SkillSelection } from "./common/parameters/configuration.js";
 
@@ -6,7 +10,7 @@ export type OperatorConfiguration = Configuration & SkillSelection;
 
 export interface ResolvedOperator {
     readonly card: InitialCard;
-    readonly effects: readonly InitialEffect[];
+    readonly effects: readonly InitialDeploymentEffect[];
 }
 
 export type OperatorResolver = (
@@ -27,7 +31,7 @@ export interface Parameters<P> {
 export interface Construction<P> {
     readonly create: (parameters: P) => InitialCard["unitDefinition"];
     readonly createCard: (parameters: P) => InitialCard["definition"];
-    readonly createRosterEffects?: (parameters: P) => readonly InitialEffect[];
+    readonly createRosterEffects?: (parameters: P) => readonly InitialDeploymentEffect[];
 }
 
 export function createOperatorFactory<P>(

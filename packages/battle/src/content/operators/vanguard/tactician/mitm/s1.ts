@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
@@ -8,6 +7,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, ref } from "../../../../../core/unit/index.js";
 import { roundHit, createRelease, resetAttack } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import { recoverDp } from "../../dp.js";
 import { isLive, selfDestruct } from "../rally-point.js";
 import type { Skill } from "./parameters.js";
 import { mainCar } from "./summons/query.js";
@@ -46,7 +46,7 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) 
                           },
             };
         },
-        onStart: (battle) => dp.modify(battle, skill.dp),
+        onStart: (battle, host) => recoverDp(battle, host, skill.dp),
         output(battle, host, self) {
             const car = mainCar(battle, host);
             if (car === undefined || !isLive(battle, car)) {

@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { AttackHit, ApplyWay } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
@@ -17,6 +16,7 @@ import { createPrepared, faceTarget, resetAttack } from "../../../../common/acti
 import * as startup from "../../../../common/actions/startup.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import { activeOwner, type Owner } from "../../../common/summon-owner.js";
+import { recoverDp } from "../../dp.js";
 import { attackTargets, physicalImpact, shotSnapshot } from "../attack.js";
 import type { Skill } from "./parameters.js";
 import type { WolfAttack } from "./summons/attack.js";
@@ -183,7 +183,7 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
             next: next + skill.intervalTicks,
         });
 
-        return dp.modify(battle, skill.dp);
+        return recoverDp(battle, active.ref.host, skill.dp);
     }
 
     const definition: skills.Definition<object, Income, Vigil> = {

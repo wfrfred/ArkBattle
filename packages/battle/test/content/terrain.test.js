@@ -92,7 +92,9 @@ function setup(terrains, placements, definitions) {
         initialEffects: controllers.map(definition => initialEffect({ definition, ...battleEffectInitial })),
         lifePoints: { balance: 0, temporary: 0 },
         initialUnits: placements.map(initialUnit),
-        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: emptyDeployment, initialCards: [], rngState: 7,
+        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5,
+        deployments: [{ id: "player", ...emptyDeployment, initialCards: [], initialUnits: [], initialEffects: [] }],
+        rngState: 7,
     });
     return {
         battle,

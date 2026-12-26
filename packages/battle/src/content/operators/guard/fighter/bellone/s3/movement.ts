@@ -47,15 +47,15 @@ function permits(battle: State, unit: Bellone, tile: TilePosition, returning: bo
         quote: { dp: null, stock: 0, slots: self.definition.slot },
     };
     const state = get(battle.battlefield.map, tile)?.state;
-    const limit = slot.resolveLimit(battle);
+    const limit = slot.resolveLimit(battle, self.deployment);
+    const { used } = self.deployment.get(battle)!.slot;
     const activeLimit = supply.resolveActiveLimit(self);
 
     return (
         state?.elevation === "LOWLAND" &&
         (state.placement === "MELEE" || state.placement === "ALL") &&
         (returning || self.definition.acceptsUnitPlacement(battle, request)) &&
-        (limit === null ||
-            battle.deployment.slot.used - unit.deployable.slots + self.definition.slot <= limit) &&
+        (limit === null || used - unit.deployable.slots + self.definition.slot <= limit) &&
         (activeLimit === null || self.units.length <= activeLimit) &&
         allows(battle, { self, purpose: "IN_HAND" as const }, self.selectionRestrictions) &&
         allows(battle, { request }, self.deploymentRestrictions)

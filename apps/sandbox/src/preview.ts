@@ -3,7 +3,7 @@ import type { UnitDefinition } from "arkbattle/core/battle/deployment/deck/card/
 import { hasSideDefinition } from "arkbattle/core/unit/capability/classification/index.js";
 import type { BoardScene, FacingDirection, TileCoord, UnitView, WorldCoord } from "arkbattle-web";
 import { projectUnitAppearance, type ContentPresentation } from "arkbattle-web/integration";
-import { findCard, type Formation } from "./formation.js";
+import type { Formation } from "./formation.js";
 
 function previewUnit(
     definition: UnitDefinition,
@@ -53,11 +53,11 @@ export function previewScene(
     }
 
     const units = [...scene.units];
-    for (const { id, tile, direction } of formation) {
+    for (const { id, cardRef, tile, direction } of formation) {
         if (id === ghost?.definition.id) {
             continue;
         }
-        const card = findCard(battle, id);
+        const card = cardRef.get(battle);
         if (card !== undefined) {
             units.push(
                 previewUnit(

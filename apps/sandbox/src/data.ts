@@ -1,4 +1,17 @@
+import type { State as BattleState } from "arkbattle/core/battle/index.js";
+import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
 import type { JsonObject } from "arkbattle/data/json.js";
+
+export const playerId = "player";
+
+export function playerDeployment(battle: BattleState): Ref<Deployment> {
+    const account = battle.deployments.keys().find((ref) => ref.id === playerId);
+    if (!account) {
+        throw new Error(`缺少部署账户 ${playerId}`);
+    }
+    return account;
+}
 
 export interface SandboxData {
     readonly version: string;

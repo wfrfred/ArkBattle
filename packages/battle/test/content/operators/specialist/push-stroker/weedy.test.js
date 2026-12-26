@@ -1,4 +1,5 @@
 // Contract: [温蒂与工程蓄水炮](../../../../../../../docs/content/operators/specialist/push-stroker/weedy.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -60,8 +61,8 @@ test("S2 starts after seven ticks and shoots one extended-range projectile with 
 test("E1 cannon costs five DP without a slot, attacks the nearest ground enemy, then expires without a refund", () => {
     const h = setup(0, null, { elite: 1, level: 60, skillLevel: 7 });
     const c = deploy(h.state, h.cannon, [2, 3]);
-    assert.equal(c.state.deployment.slot.used, 1);
-    assert.equal(h.state.deployment.dp.balance - c.state.deployment.dp.balance, 5);
+    assert.equal(account(c.state).slot.used, 1);
+    assert.equal(account(h.state).dp.balance - account(c.state).dp.balance, 5);
     assert.equal(cards.isInHand(c.state, h.cannon.get(c.state)), false);
     const far = target(c.state, [5, 3]);
     const air = target(far.state, [2.5, 3], { layer: { type: "AIR" } });
@@ -72,7 +73,7 @@ test("E1 cannon costs five DP without a slot, attacks the nearest ground enemy, 
     assert.equal(loss(hit, far.ref) + loss(hit, air.ref), 0);
     const expired = advanceTo(c.state, 450);
     assert.equal(c.ref.get(expired), undefined);
-    assert.equal(expired.deployment.dp.balance, c.state.deployment.dp.balance);
+    assert.equal(account(expired).dp.balance, account(c.state).dp.balance);
     assert.equal(h.cannon.get(expired).supply.cooldown, 35 * 30);
 });
 
@@ -80,7 +81,7 @@ test("PUS-Y recycles one cannon card on retreat and removes the active cannon wi
     const h = setup(2, y);
     const c = deploy(h.state, h.cannon, [2, 3]);
     const back = retreat(c.state, c.ref);
-    assert.equal(back.deployment.dp.balance - c.state.deployment.dp.balance, 2);
+    assert.equal(account(back).dp.balance - account(c.state).dp.balance, 2);
     assert.equal(h.cannon.get(back).supply.cooldown, 27 * 30);
     const next = deploy(advanceTo(back, 27 * 30), h.cannon, [3, 2]);
     const empty = retreat(next.state, h.ref);
@@ -92,7 +93,7 @@ test("PUS-Y recycles one cannon card on retreat and removes the active cannon wi
         [2, 2],
     );
     assert.equal(cards.isInHand(again.state, h.cannon.get(again.state)), true);
-    assert.equal(cards.all(again.state).toArray().length, 2);
+    assert.equal(cards.all(again.state, player(again.state)).toArray().length, 2);
 });
 
 test("PUS-X adjacent cannon boosts only its owner and pulses SP until removal", () => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/parameters.js";
@@ -24,6 +24,7 @@ export function ally(id, cost, groups = [], profession = { base: "GUARD", sub: "
             vitality: vitality(1000),
             offense: { attack: attribute(100) },
             occupancy: { slot: "OCCUPANT" },
+            ownership: {},
             deployable: { placement: "MELEE", refund: null, retreatRestrictions: [] },
             skill: {
                 definition: {
@@ -43,7 +44,7 @@ export function ally(id, cost, groups = [], profession = { base: "GUARD", sub: "
     };
 }
 
-export function setup(skillIndex, allies, moduleLevel = null) {
+export function squad(skillIndex, allies, moduleLevel = null) {
     const parameters = resolve(
         {
             elite: 2,
@@ -56,11 +57,18 @@ export function setup(skillIndex, allies, moduleLevel = null) {
         },
         tables,
     );
-    const state = battle([], {
+    const input = {
+        ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 200, max: 300 },
         initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }, ...allies],
-        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 200, max: 300 } },
-    });
-    const [owner, ...others] = cards.all(state).map(cards.ref);
+        initialEffects: [], initialUnits: [],
+    };
+    return { input, parameters };
+}
+
+export function setup(skillIndex, allies, moduleLevel = null) {
+    const { input, parameters } = squad(skillIndex, allies, moduleLevel);
+    const state = battle([], { deployments: [{ ...input, id: "player" }] });
+    const [owner, ...others] = cards.all(state, player(state)).map(cards.ref);
     return { state, owner, others, parameters };
 }
 

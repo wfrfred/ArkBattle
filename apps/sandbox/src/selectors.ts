@@ -1,3 +1,4 @@
+import { playerDeployment } from "./data.js";
 import * as deployment from "arkbattle/core/battle/deployment/index.js";
 import * as deck from "arkbattle/core/battle/deployment/deck/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
@@ -5,7 +6,7 @@ import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Ref } from "arkbattle/core/common/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
-import { side } from "arkbattle/core/unit/capability/classification/index.js";
+import { belongsTo, side } from "arkbattle/core/unit/capability/classification/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import {
     canActivate,
@@ -119,12 +120,14 @@ export function selectUiSnapshot(
     pendingPickerLabel: string | null,
 ): UiSnapshot {
     const battle = runner.currentState();
-    const dpMax = deployment.dp.resolveMax(battle.deployment.dp);
-    const slotsLimit = deployment.slot.resolveLimit(battle);
-    const slotsRemaining = deployment.slot.remaining(battle);
+    const account = playerDeployment(battle);
+    const { dp } = account.get(battle)!;
+    const dpMax = deployment.dp.resolveMax(dp);
+    const slotsLimit = deployment.slot.resolveLimit(battle, account);
+    const slotsRemaining = deployment.slot.remaining(battle, account);
 
     const hand: DeckCardSummary[] = [];
-    for (const card of deck.ordered(battle)) {
+    for (const card of deck.ordered(battle, account)) {
         if (!cards.isInHand(battle, card)) {
             continue;
         }
@@ -139,7 +142,7 @@ export function selectUiSnapshot(
             stockSufficient: card.supply.stock >= card.definition.supply.consumption,
             cooldownSeconds: card.supply.cooldown / TICKS_PER_SECOND,
             ready: cards.supply.isReady(card),
-            affordable: deployment.dp.canPay(battle.deployment.dp, cost),
+            affordable: deployment.dp.canPay(dp, cost),
         });
     }
 
@@ -165,24 +168,27 @@ export function selectUiSnapshot(
                 isPresent(unit) &&
                 unitKeyForId(unit.ref.id) === selectedUnitKey
             ) {
-                const skill = hasAlliedSkill(unit)
-                    ? {
-                          trigger: projectSkillTrigger(unit.skill.definition.activation?.trigger),
-                          sp: hasSp(unit)
-                              ? {
-                                    current: unit.skill.sp.value,
-                                    max: unit.skill.definition.sp.capacity,
-                                }
-                              : null,
-                          active: unit.skill.activation?.lifecycle === "ACTIVE",
-                          startup: startupExecution(unit) !== null,
-                          canActivate: canActivate(battle, skillRef(unit.skill), null),
-                          hasStop: Boolean(unit.skill.definition.activation?.operations?.STOP),
-                          hasRetrigger: Boolean(
-                              unit.skill.definition.activation?.operations?.RETRIGGER,
-                          ),
-                      }
-                    : null;
+                const skill =
+                    belongsTo(unit, account) && hasAlliedSkill(unit)
+                        ? {
+                              trigger: projectSkillTrigger(
+                                  unit.skill.definition.activation?.trigger,
+                              ),
+                              sp: hasSp(unit)
+                                  ? {
+                                        current: unit.skill.sp.value,
+                                        max: unit.skill.definition.sp.capacity,
+                                    }
+                                  : null,
+                              active: unit.skill.activation?.lifecycle === "ACTIVE",
+                              startup: startupExecution(unit) !== null,
+                              canActivate: canActivate(battle, skillRef(unit.skill), null),
+                              hasStop: Boolean(unit.skill.definition.activation?.operations?.STOP),
+                              hasRetrigger: Boolean(
+                                  unit.skill.definition.activation?.operations?.RETRIGGER,
+                              ),
+                          }
+                        : null;
 
                 selectedUnit = {
                     key: selectedUnitKey,
@@ -206,7 +212,10 @@ export function selectUiSnapshot(
                         : null,
                     deployDirection: hasOccupancy(unit) ? unit.occupancy.direction : null,
                     horizontalFacing: hasFacing(unit) ? unit.facing.direction : null,
-                    canRetreatNow: hasDeployable(unit) && canRetreat(battle, unitRef(unit)),
+                    canRetreatNow:
+                        belongsTo(unit, account) &&
+                        hasDeployable(unit) &&
+                        canRetreat(battle, unitRef(unit)),
                     skill,
                 };
                 break;
@@ -220,7 +229,7 @@ export function selectUiSnapshot(
         cursorIndex: runner.cursorIndex(),
         paused: runner.isPaused(),
         speed: runner.playbackSpeed(),
-        dp: battle.deployment.dp.balance,
+        dp: dp.balance,
         dpMax,
         slotsRemaining,
         slotsLimit,

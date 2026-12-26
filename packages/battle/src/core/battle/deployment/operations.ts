@@ -1,3 +1,4 @@
+import { deploymentOf } from "../../unit/capability/classification/ownership.js";
 import type { Ref } from "../../common/ref.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Deployable } from "../../unit/capability/deployable/capability.js";
@@ -42,10 +43,19 @@ export function resolveDeploymentCommands(
 }
 
 export function advance(state: BattleState): BattleState {
-    state = slot.advance(state);
+    const deployments = state.deployments.keys();
+
+    for (const deployment of deployments) {
+        state = slot.advance(state, deployment);
+    }
+
     state = deck.advance(state);
 
-    return dp.advance(state);
+    for (const deployment of deployments) {
+        state = dp.advance(state, deployment);
+    }
+
+    return state;
 }
 
 export function retreat(battle: BattleState, reference: Ref<Unit & Deployable>): BattleState {
@@ -60,8 +70,9 @@ export function retreat(battle: BattleState, reference: Ref<Unit & Deployable>):
     }
 
     const amount = resolveRefund(self);
-    if (amount !== null) {
-        battle = dp.modify(battle, amount);
+    const deployment = deploymentOf(self);
+    if (amount !== null && deployment !== null) {
+        battle = dp.modify(battle, deployment, amount);
     }
 
     return remove(battle, reference, { reason: "RETREAT" });

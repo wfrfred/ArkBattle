@@ -15,7 +15,7 @@ import { step } from "../../../../../dist/core/battle/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
 import { isBarrier } from "../../../../../dist/core/effects/protection/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { target, advanceTo, near } from "../../../../helpers/scenario.js";
 import { spawn } from "../../../../helpers/unit.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
@@ -101,11 +101,11 @@ function dummy(id, groupTags) {
         side: { value: "ALLY" }, tags: { groups: groupTags, filters: [] },
         vitality: vitality(100, { defense: attribute(100) }),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
-        occupancy: { slot: "OCCUPANT" }, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
     };
 }
 function findCard(state, id) {
-    const card = cards.all(state).find(card => card.unitDefinition.id === id);
+    const card = cards.all(state, player(state)).find(card => card.unitDefinition.id === id);
     assert.ok(card);
     return cards.ref(card);
 }

@@ -3,7 +3,7 @@ import { Hooks } from "../../dist/core/hook.js";
 import * as unitLifecycle from "../../dist/core/unit/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battle } from "../helpers/battle.js";
+import { battle, player } from "../helpers/battle.js";
 import { createCardDefinition } from "../helpers/deployable.js";
 import { retreat } from "../../dist/core/battle/deployment/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
@@ -16,6 +16,7 @@ const operator = {
     id: "occupant",
     hooks: Hooks.empty(),
     occupancy: { slot: "OCCUPANT" },
+    ownership: {},
     deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
 };
 const operatorCard = createCardDefinition({ policy: "DEFAULT", slots: 1 });
@@ -69,7 +70,7 @@ test("occupancy pairs notify once and an old departure cannot clear the replacem
             { definition: summonDefinition, unitDefinition: operator },
         ],
     });
-    const [supportCard, unitCard] = [...cards.all(state)].map(cards.ref);
+    const [supportCard, unitCard] = [...cards.all(state, player(state))].map(cards.ref);
     const placedSupport = deployUnit(
         state,
         { card: supportCard, tilePosition: [2, 1], direction: null, quote: null },

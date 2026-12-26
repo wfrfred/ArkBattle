@@ -1,6 +1,6 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Activation } from "../../../../../core/unit/capability/skill/index.js";
+import { recoverDp } from "../../dp.js";
 
 export function periodicIncome(
     battle: BattleState,
@@ -12,6 +12,6 @@ export function periodicIncome(
 
     return elapsed > 0 &&
         Math.floor(elapsed / intervalTicks) > Math.floor((elapsed - 1) / intervalTicks)
-        ? dp.modify(battle, amount)
+        ? recoverDp(battle, active.ref.host, amount)
         : battle;
 }

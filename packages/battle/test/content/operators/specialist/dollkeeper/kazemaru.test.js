@@ -1,4 +1,5 @@
 // Contract: [Kazemaru](../../../../../../../docs/content/operators/specialist/dollkeeper/kazemaru.md).
+import { account } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
@@ -75,7 +76,7 @@ test("S2 protects only its own LOSS, summons a paper at the highest taunt tile a
     const [paper] = papers(state);
     assert.ok(paper);
     assert.deepEqual(paper.get(state).occupancy.tile, [3, 1]);
-    assert.equal(state.deployment.slot.used, 1);
+    assert.equal(account(state).slot.used, 1);
 
     state = advanceTo(state, 7);
     near(hp(state, preferred.ref), 10000 - p.skill.paper.attributes.attack * (1 + p.skill.attackBonus) * p.skill.paper.damageScale);
@@ -98,10 +99,10 @@ test("paper can retreat without refund; subsequent activation's own paper ends w
     state = chargeAndActivate(state, host, p.skill.cost).state;
     const [first] = papers(state);
     assert.ok(first);
-    const dp = state.deployment.dp.balance;
+    const dp = account(state).dp.balance;
     state = retreat(state, first);
     assert.equal(first.get(state), undefined);
-    assert.equal(state.deployment.dp.balance, dp);
+    assert.equal(account(state).dp.balance, dp);
     assert.ok(host.get(state).skill.activation);
     state = advanceTo(state, p.skill.durationTicks + 1);
     state = chargeAndActivate(state, host, p.skill.cost).state;

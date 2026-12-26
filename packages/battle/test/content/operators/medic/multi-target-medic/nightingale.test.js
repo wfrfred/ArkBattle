@@ -1,7 +1,7 @@
 // Contract: [Nightingale](../../../../../../../docs/content/operators/medic/multi-target-medic/nightingale.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, account, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import {
     target,
@@ -134,7 +134,7 @@ test("Sanctuary expands both auras and healing, dodges only Arts, and restores t
 function deployCage(module = null) {
     const host = deployOperator(nightingale, parameters(0, module), [1, 1], { rngState: 24 });
     const card = cards
-        .all(host.state)
+        .all(host.state, player(host.state))
         .find((candidate) => candidate.unitDefinition.id === tokenId).ref;
     const state = cards.deploy(host.state, {
         card,
@@ -149,8 +149,8 @@ function deployCage(module = null) {
 
 test("Phantoms share stock across owner deployments and remain after withdrawal", () => {
     const { host, card, cage, state } = deployCage();
-    assert.equal(state.deployment.dp.balance, host.state.deployment.dp.balance - 5);
-    assert.equal(state.deployment.slot.used, 1);
+    assert.equal(account(state).dp.balance, account(host.state).dp.balance - 5);
+    assert.equal(account(state).slot.used, 1);
     assert.equal(card.get(state).supply.stock, 1);
     assert.equal(card.get(state).supply.cooldown, 600);
     const hidden = retreat(state, host.ref);
@@ -187,6 +187,6 @@ test("RIN-Y upgrades the supply and physical dodge without refunding a withdrawn
     near(hp(dodged, cage), 6000);
     const withdrawn = retreat(dodged, cage);
     assert.equal(cage.get(withdrawn), undefined);
-    assert.equal(withdrawn.deployment.dp.balance, state.deployment.dp.balance);
+    assert.equal(account(withdrawn).dp.balance, account(state).dp.balance);
     assert.equal(card.get(withdrawn).supply.stock, 2);
 });

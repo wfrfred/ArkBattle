@@ -10,7 +10,12 @@ import { Hooks } from "../../../../../../core/hook.js";
 import { hasVitality, isAlive } from "../../../../../../core/unit/capability/vitality/index.js";
 import { entered, remove, removing, type Unit } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import { tokenId, type Parameters, type Freeling } from "../parameters.js";
 import type { Dusk } from "../unit.js";
 import { create, renew } from "./unit.js";
@@ -41,8 +46,13 @@ function supply(owner: Owner, token: Freeling): card.Definition<object, "DEFAULT
 }
 
 function findCard(battle: BattleState, owner: Owner) {
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return undefined;
+    }
+
     return card
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition }) =>
                 unitDefinition.id === tokenId &&
@@ -65,8 +75,9 @@ export function finishingTouch(hooks: Hooks, token: Freeling, talent: Parameters
             invoke(battle, self) {
                 const host = ref(self);
                 const owner = ownerOf(battle, host);
-                if (!findCard(battle, owner)) {
-                    const created = card.initialize(battle, {
+                const deployment = ownerDeployment(battle, owner);
+                if (deployment !== null && !findCard(battle, owner)) {
+                    const created = card.initialize(battle, deployment, {
                         definition: supply(owner, token),
                         unitDefinition: create(owner, token, talent),
                     });

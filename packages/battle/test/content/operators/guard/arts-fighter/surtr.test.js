@@ -1,4 +1,5 @@
 // Contract: [史尔特尔](../../../../../../../docs/content/operators/guard/arts-fighter/surtr.md).
+import { account } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as units from "../../../../../dist/core/unit/index.js";
@@ -112,6 +113,6 @@ test("existing undead preserves Remnant, which later forces a refunded retreat e
     assert.equal(canSelectForHealing(dying, ref), true);
     const after = advanceTo(dying, dying.tick + p.remnant.ticks + 1);
     assert.equal(ref.get(after), undefined);
-    assert.equal(after.deployment.dp.balance, dying.deployment.dp.balance + resolveRefund(ref.get(dying)));
+    assert.equal(account(after).dp.balance, account(dying).dp.balance + resolveRefund(ref.get(dying)));
     assert.ok(card.get(after).supply.cooldown > 0);
 });

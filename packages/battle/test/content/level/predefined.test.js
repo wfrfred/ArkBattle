@@ -44,7 +44,9 @@ test("real hidden devices preserve placement, static classification and target c
     let battle = initialize({
         map, initialUnits: [], initialEffects: [],
         lifePoints: { balance: raw.options.maxLifePoint, temporary: 0 },
-        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5, deployment: emptyDeployment, initialCards: [], rngState: 123,
+        schedule: { waves: [], branches: {} }, moveMultiplier: 1, pushMultiplier: 0.5,
+        deployments: [{ id: "player", ...emptyDeployment, initialCards: [], initialUnits: [], initialEffects: [] }],
+        rngState: 123,
     });
     const initializedCrate = initializeUnit(battle, crateCreation.unit);
     battle = add(initializedCrate.state, initializedCrate.value);

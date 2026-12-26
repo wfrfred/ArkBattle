@@ -2,13 +2,22 @@ import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import * as dp from "arkbattle/core/battle/deployment/dp/index.js";
 import * as slot from "arkbattle/core/battle/deployment/slot/index.js";
-import { sandboxOptions, loadSandbox } from "./sandbox-fixture.mjs";
+import { player, sandboxOptions, startPaused, loadSandbox } from "./sandbox-fixture.mjs";
 
 const melantha = "char_208_melan";
 const mudrock = "char_311_mudrok";
 const gravel = "char_237_gravel";
 let initial;
 let formation;
+let staleCard;
+
+function cardRef(id) {
+    return formation.findCard(initial, player(initial), id).ref;
+}
+
+function positions(plan) {
+    return plan.map(({ id, tile, direction }) => ({ id, tile, direction }));
+}
 
 before(async () => {
     formation = await loadSandbox("formation.ts");
@@ -18,24 +27,26 @@ before(async () => {
         squad: [melantha, mudrock, gravel],
     });
     const state = scenario.createInitialState();
-    initial = dp.modify(state, -state.deployment.dp.balance);
+    initial = dp.modify(state, player(state), -player(state).get(state).dp.balance);
+    const previous = scenario.createInitialState();
+    staleCard = formation.findCard(previous, player(previous), melantha).ref;
 });
 
 test("opening deployment runs left to right, top to bottom and waives only DP", () => {
-    const state = formation.deployFormation(initial, [
-        { id: gravel, tile: [2, 1], direction: "RIGHT" },
-        { id: mudrock, tile: [1, 0], direction: "UP" },
-        { id: melantha, tile: [1, 1], direction: "LEFT" },
+    const state = formation.deployFormation(initial, player(initial), [
+        { id: gravel, cardRef: cardRef(gravel), tile: [2, 1], direction: "RIGHT" },
+        { id: mudrock, cardRef: cardRef(mudrock), tile: [1, 0], direction: "UP" },
+        { id: melantha, cardRef: cardRef(melantha), tile: [1, 1], direction: "LEFT" },
     ]);
     assert.equal(state.tick, 0);
-    assert.equal(state.deployment.dp.balance, 0);
-    assert.equal(slot.remaining(state), slot.remaining(initial) - 3);
-    const cards = state.deployment.history.map(({ card }) => card.get(state));
+    assert.equal(player(state).get(state).dp.balance, 0);
+    assert.equal(slot.remaining(state, player(state)), slot.remaining(initial, player(initial)) - 3);
+    const cards = player(state).get(state).history.map(({ card }) => card.get(state));
     assert.deepEqual(
         cards.map((card) => card.unitDefinition.id),
         [melantha, mudrock, gravel],
     );
-    for (const { card } of state.deployment.history) {
+    for (const { card } of player(state).get(state).history) {
         const before = card.get(initial);
         assert.equal(
             card.get(state).supply.stock,
@@ -45,9 +56,9 @@ test("opening deployment runs left to right, top to bottom and waives only DP", 
 });
 
 test("dragging frees only the moving operator and reconfiguration drops invalid placements", () => {
-    const first = { id: melantha, tile: [1, 1], direction: "LEFT" };
-    const second = { id: mudrock, tile: [1, 0], direction: "UP" };
-    const options = formation.placementOptions(initial, [first, second], first.id);
+    const first = { id: melantha, cardRef: cardRef(melantha), tile: [1, 1], direction: "LEFT" };
+    const second = { id: mudrock, cardRef: cardRef(mudrock), tile: [1, 0], direction: "UP" };
+    const options = formation.placementOptions(initial, player(initial), [first, second], first.cardRef);
     assert.ok(
         options.some(
             ({ tile: [x, y], directions }) => x === 1 && y === 1 && directions.includes("LEFT"),
@@ -55,12 +66,12 @@ test("dragging frees only the moving operator and reconfiguration drops invalid 
     );
     assert.ok(!options.some(({ tile: [x, y] }) => x === 1 && y === 0));
 
-    const conflict = { ...first, id: gravel };
-    const removed = { ...second, id: "removed" };
+    const conflict = { ...first, id: gravel, cardRef: cardRef(gravel) };
+    const removed = { ...second, id: melantha, cardRef: staleCard };
     const plan = [second, first, conflict, removed];
-    assert.throws(() => formation.deployFormation(initial, plan), /无法.*1, 1/);
-    assert.equal(initial.deployment.history.length, 0);
-    assert.deepEqual(formation.retainFormation(initial, plan), [first, second]);
+    assert.throws(() => formation.deployFormation(initial, player(initial), plan), /无法.*1, 1/);
+    assert.equal(player(initial).get(initial).history.length, 0);
+    assert.deepEqual(formation.retainFormation(initial, player(initial), plan), [first, second]);
 });
 
 test("automatic blockers split between incoming lanes and face upstream", () => {
@@ -69,10 +80,10 @@ test("automatic blockers split between incoming lanes and face upstream", () => 
         [1, row],
         [2, row],
     ]);
-    const plan = formation.autoFormation(initial, [melantha, mudrock], routes);
+    const plan = formation.autoFormation(initial, player(initial), [melantha, mudrock], routes);
     assert.deepEqual(plan, [
-        { id: mudrock, tile: [1, 1], direction: "LEFT" },
-        { id: melantha, tile: [1, 0], direction: "LEFT" },
+        { id: mudrock, cardRef: cardRef(mudrock), tile: [1, 1], direction: "LEFT" },
+        { id: melantha, cardRef: cardRef(melantha), tile: [1, 0], direction: "LEFT" },
     ]);
 });
 
@@ -94,13 +105,17 @@ test("automatic battles assign both ground lanes and replay a manual skill at it
         controller.stepOnce();
     }
     const state = controller.currentState();
-    const deployed = state.deployment.history.find(({ card }) => card.get(state).unitDefinition.id === mudrock);
+    const deployed = player(state).get(state).history.find(({ card }) => card.get(state).unitDefinition.id === mudrock);
     assert.ok(deployed.unit.get(state).skill.activation);
     controller.seek(299);
     controller.stepOnce();
     assert.equal(controller.currentState(), state);
     controller.reset();
-    assert.deepEqual(controller.placements(), plan);
+    assert.deepEqual(positions(controller.placements()), positions(plan));
+    for (const { cardRef } of controller.placements()) {
+        assert.ok(cardRef.get(controller.currentState()));
+        assert.equal(cardRef.get(state), undefined);
+    }
 });
 
 test("changing the entire lineup places the new squad but restarting preserves a manual bench", async () => {
@@ -126,7 +141,7 @@ test("round 14 uses the selected battlefield's two halves, keeping the squad on 
     const placements = controller.placements();
     const boss = await createSandboxScenario({ ...options, bossId: "boss_4" });
     controller.reset(boss);
-    assert.deepEqual(controller.placements(), placements.map(({ tile: [x, y], ...rest }) => ({
+    assert.deepEqual(positions(controller.placements()), positions(placements).map(({ tile: [x, y], ...rest }) => ({
         ...rest, tile: [x, y + 1],
     })));
     controller.autoArrange();
@@ -194,4 +209,43 @@ test("round 15 retains the local String and clears it when the protected Pipe fa
     })).state;
     assert.equal(pipe.ref.get(state), undefined);
     assert.equal(string.ref.get(state), undefined);
+});
+
+test("the player hand and deployment command ignore an earlier account with the same operator", async () => {
+    const { initialize } = await import("arkbattle/core/battle/index.js");
+    const { SandboxController } = await loadSandbox("controller.ts");
+    const { createSandboxScenario } = await loadSandbox("scenario.ts");
+    const scenario = await createSandboxScenario({ ...sandboxOptions, squad: [melantha] });
+    const account = (id, balance, limit) => ({
+        id, costCeiling: 99, slot: { limit },
+        dp: { initial: balance, min: 0, max: 99, recoveryInterval: 30 },
+        initialCards: [scenario.plan.squad[0].card], initialEffects: [], initialUnits: [],
+    });
+    const other = account("other", 1, 1);
+    const create = deployments => initialize({
+        deployments, map: initial.battlefield.map, moveMultiplier: 1, pushMultiplier: 1,
+        lifePoints: { balance: 1, temporary: 0 }, rngState: 1,
+        initialEffects: [], initialUnits: [], schedule: { waves: [], branches: {} },
+    });
+    const controller = new SandboxController({
+        ...scenario,
+        createInitialState: () => create([other, account("player", 80, 3)]),
+    }, () => {});
+    const battle = controller.currentState();
+    const view = controller.readUiSnapshot();
+    assert.equal(view.dp, 80);
+    assert.equal(view.slotsRemaining, 3);
+    assert.equal(view.deck.length, 1);
+    const [card] = view.deck;
+    assert.equal(card.ref.get(battle).deployment, player(battle));
+    startPaused(controller);
+    controller.beginCardDrag(card, 0, 0, 1);
+    const handlers = controller.buildInteractionHandlers();
+    handlers.onDrop([1, 1]);
+    handlers.onDirectionConfirm("LEFT");
+    const state = controller.currentState();
+    assert.equal(player(state).get(state).history[0].card, card.ref);
+    assert.equal(state.deployments.keys().find(ref => ref.id === "other").get(state).history.length, 0);
+    const { playerDeployment } = await loadSandbox("data.ts");
+    assert.throws(() => playerDeployment(create([other])), /player/);
 });

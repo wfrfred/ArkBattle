@@ -1,4 +1,5 @@
 // Contract: [Vigil](../../../../../../../docs/content/operators/vanguard/tactician/vigil.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -29,7 +30,7 @@ const blockable = { volume: 1, restrictions: [] };
 function setup(skillIndex, config = {}, rngState = 7) {
     const p = resolve({ elite: 2, level: 90, potential: 1, trust: 100, skillLevel: 10, skillIndex, module: null, ...config }, tables);
     const { state, ref: owner } = deployOperator(vigil, p, [2, 1], { rngState });
-    const card = cards.all(state).find(c => c.unitDefinition.id === tokenId).ref;
+    const card = cards.all(state, player(state)).find(c => c.unitDefinition.id === tokenId).ref;
     return { state, owner, card, p };
 }
 
@@ -44,9 +45,9 @@ function hit(state, wolf, power, type = "TRUE") {
 
 test("S1 requires a point, adds a shadow without delaying growth, refills a full pack and restarts growth on revival", () => {
     let { state, owner, card, p } = setup(0, { skillLevel: 1 });
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     const withoutWolf = step(skills.modify(state, owner, p.skill.cost, false).state, []);
-    assert.equal(withoutWolf.deployment.dp.balance, balance);
+    assert.equal(account(withoutWolf).dp.balance, balance);
     const placed = deploy(state, card, [3, 1]);
     const wolf = placed.value;
     const due = placed.state.tick + p.wolf.intervalTicks;
@@ -54,7 +55,7 @@ test("S1 requires a point, adds a shadow without delaying growth, refills a full
     state = advanceTo(placed.state, 60);
     state = step(skills.modify(state, owner, p.skill.cost, false).state, []);
     assert.equal(capacity(state, wolf), 3);
-    assert.equal(state.deployment.dp.balance, balance + 7);
+    assert.equal(account(state).dp.balance, balance + 7);
 
     state = hit(advanceTo(state, 120), wolf, 300).state;
     state = step(skills.modify(state, owner, p.skill.cost, false).state, []);
@@ -107,16 +108,16 @@ test("S2 waits for the wolf attack, heals at cast, boosts both hits and pays for
     const { state, owner, card, p } = setup(1);
     const placed = deploy(state, card, [3, 1]);
     const wolf = placed.value;
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     const waiting = advanceTo(hit(placed.state, wolf, 500).state, 240);
-    assert.equal(waiting.deployment.dp.balance, balance + 2);
+    assert.equal(account(waiting).dp.balance, balance + 2);
     assert.equal(wolf.get(waiting).vitality.health.hp, p.wolf.attributes.maxHp - 500);
     const enemy = target(waiting, [3, 1], { blockable, vitality: vitality(2150) });
     const killed = advanceUntil(enemy.state, s => !enemy.ref.get(s), 20);
     near(wolf.get(killed).vitality.health.hp, p.wolf.attributes.maxHp * 1.2 - 500);
-    assert.equal(killed.deployment.dp.balance, balance + 3);
+    assert.equal(account(killed).dp.balance, balance + 3);
     const rearmed = advanceUntil(killed, s => owner.get(s).skill.activation !== null, 35);
-    assert.equal(rearmed.deployment.dp.balance, balance + 5);
+    assert.equal(account(rearmed).dp.balance, balance + 5);
 });
 
 test("S3 checks blocking at impact, resolves Arts before physical hits, shares physical rolls and pays twelve pulses", () => {
@@ -144,7 +145,7 @@ test("S3 checks blocking at impact, resolves Arts before physical hits, shares p
         id: "slow", group: null, value: [modifier({ addition: -50 })],
     }));
     const seed = state.execution.rngState;
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = chargeAndRequest(state, owner, p.skill.cost);
     state = advanceUntil(state, s => projectiles.all(s).some(() => true), 10);
     assert.equal(state.tick, 4);
@@ -166,7 +167,7 @@ test("S3 checks blocking at impact, resolves Arts before physical hits, shares p
     state = advanceTo(state, 70);
     assert.equal(hits.length, 10);
     state = advanceUntil(state, s => !owner.get(s).skill.activation, 450);
-    assert.equal(state.deployment.dp.balance, balance + 12);
+    assert.equal(account(state).dp.balance, balance + 12);
 });
 
 test("TAC-Y uses current wolf blocking for penetration and keeps the owner's and wolf's theft separate", () => {

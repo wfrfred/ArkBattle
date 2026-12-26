@@ -46,3 +46,15 @@ export {
     type State as TagsState,
     type Tags,
 } from "./tags.js";
+
+export {
+    hasOwnershipDefinition,
+    hasOwnership,
+    setOwnership,
+    deploymentOf,
+    belongsTo,
+    sameDeployment,
+    type Definition as OwnershipDefinition,
+    type State as OwnershipState,
+    type Ownership,
+} from "./ownership.js";

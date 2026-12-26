@@ -1,4 +1,5 @@
 // Contract: [老鲤](../../../../../../../docs/content/operators/specialist/merchant/lee.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { attribute } from "../../../../helpers/attribute.js";
@@ -86,13 +87,13 @@ test("Lee doubles the blocking speed swing only while one enemy is present, coun
 
 test("Lee cannot borrow for a charm, even when the ordinary fee may take DP below zero", () => {
     const { state, ref } = setup();
-    const debt = dp.setMinContribution(state, {
+    const debt = dp.setMinContribution(state, player(state), {
         id: "test/debt",
         group: null,
         value: modifier({ addition: -4 }),
     });
-    const paid = advanceTo(dp.modify(debt, 1 - state.deployment.dp.balance), 91);
-    assert.equal(paid.deployment.dp.balance, -2);
+    const paid = advanceTo(dp.modify(debt, player(debt), 1 - account(state).dp.balance), 91);
+    assert.equal(account(paid).dp.balance, -2);
     const stunned = effects.install(paid, ref, abnormal.stun, effectInitial).state;
     assert.ok(abnormal.isStunned(stunned, ref));
 });
@@ -100,7 +101,7 @@ test("Lee cannot borrow for a charm, even when the ordinary fee may take DP belo
 test("X3 buys one charm, pays the regular fee while holding it, and counters the freeze formed by cold", () => {
     const { state, ref } = setup({ module: { id: "uniequip_002_lmlee", level: 3 } });
     const paid = advanceTo(state, 181);
-    assert.equal(paid.deployment.dp.balance, state.deployment.dp.balance - 6);
+    assert.equal(account(paid).dp.balance, account(state).dp.balance - 6);
     const enemy = target(paid, [2.2, 1], { blockable });
     const blocked = acquire(enemy.state, ref, enemy.ref);
     const cold = abnormal.applyColdForAlly(blocked, ref, enemy.ref, 60);

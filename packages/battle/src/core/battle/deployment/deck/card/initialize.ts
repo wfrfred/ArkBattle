@@ -1,3 +1,4 @@
+import type { Deployment } from "../../deployment.js";
 import {
     assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
@@ -27,6 +28,7 @@ export function initialize<
     const U extends UnitDefinition,
 >(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     {
         definition,
         unitDefinition,
@@ -60,7 +62,8 @@ export function initialize<
     const initialized = definition.initialize(battle);
 
     const value = {
-        ref: createRef<Card>({}, getCard),
+        ref: createCardRef(deployment),
+        deployment,
         config,
         policy,
         definition,
@@ -96,6 +99,8 @@ export function initialize<
     };
 }
 
-function getCard(this: object, battle: BattleState): Card | undefined {
-    return battle.deployment.deck.cards.get(this as Ref<Card>);
+function createCardRef(deployment: Ref<Deployment>): Ref<Card> {
+    return createRef<Card>({}, function (battle) {
+        return deployment.get(battle)?.deck.cards.get(this as Ref<Card>);
+    });
 }

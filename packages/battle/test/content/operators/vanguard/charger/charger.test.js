@@ -8,7 +8,7 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { target, advanceTo } from "../../../../helpers/scenario.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 
@@ -20,14 +20,14 @@ function redeploy(module) {
     const initial = battle([], { initialCards: [
         { definition: createCard(p), unitDefinition: create(p) },
     ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 80 } } });
-    const [wild] = cards.all(initial);
+    const [wild] = cards.all(initial, player(initial));
     const request = { card: wild.ref, tilePosition: [0, 0], direction: "RIGHT", quote: null };
     const first = deployUnit(initial, request);
     const withdrawn = retreat(first.state, first.value);
-    assert.equal(withdrawn.deployment.dp.balance, initial.deployment.dp.balance);
+    assert.equal(account(withdrawn).dp.balance, account(initial).dp.balance);
     const ready = advanceTo(withdrawn, withdrawn.tick + wild.ref.get(withdrawn).supply.cooldown);
     const second = deployUnit(ready, request);
-    const paid = ready.deployment.dp.balance - second.state.deployment.dp.balance;
+    const paid = account(ready).dp.balance - account(second.state).dp.balance;
     assert.ok(paid > p.attributes.cost);
     return { state: second.state, ref: second.value, paid, baseCost: p.attributes.cost };
 }
@@ -35,14 +35,14 @@ function redeploy(module) {
 test("A Charger without a module refunds only the base cost after redeployment", () => {
     const { state, ref, baseCost } = redeploy(null);
     const withdrawn = retreat(state, ref);
-    assert.equal(withdrawn.deployment.dp.balance - state.deployment.dp.balance, baseCost);
+    assert.equal(account(withdrawn).dp.balance - account(state).dp.balance, baseCost);
 });
 
 test("CHG-X returns the full redeployment cost and receives two DP for a credited enemy kill", () => {
     const { state, ref, paid } = redeploy(moduleX);
     const enemy = target(state, [3, 0], { vitality: vitality(1) });
     const killed = damage(enemy.state, { attackHit: null, source: ref, target: enemy.ref, parameters: parameters(10, "TRUE") }).state;
-    assert.equal(killed.deployment.dp.balance - state.deployment.dp.balance, 2);
+    assert.equal(account(killed).dp.balance - account(state).dp.balance, 2);
     const withdrawn = retreat(killed, ref);
-    assert.equal(withdrawn.deployment.dp.balance - killed.deployment.dp.balance, paid);
+    assert.equal(account(withdrawn).dp.balance - account(killed).dp.balance, paid);
 });

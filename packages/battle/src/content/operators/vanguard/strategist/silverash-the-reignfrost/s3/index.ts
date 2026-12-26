@@ -19,6 +19,7 @@ import { living } from "../../../../../../core/unit/capability/vitality/index.js
 import { ref, update, type Unit } from "../../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
+import { recoverDp } from "../../../dp.js";
 import { changePrice, listed, preferred } from "../deck.js";
 import type { Parameters } from "../parameters.js";
 import { findEye, type Eye } from "../summons/eye.js";
@@ -33,18 +34,17 @@ interface Window {
     readonly mark: Ref<effects.Effect> | null;
 }
 
-type Active = Ref<skills.Activation<Window>>;
-
 function hasCostOverride(card: cards.Card) {
     return resolve(card.dp.contributions).some(({ cost }) => cost !== null);
 }
 
 function exchange(battle: BattleState, eye: Ref<Eye>) {
-    if (cards.all(battle).some(hasCostOverride)) {
+    const { deployment } = eye.get(battle)!;
+    if (cards.all(battle, deployment).some(hasCostOverride)) {
         return battle;
     }
 
-    const [low, ...others] = listed(battle).toArray();
+    const [low, ...others] = listed(battle, deployment).toArray();
     others.reverse();
     const high = others.find(preferred) ?? others[0];
     if (!low || !high) {
@@ -54,8 +54,9 @@ function exchange(battle: BattleState, eye: Ref<Eye>) {
     const state = eye.get(battle)!.state;
     battle = cards.setState(battle, eye, { ...state, exchanges: state.exchanges + 1 });
     battle = changePrice(battle, eye, cards.ref(low), { cost: cards.dp.resolveBaseCost(high) });
+    battle = changePrice(battle, eye, cards.ref(high), { cost: cards.dp.resolveBaseCost(low) });
 
-    return sort(changePrice(battle, eye, cards.ref(high), { cost: cards.dp.resolveBaseCost(low) }));
+    return sort(battle, deployment);
 }
 
 function eligible(battle: BattleState, host: Ref<Unit>, unit: Unit): unit is Origin {
@@ -74,13 +75,18 @@ function eligible(battle: BattleState, host: Ref<Unit>, unit: Unit): unit is Ori
     );
 }
 
+function listenerId(active: skills.Activation) {
+    return `${markId}/${active.ref.host.id}/${active.startedAtTick}`;
+}
+
 function enableEye(
     battle: BattleState,
     host: Ref<SilverAsh>,
-    active: Active,
+    self: skills.Activation<Window>,
     eye: Ref<Eye>,
     skill: Skill,
 ) {
+    const active = skills.ref(self);
     const mark = eyeMark(skill, host);
 
     function assign(battle: BattleState, target: Origin, manual: boolean) {
@@ -128,7 +134,7 @@ function enableEye(
                 active.get(battle)?.lifecycle === "ACTIVE" &&
                 cards.supply.hasSupply(card) &&
                 cards.supply.isReady(card) &&
-                dp.canPay(battle.deployment.dp, cards.dp.resolveCost(battle, card)) &&
+                dp.canPay(card.deployment.get(battle)!.dp, cards.dp.resolveCost(battle, card)) &&
                 target !== undefined &&
                 eligible(battle, host, target)
             );
@@ -140,8 +146,9 @@ function enableEye(
                 true,
             ),
     });
-    battle = observers.setHook(battle, observers.entered, {
-        id: markId,
+
+    return observers.setHook(battle, observers.entered, {
+        id: listenerId(self),
         priority: 0,
         invoke(battle, unit) {
             const current = active.get(battle);
@@ -159,10 +166,6 @@ function enableEye(
             return { state: battle, value: undefined };
         },
     });
-
-    const source = host.get(battle)!;
-
-    return reveal(battle, host, source, resolveRange(source), active);
 }
 
 export function createS3(skill: Skill, normal: string) {
@@ -178,35 +181,46 @@ export function createS3(skill: Skill, normal: string) {
             requirement: skill.cost,
             cost: skill.cost,
             ignoreRestrictions: [],
-            initialize: (battle, host) => ({
-                state: {
-                    canExchange: findEye(battle, host)!.state.exchanges < skill.exchanges,
-                    granted: false,
-                    mark: null,
-                },
-                duration: { type: "TIME", durationTicks: skill.durationTicks },
-            }),
+            initialize(battle, host) {
+                const eye = findEye(battle, host);
+
+                return {
+                    state: {
+                        canExchange: eye !== undefined && eye.state.exchanges < skill.exchanges,
+                        granted: false,
+                        mark: null,
+                    },
+                    duration: { type: "TIME", durationTicks: skill.durationTicks },
+                };
+            },
             onStart(battle, host, self) {
                 const active = skills.ref(self);
-                const eye = cards.ref(findEye(battle, host)!);
-                battle = dp.modify(battle, skill.initial);
+                const eye = findEye(battle, host);
+                battle = recoverDp(battle, host, skill.initial);
 
-                if (self.state.canExchange) {
-                    battle = exchange(battle, eye);
+                if (eye && self.state.canExchange) {
+                    battle = exchange(battle, cards.ref(eye));
                 }
 
                 battle = update(battle, host, setTiles(skill.range));
                 battle = resetAttack(battle, host, attack);
 
-                return active.get(battle)?.lifecycle === "ACTIVE"
-                    ? enableEye(battle, host, active, eye, skill)
-                    : battle;
+                if (active.get(battle)?.lifecycle !== "ACTIVE") {
+                    return battle;
+                }
+                if (eye) {
+                    battle = enableEye(battle, host, self, cards.ref(eye), skill);
+                }
+
+                const source = host.get(battle)!;
+
+                return reveal(battle, host, source, resolveRange(source), active);
             },
             onTick(battle, host, self) {
                 const age = battle.tick - self.startedAtTick;
 
                 if (age > 0 && age % skill.intervalTicks === 0) {
-                    battle = dp.modify(battle, skill.dp);
+                    battle = recoverDp(battle, host, skill.dp);
                 }
                 if (age === 0 || age % 15 !== 0) {
                     return battle;
@@ -224,15 +238,15 @@ export function createS3(skill: Skill, normal: string) {
                     battle.tick === self.duration.endsAtTick &&
                     (battle.tick - self.startedAtTick) % skill.intervalTicks === 0
                 ) {
-                    battle = dp.modify(battle, skill.dp);
+                    battle = recoverDp(battle, host, skill.dp);
                 }
 
-                battle = observers.removeHook(battle, observers.entered, markId);
-                battle = cards.removeDeploymentContribution(
-                    battle,
-                    cards.ref(findEye(battle, host)!),
-                    markId,
-                );
+                battle = observers.removeHook(battle, observers.entered, listenerId(self));
+                const eye = findEye(battle, host);
+                if (eye) {
+                    battle = cards.removeDeploymentContribution(battle, cards.ref(eye), markId);
+                }
+
                 battle = update(battle, host, setTiles(host.get(battle)!.definition.range.tiles));
 
                 return resetAttack(battle, host, normal);

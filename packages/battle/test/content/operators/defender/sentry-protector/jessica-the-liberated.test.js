@@ -1,4 +1,5 @@
 // Contract: [涤火杰西卡](../../../../../../../docs/content/operators/defender/sentry-protector/jessica-the-liberated.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve, tokenId } from "../../../../../dist/content/operators/defender/sentry-protector/jessica-the-liberated/parameters.js";
@@ -31,7 +32,7 @@ function setup(skillIndex, module) {
         elite: 2, level: 90, potential: 1, trust: 100, skillIndex, skillLevel: 10, module,
     }, tables);
     const host = deployOperator(jessica, parameters, [2, 2], { rows: 5 });
-    const shield = cards.all(host.state).find(card => card.unitDefinition.id === tokenId);
+    const shield = cards.all(host.state, player(host.state)).find(card => card.unitDefinition.id === tokenId);
     return { ...host, shield: shield.ref, cost: parameters.skill.cost };
 }
 
@@ -63,8 +64,8 @@ test("Mobile Riot Shield turns Jessica, covering only her and the new rear tile 
     const base = defense(host.state, host.ref);
     const shield = deploy(apply(far.state, rear.ref, allyUntargetable, 30), host.shield, [1, 2]);
     const state = shield.state;
-    assert.equal(state.deployment.slot.used, 1);
-    assert.equal(host.state.deployment.dp.balance - state.deployment.dp.balance, 5);
+    assert.equal(account(state).slot.used, 1);
+    assert.equal(account(host.state).dp.balance - account(state).dp.balance, 5);
     assert.equal(host.ref.get(state).occupancy.direction, "LEFT");
     assert.equal(host.ref.get(state).facing.direction, "LEFT");
     near(defense(state, host.ref), base * 1.15);
@@ -72,7 +73,7 @@ test("Mobile Riot Shield turns Jessica, covering only her and the new rear tile 
     near(defense(state, far.ref), 100);
 
     const after = retreat(state, shield.value);
-    assert.equal(after.deployment.dp.balance - state.deployment.dp.balance, 2);
+    assert.equal(account(after).dp.balance - account(state).dp.balance, 2);
     assert.equal(host.ref.get(after).occupancy.direction, "RIGHT");
     assert.equal(host.ref.get(after).facing.direction, "RIGHT");
     near(defense(after, host.ref), base);
@@ -88,7 +89,7 @@ test("Owner departure recalls the shield and reentry reuses its UNIQUE card", ()
     assert.equal(host.shield.get(state).supply.cooldown, 900);
     state = advanceTo(state, state.tick + host.card.get(state).supply.cooldown);
     const next = deploy(state, host.card, [4, 2], "LEFT");
-    assert.equal(cards.all(next.state).filter(c => c.unitDefinition.id === tokenId).toArray().length, 1);
+    assert.equal(cards.all(next.state, player(next.state)).filter(c => c.unitDefinition.id === tokenId).toArray().length, 1);
     const second = deploy(next.state, host.shield, [5, 2]);
     assert.equal(next.value.get(second.state).occupancy.direction, "RIGHT");
     assert.equal(next.value.get(retreat(second.state, second.value)).occupancy.direction, "LEFT");

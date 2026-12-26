@@ -1,3 +1,5 @@
+import type { Deployment } from "../../deployment.js";
+import type { Ownership } from "../../../../unit/capability/classification/ownership.js";
 import { set, remove } from "../../../../common/collection/entries.js";
 import { replaceIn } from "../../../../common/object.js";
 import type { State as BattleState } from "../../../state.js";
@@ -14,17 +16,18 @@ import type { Ref } from "../../../../common/ref.js";
 import type { Hooks } from "../../../../hook.js";
 import type { EraseCallbacks } from "../../../../common/callback.js";
 import { assertFiniteNumber } from "../../../../common/assert.js";
-import type { Definition, Deployment } from "./definition.js";
+import type { Definition, DeploymentBehavior } from "./definition.js";
 import type * as dp from "./dp/index.js";
 import type { DeploymentRestriction, Restrictions, SelectionRestriction } from "./restriction.js";
 import type * as supply from "./supply/supply.js";
 
-export type UnitDefinition = BaseDefinition & {
-    readonly deployable: DeployableDefinition;
-    readonly occupancy: OccupancyDefinition;
-    readonly locomotion?: never;
-    readonly route?: never;
-};
+export type UnitDefinition = BaseDefinition &
+    Ownership["definition"] & {
+        readonly deployable: DeployableDefinition;
+        readonly occupancy: OccupancyDefinition;
+        readonly locomotion?: never;
+        readonly route?: never;
+    };
 
 export type Policy = "DEFAULT" | "UNIQUE" | "QUEUED";
 
@@ -34,8 +37,9 @@ type RuntimeDefinition<D extends Pick<Definition, "acceptsUnitPlacement">> = Era
     Pick<D, "acceptsUnitPlacement">;
 
 export type Card<S extends object = object, P extends Policy = Policy> = {
+    readonly deployment: Ref<Deployment>;
     readonly state: S;
-    readonly deploymentContributions: readonly Contribution<Deployment>[];
+    readonly deploymentContributions: readonly Contribution<DeploymentBehavior>[];
     readonly policy: P;
     readonly config: Config<Card, never>;
     readonly units: readonly Ref<Unit & Deployable>[];
@@ -110,7 +114,7 @@ export function setDeploymentContribution(
     reference: Ref<Card>,
     id: string,
     priority: number,
-    value: Deployment,
+    value: DeploymentBehavior,
 ): BattleState {
     assertFiniteNumber(priority, "deployment priority");
     const self = reference.get(battle)!;

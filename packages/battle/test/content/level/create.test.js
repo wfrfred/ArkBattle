@@ -1,4 +1,5 @@
 // Contract: [Level](../../../../../docs/architecture/level.md).
+import { account, player } from "../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -78,6 +79,19 @@ function scenario() {
     return { source, sources, level, action, configuration };
 }
 
+function withOperator(input, card, effects = []) {
+    assert.equal(input.deployments.length, 1);
+    const [deployment] = input.deployments;
+    return {
+        ...input,
+        deployments: [{
+            ...deployment,
+            initialCards: [...deployment.initialCards, card],
+            initialEffects: [...deployment.initialEffects, ...effects],
+        }],
+    };
+}
+
 function melanthaCard() {
     const p = resolve({
         module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100,
@@ -90,23 +104,27 @@ test("level assembly owns predefines, selected births and stage resources, not t
     const input = createLevel(level, sources, configuration);
     assert.equal(input.pushMultiplier, 0);
     assert.equal(createLevel({ ...level, options: source.options }, sources, configuration).pushMultiplier, 0.5);
-    assert.deepEqual(input.initialCards, []);
+    assert.deepEqual(input.deployments.map(({ id }) => id), ["player"]);
+    const [deployment] = input.deployments;
+    assert.deepEqual(deployment.initialCards, []);
+    assert.deepEqual(deployment.initialEffects, []);
+    assert.deepEqual(deployment.initialUnits, []);
     const levelOnly = initialize(input);
-    assert.deepEqual([...cards.all(levelOnly)], []);
+    assert.deepEqual([...cards.all(levelOnly, player(levelOnly))], []);
     assert.equal(levelOnly.statistics.total, 2);
     assert.equal(levelOnly.lifePoints.balance, source.options.maxLifePoint);
     const crate = all(levelOnly).find(unit => unit.definition.id === "trap_1105_accrate");
     assert.equal(at(levelOnly.battlefield, [3, 0]).occupant, crate.ref);
     assert.equal(all(levelOnly).toArray().length, 1);
 
-    let battle = initialize({ ...input, initialCards: [...input.initialCards, melanthaCard()] });
-    const [card] = cards.all(battle);
+    let battle = initialize(withOperator(input, melanthaCard()));
+    const [card] = cards.all(battle, player(battle));
     assert.deepEqual(cards.positions(battle, card.ref), [[0, 0], [1, 0], [2, 0]]);
     battle = cards.deploy(battle, { card: card.ref, tilePosition: [2, 0], direction: "LEFT", quote: null });
     const [deployed] = card.ref.get(battle).units;
     assert.ok(deployed);
     assert.equal(deployed.get(battle).definition.id, "char_208_melan");
-    assert.equal(battle.deployment.dp.balance, 50 - 13);
+    assert.equal(account(battle).dp.balance, 50 - 13);
     battle = step(battle, []);
     assert.ok(all(battle).some(unit => unit.definition.id === action.key));
     battle = retreat(battle, deployed);
@@ -140,7 +158,7 @@ test("adding a separately built roster retains the RNG advanced by wave selectio
     const input = createLevel(candidates, sources, config);
     assert.notEqual(input.rngState, config.rngState);
     const levelOnly = initialize(input);
-    const composed = initialize({ ...input, initialCards: [...input.initialCards, melanthaCard()] });
+    const composed = initialize(withOperator(input, melanthaCard()));
     assert.equal(composed.execution.rngState, input.rngState);
     assert.equal(composed.statistics.total, levelOnly.statistics.total);
     assert.ok([1, 2].includes(composed.statistics.total));
@@ -176,7 +194,7 @@ test("a generated application loads its level, roster effect and overridden deat
         module: { id: "uniequip_002_amgoat", level: 3 },
     });
     assert.equal(effects.length, 1);
-    let battle = initialize({ ...input, initialCards: [card], initialEffects: [...input.initialEffects, ...effects] });
+    let battle = initialize(withOperator(input, card, effects));
     battle = step(battle, []);
     const spider = all(battle).find(unit => unit.definition.id === action.key);
     battle = remove(battle, spider.ref, { reason: "DEATH", killer: null });

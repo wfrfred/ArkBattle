@@ -1,7 +1,7 @@
 // Contract: [Lappland the Decadenza](../../../../../../../docs/content/operators/caster/mech-accord-caster/lappland-the-decadenza.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import {
     advanceTo,
@@ -107,14 +107,14 @@ test("Siracusa gets SP from hand and FUN-X speed once per deployment on either a
     const p = resolve({ ...profile, skillIndex: 0 }, tables);
     const other = resolveGuard({ ...profile, skillIndex: 0, level: 80, module: null }, tables);
     const initial = battle([], {
-        initialEffects: createRosterEffects(p),
+        rosterEffects: createRosterEffects(p),
         initialCards: [
             { definition: createCard(p), unitDefinition: create(p) },
             { definition: guard.createCard(other), unitDefinition: guard.create(other) },
         ],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [source, ally] = cards.all(initial);
+    const [source, ally] = cards.all(initial, player(initial));
     const deploy = (state, card, tilePosition) =>
         deployUnit(state, { card: card.ref, tilePosition, direction: "RIGHT", quote: null });
     const teammate = deploy(initial, ally, [1, 1]);

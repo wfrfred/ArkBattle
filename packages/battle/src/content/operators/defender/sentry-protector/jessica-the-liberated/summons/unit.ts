@@ -193,6 +193,7 @@ export function create(parameters: Parameters["shield"], owner: Owner, bonus: Sh
         id: tokenId,
         shieldOwner: owner.reference,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt + taunt),

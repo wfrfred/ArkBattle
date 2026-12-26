@@ -44,7 +44,8 @@ test("scenarios share body assets and replace projections only on a scene change
         ...controller.buildOverlay(battle),
         dragGhost: { tile, label: first.resolveLabel(id), side: "ALLY", valid: true, worldPosition: null },
     });
-    const placement = { id, tile, direction: "LEFT" };
+    const cardRef = controller.readUiSnapshot().deck.find(card => card.unitDefId === id).ref;
+    const placement = { id, cardRef, tile, direction: "LEFT" };
     const ghost = { definition: first.plan.squad[0].card.unitDefinition, direction: "LEFT" };
     for (const drag of [null, ghost]) {
         const preview = previewScene(

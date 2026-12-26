@@ -1,13 +1,14 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { targetKilled } from "../../../../../core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";
 import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
+import { ref } from "../../../../../core/unit/index.js";
 import { faceTarget, type ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
 import { normalMeleeSlot, strikeTargets } from "../../../common/attack.js";
+import { recoverDp } from "../../dp.js";
 import { normal, normalTiming } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { FangTheFireSharpened } from "./unit.js";
@@ -58,7 +59,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     source !== undefined &&
                     hasSkill(source) &&
                     source.skill.activation?.lifecycle === "ACTIVE"
-                        ? dp.modify(battle, skill.extraKillDp)
+                        ? recoverDp(battle, ref(source), skill.extraKillDp)
                         : battle,
                 value: undefined,
             };

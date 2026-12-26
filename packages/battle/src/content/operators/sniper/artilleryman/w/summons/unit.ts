@@ -22,6 +22,7 @@ import * as units from "../../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
 import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import { blockedAttack } from "../../module.js";
 import { stunTarget } from "../attack.js";
 import type { W } from "../unit.js";
@@ -193,6 +194,7 @@ function create(owner: Ref<W>, parameters: Parameters, born: number) {
 
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
@@ -241,5 +243,5 @@ export function place(
         }),
     );
 
-    return units.add(battle, mine.value);
+    return units.add(battle, inheritOwnership(mine.value, owner.get(battle)));
 }

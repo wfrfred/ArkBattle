@@ -17,6 +17,7 @@ import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hpRatio, resolveMaxHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import { add, remove, removing, setHook, update } from "../../../../../../core/unit/index.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import type { Parameters } from "../parameters.js";
 import { checkRange } from "../summons/card.js";
 import { initializeMarker } from "../summons/unit.js";
@@ -40,14 +41,14 @@ function permits(battle: State, unit: Mon3tr, destination: TilePosition, home: b
         quote: { dp: null, stock: 0, slots: self.definition.slot },
     };
     const occupant = at(battle.battlefield, destination)?.occupant;
-    const limit = slot.resolveLimit(battle);
+    const limit = slot.resolveLimit(battle, self.deployment);
+    const { used } = self.deployment.get(battle)!.slot;
     const activeLimit = supply.resolveActiveLimit(self);
 
     return (
         validTile(battle, destination, home) &&
         (occupant == null || occupant === ref(unit)) &&
-        (limit === null ||
-            battle.deployment.slot.used - unit.deployable.slots + self.definition.slot <= limit) &&
+        (limit === null || used - unit.deployable.slots + self.definition.slot <= limit) &&
         (activeLimit === null || self.units.length <= activeLimit) &&
         allows(battle, { self, purpose: "IN_HAND" as const }, self.selectionRestrictions) &&
         allows(battle, { request }, self.deploymentRestrictions)
@@ -67,7 +68,8 @@ export function mark(
     token: Parameters["reconstruction"],
 ) {
     const { origin } = active.state.journey!;
-    if (Vec2.equal(host.get(battle)!.occupancy.tile, origin)) {
+    const unit = host.get(battle)!;
+    if (Vec2.equal(unit.occupancy.tile, origin)) {
         return battle;
     }
 
@@ -91,7 +93,7 @@ export function mark(
         }),
     );
 
-    return add(battle, created.value);
+    return add(battle, inheritOwnership(created.value, unit));
 }
 
 function move(

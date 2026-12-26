@@ -4,12 +4,12 @@ import { step } from "../../dist/core/battle/index.js";
 import * as cards from "../../dist/core/battle/deployment/deck/card/index.js";
 import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operations.js";
 import { attribute, vitality } from "./attribute.js";
-import { battle, emptyDeployment } from "./battle.js";
-import { spawn } from "./unit.js";
+import { battle, emptyDeployment, player } from "./battle.js";
+import { spawn, spawnWithDeployment } from "./unit.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
 
 export function placeOperator(state, definition, tile) {
-    return spawn(state, definition, tile, {
+    return spawnWithDeployment(state, player(state), definition, tile, {
         occupancy: { tile, direction: "RIGHT" },
         facing: { direction: "RIGHT" },
     });
@@ -21,7 +21,7 @@ export function deployOperator({ create, createCard }, parameters, tilePosition,
         initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [card] = cards.all(initial);
+    const [card] = cards.all(initial, player(initial));
     const deployed = deployUnit(initial, {
         card: card.ref, tilePosition, direction: "RIGHT", quote: null,
     });

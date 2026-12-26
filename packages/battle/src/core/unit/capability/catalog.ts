@@ -1,6 +1,7 @@
 import * as action from "./action/capability.js";
 import * as blockable from "./blocking/blockable/blockable.js";
 import * as blocker from "./blocking/blocker/blocker.js";
+import * as ownership from "./classification/ownership.js";
 import * as profession from "./classification/profession.js";
 import * as rank from "./classification/rank.js";
 import * as side from "./classification/side.js";
@@ -33,6 +34,7 @@ export const initializers = {
     skill: skill.initialize,
     elemental: elemental.initialize,
     side: side.initialize,
+    ownership: ownership.initialize,
     profession: profession.initialize,
     rank: rank.initialize,
     tags: tags.initialize,

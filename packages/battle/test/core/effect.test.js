@@ -3,7 +3,7 @@ import { attribute as defineAttribute } from "../helpers/attribute.js";
 import { Hooks } from "../../dist/core/hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battle, get } from "../helpers/battle.js";
+import { battle, get, player } from "../helpers/battle.js";
 import { createCardDefinition } from "../helpers/deployable.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as effects from "../../dist/core/effect/index.js";
@@ -100,6 +100,7 @@ test("unhosted and Card effects keep host groups independent and end dependents 
             unitDefinition: {
                 ...operator,
                 occupancy: { slot: "OCCUPANT" },
+                ownership: {},
                 deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
             },
         }],
@@ -107,7 +108,7 @@ test("unhosted and Card effects keep host groups independent and end dependents 
     const controllerRef = effects.ref(effects.forHost(initial, null).find(self =>
         self.definition === controller,
     ));
-    const card = cards.ref(cards.all(initial).find(() => true));
+    const card = cards.ref(cards.all(initial, player(initial)).find(() => true));
     const linked = effects.install(initial, card, {
         id: "card-dependent", group, initialize: () => ({}),
         onEnd(state) {

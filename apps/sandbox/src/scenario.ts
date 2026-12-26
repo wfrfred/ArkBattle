@@ -12,7 +12,7 @@ import { sandboxData } from "virtual:sandbox-data";
 import type { ContentPresentation } from "arkbattle-web/integration";
 import { prepareBoss } from "./boss.js";
 import { loadSandboxPresentation } from "./content-presentation.js";
-import type { EnemyGroup, SandboxMap, Template } from "./data.js";
+import { playerId, type EnemyGroup, type SandboxMap, type Template } from "./data.js";
 import type { OperatorSelection } from "./catalog.js";
 import { catalog, loadOperator, type OperatorEntry } from "./operators.js";
 import {
@@ -193,15 +193,25 @@ function waveSchedule(entries: readonly Spawn[]): Schedule {
 }
 
 function stateFactory(plan: ScenarioPlan, schedule: Schedule, field: Field) {
+    const player = field.deployments.find((account) => account.id === playerId);
+    if (!player) {
+        throw new Error(`缺少部署账户 ${playerId}`);
+    }
+    const deployments = field.deployments.map((account) =>
+        account === player
+            ? {
+                  ...player,
+                  initialCards: plan.squad.map((entry) => entry.card),
+                  initialEffects: plan.squad.flatMap((entry) => entry.effects),
+              }
+            : account,
+    );
+
     return () => {
         const battle = initialize({
             ...field,
             rngState: plan.battleSeed,
-            initialCards: plan.squad.map((entry) => entry.card),
-            initialEffects: [
-                ...field.initialEffects,
-                ...plan.squad.flatMap((entry) => entry.effects),
-            ],
+            deployments,
             schedule,
         });
 
@@ -288,7 +298,7 @@ async function withSupport(field: Field, id: string, paired: boolean): Promise<F
     const { definition } = resolve({ id, level: 0, overwrittenData: null });
     const position = supportTile(field, paired);
     const support = initialUnit({
-        definition,
+        definition: { ...definition, ownership: {} },
         position,
         hooks: Hooks.empty(),
         initial: {
@@ -301,7 +311,14 @@ async function withSupport(field: Field, id: string, paired: boolean): Promise<F
         },
     });
 
-    return { ...field, initialUnits: [...field.initialUnits, support] };
+    return {
+        ...field,
+        deployments: field.deployments.map((account) =>
+            account.id === playerId
+                ? { ...account, initialUnits: [...account.initialUnits, support] }
+                : account,
+        ),
+    };
 }
 
 export async function configureScenario(
@@ -320,6 +337,9 @@ export async function configureScenario(
         ? await withSupport(arena, options.allyId, !!options.bossId)
         : arena;
     const ids = presentationIds(base, field.initialUnits);
+    if (options.allyId) {
+        ids.add(options.allyId);
+    }
     const additional = new Set(base.additionalUnitIds);
     for (const id of additional) {
         ids.add(id);

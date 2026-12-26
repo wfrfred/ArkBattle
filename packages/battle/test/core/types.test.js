@@ -643,7 +643,8 @@ if (result.type === 'APPLIED') {
 }
 
 // Independent constructors enforce pairing before heterogeneous storage.
-declare const baseInput: Omit<runtime.Input, 'deployment' | 'initialCards' | 'initialUnits' | 'initialEffects'>;
+declare const baseInput: Omit<runtime.Input, 'deployments' | 'initialUnits' | 'initialEffects'>;
+declare const deployment: Ref<import(${module("battle/deployment/index")}).Deployment>;
 declare const cardUnit: cards.UnitDefinition;
 declare const cardDefaults: Omit<cards.Definition<object, 'DEFAULT'>, 'initialize' | 'onTick' | 'policy'>;
 const countCard: cards.Definition<{ count: number }, 'QUEUED'> = {
@@ -659,7 +660,7 @@ const nameCard: cards.Definition<{ name: string }, 'UNIQUE'> = {
     onTick: (state, self) => cards.setState(state, cards.ref(self), { name: self.state.name }),
 };
 const countInput = { definition: countCard, unitDefinition: cardUnit };
-const builtCard = cards.initialize(battle, countInput);
+const builtCard = cards.initialize(battle, deployment, countInput);
 const countCardRef = cards.ref(builtCard.value);
 const exactCard = countCardRef.get(cards.add(builtCard.state, builtCard.value))!;
 const cardEffect = {
@@ -686,7 +687,7 @@ endLifetime(battle, countCardRef, 'SCRIPT');
 const enqueued = cards.supply.enqueue(cards.supply.consume(exactCard));
 enqueued.state.count satisfies number;
 enqueued.supply.pending satisfies number;
-for (const card of cards.all(battle)) {
+for (const card of cards.all(battle, deployment)) {
     // @ts-expect-error a heterogeneous query does not prove the card has a queue.
     card.supply.pending;
     if (card.policy === 'QUEUED') {
@@ -697,7 +698,7 @@ for (const card of cards.all(battle)) {
     }
 }
 // @ts-expect-error a deployable unit cannot own Locomotion and Route.
-cards.initialize(battle, { ...countInput, unitDefinition: { ...cardUnit, route: routeDefinition.route, locomotion: routeDefinition.locomotion } });
+cards.initialize(battle, deployment, { ...countInput, unitDefinition: { ...cardUnit, route: routeDefinition.route, locomotion: routeDefinition.locomotion } });
 const counter: effects.Definition<{ count: number }, null> = {
     id: 'counter', group: null, initialize: () => ({ count: 0 }),
     onTick: (state, self) => effects.setState(state, effects.ref(self), { count: self.state.count + 1 }),
@@ -712,6 +713,10 @@ initialCards.push(runtime.initialCard({ definition: nameCard, unitDefinition: ca
 // @ts-expect-error startup must pair the initialized state and Card Definition callbacks.
 runtime.initialCard({ ...countInput, definition: { ...countCard, initialize: state => ({ state, value: { count: 'wrong' } }) } });
 
+const owned = runtime.initialUnit({ ...armedInput, definition: { ...armedInput.definition, ownership: {} } });
+owned satisfies runtime.InitialDeploymentUnit;
+// @ts-expect-error an account preset must declare Ownership.
+runtime.initialUnit(armedInput) satisfies runtime.InitialDeploymentUnit;
 const initialUnits: runtime.InitialUnit[] = [];
 initialUnits.push(runtime.initialUnit(armedInput));
 initialUnits.push(runtime.initialUnit(routeInput));
@@ -728,8 +733,11 @@ runtime.initialEffect({ definition: wrongEffect, expiration, enabled, resistable
 
 const startup: runtime.Input = {
     ...baseInput,
-    deployment: { costCeiling: 99, dp: { initial: 0, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
-    initialCards,
+    deployments: [{
+        id: "player", costCeiling: 99,
+        dp: { initial: 0, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null },
+        initialCards, initialEffects: [], initialUnits: [owned],
+    }],
     initialUnits,
     initialEffects,
 };

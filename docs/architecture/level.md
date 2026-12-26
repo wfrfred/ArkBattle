@@ -14,7 +14,7 @@ Level 是 Content 的关卡转换层。[Data](data.md) 负责通用原始资料�
 | [predefined.ts](../../packages/battle/src/content/level/predefined.ts) | `parsePredefined(instance, tables)` 只解释调用者已选择的预置，按固定角色身份派发装置或地形控制器，返回 UNIT 的 InitialUnit 或 MIRE／DEEPSEA 的 InitialEffect 与地形参数。 |
 | [create.ts](../../packages/battle/src/content/level/create.ts) | `createLevel(level, sources, configuration)` 组合上述入口，提供普通关卡的完整 Battle.Input。自带出兵规则的玩法可直接调用 `createField(level, sources)` 取得调度和随机种子以外的关卡输入。 |
 
-`createLevel` 只装配关卡自身的输入，不接收或解析编队。`FieldSources` 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）和原始 tileDeploymentPrefabs。`Sources` 另需传入同步的 `resolveEnemy: EnemyResolver`。关卡只引用[敌人解析器](../../packages/battle/src/content/enemies/resolver.ts)的类型，导入关卡装配入口不会加载敌人家族。`Configuration` 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState；initialCards 当前为空，将来可包含受支持的关卡自带卡牌。
+`createLevel` 只装配关卡自身的输入，不接收或解析编队。`FieldSources` 包含预置所需的角色与技能原表（`Pick<Tables, "characters" | "skills">`）和原始 tileDeploymentPrefabs。`Sources` 另需传入同步的 `resolveEnemy: EnemyResolver`。关卡只引用[敌人解析器](../../packages/battle/src/content/enemies/resolver.ts)的类型，导入关卡装配入口不会加载敌人家族。`Configuration` 包含 schedule（Action 的 waveIndex／fragmentIndex／actionIndex 与 Branch 名称）和 rngState。它选择非隐藏预置，编译选中出怪，并提供部署资源、生命值和推击倍率（原始 options.moveMultiplier 映射至 pushMultiplier，普通移动倍率固定为 1）。返回的完整 Battle.Input 包含编译消耗随机数后的 rngState。单人关卡将费用和部署位装入唯一的 `DeploymentInput`，其 `id` 为 `"player"`，`initialCards`、`initialEffects`、`initialUnits` 均为 `[]`。多人玩法自行分配各账户资源，`characterLimit` 不决定分配方式。
 
 地图含 `tile_duel_grassland` 或 `tile_speedup` 时，关卡分别安装隐匿模块或优化模块的全场控制器。`tile_yinyang_road` 和 `tile_yinyang_wall` 共用晦明控制器，`tile_yinyang_switch` 单独安装切换控制器。`tile_wooden_wall` 只提供地形身份，巨蕈由预置装置提供。优化模块逐格读取 `attack_speed` 和 `move_speed`。受益资格与离格行为见[地形契约](terrain.md#content-行为)。
 
@@ -55,7 +55,7 @@ const input = createLevel(level, { tables, tileDeploymentPrefabs, resolveEnemy }
 
 按需加载时，调用者先准备所需的家族工厂和数据库记录，再用 [createSpawnResolver(database, factory)](../../packages/battle/src/content/enemies/resolver.ts) 构造同一签名的解析器。两种入口共享[资料分层与派生查询规则](data.md#敌人静态资料)。关卡根据出兵动作的 ID 从 `enemyDbRefs` 取得等级和覆写，再用解析器返回的 Unit Definition、计数与出口扣血参数编译出兵动作。
 
-关卡与编队是平级输入来源。调用者独立构造编队，将其 Card、开场 Effect 和需要预布置的 Unit 与关卡对应数组按本次规则的顺序合并，再调用 Battle.initialize；保留关卡编译后的 RNG 状态。普通关卡沿用编队效果、预置控制器、地形效果的安装顺序，其他玩法可明确选择自己的顺序。手牌、预置 Unit 与开场无宿主 Effect 按[异构输入的类型配对](api-conventions.md#统一-typed-ref-与类型恢复)汇入 Battle.Input；开场 Unit 不携带统计或扣血字段。调用者可用[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)按 ID 构造编队成员。Level 不引用该目录，阵容选择和玩法存档归调用者。
+调用者按[构建示例](build.md#每局输入)把干员卡、编队效果和有归属的预置合入对应账户，保留关卡编译后的 RNG 状态。顶层 `initialEffects` 中的预置控制器和地形效果先于编队效果安装。顶层 `initialUnits` 中的无归属预置先于账户支援单位入场。需实际支付和记录部署的干员走 Card 部署。见[开场输入配对](api-conventions.md#统一-typed-ref-与类型恢复)。
 
 未选中的隐藏预置、出怪及未使用地块 Prefab 不解释。未选择的 optionalRunes／hardPredefines 和纯展示资料同样不进入标准组合。非空的当前 runes、globalBuffs、预置卡牌、地块定位限制和干员排除名单明确拒绝，其他已知不支持的战斗选项按入口校验拒绝。maxPlayTime 不是 Core 自动停止条件，由外部调用者负责终局裁决。
 

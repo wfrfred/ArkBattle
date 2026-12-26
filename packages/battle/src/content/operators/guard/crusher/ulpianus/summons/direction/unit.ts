@@ -34,6 +34,7 @@ export function initialize(
         id: tokenId,
         owner,
         activation,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         targetable: capabilities.targetable("DEVICE", "CREATION_ORDER", attributes.taunt),

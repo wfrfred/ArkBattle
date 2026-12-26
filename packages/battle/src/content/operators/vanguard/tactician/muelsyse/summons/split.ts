@@ -8,6 +8,7 @@ import { Direction } from "../../../../../../core/geometry/direction.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { add, entered, initialize, remove } from "../../../../../../core/unit/index.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import { allSite } from "../../card.js";
 import { isLive } from "../../rally-point.js";
 import { isMain, isFlow, restore, type Flow, type Imprint, type Main } from "./flow.js";
@@ -130,7 +131,7 @@ export function createSplit(
             },
         });
 
-        return add(created.state, created.value);
+        return add(created.state, inheritOwnership(created.value, current));
     }
 
     return {

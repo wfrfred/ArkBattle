@@ -5,6 +5,8 @@ import * as effects from "../../../../../core/effect/index.js";
 import { dodge } from "../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
+    belongsTo,
+    deploymentOf,
     groupTag,
     hasProfession,
     side,
@@ -69,6 +71,11 @@ export function refundHooks(amount: number): Hooks {
         initialize: () => ({}),
         onEnable(battle, self) {
             const source = self.ref.host;
+            const deployment = deploymentOf(source.get(battle)!);
+            if (!deployment) {
+                return battle;
+            }
+
             const scope = ref(self);
             battle = observers.setHook(battle, observers.entered, {
                 id: `@effect/${self.id}/refund-mark`,
@@ -78,6 +85,7 @@ export function refundHooks(amount: number): Hooks {
                     if (
                         recipient !== source &&
                         source.get(battle)?.lifecycle === "ACTIVE" &&
+                        belongsTo(target, deployment) &&
                         eligible(target) &&
                         cardForUnit(battle, recipient) !== null
                     ) {
@@ -115,7 +123,7 @@ export function refundHooks(amount: number): Hooks {
                             (effect) => effect.definition.group?.id === id,
                             "DEPLETED",
                         );
-                        battle = dp.modify(battle, amount);
+                        battle = dp.modify(battle, deployment, amount);
                     }
 
                     return { state: battle, value: undefined };

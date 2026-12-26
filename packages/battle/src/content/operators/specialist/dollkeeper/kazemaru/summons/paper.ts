@@ -24,6 +24,7 @@ export function createPaper(skill: Skill) {
 
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },

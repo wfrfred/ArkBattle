@@ -234,7 +234,9 @@ test("Action and Enemy notCountInTotal release scheduling from still-present uni
     let state = step(initialize({
         map, schedule: compiled.schedule, initialUnits: [], initialEffects: [],
         lifePoints: { balance: raw.options.maxLifePoint, temporary: 0 },
-        moveMultiplier: 1, pushMultiplier: raw.options.moveMultiplier, deployment: emptyDeployment, initialCards: [], rngState: compiled.rngState,
+        moveMultiplier: 1, pushMultiplier: raw.options.moveMultiplier,
+        deployments: [{ id: "player", ...emptyDeployment, initialCards: [], initialUnits: [], initialEffects: [] }],
+        rngState: compiled.rngState,
     }), []);
     const waiting = ref(get(state, 1));
     assert.deepEqual(state.schedule.waiting, { wave: [waiting], final: [waiting] });

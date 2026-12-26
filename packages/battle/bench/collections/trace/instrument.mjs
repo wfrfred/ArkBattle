@@ -288,6 +288,10 @@ const transforms = new Map(
             ],
         ],
         [
+            "battle/state.js",
+            [["deployments: Store.empty()", 'deployments: Store.empty("Deployment")', 1]],
+        ],
+        [
             "battle/deployment/deck/deck.js",
             [["cards: Store.empty()", 'cards: Store.empty("Card")', 1]],
         ],

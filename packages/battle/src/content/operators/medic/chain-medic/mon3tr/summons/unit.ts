@@ -59,6 +59,7 @@ function zeroBlock() {
 function base({ attributes, groupTags }: Reconstruction) {
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },

@@ -237,6 +237,7 @@ export function create(owner: Owner, token: Equipment) {
 
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: token.groupTags, filters: [] },

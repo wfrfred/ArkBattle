@@ -3,6 +3,7 @@ import { get } from "../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
 import { blocker } from "../../../../core/unit/capability/blocking/index.js";
+import { deploymentOf } from "../../../../core/unit/capability/classification/index.js";
 import { hasDeployable } from "../../../../core/unit/capability/deployable/index.js";
 import { shifter } from "../../../../core/unit/capability/shifting/index.js";
 import { entered, ref, update } from "../../../../core/unit/index.js";
@@ -16,10 +17,11 @@ export function highGroundRefund(rate: number | null) {
         id: "push-stroker/high-ground-refund",
         priority: 0,
         invoke(battle, self) {
-            if (hasDeployable(self)) {
+            const deployment = deploymentOf(self);
+            if (deployment !== null && hasDeployable(self)) {
                 const placement = get(battle.battlefield.map, self.occupancy.tile)?.state.placement;
                 if (placement === "ALL" || placement === "RANGED") {
-                    battle = dp.modify(battle, Math.ceil(self.deployable.cost * rate));
+                    battle = dp.modify(battle, deployment, Math.ceil(self.deployable.cost * rate));
                 }
             }
 

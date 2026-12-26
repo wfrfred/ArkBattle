@@ -7,7 +7,7 @@ import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import * as units from "arkbattle/core/unit/index.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { attackStarted, skillStartupStarted, skillStartupEnded } from "arkbattle/content/common/actions/event.js";
-import { sandboxOptions, deploymentTiles, entranceTile, startPaused, loadSandbox } from "./sandbox-fixture.mjs";
+import { player, sandboxOptions, deploymentTiles, entranceTile, startPaused, loadSandbox } from "./sandbox-fixture.mjs";
 
 let createSandboxScenario;
 
@@ -16,7 +16,7 @@ before(async () => {
 });
 
 function cardFor(state, definitionId) {
-    const card = cards.all(state).find((entry) => entry.unitDefinition.id === definitionId);
+    const card = cards.all(state, player(state)).find((entry) => entry.unitDefinition.id === definitionId);
     assert.ok(card);
     return card;
 }

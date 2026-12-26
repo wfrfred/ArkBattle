@@ -13,7 +13,7 @@ import * as projectile from "../../../../../dist/core/projectile/index.js";
 import * as skill from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveBaseInterval, resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
 import * as attribute from "../../../../../dist/core/unit/attribute.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { placeOperator, target, advanceUntil } from "../../../../helpers/scenario.js";
 import { attribute as stat } from "../../../../helpers/attribute.js";
 
@@ -42,7 +42,7 @@ function speed(state, reference) {
 test("Frostleaf's off-field base interval includes her elite-two talent exactly once", () => {
     const p = resolve(base, tables);
     const state = battle([], { initialCards: [{ definition: createCard(p), unitDefinition: create(p) }] });
-    const [card] = cards.all(state).map(cards.ref);
+    const [card] = cards.all(state, player(state)).map(cards.ref);
     assert.equal(cards.queryUnit(state, card, (_, unit) => resolveBaseInterval(unit)), 43.5);
 });
 

@@ -3,7 +3,8 @@ import {
     install,
     type Definition as EffectDefinition,
     type StackDefinition as StackEffectDefinition,
-    type Expiration,
+    type HostRef,
+    type Initial as EffectInitial,
 } from "../effect/index.js";
 import { assert, assertNonnegativeNumber } from "../common/assert.js";
 import { create as createBattlefield } from "../battlefield/state.js";
@@ -14,12 +15,14 @@ import type { Input as CardInput } from "./deployment/deck/card/initialize.js";
 import type { Policy as CardPolicy } from "./deployment/deck/card/card.js";
 import type { Definition as UnitDefinition } from "../unit/unit.js";
 import { initialize as initializeUnit, type Input as UnitInput } from "../unit/initialize.js";
+import { setOwnership, type Ownership } from "../unit/capability/classification/ownership.js";
 import type { Definitions as CapabilityDefinitions } from "../unit/capability/catalog.js";
 import { initialize as initializeSchedule } from "./schedule/state.js";
 import { add as addUnit } from "../unit/operations.js";
 import {
     initialize as initializeDeployment,
     type Definition as DeploymentDefinition,
+    type Deployment,
 } from "./deployment/deployment.js";
 import * as cards from "./deployment/deck/card/index.js";
 import { initialize as initializeStatistics } from "./statistics.js";
@@ -31,28 +34,41 @@ export type InitialCard = CardInput<any> & {
     readonly [checked]: "CARD";
 };
 
-export interface InitialEffect {
-    readonly definition: EffectDefinition<any, null> | StackEffectDefinition<any, null>;
-    readonly resistable: boolean;
-    readonly durable: boolean;
-    readonly expiration: Expiration;
-    readonly enabled: boolean;
+interface EffectInput<S extends object, H extends Deployment | null> extends Omit<
+    EffectInitial,
+    "source" | "scopes"
+> {
+    readonly definition: EffectDefinition<S, H> | StackEffectDefinition<S, H>;
+}
+
+export interface InitialEffect extends EffectInput<any, null> {
     readonly [checked]: "EFFECT";
+}
+
+export interface InitialDeploymentEffect extends EffectInput<any, Deployment> {
+    readonly [checked]: "DEPLOYMENT_EFFECT";
 }
 
 export type InitialUnit = UnitInput<UnitDefinition & Partial<CapabilityDefinitions>> & {
     readonly [checked]: "UNIT";
 };
 
+export type InitialDeploymentUnit = InitialUnit & Pick<Ownership, "definition">;
+
+export interface DeploymentInput extends DeploymentDefinition {
+    readonly initialCards: readonly InitialCard[];
+    readonly initialEffects: readonly InitialDeploymentEffect[];
+    readonly initialUnits: readonly InitialDeploymentUnit[];
+}
+
 export interface Input extends Definition {
-    readonly deployment: DeploymentDefinition;
+    readonly deployments: readonly DeploymentInput[];
     readonly map: Map;
     readonly schedule: ScheduleDefinition;
     readonly lifePoints: {
         readonly balance: number;
         readonly temporary: number;
     };
-    readonly initialCards: readonly InitialCard[];
     readonly initialEffects: readonly InitialEffect[];
     readonly initialUnits: readonly InitialUnit[];
     readonly rngState: Seed;
@@ -64,24 +80,41 @@ export function initialCard<S extends object, P extends CardPolicy>(
     return input as unknown as InitialCard;
 }
 
-export function initialEffect<S extends object>(input: {
-    readonly definition: EffectDefinition<S, null> | StackEffectDefinition<S, null>;
-    readonly resistable: boolean;
-    readonly durable: boolean;
-    readonly expiration: Expiration;
-    readonly enabled: boolean;
-}): InitialEffect {
+export function initialEffect<S extends object>(input: EffectInput<S, null>): InitialEffect {
     return input as InitialEffect;
+}
+
+export function initialDeploymentEffect<S extends object>(
+    input: EffectInput<S, Deployment>,
+): InitialDeploymentEffect {
+    return input as InitialDeploymentEffect;
 }
 
 export function initialUnit<D extends UnitDefinition & Partial<CapabilityDefinitions>>(
     input: UnitInput<D>,
-): InitialUnit {
-    return input as unknown as InitialUnit;
+): InitialUnit & { readonly definition: D } {
+    return input as InitialUnit & { readonly definition: D };
+}
+
+function installEffects<H extends Deployment | null>(
+    battle: State,
+    host: HostRef<H>,
+    effects: readonly EffectInput<any, H>[],
+): State {
+    for (const { definition, ...initial } of effects) {
+        battle = install(battle, host, definition as EffectDefinition<any, H>, {
+            ...initial,
+            source: null,
+            scopes: [],
+        }).state;
+    }
+
+    return battle;
 }
 
 export function initialize(input: Input): State {
     const { pushMultiplier } = input;
+    assert(input.deployments.length > 0, "battle requires at least one deployment", RangeError);
     assertNonnegativeNumber(input.moveMultiplier, "moveMultiplier");
     assertNonnegativeNumber(pushMultiplier, "pushMultiplier");
     assert(
@@ -105,7 +138,6 @@ export function initialize(input: Input): State {
     const battlefield = createBattlefield(input.map);
     let state = createBattleState(
         battlefield,
-        initializeDeployment(input.deployment),
         {
             rngState: input.rngState,
             nextUnitId: 0,
@@ -122,25 +154,36 @@ export function initialize(input: Input): State {
         initializeLifePoints(input.lifePoints.balance, input.lifePoints.temporary),
     );
 
-    for (const card of input.initialCards) {
-        const initialized = cards.initialize(state, card);
-        state = cards.add(initialized.state, initialized.value);
+    const deployments = input.deployments.map((definition) => {
+        const initialized = initializeDeployment(state, definition);
+        state = initialized.state;
+
+        return { reference: initialized.value, definition };
+    });
+
+    for (const { reference, definition } of deployments) {
+        for (const card of definition.initialCards) {
+            const initialized = cards.initialize(state, reference, card);
+            state = cards.add(initialized.state, initialized.value);
+        }
     }
 
-    for (const effect of input.initialEffects) {
-        state = install(state, null, effect.definition as EffectDefinition<any, null>, {
-            source: null,
-            scopes: [],
-            resistable: effect.resistable,
-            durable: effect.durable,
-            expiration: effect.expiration,
-            enabled: effect.enabled,
-        }).state;
+    state = installEffects<null>(state, null, input.initialEffects);
+
+    for (const { reference, definition } of deployments) {
+        state = installEffects<Deployment>(state, reference, definition.initialEffects);
     }
 
     for (const unit of input.initialUnits) {
         const initialized = initializeUnit(state, unit);
         state = addUnit(initialized.state, initialized.value);
+    }
+
+    for (const { reference, definition } of deployments) {
+        for (const unit of definition.initialUnits) {
+            const initialized = initializeUnit(state, unit);
+            state = addUnit(initialized.state, setOwnership(initialized.value, reference));
+        }
     }
 
     return state;

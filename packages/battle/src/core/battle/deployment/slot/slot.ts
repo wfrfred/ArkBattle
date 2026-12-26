@@ -1,3 +1,5 @@
+import type { Ref } from "../../../common/ref.js";
+import { replace, type Deployment } from "../deployment.js";
 import { assertNonnegativeSafeInteger } from "../../../common/assert.js";
 import * as entries from "../../../common/collection/entries.js";
 import type { Contribution } from "../../../common/contribution.js";
@@ -31,15 +33,22 @@ export function initialize(definition: Definition): State {
 
 export function setLimitContribution(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     entry: Contribution<Modifier>,
 ): BattleState {
-    const { slot } = battle.deployment;
+    const account = deployment.get(battle)!;
+    const { slot } = account;
 
-    return replaceIn(battle, ["deployment", "slot", "limit"], entries.set(slot.limit, entry));
+    return replace(battle, replaceIn(account, ["slot", "limit"], entries.set(slot.limit, entry)));
 }
 
-export function removeLimitContribution(battle: BattleState, id: string): BattleState {
-    const { slot } = battle.deployment;
+export function removeLimitContribution(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    id: string,
+): BattleState {
+    const account = deployment.get(battle)!;
+    const { slot } = account;
 
-    return replaceIn(battle, ["deployment", "slot", "limit"], entries.remove(slot.limit, id));
+    return replace(battle, replaceIn(account, ["slot", "limit"], entries.remove(slot.limit, id)));
 }

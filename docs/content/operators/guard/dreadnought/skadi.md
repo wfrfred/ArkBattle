@@ -7,7 +7,7 @@
 
 ## 关键机制与依据
 
-- **深海掠食者**（天赋 1）由 [createRosterEffects](../../../../../packages/battle/src/content/operators/guard/dreadnought/skadi/talent.ts) 随编队安装，覆盖有卡的己方 `abyssal` 干员，包含自己。通过 [Card 初始化](../../../../architecture/deployment.md#初始化快照) 同时作用于场下采样、已在场者及后加入的牌。斯卡蒂撤退后继续覆盖新部署者。Y2/3 同时提高攻击与生命，潜能 5 只提高攻击。[编队装配](../../../../architecture/content.md#具体单位的写法) · [斯卡蒂资料](https://prts.wiki/w/斯卡蒂)
+- **深海掠食者**（天赋 1）由 [createRosterEffects](../../../../../packages/battle/src/content/operators/guard/dreadnought/skadi/talent.ts) 随编队安装，覆盖本账户有卡的己方 `abyssal` 干员，包含自己。通过 [Card 初始化](../../../../architecture/deployment.md#初始化快照) 同时作用于场下采样、已在场者及后加入的牌。斯卡蒂撤退后继续覆盖新部署者。Y2/3 同时提高攻击与生命，潜能 5 只提高攻击。[编队装配](../../../../architecture/content.md#具体单位的写法) · [斯卡蒂资料](https://prts.wiki/w/斯卡蒂)
 - **迅捷出击**（天赋 2）把解锁后的 `respawn_time` 加到已含潜能的卡片冷却。X2/3 替换该值，潜能 3 配 X3 时为 36 秒。[部署](../../../../architecture/deployment.md)
 - **迅捷打击·γ型**（`skcom_quickattack[3]`）手动开启，限时加攻和攻速，沿用普通攻击会话。
 - **跃浪击**（`skchr_skadi_2`）入场被动加攻，读黑板 `duration` 定时，专三 30 秒。到期恢复普通形态，继续留场。

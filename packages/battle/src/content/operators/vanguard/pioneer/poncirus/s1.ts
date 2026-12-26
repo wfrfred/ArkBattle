@@ -1,5 +1,5 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
+import { recoverDp } from "../../dp.js";
 import type { Parameters } from "./parameters.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
@@ -14,7 +14,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
-            onStart: (battle) => dp.modify(battle, skill.dp),
+            onStart: (battle, host) => recoverDp(battle, host, skill.dp),
         },
     } satisfies Definition;
 }

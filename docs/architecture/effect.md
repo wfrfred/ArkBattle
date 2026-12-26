@@ -27,7 +27,9 @@ Effect 拥有可附着或独立存在的运行实例、私有状态、生效竞�
 
 Definition 是共享行为；实例保存稳定身份、实际来源、分组采样 `partition`、当前竞争优先级 `groupPriority`、私有 state、expiration、enabled、lifecycle、`componentOf`、`resistable` 与 `durable`，Ref 携带可空的宿主引用。`Initial` 是非泛型的本次独立安装输入，包含六个必填字段：`source`（可空的来源 Unit Ref）、`scopes`（依赖 Ref 数组）、`expiration`（时间状态）、`enabled`（启用许可）、`resistable`（本次施加的可抵抗资格）及 `durable`（本实例是否在普通清洗中保留）。没有来源、额外依赖、到期限制、可抵抗资格或耐久时，分别显式提供 null、空数组、INFINITE 与相应的 false。可抵抗资格是独立施加的不可变属性，不从异常机制 ID、当前期限或正在生效的抵抗推导；内容的标准施加入口声明具体政策。内部组件由组合安装自动设置 `componentOf`、`resistable: false`、`durable: false`，不暴露给调用者任意覆盖。
 
-私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。有宿主的初始效果在宿主登记后正常安装，无宿主程序可以由 `Battle.initialEffect({ definition, expiration, resistable, durable, enabled })` 加入 `Battle.Input.initialEffects`，开场由 Battle 通过正常安装入口补齐 host、source 为 null、scopes 为空的事实。
+私有 state 统一由 `Definition.initialize(battle): S` 构造，可以读取本次安装时的战斗事实。只有确定新建实例后才调用；合并或拒绝不初始化，也不从安装输入覆盖私有 state。
+
+开场先安装 `Battle.Input.initialEffects` 中由 `Battle.initialEffect` 配对的无宿主效果，再安装各 `DeploymentInput.initialEffects` 中由 `Battle.initialDeploymentEffect` 配对的账户效果。两者都支持普通和叠层定义，`source` 为 `null`，`scopes` 为空。编队效果按 `self.ref.host` 区分账户。全场 Hook 仍需按实例登记与撤销，涉及账户资源时另查目标归属。
 
 `Effect<S, H>` 是基础实例；`StackEffect<S, H>` 继承它，增加 `stackCount` 和具体叠层定义。`S` 表达私有状态，`H extends Lifetime | null` 表达宿主要求，任意已登记且可用的 Lifetime 可作为宿主，`null` 表达无宿主。精确 Ref 保留具体私有状态、宿主和叠层实例类型；普通查询返回基础 `Effect`，通过 `hasStack` 按 `stackCount` 字段是否存在收窄叠层实例。
 

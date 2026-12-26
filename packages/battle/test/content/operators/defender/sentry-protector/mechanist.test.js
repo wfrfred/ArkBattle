@@ -1,4 +1,5 @@
 // Contract: [Mechanist](../../../../../../../docs/content/operators/defender/sentry-protector/mechanist.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -30,7 +31,7 @@ function setup(skillIndex, configuration = {}, tile = [0, 1]) {
         ...configuration,
     }, tables);
     const { state, ref: owner, card } = deployOperator(mechanist, p, tile, { columns: 12 });
-    const member = cards.all(state).find(c => c.unitDefinition.id === tokenId).ref;
+    const member = cards.all(state, player(state)).find(c => c.unitDefinition.id === tokenId).ref;
     return { state, owner, card, member, p };
 }
 
@@ -69,12 +70,12 @@ function occupy(state, tile) {
 
 test("Structural Principle times out with independent supply and the same card follows its redeployed owner", () => {
     let { state, owner, member, card, p } = setup(0, { module: { id: "uniequip_002_mcnist", level: 3 } });
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = deploy(state, member, [4, 1]);
     const [first] = member.get(state).units;
-    assert.equal(state.deployment.slot.used, 1);
+    assert.equal(account(state).slot.used, 1);
     state = advanceUntil(state, s => !first.get(s), p.token.durationTicks + 1);
-    assert.equal(state.deployment.dp.balance, balance - 10);
+    assert.equal(account(state).dp.balance, balance - 10);
     assert.equal(member.get(state).supply.cooldown, 1200);
     state = advanceTo(state, state.tick + 1200);
     state = deploy(state, member, [4, 1]);
@@ -85,7 +86,7 @@ test("Structural Principle times out with independent supply and the same card f
     state = advanceTo(state, state.tick + card.get(state).supply.cooldown);
     state = deploy(state, card, [0, 1]);
     assert.equal(cards.isInHand(state, member.get(state)), true);
-    assert.equal(cards.all(state).filter(c => c.unitDefinition.id === tokenId).toArray().length, 1);
+    assert.equal(cards.all(state, player(state)).filter(c => c.unitDefinition.id === tokenId).toArray().length, 1);
 });
 
 test("Life Equation spends only permitted shields and blocks overflow ahead of an unrelated barrier", () => {
@@ -193,7 +194,7 @@ test("S3 rush detaches, pauses the card and lands behind an occupied impact tile
     state = hit(hit(state, old, 1200), old, 200);
     const enemy = target(state, [5, 1]);
     const air = target(enemy.state, [7, 1], { layer: { type: "AIR" } });
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = start(air.state, owner);
     assert.equal(old.get(state), undefined);
     assert.equal(cards.isInHand(state, member.get(state)), false);
@@ -207,7 +208,7 @@ test("S3 rush detaches, pauses the card and lands behind an occupied impact tile
     assert.notEqual(fresh, old);
     assert.deepEqual(fresh.get(state).position, [6, 1]);
     assert.equal(fresh.get(state).occupancy.direction, "LEFT");
-    assert.equal(state.deployment.dp.balance, balance);
+    assert.equal(account(state).dp.balance, balance);
     assert.equal(hp(state, fresh), 3500);
     assert.deepEqual(pools(state, fresh), [1050]);
     near(hp(state, enemy.ref), 10000 - p.attributes.attack * 3.8 * 3);

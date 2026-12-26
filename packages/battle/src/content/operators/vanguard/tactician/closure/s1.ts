@@ -1,12 +1,12 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { damageBlockOnce } from "../../../../../core/effects/protection/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { living } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { ownerOf, type Owner } from "../../../common/summon-owner.js";
+import { recoverDp } from "../../dp.js";
 import type { Skill } from "./parameters.js";
 import { isFriend } from "./summons/unit.js";
 import type { Closure } from "./unit.js";
@@ -83,12 +83,12 @@ export function createS1(
 
                 return battle;
             },
-            onTick(battle, _host, active) {
+            onTick(battle, host, active) {
                 const elapsed = battle.tick - active.startedAtTick;
                 const paid = (ticks: number) =>
                     Math.floor((ticks * active.state.total) / skill.durationTicks + 0.5);
 
-                return paid(elapsed) > paid(elapsed - 1) ? dp.modify(battle, 1) : battle;
+                return paid(elapsed) > paid(elapsed - 1) ? recoverDp(battle, host, 1) : battle;
             },
         },
     };

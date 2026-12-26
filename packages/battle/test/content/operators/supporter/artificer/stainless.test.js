@@ -1,4 +1,5 @@
 // Contract: [白铁](../../../../../../../docs/content/operators/supporter/artificer/stainless.md).
+import { player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as stainless from "../../../../../dist/content/operators/supporter/artificer/stainless/parameters.js";
@@ -59,7 +60,7 @@ const hit = (state, source, target, attackHit = null) =>
 test("The unlocked skill supplies just its own card and clamps the elite-one grant", () => {
     const { state, deviceCard } = setup(1, null, [0, 0], { elite: 1, skillLevel: 7 });
     assert.deepEqual(
-        Array.from(cards.all(state), (c) => c.unitDefinition.id),
+        Array.from(cards.all(state, player(state)), (c) => c.unitDefinition.id),
         [stainless.operatorId, "token_10027_ironmn_pile2"],
     );
     assert.equal(deviceCard.get(state).supply.stock, 2);

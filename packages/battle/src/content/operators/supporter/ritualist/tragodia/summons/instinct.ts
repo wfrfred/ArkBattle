@@ -1,4 +1,4 @@
-import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
+import { cardForUnit, type Deployment } from "../../../../../../core/battle/deployment/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
@@ -209,6 +209,7 @@ function create(owner: Ref<Tragodia>, skill: S2) {
     return {
         id,
         hooks,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
@@ -223,7 +224,12 @@ function create(owner: Ref<Tragodia>, skill: S2) {
     } as const;
 }
 
-export function supply(battle: State, owner: Ref<Tragodia>, skill: S2) {
+export function supply(
+    battle: State,
+    deployment: Ref<Deployment>,
+    owner: Ref<Tragodia>,
+    skill: S2,
+) {
     const { attributes, position } = skill.token;
     const definition: cards.Definition<object, "DEFAULT"> = {
         policy: "DEFAULT",
@@ -258,7 +264,10 @@ export function supply(battle: State, owner: Ref<Tragodia>, skill: S2) {
         initialize: (state) => ({ state, value: {} }),
     };
 
-    return cards.initialize(battle, { definition, unitDefinition: create(owner, skill) });
+    return cards.initialize(battle, deployment, {
+        definition,
+        unitDefinition: create(owner, skill),
+    });
 }
 
 export function withdraw(battle: State, card: Ref<cards.Card>) {

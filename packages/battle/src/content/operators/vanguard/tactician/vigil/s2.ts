@@ -1,11 +1,11 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { decrease, healing } from "../../../../../core/battle/resource/hp/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import type { ExecutionRef } from "../../../../../core/unit/capability/action/index.js";
 import { resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { ref, removeHook, setHook, update, type Unit } from "../../../../../core/unit/index.js";
+import { recoverDp } from "../../dp.js";
 import type { RallyPoint } from "../rally-point.js";
 import { createCast } from "./cast.js";
 import type { Skill } from "./parameters.js";
@@ -38,7 +38,7 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>) {
                             state:
                                 cast?.target === unit.ref &&
                                 cast.execution.get(battle)?.lifecycle === "ACTIVE"
-                                    ? dp.modify(battle, skill.killDp)
+                                    ? recoverDp(battle, reference.host, skill.killDp)
                                     : battle,
                             value: undefined,
                         };

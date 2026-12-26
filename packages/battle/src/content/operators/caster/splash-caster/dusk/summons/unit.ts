@@ -162,6 +162,7 @@ export function create(owner: Owner, token: Freeling, talent: Parameters["master
         duskOwner: owner.reference,
         hooks,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },
         layer: { type: "GROUND" },

@@ -1,7 +1,7 @@
 // Contract: [教官特性](../../../../../../../docs/content/operators/guard/instructor/README.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -43,7 +43,7 @@ test("INS-Y adds ranged tiles while retaining melee placement for both the card 
         initialCards: [{ definition: pallas.createCard(p), unitDefinition: pallas.create(p) }],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [card] = all(initial);
+    const [card] = all(initial, player(initial));
     assert.equal(card.unitDefinition.deployable.placement, "ALL");
     for (const [placement, elevation] of [["MELEE", "LOWLAND"], ["RANGED", "HIGHLAND"]]) {
         const tilePosition = [1, 1];

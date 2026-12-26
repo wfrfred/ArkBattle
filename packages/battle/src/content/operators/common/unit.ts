@@ -5,6 +5,7 @@ import {
     type Blocker,
 } from "../../../core/unit/capability/blocking/index.js";
 import {
+    type Ownership,
     type Sided,
     type ProfessionCapability,
     type Profession,
@@ -33,6 +34,7 @@ import type { Attributes } from "./parameters/attributes.js";
 import type { Placement } from "../../../core/placement.js";
 
 export type Operator = Unit &
+    Ownership &
     Sided &
     ProfessionCapability<Profession> &
     Tags &
@@ -77,6 +79,7 @@ export function baseUnit(
     return {
         id,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { ...profession, extra: [] },
         tags: { groups: groupTags, filters: [] },
         targetable: capabilities.targetable("DEFAULT", "CREATION_ORDER", attributes.taunt),

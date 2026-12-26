@@ -4,7 +4,12 @@ import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import { entered, ref } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import type { Cannon, Skill } from "../parameters.js";
 import { belongsTo } from "./link.js";
 import { create } from "./unit.js";
@@ -48,11 +53,16 @@ export function supply(token: Cannon | null, skill: Skill) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
-            if (cards.all(battle).some((c) => belongsTo(c.unitDefinition, owner))) {
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null) {
                 return { state: battle, value: undefined };
             }
 
-            const result = cards.initialize(battle, {
+            if (cards.all(battle, deployment).some((c) => belongsTo(c.unitDefinition, owner))) {
+                return { state: battle, value: undefined };
+            }
+
+            const result = cards.initialize(battle, deployment, {
                 definition: card(owner, token),
                 unitDefinition: create(owner, token, skill),
             });

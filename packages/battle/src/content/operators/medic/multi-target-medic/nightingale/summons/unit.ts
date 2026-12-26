@@ -46,6 +46,7 @@ export function create(cage: Cage) {
     return {
         id: tokenId,
         hooks,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: cage.groupTags, filters: [] },

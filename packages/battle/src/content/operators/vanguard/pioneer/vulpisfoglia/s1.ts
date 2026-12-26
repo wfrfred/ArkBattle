@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
@@ -7,6 +6,7 @@ import { ref } from "../../../../../core/unit/index.js";
 import { faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";
 import { hasMelee, melee } from "../../../../common/targeting.js";
+import { recoverDp } from "../../dp.js";
 import { normal, slot, strike } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Vulpisfoglia } from "./unit.js";
@@ -38,7 +38,8 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                     },
                 };
             },
-            onStart: (battle, host, self) => dp.modify(faceTarget(battle, host, self), skill.dp),
+            onStart: (battle, host, self) =>
+                recoverDp(faceTarget(battle, host, self), host, skill.dp),
             output(battle, host, self) {
                 const target = self.state.round.targets[0];
                 if (!canReceiveHp(battle, target)) {

@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
@@ -14,6 +13,7 @@ import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { hatred } from "../../../../common/targeting.js";
+import { recoverDp } from "../../dp.js";
 import type { Parameters } from "./parameters.js";
 import type { Vulpisfoglia } from "./unit.js";
 
@@ -155,7 +155,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
                 battle = paidCast.start(battle, host, ref(active), cast, "INTERRUPTED");
 
                 return ref(active).get(battle)?.lifecycle === "ACTIVE"
-                    ? dp.modify(battle, skill.dp)
+                    ? recoverDp(battle, host, skill.dp)
                     : battle;
             },
             onEnd(battle, host, active) {

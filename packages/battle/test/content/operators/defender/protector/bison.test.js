@@ -12,7 +12,7 @@ import { update } from "../../../../../dist/core/unit/index.js";
 import { appear } from "../../../../../dist/core/unit/capability/presence/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { placeOperator, target, near, advanceTo, chargeAndActivate } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
@@ -33,7 +33,7 @@ function activate(state, host) {
 test("Bison cross-cover starts on entry and covers rear allies of eligible base professions", () => {
     const p = build();
     const initial = battle([], { initialCards: [{ definition: createCard(p), unitDefinition: create(p) }] });
-    const [card] = cards.all(initial).map(cards.ref);
+    const [card] = cards.all(initial, player(initial)).map(cards.ref);
     near(cards.queryUnit(initial, card, resolveDefense), p.attributes.defense);
     const rear = ally(initial, [2, 1], "GUARD");
     const front = ally(rear.state, [4, 1], "GUARD");

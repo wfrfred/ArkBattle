@@ -67,6 +67,7 @@ export function baseToken(tokenId: string, owner: Owner, parameters: TokenParame
     return {
         id: tokenId,
         tacticianOwner: owner.reference,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },

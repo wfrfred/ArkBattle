@@ -3,7 +3,10 @@ import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasProfessionDefinition } from "../../../../../core/unit/capability/classification/index.js";
+import {
+    deploymentOf,
+    hasProfessionDefinition,
+} from "../../../../../core/unit/capability/classification/index.js";
 import { entered, ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -20,15 +23,20 @@ function reduceGuardCosts(
     self: Unit,
     talent: NonNullable<Parameters["talent"]>,
 ): BattleState {
+    const deployment = deploymentOf(self);
+    if (!deployment) {
+        return battle;
+    }
+
     const sourceCard = cardForUnit(battle, ref(self));
     if (
         !talent.repeat &&
         sourceCard !== null &&
-        battle.deployment.history.filter(({ card }) => card === sourceCard).length > 1
+        deployment.get(battle)!.history.filter(({ card }) => card === sourceCard).length > 1
     ) {
         return battle;
     }
-    for (const card of cards.all(battle)) {
+    for (const card of cards.all(battle, deployment)) {
         if (!isGuard(card) || !cards.isInHand(battle, card)) {
             continue;
         }

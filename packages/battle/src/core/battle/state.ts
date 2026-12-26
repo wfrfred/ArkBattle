@@ -23,7 +23,9 @@ import {
     removedHook as lifePointsRemovedHook,
     type State as LifePointsState,
 } from "./life-points.js";
-import type { State as DeploymentState } from "./deployment/deployment.js";
+import { Store } from "../common/collection/store.js";
+import type { Ref } from "../common/ref.js";
+import type { Deployment } from "./deployment/deployment.js";
 import type { Event as UnitEvent } from "../unit/event.js";
 import type { Event as PresenceEvent } from "../unit/capability/presence/event.js";
 import type { Event as ProjectileEvent } from "../projectile/event.js";
@@ -83,7 +85,7 @@ export interface State {
     readonly effects: Effects;
     readonly tick: number;
     readonly execution: BattleExecutionState;
-    readonly deployment: DeploymentState;
+    readonly deployments: Store<Ref<Deployment>, Deployment>;
     readonly lifetime: LifetimeState;
     readonly unitHooks: Hooks;
     readonly schedule: ScheduleState;
@@ -99,7 +101,6 @@ export interface Result<A> {
 
 export function createBattleState(
     battlefield: BattlefieldState,
-    deployment: DeploymentState,
     execution: BattleExecutionState = defaultExecution,
     tick = 0,
     schedule: ScheduleState = initializeSchedule({ waves: [], branches: {} }),
@@ -113,7 +114,7 @@ export function createBattleState(
         effects: Effects.empty(),
         tick,
         execution,
-        deployment,
+        deployments: Store.empty(),
         lifetime: initializeLifetime(),
         unitHooks: Hooks.empty()
             .set(unitRemoved, scheduleRemovedHook)

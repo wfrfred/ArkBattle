@@ -6,6 +6,7 @@ import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
+import { deploymentOf } from "../../../../../core/unit/capability/classification/index.js";
 import { activationStarted } from "../../../../../core/unit/capability/skill/index.js";
 import {
     hasTargetable,
@@ -74,10 +75,13 @@ export function firstCamouflageHooks(): Hooks {
             id: first.id,
             priority: 0,
             invoke(battle, self) {
+                const deployment = deploymentOf(self);
                 const card = cardForUnit(battle, ref(self));
                 if (
+                    !deployment ||
                     card === null ||
-                    battle.deployment.history.filter((entry) => entry.card === card).length !== 1 ||
+                    deployment.get(battle)!.history.filter((entry) => entry.card === card)
+                        .length !== 1 ||
                     !blocker.hasBlocker(self) ||
                     !hasTargetable(self)
                 ) {

@@ -20,7 +20,7 @@ import { isStunned } from "../../../../../dist/core/effects/abnormal/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { next } from "../../../../../dist/core/common/rng.js";
 import { update, setHook, setPosition } from "../../../../../dist/core/unit/index.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { attribute } from "../../../../helpers/attribute.js";
 import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
@@ -99,7 +99,7 @@ test("S1 earns DP and consumes its guaranteed physical dodge only when that inst
     const p = config({ elite: 1, level: 70, skillLevel: 7 });
     const source = placeOperator(battle(), create(p), [2, 1]);
     let state = skills.modify(source.state, source.ref, 30, false).state;
-    state = advanceUntil(state, current => current.deployment.dp.balance === 6, 50);
+    state = advanceUntil(state, current => account(current).dp.balance === 6, 50);
     const other = forceEvade(state, source.ref);
     const first = hit(other.state, source.ref);
     assert.ok(missed(first));
@@ -123,13 +123,13 @@ test("T2 covers distant Kazimierz operators and SOL-X returns the strongest prov
     const outsider = placeOperator(state, createVulpis(vulpisParameters(profile, tables)), [5, 1]);
     const first = placeOperator(outsider.state, create(low), [1, 1]);
     const second = placeOperator(first.state, create(high), [2, 1]);
-    const card = cards.ref(cards.all(second.state).find(entry => entry.unitDefinition.id === "char_237_gravel"));
-    const before = second.state.deployment.dp.balance;
+    const card = cards.ref(cards.all(second.state, player(second.state)).find(entry => entry.unitDefinition.id === "char_237_gravel"));
+    const before = account(second.state).dp.balance;
     assert.equal(before, 90);
     const placed = deployUnit(second.state, { card, tilePosition: [7, 1], direction: "RIGHT", quote: null });
     assert.ok(placed.value);
     state = advanceTo(placed.state, placed.state.tick + 1);
-    near(state.deployment.dp.balance, before - placed.value.get(state).deployable.cost + 3);
+    near(account(state).dp.balance, before - placed.value.get(state).deployable.cost + 3);
     assert.equal(effects.forHost(state, outsider.ref).some(e => e.definition.group?.id === "flametail/team-dodge"), false);
     assert.ok(effects.forHost(state, second.ref).some(e => e.definition.group?.id === "flametail/team-dodge"));
     // Seed 12 draws 0.288..., so only the strongest talent probability can cancel this hit.
@@ -166,7 +166,7 @@ test("S2 reselects on its second release in the same hit-sampled round and grant
     assert.deepEqual(log.map(x => x.target), [a.ref, b.ref]);
     assert.equal(log[1].hit, log[0].hit);
     assert.equal(state.execution.rngState, next(seed).state);
-    assert.equal(state.deployment.dp.balance, 13);
+    assert.equal(account(state).dp.balance, 13);
     assert.ok(isStunned(state, a.ref));
     assert.ok(isStunned(state, b.ref));
     state = update(state, ally.ref, setPosition([7, 2]));
@@ -205,7 +205,7 @@ test("S3 pays periodic DP and only a dodge-enhanced attack hits all three target
     assert.ok(hp(state, b.ref) < 10000);
     assert.ok(hp(state, c.ref) < 10000);
     state = advanceTo(state, began + 31);
-    assert.equal(state.deployment.dp.balance, 1);
+    assert.equal(account(state).dp.balance, 1);
     state = advanceTo(state, began + 241);
-    assert.equal(state.deployment.dp.balance, 8);
+    assert.equal(account(state).dp.balance, 8);
 });

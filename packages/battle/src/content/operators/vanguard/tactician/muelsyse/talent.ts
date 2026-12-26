@@ -1,8 +1,9 @@
 import {
-    initialEffect,
-    type InitialEffect,
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { ref } from "../../../../../core/common/ref.js";
@@ -15,7 +16,7 @@ export const rhine = alliedGroup("rhine");
 function discountEffect(
     base: number,
     first: number,
-): Definition<{ readonly spent: boolean }, null> {
+): Definition<{ readonly spent: boolean }, Deployment> {
     return {
         id: "muelsyse/rhine-discount",
         group: null,
@@ -58,14 +59,14 @@ function discountEffect(
             }
 
             function refresh(battle: BattleState) {
-                for (const card of cards.all(battle)) {
+                for (const card of cards.all(battle, self.ref.host)) {
                     battle = register(battle, card);
                 }
 
                 return battle;
             }
 
-            battle = deck.setHook(battle, deck.cardAdded, {
+            battle = deck.setHook(battle, self.ref.host, deck.cardAdded, {
                 id,
                 priority: 0,
                 invoke: (battle, card) => ({
@@ -78,9 +79,9 @@ function discountEffect(
         },
         onDisable(battle, self) {
             const id = `@effect/${self.id}/discount`;
-            battle = deck.removeHook(battle, deck.cardAdded, id);
+            battle = deck.removeHook(battle, self.ref.host, deck.cardAdded, id);
 
-            for (const card of cards.all(battle).filter(rhine)) {
+            for (const card of cards.all(battle, self.ref.host).filter(rhine)) {
                 battle = deck.replace(battle, cards.dp.removeCostContribution(card, id));
                 battle = cards.removeHook(battle, cards.ref(card), cards.beforeDeploy, id);
             }
@@ -90,13 +91,13 @@ function discountEffect(
     };
 }
 
-export function createRosterEffects({ discount }: Parameters): readonly InitialEffect[] {
+export function createRosterEffects({ discount }: Parameters): readonly InitialDeploymentEffect[] {
     if (!discount) {
         return [];
     }
 
     return [
-        initialEffect({
+        initialDeploymentEffect({
             resistable: false,
             durable: false,
             enabled: true,

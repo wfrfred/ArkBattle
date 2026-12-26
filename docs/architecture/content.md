@@ -23,7 +23,7 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 `content/level/` 只装配关卡自身的 Core 输入；地图、路线、调度和预置入口可独立调用。关卡与编队是平级输入，外部调用者选择并组合后交给 Core。具体入口、参数及支持边界见 [Level](level.md)。
 
-[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)提供可选的同步入口 `createOperatorResolver(tables)(id, configuration)`。每个 ID 登记同一干员的参数解析与单位构造模块。[工厂](../../packages/battle/src/content/operators/resolver.ts)用一次解析结果生成配对的初始牌 `card` 与编队初始效果 `effects`。选人、出场顺序和跨干员规则由调用者负责。直接按目录导入具体干员仍可独立使用。
+[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)提供可选的同步入口 `createOperatorResolver(tables)(id, configuration)`。每个 ID 登记同一干员的参数解析与单位构造模块。[工厂](../../packages/battle/src/content/operators/resolver.ts)用一次解析结果生成配对的初始牌 `card` 与编队初始效果 `effects`。后者由 `createRosterEffects` 返回，类型为 `readonly InitialDeploymentEffect[]`，随牌加入同一账户。选人、出场顺序和跨干员规则由调用者负责。直接按目录导入具体干员仍可独立使用。
 
 ### 单位内容的归属
 
@@ -149,6 +149,6 @@ type Device = Unit & Sided & ProfessionCapability<"TRAP"> & Tags;
 
 具体单位解析其本次配置与所需参数，声明实际宿主类型与完整 Definition。干员共享的静态配置、解析与构造入口见 [Data](data.md#干员静态资料) 和[接口约定](api-conventions.md#内容命名与构造入口)。
 
-编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。需要参与场下采样的固有天赋装入 [Card 初始化快照](deployment.md#初始化快照)，实战光环和技能监听留在 Unit。直接构造 Unit 会跳过卡定义中的程序。普通 Card 在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂，提供固有落点条件、费用和再部署时间。拥有[专属投放行为](deployment.md#卡牌投放行为)的卡仍提供真实的 Unit Definition。由技能窗口临时改写其他牌时，在来源 Effect 上维护行为贡献的登记与撤销。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../packages/battle/src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
+编队利用同一份 Parameters 分别构造 Unit Definition 与 Card Definition，并通过合法开场入口配对。需要参与场下采样的固有天赋装入 [Card 初始化快照](deployment.md#初始化快照)，实战光环和技能监听留在 Unit。直接构造 Unit 会跳过卡定义中的程序。普通 Card 在 unit.ts 中使用 `operators/common/card.ts` 的标准工厂，提供固有落点条件、费用和再部署时间。拥有[专属投放行为](deployment.md#卡牌投放行为)的卡仍提供真实的 Unit Definition。由技能窗口临时改写其他牌时，在来源 Effect 上维护行为贡献的登记与撤销。调用者仅合入实际选中干员的效果，不把编队级行为绑定到卡牌初始化或单位入场。普通返费工厂亦是内容显式选用的标准配置，不由身份自动赋予。普通 `Operator` 基型已经要求 `Ownership`、`Deployable` 和 `Occupancy`，具体 Definition 提供相应配置。预布置和普通出生直接使用 Unit Definition，方向属于本次 Initial。[共用 Card 工厂](../../packages/battle/src/content/operators/common/card.ts) · [部署](deployment.md#静态内容与-card)
 
 同宿主变更与私有写回、状态接续遵循[接口约定](api-conventions.md)与[领域能力](capability.md)。

@@ -3,6 +3,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { Hooks } from "../../../../core/hook.js";
 import { secondsToTicks } from "../../../../core/tick.js";
+import { deploymentOf } from "../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../core/unit/capability/offense/index.js";
 import {
     entered,
@@ -44,7 +45,12 @@ export function resolve(trait: Blackboard, talents: readonly Talent[]) {
 }
 
 export function pay(battle: BattleState, self: Unit, cost: number) {
-    const paid = dp.pay(battle, cost);
+    const deployment = deploymentOf(self);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const paid = dp.pay(battle, deployment, cost);
 
     return paid.value ? paid.state : remove(paid.state, ref(self), { reason: "RETREAT" });
 }

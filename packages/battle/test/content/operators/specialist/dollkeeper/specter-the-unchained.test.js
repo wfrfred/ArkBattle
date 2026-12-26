@@ -1,7 +1,7 @@
 // Contract: [Specter the Unchained](../../../../../../../docs/content/operators/specialist/dollkeeper/specter-the-unchained.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { advanceTo, chargeAndRequest, near, target } from "../../../../helpers/scenario.js";
@@ -70,12 +70,12 @@ test("Y3 applies off field to a late Abyssal card, competes with standard recove
     const p = specterParameters(1, { id: "uniequip_003_ghost2", level: 3 });
     const ally = resolveSkadi({ elite: 2, level: 90, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null }, tables);
     const initial = battle([], {
-        initialEffects: createRosterEffects(p),
+        rosterEffects: createRosterEffects(p),
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [roster] = effects.forHost(initial, null);
+    const [roster] = effects.forHost(initial, player(initial));
     const parent = roster.ref;
-    const later = cards.initialize(initial, { definition: skadi.createCard(ally), unitDefinition: skadi.create(ally) });
+    const later = cards.initialize(initial, player(initial), { definition: skadi.createCard(ally), unitDefinition: skadi.create(ally) });
     const card = later.value.ref;
     const added = cards.add(later.state, later.value);
     const max = (_, unit) => resolveMaxHp(unit.definition.vitality, unit.vitality);

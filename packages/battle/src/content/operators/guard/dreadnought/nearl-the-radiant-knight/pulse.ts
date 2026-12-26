@@ -6,6 +6,7 @@ import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import {
+    deploymentOf,
     hasProfessionDefinition,
     hasTagsDefinition,
     type Sided,
@@ -16,10 +17,15 @@ import { all, ref, type Unit } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
 // The deployment record fixes the same prefix for entry and rebirth, even after nested deployments.
-export function hasCombo(battle: BattleState, before: Ref<Unit> | null) {
-    const { history } = battle.deployment;
+export function hasCombo(battle: BattleState, owner: Unit, at: "ENTRY" | "CURRENT") {
+    const deployment = deploymentOf(owner);
+    if (deployment === null) {
+        return false;
+    }
+
+    const { history } = deployment.get(battle)!;
     const end =
-        before === null ? history.length : history.findIndex((entry) => entry.unit === before);
+        at === "CURRENT" ? history.length : history.findIndex((entry) => entry.unit === ref(owner));
 
     for (let i = end - 1; i >= 0; i--) {
         const definition = history[i]!.card.get(battle)!.unitDefinition;

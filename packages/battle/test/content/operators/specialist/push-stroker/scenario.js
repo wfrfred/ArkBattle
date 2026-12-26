@@ -1,3 +1,4 @@
+import { player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import {
     resolve,
@@ -27,7 +28,7 @@ export function setup(skillIndex, module = null, configuration = {}) {
         tables,
     );
     const host = deployOperator(weedy, parameters, [2, 2], { rows: 7, columns: 10 });
-    const cannon = cards.all(host.state).find((c) => c.unitDefinition.id === tokenId)?.ref;
+    const cannon = cards.all(host.state, player(host.state)).find((c) => c.unitDefinition.id === tokenId)?.ref;
     return { ...host, cannon, parameters };
 }
 export function deploy(state, card, tilePosition, direction = "RIGHT") {

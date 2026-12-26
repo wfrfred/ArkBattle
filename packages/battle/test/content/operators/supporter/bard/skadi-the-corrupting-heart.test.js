@@ -1,4 +1,5 @@
 // Contract: [浊心斯卡蒂](../../../../../../../docs/content/operators/supporter/bard/skadi-the-corrupting-heart.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { advanceTo, chargeAndRequest, near, target } from "../../../../helpers/scenario.js";
@@ -15,7 +16,7 @@ import { resolveDefense } from "../../../../../dist/core/unit/capability/vitalit
 import { skadiHost, ally, attach, attack, speed, hp, x, y } from "./scenario.js";
 
 function seaborn(state, position) {
-    const card = cards.all(state).find((c) => c.unitDefinition.id === tokenId);
+    const card = cards.all(state, player(state)).find((c) => c.unitDefinition.id === tokenId);
     const deployed = deployUnit(state, {
         card: card.ref,
         tilePosition: position,
@@ -29,8 +30,8 @@ function seaborn(state, position) {
 test("The same Seaborn card recycles on expiry and owner departure, gated by the active owner", () => {
     const host = skadiHost(0, x);
     const token = seaborn(host.state, [6, 3]);
-    assert.equal(host.state.deployment.dp.balance - token.state.deployment.dp.balance, 5);
-    assert.equal(token.state.deployment.slot.used, 1);
+    assert.equal(account(host.state).dp.balance - account(token.state).dp.balance, 5);
+    assert.equal(account(token.state).slot.used, 1);
     assert.ok(isInvincible(token.state, token.ref));
     let state = advanceTo(token.state, 899);
     assert.ok(token.ref.get(state));
@@ -51,7 +52,7 @@ test("The same Seaborn card recycles on expiry and owner departure, gated by the
     });
     assert.ok(again.value);
     assert.ok(cards.isInHand(again.state, token.card.get(again.state)));
-    assert.equal([...cards.all(again.state)].length, 2);
+    assert.equal([...cards.all(again.state, player(again.state))].length, 2);
 });
 
 test("S1 heals before raising MaxHP and splits the balance after BAR-Y only once across both zones", () => {

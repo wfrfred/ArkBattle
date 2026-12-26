@@ -1,4 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
+import type { Deployment } from "../../../core/battle/deployment/index.js";
+import type { Ref } from "../../../core/common/ref.js";
 import * as cards from "../../../core/battle/deployment/deck/card/index.js";
 import * as deck from "../../../core/battle/deployment/deck/index.js";
 import {
@@ -48,6 +50,7 @@ function applyToDeployed(battle: BattleState, card: cards.Card, change: Change<U
 
 export function setRosterBonus(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     id: string,
     accepts: (card: cards.Card) => boolean,
     createBonus: (contributionId: string) => Change<Unit>,
@@ -67,13 +70,13 @@ export function setRosterBonus(
         return applyToDeployed(battle, card, bonus);
     }
 
-    battle = deck.setHook(battle, deck.cardAdded, {
+    battle = deck.setHook(battle, deployment, deck.cardAdded, {
         id,
         priority: 0,
         invoke: (battle, card) => ({ state: register(battle, card), value: undefined }),
     });
 
-    for (const card of cards.all(battle)) {
+    for (const card of cards.all(battle, deployment)) {
         battle = register(battle, card);
     }
 
@@ -82,13 +85,14 @@ export function setRosterBonus(
 
 export function removeRosterBonus(
     battle: BattleState,
+    deployment: Ref<Deployment>,
     id: string,
     createRemoval: (contributionId: string) => Change<Unit>,
 ): BattleState {
     const clear = createRemoval(`@card/${id}`);
-    battle = deck.removeHook(battle, deck.cardAdded, id);
+    battle = deck.removeHook(battle, deployment, deck.cardAdded, id);
 
-    for (const card of cards.all(battle)) {
+    for (const card of cards.all(battle, deployment)) {
         if (card.hooks.find(cards.unitInitHooks, id) !== undefined) {
             battle = cards.removeHook(battle, cards.ref(card), cards.unitInitHooks, id);
             battle = applyToDeployed(battle, card, clear);

@@ -1,3 +1,4 @@
+import type { Deployment } from "../deployment.js";
 import { assertNonnegativeNumber } from "../../../common/assert.js";
 import { Store } from "../../../common/collection/store.js";
 import type { Query } from "../../../common/query.js";
@@ -32,6 +33,6 @@ export function initialize(definition: Definition): State {
     };
 }
 
-export function all(battle: BattleState): Query<Card> {
-    return battle.deployment.deck.cards.values();
+export function all(battle: BattleState, deployment: Ref<Deployment>): Query<Card> {
+    return deployment.get(battle)!.deck.cards.values();
 }

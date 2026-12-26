@@ -3,7 +3,7 @@ import { attribute as defineAttribute } from "../helpers/attribute.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Hooks } from "../../dist/core/hook.js";
-import { battle, get } from "../helpers/battle.js";
+import { battle, get, account, player } from "../helpers/battle.js";
 import * as units from "../../dist/core/unit/index.js";
 import { createChange } from "../../dist/core/unit/change.js";
 import * as lifecycle from "../../dist/core/unit/hook.js";
@@ -41,6 +41,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
             id: "leave", priority: 0, invoke(state, departure) { departures.push(departure); return { state, value: undefined }; },
         }),
         occupancy: { slot: "OCCUPANT" },
+        ownership: {},
         deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
         blocker: { calculateOffset: blocking.calculateOffset, capacity: 2, rule: blocker.ground, restrictions: [] },
         action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), engagementAttack: null, definitions: [program, idle] },
@@ -75,7 +76,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
         },
         initialCards: [{ definition: cardDefinition, unitDefinition: operator }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     const deployed = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(deployed.value, null);
     state = deployed.state;
@@ -125,7 +126,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
     assert.deepEqual(owner.get(state).position, [2, 1]);
     assert.equal(owner.get(state).occupancy.pair, pair);
     assert.equal(get(state, 0).occupancy.pair, pair);
-    assert.equal(state.deployment.slot.used, 1);
+    assert.equal(account(state).slot.used, 1);
     assert.equal(entries, 1);
     assert.deepEqual(departures, []);
     assert.equal(started.value.get(state), undefined);

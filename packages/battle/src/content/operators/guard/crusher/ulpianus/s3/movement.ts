@@ -29,6 +29,7 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
+import { inheritOwnership } from "../../../../common/summon-owner.js";
 import type { S3 } from "../parameters.js";
 import { initialize as initializeMarker } from "../summons/direction/unit.js";
 import type { Bloodline } from "../talent.js";
@@ -74,7 +75,8 @@ function permits(battle: State, unit: Ulpianus, destination: TilePosition, home:
     };
     const state = get(battle.battlefield.map, destination)?.state;
     const occupant = at(battle.battlefield, destination)?.occupant;
-    const limit = slot.resolveLimit(battle);
+    const limit = slot.resolveLimit(battle, self.deployment);
+    const { used } = self.deployment.get(battle)!.slot;
     const activeLimit = supply.resolveActiveLimit(self);
 
     return (
@@ -82,8 +84,7 @@ function permits(battle: State, unit: Ulpianus, destination: TilePosition, home:
         (state.placement === "MELEE" || state.placement === "ALL") &&
         (occupant == null || occupant === ref(unit)) &&
         (home || self.definition.acceptsUnitPlacement(battle, request)) &&
-        (limit === null ||
-            battle.deployment.slot.used - unit.deployable.slots + self.definition.slot <= limit) &&
+        (limit === null || used - unit.deployable.slots + self.definition.slot <= limit) &&
         (activeLimit === null || self.units.length <= activeLimit) &&
         allows(battle, { self, purpose: "IN_HAND" as const }, self.selectionRestrictions) &&
         allows(battle, { request }, self.deploymentRestrictions)
@@ -131,7 +132,7 @@ export function mark(
         }),
     );
 
-    return add(battle, created.value);
+    return add(battle, inheritOwnership(created.value, unit));
 }
 
 function move(

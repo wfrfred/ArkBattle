@@ -5,6 +5,7 @@ import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import { Hooks } from "../../../../../core/hook.js";
+import { deploymentOf } from "../../../../../core/unit/capability/classification/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../../core/unit/index.js";
@@ -111,7 +112,7 @@ function watchDeployment(
                     request.quote?.stock ?? current.definition.supply.consumption,
                 ),
             );
-            const order = battle.deployment.deck.order;
+            const order = current.deployment.get(battle)!.deck.order;
             if (
                 !listed ||
                 !cards.isListed(battle, eye.get(battle)!) ||
@@ -141,26 +142,33 @@ export function hooks({ eye, opening }: Parameters) {
             priority: 0,
             invoke(battle, self) {
                 const host = units.ref(self);
-                battle = provide(battle, host, eye);
+                const deployment = deploymentOf(self);
+                if (!deployment) {
+                    return { state: grantOpeningBonus(battle, self, opening), value: undefined };
+                }
+
+                battle = provide(battle, deployment, host, eye);
 
                 if (host.get(battle)?.lifecycle !== "ACTIVE") {
                     return { state: battle, value: undefined };
                 }
 
                 const anchor = cards.ref(findEye(battle, host)!);
-                battle = deck.sort(deck.setOrdering(battle, ordering(anchor)));
+                battle = deck.setOrdering(battle, deployment, ordering(anchor));
+                battle = deck.sort(battle, deployment);
 
-                for (const card of cards.all(battle)) {
+                for (const card of cards.all(battle, deployment)) {
                     battle = watchDeployment(battle, card, anchor, opening);
                 }
 
-                battle = deck.setHook(battle, deck.cardAdded, {
+                battle = deck.setHook(battle, deployment, deck.cardAdded, {
                     id,
                     priority: 0,
-                    invoke: (battle, card) => ({
-                        state: deck.sort(watchDeployment(battle, card, anchor, opening)),
-                        value: undefined,
-                    }),
+                    invoke(battle, card) {
+                        battle = watchDeployment(battle, card, anchor, opening);
+
+                        return { state: deck.sort(battle, deployment), value: undefined };
+                    },
                 });
 
                 return { state: grantOpeningBonus(battle, self, opening), value: undefined };
@@ -169,14 +177,19 @@ export function hooks({ eye, opening }: Parameters) {
         .set(units.removing, {
             id,
             priority: 0,
-            invoke(battle) {
-                battle = deck.removeHook(battle, deck.cardAdded, id);
+            invoke(battle, { unit }) {
+                const deployment = deploymentOf(unit);
+                if (!deployment) {
+                    return { state: battle, value: undefined };
+                }
 
-                for (const card of cards.all(battle)) {
+                battle = deck.removeHook(battle, deployment, deck.cardAdded, id);
+
+                for (const card of cards.all(battle, deployment)) {
                     battle = cards.removeHook(battle, cards.ref(card), cards.beforeDeploy, id);
                 }
 
-                return { state: deck.setOrdering(battle, null), value: undefined };
+                return { state: deck.setOrdering(battle, deployment, null), value: undefined };
             },
         });
 }

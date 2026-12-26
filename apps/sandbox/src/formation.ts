@@ -1,3 +1,5 @@
+import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
+import type { Ref } from "arkbattle/core/common/ref.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import { Direction, DIRECTIONS } from "arkbattle/core/geometry/direction.js";
@@ -6,6 +8,7 @@ import type { FacingDirection, TileCoord } from "arkbattle-web";
 
 export interface Placement {
     readonly id: string;
+    readonly cardRef: Ref<cards.Card>;
     readonly tile: TileCoord;
     readonly direction: FacingDirection | null;
 }
@@ -17,8 +20,8 @@ interface PlacementOption {
     readonly directions: readonly (FacingDirection | null)[];
 }
 
-export function findCard(state: BattleState, id: string) {
-    return cards.all(state).find((card) => card.unitDefinition.id === id);
+export function findCard(state: BattleState, deployment: Ref<Deployment>, id: string) {
+    return cards.all(state, deployment).find((card) => card.unitDefinition.id === id);
 }
 
 function requestFor(card: cards.Card, tilePosition: TileCoord, direction: FacingDirection | null) {
@@ -34,14 +37,22 @@ function requestFor(card: cards.Card, tilePosition: TileCoord, direction: Facing
     };
 }
 
-function applyFormation(initial: BattleState, formation: Formation, strict: boolean) {
+function applyFormation(
+    initial: BattleState,
+    deployment: Ref<Deployment>,
+    formation: Formation,
+    strict: boolean,
+) {
     let state = initial;
     const retained: Placement[] = [];
     const ordered = [...formation].sort(({ tile: a }, { tile: b }) => a[0] - b[0] || b[1] - a[1]);
     for (const placement of ordered) {
         const { id, tile, direction } = placement;
-        const card = findCard(state, id);
-        const next = card ? cards.deploy(state, requestFor(card, tile, direction)) : state;
+        const card = placement.cardRef.get(state);
+        const next =
+            card?.deployment === deployment
+                ? cards.deploy(state, requestFor(card, tile, direction))
+                : state;
         if (next === state) {
             if (strict) {
                 throw new Error(`无法在格子（${tile.join(", ")}）部署干员 ${id}`);
@@ -54,12 +65,20 @@ function applyFormation(initial: BattleState, formation: Formation, strict: bool
     return { state, retained };
 }
 
-export function deployFormation(initial: BattleState, formation: Formation): BattleState {
-    return applyFormation(initial, formation, true).state;
+export function deployFormation(
+    initial: BattleState,
+    deployment: Ref<Deployment>,
+    formation: Formation,
+): BattleState {
+    return applyFormation(initial, deployment, formation, true).state;
 }
 
-export function retainFormation(initial: BattleState, formation: Formation): Formation {
-    return applyFormation(initial, formation, false).retained;
+export function retainFormation(
+    initial: BattleState,
+    deployment: Ref<Deployment>,
+    formation: Formation,
+): Formation {
+    return applyFormation(initial, deployment, formation, false).retained;
 }
 
 const choices = [null, ...DIRECTIONS];
@@ -87,13 +106,14 @@ function optionsFor(
 
 export function placementOptions(
     initial: BattleState,
+    deployment: Ref<Deployment>,
     formation: Formation,
-    id: string,
+    cardRef: Ref<cards.Card>,
 ): readonly PlacementOption[] {
-    const others = formation.filter((placement) => placement.id !== id);
-    const state = deployFormation(initial, others);
-    const card = findCard(state, id);
-    return card ? optionsFor(state, card) : [];
+    const others = formation.filter((placement) => placement.cardRef !== cardRef);
+    const state = deployFormation(initial, deployment, others);
+    const card = cardRef.get(state);
+    return card?.deployment === deployment ? optionsFor(state, card) : [];
 }
 
 function faceTarget({ tile, directions }: PlacementOption, target: TileCoord) {
@@ -139,6 +159,7 @@ function nearestOption(options: PlacementOption[], lanes: Lane[]) {
 
 export function autoFormation(
     initial: BattleState,
+    deployment: Ref<Deployment>,
     squad: readonly string[],
     routes: readonly (readonly TileCoord[])[],
     columns = initial.battlefield.map.columns,
@@ -147,7 +168,7 @@ export function autoFormation(
     const formation: Placement[] = [];
     let state = initial;
     for (const id of squad) {
-        const card = findCard(state, id);
+        const card = findCard(state, deployment, id);
         if (!card) {
             continue;
         }
@@ -164,11 +185,11 @@ export function autoFormation(
         const { best, lane, distance, target } = nearestOption(options, priority);
         const direction = faceTarget(best, target);
         state = cards.deploy(state, requestFor(card, best.tile, direction));
-        formation.push({ id, tile: best.tile, direction });
+        formation.push({ id, cardRef: cards.ref(card), tile: best.tile, direction });
         if (blocks && lane && distance === 0) {
             lane.guards++;
         }
     }
     // Squad order decides who gets a place. Opening effects run in board order.
-    return retainFormation(initial, formation);
+    return retainFormation(initial, deployment, formation);
 }

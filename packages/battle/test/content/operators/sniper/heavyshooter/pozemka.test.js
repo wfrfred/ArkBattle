@@ -1,4 +1,5 @@
 // Contract: [鸿雪与打字机](../../../../../../../docs/content/operators/sniper/heavyshooter/pozemka.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
@@ -55,8 +56,8 @@ test("S1 synchronizes a late Typewriter and rolls each shooter's critical separa
 test("S2 requires a personal target, then sends independent single-projectile triples at cast start", () => {
     const host = setup(1, y);
     const token = deploy(host.state, host.machine, [6, 1], "UP");
-    assert.equal(token.state.deployment.slot.used, 1);
-    assert.equal(host.state.deployment.dp.balance - token.state.deployment.dp.balance, 5);
+    assert.equal(account(token.state).slot.used, 1);
+    assert.equal(account(host.state).dp.balance - account(token.state).dp.balance, 5);
     const other = target(token.state, [6, 4]);
     assert.equal(skills.request(other.state, host.ref.get(other.state).skill.ref).value, false);
     const main = target(other.state, [4, 2]);
@@ -117,7 +118,7 @@ test("X upgrades the diagonal device's first hit, with lasting non-stacking defe
 test("Two owners link only their own Typewriter and the near and far debuffs coexist", () => {
     const host = setup(0);
     const second = placeOperator(host.state, create(host.parameters), [5, 2]);
-    const secondCard = all(second.state).find(
+    const secondCard = all(second.state, player(second.state)).find(
         (card) => card.ref !== host.machine && card.ref !== host.card,
     );
     const close = deploy(second.state, host.machine, [3, 2], "UP");

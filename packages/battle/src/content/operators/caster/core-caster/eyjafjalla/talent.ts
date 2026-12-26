@@ -1,9 +1,10 @@
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import { by } from "../../../../../core/common/predicate.js";
 import { containsTile } from "../../../../../core/geometry/range.js";
 import { World } from "../../../../../core/geometry/coordinate.js";
 import {
-    initialEffect,
-    type InitialEffect,
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
 import type { Card } from "../../../../../core/battle/deployment/deck/card/index.js";
@@ -130,7 +131,7 @@ function alliedCaster(card: Card) {
     );
 }
 
-function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> {
+function rosterFlameBreath(attackBonus: number): EffectDefinition<object, Deployment> {
     return {
         id: breathId,
         group: null,
@@ -138,26 +139,26 @@ function rosterFlameBreath(attackBonus: number): EffectDefinition<object, null> 
         onEnable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
 
-            return setRosterBonus(battle, id, alliedCaster, (key) =>
+            return setRosterBonus(battle, self.ref.host, id, alliedCaster, (key) =>
                 units.optional(hasOffense, breathBonus(key, attackBonus)),
             );
         },
         onDisable(battle, self) {
             const id = `@effect/${self.id}/${breathId}`;
 
-            return removeRosterBonus(battle, id, (key) =>
+            return removeRosterBonus(battle, self.ref.host, id, (key) =>
                 units.optional(hasOffense, removeAttackContribution(key)),
             );
         },
     };
 }
 
-export function createRosterEffects(parameters: Parameters): readonly InitialEffect[] {
+export function createRosterEffects(parameters: Parameters): readonly InitialDeploymentEffect[] {
     const breath = parameters.flameBreath;
 
     return breath?.roster
         ? [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: rosterFlameBreath(breath.attackBonus),
                   resistable: false,
                   durable: false,

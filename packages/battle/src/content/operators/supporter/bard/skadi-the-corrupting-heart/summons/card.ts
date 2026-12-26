@@ -1,3 +1,4 @@
+import type { Deployment } from "../../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
 import { inRange } from "../../../../../../core/battle/targeting/index.js";
@@ -11,14 +12,19 @@ import { hasRange, resolveRange } from "../../../../../../core/unit/capability/r
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { all, entered, type Unit } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import type { Coverage, Bard } from "../../trait.js";
 import { tokenId } from "../parameters.js";
 import { create, type Seaborn } from "./unit.js";
 
-function find(battle: State, owner: Owner) {
+function find(battle: State, deployment: Ref<Deployment>, owner: Owner) {
     return cards
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition: d }) =>
                 d.id === tokenId && "seabornOwner" in d && d.seabornOwner === owner.reference,
@@ -26,7 +32,13 @@ function find(battle: State, owner: Owner) {
 }
 
 function current(battle: State, host: Ref<Unit>) {
-    const token = find(battle, ownerOf(battle, host))?.units[0]?.get(battle);
+    const owner = ownerOf(battle, host);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return undefined;
+    }
+
+    const token = find(battle, deployment, owner)?.units[0]?.get(battle);
 
     return token?.lifecycle === "ACTIVE" && skills.hasSkill(token) ? token : undefined;
 }
@@ -111,11 +123,16 @@ export function supply(token: Seaborn) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
-            if (find(battle, owner)) {
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null) {
                 return { state: battle, value: undefined };
             }
 
-            const result = cards.initialize(battle, {
+            if (find(battle, deployment, owner)) {
+                return { state: battle, value: undefined };
+            }
+
+            const result = cards.initialize(battle, deployment, {
                 definition: card(owner, token),
                 unitDefinition: create(owner, token),
             });

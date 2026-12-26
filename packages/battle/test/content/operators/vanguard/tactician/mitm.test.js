@@ -1,4 +1,5 @@
 // Contract: [Mitm](../../../../../../../docs/content/operators/vanguard/tactician/mitm.md).
+import { account } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -21,10 +22,10 @@ test("S1 grants DP at cast start, explodes with the blocked-target multiplier at
     const enemy = target(placed.state, [3, 1], { blockable: { volume: 1, restrictions: [] } });
     const neighbor = target(enemy.state, [4, 1], { blockable: { volume: 1, restrictions: [] } });
     state = step(neighbor.state, []);
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = chargeAndRequest(state, owner, p.skill.cost);
     state = step(state, []);
-    assert.equal(state.deployment.dp.balance, balance + 6);
+    assert.equal(account(state).dp.balance, balance + 6);
     assert.equal(enemy.ref.get(state).vitality.health.hp, 10000);
     state = advanceUntil(state, current => car.get(current).targetable.category === "DEVICE", 15);
     near(enemy.ref.get(state).vitality.health.hp, 10000 - p.attributes.attack * p.skill.damageScale * p.blockedScale);
@@ -45,10 +46,10 @@ test("S1 grants DP at cast start, explodes with the blocked-target multiplier at
 
 test("S1 without a deployed main car still pays and performs its DP cast", () => {
     let { state, owner, p } = setup();
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = chargeAndRequest(state, owner, p.skill.cost);
     state = advanceUntil(state, current => owner.get(current).skill.activation === null, 35);
-    assert.equal(state.deployment.dp.balance, balance + 6);
+    assert.equal(account(state).dp.balance, balance + 6);
     assert.equal(wrecks(state).length, 0);
 });
 
@@ -68,11 +69,11 @@ test("S2 doubles the live car's capacity without healing, loses defense on fake 
     assert.equal(capacity(car.get(state)), 0);
     near(resolveDefense(state, car.get(state)), p.car.attributes.defense);
     const active = owner.get(state).skill.activation;
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = advanceTo(state, active.startedAtTick + 39);
     state = skills.cancel(state, active.ref, "TEST");
     state = advanceTo(state, active.duration.endsAtTick + 1);
-    assert.equal(state.deployment.dp.balance, balance + 1);
+    assert.equal(account(state).dp.balance, balance + 1);
 });
 
 test("S2 retains its opening point Ref without applying defense after refresh, pays twelve phased DP installments and self-destructs the refreshed car at its end", () => {
@@ -81,24 +82,24 @@ test("S2 retains its opening point Ref without applying defense after refresh, p
     const car = placed.value;
     state = retreat(placed.state, car);
     state = advanceTo(state, p.car.refreshTicks - 10);
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = chargeAndRequest(state, owner, p.skill.cost);
     state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     const started = owner.get(state).skill.activation.startedAtTick;
     assert.equal(car.get(state).targetable.category, "DEVICE");
     state = advanceTo(state, started + 38);
-    assert.equal(state.deployment.dp.balance, balance);
+    assert.equal(account(state).dp.balance, balance);
     assert.equal(car.get(state).targetable.category, "DEFAULT");
     assert.equal(capacity(car.get(state)), 1);
     near(resolveDefense(state, car.get(state)), p.car.attributes.defense);
     state = step(state, []);
-    assert.equal(state.deployment.dp.balance, balance + 1);
+    assert.equal(account(state).dp.balance, balance + 1);
     state = advanceTo(state, started + 76);
-    assert.equal(state.deployment.dp.balance, balance + 2);
+    assert.equal(account(state).dp.balance, balance + 2);
     state = advanceTo(state, started + p.skill.durationTicks);
-    assert.equal(state.deployment.dp.balance, balance + 11);
+    assert.equal(account(state).dp.balance, balance + 11);
     state = step(state, []);
-    assert.equal(state.deployment.dp.balance, balance + 12);
+    assert.equal(account(state).dp.balance, balance + 12);
     assert.equal(car.get(state).targetable.category, "DEVICE");
 });
 

@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { dodge } from "../../../../../core/effects/protection/index.js";
@@ -10,6 +9,7 @@ import type { Definition } from "../../../../../core/unit/capability/skill/index
 import { compose, ref, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
+import { recoverDp } from "../../dp.js";
 import { createAttack } from "./attack.js";
 import type { Parameters } from "./parameters.js";
 import type { Flametail } from "./unit.js";
@@ -79,11 +79,11 @@ export function createS3(
                     ? resetAttack(battle, host, action)
                     : battle;
             },
-            onTick(battle, _host, active) {
+            onTick(battle, host, active) {
                 const elapsed = battle.tick - active.startedAtTick;
 
                 return elapsed > 0 && elapsed % TICKS_PER_SECOND === 0
-                    ? dp.modify(battle, skill.dp)
+                    ? recoverDp(battle, host, skill.dp)
                     : battle;
             },
             onEnd(battle, host, active, _skill, end) {
@@ -92,7 +92,7 @@ export function createS3(
                     (battle.tick - active.startedAtTick) % TICKS_PER_SECOND === 0 &&
                     battle.tick > active.startedAtTick
                 ) {
-                    battle = dp.modify(battle, skill.dp);
+                    battle = recoverDp(battle, host, skill.dp);
                 }
 
                 return resetAttack(update(battle, host, clear), host, normal);

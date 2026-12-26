@@ -1,6 +1,7 @@
 import * as effects from "../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import type {
+    Ownership,
     ProfessionCapability,
     Tags,
 } from "../../../../../../core/unit/capability/classification/index.js";
@@ -22,6 +23,7 @@ import { weakness } from "./weakness.js";
 
 type Typewriter = Gunner &
     Deployable &
+    Ownership &
     ProfessionCapability<"TOKEN"> &
     Tags &
     Elemental &
@@ -88,6 +90,7 @@ export function create(
         id: tokenId,
         typewriterOwner: owner.reference,
         hooks,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: token.groupTags, filters: [] },

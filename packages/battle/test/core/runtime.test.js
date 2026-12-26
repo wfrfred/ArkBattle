@@ -1,7 +1,7 @@
 // Contract: [ARCHITECTURE](../../../../docs/architecture/ARCHITECTURE.md#战斗状态的层级).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, get } from "../helpers/battle.js";
+import { battle, get, account as singleAccount, player } from "../helpers/battle.js";
 import { Hooks } from "../../dist/core/hook.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as effects from "../../dist/core/effect/index.js";
@@ -35,7 +35,7 @@ test("initial and scheduled entry see registered battle facts and preserve their
         group: null,
         initialize: () => ({}),
         onInstall(current) {
-            assert.ok(cards.all(current).find(card => card.definition === cardDefinition));
+            assert.ok(cards.all(current, player(current)).find(card => card.definition === cardDefinition));
             entered.push("controller");
             return current;
         },
@@ -54,9 +54,9 @@ test("initial and scheduled entry see registered battle facts and preserve their
             id: "observe-birth",
             invoke(current, self) {
                 assert.equal(self.ref.get(current).definition.id, "scheduled");
-                assert.equal(current.deployment.dp.balance, 22);
+                assert.equal(singleAccount(current).dp.balance, 22);
                 entered.push(self.definition.id);
-                return { state: dp.modify(current, 3), value: undefined };
+                return { state: dp.modify(current, player(current), 3), value: undefined };
             },
         }),
     };
@@ -67,12 +67,12 @@ test("initial and scheduled entry see registered battle facts and preserve their
             id: "observe-initialization",
             invoke(current, self) {
                 assert.equal(current.schedule.definition.waves.length, 1);
-                assert.equal(current.deployment.dp.balance, 20);
+                assert.equal(singleAccount(current).dp.balance, 20);
                 assert.equal(self.ref.get(current).definition, initial);
                 const globalEffect = effects.forHost(current, null).find(({ definition }) => definition === controller);
                 assert.equal(globalEffect?.lifecycle, "ACTIVE");
                 entered.push(self.definition.id);
-                return { state: dp.modify(current, 2), value: undefined };
+                return { state: dp.modify(current, player(current), 2), value: undefined };
             },
         }),
     };
@@ -82,7 +82,7 @@ test("initial and scheduled entry see registered battle facts and preserve their
             priority: 0,
             id: "observe-previous-initial-unit",
             invoke(current, self) {
-                assert.equal(current.deployment.dp.balance, 22);
+                assert.equal(singleAccount(current).dp.balance, 22);
                 assert.equal(get(current, 0).definition, initial);
                 entered.push(self.definition.id);
                 return { state: current, value: undefined };
@@ -98,6 +98,7 @@ test("initial and scheduled entry see registered battle facts and preserve their
             unitDefinition: {
                 id: "reserve", hooks: Hooks.empty(),
                 occupancy: { slot: "OCCUPANT" },
+                ownership: {},
                 deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
             },
         }],
@@ -110,10 +111,10 @@ test("initial and scheduled entry see registered battle facts and preserve their
             }] }],
         }], branches: {} },
     });
-    assert.equal(state.deployment.dp.balance, 22);
+    assert.equal(singleAccount(state).dp.balance, 22);
     state = step(state, []);
     assert.deepEqual(entered, ["controller", "initial", "following", "scheduled"]);
-    assert.equal(state.deployment.dp.balance, 25);
+    assert.equal(singleAccount(state).dp.balance, 25);
 });
 
 test("Tick phases publish their resource operations and failures preserve the input", () => {
@@ -123,12 +124,13 @@ test("Tick phases publish their resource operations and failures preserve the in
     const operator = {
         id: "operator",
         occupancy: { slot: "OCCUPANT" },
+        ownership: {},
         deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         hooks: Hooks.empty().set(units.tick, {
             priority: 0,
             id: "tick-resource",
             invoke(current) {
-                current = dp.modify(current, 2);
+                current = dp.modify(current, player(current), 2);
                 if (fail) {
                     interrupted = current;
                     throw failure;
@@ -141,7 +143,7 @@ test("Tick phases publish their resource operations and failures preserve the in
         deployment: account,
         initialCards: [{ definition: cardDefinition, unitDefinition: operator }],
     });
-    const card = cards.ref([...cards.all(before)][0]);
+    const card = cards.ref([...cards.all(before, player(before))][0]);
     const commands = [
         { direction: null, type: "DEPLOY_UNIT", ref: card, tilePosition: [1, 0] },
     ];
@@ -150,18 +152,18 @@ test("Tick phases publish their resource operations and failures preserve the in
     assert.deepEqual(units.all(completed).map(({ definition, position }) => [definition.id, position]).toArray(), [
         ["operator", [1, 0]],
     ]);
-    assert.equal(completed.deployment.dp.balance, 17);
+    assert.equal(singleAccount(completed).dp.balance, 17);
     assert.equal(card.get(completed).supply.stock, 0);
     const finished = step(completed, []);
     assert.equal(finished.tick, 2);
-    assert.equal(finished.deployment.dp.balance, 19);
+    assert.equal(singleAccount(finished).dp.balance, 19);
 
     fail = true;
     let branch = before;
     assert.throws(() => { branch = step(branch, commands); }, (error) => error === failure);
-    assert.equal(interrupted.deployment.dp.balance, 17);
+    assert.equal(singleAccount(interrupted).dp.balance, 17);
     assert.equal(branch.tick, 0);
-    assert.equal(branch.deployment.dp.balance, 20);
+    assert.equal(singleAccount(branch).dp.balance, 20);
     assert.equal(card.get(branch).supply.stock, 1);
     assert.deepEqual([...units.all(branch)], []);
 });

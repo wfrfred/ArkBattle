@@ -1,5 +1,4 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
@@ -7,6 +6,7 @@ import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { ref, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
+import { recoverDp } from "../../dp.js";
 import { isLive, selfDestruct, type RallyPoint } from "../rally-point.js";
 import { createRangedAttack } from "./attack.js";
 import type { Skill } from "./parameters.js";
@@ -33,7 +33,7 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>, liveBlock: numbe
         const deadline = Math.min(battle.tick, active.startedAtTick + skill.durationTicks);
 
         while (nextDp <= deadline) {
-            battle = dp.modify(battle, skill.dp);
+            battle = recoverDp(battle, active.ref.host, skill.dp);
             nextDp += skill.intervalTicks;
         }
 

@@ -15,6 +15,7 @@ import { entered, type Unit } from "../../../../../../core/unit/index.js";
 import { normal as normalSite } from "../../../../../terrain/condition.js";
 import {
     activeOwner,
+    ownerDeployment,
     ownerOf,
     requireActiveOwner,
     type Owner,
@@ -23,8 +24,13 @@ import { tokenId, type Parameters } from "../parameters.js";
 import { applyBonus, create, type ShieldBonus } from "./unit.js";
 
 function findCard(battle: BattleState, owner: Owner) {
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return undefined;
+    }
+
     return cards
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition }) =>
                 unitDefinition.id === tokenId &&
@@ -91,11 +97,12 @@ export function supply(shield: Parameters["shield"], bonus: ShieldBonus | null) 
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
-            if (findCard(battle, owner) !== undefined) {
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null || findCard(battle, owner) !== undefined) {
                 return { state: battle, value: undefined };
             }
 
-            const initialized = cards.initialize(battle, {
+            const initialized = cards.initialize(battle, deployment, {
                 definition: createCard(shield, owner),
                 unitDefinition: create(shield, owner, bonus),
             });

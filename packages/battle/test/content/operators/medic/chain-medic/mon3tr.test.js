@@ -1,4 +1,5 @@
 // Contract: [Mon3tr](../../../../../../../docs/content/operators/medic/chain-medic/mon3tr.md).
+import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
@@ -58,7 +59,7 @@ const config = {
 function setup(skillIndex) {
     const p = resolve({ ...config, skillIndex }, tables);
     const host = deployOperator(mod, p, origin, { columns: 9 });
-    const tokenCard = cards.all(host.state).find((card) => card.unitDefinition.id === tokenId).ref;
+    const tokenCard = cards.all(host.state, player(host.state)).find((card) => card.unitDefinition.id === tokenId).ref;
     return { ...host, p, tokenCard };
 }
 function summon(state, card, tilePosition = landing) {
@@ -83,15 +84,15 @@ test("Reconstruction uses the owner's range and a paused zero-slot card, loses H
     assert.equal(summon(state, tokenCard, [4, 1]).value, null);
     const token = summon(state, tokenCard, [2, 1]);
     const next = advanceTo(token.state, 34);
-    assert.equal(state.deployment.dp.balance - next.deployment.dp.balance, 3);
-    assert.equal(state.deployment.slot.used, next.deployment.slot.used);
+    assert.equal(account(state).dp.balance - account(next).dp.balance, 3);
+    assert.equal(account(state).slot.used, account(next).slot.used);
     assert.equal(tokenCard.get(next).supply.cooldown, 450);
     assert.equal(hp(next, token.value), 5433 - 16);
     near(resolveAttack(next, ref.get(next)), p.attributes.attack * 1.3);
     assert.equal(isHealFree(next, token.value), true);
     assert.deepEqual(normalTargets(next, ref.get(next)), []);
     const after = advanceTo(retreat(next, token.value), 35);
-    assert.equal(after.deployment.dp.balance, next.deployment.dp.balance);
+    assert.equal(account(after).dp.balance, account(next).dp.balance);
     assert.equal(tokenCard.get(after).supply.cooldown, 449);
     assert.equal(tokenCard.get(after).supply.stock, 1);
     near(resolveAttack(after, ref.get(after)), p.attributes.attack);

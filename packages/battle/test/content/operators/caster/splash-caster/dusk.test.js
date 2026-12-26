@@ -1,4 +1,5 @@
 // Contract: [Dusk](../../../../../../../docs/content/operators/caster/splash-caster/dusk.md).
+import { player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -108,7 +109,7 @@ test("Y finds two sites in facing order, both Freelings return SP and follow the
             [1, 1],
         ],
     );
-    const card = cards.all(state).find((member) => member.unitDefinition.id === tokenId);
+    const card = cards.all(state, player(state)).find((member) => member.unitDefinition.id === tokenId);
     assert.equal(cards.isInHand(state, card), false);
     const before = advanceTo(state, state.tick + 43);
     const after = advanceTo(before, before.tick + 2);

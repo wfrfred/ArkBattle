@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { vitality, attribute } from "../../../../helpers/attribute.js";
 import { placeOperator, target, advanceTo, advanceUntil } from "../../../../helpers/scenario.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/charger/fang-the-fire-sharpened/parameters.js";
@@ -32,6 +32,7 @@ function otherCard(id, base = "GUARD") {
             id, hooks: Hooks.empty(), side: { value: "ALLY" },
             profession: { base, sub: base === "GUARD" ? "DREADNOUGHT" : null, extra: [] },
             vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
+            ownership: {},
             deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         },
     };
@@ -51,7 +52,7 @@ test("Withdrawal discounts registered operator cards until a holder deploys succ
         ],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const card = id => cards.all(state).find(entry => entry.unitDefinition.id === id).ref;
+    const card = id => cards.all(state, player(state)).find(entry => entry.unitDefinition.id === id).ref;
     const fang = card("char_1036_fang2");
     const active = card("active");
     const cooldown = card("cooldown");
@@ -79,10 +80,10 @@ test("Withdrawal discounts registered operator cards until a holder deploys succ
     state = cards.deploy(state, { card: token, tilePosition: [3, 0], direction: "RIGHT", quote: null });
     assert.ok(token.get(state).units[0]);
     assert.equal(cost(ready), 5);
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = cards.deploy(state, { card: ready, tilePosition: [2, 0], direction: "RIGHT", quote: null });
     assert.ok(ready.get(state).units[0]);
-    assert.equal(state.deployment.dp.balance, balance - 5);
+    assert.equal(account(state).dp.balance, balance - 5);
     assert.equal(cost(active), 10);
     assert.equal(cost(ready), 7);
 
@@ -116,7 +117,7 @@ test("Fang S1 makes two separate releases on the same target and grants extra DP
     assert.equal(releases.length, 4);
     assert.deepEqual(hits.map(hit => hit.target), [enemy.ref, enemy.ref, fragile.ref]);
     assert.ok(hits[1].tick > hits[0].tick);
-    assert.equal(state.deployment.dp.balance, 4);
+    assert.equal(account(state).dp.balance, 4);
 });
 
 test("Fang S2 immediately attacks up to her block capacity, then restores normal attacks at expiry", () => {

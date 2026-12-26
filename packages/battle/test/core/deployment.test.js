@@ -7,7 +7,7 @@ import * as unitLifecycle from "../../dist/core/unit/hook.js";
 import * as unitObservers from "../../dist/core/battle/unit-hook.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battle, get } from "../helpers/battle.js";
+import { battle, get, account as singleAccount, player } from "../helpers/battle.js";
 import { spawn } from "../helpers/unit.js";
 import * as deployment from "../../dist/core/battle/deployment/index.js";
 import { step } from "../../dist/core/battle/index.js";
@@ -28,6 +28,7 @@ const operator = {
     id: "operator",
     hooks: Hooks.empty(),
     occupancy: { slot: "OCCUPANT" },
+    ownership: {},
     deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
     vitality: defineVitality(100),
 };
@@ -77,23 +78,23 @@ test("Deck notifies once per registration, including nested additions, after ide
     let state = battle([], { deployment: account, initialCards: [] });
     const input = { definition: operatorCard, unitDefinition: operator };
     const notified = [];
-    state = deck.setHook(state, deck.cardAdded, {
+    state = deck.setHook(state, player(state), deck.cardAdded, {
         id: "register", priority: 1,
         invoke(current, self) {
             const ref = cards.ref(self);
             assert.equal(ref.get(current), self);
-            assert.equal([...deck.ordered(current)].at(-1), self);
+            assert.equal([...deck.ordered(current, player(current))].at(-1), self);
             assert.equal(available(current, ref), true);
-            current = deck.removeHook(current, deck.cardAdded, "cancelled");
+            current = deck.removeHook(current, player(current), deck.cardAdded, "cancelled");
             current = cards.setState(current, ref, { registered: true });
             if (self === first.value) current = cards.add(current, second.value);
             return { state: current, value: undefined };
         },
     });
-    state = deck.setHook(state, deck.cardAdded, {
+    state = deck.setHook(state, player(state), deck.cardAdded, {
         id: "cancelled", priority: 0, invoke: () => assert.fail("removed listener"),
     });
-    state = deck.setHook(state, deck.cardAdded, {
+    state = deck.setHook(state, player(state), deck.cardAdded, {
         id: "observe", priority: 0,
         invoke(current, self) {
             assert.equal(cards.ref(self).get(current).state.registered, true);
@@ -101,15 +102,15 @@ test("Deck notifies once per registration, including nested additions, after ide
             return { state: current, value: undefined };
         },
     });
-    const first = cards.initialize(state, input);
-    const second = cards.initialize(first.state, input);
+    const first = cards.initialize(state, player(state), input);
+    const second = cards.initialize(first.state, player(first.state), input);
     const firstRef = cards.ref(first.value);
     const secondRef = cards.ref(second.value);
     assert.notEqual(firstRef, secondRef);
     assert.equal(firstRef.get(second.state), undefined);
     assert.equal(available(second.state, firstRef), false);
     assert.equal(secondRef.get(second.state), undefined);
-    assert.deepEqual([...deck.ordered(second.state)], []);
+    assert.deepEqual([...deck.ordered(second.state, player(second.state))], []);
 
     assert.equal(cards.queryUnit(second.state, firstRef, () => assert.fail("unregistered Card")), undefined);
     assert.deepEqual(notified, []);
@@ -124,8 +125,8 @@ test("Deck notifies once per registration, including nested additions, after ide
     assert.equal(notified.length, 2);
     assert.equal(notified[0], second.value);
     assert.equal(notified[1], first.value);
-    assertRefOrder([...cards.all(state)].map(cards.ref), [firstRef, secondRef]);
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [firstRef, secondRef]);
+    assertRefOrder([...cards.all(state, player(state))].map(cards.ref), [firstRef, secondRef]);
+    assertRefOrder([...deck.ordered(state, player(state))].map(cards.ref), [firstRef, secondRef]);
 });
 
 test("Deck uses the updated fees to sort and keeps the last order after the rule is cleared", () => {
@@ -142,24 +143,24 @@ test("Deck uses the updated fees to sort and keeps the last order after the rule
         };
     };
     let state = battle([], { deployment: account, initialCards: [input(5, 2), input(10, -4)] });
-    const [first, second] = [...cards.all(state)].map(cards.ref);
-    const ordered = (state) => [...deck.ordered(state)].map(cards.ref);
+    const [first, second] = [...cards.all(state, player(state))].map(cards.ref);
+    const ordered = (state) => [...deck.ordered(state, player(state))].map(cards.ref);
     const ordering = (state, left, right) =>
         cards.dp.resolveCost(state, left) - cards.dp.resolveCost(state, right);
 
     state = cards.setSelectionRestriction(state, second, { id: "hide", group: null, value: hidden });
-    const listed = (state) => [...deck.ordered(state)].filter(self => cards.isListed(state, self)).map(cards.ref);
-    state = deck.setOrdering(state, ordering);
+    const listed = (state) => [...deck.ordered(state, player(state))].filter(self => cards.isListed(state, self)).map(cards.ref);
+    state = deck.setOrdering(state, player(state), ordering);
     state = step(state, []);
     assertRefOrder(ordered(state), [second, first]);
-    assertRefOrder([...cards.all(state)].map(cards.ref), [first, second]);
+    assertRefOrder([...cards.all(state, player(state))].map(cards.ref), [first, second]);
 
     assertRefOrder(listed(state), [first]);
-    state = deck.sort(deck.setOrdering(state, () => 0));
+    state = deck.sort(deck.setOrdering(state, player(state), () => 0), player(state));
     assertRefOrder(ordered(state), [second, first]);
     state = cards.removeSelectionRestriction(state, second, "hide");
     assertRefOrder(listed(state), [second, first]);
-    state = deck.setOrdering(state, ordering);
+    state = deck.setOrdering(state, player(state), ordering);
 
     const surcharged = cards.dp.setCostContribution(second.get(state), {
         group: null,
@@ -168,13 +169,13 @@ test("Deck uses the updated fees to sort and keeps the last order after the rule
     });
     state = deck.replace(state, surcharged);
     assertRefOrder(ordered(state), [second, first]);
-    state = deck.setOrdering(state, null);
+    state = deck.setOrdering(state, player(state), null);
     state = step(state, []);
     assertRefOrder(ordered(state), [second, first]);
 
-    state = deck.setOrdering(state, ordering);
+    state = deck.setOrdering(state, player(state), ordering);
     assertRefOrder(ordered(state), [second, first]);
-    state = deck.sort(state);
+    state = deck.sort(state, player(state));
     assertRefOrder(ordered(state), [first, second]);
 });
 
@@ -196,9 +197,9 @@ test("different Card definitions can deploy the same Unit Definition used by an 
     const initial = get(state, 0);
     assert.equal(initial.deployable.card, null);
     assert.equal(deployment.cardForUnit(state, units.ref(initial)), null);
-    assert.deepEqual(state.deployment.history, []);
+    assert.deepEqual(singleAccount(state).history, []);
 
-    const [regular, discounted] = [...cards.all(state)];
+    const [regular, discounted] = [...cards.all(state, player(state))];
     const observedHistory = [];
     const expectedHistory = [];
 
@@ -206,7 +207,7 @@ test("different Card definitions can deploy the same Unit Definition used by an 
         priority: 0,
         id: "observe-deployment-history",
         invoke(current) {
-            const record = current.deployment.history.at(-1);
+            const record = singleAccount(current).history.at(-1);
             assertRefOrder(record.card.get(current).units, [record.unit]);
             observedHistory.push(record);
             return { state: current, value: undefined };
@@ -222,8 +223,8 @@ test("different Card definitions can deploy the same Unit Definition used by an 
         assert.equal(unit.deployable.slots, card.definition.slot);
         expectedHistory.push({ card: reference, unit: units.ref(unit) });
     }
-    assert.equal(state.deployment.dp.balance, 33);
-    for (const history of [observedHistory, state.deployment.history]) {
+    assert.equal(singleAccount(state).dp.balance, 33);
+    for (const history of [observedHistory, singleAccount(state).history]) {
         assertRefOrder(history.map(({ card }) => card), expectedHistory.map(({ card }) => card));
         assertRefOrder(history.map(({ unit }) => unit), expectedHistory.map(({ unit }) => unit));
     }
@@ -265,7 +266,7 @@ test("beforeDeploy consumes a one-shot bonus for nested queries but the deployme
     }).set(cards.unitInitHooks, hpBonus("innate", 0.25, 100));
     const definition = { ...operatorCard, hooks };
     let state = battle([], { deployment: account, initialCards: [{ definition, unitDefinition: operator }] });
-    const [card] = [...cards.all(state)].map(cards.ref);
+    const [card] = [...cards.all(state, player(state))].map(cards.ref);
     const request = { card, tilePosition: [0, 0], direction: null, quote: null };
     state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("bonus", 0.1, 125));
     state = cards.setHook(state, card, cards.unitInitHooks, hpBonus("follow-up", 0.25, 150));
@@ -300,7 +301,7 @@ test("queryUnit samples a busy Card on a full map without entering or changing t
         },
     }) };
     let state = battle([], { rows: 1, columns: 1, deployment: account, initialCards: [{ definition, unitDefinition }] });
-    const [card] = [...cards.all(state)].map(cards.ref);
+    const [card] = [...cards.all(state, player(state))].map(cards.ref);
     state = unitObservers.setHook(state, unitObservers.entered, {
         id: "global", priority: 0,
         invoke(current, self) {
@@ -318,7 +319,7 @@ test("queryUnit samples a busy Card on a full map without entering or changing t
     assert.deepEqual(entered, [100, 125]);
 
     const placed = deployUnit(state, { card, tilePosition: [0, 0], direction: null, quote: null });
-    state = deck.setHook(placed.state, deck.cardAdded, {
+    state = deck.setHook(placed.state, player(placed.state), deck.cardAdded, {
         id: "unexpected", priority: 0, invoke: () => assert.fail("sampling added a Card"),
     });
     state = cards.setHook(state, card, cards.beforeDeploy, {
@@ -331,10 +332,10 @@ test("queryUnit samples a busy Card on a full map without entering or changing t
         const sample = cards.queryUnit(state, card, (dummy, self) => {
             calls++;
             assert.equal(self.ref.get(dummy), self);
-            assert.deepEqual([...cards.all(dummy)], []);
+            assert.equal(dummy.deployments.size, 0);
             assert.equal(self.deployable.card, null);
             assert.equal(deployment.cardForUnit(dummy, self.ref), null);
-            assert.deepEqual(dummy.deployment.history, []);
+            assert.equal(self.ownership.deployment, null);
             return [self.vitality.health.hp, vitality.resolveDefense(dummy, self)];
         });
         assert.deepEqual(sample, [175, 0]);
@@ -345,7 +346,7 @@ test("queryUnit samples a busy Card on a full map without entering or changing t
     const next = step(state, []);
     assert.deepEqual(next.execution, control.execution);
     assert.deepEqual(next.events, control.events);
-    assert.deepEqual(next.deployment, control.deployment);
+    assert.deepEqual(singleAccount(next), singleAccount(control));
     assert.deepEqual(card.get(next).supply, card.get(control).supply);
     assert.equal(placed.value.get(next).vitality.health.hp, 150);
 });
@@ -362,12 +363,12 @@ test("removal during Card initialization skips remaining work and entry while ke
         const definition = { ...operatorCard, hooks };
         let state = battle([], { deployment: account, initialCards: [{ definition, unitDefinition }] });
         state = unitObservers.setHook(state, unitObservers.entered, unexpected);
-        const [card] = [...cards.all(state)].map(cards.ref);
+        const [card] = [...cards.all(state, player(state))].map(cards.ref);
         assert.equal(cards.queryUnit(state, card, unexpected.invoke), undefined);
         const placed = deployUnit(state, { card, tilePosition: [0, 0], direction: null, quote: null });
         assert.equal(placed.value.get(placed.state), undefined);
         assert.equal(deployment.cardForUnit(placed.state, placed.value), card);
-        assert.equal(placed.state.deployment.dp.balance, 40);
+        assert.equal(singleAccount(placed.state).dp.balance, 40);
         assert.deepEqual(card.get(placed.state).units, []);
     }
 });
@@ -391,9 +392,9 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
                 initialize(current) {
                     assert.equal(preparations.length, 1);
                     constructions.push({
-                        dp: current.deployment.dp.balance,
+                        dp: singleAccount(current).dp.balance,
                         stock: card.get(current).supply.stock,
-                        slots: current.deployment.slot.used,
+                        slots: singleAccount(current).slot.used,
                     });
                     return { state: current, value: {} };
                 },
@@ -411,7 +412,7 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
             { definition: operatorCard, unitDefinition: definition },
         ],
     });
-    const [card, otherCard] = [...cards.all(state)].map(cards.ref);
+    const [card, otherCard] = [...cards.all(state, player(state))].map(cards.ref);
     state = cards.setHook(state, otherCard, cards.beforeDeploy, {
         priority: 0,
         id: "before-deploy",
@@ -424,9 +425,9 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
             assert.equal(entered, false);
             assert.deepEqual(constructions, []);
             assert.equal(request.card, card);
-            assert.equal(current.deployment.dp.balance, 40);
+            assert.equal(singleAccount(current).dp.balance, 40);
             assert.equal(card.get(current).supply.stock, 0);
-            assert.equal(current.deployment.slot.used, 1);
+            assert.equal(singleAccount(current).slot.used, 1);
             preparations.push(request);
             return {
                 state: current,
@@ -437,9 +438,9 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
                         id: "observe-consumption",
                         invoke: (current, self) => {
                             entered = true;
-                            assert.equal(current.deployment.dp.balance, 40);
+                            assert.equal(singleAccount(current).dp.balance, 40);
                             assert.equal(card.get(current).supply.stock, 0);
-                            assert.equal(current.deployment.slot.used, 1);
+                            assert.equal(singleAccount(current).slot.used, 1);
                             assert.equal(units.ref(self).get(current).deployable.card, card);
                             return { state: current, value: undefined };
                         },
@@ -488,7 +489,7 @@ test("a quoted unit placement can replace readiness while retaining supply, slot
         deployment: { ...account, dp: { ...account.dp, initial: 0 }, slot: { limit: 0 } },
         initialCards: [{ definition: operatorCard, unitDefinition: operator }],
     });
-    const [card] = [...cards.all(state)].map(cards.ref);
+    const [card] = [...cards.all(state, player(state))].map(cards.ref);
     state = deck.replace(state, cards.supply.setCooldown(card.get(state), 5));
     const quote = { dp: null, stock: 0, slots: 0 };
     const request = { card, tilePosition: [2, 0], direction: null, quote };
@@ -516,7 +517,7 @@ const denyDeployment = { canDeploy: () => false, deploy: () => assert.fail("depl
 
 test("manual overrides compete as a pair and resolve again for each command", () => {
     let state = battle([], { deployment: account, initialCards: [{ definition: operatorCard, unitDefinition: operator }] });
-    const [card] = [...cards.all(state)].map(cards.ref);
+    const [card] = [...cards.all(state, player(state))].map(cards.ref);
     const request = { card, tilePosition: [2, 0], direction: "LEFT", quote: null };
     const once = {
         canDeploy: (_, { direction, tilePosition: [x, y] }) => direction === "LEFT" && x === 2 && y === 0,
@@ -536,10 +537,10 @@ test("manual overrides compete as a pair and resolve again for each command", ()
     const commands = [command, { ...command, direction: "RIGHT" }];
     const used = step(state, commands);
     assert.equal(cards.resolveDeployment(card.get(used)), cards.standardDeployment);
-    assert.deepEqual(used.deployment.history, []);
-    assert.equal(used.deployment.dp.balance, 50);
+    assert.deepEqual(singleAccount(used).history, []);
+    assert.equal(singleAccount(used).dp.balance, 50);
     assert.deepEqual(step(state, commands), used);
-    assert.equal(step(used, [command]).deployment.history.length, 1);
+    assert.equal(singleAccount(step(used, [command])).history.length, 1);
 });
 
 test("a target action can change its card before Draw without creating a Unit or paying", () => {
@@ -552,7 +553,7 @@ test("a target action can change its card before Draw without creating a Unit or
             canDeploy(current, { card, direction, tilePosition }) {
                 const self = card.get(current);
                 return direction === null && cards.supply.isReady(self)
-                    && deployment.dp.canPay(current.deployment.dp, cards.dp.resolveCost(current, self))
+                    && deployment.dp.canPay(singleAccount(current).dp, cards.dp.resolveCost(current, self))
                     && at(current.battlefield, tilePosition)?.occupant != null;
             },
             deploy(current, { card, tilePosition }) {
@@ -568,11 +569,11 @@ test("a target action can change its card before Draw without creating a Unit or
     };
     const tile = [2, 0];
     const initial = battle([], { deployment: account, initialCards: [{ definition, unitDefinition: operator }] });
-    const [card] = [...cards.all(initial)].map(cards.ref);
+    const [card] = [...cards.all(initial, player(initial))].map(cards.ref);
     const { state, ref } = spawn(initial, operator, tile, { occupancy: { tile, direction: null } });
     const request = { card, tilePosition: tile, direction: null, quote: null };
-    assert.deepEqual(cards.directions(deployment.dp.modify(state, -41), card, tile), []);
-    const ready = deployment.dp.modify(state, -40);
+    assert.deepEqual(cards.directions(deployment.dp.modify(state, player(state), -41), card, tile), []);
+    const ready = deployment.dp.modify(state, player(state), -40);
     assert.deepEqual(cards.directions(ready, card, tile), [null]);
     const immune = effects.setAdmissionRestriction(ready, ref, {
         id: "test/immune", group: null, value: { allows: () => false },
@@ -586,15 +587,15 @@ test("a target action can change its card before Draw without creating a Unit or
     assert.equal(card.get(used).state.target, replacement.ref);
     assert.equal(card.get(used).supply.cooldown, 10);
     assert.equal(cards.deploy(used, request), used);
-    assert.equal(used.deployment.dp.balance, 10);
-    assert.equal(used.deployment.slot.used, 0);
-    assert.deepEqual(used.deployment.history, []);
+    assert.equal(singleAccount(used).dp.balance, 10);
+    assert.equal(singleAccount(used).slot.used, 0);
+    assert.deepEqual(singleAccount(used).history, []);
     assert.deepEqual(card.get(used).units, []);
 });
 
 test("external restrictions gate both manual overrides and explicit unit deployment", () => {
     let state = battle([], { deployment: account, initialCards: [{ definition: operatorCard, unitDefinition: operator }] });
-    const [card] = [...cards.all(state)].map(cards.ref);
+    const [card] = [...cards.all(state, player(state))].map(cards.ref);
     const request = { card, tilePosition: [2, 0], direction: null, quote: null };
     const deny = { allows: () => false };
     const permit = { allows: () => true };
@@ -622,7 +623,7 @@ test("listing and hand restrictions are independent and only hand restrictions g
         },
     });
     const state = battle([], { deployment: account, initialCards: [input("IN_HAND"), input("LISTED")] });
-    const ordered = [...deck.ordered(state)];
+    const ordered = [...deck.ordered(state, player(state))];
     const [excluded, unlisted] = ordered.map(cards.ref);
     assertRefOrder(ordered.filter(self => cards.isEligible(state, self)).map(cards.ref), [excluded, unlisted]);
     assertRefOrder(ordered.filter(self => cards.isListed(state, self)).map(cards.ref), [excluded]);
@@ -642,7 +643,7 @@ test("independent hiding sources gate manual overrides and free unit placement",
             supply: { ...commonCard.supply, consumption: 0, stock: 0, cooldown: 0, activeLimit: null },
         } }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     state = cards.setSelectionRestriction(state, card, {
         id: "a", group: null, value: { allows: () => false },
     });
@@ -702,13 +703,13 @@ test("a qualified custom retreat replaces both the default refund and terminal r
         deployment: account,
         initialCards: [{ definition: operatorCard, unitDefinition }],
     });
-    const [card] = [...cards.all(initial)].map(cards.ref);
+    const [card] = [...cards.all(initial, player(initial))].map(cards.ref);
     const deployed = deployUnit(initial, {
         card, tilePosition, direction: null, quote: null,
     });
     const host = deployed.value;
     const state = deployment.retreat(deployed.state, host);
-    assert.equal(state.deployment.dp.balance, deployed.state.deployment.dp.balance);
+    assert.equal(singleAccount(state).dp.balance, singleAccount(deployed.state).dp.balance);
     assert.equal(host.get(state).lifecycle, "ACTIVE");
     assert.equal(at(state.battlefield, tilePosition).occupant, host);
     assert.deepEqual(card.get(state).units, [host]);
@@ -736,7 +737,7 @@ test("retreat refunds before removal, and death delays global slot release indep
                             invoke: (current, { unit }) => {
                                 const card = unit.deployable.card.get(current);
                                 retreats.push({
-                                    dp: current.deployment.dp.balance,
+                                    dp: singleAccount(current).dp.balance,
                                     stage: card.dp.stage,
                                     stock: card.supply.stock,
                                     cooldown: card.supply.cooldown,
@@ -751,11 +752,11 @@ test("retreat refunds before removal, and death delays global slot release indep
                                 const card = unit.deployable.card.get(current);
                                 departures.push({
                                     reason,
-                                    dp: current.deployment.dp.balance,
+                                    dp: singleAccount(current).dp.balance,
                                     stage: card.dp.stage,
                                     stock: card.supply.stock,
                                     cooldown: card.supply.cooldown,
-                                    slots: current.deployment.slot.used,
+                                    slots: singleAccount(current).slot.used,
                                 });
                                 return { state: current, value: undefined };
                             },
@@ -765,12 +766,12 @@ test("retreat refunds before removal, and death delays global slot release indep
             { unitDefinition: operator, definition: operatorCard },
         ],
     });
-    const [card, nextCard] = [...cards.all(state)].map(cards.ref);
+    const [card, nextCard] = [...cards.all(state, player(state))].map(cards.ref);
     const first = deployUnit(state, { card, tilePosition, direction: null, quote: null });
     const firstUnit = first.value;
-    assertRefOrder([...deck.ordered(first.state)].map(cards.ref), [card, nextCard]);
+    assertRefOrder([...deck.ordered(first.state, player(first.state))].map(cards.ref), [card, nextCard]);
     state = deployment.retreat(first.state, firstUnit);
-    assertRefOrder([...deck.ordered(state)].map(cards.ref), [card, nextCard]);
+    assertRefOrder([...deck.ordered(state, player(state))].map(cards.ref), [card, nextCard]);
     assert.equal(first.value.get(state), undefined);
     assert.deepEqual(card.get(state).units, []);
     assert.deepEqual(retreats, [{ dp: 45, stage: 0, stock: 0, cooldown: 0 }]);
@@ -793,7 +794,7 @@ test("retreat refunds before removal, and death delays global slot release indep
     const secondUnit = second.value;
     assert.equal(deployment.cardForUnit(state, firstUnit), card);
     assertRefOrder(card.get(state).units, [secondUnit]);
-    assert.equal(state.deployment.dp.balance, 30);
+    assert.equal(singleAccount(state).dp.balance, 30);
     const request = {
         source: null,
         target: secondUnit,
@@ -824,14 +825,14 @@ test("retreat refunds before removal, and death delays global slot release indep
         }),
     });
     const surcharged = deck.replace(released, adjusted);
-    assert.equal(cards.deploy(surcharged, returning).deployment.dp.balance, 11);
+    assert.equal(singleAccount(cards.deploy(surcharged, returning)).dp.balance, 11);
     const restored = deck.replace(surcharged, cards.dp.removeCostContribution(adjusted, "next-deployment-cost"));
-    assert.equal(cards.deploy(restored, returning).deployment.dp.balance, 10);
+    assert.equal(singleAccount(cards.deploy(restored, returning)).dp.balance, 10);
 
     const placedOnRelease = step(state, [{ direction: null, type: "DEPLOY_UNIT", ref: nextCard, tilePosition }]);
-    assert.equal(placedOnRelease.deployment.history.at(-1)?.card, nextCard);
-    assert.equal(placedOnRelease.deployment.slot.used, 1);
-    assert.deepEqual(placedOnRelease.deployment.slot.pending, []);
+    assert.equal(singleAccount(placedOnRelease).history.at(-1)?.card, nextCard);
+    assert.equal(singleAccount(placedOnRelease).slot.used, 1);
+    assert.deepEqual(singleAccount(placedOnRelease).slot.pending, []);
 });
 
 test("slot limit contributions affect new deployments without changing occupied slots", () => {
@@ -843,7 +844,7 @@ test("slot limit contributions affect new deployments without changing occupied 
             definition: { ...operatorCard, slot: slots },
         })),
     });
-    const requests = [...cards.all(state)].map((card, index) => ({
+    const requests = [...cards.all(state, player(state))].map((card, index) => ({
         card: cards.ref(card), tilePosition: [index + 1, 1], direction: null, quote: null,
     }));
     const [first, second, third, free] = requests;
@@ -853,18 +854,18 @@ test("slot limit contributions affect new deployments without changing occupied 
     assert.equal(cards.canDeploy(state, second), false);
 
     const bonus = { group: null, id: "extra-slot", value: modifier.create({ addition: 1 }) };
-    state = slot.setLimitContribution(state, bonus);
-    assert.equal(slot.remaining(state), 1);
+    state = slot.setLimitContribution(state, player(state), bonus);
+    assert.equal(slot.remaining(state, player(state)), 1);
     const extra = deployUnit(state, second);
     assert.notEqual(extra.value, null);
 
-    state = slot.removeLimitContribution(extra.state, bonus.id);
-    assert.equal(slot.remaining(state), 0);
-    assert.equal(state.deployment.slot.used, 2);
+    state = slot.removeLimitContribution(extra.state, player(extra.state), bonus.id);
+    assert.equal(slot.remaining(state, player(state)), 0);
+    assert.equal(singleAccount(state).slot.used, 2);
     assert.equal(cards.canDeploy(state, third), false);
     const withoutSlot = deployUnit(state, free);
     assert.notEqual(withoutSlot.value, null);
-    assert.equal(withoutSlot.state.deployment.slot.used, 2);
+    assert.equal(singleAccount(withoutSlot.state).slot.used, 2);
 });
 
 test("an unlimited slot configuration remains unlimited with limit contributions", () => {
@@ -873,17 +874,17 @@ test("an unlimited slot configuration remains unlimited with limit contributions
         deployment: { ...account, slot: { limit: null } },
         initialCards: [{ unitDefinition: operator, definition: operatorCard }],
     });
-    const state = slot.setLimitContribution(initial, {
+    const state = slot.setLimitContribution(initial, player(initial), {
         group: null,
         id: "extra-slot",
         value: modifier.create({ addition: 1 }),
     });
-    assert.equal(slot.resolveLimit(state), null);
-    assert.equal(slot.remaining(state), null);
-    const card = cards.ref([...cards.all(state)][0]);
+    assert.equal(slot.resolveLimit(state, player(state)), null);
+    assert.equal(slot.remaining(state, player(state)), null);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     const deployed = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(deployed.value, null);
-    assert.equal(deployed.state.deployment.slot.used, 1);
+    assert.equal(singleAccount(deployed.state).slot.used, 1);
 });
 
 test("special movement replaces the Unit on the same Card using current deployment facts and normal entered notifications", () => {
@@ -906,13 +907,13 @@ test("special movement replaces the Unit on the same Card using current deployme
             },
         }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     state = unitObservers.setHook(state, unitObservers.entered, {
         priority: 0,
         id: "observe-redeployment",
         invoke(current, unit) {
             assertRefOrder(card.get(current).units, [unit.ref]);
-            assert.equal(current.deployment.history.at(-1).unit, unit.ref);
+            assert.equal(singleAccount(current).history.at(-1).unit, unit.ref);
             entered.push(unit.ref);
             return { state: current, value: undefined };
         },
@@ -949,16 +950,16 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.deepEqual(movedAgain.value.get(state).occupancy.tile, [4, 1]);
     assert.equal(movedAgain.value.get(state).occupancy.direction, "RIGHT");
     assert.equal(movedAgain.value.get(state).deployable.cost, 27);
-    assert.equal(state.deployment.dp.balance, 42);
-    assert.equal(state.deployment.slot.used, 1);
-    assert.deepEqual(state.deployment.slot.pending, []);
+    assert.equal(singleAccount(state).dp.balance, 42);
+    assert.equal(singleAccount(state).slot.used, 1);
+    assert.deepEqual(singleAccount(state).slot.pending, []);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
     assertSelection(state, card, false);
     assert.deepEqual(departures.map(({ reason }) => reason), ["REDEPLOY_SELF", "REDEPLOY_EXTERNAL"]);
     assertRefOrder(departures.map(({ unit }) => unit), [original, moved.value]);
     assertRefOrder(entered, [original, moved.value, movedAgain.value]);
-    assertRefOrder(state.deployment.history.map(({ unit }) => unit), entered);
-    assertRefOrder(state.deployment.history.map(({ card }) => card), [card, card, card]);
+    assertRefOrder(singleAccount(state).history.map(({ unit }) => unit), entered);
+    assertRefOrder(singleAccount(state).history.map(({ card }) => card), [card, card, card]);
     assert.deepEqual(deployment.redeploy(state, original, [2, 1], null, "SELF"), { state, value: null });
 });
 
@@ -972,7 +973,7 @@ test("rejected movement ends the old Unit and recycles its Card exactly once wit
         });
         const blocker = get(initial, 0).ref;
         assert.deepEqual(deployment.redeploy(initial, blocker, [4, 1], null, kind), { state: initial, value: null });
-        const card = cards.ref([...cards.all(initial)][0]);
+        const card = cards.ref([...cards.all(initial, player(initial))][0]);
         const placed = deployUnit(initial, { card, tilePosition: [2, 1], direction: null, quote: null });
         const lockedOnExit = unitObservers.setHook(placed.state, unitObservers.removed, {
             id: "test/lock-on-exit", priority: 0,
@@ -991,10 +992,10 @@ test("rejected movement ends the old Unit and recycles its Card exactly once wit
         assert.equal(at(state.battlefield, [2, 1])?.occupant ?? null, null);
         assert.deepEqual(card.get(state).units, []);
         assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
-        assert.equal(state.deployment.dp.balance, 40);
-        assert.equal(state.deployment.slot.used, 0);
-        assert.deepEqual(state.deployment.slot.pending, []);
-        assertRefOrder(state.deployment.history.map(({ unit }) => unit), [placed.value]);
+        assert.equal(singleAccount(state).dp.balance, 40);
+        assert.equal(singleAccount(state).slot.used, 0);
+        assert.deepEqual(singleAccount(state).slot.pending, []);
+        assertRefOrder(singleAccount(state).history.map(({ unit }) => unit), [placed.value]);
     }
 });
 
@@ -1004,7 +1005,7 @@ test("scripts and expiry unlink without recycling or refund", () => {
             deployment: account,
             initialCards: [{ definition: operatorCard, unitDefinition: operator }],
         });
-        const card = cards.ref([...cards.all(initial)][0]);
+        const card = cards.ref([...cards.all(initial, player(initial))][0]);
         const placed = deployUnit(initial, { card, tilePosition: [2, 1], direction: null, quote: null });
         const unit = placed.value;
         const removed = units.remove(placed.state, unit, { reason });
@@ -1013,7 +1014,7 @@ test("scripts and expiry unlink without recycling or refund", () => {
         assert.equal(current.dp.stage, 0);
         assert.equal(current.supply.stock, 0);
         assert.equal(current.supply.cooldown, 0);
-        assert.equal(removed.deployment.dp.balance, 40);
+        assert.equal(singleAccount(removed).dp.balance, 40);
     }
 });
 
@@ -1030,7 +1031,7 @@ test("default cards start cooldown even without stock consumption and only expli
                 },
             }],
         });
-        const card = cards.ref([...cards.all(initial)][0]);
+        const card = cards.ref([...cards.all(initial, player(initial))][0]);
         const request = { card, tilePosition: [2, 1], direction: null, quote: null };
         const deployed = deployUnit(initial, request);
         assert.notEqual(deployed.value, null);
@@ -1079,7 +1080,7 @@ test("queued recovery preserves the current interval and transfers at most one a
             },
         }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     state = cards.setHook(state, card, cards.tick, {
         id: "record-stock", priority: 0,
         invoke(current, self) {
@@ -1154,7 +1155,7 @@ test("stock limit includes pending recovery and active limit only gates new depl
             },
         }],
     });
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     const first = deployUnit(state, { card, tilePosition: [2, 1], direction: null, quote: null });
     assert.notEqual(first.value, null);
     state = first.state;
@@ -1207,14 +1208,14 @@ test("natural DP recovery can fund deployment during the same battle step", () =
         }],
     });
     const state = step(initial, []);
-    const card = cards.ref([...cards.all(state)][0]);
+    const card = cards.ref([...cards.all(state, player(state))][0]);
     const tilePosition = [2, 1];
     const request = { card, tilePosition, direction: null, quote: null };
     assert.equal(cards.deploy(state, request), state);
 
     const deployed = step(state, [{ direction: null, type: "DEPLOY_UNIT", ref: card, tilePosition }]);
-    assert.equal(deployed.deployment.history.at(-1)?.card, card);
-    assert.equal(deployed.deployment.dp.balance, 0);
+    assert.equal(singleAccount(deployed).history.at(-1)?.card, card);
+    assert.equal(singleAccount(deployed).dp.balance, 0);
 });
 
 test("negative DP halves natural recovery, crossing zero keeps progress, and a full account banks none", () => {
@@ -1226,25 +1227,25 @@ test("negative DP halves natural recovery, crossing zero keeps progress, and a f
     for (let tick = 0; tick < 3; tick++) {
         state = step(state, []);
     }
-    assert.equal(state.deployment.dp.balance, -2);
+    assert.equal(singleAccount(state).dp.balance, -2);
     state = step(state, []);
-    assert.equal(state.deployment.dp.balance, -1);
+    assert.equal(singleAccount(state).dp.balance, -1);
 
     state = step(step(state, []), []);
-    assert.equal(state.deployment.dp.balance, -1);
-    state = dp.modify(state, 2);
-    assert.equal(state.deployment.dp.balance, 1);
+    assert.equal(singleAccount(state).dp.balance, -1);
+    state = dp.modify(state, player(state), 2);
+    assert.equal(singleAccount(state).dp.balance, 1);
     state = step(state, []);
-    assert.equal(state.deployment.dp.balance, 2);
+    assert.equal(singleAccount(state).dp.balance, 2);
 
-    state = dp.modify(state, 8);
-    assert.equal(state.deployment.dp.balance, 3);
+    state = dp.modify(state, player(state), 8);
+    assert.equal(singleAccount(state).dp.balance, 3);
     state = step(step(state, []), []);
-    const paid = dp.pay(state, 1);
+    const paid = dp.pay(state, player(state), 1);
     assert.equal(paid.value, true);
     state = step(paid.state, []);
-    assert.equal(state.deployment.dp.balance, 2);
-    assert.equal(step(state, []).deployment.dp.balance, 3);
+    assert.equal(singleAccount(state).dp.balance, 2);
+    assert.equal(singleAccount(step(state, [])).dp.balance, 3);
 });
 
 test("DP limits preserve excess unless clamped and payments honor the effective minimum", () => {
@@ -1254,47 +1255,47 @@ test("DP limits preserve excess unless clamped and payments honor the effective 
         initialCards: [],
     });
     const lowerMax = { group: null, id: "lower-limit", value: modifier.create({ addition: -4 }) };
-    state = dp.setMaxContribution(state, lowerMax, false);
-    assert.equal(dp.resolveMax(state.deployment.dp), 6);
-    assert.equal(state.deployment.dp.balance, 8);
+    state = dp.setMaxContribution(state, player(state), lowerMax, false);
+    assert.equal(dp.resolveMax(singleAccount(state).dp), 6);
+    assert.equal(singleAccount(state).dp.balance, 8);
     state = step(step(state, []), []);
-    assert.equal(state.deployment.dp.balance, 8);
-    assert.equal(dp.modify(state, 1).deployment.dp.balance, 8);
-    assert.equal(dp.modify(state, -1).deployment.dp.balance, 7);
+    assert.equal(singleAccount(state).dp.balance, 8);
+    assert.equal(singleAccount(dp.modify(state, player(state), 1)).dp.balance, 8);
+    assert.equal(singleAccount(dp.modify(state, player(state), -1)).dp.balance, 7);
 
-    state = dp.setMaxContribution(state, lowerMax, true);
-    assert.equal(state.deployment.dp.balance, 6);
+    state = dp.setMaxContribution(state, player(state), lowerMax, true);
+    assert.equal(singleAccount(state).dp.balance, 6);
     state = dp.setMaxContribution(
-        state,
+        state, player(state),
         { ...lowerMax, value: modifier.create({ addition: -3 }) },
         true,
     );
-    assert.equal(dp.resolveMax(state.deployment.dp), 7);
-    assert.equal(state.deployment.dp.balance, 6);
-    state = dp.removeMaxContribution(state, lowerMax.id);
-    assert.equal(dp.resolveMax(state.deployment.dp), 10);
-    assert.equal(state.deployment.dp.balance, 6);
+    assert.equal(dp.resolveMax(singleAccount(state).dp), 7);
+    assert.equal(singleAccount(state).dp.balance, 6);
+    state = dp.removeMaxContribution(state, player(state), lowerMax.id);
+    assert.equal(dp.resolveMax(singleAccount(state).dp), 10);
+    assert.equal(singleAccount(state).dp.balance, 6);
 
-    const raised = dp.setMaxContribution(state, {
+    const raised = dp.setMaxContribution(state, player(state), {
         group: null,
         id: "raise-limit",
         value: modifier.create({ addition: 2 }),
     }, false);
-    assert.equal(dp.resolveMax(raised.deployment.dp), 12);
-    assert.equal(dp.modify(raised, 5).deployment.dp.balance, 11);
-    const atBaseMax = dp.modify(raised, 4);
-    assert.equal(step(step(atBaseMax, []), []).deployment.dp.balance, 11);
+    assert.equal(dp.resolveMax(singleAccount(raised).dp), 12);
+    assert.equal(singleAccount(dp.modify(raised, player(raised), 5)).dp.balance, 11);
+    const atBaseMax = dp.modify(raised, player(raised), 4);
+    assert.equal(singleAccount(step(step(atBaseMax, []), [])).dp.balance, 11);
 
     const lowerMin = { group: null, id: "allow-negative", value: modifier.create({ addition: -2 }) };
-    state = dp.setMinContribution(state, lowerMin);
-    assert.equal(dp.resolveMin(state.deployment.dp), -2);
-    assert.deepEqual(dp.pay(state, 9), { state, value: false });
-    const paid = dp.pay(state, 8);
+    state = dp.setMinContribution(state, player(state), lowerMin);
+    assert.equal(dp.resolveMin(singleAccount(state).dp), -2);
+    assert.deepEqual(dp.pay(state, player(state), 9), { state, value: false });
+    const paid = dp.pay(state, player(state), 8);
     assert.equal(paid.value, true);
-    assert.equal(paid.state.deployment.dp.balance, -2);
-    state = dp.removeMinContribution(paid.state, lowerMin.id);
-    assert.equal(dp.resolveMin(state.deployment.dp), 0);
-    assert.equal(state.deployment.dp.balance, 0);
+    assert.equal(singleAccount(paid.state).dp.balance, -2);
+    state = dp.removeMinContribution(paid.state, player(paid.state), lowerMin.id);
+    assert.equal(dp.resolveMin(singleAccount(state).dp), 0);
+    assert.equal(singleAccount(state).dp.balance, 0);
 });
 
 test("changing and removing DP recovery speed contributions preserves accrued progress", () => {
@@ -1305,13 +1306,13 @@ test("changing and removing DP recovery speed contributions preserves accrued pr
     });
     const slow = { group: null, id: "slow-recovery", value: modifier.create({ multiplier: -0.5 }) };
     state = step(state, []);
-    state = dp.setRecoverySpeedContribution(state, slow);
-    assert.equal(dp.resolveRecoverySpeed(state.deployment.dp), 1 / 8);
+    state = dp.setRecoverySpeedContribution(state, player(state), slow);
+    assert.equal(dp.resolveRecoverySpeed(singleAccount(state).dp), 1 / 8);
     state = step(state, []);
-    state = dp.removeRecoverySpeedContribution(state, slow.id);
-    assert.equal(dp.resolveRecoverySpeed(state.deployment.dp), 1 / 4);
+    state = dp.removeRecoverySpeedContribution(state, player(state), slow.id);
+    assert.equal(dp.resolveRecoverySpeed(singleAccount(state).dp), 1 / 4);
 
     state = step(step(state, []), []);
-    assert.equal(state.deployment.dp.balance, 0);
-    assert.equal(step(state, []).deployment.dp.balance, 1);
+    assert.equal(singleAccount(state).dp.balance, 0);
+    assert.equal(singleAccount(step(state, [])).dp.balance, 1);
 });

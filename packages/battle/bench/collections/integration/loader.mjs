@@ -17,6 +17,7 @@ const production = new Map([
     ["Projectile", "small-array"],
     ["Lifetime", "radix-32"],
     ["Action", "copy-map"],
+    ["Deployment", "copy-map"],
     ["Card", "copy-map"],
 ]);
 const productionFactories = new Map([
@@ -60,7 +61,7 @@ const manifest = new Map([
         "EffectHost",
         [
             ["effect/effects.js", "new Map()", 'draftMap("EffectHost")', 1],
-            ["effect/effects.js", "new Map(this.#hosts)", "cloneDraftMap(this.#hosts)", 2],
+            ["effect/effects.js", "new Map(this.#hosts)", "cloneDraftMap(this.#hosts)", 1],
         ],
     ],
     [
@@ -85,6 +86,17 @@ const manifest = new Map([
                 "unit/capability/action/actions.js",
                 "Store.empty()",
                 'Store.empty(() => candidateMap("Action"))',
+                1,
+            ],
+        ],
+    ],
+    [
+        "Deployment",
+        [
+            [
+                "battle/state.js",
+                "deployments: Store.empty()",
+                'deployments: Store.empty(() => candidateMap("Deployment"))',
                 1,
             ],
         ],

@@ -1,3 +1,5 @@
+import { belongsTo } from "arkbattle/core/unit/capability/classification/index.js";
+import { playerDeployment } from "./data.js";
 import type { Command, State as BattleState } from "arkbattle/core/battle/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
@@ -43,6 +45,7 @@ import {
 
 import {
     autoFormation,
+    findCard,
     deployFormation,
     placementOptions,
     retainFormation,
@@ -52,10 +55,12 @@ import { previewScene } from "./preview.js";
 import { routeTiles } from "./waves.js";
 
 function manualSkillRequests(battle: BattleState): Command[] {
+    const account = playerDeployment(battle);
     const commands: Command[] = [];
     for (const unit of allUnits(battle)) {
         if (
             unit.lifecycle === "ACTIVE" &&
+            belongsTo(unit, account) &&
             hasDeployable(unit) &&
             hasAlliedSkill(unit) &&
             unit.skill.definition.activation?.trigger === "MANUAL"
@@ -176,7 +181,12 @@ export class SandboxController {
         if (this.scenario.options.manual) {
             this.formation = [];
         } else if (keep) {
-            const retained = retainFormation(battle, this.formation);
+            const account = playerDeployment(battle);
+            const rebound = this.formation.flatMap((placement) => {
+                const card = findCard(battle, account, placement.id);
+                return card ? [{ ...placement, cardRef: cards.ref(card) }] : [];
+            });
+            const retained = retainFormation(battle, account, rebound);
             this.formation =
                 this.formation.length > 0 && retained.length === 0 ? this.arrange() : retained;
         } else {
@@ -189,6 +199,7 @@ export class SandboxController {
         const { columns } = battle.battlefield.map;
         return autoFormation(
             battle,
+            playerDeployment(battle),
             this.scenario.plan.squad.map((item) => item.id),
             this.groundRoutes.length ? this.groundRoutes : this.routes,
             this.scenario.options.bossId ? Math.floor(columns / 2) : columns,
@@ -351,7 +362,7 @@ export class SandboxController {
             const formation = this.planning() ? this.formation : [];
             const direction =
                 this.pendingDirection?.picker.direction ??
-                formation.find((entry) => entry.id === definition?.id)?.direction ??
+                formation.find((entry) => entry.cardRef === ref)?.direction ??
                 "RIGHT";
             stage.render(
                 previewScene(
@@ -401,8 +412,12 @@ export class SandboxController {
             return false;
         }
         const battle = this.currentState();
+        const account = playerDeployment(battle);
+        if (card.ref.get(battle)?.deployment !== account) {
+            return false;
+        }
         const planOptions = this.planning()
-            ? placementOptions(battle, this.formation, card.unitDefId)
+            ? placementOptions(battle, account, this.formation, card.ref)
             : null;
         const validTiles =
             planOptions?.map((entry) => entry.tile) ?? cards.positions(battle, card.ref);
@@ -452,7 +467,8 @@ export class SandboxController {
         this.clearPlacement();
         if (this.planning()) {
             try {
-                const initial = deployFormation(this.currentState(), this.formation);
+                const battle = this.currentState();
+                const initial = deployFormation(battle, playerDeployment(battle), this.formation);
                 this.runner.reset(initial);
                 this.resetProjection(initial);
             } catch (error) {
@@ -565,7 +581,7 @@ export class SandboxController {
             return;
         }
         const selected = this.readUiSnapshot().selectedUnit;
-        if (selected === null || !hasAlliedSkill(selected.unit)) {
+        if (selected === null || !selected.skill || !hasAlliedSkill(selected.unit)) {
             return;
         }
 
@@ -603,9 +619,9 @@ export class SandboxController {
             const id = cardRef.get(battle)!.unitDefinition.id;
             const proposed = [
                 ...this.formation.filter((entry) => entry.id !== id),
-                { id, tile, direction },
+                { id, cardRef, tile, direction },
             ];
-            const retained = retainFormation(battle, proposed);
+            const retained = retainFormation(battle, playerDeployment(battle), proposed);
             if (retained.length === proposed.length) {
                 this.formation = retained;
                 this.issue = "";
@@ -807,7 +823,8 @@ export class SandboxController {
                 tile,
                 allowedDirections,
                 direction:
-                    this.formation.find((item) => item.id === definition.id)?.direction ?? null,
+                    this.formation.find((item) => item.cardRef === current.cardRef)?.direction ??
+                    null,
                 previewRanges: buildPreviewRanges(battle.battlefield.map, tile, relativeRange),
             },
         };
@@ -820,10 +837,16 @@ export class SandboxController {
             this.emitUi();
         };
 
-        const plannedCard = (key: string) =>
-            this.planning() && key.startsWith("plan:")
-                ? this.readUiSnapshot().deck.find((card) => "plan:" + card.unitDefId === key)
-                : undefined;
+        const plannedCard = (key: string) => {
+            if (!this.planning()) {
+                return undefined;
+            }
+            const placement = this.formation.find((entry) => "plan:" + entry.id === key);
+            return (
+                placement &&
+                this.readUiSnapshot().deck.find((card) => card.ref === placement.cardRef)
+            );
+        };
         return {
             onUnitDragStart: (key) => {
                 const card = plannedCard(key);
@@ -838,7 +861,7 @@ export class SandboxController {
             onSelectUnit: (unitKey) => {
                 const card = unitKey && plannedCard(unitKey);
                 if (card) {
-                    const placement = this.formation.find((entry) => entry.id === card.unitDefId);
+                    const placement = this.formation.find((entry) => entry.cardRef === card.ref);
                     if (placement && this.startDrag(card, "BOARD")) {
                         this.pickDirection(placement.tile);
                     }

@@ -11,7 +11,7 @@ import * as deployment from "../../../../../dist/core/battle/deployment/index.js
 import { Hooks } from "../../../../../dist/core/hook.js";
 import { placeOperator, target as addTarget, chargeAndActivate, advanceUntil, advanceTo } from "../../../../helpers/scenario.js";
 import { normal as normalSite } from "../../../../../dist/content/terrain/condition.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 
 const profile = { elite: 2, level: 70, trust: 100, potential: 1, skillIndex: 1, skillLevel: 10, module: null };
@@ -52,6 +52,7 @@ function guardDefinition() {
         id: "guard", hooks: Hooks.empty(),
         side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
         vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
+        ownership: {},
         deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
     };
 }
@@ -61,8 +62,8 @@ function deckSetup(overrides) {
         { definition: createCard(p), unitDefinition: create(p) },
         { definition: createOperatorCard({ cost: 20, redeployTime: 70, placement: "MELEE" }), unitDefinition: guardDefinition() },
     ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } } });
-    const wild = cards.all(state).find(card => card.unitDefinition.id === "char_496_wildmn").ref;
-    const guard = cards.all(state).find(card => card.unitDefinition.id === "guard").ref;
+    const wild = cards.all(state, player(state)).find(card => card.unitDefinition.id === "char_496_wildmn").ref;
+    const guard = cards.all(state, player(state)).find(card => card.unitDefinition.id === "guard").ref;
     return { state, wild, guard, p };
 }
 function deploy(state, card, tilePosition) {
@@ -86,9 +87,9 @@ test("Wild Mane talent discounts only in-hand guard cards up to five stacks, con
         state = deployment.retreat(state, entered.value);
         state = advanceTo(state, state.tick + wild.get(state).supply.cooldown);
     }
-    const before = state.deployment.dp.balance;
+    const before = account(state).dp.balance;
     const guardEntered = deploy(state, guard, [1, 0]);
     assert.ok(guardEntered.value);
-    assert.equal(before - guardEntered.state.deployment.dp.balance, 15);
+    assert.equal(before - account(guardEntered.state).dp.balance, 15);
     assert.equal(cards.dp.resolveCost(guardEntered.state, guard.get(guardEntered.state)), 20);
 });

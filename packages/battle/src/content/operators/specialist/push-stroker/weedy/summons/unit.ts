@@ -4,6 +4,7 @@ import { healFree } from "../../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import type { ActionCapability } from "../../../../../../core/unit/capability/action/index.js";
 import type {
+    Ownership,
     ProfessionCapability,
     Tags,
 } from "../../../../../../core/unit/capability/classification/index.js";
@@ -27,6 +28,7 @@ import { boost } from "./boost.js";
 
 type Body = Launcher &
     Deployable &
+    Ownership &
     ProfessionCapability<"TOKEN"> &
     Tags &
     Elemental &
@@ -114,6 +116,7 @@ export function create(
         id: tokenId,
         cannonOwner: owner.reference,
         hooks: hooks(owner, token),
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: token.groupTags, filters: [] },

@@ -39,18 +39,22 @@ Core 不裁定胜负，也不因 Schedule 完成而冻结。调用者读取调�
 
 ## 战斗状态的层级
 
-`BattleState` 持有 Tick、RNG、实例编号分配进度、Schedule、Deployment、Effect 集合、Lifetime 与本 Tick 的 events。Battlefield 持有 Map、Unit、Projectile、Navigation 和 Occupancy 结构索引。
+`BattleState` 持有 Tick、RNG、实例编号分配进度、Schedule、部署账户集合 `deployments`、Effect 集合、Lifetime 与本 Tick 的 events。Battlefield 持有 Map、Unit、Projectile、Navigation 和 Occupancy 结构索引。
 
 每项业务事实有唯一所属领域。索引随权威状态同步维护，不形成第二份 Unit；UI 事件只记录表现所需的瞬时事实，不作为结算命令重放。各领域的所有权见[专题文档](README.md)，不可变和状态接续规则见[函数式内核](functional-core.md)。
 
-`initialize(input: Input)` 按 `initialCards`、`initialEffects`、`initialUnits` 的顺序创建完整初态，每组按输入顺序逐个初始化并登记。`Input` 不携带各实例的泛型；调用者在加入异构数组前通过 `initialCard`、`initialEffect`、`initialUnit` 建立各自的 Definition 与输入配对。开场 Effect 仅指定无宿主 Definition、expiration 与 enabled，Battle 使用正常安装入口补齐无来源、无额外依赖的事实；开场 Unit 不自动登记普通统计和出口生命损失资格。`step(battle, commands)` 接收必填只读命令数组，每次成功调用推进一个 30 Hz 逻辑 Tick。无命令时传 `[]`。
+`initialize(input: Input)` 按输入顺序登记全部[部署账户](deployment.md)，再登记所有账户的开场牌。随后先安装顶层效果，再安装各账户效果。最后先让顶层预置入场，再让各账户预置入场。每阶段保持账户顺序和列表顺序。开场 Unit 不自动登记普通统计和出口生命损失资格。
+
+账户各自保存牌组、DP、部署位和部署历史。各方共享地图、占格、阻挡与普通索敌。玩法层关联玩家和账户，决定操作权限。命令仍指定实际 Card 或 Unit Ref。
+
+`step(battle, commands)` 接收必填只读命令数组，每次成功调用推进一个 30 Hz 逻辑 Tick。无命令时传 `[]`。
 
 当前 Tick 顺序如下，前一步返回的状态是后一步的输入：
 
 | 顺序 | 调度阶段 |
 | --- | --- |
 | 开帧 | 固定本 Tick 的 Projectile 候选，清空上一 Tick 的 events |
-| 1 | Deployment 计时与资源推进 |
+| 1 | 全体账户归还到期部署位 → 全体牌组推进 → 全体账户自然回费 |
 | 2 | 处理部署命令 |
 | 3 | Schedule |
 | 4 | Unit tick Hook |

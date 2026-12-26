@@ -99,7 +99,7 @@ test("only the card deployment plays Start, sampled within the completed step", 
     const { initial, card } = deployOperator(eyjafjalla, ignition, [1, 1]);
     const run = await watch(placeOperator(initial, eyjafjalla.create(ignition), [2, 1]));
     run.tick([{ type: "DEPLOY_UNIT", ref: card, tilePosition: [1, 1], direction: "RIGHT" }]);
-    const ref = run.state.deployment.history[0].unit;
+    const ref = card.get(run.state).deployment.get(run.state).history.find(entry => entry.card === card).unit;
     check(run.clip(), "Idle", true);
     check(clipOf(run.frame(0.5), ref), "Start", false, 0.5 / 30);
     check(clipOf(run.frame(), ref), "Start", false, 1 / 30);
@@ -188,7 +188,7 @@ test("Ignition selects the skill strike and tracks its projectile through contac
 
 test("Jessica's downward S3 distinguishes the shield bomb from her next shot", async () => {
     const host = deployOperator(jessica, resolveJessica({ ...profile, skillIndex: 2 }, tables), [1, 1]);
-    const shield = cards.all(host.state).find(card => card.unitDefinition.id === tokenId);
+    const shield = cards.all(host.state, host.card.get(host.state).deployment).find(card => card.unitDefinition.id === tokenId);
     host.state = target(host.state, [1, 0]).state;
     const run = await watch(host);
     run.tick([{ type: "DEPLOY_UNIT", ref: shield.ref, tilePosition: [1, 0], direction: null }]);

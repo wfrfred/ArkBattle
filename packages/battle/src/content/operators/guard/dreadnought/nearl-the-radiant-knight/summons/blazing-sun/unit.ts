@@ -127,6 +127,7 @@ export function create(parameters: Parameters, owner: Ref<Unit & Offense>, combo
 
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: groupTags, filters: [] },

@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { targetKilled } from "../../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
@@ -19,6 +18,7 @@ import {
 } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { melee } from "../../../../common/targeting.js";
+import { recoverDp } from "../../dp.js";
 import { slot, strike } from "./attack.js";
 import { clearSkillCamouflage, grantSkillCamouflage } from "./camouflage.js";
 import type { Parameters } from "./parameters.js";
@@ -175,7 +175,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
                         bonus,
                     ),
                 );
-                battle = dp.modify(battle, skill.dp);
+                battle = recoverDp(battle, host, skill.dp);
 
                 return active.get(battle)?.lifecycle === "ACTIVE"
                     ? resetAttack(battle, host, action)

@@ -214,6 +214,7 @@ export function deviceBase(owner: Owner, device: Device, entry: Entry) {
     return {
         id,
         deviceOwner: owner.reference,
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },
         vitality: capabilities.vitality(attributes),

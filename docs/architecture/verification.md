@@ -78,6 +78,8 @@
 
 | 架构 | 必要结果 | 主要验收入口 |
 | --- | --- | --- |
+| [账户初始化](deployment.md#开场与推进) | 拒绝空账户列表、空 ID 和重复 ID。首个编队效果可见所有开场牌，地形效果先安装，顶层预置先入场。正式部署的初始化快照和两级入场均可读归属，账户预置及继承归属的无卡召唤物入场即有归属，顶层预置与采样不互认同属 | [多账户](../../packages/battle/test/core/multi-deployment.test.js)、[类型](../../packages/battle/test/core/types.test.js) |
+| [账户资源与时序](deployment.md#开场与推进) | 甲满位不阻止乙的同名 UNIQUE 卡部署，仍禁止抢占同格。死亡延迟只归还本方额度，重部署后旧 Unit Ref 仍能查回原卡。甲推进时给乙加牌，新牌当轮不推进。乙的 Card Tick 看到甲自然回费前的余额 | [多账户](../../packages/battle/test/core/multi-deployment.test.js) |
 | [Card 初始化与场下查询](deployment.md#场下有效属性) | 新牌登记后通知、完整初始化快照与一次性消费、登记和入场顺序、同步离场、采样隔离及零值与缺失能力 | [Deployment](../../packages/battle/test/core/deployment.test.js) |
 | [Deployment](deployment.md) | Card／Unit 身份、完整牌序与三种选卡资格、多来源隐藏、跨操作禁用、库存与特殊移动、费用及落点、退出清理和通过撤退资格后的专属业务接管。部署类型筛选独立于手撤且区分 NONE 与无能力 | [Deployment](../../packages/battle/test/core/deployment.test.js) |
 | [卡牌投放行为](deployment.md#卡牌投放行为) | 手动行为成对选胜和撤销、逐命令重判、无实体使用与 Draw、可组合创建及特殊移动隔离。地格按存在合法方向收录，Web 只允许当前合法方向 | [Deployment](../../packages/battle/test/core/deployment.test.js)、[Web 交互](../../apps/sandbox/test/sandbox.test.mjs) |
@@ -124,6 +126,7 @@
 | [Data](data.md) | 养成与选中技能、天赋及模组按原表解析，入口拒绝未支持配置 | [干员参数](../../packages/battle/test/content/operators/parameters.test.js) |
 | [Data](data.md) | 敌人继承与关卡覆盖规范化 | [敌人参数](../../packages/battle/test/content/enemies/parameters.test.js) |
 | [敌人装配](../content/enemies/README.md) | 出兵保留变体身份，普通步行、接战、行动切换与恢复行进 | [步行敌人](../../packages/battle/test/content/enemies.test.js) |
+| [编队与部署历史](deployment.md#部署历史) | 交错部署不改变另一方截云的首次判定或耀骑士临光的接力。四岁授予、焰尾返费、可露希尔负费下限和缪尔赛思供体只取本账户。双凛御银灰各自排序换费，一方结束 S3 后另一方仍响应入场 | [干员用例](../../packages/battle/test/content/operators/) |
 | [内容构建](build.md) | 按需加载的关卡、干员与编队效果能共同开局，关卡覆写引入的派生敌人可实际生成 | [生成包接入](../../packages/battle/test/content/level/create.test.js) |
 | [Level](level.md)、[Data](data.md) | 关卡装配独立于编队、原表预置及波次解析绑定实际内容 | [关卡](../../packages/battle/test/content/level/create.test.js)、[预置](../../packages/battle/test/content/level/predefined.test.js)、[路线调度](../../packages/battle/test/content/level/route-schedule.test.js) |
 | [公共配方](../content/common/README.md) | 时间轴与中立定时推进、普通攻击释放及多段输出、登记后一次命中采样与拒启、共享冷却、弹药名义计数与同步命中后免耗抽样 | [Timeline](../../packages/battle/test/content/actions/timeline.test.js)、[Timed](../../packages/battle/test/content/actions/timed.test.js)、[Attack](../../packages/battle/test/content/actions/attack.test.js)、[攻击时序](../../packages/battle/test/content/actions/attack-timing.test.js)、[攻击会话](../../packages/battle/test/content/actions/session.test.js)、[Ammo](../../packages/battle/test/content/actions/ammo.test.js) |

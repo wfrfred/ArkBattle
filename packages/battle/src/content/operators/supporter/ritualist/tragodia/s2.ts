@@ -56,7 +56,12 @@ export function createS2(skill: S2, pulse: Parameters["pulse"], normalId: string
                         value: [modifier({ addition: skill.speed })],
                     }),
                 );
-                const created = supply(battle, host, skill);
+                const { deployment } = host.get(battle)!.ownership;
+                if (deployment === null) {
+                    return battle;
+                }
+
+                const created = supply(battle, deployment, host, skill);
                 battle = skills.setActivationState(created.state, activation, {
                     card: cards.ref(created.value),
                 });

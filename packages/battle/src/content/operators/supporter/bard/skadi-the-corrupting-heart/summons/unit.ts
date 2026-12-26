@@ -77,6 +77,7 @@ export function create(owner: Owner, { attributes, range, durationTicks, skill }
         id: tokenId,
         seabornOwner: owner.reference,
         hooks,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },

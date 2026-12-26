@@ -8,7 +8,7 @@
 ## 关键机制与依据
 
 - **普通攻击与头狼**　[Case 94](../../../../research/cases/94-lappland-funnel-locks-and-wolves.md) 的 #96830、#96834 对应普通同行共享首槽倍率、提高上限后重新计算最大增层数。每次部署按 `interval` 依次提高上限、赋浮游及巡航场伤沉默、增加一槽，第三段可在技能中补狼。精二 FUN-X 提升后同靶第七击封顶。本体单发不施加沉默。
-- **叙拉古的荣幸与狼时**　[原表](../../../../research/evidence/b5-mech-accord-caster-20261211/tables.json) 的 `sp` 与 `attack_speed` 作用于编队内含自身的叙拉古干员。来源留手仍给每次部署初始技力。二、三级模组按各受益者首次成功开技或切换加攻速，重部署重置。见 [Holder](../../../../research/evidence/b5-mech-accord-caster-20261211/holder.json) 事件 33、80。
+- **叙拉古的荣幸与狼时**　[原表](../../../../research/evidence/b5-mech-accord-caster-20261211/tables.json) 的 `sp` 与 `attack_speed` 作用于本账户编队内含自身的叙拉古干员。来源留手仍给每次部署初始技力。二、三级模组按各受益者首次成功开技或切换加攻速，重部署重置。见 [Holder](../../../../research/evidence/b5-mech-accord-caster-20261211/holder.json) 事件 33、80。
 - **S1 慵怠者悲鸣**　两态常驻多一槽。切换保留攻击时钟，开态加攻，各槽独立随机选择全图非移动地空敌人。按 [Case 15](../../../../research/cases/15-locomotion-native-semantics.md) 接受停步敌人及可选 TRAP，排除自主移动和失衡，锁定后持续复验。
 - **S2 逐猎狂飙**　提高攻击并扩大范围，增加三槽。各槽在扩大范围独立随机补锁，锁定后可追出范围。仅浮游对存活非角色类目标逐击抽恐惧，沿用[标准恐惧](../../../../research/cases/13-route-and-movement-timing.md)。S1、S2 的自主补锁均不等待本体释放，见 [Prefab](../../../../research/evidence/b5-mech-accord-caster-20261211/prefabs.json) 的 `_alwaysUseFunnelSelector`。
 - **S3 终幕·浩劫**　提高攻击，增加两槽。本体保留自身范围，开技 0.1 秒后即使无目标也等角放狼。各狼散开后以狼距选敌，等距再按本体距离和稳定顺序。无目标时逆时针盘旋，抵达时对合格者施加恐惧并发同槽附着弹。附着失格后在目标附近随机偏移并重选。依据 [Case 94](../../../../research/cases/94-lappland-funnel-locks-and-wolves.md) 的 #90015、#93948 及[盘旋参数绑定](../../../../research/evidence/b5-mech-accord-caster-20261211/bindings.json)。

@@ -1,4 +1,5 @@
 // Contract: [工匠](../../../../../../../docs/content/operators/supporter/artificer/README.md).
+import { account } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as robertaUnit from "../../../../../dist/content/operators/supporter/artificer/roberta/unit.js";
@@ -21,7 +22,7 @@ test("CRA-X increases device stock limit and lowers its deployment cost without 
     assert.equal(before.definition.supply.stockLimit, 4);
     assert.equal(before.definition.supply.activeLimit, 3);
     const deployed = deploy(initial, deviceCard, [0, 0]);
-    assert.equal(initial.deployment.dp.balance - deployed.state.deployment.dp.balance, 3);
+    assert.equal(account(initial).dp.balance - account(deployed.state).dp.balance, 3);
 });
 
 test("Owner departure removes machines but preserves unselectable stock until the same card refreshes on reentry", () => {
@@ -56,7 +57,7 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
     assert.equal(deviceCard.get(initial).supply.stock, 4);
     const request = tilePosition => ({ card: deviceCard, tilePosition, direction: "RIGHT", quote: null });
     const first = deploy(initial, deviceCard, [2, 0]);
-    assert.equal(first.state.deployment.slot.used, 1);
+    assert.equal(account(first.state).slot.used, 1);
     assert.equal(cards.canDeploy(first.state, request([4, 0])), false);
     let state = waitForCooldown(first.state, deviceCard);
     const second = deploy(state, deviceCard, [4, 0]);
@@ -65,9 +66,9 @@ test("Catherine starts with four CRA-X devices but cooldown and the two-device l
     assert.equal(cards.isInHand(state, deviceCard.get(state)), true);
     assert.equal(cards.canDeploy(state, request([6, 0])), false);
     assert.equal(cards.deploy(state, request([6, 0])), state);
-    const balance = state.deployment.dp.balance;
+    const balance = account(state).dp.balance;
     state = remove(state, first.value, { reason: "RETREAT" });
-    assert.equal(state.deployment.dp.balance, balance);
+    assert.equal(account(state).dp.balance, balance);
     assert.equal(deviceCard.get(state).supply.stock, 2);
     assert.equal(cards.canDeploy(state, request([6, 0])), true);
 });
@@ -81,7 +82,7 @@ test("CRA-Y uses the selected device cooldown and keeps stock separate from acti
         skillIndex: 2, module: { id: "uniequip_003_ironmn", level: 1 },
     }, [0, 0]);
     const first = deploy(state, deviceCard, [2, 0]);
-    assert.equal(first.state.deployment.dp.balance, state.deployment.dp.balance - 10);
+    assert.equal(account(first.state).dp.balance, account(state).dp.balance - 10);
     assert.equal(deviceCard.get(first.state).supply.cooldown, 300);
     const second = deploy(waitForCooldown(first.state, deviceCard), deviceCard, [4, 0]);
     const ready = waitForCooldown(second.state, deviceCard);

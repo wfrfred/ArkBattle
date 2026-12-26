@@ -1,4 +1,4 @@
-export { initialize, type Definition, type State } from "./deck.js";
+export { all, initialize, type Definition, type State } from "./deck.js";
 
 export { replace, sort } from "./operations.js";
 

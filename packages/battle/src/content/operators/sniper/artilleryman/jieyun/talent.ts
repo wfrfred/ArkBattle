@@ -14,14 +14,17 @@ export function talentHooks(talent: Parameters["talent"]): Hooks {
         id: "jieyun/first-deployment",
         priority: 0,
         invoke(battle, self) {
-            const sourceCard = cardForUnit(battle, ref(self));
-            if (
-                (sourceCard !== null &&
-                    battle.deployment.history.filter(({ card }) => card === sourceCard).length >
-                        1) ||
-                !offense.hasOffense(self)
-            ) {
+            if (!offense.hasOffense(self)) {
                 return { state: battle, value: undefined };
+            }
+
+            const sourceCard = cardForUnit(battle, ref(self));
+            if (sourceCard !== null) {
+                const { deployment } = sourceCard.get(battle)!;
+                const { history } = deployment.get(battle)!;
+                if (history.filter(({ card }) => card === sourceCard).length > 1) {
+                    return { state: battle, value: undefined };
+                }
             }
 
             return {

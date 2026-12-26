@@ -1,3 +1,4 @@
+import type { Deployment } from "../../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
@@ -14,6 +15,7 @@ import { normal } from "../../../../../terrain/condition.js";
 import { forceRetreat } from "../../../../common/forced-retreat.js";
 import {
     activeOwner,
+    ownerDeployment,
     ownerOf,
     requireActiveOwner,
     type Owner,
@@ -21,9 +23,9 @@ import {
 import { tokenId, type Parameters } from "../parameters.js";
 import { create } from "./unit.js";
 
-function find(battle: State, owner: Owner) {
+function find(battle: State, deployment: Ref<Deployment>, owner: Owner) {
     return cards
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition }) =>
                 unitDefinition.id === tokenId &&
@@ -33,7 +35,13 @@ function find(battle: State, owner: Owner) {
 }
 
 export function current(battle: State, host: Ref<Unit>) {
-    return find(battle, ownerOf(battle, host))?.units.find(
+    const owner = ownerOf(battle, host);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return undefined;
+    }
+
+    return find(battle, deployment, owner)?.units.find(
         (unit) => unit.get(battle)?.lifecycle === "ACTIVE",
     );
 }
@@ -107,13 +115,18 @@ export function supply(token: Parameters["reconstruction"]) {
             priority: 0,
             invoke(battle, self) {
                 const owner = ownerOf(battle, ref(self));
-                const existing = find(battle, owner);
+                const deployment = ownerDeployment(battle, owner);
+                if (deployment === null) {
+                    return { state: battle, value: undefined };
+                }
+
+                const existing = find(battle, deployment, owner);
                 if (existing) {
                     if (!existing.units.length && !existing.supply.stock) {
                         battle = replace(battle, cards.supply.recharge(existing, token.stock));
                     }
                 } else {
-                    const card = cards.initialize(battle, {
+                    const card = cards.initialize(battle, deployment, {
                         unitDefinition: create(token, owner),
                         definition: definition(token, owner),
                     });

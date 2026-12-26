@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { sort } from "../../../../../core/battle/deployment/deck/index.js";
 import { install } from "../../../../../core/effect/index.js";
@@ -9,6 +8,7 @@ import { hasVitality, resolveMaxHp } from "../../../../../core/unit/capability/v
 import { ref, update } from "../../../../../core/unit/index.js";
 import * as paid from "../../../../common/actions/paid-cast.js";
 import * as timed from "../../../../common/actions/timed.js";
+import { recoverDp } from "../../dp.js";
 import { changePrice, neighbor } from "./deck.js";
 import type { Parameters } from "./parameters.js";
 import { findEye } from "./summons/eye.js";
@@ -63,8 +63,13 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 return battle;
             }
 
-            battle = dp.modify(battle, skill.dp);
-            const eye = cards.ref(findEye(battle, host)!);
+            battle = recoverDp(battle, host, skill.dp);
+            const anchor = findEye(battle, host);
+            if (!anchor) {
+                return battle;
+            }
+
+            const eye = cards.ref(anchor);
             const target = neighbor(battle, eye);
             if (!target) {
                 return battle;
@@ -88,7 +93,9 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 },
             });
 
-            return sort(changePrice(battle, eye, card, { discount: skill.discount }));
+            battle = changePrice(battle, eye, card, { discount: skill.discount });
+
+            return sort(battle, anchor.deployment);
         },
         onEnd: (battle, _host, self, _action, end) =>
             paid.endActivation(battle, self.state.round, end),

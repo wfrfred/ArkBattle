@@ -1,4 +1,3 @@
-import { dp } from "../../../../core/battle/deployment/index.js";
 import { targetKilled } from "../../../../core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../core/hook.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
@@ -6,6 +5,7 @@ import type { Placement } from "../../../../core/placement.js";
 import type { Deployable } from "../../../../core/unit/capability/deployable/index.js";
 import { value } from "../../../../data/blackboard.js";
 import type { Talent } from "../../common/parameters/talent.js";
+import { recoverDp } from "../dp.js";
 
 const enemySide = side("ENEMY");
 
@@ -13,8 +13,8 @@ export function hooks(killDp: number): Hooks {
     return Hooks.empty().set(targetKilled, {
         id: "charger/kill-dp",
         priority: 0,
-        invoke: (state, { unit }) => ({
-            state: enemySide(unit) ? dp.modify(state, killDp) : state,
+        invoke: (state, { killer, unit }) => ({
+            state: killer && enemySide(unit) ? recoverDp(state, killer, killDp) : state,
             value: undefined,
         }),
     });

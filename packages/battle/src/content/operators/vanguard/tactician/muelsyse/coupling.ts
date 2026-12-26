@@ -1,7 +1,7 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { ref } from "../../../../../core/common/ref.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as startup from "../../../../common/actions/startup.js";
+import { recoverDp } from "../../dp.js";
 import type { createRangedAttack } from "./attack.js";
 import type { Skill } from "./parameters.js";
 import type { createSupport } from "./support.js";
@@ -28,7 +28,7 @@ export function immediate(
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart: (battle, host, self) =>
-                support.start(dp.modify(battle, skill.dp), host, ref(self)),
+                support.start(recoverDp(battle, host, skill.dp), host, ref(self)),
             onEnd: support.end,
         },
     };

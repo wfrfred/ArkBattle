@@ -1,4 +1,9 @@
-import { initialEffect, type InitialEffect, type State } from "../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
+import {
+    initialDeploymentEffect,
+    type InitialDeploymentEffect,
+    type State,
+} from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { ref, type Ref } from "../../../../../core/common/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
@@ -92,7 +97,10 @@ export function silenceTarget(
     }).state;
 }
 
-function honor({ sp, speed }: NonNullable<Parameters["honor"]>): effects.Definition<object, null> {
+function honor({
+    sp,
+    speed,
+}: NonNullable<Parameters["honor"]>): effects.Definition<object, Deployment> {
     const id = "lappland-the-decadenza/siracusa";
     const accepts = alliedGroup("siracusa");
 
@@ -141,9 +149,9 @@ function honor({ sp, speed }: NonNullable<Parameters["honor"]>): effects.Definit
         group: null,
         initialize: () => ({}),
         onEnable: (battle, self) =>
-            setRosterBonus(battle, `@effect/${self.id}/siracusa`, accepts, bonus),
+            setRosterBonus(battle, self.ref.host, `@effect/${self.id}/siracusa`, accepts, bonus),
         onDisable: (battle, self) =>
-            removeRosterBonus(battle, `@effect/${self.id}/siracusa`, (key) =>
+            removeRosterBonus(battle, self.ref.host, `@effect/${self.id}/siracusa`, (key) =>
                 units.compose(
                     units.removeHook(units.entered, key),
                     units.optional(
@@ -156,11 +164,11 @@ function honor({ sp, speed }: NonNullable<Parameters["honor"]>): effects.Definit
     };
 }
 
-export function createRosterEffects(parameters: Parameters): readonly InitialEffect[] {
+export function createRosterEffects(parameters: Parameters): readonly InitialDeploymentEffect[] {
     return parameters.honor === null
         ? []
         : [
-              initialEffect({
+              initialDeploymentEffect({
                   definition: honor(parameters.honor),
                   resistable: false,
                   durable: false,

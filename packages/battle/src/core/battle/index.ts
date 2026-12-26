@@ -1,6 +1,20 @@
-export { initialize, initialCard, initialEffect, initialUnit } from "./initialize.js";
+export {
+    initialize,
+    initialCard,
+    initialEffect,
+    initialDeploymentEffect,
+    initialUnit,
+} from "./initialize.js";
 
-export type { Input, InitialCard, InitialEffect, InitialUnit } from "./initialize.js";
+export type {
+    Input,
+    DeploymentInput,
+    InitialCard,
+    InitialEffect,
+    InitialDeploymentEffect,
+    InitialUnit,
+    InitialDeploymentUnit,
+} from "./initialize.js";
 
 export { step } from "./step.js";
 

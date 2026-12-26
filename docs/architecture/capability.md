@@ -38,14 +38,19 @@ Definition 由 Content 或调用方组装，可以调用已有工厂静态绑定
 
 ## Classification
 
-`classification/` 组织四项独立的资料 Capability，由 Content 按实际单位组合，不建立统一实体类别或行为继承关系。
+`classification/` 组织五项独立的资料 Capability，由 Content 按实际单位组合，不建立统一实体类别或行为继承关系。
 
 | 能力 | Definition | State |
 | --- | --- | --- |
 | Sided | `value: Side`（ALLY／ENEMY／NEUTRAL） | 当前 `value: Side`，初始化为 Definition 值 |
+| Ownership | `ownership: {}` | `unit.ownership.deployment` 为 `Ref<Deployment> \| null`，初始为 `null` |
 | ProfessionCapability | `base`、`sub`、`extra` | 空 |
 | Ranked | `value: Rank`（NORMAL／ELITE／BOSS） | 空 |
 | Tags | `groups`、`filters` | 空 |
+
+[Ownership](../../packages/battle/src/core/unit/capability/classification/ownership.ts) 独立于 Sided 与 Deployable，不接受 Initial。创建方在 `unit.initialize` 后、首次登记前使用 `setOwnership(unit, deployment)` 返回的新实例。Card 部署和账户预置写入所属账户，需继承的召唤物与装置仅在来源有归属时写入。顶层预置与场下采样保持无归属。
+
+`hasOwnership` 只检查能力。`deploymentOf(unit)` 在缺能力或无归属时返回 `null`。`belongsTo(unit, deployment)` 和 `sameDeployment(left, right)` 只匹配相同的非空账户 Ref。两个无归属单位也不匹配。
 
 Side 是当前阵营，战斗查询读取 State；本轮不提供换阵营操作。普通敌对判定为恰有一方 ENEMY，ALLY 与 NEUTRAL 不因此敌对。`areHostile` 只要求双方具有 Sided；阵营不自动决定完整索敌、受伤或阻挡资格。
 

@@ -1,6 +1,6 @@
 export type { UnitDefinition, Card, Policy } from "./card.js";
 
-export type { Definition, Deployment } from "./definition.js";
+export type { Definition, DeploymentBehavior } from "./definition.js";
 
 export type {
     DeploymentContext,

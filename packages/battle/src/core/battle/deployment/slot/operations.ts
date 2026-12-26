@@ -1,31 +1,48 @@
+import type { Ref } from "../../../common/ref.js";
+import { replace, type Deployment } from "../deployment.js";
 import { replaceIn } from "../../../common/object.js";
 import type { State as BattleState } from "../../state.js";
 import type { Pending } from "./slot.js";
 
-export function occupy(battle: BattleState, amount: number): BattleState {
-    const { slot } = battle.deployment;
+export function occupy(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    amount: number,
+): BattleState {
+    const account = deployment.get(battle)!;
+    const { slot } = account;
 
-    return replaceIn(battle, ["deployment", "slot", "used"], slot.used + amount);
+    return replace(battle, replaceIn(account, ["slot", "used"], slot.used + amount));
 }
 
-export function release(battle: BattleState, amount: number, delayTicks = 0): BattleState {
+export function release(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    amount: number,
+    delayTicks = 0,
+): BattleState {
     if (amount === 0) {
         return battle;
     }
 
-    const { slot } = battle.deployment;
+    const account = deployment.get(battle)!;
+    const { slot } = account;
 
     return delayTicks === 0
-        ? replaceIn(battle, ["deployment", "slot", "used"], slot.used - amount)
-        : replaceIn(
+        ? replace(battle, replaceIn(account, ["slot", "used"], slot.used - amount))
+        : replace(
               battle,
-              ["deployment", "slot", "pending"],
-              [...slot.pending, { amount, atTick: battle.tick + delayTicks }],
+              replaceIn(
+                  account,
+                  ["slot", "pending"],
+                  [...slot.pending, { amount, atTick: battle.tick + delayTicks }],
+              ),
           );
 }
 
-export function advance(battle: BattleState): BattleState {
-    const { slot } = battle.deployment;
+export function advance(battle: BattleState, deployment: Ref<Deployment>): BattleState {
+    const account = deployment.get(battle)!;
+    const { slot } = account;
     let released = 0;
     const pending: Pending[] = [];
 
@@ -39,9 +56,12 @@ export function advance(battle: BattleState): BattleState {
 
     return released === 0
         ? battle
-        : replaceIn(battle, ["deployment", "slot"], {
-              ...slot,
-              used: slot.used - released,
-              pending,
-          });
+        : replace(
+              battle,
+              replaceIn(account, ["slot"], {
+                  ...slot,
+                  used: slot.used - released,
+                  pending,
+              }),
+          );
 }

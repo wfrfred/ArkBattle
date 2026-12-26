@@ -1,10 +1,10 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setState, type Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
+import { recoverDp } from "../../dp.js";
 import type { Parameters } from "./parameters.js";
 import type { Poncirus } from "./unit.js";
 
@@ -54,7 +54,7 @@ export function createS2(
             onStart(battle, host, self, reference) {
                 const permanent = self.duration.type === "INFINITE";
                 battle = setState(battle, reference, { used: true });
-                battle = dp.modify(battle, skill.dp);
+                battle = recoverDp(battle, host, skill.dp);
                 battle = update(
                     battle,
                     host,
@@ -65,13 +65,13 @@ export function createS2(
 
                 return resetAttack(battle, host, special);
             },
-            onTick(battle, _host, self) {
+            onTick(battle, host, self) {
                 const elapsed = battle.tick - self.startedAtTick;
 
                 return self.duration.type === "INFINITE" &&
                     elapsed > 0 &&
                     elapsed % skill.intervalTicks === 0
-                    ? dp.modify(battle, skill.additionalDp)
+                    ? recoverDp(battle, host, skill.additionalDp)
                     : battle;
             },
             onEnd: (battle, host) => resetAttack(update(battle, host, clear), host, normal),

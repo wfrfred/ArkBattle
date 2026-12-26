@@ -129,7 +129,7 @@ export function createRush(skill: Skill) {
             return battle;
         }
 
-        const behavior: card.Deployment = {
+        const behavior: card.DeploymentBehavior = {
             canDeploy: (current, input) =>
                 input === request && card.unitDeployment.canDeploy(current, input),
             deploy: card.unitDeployment.deploy,

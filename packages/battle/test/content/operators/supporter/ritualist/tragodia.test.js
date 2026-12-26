@@ -5,7 +5,7 @@ import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
 import { get as getTile } from "../../../../../dist/core/battlefield/map/map.js";
 import { isEncourageImmune } from "../../../../../dist/core/effects/attribute.js";
 import { tables } from "../../../../helpers/tables.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { attribute, elemental, vitality } from "../../../../helpers/attribute.js";
 import {
     target,
@@ -32,6 +32,7 @@ import * as damage from "../../../../../dist/core/battle/resource/hp/damage/inde
 import { heal } from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
+import { sameDeployment } from "../../../../../dist/core/unit/capability/classification/index.js";
 import * as units from "../../../../../dist/core/unit/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveSpeed } from "../../../../../dist/core/unit/capability/action/index.js";
@@ -164,7 +165,7 @@ function instinct(options = {}) {
     );
     const charged = skills.modify(host.state, host.ref, 25, false).state;
     const state = advanceTo(charged, 12);
-    const [card] = cards.all(state);
+    const [card] = cards.all(state, player(state));
     assert.deepEqual(cards.directions(state, card.ref, [5, 1]), [null]);
     const deployed = cards.deploy(state, {
         card: card.ref,
@@ -278,7 +279,7 @@ test("opening S3 creates missing cages, retrigger cancels their expiry without h
     const enemy = target(host.state, [3, 1], captive);
     const active = chargeAndActivate(injure(enemy.state, enemy.ref), host.ref, 40);
     const cage = blocking.blockerOf(active.state, enemy.ref);
-    assert.ok(cage);
+    assert.ok(sameDeployment(cage.get(active.state), host.ref.get(active.state)));
     const ended = skills.finish(hit(active.state, cage, enemy.ref), active.value);
     const again = chargeAndActivate(advanceTo(ended, 5), host.ref, 40);
     assert.equal(hp(again.state, cage), 2);

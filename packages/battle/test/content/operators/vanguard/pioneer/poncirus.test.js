@@ -5,7 +5,7 @@ import { resolve } from "../../../../../dist/content/operators/vanguard/pioneer/
 import { create } from "../../../../../dist/content/operators/vanguard/pioneer/poncirus/unit.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { resolveMaxHp } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, account } from "../../../../helpers/battle.js";
 import { advanceTo, chargeAndActivate, near, placeOperator } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 
@@ -29,19 +29,19 @@ test("S2 grants immediate DP twice and only its second activation becomes perman
     const p = resolve(profile, tables);
     const { state: initial, ref } = placeOperator(battle(), create(p), [1, 1]);
     let state = chargeAndActivate(initial, ref, p.skill.cost).state;
-    assert.equal(state.deployment.dp.balance, p.skill.dp);
+    assert.equal(account(state).dp.balance, p.skill.dp);
     state = advanceTo(state, state.tick + p.skill.durationTicks + 1);
     assert.equal(ref.get(state).skill.activation, null);
-    assert.equal(state.deployment.dp.balance, p.skill.dp);
+    assert.equal(account(state).dp.balance, p.skill.dp);
 
     state = chargeAndActivate(state, ref, p.skill.cost).state;
     const start = state.tick;
-    assert.equal(state.deployment.dp.balance, p.skill.dp * 2);
+    assert.equal(account(state).dp.balance, p.skill.dp * 2);
     assert.equal(ref.get(state).skill.activation.duration.type, "INFINITE");
     state = advanceTo(state, start + p.skill.intervalTicks);
-    assert.equal(state.deployment.dp.balance, p.skill.dp * 2);
+    assert.equal(account(state).dp.balance, p.skill.dp * 2);
     state = advanceTo(state, state.tick + 1);
-    assert.equal(state.deployment.dp.balance, p.skill.dp * 2 + p.skill.additionalDp);
+    assert.equal(account(state).dp.balance, p.skill.dp * 2 + p.skill.additionalDp);
     state = advanceTo(state, state.tick + p.skill.intervalTicks);
-    assert.equal(state.deployment.dp.balance, p.skill.dp * 2 + 2 * p.skill.additionalDp);
+    assert.equal(account(state).dp.balance, p.skill.dp * 2 + 2 * p.skill.additionalDp);
 });

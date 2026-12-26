@@ -1,10 +1,10 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { Ref } from "../../../../../core/common/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { ref } from "../../../../../core/unit/index.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
+import { recoverDp } from "../../dp.js";
 import type { RallyPoint } from "../rally-point.js";
 import type { Skill } from "./parameters.js";
 import { wolfOf } from "./summons/pack.js";
@@ -45,7 +45,8 @@ export function createCast(
                         : null,
             };
         },
-        onStart: (battle, host, self) => apply(dp.modify(battle, skill.dp), self.state.wolf, host),
+        onStart: (battle, host, self) =>
+            apply(recoverDp(battle, host, skill.dp), self.state.wolf, host),
         onTick: (battle, _host, self) =>
             battle.tick >= self.startedAtTick + 30 ? actions.finish(battle, ref(self)) : battle,
         onEnd: (battle, _host, self, _action, end) =>

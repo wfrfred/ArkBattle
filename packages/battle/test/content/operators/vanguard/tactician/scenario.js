@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { tables } from "../../../../helpers/tables.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { create, createCard } from "../../../../../dist/content/operators/vanguard/tactician/mitm/unit.js";
 import { resolve, operatorId, tokenId } from "../../../../../dist/content/operators/vanguard/tactician/mitm/parameters.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -27,9 +27,9 @@ export function setup(config = {}) {
         initialCards: [{ definition: createCard(p), unitDefinition: create(p) }],
         deployment: { costCeiling: 99, dp: { min: 0, max: 99, initial: 50, recoveryInterval: null }, slot: { limit: 1 } },
     });
-    const ownerCard = cards.all(initial).find(card => card.unitDefinition.id === operatorId).ref;
+    const ownerCard = cards.all(initial, player(initial)).find(card => card.unitDefinition.id === operatorId).ref;
     const { state, value: owner } = deploy(initial, ownerCard, [2, 1], "RIGHT");
-    const tokenCard = cards.all(state).find(card => card.unitDefinition.id === tokenId).ref;
+    const tokenCard = cards.all(state, player(state)).find(card => card.unitDefinition.id === tokenId).ref;
     return { state, owner, ownerCard, tokenCard, p };
 }
 

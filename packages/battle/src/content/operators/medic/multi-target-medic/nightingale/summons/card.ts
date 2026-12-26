@@ -5,7 +5,12 @@ import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import { entered, ref } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import type { Parameters } from "../parameters.js";
 import { create } from "./unit.js";
 
@@ -54,8 +59,13 @@ export function supply(cage: Cage) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null) {
+                return { state: battle, value: undefined };
+            }
+
             const existing = cards
-                .all(battle)
+                .all(battle, deployment)
                 .find(
                     ({ definition }) =>
                         ownerKey in definition && definition[ownerKey] === owner.reference,
@@ -67,7 +77,7 @@ export function supply(cage: Cage) {
                 };
             }
 
-            const initialized = cards.initialize(battle, {
+            const initialized = cards.initialize(battle, deployment, {
                 definition: createCard(owner, cage),
                 unitDefinition,
             });

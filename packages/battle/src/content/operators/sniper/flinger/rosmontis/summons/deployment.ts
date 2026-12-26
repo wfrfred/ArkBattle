@@ -1,3 +1,4 @@
+import type { Deployment } from "../../../../../../core/battle/deployment/index.js";
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
@@ -16,7 +17,12 @@ import type { ActivationRef } from "../../../../../../core/unit/capability/skill
 import { all, entered, type Unit } from "../../../../../../core/unit/index.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import type { Operator } from "../../../../common/unit.js";
 import { tokenId, type Equipment } from "../parameters.js";
 import { create, bindEquipment } from "./unit.js";
@@ -29,8 +35,8 @@ export function belongsTo(definition: Unit["definition"], owner: Owner) {
     );
 }
 
-function equipmentCard(battle: BattleState, owner: Owner) {
-    return card.all(battle).find((member) => belongsTo(member.unitDefinition, owner));
+function equipmentCard(battle: BattleState, deployment: Ref<Deployment>, owner: Owner) {
+    return card.all(battle, deployment).find((member) => belongsTo(member.unitDefinition, owner));
 }
 
 // Only the skill can submit the free quote. The card has no stock for manual deployment.
@@ -66,8 +72,13 @@ export function equipment(token: Equipment) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
-            if (!equipmentCard(battle, owner)) {
-                const created = card.initialize(battle, {
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment === null) {
+                return { state: battle, value: undefined };
+            }
+
+            if (!equipmentCard(battle, deployment, owner)) {
+                const created = card.initialize(battle, deployment, {
                     definition: supply(owner, token),
                     unitDefinition: create(owner, token),
                 });
@@ -143,7 +154,13 @@ function choose(battle: BattleState, source: Operator, member: Ref<card.Card>) {
 }
 
 export function summon(battle: BattleState, host: Ref<Operator>, activation: ActivationRef) {
-    const member = equipmentCard(battle, ownerOf(battle, host));
+    const owner = ownerOf(battle, host);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const member = equipmentCard(battle, deployment, owner);
     if (!member) {
         return battle;
     }

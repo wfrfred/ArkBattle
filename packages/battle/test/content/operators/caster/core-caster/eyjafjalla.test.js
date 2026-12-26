@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { spawn } from "../../../../helpers/unit.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { advanceTo, advanceUntil, chargeAndActivate, near, placeOperator, target as spawnTarget } from "../../../../helpers/scenario.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { tables } from "../../../../helpers/tables.js";
@@ -59,7 +59,7 @@ const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attri
 const allyCaster = {
     id: "allyCaster", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: "CASTER", sub: "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
     offense: { attack: attribute(100) }, targetable, vitality: vitality(1000), presence: {},
-    occupancy: { slot: "OCCUPANT" }, deployable: { placement: "RANGED", retreatRestrictions: [], refund: null },
+    occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "RANGED", retreatRestrictions: [], refund: null },
 };
 const groundCaster = { ...allyCaster, layer: { type: "GROUND" } };
 
@@ -78,7 +78,7 @@ test("Double Chant adds attack only on repeated casts in the same deployment", (
         initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
     });
-    const [card] = cards.all(state);
+    const [card] = cards.all(state, player(state));
     function deploy() {
         const deployed = deployUnit(state, { card: card.ref, tilePosition: [1, 0], direction: "RIGHT", quote: null });
         assert.ok(deployed.value);
@@ -185,7 +185,7 @@ test("upgraded Flame Breath follows eligible caster cards through addition, susp
     const casterCard = { definition: createCardDefinition(), unitDefinition: allyCaster };
     const extra = { ...allyCaster, profession: { base: "GUARD", sub: "LORD", extra: ["CASTER"] } };
     const initial = battle([], {
-        initialEffects: createRosterEffects(parameters),
+        rosterEffects: createRosterEffects(parameters),
         initialCards: [
             casterCard,
             { definition: createCard(parameters), unitDefinition: create(parameters) },
@@ -194,15 +194,15 @@ test("upgraded Flame Breath follows eligible caster cards through addition, susp
         ],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: null } },
     });
-    const [breath] = forHost(initial, null);
-    const [card, sourceCard, guard, enemy] = cards.all(initial);
+    const [breath] = forHost(initial, player(initial));
+    const [card, sourceCard, guard, enemy] = cards.all(initial, player(initial));
     assert.equal(sampleAttack(initial, guard.ref), 100);
     assert.equal(sampleAttack(initial, enemy.ref), 100);
 
     const withoutCard = receiver(initial, [0, 0]);
     let state = withoutCard.state;
     function addCaster() {
-        const added = cards.initialize(state, casterCard);
+        const added = cards.initialize(state, player(state), casterCard);
         state = cards.add(added.state, added.value);
         return added.value.ref;
     }
@@ -253,11 +253,11 @@ test("roster and field Flame Breath compete by strength, but only roster sources
     const [strong, weak] = [3, 2].map(level =>
         createRosterEffects(resolve({ ...talentProfile, module: { id: moduleX, level } }, tables))[0]);
     const initial = battle([], {
-        initialEffects: [weak, strong],
+        rosterEffects: [weak, strong],
         initialCards: [{ definition: createCardDefinition(), unitDefinition: groundCaster }],
     });
-    const roster = definition => forHost(initial, null).find(effect => effect.definition === definition).ref;
-    const [card] = cards.all(initial);
+    const roster = definition => forHost(initial, player(initial)).find(effect => effect.definition === definition).ref;
+    const [card] = cards.all(initial, player(initial));
     const ordinary = eyja(initial, { elite: 1, level: 80, skillIndex: 0 });
     const deployed = deployUnit(ordinary.state, { card: card.ref, tilePosition: [2, 0], direction: "RIGHT", quote: null });
     let state = deployed.state;

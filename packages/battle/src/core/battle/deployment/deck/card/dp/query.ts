@@ -14,7 +14,7 @@ export function resolveBaseCost<S extends object>(card: Card<S>): number {
 }
 
 export function resolveCost<S extends object>(battle: BattleState, card: Card<S>): number {
-    const { costCeiling } = battle.deployment.deck;
+    const { costCeiling } = card.deployment.get(battle)!.deck;
     const parameters = card.definition.dp.parameters;
     let { baseAddition, step, maxMultiplier, costScale, finalAddition } = parameters;
     let cost: number | null = null;

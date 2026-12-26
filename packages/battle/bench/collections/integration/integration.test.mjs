@@ -162,10 +162,10 @@ test("production selections do not transform source; configured families are ind
     assert.equal(
         prepareSources(
             parseSelection(
-                "Unit:radix-32,Occupancy:small-array,Effect:small-array,EffectHost:small-array,Projectile:radix-32,Lifetime:small-array,Action:small-array,Card:small-array",
+                "Unit:radix-32,Occupancy:small-array,Effect:small-array,EffectHost:small-array,Projectile:radix-32,Lifetime:small-array,Action:small-array,Deployment:small-array,Card:small-array",
             ),
         ).size,
-        6,
+        7,
     );
 });
 

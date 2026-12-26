@@ -19,7 +19,7 @@ function strike(battle: BattleState, self: Unit, attack: NonNullable<Parameters[
 
     const host = ref(self);
 
-    return pulse(battle, host, host, attack, hasCombo(battle, host));
+    return pulse(battle, host, host, attack, hasCombo(battle, self, "ENTRY"));
 }
 
 export function hooks({ appearance, penetration, blockedScale, rebirth: revival }: Parameters) {

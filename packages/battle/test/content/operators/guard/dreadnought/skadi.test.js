@@ -1,7 +1,7 @@
 // Contract: [Skadi](../../../../../../../docs/content/operators/guard/dreadnought/skadi.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { advanceTo, chargeAndActivate, deployOperator, near } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
@@ -31,14 +31,14 @@ test("Skadi grants Abyssal bonuses while absent, including to herself and allies
     const p = resolve(config, tables);
     const ally = resolveSpecter({ ...config, skillIndex: 0, level: 80, module: null }, tables);
     const initial = battle([], {
-        initialEffects: createRosterEffects(p),
+        rosterEffects: createRosterEffects(p),
         initialCards: [
             { definition: skadi.createCard(p), unitDefinition: skadi.create(p) },
             { definition: specter.createCard(ally), unitDefinition: specter.create(ally) },
         ],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
-    const [actor, teammate] = cards.all(initial);
+    const [actor, teammate] = cards.all(initial, player(initial));
     const deploy = (state, card, tilePosition) =>
         deployUnit(state, { card: card.ref, tilePosition, direction: "RIGHT", quote: null });
     near(cards.queryUnit(initial, teammate.ref, resolveAttack), ally.attributes.attack * 1.24);
@@ -69,7 +69,7 @@ test("Skadi S2 expires on field and X3 shortens the potential-adjusted card cool
 
 test("Tidal Elegy keeps HP ratio through Y's final scale without ending the active skill", () => {
     const p = resolve(config, tables);
-    const { state, ref } = deployOperator(skadi, p, [2, 1], { initialEffects: createRosterEffects(p) });
+    const { state, ref } = deployOperator(skadi, p, [2, 1], { rosterEffects: createRosterEffects(p) });
     const hit = (battle, power) =>
         damage(battle, { source: null, target: ref, attackHit: null, parameters: parameters(power, "TRUE") }).state;
     const base = p.attributes.maxHp;

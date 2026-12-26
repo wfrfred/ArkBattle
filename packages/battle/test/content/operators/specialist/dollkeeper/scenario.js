@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { create, createCard } from "../../../../../dist/content/operators/specialist/dollkeeper/kazemaru/unit.js";
@@ -23,7 +23,7 @@ export function setup(configuration = {}, options = {}, tile = [2, 1]) {
         deployment: { costCeiling: 99, dp: { min: 0, max: 99, initial: 50, recoveryInterval: null }, slot: { limit: 1 } },
         ...options,
     });
-    const card = cards.all(initial).find(card => card.unitDefinition.id === operatorId).ref;
+    const card = cards.all(initial, player(initial)).find(card => card.unitDefinition.id === operatorId).ref;
     const deployed = deployUnit(initial, { card, tilePosition: tile, direction: "RIGHT", quote: null });
     assert.ok(deployed.value);
     return { state: deployed.state, host: deployed.value, card, p };
@@ -38,6 +38,6 @@ export const specterParameters = (skillIndex, module = null) =>
 
 export function deploySpecter(skillIndex, module) {
     const p = specterParameters(skillIndex, module);
-    const { state, ref } = deployOperator(specter, p, [2, 1], { initialEffects: createRosterEffects(p) });
+    const { state, ref } = deployOperator(specter, p, [2, 1], { rosterEffects: createRosterEffects(p) });
     return { state, host: ref, p };
 }

@@ -9,7 +9,7 @@ import { World } from "../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
-import { hasSide } from "../../../../../core/unit/capability/classification/index.js";
+import { deploymentOf, hasSide } from "../../../../../core/unit/capability/classification/index.js";
 import { all, optional, ref, tick, update, type Unit } from "../../../../../core/unit/index.js";
 import { presentEnemy } from "../../../../common/targeting.js";
 import { pay, periodic } from "../trait.js";
@@ -154,9 +154,14 @@ export function charmFees(
     const charm = counter(talent.stunTicks);
 
     return periodic("lee/charm-fee", intervalTicks, (battle, self) => {
+        const deployment = deploymentOf(self);
+        if (deployment === null) {
+            return battle;
+        }
+
         const host = ref(self);
         if (
-            battle.deployment.dp.balance < talent.cost ||
+            deployment.get(battle)!.dp.balance < talent.cost ||
             effects
                 .forHost(battle, host)
                 .some((entry) => entry.definition === charm && entry.lifecycle !== "ENDING")
@@ -164,7 +169,7 @@ export function charmFees(
             return pay(battle, self, cost);
         }
 
-        return effects.install(dp.modify(battle, -talent.cost), host, charm, {
+        return effects.install(dp.modify(battle, deployment, -talent.cost), host, charm, {
             source: host,
             scopes: [],
             enabled: true,

@@ -74,13 +74,16 @@ function observeEvent(event) {
 
 export function observeCommand(state, command) {
     switch (command.type) {
-        case "DEPLOY_UNIT":
+        case "DEPLOY_UNIT": {
+            const { deployment } = command.ref.get(state);
             return [
                 command.type,
-                state.deployment.deck.order.indexOf(command.ref),
+                deployment.id,
+                deployment.get(state).deck.order.indexOf(command.ref),
                 command.tilePosition,
                 command.direction,
             ];
+        }
         case "SKILL":
             return [command.type, command.ref.id, command.operation];
         case "RETREAT_UNIT":
@@ -102,7 +105,7 @@ export function observation(state) {
         ],
         [statistics.total, statistics.finished, statistics.killed, statistics.pending.size],
         [lifePoints.balance, lifePoints.temporary],
-        state.deployment.dp.balance,
+        [...state.deployments.values()].map(({ ref, dp }) => [ref.id, dp.balance]),
         [schedule.waveIndex, schedule.main.type],
         [...battlefield.units.values()].map(observeUnit),
         [...state.effects.values()].map((effect) => [

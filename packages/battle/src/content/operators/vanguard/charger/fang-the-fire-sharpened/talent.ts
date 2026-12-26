@@ -1,8 +1,13 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
+import type { Ref } from "../../../../../core/common/ref.js";
 import { Hooks } from "../../../../../core/hook.js";
-import { hasProfessionDefinition } from "../../../../../core/unit/capability/classification/index.js";
+import {
+    deploymentOf,
+    hasProfessionDefinition,
+} from "../../../../../core/unit/capability/classification/index.js";
 import { removed } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
@@ -18,8 +23,8 @@ function eligible(card: cards.Card): boolean {
     );
 }
 
-function consume(battle: BattleState): BattleState {
-    for (const card of cards.all(battle)) {
+function consume(battle: BattleState, deployment: Ref<Deployment>): BattleState {
+    for (const card of cards.all(battle, deployment)) {
         battle = replace(battle, cards.dp.removeCostContribution(card, id));
         battle = cards.removeHook(battle, cards.ref(card), cards.beforeDeploy, id);
     }
@@ -27,8 +32,12 @@ function consume(battle: BattleState): BattleState {
     return battle;
 }
 
-function discount(battle: BattleState, reduction: number): BattleState {
-    for (const card of cards.all(battle)) {
+function discount(
+    battle: BattleState,
+    deployment: Ref<Deployment>,
+    reduction: number,
+): BattleState {
+    for (const card of cards.all(battle, deployment)) {
         if (!eligible(card)) {
             continue;
         }
@@ -44,7 +53,10 @@ function discount(battle: BattleState, reduction: number): BattleState {
         battle = cards.setHook(battle, cards.ref(card), cards.beforeDeploy, {
             id,
             priority: 0,
-            invoke: (state, _request, input) => ({ state: consume(state), value: input }),
+            invoke: (state, _request, input) => ({
+                state: consume(state, deployment),
+                value: input,
+            }),
         });
     }
 
@@ -57,9 +69,16 @@ export function hooks(talent: Parameters["talent"]): Hooks {
         : Hooks.empty().set(removed, {
               id,
               priority: 0,
-              invoke: (battle, departure) => ({
-                  state: departure.reason === "RETREAT" ? discount(battle, talent.next) : battle,
-                  value: undefined,
-              }),
+              invoke(battle, { reason, unit }) {
+                  const deployment = deploymentOf(unit);
+
+                  return {
+                      state:
+                          reason === "RETREAT" && deployment
+                              ? discount(battle, deployment, talent.next)
+                              : battle,
+                      value: undefined,
+                  };
+              },
           });
 }

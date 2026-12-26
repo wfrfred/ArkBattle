@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { sandboxDataPlugin } from "../sandbox-data-plugin.mjs";
-import { sandboxOptions, deploymentTiles, entranceTile, startPaused, loadSandbox } from "./sandbox-fixture.mjs";
+import { player, sandboxOptions, deploymentTiles, entranceTile, startPaused, loadSandbox } from "./sandbox-fixture.mjs";
 
 
 test("BattleRunner replays uncommanded history, forks on every new command, accepts tick-boundary SP, and avoids pause-resume jump", async () => {
@@ -22,7 +22,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
 
     const [melanthaTile, spareTile] = deploymentTiles(runner.currentState(), "char_208_melan");
     assert.ok(spareTile);
-    const melanthaCard = [...cards.all(runner.currentState())].find(
+    const melanthaCard = [...cards.all(runner.currentState(), player(runner.currentState()))].find(
         (c) => c.unitDefinition.id === "char_208_melan",
     );
     assert.ok(melanthaCard !== undefined);
@@ -75,7 +75,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     assert.equal(runner.seek(2), batch.stepped[1]);
 
     // The new intent forks even though Melantha's deployment left too little DP for Mudrock.
-    const mudrockCard = [...cards.all(runner.currentState())].find(
+    const mudrockCard = [...cards.all(runner.currentState(), player(runner.currentState()))].find(
         (c) => c.unitDefinition.id === "char_311_mudrok",
     );
     assert.ok(mudrockCard !== undefined);
@@ -183,7 +183,7 @@ test("projection preserves deployDirection/horizontalFacing, emits neutral '0' f
         content: scenario.presentation,
         resolveLabel: scenario.resolveLabel,
     });
-    const melanthaCard = cards.all(initial).find(card => card.unitDefinition.id === "char_208_melan");
+    const melanthaCard = cards.all(initial, player(initial)).find(card => card.unitDefinition.id === "char_208_melan");
     runner.enqueue({
         type: "DEPLOY_UNIT",
         ref: cards.ref(melanthaCard),
@@ -283,9 +283,9 @@ test("projection reports elemental recovery independently of the root effect, an
     const { modify } = await import("arkbattle/core/battle/deployment/dp/index.js");
     const findTarget = state => units.all(state).find(u => u.side?.value === "ENEMY" && blockable.hasBlockable(u));
     while (runner.currentState().tick < 420 && !findTarget(runner.currentState())) runner.stepOnce();
-    let state = modify(runner.currentState(), 99);
-    const melanthaCard = [...cards.all(state)].find((c) => c.unitDefinition.id === "char_208_melan");
-    const mudrockCard = [...cards.all(state)].find((c) => c.unitDefinition.id === "char_311_mudrok");
+    let state = modify(runner.currentState(), player(runner.currentState()), 99);
+    const melanthaCard = [...cards.all(state, player(state))].find((c) => c.unitDefinition.id === "char_208_melan");
+    const mudrockCard = [...cards.all(state, player(state))].find((c) => c.unitDefinition.id === "char_311_mudrok");
     assert.ok(melanthaCard && mudrockCard);
 
     state = cards.deploy(state, {
@@ -380,12 +380,13 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     const scenario = await createSandboxScenario(sandboxOptions);
     let state = scenario.createInitialState();
     const attribute = (value) => ({ default: value, min: 0, max: null });
+    const { setOwnership } = await import("arkbattle/core/unit/capability/classification/index.js");
     const spawn = (id, definition) => {
         const initialized = units.initialize(state, {
-            definition: { id, hooks: Hooks.empty(), side: { value: "ALLY" }, ...definition },
+            definition: { id, hooks: Hooks.empty(), ownership: {}, side: { value: "ALLY" }, ...definition },
             position: [0, 0], hooks: Hooks.empty(), initial: {},
         });
-        state = units.add(initialized.state, initialized.value);
+        state = units.add(initialized.state, setOwnership(initialized.value, player(state)));
         return units.ref(initialized.value);
     };
     const skillDefinition = (id, duration, options = {}) => ({
@@ -536,9 +537,10 @@ test("projection classifies effects by definition ID, merges shield presence, an
         ...sandboxOptions,
         squad: ["char_311_mudrok", "char_484_robrta"],
     });
-    let state = modify(scenario.createInitialState(), 99);
+    let state = scenario.createInitialState();
+    state = modify(state, player(state), 99);
     const deploy = (id, tilePosition) => {
-        const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+        const card = cards.all(state, player(state)).find((entry) => entry.unitDefinition.id === id);
         assert.ok(card);
         const result = deployUnit(state, {
             card: cards.ref(card), tilePosition, direction: "RIGHT", quote: null,
@@ -641,7 +643,7 @@ test("a shooting platform changes combat placement without rendering a second hi
     assert.equal(ground.elevation, "LOWLAND");
     assert.equal(ground.placement, "RANGED");
 
-    const available = [...cards.all(battle)];
+    const available = [...cards.all(battle, player(battle))];
     const melee = available.find((card) => card.unitDefinition.id === "char_208_melan");
     const ranged = available.find((card) => card.unitDefinition.id === "char_258_podego");
     const permitsPlatform = (card) => cards.positions(battle, cards.ref(card))
@@ -744,6 +746,9 @@ test("allied support starts on the player's side without entering the wave or it
         .units.find(unit => unit.definitionId === allyId);
     assert.equal(enemies.has(allyId), false);
     assert.equal(support(state).side, "ALLY");
+    const { all } = await import("arkbattle/core/unit/index.js");
+    const ally = all(state).find(unit => unit.definition.id === allyId);
+    assert.equal(ally.ownership.deployment, player(state));
     for (let i = 0; i < 240; i++) state = step(state, []);
     assert.equal(support(state), undefined);
     assert.equal(state.statistics.killed, 0);
@@ -761,18 +766,23 @@ test("the sandbox accepts a single selected operator and more than twelve withou
 });
 
 test("a selected module contributes its roster effect after terrain without modifying the preset", async () => {
-    const { forHost } = await import("arkbattle/core/effect/index.js");
+    const { all, forHost } = await import("arkbattle/core/effect/index.js");
     const { catalog } = await loadSandbox("operators.ts");
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
     const original = catalog.find(item => item.id === "char_180_amgoat").initial;
     async function initialEffects(entry) {
         const scenario = await createSandboxScenario({ ...sandboxOptions, mapId: "m04", squad: [entry] });
-        return forHost(scenario.createInitialState(), null).map(effect => effect.definition.id).toArray();
+        const state = scenario.createInitialState();
+        const ids = effects => effects.map(effect => effect.definition.id).toArray();
+        assert.deepEqual(ids(forHost(state, null)), ["terrain/infection/controller"]);
+        const roster = ids(forHost(state, player(state)));
+        assert.deepEqual(ids(all(state).filter(effect => effect.ref.host === null || effect.ref.host === player(state))), ["terrain/infection/controller", ...roster]);
+        return roster;
     }
     assert.deepEqual(await initialEffects({
         ...original, module: { id: "uniequip_002_amgoat", level: 3 },
-    }), ["terrain/infection/controller", "eyjafjalla/flame-breath"]);
-    assert.deepEqual(await initialEffects(original), ["terrain/infection/controller"]);
+    }), ["eyjafjalla/flame-breath"]);
+    assert.deepEqual(await initialEffects(original), []);
 });
 
 test("SandboxController scans legal positions only for the dragged card at each tick", async () => {
@@ -791,7 +801,7 @@ test("SandboxController scans legal positions only for the dragged card at each 
             [firstTile, secondTile] = deploymentTiles(state, draggedId);
             assert.ok(secondTile);
             for (const id of [draggedId, otherId]) {
-                const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+                const card = cards.all(state, player(state)).find((entry) => entry.unitDefinition.id === id);
                 assert.ok(card);
                 state = cards.setDeploymentRestriction(state, cards.ref(card), {
                     id: "test/drag-legal-tiles",
@@ -889,8 +899,8 @@ test("hand drag follows the live deployment even while cooling down and unafford
             let state = scenario.createInitialState();
             [tile, invalidTile] = deploymentTiles(state, id);
             assert.ok(invalidTile);
-            state = dp.modify(state, -99);
-            const card = cards.all(state).find((entry) => entry.unitDefinition.id === id);
+            state = dp.modify(state, player(state), -99);
+            const card = cards.all(state, player(state)).find((entry) => entry.unitDefinition.id === id);
             state = deck.replace(state, cards.supply.setCooldown(card, 60));
             return cards.setDeploymentContribution(state, cards.ref(card), "test/picker", 1, {
                 canDeploy(battle, { tilePosition: [x, y], direction }) {
@@ -1007,7 +1017,10 @@ test("SandboxController previews the card's base range and projects the selected
     const mudrockScenario = await createSandboxScenario({ ...sandboxOptions, squad: ["char_311_mudrok"] });
     const mudrockController = new SandboxController({
         ...mudrockScenario,
-        createInitialState: () => modify(mudrockScenario.createInitialState(), 99),
+        createInitialState() {
+            const state = mudrockScenario.createInitialState();
+            return modify(state, player(state), 99);
+        },
     }, () => {});
     const mudrockTile = deploymentTiles(mudrockController.currentState(), "char_311_mudrok")[0];
     const mudrockCard = mudrockController.readUiSnapshot().deck.find(entry => entry.unitDefId === "char_311_mudrok");
@@ -1071,9 +1084,9 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
             );
             assert.ok(device);
             deviceId = device.definition.id;
-            const initialized = cards.initialize(state, {
+            const initialized = cards.initialize(state, player(state), {
                 definition: createCard({ cost: 0, redeployTime: 0, placement: "MELEE" }),
-                unitDefinition: device.definition,
+                unitDefinition: { ...device.definition, ownership: {} },
             });
             return cards.add(initialized.state, initialized.value);
         },

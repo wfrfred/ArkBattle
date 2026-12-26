@@ -1,4 +1,5 @@
 // Contract: [Amiya](../../../../../../../docs/content/operators/caster/core-caster/amiya.md#关键机制与依据).
+import { account } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolve } from "../../../../../dist/content/operators/caster/core-caster/amiya/parameters.js";
@@ -70,6 +71,6 @@ test("Chimera increases HP, deals true damage and retreats with refund and redep
     near(event.amount, host.attack * 3.3);
     const ended = skills.finish(hit, skills.ref(host.ref.get(hit).skill.activation));
     assert.equal(host.ref.get(ended), undefined);
-    assert.equal(ended.deployment.dp.balance, hit.deployment.dp.balance + 10);
+    assert.equal(account(ended).dp.balance, account(hit).dp.balance + 10);
     assert.ok(host.card.get(ended).supply.cooldown > 0);
 });

@@ -1,4 +1,5 @@
 import type { State } from "../../../../../../core/battle/index.js";
+import type { Deployment } from "../../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import { get } from "../../../../../../core/battlefield/map/map.js";
@@ -9,13 +10,18 @@ import type { Definition } from "../../../../../../core/unit/capability/skill/in
 import { remove, type Unit } from "../../../../../../core/unit/index.js";
 import { targetable, vitality } from "../../../../../common/capabilities.js";
 import { normal } from "../../../../../terrain/condition.js";
-import { ownerOf, requireActiveOwner, type Owner } from "../../../../common/summon-owner.js";
+import {
+    ownerDeployment,
+    ownerOf,
+    requireActiveOwner,
+    type Owner,
+} from "../../../../common/summon-owner.js";
 import { sanctuary, type Host } from "../aura.js";
 import { tokenId, type Nightlight } from "../parameters.js";
 
-function find(battle: State, owner: Owner) {
+function find(battle: State, deployment: Ref<Deployment>, owner: Owner) {
     return cards
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition: d }) =>
                 d.id === tokenId && "nightlightOwner" in d && d.nightlightOwner === owner.reference,
@@ -40,6 +46,7 @@ function create(owner: Owner, p: Nightlight) {
     return {
         id: tokenId,
         nightlightOwner: owner.reference,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },
@@ -57,12 +64,17 @@ function create(owner: Owner, p: Nightlight) {
 
 export function issue(battle: State, host: Ref<Unit>, p: Nightlight) {
     const owner = ownerOf(battle, host);
-    const existing = find(battle, owner);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const existing = find(battle, deployment, owner);
     if (existing) {
         return replace(battle, cards.supply.recharge(existing, 1));
     }
 
-    const initialized = cards.initialize(battle, {
+    const initialized = cards.initialize(battle, deployment, {
         unitDefinition: create(owner, p),
         definition: {
             policy: "UNIQUE",
@@ -96,7 +108,13 @@ export function issue(battle: State, host: Ref<Unit>, p: Nightlight) {
 }
 
 export function recall(battle: State, host: Ref<Unit>) {
-    const card = find(battle, ownerOf(battle, host));
+    const owner = ownerOf(battle, host);
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return battle;
+    }
+
+    const card = find(battle, deployment, owner);
     if (!card) {
         return battle;
     }

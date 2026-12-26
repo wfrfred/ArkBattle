@@ -1,4 +1,3 @@
-import { dp } from "../../../../../core/battle/deployment/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import * as timer from "../../../../../core/common/timer.js";
@@ -15,6 +14,7 @@ import { all, ref } from "../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { hatred } from "../../../../common/targeting.js";
+import { recoverDp } from "../../dp.js";
 import { strike } from "./counter.js";
 import type { Parameters } from "./parameters.js";
 import type { Flametail } from "./unit.js";
@@ -204,7 +204,7 @@ export function createS2(skill: Skill, normal: string) {
                     return battle;
                 }
 
-                battle = dp.modify(battle, skill.dp);
+                battle = recoverDp(battle, host, skill.dp);
 
                 return effects.install(battle, host, aura, {
                     source: host,

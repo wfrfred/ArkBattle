@@ -24,7 +24,7 @@ import { resolveRecoverySpeed } from "../../../../../dist/core/unit/capability/v
 import { update } from "../../../../../dist/core/unit/index.js";
 import { actionCapability } from "../../../../helpers/actions.js";
 import { attribute } from "../../../../helpers/attribute.js";
-import { battle, emptyDeployment } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { effectInitial } from "../../../../helpers/effect.js";
 import { advanceTo, advanceUntil, chargeAndRequest, deployOperator, near, placeOperator, target } from "../../../../helpers/scenario.js";
 import { definition } from "../../../../helpers/skill.js";
@@ -83,7 +83,7 @@ test("GUA-Y grants Blemishine SP only for a targetable fellow Kazimierz deployme
             { definition: gravel.createCard(g), unitDefinition: knight },
         ],
     });
-    const [first, second, third] = cards.all(state);
+    const [first, second, third] = cards.all(state, player(state));
     const host = deployUnit(state, { card: first.ref, tilePosition: [1,1], direction: "RIGHT", quote: null });
     assert.equal(sp(host.state, host.value), 0);
     const denied = deployUnit(host.state, { card: second.ref, tilePosition: [5,1], direction: "RIGHT", quote: null });

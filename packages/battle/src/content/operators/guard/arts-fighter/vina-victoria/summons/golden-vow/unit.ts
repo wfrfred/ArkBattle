@@ -47,6 +47,7 @@ export function create({ attributes, range, fragile, trembleScale }: Vow) {
 
     return {
         id: tokenId,
+        ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },

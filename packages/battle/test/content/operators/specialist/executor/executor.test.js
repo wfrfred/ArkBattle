@@ -8,13 +8,13 @@ import * as cards from "../../../../../dist/core/battle/deployment/deck/card/ind
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import * as deployment from "../../../../../dist/core/battle/deployment/index.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { battle } from "../../../../helpers/battle.js";
+import { battle, account, player } from "../../../../helpers/battle.js";
 
 const profile = { elite: 2, level: 70, potential: 1, trust: 100, skillIndex: 0, skillLevel: 10, module: null };
 const moduleX = { id: "uniequip_002_gravel", level: 3 };
 
 function findCard(state, id) {
-    const card = cards.all(state).find(card => card.unitDefinition.id === id);
+    const card = cards.all(state, player(state)).find(card => card.unitDefinition.id === id);
     assert.ok(card);
     return cards.ref(card);
 }
@@ -36,8 +36,8 @@ test("EXE-X refunds eighty percent of the actual deployment cost", () => {
     }
     const placed = deploy(state, gravel, [0, 0]);
     const paid = placed.value.get(placed.state).deployable.cost;
-    const before = placed.state.deployment.dp.balance;
+    const before = account(placed.state).dp.balance;
     state = deployment.retreat(placed.state, placed.value);
-    assert.equal(state.deployment.dp.balance - before, Math.floor(paid * 0.8));
+    assert.equal(account(state).dp.balance - before, Math.floor(paid * 0.8));
     assert.ok(Math.floor(paid * 0.8) > config.attributes.cost);
 });

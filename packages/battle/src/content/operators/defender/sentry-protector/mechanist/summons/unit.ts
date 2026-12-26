@@ -31,6 +31,7 @@ import { forceRetreat } from "../../../../common/forced-retreat.js";
 import { createMeleeAttack } from "../../../../common/attack.js";
 import {
     activeOwner,
+    ownerDeployment,
     ownerOf,
     requireActiveOwner,
     type Owner,
@@ -46,8 +47,13 @@ export type Source = Shooter & SkillCapability;
 type Entry = (battle: BattleState, source: Ref<Source>, token: Ref<Unit & Vitality>) => BattleState;
 
 function tokenCard(battle: BattleState, owner: Owner) {
+    const deployment = ownerDeployment(battle, owner);
+    if (deployment === null) {
+        return undefined;
+    }
+
     return card
-        .all(battle)
+        .all(battle, deployment)
         .find(
             ({ unitDefinition }) =>
                 unitDefinition.id === tokenId &&
@@ -151,6 +157,7 @@ function createToken(owner: Owner, token: Token, onManual?: Entry) {
         mechanistOwner: owner.reference,
         hooks,
         side: { value: "ALLY" },
+        ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: token.groupTags, filters: [] },
         layer: { type: "GROUND" },
@@ -221,8 +228,9 @@ export function talents({ token, shield }: Parameters, onManual?: Entry) {
         priority: 0,
         invoke(battle, self) {
             const owner = ownerOf(battle, ref(self));
-            if (!tokenCard(battle, owner)) {
-                const created = card.initialize(battle, {
+            const deployment = ownerDeployment(battle, owner);
+            if (deployment !== null && !tokenCard(battle, owner)) {
+                const created = card.initialize(battle, deployment, {
                     definition: supply(owner, token),
                     unitDefinition: createToken(owner, token, onManual),
                 });

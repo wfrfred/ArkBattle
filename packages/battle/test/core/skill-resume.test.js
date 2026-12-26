@@ -12,7 +12,7 @@ import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import { removing } from "../../dist/core/unit/hook.js";
 import { actionCapability } from "../helpers/actions.js";
 import { attribute, vitality } from "../helpers/attribute.js";
-import { battle } from "../helpers/battle.js";
+import { battle, player } from "../helpers/battle.js";
 import { createCardDefinition } from "../helpers/deployable.js";
 import { effectInitial } from "../helpers/effect.js";
 import { definition as skillDefinition } from "../helpers/skill.js";
@@ -49,6 +49,7 @@ function resumeScenario(operations) {
     const unitDefinition = {
         id: "operator",
         occupancy: { slot: "OCCUPANT" },
+        ownership: {},
         deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
         vitality: vitality(100),
         action: { ...actionCapability(opening), select: state => ({ state, value: [] }) },
@@ -128,7 +129,7 @@ function resumeScenario(operations) {
         definition: createCardDefinition({ initialize: state => ({ state, value: { saved: null } }) }),
         unitDefinition,
     }] });
-    const [card] = [...cards.all(initial)].map(cards.ref);
+    const [card] = [...cards.all(initial, player(initial))].map(cards.ref);
     const placed = deployUnit(initial, { card, tilePosition: [1, 1], direction: "RIGHT", quote: null });
     const original = placed.value;
     const started = step(placed.state, [{ type: "SKILL", ref: original, operation: "ACTIVATE" }]);
