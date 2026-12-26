@@ -18,6 +18,10 @@ export function acquireEquipment(
     const acquired = updatePlayer(match, player, (current) => ({
         ...current,
         inventory: store({ ...current.inventory, nextEquipmentId: id + 1 }, { id, definition }),
+        roundStats: {
+            ...current.roundStats,
+            chessGained: current.roundStats.chessGained + 1,
+        },
     }));
     return refill(mergeEquipment(acquired, player, id), player);
 }

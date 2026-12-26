@@ -103,6 +103,7 @@ test("a purchase rechecks the quoted slot and only delivers that copy", () => {
     assert.equal(roundStats.spent, 3);
     assert.equal(roundStats.purchases, 2);
     assert.equal(roundStats.acquired, 1);
+    assert.equal(roundStats.chessGained, 2);
     assert.equal(free.players[1], match.players[1]);
 });
 
