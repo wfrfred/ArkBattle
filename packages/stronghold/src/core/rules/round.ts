@@ -1,5 +1,6 @@
 import type { BattleSettledContext } from "../battle/index.js";
 import { activeCovenants } from "../covenant/index.js";
+import { activePlayerEffects } from "../effects.js";
 import type { Equipment, EquipmentContext } from "../equipment/index.js";
 import { collectGarrisons } from "../garrison.js";
 import { dispatch, invokeAll, type Invocation } from "../hook.js";
@@ -74,10 +75,10 @@ function preparationCandidates(
         ...collectGarrisons(match, context, (definition) => definition.hooks?.[timing]),
     );
     candidates.push(...equipmentCandidates(match, player, timing));
-    for (const { id, definition } of self.effects) {
+    for (const { id, definition } of activePlayerEffects(match, player)) {
         for (const hook of definition.hooks?.[timing] ?? []) {
             candidates.push((state) => {
-                const effect = state.players[player]!.effects.find((entry) => entry.id === id);
+                const effect = activePlayerEffects(state, player).find((entry) => entry.id === id);
                 return effect ? dispatch(state, [hook], { player, effect }) : state;
             });
         }
@@ -116,10 +117,12 @@ export function notifyBattleSettled(
         candidates.push(
             ...collectGarrisons(match, context, (definition) => definition.hooks?.battleSettled),
         );
-        for (const { id, definition } of self.effects) {
+        for (const { id, definition } of activePlayerEffects(match, player)) {
             for (const hook of definition.hooks?.battleSettled ?? []) {
                 candidates.push((state) => {
-                    const effect = state.players[player]!.effects.find((entry) => entry.id === id);
+                    const effect = activePlayerEffects(state, player).find(
+                        (entry) => entry.id === id,
+                    );
                     return effect ? dispatch(state, [hook], { ...context, effect }) : state;
                 });
             }

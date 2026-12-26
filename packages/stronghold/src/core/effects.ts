@@ -1,4 +1,6 @@
-import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
+import { create, type Query } from "arkbattle/core/common/query.js";
+import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { BattleSettledContext } from "./battle/index.js";
 import type { ChessId } from "./chess/chess.js";
 import type { Covenant } from "./covenant/index.js";
@@ -107,15 +109,31 @@ export function installPlayerEffect(
     player: PlayerIndex,
     input: EffectInput,
 ): MatchState {
+    const { definition, source, target } = input;
+    assertFiniteNumber(input.amount, "effect amount");
+    if (source && (!Number.isSafeInteger(source.player) || !match.players[source.player])) {
+        throw new RangeError("unknown effect source player");
+    }
+    if (target.type === "TILE") {
+        const { tile } = target;
+        const { board } = match.definition;
+        if (
+            !Tile.is(tile) ||
+            tile[0] < 0 ||
+            tile[1] < 0 ||
+            (board && (tile[0] >= board.columns || tile[1] >= board.rows))
+        ) {
+            throw new RangeError("invalid effect tile");
+        }
+    }
     const self = match.players[player];
     if (
         !self ||
         self.eliminatedRound !== null ||
-        (input.target.type === "CHESS" && !self.inventory.chess.has(input.target.chess))
+        (target.type === "CHESS" && !self.inventory.chess.has(target.chess))
     ) {
         return match;
     }
-    const { definition, source } = input;
     if (input.lifetime === "NEXT_BATTLE" && !definition.battle) {
         throw new RangeError("a next battle effect must declare its battle scope");
     }
@@ -149,6 +167,15 @@ export function removePlayerEffect(
         const effects = self.effects.filter((effect) => effect.id !== id);
         return effects.length === self.effects.length ? self : { ...self, effects };
     });
+}
+
+export function activePlayerEffects(match: MatchState, player: PlayerIndex): Query<PlayerEffect> {
+    const { effects, inventory } = match.players[player]!;
+    return create(() => effects.values()).filter(
+        ({ target }) =>
+            target.type !== "CHESS" ||
+            (inventory.chess.has(target.chess) && !inventory.pending.includes(target.chess)),
+    );
 }
 
 export function targetEffects(
@@ -200,23 +227,19 @@ export interface BattleGrant {
 export function battleGrants(match: MatchState, player: PlayerIndex): readonly BattleGrant[] {
     const self = match.players[player]!;
     const grants: BattleGrant[] = [];
-    for (const effect of self.effects) {
+    for (const effect of activePlayerEffects(match, player)) {
         const { definition, target } = effect;
         if (!definition.battle) {
             continue;
         }
-        if (target.type === "CHESS") {
-            if (self.inventory.pending.includes(target.chess)) {
-                continue;
-            }
-            if (
-                definition.battle === "DEPLOYED" &&
-                !self.formation.placements.some(
-                    ({ entry }) => entry.type === "OPERATOR" && entry.chess === target.chess,
-                )
-            ) {
-                continue;
-            }
+        if (
+            target.type === "CHESS" &&
+            definition.battle === "DEPLOYED" &&
+            !self.formation.placements.some(
+                ({ entry }) => entry.type === "OPERATOR" && entry.chess === target.chess,
+            )
+        ) {
+            continue;
         }
         grants.push({
             id: effect.id,

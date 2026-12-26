@@ -1,3 +1,4 @@
+import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import type { BattleSettledContext } from "./battle/index.js";
 import type { ChessId } from "./chess/chess.js";
 import type { SoldContext } from "./chess/sale.js";
@@ -64,14 +65,24 @@ function current(
     match: MatchState,
     player: PlayerIndex,
     source: GarrisonSource,
-): GarrisonDefinition | undefined {
+): { definition: GarrisonDefinition; progress: number } | undefined {
+    const self = match.players[player]!;
     if ("slot" in source) {
-        return match.players[player]!.inventory.chess.get(source.chess)?.definition.garrisons?.[
-            source.slot
-        ];
+        const chess = self.inventory.chess.get(source.chess);
+        const definition = chess?.definition.garrisons?.[source.slot];
+        return chess && definition
+            ? { definition, progress: chess.progress.get(source.slot) ?? 0 }
+            : undefined;
     }
-    return targetEffects(match, player, source.chess).find((effect) => effect.id === source.effect)
-        ?.definition.garrison;
+    const effect = self.effects.find(({ id }) => id === source.effect);
+    if (
+        effect?.target.type !== "CHESS" ||
+        effect.target.chess !== source.chess ||
+        !effect.definition.garrison
+    ) {
+        return undefined;
+    }
+    return { definition: effect.definition.garrison, progress: effect.progress };
 }
 
 function eligible(match: MatchState, player: PlayerIndex, binding: GarrisonBinding): boolean {
@@ -113,7 +124,7 @@ export function collectGarrisons<C extends { readonly player: PlayerIndex }>(
                     entries,
                     { ...context, source, path: [{ player, source }], retriggered: false },
                     (next) =>
-                        current(next, player, source) === binding.definition &&
+                        current(next, player, source)?.definition === binding.definition &&
                         eligible(next, player, binding),
                 ),
             );
@@ -148,7 +159,7 @@ function collectTarget(
                     state,
                     hooks,
                     { player, source, path: [...path, { player, source }], retriggered },
-                    (next) => current(next, player, source) === definition,
+                    (next) => current(next, player, source)?.definition === definition,
                 ),
             );
         }
@@ -201,12 +212,7 @@ export function garrisonProgress(
     match: MatchState,
     { player, source }: Pick<GarrisonContext, "player" | "source">,
 ): number {
-    const self = match.players[player]!;
-    return (
-        ("slot" in source
-            ? self.inventory.chess.get(source.chess)?.progress.get(source.slot)
-            : self.effects.find((effect) => effect.id === source.effect)?.progress) ?? 0
-    );
+    return current(match, player, source)?.progress ?? 0;
 }
 
 export function setGarrisonProgress(
@@ -214,7 +220,9 @@ export function setGarrisonProgress(
     { player, source }: Pick<GarrisonContext, "player" | "source">,
     value: number,
 ): MatchState {
-    if (!current(match, player, source)) {
+    assertFiniteNumber(value, "garrison progress");
+    const binding = current(match, player, source);
+    if (!binding || binding.progress === value) {
         return match;
     }
     return updatePlayer(match, player, (self) => {

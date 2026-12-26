@@ -1,4 +1,5 @@
 import { activeCovenants } from "../covenant/index.js";
+import { activePlayerEffects } from "../effects.js";
 import { collectGarrisons } from "../garrison.js";
 import { dispatch, invokeAll } from "../hook.js";
 import type { MatchState } from "../match.js";
@@ -29,7 +30,7 @@ export function purchaseAdjustments(
         }
     }
     const values = adjustments.map((resolve) => resolve(match, context));
-    for (const effect of self.effects) {
+    for (const effect of activePlayerEffects(match, context.player)) {
         for (const resolve of effect.definition.contributions?.purchasePrice ?? []) {
             values.push(resolve(match, { ...context, effect }));
         }
@@ -49,7 +50,7 @@ export function refreshRequirements(
         ),
     ];
     const requirements = contributions.flatMap((resolve) => resolve(match, context));
-    for (const effect of self.effects) {
+    for (const effect of activePlayerEffects(match, context.player)) {
         for (const resolve of effect.definition.contributions?.refresh ?? []) {
             requirements.push(...resolve(match, { ...context, effect }));
         }
