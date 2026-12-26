@@ -41,6 +41,9 @@ export function grantRefreshes(
     kind: "FREE" | "SPECIAL" = "FREE",
 ): MatchState {
     assertNonnegativeSafeInteger(count, "refresh count");
+    if (count === 0) {
+        return match;
+    }
     const key = kind === "SPECIAL" ? "specialRefreshes" : "freeRefreshes";
     return updatePlayer(match, player, (self) => ({
         ...self,

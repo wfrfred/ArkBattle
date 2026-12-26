@@ -1,4 +1,8 @@
-import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import {
+    assert,
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "arkbattle/core/common/assert.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import { initialCommand } from "./command.js";
 import type { SharedSelection } from "./decision.js";
@@ -33,7 +37,7 @@ function createPlayerState(
     initial: InitialPlayer,
     rngState: Seed,
 ): PlayerState {
-    assertNonnegativeSafeInteger(initial.lifePoints, "initial life points");
+    assertPositiveSafeInteger(initial.lifePoints, "initial life points");
     assertNonnegativeSafeInteger(initial.funds, "initial funds");
     return {
         roster: initial.roster,
@@ -73,6 +77,13 @@ export function createMatchState(input: MatchInput): MatchState {
         throw new RangeError("a match requires a first round and at least one player");
     }
     assertNonnegativeSafeInteger(definition.equipmentSlots, "equipment slots");
+    if (definition.board) {
+        assertPositiveSafeInteger(definition.board.rows, "board rows");
+        assertPositiveSafeInteger(definition.board.columns, "board columns");
+    }
+    for (const round of definition.rounds) {
+        assertNonnegativeSafeInteger(round.income ?? 0, "round income");
+    }
     assert(definition.versions, "missing rule and battle versions", RangeError);
     if (
         ![definition.matchId, definition.versions.rules, definition.versions.battle].every(

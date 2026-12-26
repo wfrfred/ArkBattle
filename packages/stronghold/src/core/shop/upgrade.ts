@@ -34,11 +34,14 @@ export function discountUpgrade(
         ) {
             return self;
         }
+        const upgradePrice = Math.max(0, shop.upgradePrice - amount);
+        if (upgradePrice === shop.upgradePrice && oncePerLevel === undefined) {
+            return self;
+        }
         const upgradeDiscounts = new Set(shop.upgradeDiscounts);
         if (oncePerLevel !== undefined) {
             upgradeDiscounts.add(oncePerLevel);
         }
-        const upgradePrice = Math.max(0, shop.upgradePrice - amount);
         return { ...self, shop: { ...shop, upgradePrice, upgradeDiscounts } };
     });
 }

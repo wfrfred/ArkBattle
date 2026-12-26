@@ -1,3 +1,4 @@
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -30,24 +31,21 @@ export function grantLayers(
     amount: number,
     options: LayerGrantOptions = {},
 ): MatchState {
+    assertNonnegativeSafeInteger(amount, "layer grant");
     const self = match.players[player];
     if (
         self?.eliminatedRound !== null ||
         match.phase.type === "FINISHED" ||
         match.phase.type === "BATTLE" ||
-        !Number.isSafeInteger(amount) ||
-        amount <= 0
+        amount === 0
     ) {
         return match;
     }
     const { budget, kind = "permanent" } = options;
     if (budget) {
         const remaining = budget.remaining(match, player);
-        if (
-            !Number.isSafeInteger(remaining) ||
-            remaining <= 0 ||
-            (!budget.partial && remaining < amount)
-        ) {
+        assertNonnegativeSafeInteger(remaining, "remaining layer budget");
+        if (remaining === 0 || (!budget.partial && remaining < amount)) {
             return match;
         }
         amount = Math.min(amount, remaining);
@@ -102,14 +100,13 @@ export function restoreCovenant(
     id: Covenant,
     state: CovenantState,
 ): MatchState {
+    assertNonnegativeSafeInteger(state.permanent, "permanent layers");
+    assertNonnegativeSafeInteger(state.temporary, "temporary layers");
+    if (state.permanent > layerLimit || state.temporary > layerLimit) {
+        throw new RangeError("covenant balance exceeds the layer limit");
+    }
     const self = match.players[player];
-    if (
-        !self ||
-        !match.definition.covenants.has(id) ||
-        ![state.permanent, state.temporary].every(
-            (value) => Number.isSafeInteger(value) && value >= 0 && value <= layerLimit,
-        )
-    ) {
+    if (!self || !match.definition.covenants.has(id)) {
         return match;
     }
     const before = balanceOf(self.covenants, id);
@@ -134,13 +131,9 @@ export function convertTemporaryLayers(
     id: Covenant,
     amount: number,
 ): MatchState {
+    assertNonnegativeSafeInteger(amount, "layer conversion");
     const state = match.players[player]?.covenants.get(id);
-    if (
-        !state ||
-        !Number.isSafeInteger(amount) ||
-        amount <= 0 ||
-        !match.definition.covenants.has(id)
-    ) {
+    if (!state || !match.definition.covenants.has(id)) {
         return match;
     }
     const converted = Math.min(amount, state.temporary, layerLimit - state.permanent);

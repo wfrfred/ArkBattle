@@ -1,3 +1,4 @@
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { releaseTargets } from "../effects.js";
 import type { Equipment } from "../equipment/equipment.js";
 import { restoreEquipment } from "../equipment/merge.js";
@@ -8,6 +9,8 @@ import type { PlayerIndex, PlayerState } from "../player.js";
 import type { Chess, ChessDefinition, ChessId } from "./chess.js";
 
 export function createChess(state: PlayerState, definition: ChessDefinition): Chess {
+    assertNonnegativeSafeInteger(definition.equipmentSlots, "equipment slots");
+    assertNonnegativeSafeInteger(definition.sellPrice, "sell price");
     return {
         id: state.inventory.nextChessId as ChessId,
         definition,
@@ -102,8 +105,9 @@ export function setSellPrice(
     id: ChessId,
     price: number,
 ): MatchState {
+    assertNonnegativeSafeInteger(price, "sell price");
     const item = match.players[player]?.inventory.chess.get(id);
-    if (!item || item.sellPrice === price || !Number.isSafeInteger(price) || price < 0) {
+    if (!item || item.sellPrice === price) {
         return match;
     }
     return updatePlayer(match, player, (state) => ({

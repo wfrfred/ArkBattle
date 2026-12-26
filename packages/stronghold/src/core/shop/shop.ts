@@ -1,4 +1,7 @@
-import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import {
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+} from "arkbattle/core/common/assert.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
@@ -95,8 +98,21 @@ export function slotTypes(definition: ShopDefinition, level: number): Product["t
 }
 
 export function initializeShop(input: InitialShop): ShopState {
+    assertPositiveSafeInteger(input.level, "shop level");
+    if (input.upgradePrice !== null) {
+        assertNonnegativeSafeInteger(input.upgradePrice, "upgrade price");
+    }
+    assertNonnegativeSafeInteger(input.refreshPrice, "refresh price");
+    assertNonnegativeSafeInteger(input.freeRefreshes, "free refreshes");
+    assertNonnegativeSafeInteger(input.specialRefreshes, "special refreshes");
     let nextOfferId = 0;
-    const slots = input.slots.map((offer) => offer && { ...offer, id: nextOfferId++ as OfferId });
+    const slots = input.slots.map((offer) => {
+        if (offer === null) {
+            return null;
+        }
+        assertNonnegativeSafeInteger(offer.price, "offer price");
+        return { ...offer, id: nextOfferId++ as OfferId };
+    });
     return { ...input, slots, nextOfferId, benefits: new Map(), upgradeDiscounts: new Set() };
 }
 
@@ -123,6 +139,9 @@ export function grantShopBenefit(
     count = 1,
 ): MatchState {
     assertNonnegativeSafeInteger(count, "benefit count");
+    if (count === 0) {
+        return match;
+    }
     return updatePlayer(match, player, (self) => {
         const benefits = new Map(self.shop.benefits);
         benefits.set(benefit, (benefits.get(benefit) ?? 0) + count);
@@ -194,6 +213,9 @@ export function replaceOffer(
     const slot = shop.slots.findIndex((offer) => offer?.id === offerId);
     if (slot < 0 || (replacement && shop.slots[slot]!.product.type !== replacement.product.type)) {
         return match;
+    }
+    if (replacement) {
+        assertNonnegativeSafeInteger(replacement.price, "offer price");
     }
     const slots = shop.slots.slice();
     let nextOfferId = shop.nextOfferId;

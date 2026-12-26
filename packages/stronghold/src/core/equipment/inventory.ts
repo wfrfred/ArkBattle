@@ -1,3 +1,4 @@
+import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import type { ChessId, InventoryState } from "../chess/chess.js";
 import { type MatchState, updatePlayer } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -53,6 +54,7 @@ export function setEquipmentProgress(
     context: EquipmentContext,
     progress: number,
 ): MatchState {
+    assertFiniteNumber(progress, "equipment progress");
     const source = locateEquipment(match, context);
     if (!source || (source.item.progress ?? 0) === progress) {
         return match;
