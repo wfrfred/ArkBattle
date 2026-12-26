@@ -770,6 +770,19 @@ test("the sandbox accepts a single selected operator and more than twelve withou
     assert.deepEqual(single.plan.squad.map(entry => entry.id), ["char_1037_amiya3"]);
 });
 
+test("roster editing keeps skill and module choices within progression limits", async () => {
+    const { catalog } = await loadSandbox("operators.ts");
+    const { adjust } = await loadSandbox("roster-options.ts");
+    const mudrock = catalog.find(item => item.id === "char_311_mudrok");
+    const preset = {
+        ...mudrock.initial, skillIndex: 1, skillLevel: 10,
+        module: { id: "uniequip_002_mudrok", level: 3 },
+    };
+    const recruit = adjust(mudrock, { ...preset, elite: 0, level: 50 }).selection;
+    assert.deepEqual([recruit.skillIndex, recruit.skillLevel, recruit.module], [0, 4, null]);
+    assert.equal(adjust(mudrock, { ...preset, trust: 0 }).selection.module.level, 1);
+});
+
 test("a selected module contributes its roster effect after terrain without modifying the preset", async () => {
     const { all, forHost } = await import("arkbattle/core/effect/index.js");
     const { catalog } = await loadSandbox("operators.ts");

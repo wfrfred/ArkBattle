@@ -12,12 +12,7 @@ import { parseBlackboard, type Blackboard } from "../../../../data/blackboard.js
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
 import { parseRange } from "../../../../data/range.js";
 import type { Tables } from "../../../../data/tables.js";
-import {
-    parseUnlock,
-    isUnlocked,
-    type Configuration,
-    type SkillSelection,
-} from "./configuration.js";
+import type { SkillSelection } from "./configuration.js";
 
 export interface SkillSpData {
     readonly spType: unknown;
@@ -165,7 +160,7 @@ export function parseSkillLevel(selected: JsonObject, ranges: Tables["ranges"]):
 export function selectSkill(
     character: JsonObject,
     tables: Pick<Tables, "skills" | "ranges">,
-    configuration: Pick<Configuration, "elite" | "level"> & SkillSelection,
+    configuration: SkillSelection,
 ): SelectedSkill {
     const { skillIndex, skillLevel } = configuration;
     assertNonnegativeSafeInteger(skillIndex, "operator skill index");
@@ -177,32 +172,15 @@ export function selectSkill(
     }
 
     const slot = record(selected, "selected operator skill");
-    if (!isUnlocked(parseUnlock(slot.unlockCond), configuration)) {
-        throw new RangeError("selected operator skill is locked");
-    }
-
     const id = nonemptyString(slot.skillId, "selected skill identity");
     const source = record(tables.skills[id], "skill record");
     if (source.skillId !== id) {
         throw new TypeError("selected skill record does not match the operator skill");
     }
 
-    const common = denseArray(character.allSkillLvlup, "common skill upgrades");
-    const mastery = denseArray(slot.levelUpCostCond, "skill mastery upgrades");
-    const upgrades = [...common, ...mastery];
-    const index = skillLevel - 1;
-    const selectedLevel = denseArray(source.levels, "skill levels")[index];
-    if (index > upgrades.length || selectedLevel === undefined) {
-        throw new RangeError("selected skill level exceeds its available upgrades");
-    }
-    if (
-        upgrades.slice(0, index).some((value) => {
-            const condition = parseUnlock(record(value, "skill upgrade").unlockCond);
-
-            return !isUnlocked(condition, configuration);
-        })
-    ) {
-        throw new RangeError("selected skill level requires a higher elite phase or level");
+    const selectedLevel = denseArray(source.levels, "skill levels")[skillLevel - 1];
+    if (selectedLevel === undefined) {
+        throw new RangeError("unknown skill level");
     }
 
     return {

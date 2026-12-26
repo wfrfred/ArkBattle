@@ -39,7 +39,7 @@ export function resolveStandard(
     }
 
     const trust = selectTrust(tables.favor, configuration.trust);
-    const module = selectModule(operatorId, tables, configuration, trust);
+    const module = selectModule(operatorId, tables, configuration);
 
     return {
         attributes: resolveAttributes(character, configuration, trust, module?.attributes ?? null),

@@ -27,7 +27,7 @@ const base = { module: null, elite: 2, level: 90, potential: 1, skillIndex: 1, s
 function select(id = mudrock, configuration = base, source = tables) {
     const character = record(source.characters[id], "operator character record");
     const trustFrame = selectTrust(source.favor, configuration.trust);
-    const stage = selectModule(id, source, configuration, trustFrame);
+    const stage = selectModule(id, source, configuration);
 
     return {
         attributes: resolveAttributes(character, configuration, trustFrame, stage?.attributes ?? null),
@@ -125,9 +125,6 @@ test("UI potential maps to cumulative raw ranks and selects the unlocked talent 
 });
 
 test("trust rounds its increment separately and saturates at 100 percent", () => {
-    assert.deepEqual(selectTrust(tables.favor, 49), {
-        battlePhase: 24, favorPoint: 2637,
-    });
     const values = [0, 49, 100, 200].map(trust => select(mudrock, { ...base, trust }).attributes);
     assert.deepEqual(values.map(attributes => attributes.maxHp), [3928, 4168, 4428, 4428]);
     assert.equal(values[1].defense, 631);
@@ -139,12 +136,11 @@ test("trust rounds its increment separately and saturates at 100 percent", () =>
     assert.equal(interpolated.attributes.attack, 666);
 });
 
-test("selected skills enforce unlocks, mastery gates and matching data", () => {
-    assert.throws(() => select(mudrock, { ...base, elite: 0, level: 50, skillLevel: 1 }), /skill is locked/);
-    assert.throws(() => select(mudrock, { ...base, elite: 1, level: 80, skillLevel: 8 }), /higher elite/);
-    const mastery = select(mudrock, { ...base, skillLevel: 10 });
+test("battle skill selection uses the requested slot and level independently of promotion", () => {
+    const mastery = select(mudrock, { ...base, elite: 0, level: 50, skillLevel: 10 });
     assert.equal(mastery.skill.level.cost, 4);
     assert.equal(blackboard(mastery.skill.level.blackboard).atk_scale, 2.7);
+    assert.throws(() => select(mudrock, { ...base, skillLevel: 11 }), /unknown skill level/);
     const wrongSkill = {
         ...tables,
         skills: { ...tables.skills, skchr_mudrok_2: tables.skills["skcom_atk_up[1]"] },
@@ -185,7 +181,7 @@ test("same-phase talent upgrades remain separate from static attributes", () => 
     assert.equal(maximum.attributes.attack, 828);
 });
 
-test("module stages use their total attributes, trust gates and potential-aware talent replacement", () => {
+test("module stages use their total attributes and potential-aware talent replacement", () => {
     const configured = level => ({ ...base, trust: 100, potential: 6, module: { id: moduleX, level } });
     const stages = [1, 2, 3].map(level => select(mudrock, configured(level)));
     assert.deepEqual(stages.map(selected => selected.attributes.maxHp), [4673, 4753, 4828]);
@@ -195,14 +191,12 @@ test("module stages use their total attributes, trust gates and potential-aware 
     assert.equal(stages[2].talents.length, 2);
     assert.deepEqual(blackboard(stages[2].moduleTrait), { damage_scale: 0.85 });
     assert.equal(talent(select(mudrock, { ...configured(3), potential: 1 }), "1").hp_ratio, 0.23);
-    assert.throws(() => select(mudrock, { ...configured(1), level: 59 }), /module requires/);
+    const preset = { ...configured(3), level: 1, trust: 0 };
+    const unequipped = select(mudrock, { ...preset, module: null });
+    assert.equal(select(mudrock, preset).attributes.maxHp, unequipped.attributes.maxHp + 400);
     assert.throws(() => select(mudrock, configured(4)), /module level/);
-    assert.throws(() => select(mudrock, { ...configured(2), trust: 49 }), /more trust/);
-    assert.equal(selectModule(mudrock, tables, { ...configured(2), trust: 50 }, selectTrust(tables.favor, 50)).level, 2);
-    assert.throws(() => select(mudrock, { ...configured(3), trust: 99 }), /more trust/);
-    assert.throws(() => selectModule(melantha, tables, configured(1), selectTrust(tables.favor, 100)), /does not match/);
-    const moduleWithoutUnlockFavors = { elite: 2, level: 60, module: { id: "uniequip_002_acrbot", level: 3 } };
-    assert.equal(selectModule("char_618_acrbot", tables, moduleWithoutUnlockFavors, selectTrust(tables.favor, 0)).level, 3);
+    assert.throws(() => selectModule(melantha, tables, configured(1)), /does not match/);
+
     const y = select(mudrock, { ...base, trust: 100, module: { id: moduleY, level: 3 } });
     assert.deepEqual(blackboard(y.moduleTrait), { atk: 0.08, def: 0.08 });
     assert.equal(y.attributes.attack, 967);
@@ -224,7 +218,7 @@ test("Shu's actual data-only module preserves the talent identity and string ran
     const id = "char_2025_shu";
     const configuration = { ...base, trust: 100, module: { id: "uniequip_002_shu", level: 3 } };
     const character = record(source.characters[id], "operator character record");
-    const stage = selectModule(id, source, configuration, selectTrust(source.favor, configuration.trust));
+    const stage = selectModule(id, source, configuration);
     const talents = resolveTalents(character, configuration, stage, "OPERATOR");
     assert.deepEqual(talents.map(talent => talent.key), ["1", "2"]);
     assert.deepEqual(talents[0].blackboard.find(entry => entry.key === "born_range_id"), {
@@ -255,23 +249,6 @@ function withSkillLevel(source, id, configuration, change, skillLevel = configur
         },
     };
 }
-
-test("real rarity boundaries accept unpromoted operators and enforce level and module unlocks", () => {
-    const source = tables;
-    for (const [id, maxLevel, module, moduleLevel] of [
-        ["char_127_estell", 70, "uniequip_002_estell", 40],
-        ["char_140_whitew", 80, "uniequip_002_whitew", 50],
-    ]) {
-        const selected = { ...base, skillIndex: 0, level: maxLevel, trust: 100 };
-        const recruit = { ...selected, elite: 0, level: 1, skillLevel: 1, trust: 0 };
-        assert.doesNotThrow(() => select(id, recruit, source));
-        assert.doesNotThrow(() => select(id, selected, source));
-        assert.throws(() => select(id, { ...selected, level: maxLevel + 1 }, source), /phase maximum/);
-        const configured = { ...selected, level: moduleLevel, module: { id: module, level: 1 } };
-        assert.doesNotThrow(() => select(id, configured, source));
-        assert.throws(() => select(id, { ...configured, level: moduleLevel - 1 }, source), /module requires/);
-    }
-});
 
 test("selected skill duration mode is validated independently of the operator", () => {
     const choose = source => selectSkill(source.characters[mudrock], source, base);

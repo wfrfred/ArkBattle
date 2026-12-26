@@ -20,7 +20,6 @@ export interface PreparedOperator {
 }
 
 function skillSelections(character: JsonObject, skills: JsonObject): SkillSelection[] {
-    const common = denseArray(character.allSkillLvlup, "shared skill upgrades");
     const slots = denseArray(character.skills, "operator skills");
     if (slots.length === 0) {
         throw new RangeError("operator has no skills to trace");
@@ -29,13 +28,9 @@ function skillSelections(character: JsonObject, skills: JsonObject): SkillSelect
     return slots.map((value, skillIndex) => {
         const slot = record(value, "skill slot");
         const id = nonemptyString(slot.skillId, "skill id");
-        const mastery = denseArray(slot.levelUpCostCond, "skill mastery upgrades");
         const levels = denseArray(record(skills[id], id).levels, "skill levels");
 
-        return {
-            skillIndex,
-            skillLevel: Math.min(levels.length, 1 + common.length + mastery.length),
-        };
+        return { skillIndex, skillLevel: levels.length };
     });
 }
 

@@ -3,7 +3,6 @@ import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 
 export interface TrustFrame {
     readonly battlePhase: number;
-    readonly favorPoint: number;
 }
 
 export function selectTrust(favor: JsonObject, percentage: number): TrustFrame {
@@ -15,12 +14,11 @@ export function selectTrust(favor: JsonObject, percentage: number): TrustFrame {
 
     for (const value of denseArray(favor.favorFrames, "favor frames")) {
         const frame = record(value, "favor frame");
-        const { percent, battlePhase, favorPoint } = record(frame.data, "favor frame data");
+        const { percent, battlePhase } = record(frame.data, "favor frame data");
         if (percent === percentage) {
             assertNonnegativeSafeInteger(battlePhase, "favor battle phase");
-            assertNonnegativeSafeInteger(favorPoint, "favor point");
 
-            return { battlePhase, favorPoint };
+            return { battlePhase };
         }
     }
 

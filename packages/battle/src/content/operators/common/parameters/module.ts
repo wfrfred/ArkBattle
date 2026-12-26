@@ -1,13 +1,9 @@
-import {
-    assertNonnegativeSafeInteger,
-    assertPositiveSafeInteger,
-} from "../../../../core/common/assert.js";
+import { assertPositiveSafeInteger } from "../../../../core/common/assert.js";
 import { parseBlackboard } from "../../../../data/blackboard.js";
 import { denseArray, record, type JsonObject } from "../../../../data/json.js";
 import type { Tables } from "../../../../data/tables.js";
-import { parseUnlock, isUnlocked, type Configuration } from "./configuration.js";
+import type { Configuration } from "./configuration.js";
 import type { Attributes } from "./attributes.js";
-import type { TrustFrame } from "./trust.js";
 
 export interface ModuleStage {
     readonly level: 1 | 2 | 3;
@@ -30,8 +26,7 @@ const moduleAttributes: Readonly<Record<string, keyof Attributes>> = {
 export function selectModule(
     operatorId: string,
     tables: Pick<Tables, "equipment" | "battleEquipment">,
-    configuration: Pick<Configuration, "elite" | "level" | "module">,
-    trustFrame: TrustFrame,
+    configuration: Pick<Configuration, "module">,
 ): ModuleStage | null {
     const selection = configuration.module;
     if (selection === null) {
@@ -50,27 +45,12 @@ export function selectModule(
         throw new TypeError("module equipment does not match the selected operator and module");
     }
 
-    const condition = parseUnlock({ phase: raw.unlockEvolvePhase, level: raw.unlockLevel });
-    if (!isUnlocked(condition, configuration)) {
-        throw new RangeError("module requires a higher elite phase or level");
-    }
-
     const battle = record(tables.battleEquipment[selection.id], "module battle equipment record");
     const selected = denseArray(battle.phases, "module phases").find(
         (value) => record(value, "module phase").equipLevel === selection.level,
     );
     if (selected === undefined) {
         throw new RangeError("unknown module level");
-    }
-
-    const minFavor =
-        raw.unlockFavors === null
-            ? 0
-            : record(raw.unlockFavors, "module trust unlocks")[selection.level];
-    assertNonnegativeSafeInteger(minFavor, "module required favor point");
-
-    if (trustFrame.favorPoint < minFavor) {
-        throw new RangeError("module level requires more trust");
     }
 
     const stage = record(selected, "module phase");
