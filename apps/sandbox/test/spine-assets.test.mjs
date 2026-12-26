@@ -399,6 +399,26 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
     put(fx, "prefabs/body.json", "{}");
     put(fx, "prefabs/unused.json");
 
+    const board = "scene/act3autochess_m01";
+    const theme = "themes/ac_n_initial";
+    function local(relative) {
+        put(root, "public/assets/local/" + relative);
+        return { path: "/assets/local/" + relative };
+    }
+    local(theme + "/background.webp");
+    const groups = {
+        [board]: {
+            bin: local(board + "/scene.bin"),
+            scene: local(board + "/scene.json"),
+            escape: { path: `/assets/local/${board}/../../${theme}/background.webp` },
+        },
+        "map/fx": { mesh: local("map/fx/start.obj") },
+        [theme]: {
+            icon: local(theme + "/sprites/ready_icon.webp"),
+        },
+    };
+    put(root, "data/local-assets.json", JSON.stringify({ groups }));
+
     await exportMedia(root, output, bindings);
     const read = (url) => readFileSync(path.join(output, decodeURIComponent(url)), "utf8");
     const spine = createSpineAssetMiddleware(root, bindings);
@@ -438,6 +458,27 @@ test("static media serves the same manifests and URL paths as the sandbox", asyn
         assert.equal(read("/__arkbattle-spine/" + file), "fixture");
     }
     const artwork = JSON.parse(read("/__arkbattle-spine/artwork.json"));
+    const scene = {
+        bin: `local/${board}/scene.bin`,
+        scene: `local/${board}/scene.json`,
+    };
+    assert.deepEqual(artwork.scenes, {
+        [board]: scene,
+        "map/fx": { mesh: "local/map/fx/start.obj" },
+    });
+    assert.deepEqual(artwork.theme, {
+        ready_icon: `local/${theme}/sprites/ready_icon.webp`,
+    });
+    for (const [relative, mime] of [
+        [scene.bin, "application/octet-stream"],
+        [scene.scene, "application/json; charset=utf-8"],
+        [artwork.scenes["map/fx"].mesh, "model/obj"],
+        [artwork.theme.ready_icon, "image/webp"],
+    ]) {
+        const url = SPINE_ASSET_PREFIX + relative;
+        assert.equal(read(url), "fixture");
+        assert.equal((await request(spine, url)).headers["Content-Type"], mime);
+    }
     assert.deepEqual(artwork.avatar, { a: "char/avatar/a.png" });
     assert.equal(read("/__arkbattle-spine/" + artwork.avatar.a), "avatar");
     assert.deepEqual(readdirSync(path.join(output, "__arkbattle-spine/char/avatar")), ["a.png"]);

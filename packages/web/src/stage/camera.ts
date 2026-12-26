@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { WorldCoord } from "../scene/index.js";
+import type { BoardFraming } from "./board-mesh.js";
 import { threeToWorld, worldToThree } from "./space.js";
 
 /**
@@ -16,27 +17,30 @@ export class BoardCamera {
         this.camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 120);
     }
 
-    fitMap(rows: number, columns: number, viewportWidth: number, viewportHeight: number): void {
+    fitMap(
+        rows: number,
+        columns: number,
+        viewportWidth: number,
+        viewportHeight: number,
+        framing?: BoardFraming,
+    ): void {
         const aspect = Math.max(0.5, viewportWidth / Math.max(1, viewportHeight));
         this.camera.aspect = aspect;
 
-        const centerX = (columns - 1) / 2;
-        const centerZ = -((rows - 1) / 2);
-
-        // Slight south bias leaves breathing room above the bottom deck bar.
-        this.target.set(centerX, 0.1, centerZ + 0.52);
+        const [x, y] = framing?.center ?? [(columns - 1) / 2, (rows - 1) / 2 - 0.52];
+        this.target.set(x, 0.1, -y);
 
         const vFovRad = THREE.MathUtils.degToRad(this.camera.fov);
         const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
 
         // Stronghold's battle optics: 30° from vertical, or 60° above horizontal.
         const pitchRad = THREE.MathUtils.degToRad(60);
-        const spanX = columns + 1.5;
-        const spanZ = rows + 2.6;
+        const spanX = framing?.width ?? (columns + 1.5) * 1.1;
+        const spanY = framing?.height ?? (rows + 2.6) * Math.sin(pitchRad) * 1.1;
 
         const distForWidth = spanX / 2 / Math.tan(hFovRad / 2);
-        const distForHeight = (spanZ * Math.sin(pitchRad)) / 2 / Math.tan(vFovRad / 2);
-        const distance = Math.max(distForWidth, distForHeight) * 1.1;
+        const distForHeight = spanY / 2 / Math.tan(vFovRad / 2);
+        const distance = Math.max(distForWidth, distForHeight);
 
         const offsetY = distance * Math.sin(pitchRad);
         const offsetZ = distance * Math.cos(pitchRad);

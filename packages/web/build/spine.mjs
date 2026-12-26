@@ -17,6 +17,10 @@ const types = {
     ".skel": "application/octet-stream",
     ".atlas": "text/plain; charset=utf-8",
     ".png": "image/png",
+    ".webp": "image/webp",
+    ".json": "application/json; charset=utf-8",
+    ".bin": "application/octet-stream",
+    ".obj": "model/obj",
 };
 
 function asset(root, url, extension, directories = ["spine", "local/spine"]) {
@@ -272,7 +276,7 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false, bindin
     attachMounts(units, readJson(fileWithin(root, "local/fx/index.json")));
     return {
         bindings: attachBindings(units, bindingsRoot),
-        artwork: includeArtwork ? artwork(source, root, files) : undefined,
+        artwork: includeArtwork ? artwork(source, localGroups, root, files) : undefined,
         manifest: {
             units: Object.fromEntries(units),
         },
@@ -280,12 +284,42 @@ export function createLocalSpineAssets(mediaRoot, includeArtwork = false, bindin
     };
 }
 
-function artwork(source, root, files) {
-    function image(url, directory) {
-        const file = asset(root, url, ".png", [directory]);
+function artwork(source, localGroups, root, files) {
+    function register(url, directory, extension) {
+        const file = asset(root, url, extension, [directory]);
         if (file) {
             files.set(file.url, file);
             return file.url;
+        }
+    }
+
+    const image = (url, directory) => register(url, directory, ".png");
+
+    function localIndex(group, sprites = false) {
+        const directory = `local/${group}${sprites ? "/sprites" : ""}`;
+        const extensions = sprites ? [".webp", ".png"] : [".json", ".bin", ".png", ".webp", ".obj"];
+        const entries = [];
+        for (const [id, value] of Object.entries(record(localGroups[group]))) {
+            const url = record(value).path;
+            if (typeof url !== "string") continue;
+            const extension = path.posix.extname(url);
+            if (!extensions.includes(extension)) continue;
+            const relative = register(url, directory, extension);
+            if (relative) {
+                entries.push([sprites ? path.posix.basename(url, extension) : id, relative]);
+            }
+        }
+        return Object.fromEntries(entries);
+    }
+
+    const scenes = {};
+    for (const group of Object.keys(localGroups)) {
+        if (
+            /^scene\/act3autochess_m\d{2}$/.test(group) ||
+            ["scene/tex", "map/water", "map/fx", "map/common", "mesh/trap_110"].includes(group)
+        ) {
+            const entries = localIndex(group);
+            if (Object.keys(entries).length > 0) scenes[group] = entries;
         }
     }
 
@@ -326,6 +360,8 @@ function artwork(source, root, files) {
         bond: index(source.bonds, "bond"),
         item: index(source.items, "item"),
         shop,
+        scenes,
+        theme: localIndex("themes/ac_n_initial", true),
         module: index(source.modules, "module"),
         profession: index(prof.battlecard, "prof"),
         branch: index(prof.sub, "prof/sub"),

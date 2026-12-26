@@ -15,6 +15,7 @@ import {
     unitVisualBaseY,
     worldToThree,
 } from "../stage/space.js";
+import { DeviceBodies } from "../stage/scenery/devices.js";
 import { TacticalUnitRenderer, unitOpacity, type UnitRenderer } from "../stage/unit-renderer.js";
 import { createAueSpineRuntime } from "./aue-runtime.js";
 import type { AnimationBinding } from "../presentation/bindings.js";
@@ -32,6 +33,7 @@ import {
 export interface SpineRendererOptions {
     /** Caller-hosted normalized manifest, skeletons and textures. */
     readonly resourceBaseUrl: string;
+    readonly deviceUrl?: (group: string, key: string) => string | undefined;
     /** Optional injection for hosts with their own compatible runtime. */
     readonly loadRuntime?: () => SpineRuntime | Promise<SpineRuntime>;
     readonly loadResources?: typeof loadSpineResources;
@@ -124,8 +126,9 @@ function retire(entry: ActorEntry): void {
 /** Optional body renderer. Tactical shell, positioning, selection and fallback remain shared. */
 export class SpineUnitRenderer implements UnitRenderer {
     readonly group = new THREE.Group();
+    private readonly devices?: DeviceBodies;
     private readonly shell: UnitRenderer = new TacticalUnitRenderer(
-        (unit) => this.actors.get(unit.key)?.actor?.object ?? null,
+        (unit) => this.actors.get(unit.key)?.actor?.object ?? this.devices?.body(unit.key) ?? null,
     );
     private readonly departing = new THREE.Group();
     private readonly actors = new Map<string, ActorEntry>();
@@ -138,6 +141,9 @@ export class SpineUnitRenderer implements UnitRenderer {
     private disposed = false;
 
     constructor(options: SpineRendererOptions) {
+        if (options.deviceUrl) {
+            this.devices = new DeviceBodies(options.deviceUrl);
+        }
         this.group.add(this.shell.group, this.departing);
         this.ready = this.initialize(options);
     }
@@ -223,6 +229,7 @@ export class SpineUnitRenderer implements UnitRenderer {
         camera?: THREE.Camera,
         scene?: BoardScene,
     ): void {
+        this.devices?.sync(units);
         if (this.runtime && this.resources) {
             try {
                 if (scene && scene.revision !== this.revision) {
@@ -416,6 +423,7 @@ export class SpineUnitRenderer implements UnitRenderer {
     dispose(): void {
         this.disposed = true;
         this.clearActors();
+        this.devices?.dispose();
         this.shell.dispose();
         this.runtime?.dispose();
         this.runtime = null;

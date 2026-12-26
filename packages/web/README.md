@@ -15,6 +15,12 @@ Three.js (`three`) 是库的运行时 peer dependency，供调用者与 Renderer
 
 传入朝向选择器时，调用者须在 `DirectionPickerOverlay.allowedDirections` 中提供当前允许的实际朝向。棋盘只绘制并响应这些箭头。列表变化时同步清除失效的悬停朝向，列表为空时将 `directionPicker` 设为 `null`。Sandbox 的无方向投放直接使用现有 `DEPLOY_UNIT` 命令。
 
+## 棋盘和镜头
+
+`BoardStage` 默认使用 `ProceduralBoardSurface`，也接受自定义 `BoardSurface`。表面可以提供可选的 `framing: BoardFraming`，用世界坐标 `center` 和可视宽高 `width`、`height` 指定镜头范围。平移时替换该值，下一帧重新适配视口。未提供时沿用地图行列数取景。
+
+`BoardInteractionHandlers.onPan(delta)` 在拖动空地或将棋子拖到视口边缘时通知地平面上的镜头位移。应用决定是否平移及可移动范围，镜头移动时重新拾取指针下的格子。[沙盒示例](../../apps/sandbox/src/board/surface.ts)在同一坐标系下组合战场、整备区和敌人候场区。
+
 ## 本地开发与验收
 
 在仓库根目录安装依赖并构建战斗包和表现包。
@@ -50,6 +56,12 @@ await exportMedia("/path/to/Stronghold-Protocol", "./site-media", "./assets");
 `exportMedia` 的第三个参数 `bindingsRoot` 指向包含 `spine-bindings/` 和 `fx-bindings/` 的目录。也可分别传给 `createLocalSpineAssets(mediaRoot, includeArtwork, bindingsRoot)` 和 `createLocalFxAssets(mediaRoot, bindingsRoot)`。仅提供素材包时沿用旧清单，省略独立绑定文件。Web 包不内置这些数据。
 
 导出沿用沙盒的白名单，只生成有可读索引的部分。两类索引都不可用时调用失败。请在调用成功后再托管，写入中断时可能留下不完整目录。
+
+### 可选场景模型
+
+`artwork.json` 的 `scenes[group][key]` 保存场景、纹理和装置的相对路径，`theme` 按图片名索引整备图标。将前者与素材根地址组合成 `url(group, key)`，既可传给 `loadScenery(stageId, piece, url)`，也可用作 `SpineRendererOptions.deviceUrl` 加载装置模型。
+
+`loadScenery` 按需加载指定子图。成功返回的 `Scenery.group` 以第一格中心为原点，三个轴依次表示列、行、高度。由应用旋转、平移至棋盘坐标，逐帧调用 `update?.(timeSeconds)` 推进水面等表现，更换或卸载时调用 `dispose()`。缺少资源或加载失败时返回 `null`，可继续使用示意棋盘。模型只提供画面，拾取和高度仍由棋盘表面提供。
 
 ## 可选 Spine 3.8 显示
 

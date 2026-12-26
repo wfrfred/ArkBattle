@@ -247,10 +247,16 @@ export class TacticalUnitRenderer implements UnitRenderer {
 
             visual.root.visible = unit.present;
             const ghost = unit.preview === "GHOST";
+            const undirectedPreview = unit.preview === "PLAN" && unit.deployDirection === null;
             visual.hitProxy.visible = unit.present && !ghost;
-            visual.baseRing.visible = !projectile && (!ghost || !!unit.bodyEffect);
+            visual.baseRing.visible =
+                !undirectedPreview && !projectile && (!ghost || !!unit.bodyEffect);
             visual.chevron.visible =
-                !ghost && !projectile && !unit.bodyEffect && !isStaticDeviceKind(unit.visualKind);
+                !undirectedPreview &&
+                !ghost &&
+                !projectile &&
+                !unit.bodyEffect &&
+                !isStaticDeviceKind(unit.visualKind);
             if (!unit.present) {
                 continue;
             }

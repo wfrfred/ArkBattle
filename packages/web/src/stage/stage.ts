@@ -69,6 +69,7 @@ export class BoardStage {
     private height = 1;
     private lastMapRows = 0;
     private lastMapCols = 0;
+    private lastFraming: BoardSurface["framing"];
     private revision?: number;
     private timeSeconds = 0;
 
@@ -151,14 +152,30 @@ export class BoardStage {
         this.timeSeconds = Math.max(scene.timeSeconds, previousTime);
         const dtSeconds = this.timeSeconds - previousTime;
         this.pointer.setScene(scene);
+        this.pointer.panDuringDrag();
 
-        if (scene.map.rows !== this.lastMapRows || scene.map.columns !== this.lastMapCols) {
+        const framingChanged = this.surface.framing !== this.lastFraming;
+        if (
+            scene.map.rows !== this.lastMapRows ||
+            scene.map.columns !== this.lastMapCols ||
+            framingChanged
+        ) {
             this.lastMapRows = scene.map.rows;
             this.lastMapCols = scene.map.columns;
-            this.camera.fitMap(scene.map.rows, scene.map.columns, this.width, this.height);
+            this.lastFraming = this.surface.framing;
+            this.camera.fitMap(
+                scene.map.rows,
+                scene.map.columns,
+                this.width,
+                this.height,
+                this.lastFraming,
+            );
         }
 
         this.surface.sync(scene.map);
+        if (framingChanged) {
+            this.pointer.refreshDrag();
+        }
         const surfaceHeightAt = (world: WorldCoord) => this.surface.surfaceHeightAt(world);
         const camera = this.camera.camera;
         this.unitRenderer.sync(scene.units, surfaceHeightAt, dtSeconds, camera, scene);
@@ -288,7 +305,14 @@ export class BoardStage {
         this.renderer.setSize(this.width, this.height, false);
 
         if (this.lastMapRows > 0 && this.lastMapCols > 0) {
-            this.camera.fitMap(this.lastMapRows, this.lastMapCols, this.width, this.height);
+            this.camera.fitMap(
+                this.lastMapRows,
+                this.lastMapCols,
+                this.width,
+                this.height,
+                this.lastFraming,
+            );
+            this.pointer.refreshDrag();
         }
     }
 }

@@ -3,8 +3,15 @@ import type { BoardMapView, MarkerView, TileCoord, TileView, WorldCoord } from "
 import { GroundLines } from "./ground-lines.js";
 import { elevationTopY, HOLE_Y, LOWLAND_Y, roundToEven } from "./space.js";
 
+export interface BoardFraming {
+    readonly center: WorldCoord;
+    readonly width: number;
+    readonly height: number;
+}
+
 export interface BoardSurface {
     readonly group: THREE.Group;
+    readonly framing?: BoardFraming;
     sync(map: BoardMapView): void;
     surfaceHeightAt(world: WorldCoord): number;
     tileTopHeight(tile: TileCoord): number;

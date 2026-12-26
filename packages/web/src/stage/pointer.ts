@@ -12,6 +12,16 @@ import { PICKER_ARM_OFFSET, PICKER_Y_OFFSET, supportLiftAt, supportTileKeys } fr
 import type { UnitRenderer } from "./unit-renderer.js";
 
 const DRAG_THRESHOLD_PX = 6;
+const PAN_TILES_PER_SECOND = 9;
+
+function edgeSpeed(position: number, size: number): number {
+    const edge = Math.min(size * 0.06, 64);
+    if (position < 0 || position > size || edge === 0) {
+        return 0;
+    }
+    return Math.max(0, 1 - (size - position) / edge) - Math.max(0, 1 - position / edge);
+}
+
 const CARDINAL_DIRECTIONS: readonly FacingDirection[] = ["UP", "RIGHT", "DOWN", "LEFT"];
 
 export interface ProjectedDirectionWheel {
@@ -128,10 +138,12 @@ export class PointerController {
     private lastHoveredUnit: string | null = null;
     private lastDirection: FacingDirection | null = null;
 
-    private mode: "IDLE" | "POTENTIAL_UNIT_DRAG" | "DRAGGING" | "PICKING_DIRECTION" = "IDLE";
+    private mode: "IDLE" | "POTENTIAL_UNIT_DRAG" | "DRAGGING" | "PICKING_DIRECTION" | "PANNING" =
+        "IDLE";
     private activePointerId: number | null = null;
-    private downClientX = 0;
-    private downClientY = 0;
+    private clientX = 0;
+    private clientY = 0;
+    private lastPanTime = 0;
     private downUnitKey: string | null = null;
     private downTile: TileCoord | null = null;
     private pickerPressedOutside = false;
@@ -172,11 +184,34 @@ export class PointerController {
 
     beginExternalDrag(clientX: number, clientY: number, pointerId?: number): void {
         this.mode = "DRAGGING";
+        this.lastPanTime = performance.now();
         this.activePointerId = pointerId ?? null;
         this.downUnitKey = null;
         this.downTile = null;
         this.pickerPressedOutside = false;
         this.emitDragMove(clientX, clientY);
+    }
+
+    panDuringDrag(): void {
+        if (this.mode !== "DRAGGING" || !this.handlers.onPan) {
+            return;
+        }
+        const now = performance.now();
+        const elapsed = Math.min(0.08, (now - this.lastPanTime) / 1000);
+        this.lastPanTime = now;
+        const rect = this.canvas.getBoundingClientRect();
+        const dx = edgeSpeed(this.clientX - rect.left, rect.width);
+        const dy = edgeSpeed(this.clientY - rect.top, rect.height);
+        if (dx || dy) {
+            const distance = elapsed * PAN_TILES_PER_SECOND;
+            this.handlers.onPan([dx * distance, -dy * distance]);
+        }
+    }
+
+    refreshDrag(): void {
+        if (this.mode === "DRAGGING") {
+            this.emitDragMove(this.clientX, this.clientY);
+        }
     }
 
     cancel(): void {
@@ -269,6 +304,8 @@ export class PointerController {
     }
 
     private emitDragMove(clientX: number, clientY: number): void {
+        this.clientX = clientX;
+        this.clientY = clientY;
         const { tile, unitKey, world } = this.pick(clientX, clientY);
         if (world !== null) {
             this.handlers.onDragMove?.(tile, world, unitKey);
@@ -286,8 +323,8 @@ export class PointerController {
         if (picker !== null) {
             this.mode = "PICKING_DIRECTION";
             this.activePointerId = event.pointerId;
-            this.downClientX = event.clientX;
-            this.downClientY = event.clientY;
+            this.clientX = event.clientX;
+            this.clientY = event.clientY;
 
             const hit = this.resolveDirection(event.clientX, event.clientY, picker);
             this.pickerPressedOutside = !hit.insideWheel;
@@ -301,8 +338,8 @@ export class PointerController {
 
         const { tile, unitKey } = this.pick(event.clientX, event.clientY);
         this.activePointerId = event.pointerId;
-        this.downClientX = event.clientX;
-        this.downClientY = event.clientY;
+        this.clientX = event.clientX;
+        this.clientY = event.clientY;
         this.downUnitKey = unitKey;
         this.downTile = tile;
 
@@ -327,8 +364,8 @@ export class PointerController {
         if (picker !== null) {
             if (this.mode === "PICKING_DIRECTION") {
                 const moved = Math.hypot(
-                    event.clientX - this.downClientX,
-                    event.clientY - this.downClientY,
+                    event.clientX - this.clientX,
+                    event.clientY - this.clientY,
                 );
                 if (this.pickerPressedOutside && moved < DRAG_THRESHOLD_PX) {
                     return;
@@ -360,14 +397,12 @@ export class PointerController {
         this.lastDirection = null;
 
         if (this.mode === "POTENTIAL_UNIT_DRAG") {
-            const moved = Math.hypot(
-                event.clientX - this.downClientX,
-                event.clientY - this.downClientY,
-            );
+            const moved = Math.hypot(event.clientX - this.clientX, event.clientY - this.clientY);
             if (moved >= DRAG_THRESHOLD_PX && this.downUnitKey !== null) {
                 const accepted = this.handlers.onUnitDragStart?.(this.downUnitKey) ?? false;
                 if (accepted) {
                     this.mode = "DRAGGING";
+                    this.lastPanTime = performance.now();
                     this.emitDragMove(event.clientX, event.clientY);
 
                     return;
@@ -382,6 +417,26 @@ export class PointerController {
         if (this.mode === "DRAGGING") {
             this.emitDragMove(event.clientX, event.clientY);
 
+            return;
+        }
+
+        if (this.activePointerId !== null && this.handlers.onPan) {
+            const dx = event.clientX - this.clientX;
+            const dy = event.clientY - this.clientY;
+            if (this.mode !== "PANNING" && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) {
+                return;
+            }
+            this.mode = "PANNING";
+            const rect = this.canvas.getBoundingClientRect();
+            const ground = (x: number, y: number) =>
+                this.camera.raycastPlane(this.camera.rayFromClient(x, y, rect));
+            const from = ground(this.clientX, this.clientY);
+            const to = ground(event.clientX, event.clientY);
+            this.clientX = event.clientX;
+            this.clientY = event.clientY;
+            if (from && to) {
+                this.handlers.onPan([from[0] - to[0], from[1] - to[1]]);
+            }
             return;
         }
 
@@ -410,6 +465,9 @@ export class PointerController {
         this.activePointerId = null;
         this.pickerPressedOutside = false;
 
+        if (mode === "PANNING") {
+            return;
+        }
         if (mode === "DRAGGING") {
             const { tile, unitKey } = this.pick(event.clientX, event.clientY);
             this.handlers.onDrop?.(tile, unitKey, { x: event.clientX, y: event.clientY });
@@ -442,10 +500,7 @@ export class PointerController {
             return;
         }
 
-        const moved = Math.hypot(
-            event.clientX - this.downClientX,
-            event.clientY - this.downClientY,
-        );
+        const moved = Math.hypot(event.clientX - this.clientX, event.clientY - this.clientY);
         if (moved < DRAG_THRESHOLD_PX) {
             const { tile, unitKey } = this.pick(event.clientX, event.clientY);
             if (unitKey !== null) {

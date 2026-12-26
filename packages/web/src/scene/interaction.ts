@@ -48,6 +48,7 @@ export interface BoardInteractionHandlers {
     readonly onHoverUnit?: (unitKey: string | null) => void;
     readonly onSelectUnit?: (unitKey: string | null) => void;
     readonly onSelectTile?: (tile: TileCoord) => void;
+    readonly onPan?: (delta: WorldCoord) => void;
     readonly onUnitDragStart?: (unitKey: string) => boolean;
     readonly onDragMove?: (
         tile: TileCoord | null,
