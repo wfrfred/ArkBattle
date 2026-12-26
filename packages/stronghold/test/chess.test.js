@@ -1,3 +1,4 @@
+// Contract: ../README.md#整备操作
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -159,6 +160,29 @@ test("a copied carrier has independent equipment and a direct promotion grants n
     assert.notEqual(inventory.equipment[0].id, 0);
     assert.equal(inventory.chess.get(2).definition, elite);
     assert.equal(choices.length, 0);
+});
+
+test("an overflowing copy merges once both gain programs finish", () => {
+    const duplicate = {
+        id: "duplicate",
+        hooks: {
+            gain: [
+                {
+                    accepts: (state, { player }) => state.players[player].roundStats.acquired === 1,
+                    invoke: (state, { player, source }) => copyChess(state, player, source.chess),
+                },
+            ],
+        },
+    };
+    const elite = operator("elite", { isGolden: true });
+    const unit = operator("a", {
+        promotion: { count: 2, target: elite },
+        garrisons: [duplicate, gain("funds", 1)],
+    });
+    const start = makeMatch({ funds: 0, definition: { benchSize: 1 } });
+    const { inventory, formation, funds } = acquireChess(start, 0, unit).players[0];
+    assert.equal(funds, 2);
+    assert.equal(inventory.chess.get(formation.bench[0].chess).definition, elite);
 });
 
 test("a nested vacancy cannot promote a waiting operator halfway through its gain hooks", () => {

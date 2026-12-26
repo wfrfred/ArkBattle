@@ -29,14 +29,43 @@ export function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId
     return count;
 }
 
+function resolveGainPromotion(
+    match: MatchState,
+    player: PlayerIndex,
+    chess: ChessId,
+    previous: ReadonlyMap<ChessId, Chess>,
+): MatchState {
+    const promoted = resolvePromotion(match, player, chess);
+    if (promoted !== match) {
+        return promoted;
+    }
+    const { inventory } = match.players[player]!;
+    const current = inventory.chess.get(chess);
+    if (!current?.definition.promotion || inventory.pending.includes(chess)) {
+        return match;
+    }
+    // 内层发放时外层材料尚在获得中。只重试这次取得期间新增的待补位材料。
+    for (const id of inventory.pending) {
+        if (
+            typeof id === "number" &&
+            !previous.has(id) &&
+            !inventory.acquiring.has(id) &&
+            inventory.chess.get(id)?.definition.id === current.definition.id
+        ) {
+            return resolvePromotion(match, player, id);
+        }
+    }
+    return match;
+}
+
 function receive(
     match: MatchState,
     player: PlayerIndex,
     item: Chess,
     nextEquipmentId: number,
 ): MatchState {
-    const acquiring = match.players[player]!.inventory.acquiring;
-    const { strategy, roundStats } = match.players[player]!;
+    const { inventory, strategy, roundStats } = match.players[player]!;
+    const { acquiring } = inventory;
     const ordinal = roundStats.acquired + 1;
     match = updatePlayer(match, player, (state) => {
         const next = insert(state, item);
@@ -65,7 +94,7 @@ function receive(
         ...self,
         inventory: { ...self.inventory, acquiring },
     }));
-    match = refill(resolvePromotion(match, player, item.id), player);
+    match = refill(resolveGainPromotion(match, player, item.id, inventory.chess), player);
     return dispatch(match, strategy.definition.hooks?.operatorGained, context);
 }
 
