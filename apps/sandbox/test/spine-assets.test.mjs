@@ -103,6 +103,9 @@ test("local Spine normalization and serving only include complete manifest-liste
         put(root, "public/assets/spine/unlisted.skel");
         put(root, "public/assets/char/avatar/avatar.png");
         put(root, "public/assets/ui/battleUi/skill_ready.png");
+        put(root, "public/assets/bond/yanShip.png");
+        put(root, "public/assets/item/trap_1041_acarm041.png");
+        put(root, "public/assets/ui/shopPanel/refresh_icon.png");
         put(root, "runtime/pixi.min.js");
         put(root, "runtime/pixi-spine.js");
         put(root, "runtime/unlisted.js");
@@ -110,7 +113,14 @@ test("local Spine normalization and serving only include complete manifest-liste
             root,
             "data/assets.json",
             JSON.stringify({
-                ui: { "battleUi/skill_ready": "/assets/ui/battleUi/skill_ready.png" },
+                bonds: { yanShip: "/assets/bond/yanShip.png" },
+                items: { trap_1041_acarm041: "/assets/item/trap_1041_acarm041.png" },
+                ui: {
+                    "battleUi/skill_ready": "/assets/ui/battleUi/skill_ready.png",
+                    "shopPanel/refresh_icon": "/assets/ui/shopPanel/refresh_icon.png",
+                    "shopCard/wrong": "/assets/ui/shopPanel/refresh_icon.png",
+                    "shopPanel/escape": "/assets/ui/shopPanel/../battleUi/skill_ready.png",
+                },
                 chars: {
                     "char-fixture": { avatar: "/assets/not-served.png", spine: { front, back } },
                     char_311_mudrok: { avatar: "/assets/char/avatar/avatar.png", spine: { front: mudrock } },
@@ -192,8 +202,12 @@ test("local Spine normalization and serving only include complete manifest-liste
         assert.equal(manifest.status, 200);
         assert.deepEqual(JSON.parse(manifest.body), source.manifest);
         const artwork = await request(middleware, SPINE_ASSET_PREFIX + "artwork.json");
-        assert.deepEqual(JSON.parse(artwork.body).avatar, { char_311_mudrok: "char/avatar/avatar.png" });
-        const icon = await request(middleware, SPINE_ASSET_PREFIX + JSON.parse(artwork.body).skillReady);
+        const images = JSON.parse(artwork.body);
+        assert.deepEqual(images.bond, { yanShip: "bond/yanShip.png" });
+        assert.deepEqual(images.item, { trap_1041_acarm041: "item/trap_1041_acarm041.png" });
+        assert.deepEqual(images.shop, { "shopPanel/refresh_icon": "ui/shopPanel/refresh_icon.png" });
+        assert.deepEqual(images.avatar, { char_311_mudrok: "char/avatar/avatar.png" });
+        const icon = await request(middleware, SPINE_ASSET_PREFIX + images.skillReady);
         assert.equal(icon.headers["Content-Type"], "image/png");
         const atlas = await request(middleware, SPINE_ASSET_PREFIX + char.front.atlas);
         assert.equal(atlas.status, 200);

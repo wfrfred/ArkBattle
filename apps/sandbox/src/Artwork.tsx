@@ -2,7 +2,17 @@ import { createContext } from "preact";
 import { useContext, useState } from "preact/hooks";
 import { catalog } from "./operators.js";
 
-type Kind = "avatar" | "portrait" | "profession" | "branch" | "module" | "skill" | "enemy";
+type Kind =
+    | "avatar"
+    | "portrait"
+    | "profession"
+    | "branch"
+    | "module"
+    | "skill"
+    | "enemy"
+    | "bond"
+    | "item"
+    | "shop";
 type ArtworkIndex = Partial<Record<Kind | "avatarE2" | "portraitE2", Record<string, string>>> & {
     readonly skillReady?: string;
     readonly boss?: string;

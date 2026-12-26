@@ -300,9 +300,19 @@ function artwork(source, root, files) {
         Object.fromEntries(chars.map(([id, item]) => [id, image(record(item)[key], directory)]));
     const skills = record(source.skills);
     const prof = record(source.prof);
+    const ui = record(source.ui);
+    const shop = {};
+    for (const [id, url] of Object.entries(ui)) {
+        const group = /^(shopPanel|shopCard|shopLevelSprite|chessLevelSprite)\/[^/]+$/.exec(
+            id,
+        )?.[1];
+        if (group) {
+            shop[id] = image(url, `ui/${group}`);
+        }
+    }
     return {
-        skillReady: image(record(source.ui)["battleUi/skill_ready"], "ui/battleUi"),
-        boss: image(record(source.ui)["hudPanel/icon_boss"], "ui/hudPanel"),
+        skillReady: image(ui["battleUi/skill_ready"], "ui/battleUi"),
+        boss: image(ui["hudPanel/icon_boss"], "ui/hudPanel"),
         avatar: portraits("avatar", "char/avatar"),
         avatarE2: portraits("avatarE2", "char/avatar"),
         portrait: portraits("portrait", "char/portrait"),
@@ -313,6 +323,9 @@ function artwork(source, root, files) {
                 image(skills[icon], "skill"),
             ]),
         ),
+        bond: index(source.bonds, "bond"),
+        item: index(source.items, "item"),
+        shop,
         module: index(source.modules, "module"),
         profession: index(prof.battlecard, "prof"),
         branch: index(prof.sub, "prof/sub"),
