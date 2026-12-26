@@ -173,7 +173,7 @@
 | [部署账户与 Card](../../architecture/deployment.md) | 按玩家独立的费用、卡、冷却、部署位，同一干员定义可建立多张卡 | 同名多份按实例关联。预摆召唤物可多格共卡，须另外记录各格的回补资格 |
 | [场地占用](../../architecture/occupancy.md) | 活体主槽与支撑槽，离场释放对应槽 | 预摆、倒地、等待回场分别影响哪些放置入口，不能让倒地残留活体参加战斗 |
 | [自动召唤选点](../../../packages/battle/src/content/operators/caster/splash-caster/dusk/summons/deployment.ts#L126)及[直接建单位](../../../packages/battle/src/content/operators/specialist/dollkeeper/kazemaru/s2.ts#L47) | 夕会自行查 Card，风丸可直接查空格后创建分身 | 只拦玩家命令会漏过二者，只拦 Card 仍漏过后者。要先核对每种自动生成是否受约束，再决定共用检查放在哪里 |
-| [沙盒布阵](../../../apps/sandbox/src/formation.ts#L23) | 能按列试排及免 DP 部署 | 按定义找首卡、重放正式部署来预览、开局无间隔落地，不足以模拟同名多份、整备特质和召唤物预摆 |
+| [沙盒布阵](../../../apps/sandbox/src/formation.ts#L80) | 试排干员与手摆召唤物。开场先部署干员，再按各自库存免冷却部署召唤物 | 按定义找首卡无法区分同名多份。正式部署预览还会执行入场业务，整备特质与各格回补需单独处理 |
 
 ### 优先验证的场景
 
@@ -185,3 +185,49 @@
 6. 第 14 回合休整结束时刚低于隐秘核心门槛，战中靠固定层越过，另做等量临时层对照。分开确认本场增益、下轮保留、资格采样。
 
 这些是可区分结论的观察计划，尚未执行。对局与战斗之间的接口，以及是否需要扩展通用放置能力，留待按上述场景评估。
+
+## 7. 棋子实例、绑定效果与叠层额度
+
+以下限于同版终极模拟。数量按原表统计，触发条件和期限取自配置与文案，客户端字段和调用仅能佐证部分路径，未做对局实测。
+
+### 7.1 同一棋子的两个版本
+
+[商店表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L463018)按普通和精锐模板配成 156 对，其中 PRESET 77 对、NORMAL 67 对、DIY 12 对。[干员表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L455667)共 312 条，普通版的晋升目标均与配对相符。155 对需 3 份，只有 [chess_char_2_18_a](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L461177) 需 2 份。逐对比较，全部的 `status` 有变化，`bondIds` 均相同，144 对的 `garrisonIds` 不同。按单个模板计，43 条列有多项特质。只有 [chess_char_5_22](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L460908) 从 4 个装备槽增至 6 个，其余均为 2 个。
+
+[干员与装备](../evidence/stronghold-board-20261226/selectors.json#L191)各有模板号和实例号。干员另有槽位、售价和 `bondMaxAdd`。[换装请求](../evidence/stronghold-board-20261226/selectors.json#L349)分别指定装备、目标干员和被替换装备的实例。因此同模板两枚干员可以区分穿戴关系。实例号是否跨玩家唯一、合成后沿用哪一枚，仍未证实。
+
+### 7.2 策略选中谁，效果持续多久
+
+[策略表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L419174)共 61 项，通用 44 项、盟约相关 17 项，均未排除本模式。可用范围不能推出当局抽取结果。
+
+- [全场聚焦](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L441551)消耗 1，每回合可用一次。选中一名己方干员后，[按实例标记](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L443414) `eff_band14`，对应[战斗晋升效果](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L443714)。精锐期限从下次战斗开始到该战结束。[至纯凝结](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L419502)则立即晋升。[幻画为真](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L419308)明确复制精锐状态和携带装备，未说明售价成长、标记和已用额度是否随副本继承。
+- [电气化！](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L435829)立即销毁调度中心的一件装备，排除穿戴即毁类。到下战开场，场上仍有空槽的干员才各自暂时获得该装备，战末失效。另有两件玩偶都在穿戴时销毁，[精打细算](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L436969)此后每轮开始给 1 资金，[见钱眼开](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L437041)只在下轮给 2。由此可见，装备消失后仍可能有待结算的收益。
+
+[玩家数据](../evidence/stronghold-board-20261226/selectors.json#L44)分列 `effectStatus` 和 `specialEffects`。[战斗效果状态](../evidence/stronghold-board-20261226/selectors.json#L130)可用 `targetInstId` 指向实例，另有标签和数值。仅凭这些字段无法确定每种标记存在哪里，也不能确定目标一直留在整备区时是否消耗效果、联防时是否重新授予。
+
+### 7.3 谁授予、谁触发、额度和余额各归谁
+
+以[开战授予特质](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L423060)为例。甲使身前一格的乙获得 `garrison_143_a`。开技能的是乙，加层看乙所属且已激活的盟约，每次加 1，每回合至多 7 层。这项上限约束乙获得的特质。[加层路径](../evidence/stronghold-board-20261226/selectors.json#L1327)更新玩家数据，提交时可查来源棋子。[玩家名下](../evidence/stronghold-board-20261226/selectors.json#L139)的[盟约记录](../evidence/stronghold-board-20261226/selectors.json#L282)按盟约区分人数、激活、固定层、临时层和总层数。由此推断，即使甲乙同名，也不能从玩家盟约余额反推乙还可触发几次。
+
+- [条文修正](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L419324)给目标所属的已激活盟约各加 9 层。[正直教官](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L419832)提高指定干员下战卫戍能力的[叠层上限](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L443245)，增量等于当前回合数，未写直接授层。
+- [六阶 14 普通版](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L460251)获得时给所属盟约各加 8 层，无需激活。战中部署只给已激活项加 8 层，每战上限 24 层。其他模板还有[每名干员每回合上限 12 层](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L458050)和[不受上限影响的额外增量](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L462300)。
+- [多功能补剂](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L439345)在携带者造成伤害时给所属已激活盟约加 1 临时层，每战至多 12 层。[乌萨斯转层特质](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L455980)到进入休整期时才把临时层转为固定层，普通版转 2 层，精锐版转 4 层。至少这部分临时层须留到转化时结算。
+
+尚不清楚教官是否覆盖外授特质、同名副本或多项盟约是否共用额度，以及剩余额度不足一次增量时如何处理。`bondMaxAdd` 的字段名也不足以证明它记录已用额度。
+
+### 7.4 棋子模板与出战配置
+
+[六阶 06 精锐](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L458442)指定精二 60 级、技能 7 级、信赖 0 点、模组三级。按[商店默认选配](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L465314)取 `char_1038_whitw2` 的三技能与 `uniequip_002_whitw2`。该模组的[普通养成条件](../../../assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json#L41092)要求三级达到 10070 点信赖。提高信赖会同时改变面板，卸下模组又会丢失模组效果。
+
+为确认项目的解析边界，使用同一组原表和 [createOperatorResolver](../../../packages/battle/src/content/operators/catalog.ts#L461) 对照修改前后结果。
+
+1. 遍历 `act3autochess.V3_1_1.charShopChessDatas`，保留隐藏项，排除 12 组自编条目。分别以 `chessId` 和 `goldenChessId` 取 `charChessDataDict` 的 `status`，共 144 组、288 份。
+2. 干员取 `tmplId ?? charId`，技能槽取 `defaultSkillIndex`。精英阶段、等级、技能等级按模板，信赖由 `favor_table.json` 的 `favorPoint` 匹配百分比。潜能固定为 1 作对照。有 `defaultUniEquipId` 且 `equipLevel` 大于 0 时才装上该阶段模组。
+3. 对每份配置调用一次干员解析器，记录能否构造出战内容。两轮的干员、配置与顺序完全一致。
+
+| 解析器 | 成功 | 信赖门槛拒绝 | 干员未接入 |
+| --- | ---: | ---: | ---: |
+| `2c096012` | 269 | 17 | 2 |
+| [按出战配置解析](../../architecture/data.md) | 286 | 0 | 2 |
+
+新增通过的 17 份都是信赖 0、模组三级的精锐模板。剩余两份来自同一[隐藏条目](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L464124) `char_616_pithst` 的普通版和精锐版。实验只验证项目能否解析默认配置，未验证线上实际选配、替补干员、自编条目或整场作战。
