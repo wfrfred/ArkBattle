@@ -49,7 +49,40 @@ export interface SharedSelection {
     readonly waitForPersonalChoice?: boolean;
 }
 
-export function checkOptions(options: readonly ChoiceOption[], count: number): void {
+function copyReward(reward: Reward): Reward {
+    switch (reward.type) {
+        case "FUNDS":
+            return { type: reward.type, amount: reward.amount };
+        case "OPERATOR":
+            return { type: reward.type, definition: reward.definition };
+        case "EQUIPMENT":
+            return { type: reward.type, definition: reward.definition };
+    }
+}
+
+function copyResult(result: ChoiceResult): ChoiceResult {
+    switch (result.type) {
+        case "REWARD":
+            return { type: result.type, reward: copyReward(result.reward) };
+        case "COMMAND":
+            return { type: result.type, command: result.command };
+        case "BOUNTY": {
+            const { id, enemy, condition, reward } = result.bounty;
+            return { type: result.type, bounty: { id, enemy, condition, reward } };
+        }
+        case "COOPERATION":
+            return {
+                type: result.type,
+                players: [...result.players],
+                reward: copyReward(result.reward),
+            };
+    }
+}
+
+export function choiceOptions(
+    options: readonly ChoiceOption[],
+    count: number,
+): readonly ChoiceOption[] {
     if (
         !Number.isSafeInteger(count) ||
         count < 1 ||
@@ -58,9 +91,10 @@ export function checkOptions(options: readonly ChoiceOption[], count: number): v
     ) {
         throw new RangeError("a selection requires enough distinct options");
     }
-    for (const option of options) {
-        assertNonnegativeSafeInteger(option.price, "option price");
-    }
+    return options.map(({ id, price, result }) => {
+        assertNonnegativeSafeInteger(price, "option price");
+        return { id, price, result: copyResult(result) };
+    });
 }
 
 export function offerChoice(
@@ -75,17 +109,22 @@ export function offerChoice(
     ) {
         return match;
     }
-    checkOptions(input.options, input.remaining);
+    const options = choiceOptions(input.options, input.remaining);
     const { phase } = match;
-    if (phase.type === "PREPARATION" && phase.ready.has(player)) {
+    if (phase.type === "PREPARATION" && !phase.closing && phase.ready.has(player)) {
         const ready = new Set(phase.ready);
         ready.delete(player);
         match = { ...match, phase: { ...phase, ready } };
     }
     return updatePlayer(match, player, (self) => {
         const choice: PersonalChoice = {
-            ...input,
             type: "CHOICE",
+            source: input.source,
+            phase: input.phase,
+            remaining: input.remaining,
+            recruitment: input.recruitment,
+            deliverTogether: input.deliverTogether ?? false,
+            options,
             id: self.nextChoiceId,
             selected: [],
         };
@@ -105,4 +144,66 @@ export function currentDecision(
     return self.choices.find((item) =>
         item.type === "REPLACEMENT" ? phase.type === "PREPARATION" : item.phase === phase.type,
     );
+}
+
+export function optionAvailable(
+    match: MatchState,
+    player: PlayerIndex,
+    { result }: ChoiceOption,
+): boolean {
+    const { phase } = match;
+    if (phase.type !== "PREPARATION" && phase.type !== "SPECIAL_PREPARATION") {
+        return false;
+    }
+    if (result.type === "BOUNTY") {
+        return !phase.encounter.bounties?.some(
+            (b) => b.player === player && b.id === result.bounty.id,
+        );
+    }
+    return (
+        result.type !== "COOPERATION" ||
+        result.players.some((index) => match.players[index]?.eliminatedRound === null)
+    );
+}
+
+export function canCompleteChoice(
+    match: MatchState,
+    player: PlayerIndex,
+    { selected, options, remaining }: Pick<PersonalChoice, "selected" | "options" | "remaining">,
+    price: number,
+): boolean {
+    const funds = match.players[player]!.funds;
+    if (price > funds) {
+        return false;
+    }
+    const bounties = new Set<string>();
+    for (const { result } of selected) {
+        if (result.type === "BOUNTY") {
+            if (bounties.has(result.bounty.id)) {
+                return false;
+            }
+            bounties.add(result.bounty.id);
+        }
+    }
+    if (!remaining) {
+        return true;
+    }
+    // 同一悬赏可有多个报价，余下选择至多能使用最低价的那份。
+    for (const candidate of [...options].sort((a, b) => a.price - b.price)) {
+        if (!optionAvailable(match, player, candidate)) {
+            continue;
+        }
+        const { result } = candidate;
+        if (result.type === "BOUNTY") {
+            if (bounties.has(result.bounty.id)) {
+                continue;
+            }
+            bounties.add(result.bounty.id);
+        }
+        price += candidate.price;
+        if (--remaining === 0) {
+            return price <= funds;
+        }
+    }
+    return false;
 }

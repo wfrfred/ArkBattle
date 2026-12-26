@@ -1,8 +1,16 @@
 import { acquireChess } from "./chess/acquire.js";
 import { replaceCommand } from "./command.js";
-import { currentDecision, type ChoiceOption, type ChoiceResult, type Reward } from "./decision.js";
+import {
+    canCompleteChoice,
+    currentDecision,
+    optionAvailable,
+    type PersonalChoice,
+    type ChoiceOption,
+    type ChoiceResult,
+    type Reward,
+} from "./decision.js";
 import { credit, spend } from "./economy.js";
-import { acquireEquipment, confirmReplacement } from "./equipment/index.js";
+import { acquireEquipment } from "./equipment/index.js";
 import { activePlayers, updatePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 
@@ -15,22 +23,6 @@ export function grantReward(match: MatchState, player: PlayerIndex, reward: Rewa
         case "EQUIPMENT":
             return acquireEquipment(match, player, reward.definition);
     }
-}
-
-function available(match: MatchState, player: PlayerIndex, { result }: ChoiceOption): boolean {
-    const { phase } = match;
-    if (phase.type !== "PREPARATION" && phase.type !== "SPECIAL_PREPARATION") {
-        return false;
-    }
-    if (result.type === "BOUNTY") {
-        return !phase.encounter.bounties?.some(
-            (b) => b.player === player && b.id === result.bounty.id,
-        );
-    }
-    return (
-        result.type !== "COOPERATION" ||
-        result.players.some((index) => match.players[index]?.eliminatedRound === null)
-    );
 }
 
 function deliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): MatchState {
@@ -58,50 +50,6 @@ function deliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): 
     }
 }
 
-function affordable(
-    match: MatchState,
-    player: PlayerIndex,
-    selected: readonly ChoiceOption[],
-    options: readonly ChoiceOption[],
-    remaining: number,
-    price: number,
-): boolean {
-    const funds = match.players[player]!.funds;
-    if (price > funds) {
-        return false;
-    }
-    const bounties = new Set<string>();
-    for (const { result } of selected) {
-        if (result.type === "BOUNTY") {
-            if (bounties.has(result.bounty.id)) {
-                return false;
-            }
-            bounties.add(result.bounty.id);
-        }
-    }
-    if (!remaining) {
-        return true;
-    }
-    // 同一悬赏可有多个报价，余下选择至多能使用最低价的那份。
-    for (const candidate of [...options].sort((a, b) => a.price - b.price)) {
-        if (!available(match, player, candidate)) {
-            continue;
-        }
-        const { result } = candidate;
-        if (result.type === "BOUNTY") {
-            if (bounties.has(result.bounty.id)) {
-                continue;
-            }
-            bounties.add(result.bounty.id);
-        }
-        price += candidate.price;
-        if (--remaining === 0) {
-            return price <= funds;
-        }
-    }
-    return false;
-}
-
 export function confirmChoice(
     match: MatchState,
     player: PlayerIndex,
@@ -112,18 +60,28 @@ export function confirmChoice(
     if (
         choice?.type !== "CHOICE" ||
         choice.id !== id ||
-        (match.phase.type === "PREPARATION" && match.phase.ready.has(player))
+        (match.phase.type === "PREPARATION" &&
+            (match.phase.closing || match.phase.ready.has(player)))
     ) {
         return match;
     }
+    return choose(match, player, choice, optionId);
+}
+
+function choose(
+    match: MatchState,
+    player: PlayerIndex,
+    choice: PersonalChoice,
+    optionId: string,
+): MatchState {
     const option = choice.options.find((item) => item.id === optionId);
-    if (!option || !available(match, player, option)) {
+    if (!option || !optionAvailable(match, player, option)) {
         return match;
     }
     const remaining = choice.remaining - 1;
     const options = choice.options.filter((item) => item !== option);
     const selected = [...choice.selected, option];
-    if (!affordable(match, player, selected, options, remaining, option.price)) {
+    if (!canCompleteChoice(match, player, { selected, options, remaining }, option.price)) {
         return match;
     }
     match = updatePlayer(spend(match, player, option.price), player, (self) => ({
@@ -175,7 +133,7 @@ export function selectShared(
         return match;
     }
     const option = selection.options.find((item) => item.id === optionId);
-    if (!option || !available(match, player, option) || option.price > self.funds) {
+    if (!option || !optionAvailable(match, player, option) || option.price > self.funds) {
         return match;
     }
     const currentIndex = selection.currentIndex + 1;
@@ -220,10 +178,11 @@ export function resolvePending(match: MatchState): MatchState {
             const choice = currentDecision(match, player)!;
             const next =
                 choice.type === "REPLACEMENT"
-                    ? confirmReplacement(match, player, choice.id, false)
-                    : chooseFirst(match, choice.options, (id) =>
-                          confirmChoice(match, player, choice.id, id),
-                      );
+                    ? updatePlayer(match, player, (self) => ({
+                          ...self,
+                          choices: self.choices.filter((item) => item !== choice),
+                      }))
+                    : chooseFirst(match, choice.options, (id) => choose(match, player, choice, id));
             if (next === match) {
                 throw new RangeError("a pending decision cannot be resolved");
             }

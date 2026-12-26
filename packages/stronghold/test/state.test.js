@@ -42,6 +42,7 @@ test("opening preparation keeps seat order and separates the three capacity limi
     assert.deepEqual(match.phase, {
         type: "PREPARATION",
         encounter: input.encounter,
+        closing: false,
         ready: new Set(),
     });
     assert.deepEqual(
@@ -70,6 +71,7 @@ test("opening a shared selection preserves its queue before players can ready up
         })),
         queue: [1, 0],
         currentIndex: 0,
+        waitForPersonalChoice: false,
     };
     const match = createMatchState({ ...input, definition, selection });
     assert.deepEqual(match.phase, {

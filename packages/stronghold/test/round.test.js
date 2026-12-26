@@ -20,7 +20,7 @@ import {
     startMatch,
     useCommand,
 } from "arkbattle-stronghold/core";
-import { makeMatch, operator, victory } from "./helpers.js";
+import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
 
 function reward(id, amount) {
     return { id, price: 0, result: { type: "REWARD", reward: { type: "FUNDS", amount } } };
@@ -138,7 +138,7 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
                 {
                     accepts: (_, ctx) => ctx.player === 0,
                     invoke: (state) => {
-                        const removed = removePlayerEffect(state, 1, 0);
+                        const removed = removePlayerEffect(buy(state, 0), 1, 0);
                         return installPlayerEffect(removed, 1, {
                             definition: gift,
                             target: { type: "PLAYER" },
@@ -150,7 +150,7 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
             ],
         },
     };
-    let match = makeMatch({ strategy, funds: 0 });
+    let match = makeMatch({ strategy, funds: 0, slots: [offer(operator("a"))] });
     for (const player of [0, 1]) {
         match = installPlayerEffect(match, player, {
             definition: gift,
@@ -168,6 +168,8 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
         [4, 0],
     );
     assert.equal(lockFormation(locked, 1, "TIMEOUT"), locked);
+    const timedOut = lockFormation(match, 1, "TIMEOUT");
+    assert.deepEqual(timedOut.phase.plan, locked.phase.plan);
 });
 
 test("only selected battle grants expire and recurring income survives the one-off payment", () => {
@@ -262,4 +264,27 @@ test("multiple picks reserve distinct bounties and enough funds to complete the 
         resolved.phase.encounter.bounties.map((b) => b.enemy),
         ["a", "b"],
     );
+});
+
+test("recruitment preserves the quoted options and reserves enough funds through timeout", () => {
+    const target = { type: "NONE" };
+    const command = {
+        id: "paid",
+        target: target.type,
+        cost: 1,
+        usage: { type: "UNLIMITED" },
+        duringRecruitment: true,
+        execute: (match) => match,
+    };
+    const match = makeMatch({ strategy: { id: "strategy", command }, funds: 2 });
+    const options = [{ ...reward("grant", 3), price: 1 }];
+    const pending = offerChoice(match, 0, pick(options, { recruitment: true }));
+    options[0].price = 0;
+    options[0].result.reward.amount = 10;
+
+    const quote = quoteCommand(pending, 0, target);
+    const used = useCommand(pending, 0, quote);
+    assert.equal(quoteCommand(used, 0, target), null);
+    assert.equal(useCommand(used, 0, quote), used);
+    assert.equal(lockFormation(used, 1, "TIMEOUT").players[0].funds, 3);
 });

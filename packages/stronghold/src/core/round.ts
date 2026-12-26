@@ -4,7 +4,7 @@ import { discardOverflow, refill } from "./chess/pending.js";
 import { resolvePending } from "./choice.js";
 import { resetRoundUses } from "./command.js";
 import { clearTemporaryLayers } from "./covenant/index.js";
-import { checkOptions, currentDecision, type SharedSelection } from "./decision.js";
+import { choiceOptions, currentDecision, type SharedSelection } from "./decision.js";
 import { resolveIncome } from "./economy.js";
 import { reconcileFormation } from "./formation/summons.js";
 import { activePlayers, updatePlayer, type MatchState, type RoundDefinition } from "./match.js";
@@ -23,7 +23,7 @@ export function preparationPhase(
         if (selection) {
             throw new RangeError("shared selection outside special preparation");
         }
-        return { type: "PREPARATION", encounter, ready: new Set() };
+        return { type: "PREPARATION", encounter, closing: false, ready: new Set() };
     }
     if (selection) {
         const { queue, currentIndex } = selection;
@@ -39,8 +39,13 @@ export function preparationPhase(
             .slice(currentIndex)
             .filter((index) => players[index]!.eliminatedRound === null);
         if (eligible.length) {
-            checkOptions(selection.options, eligible.length);
-            selection = { ...selection, queue: [...queue.slice(0, currentIndex), ...eligible] };
+            selection = {
+                id: selection.id,
+                options: choiceOptions(selection.options, eligible.length),
+                queue: [...queue.slice(0, currentIndex), ...eligible],
+                currentIndex,
+                waitForPersonalChoice: selection.waitForPersonalChoice ?? false,
+            };
         } else {
             selection = null;
         }
@@ -110,7 +115,12 @@ export function finishSpecialPreparation(
     }
     return {
         ...match,
-        phase: { type: "PREPARATION", encounter: match.phase.encounter, ready: new Set() },
+        phase: {
+            type: "PREPARATION",
+            encounter: match.phase.encounter,
+            closing: false,
+            ready: new Set(),
+        },
     };
 }
 
@@ -119,6 +129,7 @@ export function setReady(match: MatchState, player: PlayerIndex, ready: boolean)
     const self = match.players[player];
     if (
         phase.type !== "PREPARATION" ||
+        phase.closing ||
         typeof ready !== "boolean" ||
         self?.eliminatedRound !== null ||
         phase.ready.has(player) === ready ||
@@ -141,13 +152,13 @@ export function lockFormation(
     reason: "READY" | "TIMEOUT",
 ): MatchState {
     const { phase } = match;
-    if (round !== match.round || phase.type !== "PREPARATION") {
+    if (round !== match.round || phase.type !== "PREPARATION" || phase.closing) {
         return match;
     }
     if (reason !== "TIMEOUT" && !activePlayers(match).every((index) => phase.ready.has(index))) {
         return match;
     }
-    match = resolvePending(match);
+    match = resolvePending({ ...match, phase: { ...phase, closing: true } });
     match = resolvePending(notifyPreparation(match, "preparationFinished"));
     for (const index of activePlayers(match)) {
         match = discardOverflow(match, index);

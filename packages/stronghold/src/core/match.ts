@@ -55,6 +55,7 @@ export function preparingPlayer(match: MatchState, index: PlayerIndex): PlayerSt
         !Number.isSafeInteger(index) ||
         index < 0 ||
         match.phase.type !== "PREPARATION" ||
+        match.phase.closing ||
         match.phase.ready.has(index)
     ) {
         return undefined;

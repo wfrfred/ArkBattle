@@ -35,6 +35,7 @@ export type MatchPhase =
     | {
           readonly type: "PREPARATION";
           readonly encounter: Encounter;
+          readonly closing: boolean;
           readonly ready: ReadonlySet<PlayerIndex>;
       }
     | { readonly type: "BATTLE"; readonly plan: BattlePlan }

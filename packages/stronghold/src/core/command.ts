@@ -1,5 +1,6 @@
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { ChessId } from "./chess/chess.js";
+import { canCompleteChoice } from "./decision.js";
 import { spend } from "./economy.js";
 import { boardTile } from "./formation/board.js";
 import type { EquipmentId } from "./equipment/index.js";
@@ -145,7 +146,10 @@ export function quoteCommand(
     const pending = self.choices[0];
     if (
         pending &&
-        !(pending.type === "CHOICE" && pending.recruitment && command.definition.duringRecruitment)
+        (pending.type !== "CHOICE" ||
+            !pending.recruitment ||
+            !command.definition.duringRecruitment ||
+            !canCompleteChoice(match, player, pending, command.cost))
     ) {
         return null;
     }
