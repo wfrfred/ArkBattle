@@ -14,7 +14,7 @@ import type { Vitality } from "../../../../../../core/unit/capability/vitality/i
 import type { Deployable } from "../../../../../../core/unit/capability/deployable/index.js";
 import { entered, remove, ref, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { launcher } from "../../attack.js";
 import { createAttack, typewriterTiming, type Gunner } from "../attack.js";
 import { tokenId, type Parameters } from "../parameters.js";
@@ -31,9 +31,7 @@ type Typewriter = Gunner &
     Hitbox &
     Layer &
     Targetable &
-    Vitality & {
-        readonly definition: { readonly typewriterOwner: Owner["reference"] };
-    };
+    Vitality;
 
 const lifetime: effects.Definition<object, Unit> = {
     id: "typewriter/lifetime",
@@ -46,22 +44,20 @@ const lifetime: effects.Definition<object, Unit> = {
 };
 
 export function create(
-    owner: Owner,
     token: Parameters["typewriter"],
     program: TypewriterProgram,
 ): Typewriter["definition"] {
-    const resolveOwner = activeOwner(owner);
     const { attributes } = token;
     const normal = createAttack(
         "normal-attack",
         typewriterTiming,
         launcher("projectile_chr_bgsnow_subbow", null),
     );
-    const hooks = weakness(owner, token.weakness).set(entered, {
+    const hooks = weakness(token.weakness).set(entered, {
         id: lifetime.id,
         priority: 0,
         invoke(battle, unit) {
-            const source = resolveOwner(battle);
+            const source = summoner(battle, unit);
             const host = ref(unit);
             if (source !== undefined) {
                 const installed = effects.install(battle, host, lifetime, {
@@ -88,7 +84,6 @@ export function create(
 
     return {
         id: tokenId,
-        typewriterOwner: owner.reference,
         hooks,
         ownership: {},
         side: { value: "ALLY" },

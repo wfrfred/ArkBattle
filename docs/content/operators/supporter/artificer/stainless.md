@@ -2,7 +2,7 @@
 
 ## 支持范围
 
-- `char_4072_ironmn`，普通战斗各合法养成、潜能、三项技能 1–10 级、两项天赋及 CRA-X/Y 各三级。[参数](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/parameters.ts) 读取所选技能的 `overrideTokenKey`，按同槽同等级解析装置技能。[构造入口](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/unit.ts) 导出 `create`、`createCard`，以及实际发牌使用的 `createFirepower`、`createSupply`、`createPrototype`，后者各接收主人身份与对应 `skill.device`。
+- `char_4072_ironmn`，普通战斗各合法养成、潜能、三项技能 1–10 级、两项天赋及 CRA-X/Y 各三级。[参数](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/parameters.ts) 读取所选技能的 `overrideTokenKey`，按同槽同等级解析装置技能。[构造入口](../../../../../packages/battle/src/content/operators/supporter/artificer/stainless/unit.ts) 的 `createLoadout` 按技能将 `skill.device` 传给 `createFirepower`、`createSupply` 或 `createPrototype`。装置从部署卡读取主人，区分编队主卡和预置单位。
 - [工匠供给验收](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js) · [个人验收](../../../../../packages/battle/test/content/operators/supporter/artificer/stainless.test.js) · [Case 99](../../../../research/cases/99-stainless-devices-and-host-attack.md) · [原表、Prefab、模板和原生路径](../../../../research/evidence/b6-artificer-20261211/README.md)。
 
 ## 关键机制与依据
@@ -18,4 +18,4 @@
 ## 取舍与未核实项
 
 - 卡的重入冷却、接触光环逐 Tick 复查和模式清间隔遵循项目约定。装置按当前范围判断回收；不复刻客户端同帧轮询次序。原型机安装眩晕、冻结、寒冷、浮空、束缚、沉默与沉睡免疫；无受推和元素能力。异常编号对照[归档枚举](../../../../research/evidence/b4-chain-medic-20261211/native.json)。
-- 在途炮弹按[弹道契约](../../../../architecture/projectile.md#7-命中与内容状态)独立结算。白铁离场后借攻回查主人卡的初始化属性，原型机已注销时输出来源为空，击杀归属保留原引用。未实机复核极端重入和热更新。
+- 在途炮弹从发射时的原型机快照查装置卡及主人，按[弹道契约](../../../../architecture/projectile.md#7-命中与内容状态)独立结算。白铁离场后借攻回查主人卡的初始化属性，原型机已注销时输出来源为空，击杀归属保留原引用。未实机复核极端重入和热更新。

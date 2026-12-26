@@ -29,7 +29,8 @@ import { mark } from "./movement.js";
 export function createAssault(parameters: Parameters, skill: S3) {
     const chain = healingChain(
         parameters.chain,
-        (source, target) => source.ref === target.ref || ownsReconstruction(source, target),
+        (source, target, battle) =>
+            source.ref === target.ref || ownsReconstruction(source, target, battle),
     );
 
     return create<Mon3tr>({

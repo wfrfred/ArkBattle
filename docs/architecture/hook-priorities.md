@@ -127,6 +127,7 @@
 | 1 | [策士首次部署优惠](../../packages/battle/src/content/operators/vanguard/strategist/module.ts) | [凛御银灰](../content/operators/vanguard/strategist/silverash-the-reignfrost.md)首次重排前按原牌序取最左卡牌。 |
 | 1 | [乌尔比安天赋](../../packages/battle/src/content/operators/guard/crusher/ulpianus/talent.ts) | 先建计数器，[S3 入场](../../packages/battle/src/content/operators/guard/crusher/ulpianus/s3/movement.ts)才能恢复层数。 |
 | 1 | [耀骑士临光穿透](../../packages/battle/src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts) | 先提供物理穿透。落地真伤本身不依赖穿透，单凭该伤害无法说明提前的必要性。 |
+| 0 | [无卡主人登记关联牌](../../packages/battle/src/content/operators/common/loadout.ts) | 只在有账户的无卡主人入场时建牌。先合并该监听，再合并干员自身同级的入场补货与联动程序。普通编队已在开场登记。 |
 | 0 | [Occupancy 配对](../../packages/battle/src/core/unit/capability/occupancy/capability.ts)、[技能入场](../../packages/battle/src/core/unit/capability/skill/operations.ts)、凛御银灰本人重排与加成 | 配对在此轮执行。此前 Unit 已登记并经历 Battle 入场通知。 |
 | −1 | [耀骑士临光落地攻击](../../packages/battle/src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts)、[机械师 S3 落地](../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/s3/rush.ts) | 临光先取得 S2 被动加攻。机械师先完成设备初始化，再执行落地弱化。 |
 | −1 | [凯瑟琳盾牌](../../packages/battle/src/content/operators/supporter/artificer/catherine/summons/shield/effect.ts)、[罗比菈塔造型机](../../packages/battle/src/content/operators/supporter/artificer/roberta/summons/machine/effect.ts)、[迷迭香战术装备](../../packages/battle/src/content/operators/sniper/flinger/rosmontis/summons/unit.ts) | 各自的装置入场程序。三者没有彼此依赖，相对 0 的必要性待核。 |

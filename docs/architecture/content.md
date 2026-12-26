@@ -23,7 +23,9 @@ Content 不自行推进模拟，不在共享模块或闭包中保存本场事实
 
 `content/level/` 只装配关卡自身的 Core 输入；地图、路线、调度和预置入口可独立调用。关卡与编队是平级输入，外部调用者选择并组合后交给 Core。具体入口、参数及支持边界见 [Level](level.md)。
 
-[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)提供可选的同步入口 `createOperatorResolver(tables)(id, configuration)`。每个 ID 登记同一干员的参数解析与单位构造模块。[工厂](../../packages/battle/src/content/operators/resolver.ts)用一次解析结果生成配对的初始牌 `card` 与编队初始效果 `effects`。后者由 `createRosterEffects` 返回，类型为 `readonly InitialDeploymentEffect[]`，随牌加入同一账户。选人、出场顺序和跨干员规则由调用者负责。直接按目录导入具体干员仍可独立使用。
+[干员构造目录](../../packages/battle/src/content/operators/catalog.ts)提供可选的同步入口 `createOperatorResolver(tables)(id, configuration)`。每个 ID 登记同一干员的参数解析与单位构造模块。[工厂](../../packages/battle/src/content/operators/resolver.ts)用一次解析结果生成主牌 `card`、固定关联牌 `associatedCards` 和编队初始效果 `effects`。编队初始效果由 `createRosterEffects` 返回，类型为 `readonly InitialDeploymentEffect[]`，随牌加入同一账户。选人、出场顺序和跨干员规则由调用者负责。直接按目录导入具体干员仍可独立使用。
+
+普通干员提供 `create` 和 `createCard`。携带固定关联牌的干员用 `createLoadout(parameters)` 一次组装本体 `unitDefinition` 和关联牌，允许两者共享本次构造的程序。由 `operatorCard(unit, parameters)` 配对主牌和关联牌，交给 [Battle 开场登记](deployment.md#开场与推进)。主人入场只按业务补货或解锁。`create` 与 `operatorCard` 均通过 `withStandaloneSupply` 组装单位蓝图。将同一蓝图用作有账户的无卡预置时，主人入场才登记关联牌。无账户时跳过。技能临时授予且每次使用独立身份的牌仍由技能创建，见[酒神 S2](../../packages/battle/src/content/operators/supporter/ritualist/tragodia/summons/instinct.ts)。
 
 ### 单位内容的归属
 

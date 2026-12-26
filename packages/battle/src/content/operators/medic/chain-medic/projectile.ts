@@ -32,7 +32,7 @@ export interface Chain {
     readonly maxTargets: number;
     readonly jumpMultiplier: number;
     readonly freeTarget: {
-        readonly matches: (source: Unit & Sided, target: Target) => boolean;
+        readonly matches: (source: Unit & Sided, target: Target, battle: BattleState) => boolean;
         readonly exemptionsAfter: number;
     } | null;
     readonly healFreeException?: HealFreeException;
@@ -98,7 +98,7 @@ function plan(battle: BattleState, source: Unit & Sided, position: WorldPosition
         const target = ref(current);
         targets.push(target);
 
-        if (freeTarget.matches(source, current)) {
+        if (freeTarget.matches(source, current, battle)) {
             freeTargets.add(target);
         } else {
             paid++;
@@ -150,7 +150,11 @@ function resolve(
         const attack = current === undefined ? snapshot.attack : resolveAttack(battle, current);
         if (
             !isHealFree(battle, receiver) ||
-            config.healFreeException?.(current ?? snapshot.selectionSource, receiver.get(battle)!)
+            config.healFreeException?.(
+                current ?? snapshot.selectionSource,
+                receiver.get(battle)!,
+                battle,
+            )
         ) {
             battle = attach(battle, attacker, receiver, attack, snapshot.selectionSource);
         }

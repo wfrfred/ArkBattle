@@ -6,7 +6,7 @@ import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { create } from "../../../../../dist/content/operators/sniper/heavyshooter/pozemka/unit.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { damageBlockOnce } from "../../../../../dist/core/effects/protection/index.js";
-import { all, supply } from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { all, isInHand, supply } from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { resolveBaseInterval } from "../../../../../dist/core/unit/capability/action/index.js";
 import {
@@ -81,6 +81,9 @@ test("S2 requires a personal target, then sends independent single-projectile tr
 
 test("S2 works without the device and its passive redeploy discount lasts until next placement", () => {
     const host = setup(1);
+    const initial = host.machine.get(host.initial);
+    assert.equal(initial.supply.stock, 1);
+    assert.equal(isInHand(host.initial, initial), false);
     const token = deploy(host.state, host.machine, [6, 1], "UP");
     const state = retreat(token.state, token.ref);
     assert.equal(host.machine.get(state).supply.cooldown, 600);

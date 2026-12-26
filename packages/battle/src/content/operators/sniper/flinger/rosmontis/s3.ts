@@ -10,22 +10,21 @@ import { resolveRange } from "../../../../../core/unit/capability/range/index.js
 import { all, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared } from "../../../../common/actions/attack.js";
 import { hatred } from "../../../../common/targeting.js";
-import { ownerOf } from "../../../common/summon-owner.js";
+import { summoner } from "../../../common/summon-owner.js";
 import type { Aftershocks } from "../aftershock.js";
 import { output, triggers, type Volley } from "./attack.js";
-import type { Parameters } from "./parameters.js";
+import { tokenId, type Parameters } from "./parameters.js";
 import { instant } from "./projectile.js";
-import { belongsTo } from "./summons/deployment.js";
 import type { Rosmontis } from "./unit.js";
 
 function blocked(battle: BattleState, source: Rosmontis, count: number) {
-    const owner = ownerOf(battle, ref(source));
+    const owner = ref(source);
     const compare = hatred(battle);
 
     function priority(unit: Unit & Blockable) {
         const blocker = unit.blockable.relation?.blocker.get(battle);
 
-        return blocker && belongsTo(blocker.definition, owner) ? 1 : 0;
+        return blocker?.definition.id === tokenId && summoner(battle, blocker) === owner ? 1 : 0;
     }
 
     return topK(

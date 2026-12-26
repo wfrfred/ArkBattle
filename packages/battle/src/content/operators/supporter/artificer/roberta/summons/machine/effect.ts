@@ -1,3 +1,4 @@
+import { summoner } from "../../../../../common/summon-owner.js";
 import { inCategories } from "../../../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
 import { cancel, receiving } from "../../../../../../../core/battle/resource/hp/decrease.js";
@@ -289,10 +290,7 @@ function aura(parameters: MachineParameters): effects.Definition<AuraState, Unit
     };
 }
 
-export function hooks(
-    resolveOwner: (battle: BattleState) => Ref<Unit> | undefined,
-    parameters: MachineParameters,
-) {
+export function hooks(parameters: MachineParameters) {
     const protection = aura(parameters);
 
     return Hooks.empty().set(entered, {
@@ -300,7 +298,7 @@ export function hooks(
         priority: -1,
         invoke(battle, self) {
             const host = ref(self);
-            const source = resolveOwner(battle);
+            const source = summoner(battle, self);
             if (source === undefined || !hasTargetable(self)) {
                 return { state: remove(battle, host, { reason: "SCRIPT" }), value: undefined };
             }

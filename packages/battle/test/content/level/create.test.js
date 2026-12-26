@@ -15,15 +15,15 @@ import { createEnemyResolver } from "../../../dist/content/enemies/catalog.js";
 import { enemyDatabase } from "../../helpers/enemy-database.js";
 import { triggerBranch } from "../../../dist/core/battle/schedule/index.js";
 import { loadLevel } from "../../../dist/data/load.js";
-import { advanceUntil } from "../../helpers/scenario.js";
-import { initialize, initialCard, step } from "../../../dist/core/battle/index.js";
+import { advanceUntil, operatorCard } from "../../helpers/scenario.js";
+import { initialize, step } from "../../../dist/core/battle/index.js";
 import * as cards from "../../../dist/core/battle/deployment/deck/card/index.js";
 import { retreat } from "../../../dist/core/battle/deployment/index.js";
 import { at } from "../../../dist/core/battlefield/occupancy.js";
 import { all, remove } from "../../../dist/core/unit/index.js";
 import { tables } from "../../helpers/tables.js";
 import { resolve } from "../../../dist/content/operators/guard/dreadnought/melantha/parameters.js";
-import { create, createCard } from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
+import * as melantha from "../../../dist/content/operators/guard/dreadnought/melantha/unit.js";
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`../../fixtures/arknights/${name}.json`, import.meta.url), "utf8"));
 
@@ -79,15 +79,15 @@ function scenario() {
     return { source, sources, level, action, configuration };
 }
 
-function withOperator(input, card, effects = []) {
+function withOperator(input, operator) {
     assert.equal(input.deployments.length, 1);
     const [deployment] = input.deployments;
     return {
         ...input,
         deployments: [{
             ...deployment,
-            initialCards: [...deployment.initialCards, card],
-            initialEffects: [...deployment.initialEffects, ...effects],
+            initialCards: [...deployment.initialCards, operator],
+            initialEffects: [...deployment.initialEffects, ...operator.effects],
         }],
     };
 }
@@ -96,7 +96,7 @@ function melanthaCard() {
     const p = resolve({
         module: null, elite: 1, level: 55, potential: 6, skillIndex: 0, skillLevel: 7, trust: 100,
     }, tables);
-    return initialCard({ definition: createCard(p), unitDefinition: create(p) });
+    return { ...operatorCard(melantha, p), effects: [] };
 }
 
 test("level assembly owns predefines, selected births and stage resources, not the roster", () => {
@@ -189,12 +189,12 @@ test("a generated application loads its level, roster effect and overridden deat
     const resolveEnemy = await content.loadEnemies([action.key]);
     const input = createLevel(stage.level, { ...stage.sources, resolveEnemy }, configuration);
     const operator = await content.loadOperator("char_180_amgoat");
-    const { card, effects } = operator.resolve({
+    const resolved = operator.resolve({
         elite: 2, level: 90, potential: 1, trust: 200, skillIndex: 1, skillLevel: 10,
         module: { id: "uniequip_002_amgoat", level: 3 },
     });
-    assert.equal(effects.length, 1);
-    let battle = initialize(withOperator(input, card, effects));
+    assert.equal(resolved.effects.length, 1);
+    let battle = initialize(withOperator(input, resolved));
     battle = step(battle, []);
     const spider = all(battle).find(unit => unit.definition.id === action.key);
     battle = remove(battle, spider.ref, { reason: "DEATH", killer: null });

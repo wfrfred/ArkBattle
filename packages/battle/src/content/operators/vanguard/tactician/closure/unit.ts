@@ -1,10 +1,11 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
+import { initialCard } from "../../../../../core/battle/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { allSite, supplyHooks } from "../card.js";
+import { createRallyCard, allSite, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
@@ -17,7 +18,7 @@ export { createRosterEffects } from "./talent.js";
 
 export type Closure = Operator & ActionCapability<Closure> & SkillCapability<Closure>;
 
-export function create(parameters: Parameters): Closure["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Closure["definition"]> {
     const { skill, center, attributes } = parameters;
     const normal = createNormal();
     const unit = baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters);
@@ -26,25 +27,30 @@ export function create(parameters: Parameters): Closure["definition"] {
         engagementAttack: null,
     };
 
-    function hooks(onMark?: OnMark) {
-        return supplyHooks(
-            tokenId,
-            secondsToTicks(center.attributes.redeployTime),
-            (owner) => createCenter(owner, center, onMark),
-            allSite,
-        ).merge(blockedDamage(parameters.blockedScale, isFriend));
+    const hooks = supplyHooks(tokenId).merge(blockedDamage(parameters.blockedScale, isFriend));
+
+    function associatedCards(onMark?: OnMark) {
+        return [
+            initialCard({
+                definition: createRallyCard(center.attributes.redeployTime, allSite),
+                unitDefinition: createCenter(center, onMark),
+            }),
+        ];
     }
 
     if (skill.type === "S1") {
         return {
-            ...unit,
-            action: {
-                ...action,
-                definitions: [normal.attack],
-                select: (battle, self) => normal.select(battle, self, null),
+            unitDefinition: {
+                ...unit,
+                action: {
+                    ...action,
+                    definitions: [normal.attack],
+                    select: (battle, self) => normal.select(battle, self, null),
+                },
+                skill: { definition: createS1(skill) },
+                hooks,
             },
-            skill: { definition: createS1(skill) },
-            hooks: hooks(),
+            associatedCards: associatedCards(),
         };
     }
 
@@ -52,20 +58,27 @@ export function create(parameters: Parameters): Closure["definition"] {
         skill.type === "S2" ? createS2(skill, normal.attack.id) : createS3(skill, normal.attack.id);
 
     return {
-        ...unit,
-        action: {
-            ...action,
-            definitions: [normal.attack, program.opening, program.attack],
-            select: (battle, self) =>
-                normal.select(
-                    battle,
-                    self,
-                    self.skill.activation?.lifecycle === "ACTIVE" ? [program.attack.id] : null,
-                ),
+        unitDefinition: {
+            ...unit,
+            action: {
+                ...action,
+                definitions: [normal.attack, program.opening, program.attack],
+                select: (battle, self) =>
+                    normal.select(
+                        battle,
+                        self,
+                        self.skill.activation?.lifecycle === "ACTIVE" ? [program.attack.id] : null,
+                    ),
+            },
+            skill: { definition: program.skill },
+            hooks,
         },
-        skill: { definition: program.skill },
-        hooks: hooks("onMark" in program ? program.onMark : undefined),
+        associatedCards: associatedCards("onMark" in program ? program.onMark : undefined),
     };
+}
+
+export function create(parameters: Parameters): Closure["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

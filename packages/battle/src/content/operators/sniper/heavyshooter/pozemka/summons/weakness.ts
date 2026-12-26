@@ -6,7 +6,7 @@ import { fromTiles } from "../../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { update, type Unit } from "../../../../../../core/unit/index.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import type { Parameters } from "../parameters.js";
 
 function reduction(
@@ -36,12 +36,11 @@ function reduction(
     };
 }
 
-export function weakness(owner: Owner, talent: Parameters["typewriter"]["weakness"]) {
+export function weakness(talent: Parameters["typewriter"]["weakness"]) {
     if (talent === null) {
         return Hooks.empty();
     }
 
-    const resolve = activeOwner(owner);
     const area = fromTiles(talent.range, "RIGHT");
     const near = reduction("typewriter/weakness-near", talent.near);
     const far = reduction("typewriter/weakness-far", talent.far);
@@ -50,8 +49,8 @@ export function weakness(owner: Owner, talent: Parameters["typewriter"]["weaknes
         id: "typewriter/weakness",
         priority: 0,
         invoke(battle, { source, request }, parameters) {
-            const host = resolve(battle)?.get(battle);
             const token = source?.get(battle);
+            const host = token && summoner(battle, token)?.get(battle);
             const close =
                 host !== undefined && token !== undefined && inRange(host.position, area)(token);
 

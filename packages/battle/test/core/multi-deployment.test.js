@@ -21,7 +21,7 @@ const card = { definition: createCardDefinition({ cost: 10, slots: 1 }), unitDef
 function account(id, overrides = {}) {
     return {
         ...emptyDeployment, id, dp: { ...emptyDeployment.dp, initial: 30 }, slot: { limit: 1 },
-        initialCards: [card], initialEffects: [], initialUnits: [], ...overrides,
+        initialCards: [{ card, associatedCards: [] }], initialEffects: [], initialUnits: [], ...overrides,
     };
 }
 
@@ -43,10 +43,11 @@ test("one definition supports owned placement, unowned placement and isolated ca
         definition, position: [x, 0], hooks: Hooks.empty(),
         initial: { occupancy: { tile: [x, 0], direction: "RIGHT" } },
     });
-    const initialCards = [{
+    const sampled = {
         unitDefinition: definition,
         definition: createCardDefinition({ hooks: Hooks.empty().set(cards.unitInitHooks, record("init")) }),
-    }];
+    };
+    const initialCards = [{ card: sampled, associatedCards: [] }];
     const state = battle([preset(0)], {
         deployments: [account("a", { initialUnits: [preset(1)] }), account("b", { initialCards })],
     });
@@ -100,8 +101,11 @@ test("the deck phase freezes all candidates before any card ticks and precedes D
         }),
     };
     const state = battle([], { deployments: [
-        account("a", { dp: { ...emptyDeployment.dp, recoveryInterval: 1 }, initialCards: [add] }),
-        account("b", { initialCards: [observe] }),
+        account("a", {
+            dp: { ...emptyDeployment.dp, recoveryInterval: 1 },
+            initialCards: [{ card: add, associatedCards: [] }],
+        }),
+        account("b", { initialCards: [{ card: observe, associatedCards: [] }] }),
     ] });
     const [a, b] = state.deployments.keys();
     advanceTo(state, 2);

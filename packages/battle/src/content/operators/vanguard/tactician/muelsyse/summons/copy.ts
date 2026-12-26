@@ -11,7 +11,7 @@ import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { update } from "../../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../../common/actions/attack.js";
 import { isOperator } from "../../../../common/roster.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { activeOwner, summoner } from "../../../../common/summon-owner.js";
 import { isLive } from "../../rally-point.js";
 import type { Parameters } from "../parameters.js";
 import { rhine } from "../talent.js";
@@ -49,11 +49,9 @@ interface Window {
 }
 
 export function createCopy(
-    owner: Owner,
     flow: Parameters["flow"],
     clear: (battle: BattleState, host: Ref<Main>) => BattleState,
 ): skills.Definition<Memory, Window, Main> {
-    const resolveOwner = activeOwner(owner);
     const { id: skillId, sp, durationTicks } = flow.window;
 
     function selection(host: Ref<Main>, active: skills.ActivationRef): cards.DeploymentBehavior {
@@ -65,7 +63,7 @@ export function createCopy(
                     direction !== null &&
                     active.get(battle)?.lifecycle === "ACTIVE" &&
                     isLive(battle, host) &&
-                    resolveOwner(battle) !== undefined &&
+                    summoner(battle, host.get(battle)!) !== undefined &&
                     at(battle.battlefield, tilePosition)?.occupant === host &&
                     donor !== undefined &&
                     isOperator(donor) &&
@@ -107,7 +105,8 @@ export function createCopy(
                     expiration: { type: "DEADLINE", tick: battle.tick + 20 },
                 }).state;
                 battle = skills.finish(battle, active);
-                const source = resolveOwner(battle)?.get(battle);
+                const owner = cardForUnit(battle, host)?.get(battle)?.owner ?? null;
+                const source = activeOwner(battle, owner)?.get(battle);
                 if (matching && flow.copySp && source && skills.hasSkill(source)) {
                     battle = skills.modify(battle, ref(source), flow.copySp, false).state;
                 }
@@ -153,7 +152,7 @@ export function createCopy(
             startup: null,
             ignoreRestrictions: [],
             accepts(battle, host) {
-                const source = resolveOwner(battle)?.get(battle);
+                const source = summoner(battle, host.get(battle)!)?.get(battle);
 
                 return (
                     source !== undefined &&

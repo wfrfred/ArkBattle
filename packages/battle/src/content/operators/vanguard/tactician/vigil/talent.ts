@@ -22,7 +22,7 @@ export function blockedByPack(battle: BattleState, source: Ref<Unit>, target: Re
     return (
         blocker !== undefined &&
         isRallyPoint(blocker) &&
-        (blocker.ref === source || belongsTo(blocker, ownerOf(battle, source)))
+        (blocker.ref === source || belongsTo(battle, blocker, ownerOf(battle, source)))
     );
 }
 

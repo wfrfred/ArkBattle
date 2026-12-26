@@ -19,7 +19,6 @@ import { hasTargetable } from "../../../../../../core/unit/capability/targetable
 import { hasVitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import type { Owner } from "../../../../common/summon-owner.js";
 import { degeneration } from "../loss.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { aura } from "../talent.js";
@@ -84,7 +83,7 @@ function base({ attributes, groupTags }: Reconstruction) {
     } as const;
 }
 
-export function create(token: Reconstruction, owner: Owner) {
+export function create(token: Reconstruction) {
     const bonus = aura(token);
     const loss = degeneration(token.loss, TICKS_PER_SECOND);
     const hooks = zeroBlock()
@@ -128,7 +127,6 @@ export function create(token: Reconstruction, owner: Owner) {
 
     return {
         ...base(token),
-        reconstructionOwner: owner.reference,
         action: {
             ...capabilities.actionAttributes(
                 token.attributes.attackSpeed,

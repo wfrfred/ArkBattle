@@ -12,7 +12,7 @@ import * as units from "../../../../../core/unit/index.js";
 import { isOperator } from "../../../common/roster.js";
 import { ordering } from "./deck.js";
 import type { Parameters } from "./parameters.js";
-import { findEye, provide, type Eye } from "./summons/eye.js";
+import { findEye, type Eye } from "./summons/eye.js";
 
 const id = "silverash-the-reignfrost/opening";
 const redeployId = "silverash-the-reignfrost/redeploy";
@@ -135,7 +135,7 @@ function watchDeployment(
     });
 }
 
-export function hooks({ eye, opening }: Parameters) {
+export function hooks({ opening }: Parameters) {
     return Hooks.empty()
         .set(units.entered, {
             id,
@@ -146,8 +146,6 @@ export function hooks({ eye, opening }: Parameters) {
                 if (!deployment) {
                     return { state: grantOpeningBonus(battle, self, opening), value: undefined };
                 }
-
-                battle = provide(battle, deployment, host, eye);
 
                 if (host.get(battle)?.lifecycle !== "ACTIVE") {
                     return { state: battle, value: undefined };

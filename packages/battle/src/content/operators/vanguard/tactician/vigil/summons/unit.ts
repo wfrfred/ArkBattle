@@ -4,7 +4,6 @@ import type { Facing } from "../../../../../../core/unit/capability/facing/index
 import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
 import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
-import type { Owner } from "../../../../common/summon-owner.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
 import { baseToken } from "../../token.js";
 import { blockedTaunt, protectionHooks } from "../../trait.js";
@@ -21,13 +20,12 @@ export type Wolf = RallyPoint &
     ActionCapability<Wolf> & { readonly definition: ReturnType<typeof baseToken> };
 
 export function createWolf(
-    owner: Owner,
     parameters: Parameters["wolf"],
     pack: Pack,
     skill: WolfAttack,
 ): Wolf["definition"] {
     const { attributes } = parameters;
-    const definition = baseToken(tokenId, owner, parameters);
+    const definition = baseToken(tokenId, parameters);
     const attack = createNormal(pack, skill);
 
     return {

@@ -35,7 +35,10 @@ test("initial and scheduled entry see registered battle facts and preserve their
         group: null,
         initialize: () => ({}),
         onInstall(current) {
-            assert.ok(cards.all(current, player(current)).find(card => card.definition === cardDefinition));
+            const [main, first, second] = cards.all(current, player(current));
+            assert.deepEqual([first.unitDefinition.id, second.unitDefinition.id], ["first", "second"]);
+            assert.equal(first.owner.reference, main.ref);
+            assert.equal(second.owner.reference, main.ref);
             entered.push("controller");
             return current;
         },
@@ -89,18 +92,24 @@ test("initial and scheduled entry see registered battle facts and preserve their
             },
         }),
     };
+    const reserve = {
+        definition: cardDefinition,
+        unitDefinition: {
+            id: "reserve", hooks: Hooks.empty(),
+            occupancy: { slot: "OCCUPANT" },
+            ownership: {},
+            deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        },
+    };
     let state = battle([
         { hooks: Hooks.empty(), initial: {}, definition: initial, position: [0, 0] },
         { hooks: Hooks.empty(), initial: {}, definition: following, position: [1, 0] },
     ], {
         deployment: account, initialCards: [{
-            definition: cardDefinition,
-            unitDefinition: {
-                id: "reserve", hooks: Hooks.empty(),
-                occupancy: { slot: "OCCUPANT" },
-                ownership: {},
-                deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
-            },
+            card: reserve,
+            associatedCards: ["first", "second"].map(id => ({
+                ...reserve, unitDefinition: { ...reserve.unitDefinition, id },
+            })),
         }],
         initialEffects: [{ ...battleEffectInitial, definition: controller }],
         schedule: { waves: [{

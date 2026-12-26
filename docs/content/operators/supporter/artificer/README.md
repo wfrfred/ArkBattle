@@ -10,8 +10,8 @@
 
 - [公共单体近战攻击](../../../../../packages/battle/src/content/operators/common/attack.ts) 的 `createMeleeAttack` 组合普通近战选择及单体物理结算，具体动画时序由角色提供。
 - [parameters.ts](../../../../../packages/battle/src/content/operators/supporter/artificer/parameters.ts) 的 `resolveDeviceLimits` 从装置当前精英阶段的首个属性帧分别读取基础在场上限和基础持有上限。白铁的基础持有上限为零，先合入装置天赋的持有和在场追加量，再按模组结算；最终持有上限须为正。初始发放由主人天赋和实绑部件决定。
-- [device-supply.ts](../../../../../packages/battle/src/content/operators/supporter/artificer/device-supply.ts) 的 `supplyHooks` / `recharge` 按主人身份和装置 ID 复用有限 DEFAULT 卡。部署消耗库存并开始冷却，持有上限与在场上限独立。`deployedDevices` 以相同的主人和装置标识查询在场实例。同卡补货封顶，保留现有冷却和在场计数。装置普通撤退不返费，无通用补货；白铁的近邻回收另判。
-- [主人选卡限制](../../../../../packages/battle/src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场时，关联装置随主人退出，牌保留余量，但基础资格、列表和在手查询均不通过。所有投放都要求主人在场。装置用标准单位部署，`acceptsUnitPlacement` 另查普通格。主人重入时原牌按初始量覆盖库存并清除冷却。凯瑟琳的库存覆盖已有原生依据，罗比菈塔、白铁的库存覆盖及三人的冷却重置沿用项目政策。见 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md)。
+- [device-supply.ts](../../../../../packages/battle/src/content/operators/supporter/artificer/device-supply.ts) 的 `deviceCard` 为三名工匠的 `createLoadout` 声明一张有限 DEFAULT 装置卡。普通编队开局在主卡后登记，库存为零。无卡预置主人由 `standalone` 在入场时先登记装置卡。每次主人入场，`supplyHooks` 按主人身份和装置 ID 找到原牌，覆盖为初始库存并清除冷却。部署消耗库存并开始冷却，持有上限与在场上限独立。`deployedDevices` 以相同的主人和装置标识查询在场实例。`recharge` 同卡补货封顶，保留现有冷却和在场计数。装置普通撤退不返费，无通用补货；白铁的近邻回收另判。
+- [主人选卡限制](../../../../../packages/battle/src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场时，关联装置随主人退出，牌保留余量，但基础资格、列表和在手查询均不通过。所有投放都要求主人在场。装置用标准单位部署，`acceptsUnitPlacement` 另查普通格。凯瑟琳的库存覆盖已有原生依据，罗比菈塔、白铁的库存覆盖及三人的冷却重置沿用项目政策。见 [Case 24](../../../../research/cases/24-deployment-cost-and-supply.md)。
 - [module.ts](../../../../../packages/battle/src/content/operators/supporter/artificer/module.ts) 的 `deviceSupply` 按装置 ID 读取 CRA-X 的费用与容量或 CRA-Y 的冷却，返回 `cost`、`stockLimit`、`redeployTime`。共享层不把特性 `cnt` 计入库存。
 - 装置效果、初始和在场库存数、补货时点、存在期限及蓝图／调配等特殊机制归个人；铁钳号与友方装置共用部署和归属，战斗阵营、受选类别、部署位置和受击行为均由它自己定义。
 
@@ -21,4 +21,4 @@
 
 ## 分支验收
 
-- L3 [工匠](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js)：CRA-X 降费／增持有上限、离场清理装置且余量不可选、原牌重入覆盖与恢复选卡、独立库存／冷却／在场限制；CRA-Y 缩短所选装置冷却且保留在场限制。专项屏障、战斗内补货和装置技能见个人验收。
+- L3 [工匠](../../../../../packages/battle/test/content/operators/supporter/artificer/artificer.test.js)：开局零库存且不可选、CRA-X 降费／增持有上限、离场清理装置且余量不可选、原牌重入覆盖与恢复选卡、独立库存／冷却／在场限制；CRA-Y 缩短所选装置冷却且保留在场限制。专项屏障、战斗内补货和装置技能见个人验收。

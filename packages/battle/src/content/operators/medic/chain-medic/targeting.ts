@@ -30,7 +30,7 @@ export function isHealFree(battle: BattleState, target: Ref<Unit>) {
     );
 }
 
-export type HealFreeException = (source: Source, target: Target) => boolean;
+export type HealFreeException = (source: Source, target: Target, battle: BattleState) => boolean;
 
 export function recipients(battle: BattleState, source: Source, exception?: HealFreeException) {
     const allows = allowsRestrictions(battle, source);
@@ -44,7 +44,7 @@ export function recipients(battle: BattleState, source: Source, exception?: Heal
             (target) =>
                 target.side.value === source.side.value &&
                 allows(target) &&
-                (!isHealFree(battle, ref(target)) || exception?.(source, target) === true),
+                (!isHealFree(battle, ref(target)) || exception?.(source, target, battle) === true),
         )
         .filter(targeting.inCategories(["DEFAULT"]))
         .filter(targeting.inLayers(["GROUND", "AIR"]));

@@ -57,7 +57,7 @@ export async function start(match) {
         deployments: input.deployments.map((account) => account.id === "player"
             ? {
                 ...account,
-                initialCards: [...account.initialCards, ...roster.map((entry) => entry.card)],
+                initialCards: [...account.initialCards, ...roster],
                 initialEffects: [...account.initialEffects, ...roster.flatMap((entry) => entry.effects)],
             }
             : account),
@@ -65,7 +65,7 @@ export async function start(match) {
 }
 ```
 
-[加载入口](../../packages/battle/src/content/loader.ts)的 `operatorIds`、`enemyIds`、`levelIds` 可直接枚举。版本不匹配或请求未登记的 ID 时调用失败。加载完成后，`resolveEnemy` 仅接受这次请求的 ID。同一家族可以共享代码和资料。干员的 `resolve` 用同一份参数生成配对的初始牌和编队效果。单人关卡将编队按输入顺序合入 `player` 账户，保留关卡抽取后推进过的随机状态。使用自有出兵规则时，可调用 `createField` 后自行提供调度与种子。
+[加载入口](../../packages/battle/src/content/loader.ts)的 `operatorIds`、`enemyIds`、`levelIds` 可直接枚举。版本不匹配或请求未登记的 ID 时调用失败。加载完成后，`resolveEnemy` 仅接受这次请求的 ID。同一家族可以共享代码和资料。干员的 `resolve` 用同一份参数生成主牌、关联牌与编队效果。向 `initialCards` 传入完整的编队条目，向 `initialEffects` 传入展开后的效果。单人关卡将编队按输入顺序合入 `player` 账户，保留关卡抽取后推进过的随机状态。使用自有出兵规则时，可调用 `createField` 后自行提供调度与种子。
 
 ## 裁剪范围
 

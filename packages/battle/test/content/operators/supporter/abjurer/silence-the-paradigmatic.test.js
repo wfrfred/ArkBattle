@@ -99,8 +99,11 @@ test("Y grants a barrier before LOSS without absorbing that loss", () => {
 test("Nightlight redeploys on the same card, competes with the caster and disappears with the window", () => {
     const host = deployOperator(unit, config(1), [2, 1]);
     const friend = ally(host.state, [4, 1]);
+    const card = cards
+        .all(host.state, player(host.state))
+        .find((c) => c.unitDefinition.id === tokenId).ref;
+    assert.equal(card.get(host.state).supply.stock, 0);
     const state = chargeAndRequest(friend.state, host.ref, 24);
-    const card = cards.all(state, player(state)).find((c) => c.unitDefinition.id === tokenId).ref;
     const request = { card, tilePosition: [5, 1], direction: null, quote: null };
     const first = deployUnit(state, request);
     assert.ok(first.value);

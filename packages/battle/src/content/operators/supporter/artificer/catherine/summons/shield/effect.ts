@@ -1,3 +1,4 @@
+import { summoner } from "../../../../../common/summon-owner.js";
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
 import * as damage from "../../../../../../../core/battle/resource/hp/damage/index.js";
 import { inCategories } from "../../../../../../../core/battle/targeting/index.js";
@@ -258,16 +259,13 @@ function aura(parameters: DeviceParameters, owner: Ref<Unit>) {
     );
 }
 
-export function hooks(
-    resolveOwner: (battle: BattleState) => Ref<Unit> | undefined,
-    parameters: DeviceParameters,
-) {
+export function hooks(parameters: DeviceParameters) {
     return Hooks.empty().set(entered, {
         id: "catherine/device-entered",
         priority: -1,
         invoke(battle, self) {
             const host = ref(self);
-            const source = resolveOwner(battle);
+            const source = summoner(battle, self);
             if (source === undefined || !hasTargetable(self)) {
                 return { state: remove(battle, host, { reason: "SCRIPT" }), value: undefined };
             }

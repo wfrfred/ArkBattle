@@ -3,7 +3,6 @@ import type { Sided } from "../../../../../../core/unit/capability/classificatio
 import type { Facing } from "../../../../../../core/unit/capability/facing/index.js";
 import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
-import type { Owner } from "../../../../common/summon-owner.js";
 import { createRallyPoint, healFreeHooks, type RallyPoint } from "../../rally-point.js";
 import { baseToken } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
@@ -18,15 +17,15 @@ export type Car = RallyPoint &
     Facing &
     ActionCapability<Car> & { readonly definition: ReturnType<typeof baseToken> };
 
-export function createCarUnit(owner: Owner, parameters: CarParameters): Car["definition"] {
+export function createCarUnit(parameters: CarParameters): Car["definition"] {
     const { attributes } = parameters;
     const attack = createNormal();
-    const spawn = scheduleWrecks(owner, parameters);
+    const spawn = scheduleWrecks(parameters);
     const rally = createRallyPoint(parameters.refreshTicks, parameters.liveBlock, (battle, host) =>
         spawn(clearDefense(battle, host), host),
     );
 
-    const definition = baseToken(tokenId, owner, parameters);
+    const definition = baseToken(tokenId, parameters);
 
     return {
         ...definition,

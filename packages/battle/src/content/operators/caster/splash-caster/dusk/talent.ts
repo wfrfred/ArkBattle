@@ -6,12 +6,12 @@ import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { ref, update, type Unit } from "../../../../../core/unit/index.js";
-import { activeOwner, type Owner } from "../../../common/summon-owner.js";
-import type { Parameters } from "./parameters.js";
+import { summoner } from "../../../common/summon-owner.js";
+import { tokenId, type Parameters } from "./parameters.js";
 
 type Host = Unit & offense.Offense;
 
-export function mastery(talent: Parameters["mastery"], owner: Owner | null) {
+export function mastery(talent: Parameters["mastery"]) {
     if (talent === null) {
         return Hooks.empty();
     }
@@ -52,7 +52,6 @@ export function mastery(talent: Parameters["mastery"], owner: Owner | null) {
                 offense.removeAttackContribution(`@effect/${self.id}/attack`),
             ),
     };
-    const resolveOwner = owner === null ? null : activeOwner(owner);
 
     function grant(battle: State, recipient: Ref<Unit>) {
         const source = recipient.get(battle);
@@ -77,7 +76,8 @@ export function mastery(talent: Parameters["mastery"], owner: Owner | null) {
         id,
         priority: 0,
         invoke(battle, { killer, unit }) {
-            const host = resolveOwner === null ? killer : resolveOwner(battle);
+            const source = killer?.get(battle);
+            const host = source?.definition.id === tokenId ? summoner(battle, source) : killer;
 
             return {
                 state: !host || killer === ref(unit) ? battle : grant(battle, host),

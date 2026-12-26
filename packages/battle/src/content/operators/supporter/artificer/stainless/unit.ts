@@ -12,7 +12,8 @@ import { createMeleeAttack, strikeTargets } from "../../../common/attack.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { createGroupAttack } from "../../../common/group-attack.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { supplyHooks } from "../device-supply.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
+import { deviceCard, supplyHooks } from "../device-supply.js";
 import { operatorId, type Parameters, type Skill } from "./parameters.js";
 import { createS1, createS2, createS3 } from "./skill.js";
 import { createFirepower, createSupply } from "./summons/platform.js";
@@ -55,32 +56,26 @@ function loadout(skill: Skill, normalId: string) {
                     },
                     output: (battle, host, self) => strikeTargets(battle, host, self, skill.scale),
                 }),
-                hooks: supplyHooks(skill.device.id, skill.device, (owner) =>
-                    createFirepower(owner, skill.device),
-                ),
+                device: createFirepower(skill.device),
             };
 
         case "S2":
             return {
                 definition: createS2(skill, normalId, id),
                 attack: createGroupAttack(id, timing(14), hatred),
-                hooks: supplyHooks(skill.device.id, skill.device, (owner) =>
-                    createSupply(owner, skill.device),
-                ),
+                device: createSupply(skill.device),
             };
 
         case "S3":
             return {
                 definition: createS3(skill, normalId, id),
                 attack: createMeleeAttack({ id, damageType: "PHYSICAL", timing: timing(14) }),
-                hooks: supplyHooks(skill.device.id, skill.device, (owner) =>
-                    createPrototype(owner, skill.device),
-                ),
+                device: createPrototype(skill.device),
             };
     }
 }
 
-export function create(parameters: Parameters): Stainless["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Stainless["definition"]> {
     const { attributes, skill } = parameters;
     const normal = createMeleeAttack({
         id: "normal-attack",
@@ -90,21 +85,30 @@ export function create(parameters: Parameters): Stainless["definition"] {
     const selected = loadout(skill, normal.id);
 
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
-        action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            engagementAttack: null,
-            definitions: [normal, selected.attack],
-            select: (battle, self) => ({
-                state: battle,
-                value: [
-                    self.skill.activation?.lifecycle === "ACTIVE" ? selected.attack.id : normal.id,
-                ],
-            }),
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
+            action: {
+                ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
+                engagementAttack: null,
+                definitions: [normal, selected.attack],
+                select: (battle, self) => ({
+                    state: battle,
+                    value: [
+                        self.skill.activation?.lifecycle === "ACTIVE"
+                            ? selected.attack.id
+                            : normal.id,
+                    ],
+                }),
+            },
+            skill: { definition: selected.definition },
+            hooks: supplyHooks(skill.device.id, skill.device.initialStock),
         },
-        skill: { definition: selected.definition },
-        hooks: selected.hooks,
+        associatedCards: [deviceCard(skill.device, selected.device)],
     };
+}
+
+export function create(parameters: Parameters): Stainless["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

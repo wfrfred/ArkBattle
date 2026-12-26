@@ -7,6 +7,9 @@ import { attribute, vitality } from "./attribute.js";
 import { battle, emptyDeployment, player } from "./battle.js";
 import { spawn, spawnWithDeployment } from "./unit.js";
 import * as skills from "../../dist/core/unit/capability/skill/index.js";
+import { operatorCard } from "../../dist/content/operators/resolver.js";
+
+export { operatorCard };
 
 export function placeOperator(state, definition, tile) {
     return spawnWithDeployment(state, player(state), definition, tile, {
@@ -15,10 +18,10 @@ export function placeOperator(state, definition, tile) {
     });
 }
 
-export function deployOperator({ create, createCard }, parameters, tilePosition, options = {}) {
+export function deployOperator(unit, parameters, tilePosition, options = {}) {
     const initial = battle([], {
         ...options,
-        initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }],
+        initialCards: [operatorCard(unit, parameters)],
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
     });
     const [card] = cards.all(initial, player(initial));

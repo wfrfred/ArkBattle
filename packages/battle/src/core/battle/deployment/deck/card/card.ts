@@ -31,6 +31,10 @@ export type UnitDefinition = BaseDefinition &
 
 export type Policy = "DEFAULT" | "UNIQUE" | "QUEUED";
 
+export type Owner =
+    | { readonly type: "CARD"; readonly reference: Ref<Card> }
+    | { readonly type: "UNIT"; readonly reference: Ref<Unit> };
+
 type RuntimeDefinition<D extends Pick<Definition, "acceptsUnitPlacement">> = EraseCallbacks<
     Omit<D, "acceptsUnitPlacement">
 > &
@@ -38,6 +42,7 @@ type RuntimeDefinition<D extends Pick<Definition, "acceptsUnitPlacement">> = Era
 
 export type Card<S extends object = object, P extends Policy = Policy> = {
     readonly deployment: Ref<Deployment>;
+    readonly owner: Owner | null;
     readonly state: S;
     readonly deploymentContributions: readonly Contribution<DeploymentBehavior>[];
     readonly policy: P;

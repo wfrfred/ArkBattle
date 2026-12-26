@@ -9,7 +9,6 @@ import * as skill from "../../../../../../core/unit/capability/skill/index.js";
 import { living } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref, update, type Unit } from "../../../../../../core/unit/index.js";
 import { targetable } from "../../../../../common/capabilities.js";
-import type { Owner } from "../../../../common/summon-owner.js";
 import { deployedDevices } from "../../device-supply.js";
 import type { Device, Firepower, Supply, SupplyMode } from "../parameters.js";
 import { loseHealth } from "./loss.js";
@@ -130,9 +129,9 @@ export function enhanceAll(battle: State, active: skill.ActivationRef, id: strin
     return battle;
 }
 
-function platform(owner: Owner, device: Device, normal: Mode, enhanced: Mode) {
+function platform(device: Device, normal: Mode, enhanced: Mode) {
     return {
-        ...deviceBase(owner, device, (battle, host, source) => {
+        ...deviceBase(device, (battle, host, source) => {
             const initial = { ...permanent, source, scopes: [source] };
             battle = effects.install(battle, host, invincible, initial).state;
             battle = effects.install(battle, host, healFree, initial).state;
@@ -148,10 +147,10 @@ function platform(owner: Owner, device: Device, normal: Mode, enhanced: Mode) {
     };
 }
 
-export function createFirepower(owner: Owner, device: Firepower) {
-    return platform(owner, device, firepowerMode(device, false), firepowerMode(device, true));
+export function createFirepower(device: Firepower) {
+    return platform(device, firepowerMode(device, false), firepowerMode(device, true));
 }
 
-export function createSupply(owner: Owner, device: Supply) {
-    return platform(owner, device, supplyMode(device, false), supplyMode(device, true));
+export function createSupply(device: Supply) {
+    return platform(device, supplyMode(device, false), supplyMode(device, true));
 }

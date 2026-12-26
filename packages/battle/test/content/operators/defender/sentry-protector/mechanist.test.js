@@ -30,9 +30,9 @@ function setup(skillIndex, configuration = {}, tile = [0, 1]) {
         elite: 2, level: 90, potential: 1, trust: 100, skillLevel: 10, skillIndex, module: null,
         ...configuration,
     }, tables);
-    const { state, ref: owner, card } = deployOperator(mechanist, p, tile, { columns: 12 });
-    const member = cards.all(state, player(state)).find(c => c.unitDefinition.id === tokenId).ref;
-    return { state, owner, card, member, p };
+    const { initial, state, ref: owner, card } = deployOperator(mechanist, p, tile, { columns: 12 });
+    const member = cards.all(initial, player(initial)).find(c => c.unitDefinition.id === tokenId).ref;
+    return { initial, state, owner, card, member, p };
 }
 
 function deploy(state, card, tilePosition, direction = "RIGHT") {
@@ -69,7 +69,9 @@ function occupy(state, tile) {
 }
 
 test("Structural Principle times out with independent supply and the same card follows its redeployed owner", () => {
-    let { state, owner, member, card, p } = setup(0, { module: { id: "uniequip_002_mcnist", level: 3 } });
+    let { initial, state, owner, member, card, p } = setup(0, { module: { id: "uniequip_002_mcnist", level: 3 } });
+    assert.equal(member.get(initial).supply.stock, 1);
+    assert.equal(cards.isInHand(initial, member.get(initial)), false);
     const balance = account(state).dp.balance;
     state = deploy(state, member, [4, 1]);
     const [first] = member.get(state).units;

@@ -1,12 +1,13 @@
 // Contract: [Nightingale](../../../../../../../docs/content/operators/medic/multi-target-medic/nightingale.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { battle, account, player } from "../../../../helpers/battle.js";
+import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import {
     target,
     placeOperator,
     deployOperator,
+    operatorCard,
     advanceTo,
     advanceUntil,
     chargeAndRequest,
@@ -18,6 +19,7 @@ import {
 } from "../../../../../dist/content/operators/medic/multi-target-medic/nightingale/parameters.js";
 import * as nightingale from "../../../../../dist/content/operators/medic/multi-target-medic/nightingale/unit.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
+import { ordered } from "../../../../../dist/core/battle/deployment/deck/index.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as damage from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { heal } from "../../../../../dist/core/battle/resource/hp/healing/index.js";
@@ -146,6 +148,24 @@ function deployCage(module = null) {
     assert.ok(cage);
     return { host, card, cage, state };
 }
+
+test("Identical operators keep separate Phantom cards in roster order even when deployed in reverse", () => {
+    const entry = operatorCard(nightingale, parameters(0, null));
+    const initial = battle([], {
+        initialCards: [entry, entry],
+        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
+    });
+    const [first, second, left, right] = ordered(initial, player(initial)).map(cards.ref);
+    const place = (state, card, x) => cards.deploy(state, {
+        card, tilePosition: [x, 1], direction: "RIGHT", quote: null,
+    });
+    const one = place(initial, second, 2);
+    assert.equal(cards.isInHand(one, left.get(one)), false);
+    assert.equal(cards.isInHand(one, right.get(one)), true);
+    const both = place(one, first, 1);
+    assert.deepEqual([left.get(both).supply.stock, right.get(both).supply.stock], [2, 2]);
+    assert.deepEqual([...ordered(both, player(both)).map(cards.ref)], [first, second, left, right]);
+});
 
 test("Phantoms share stock across owner deployments and remain after withdrawal", () => {
     const { host, card, cage, state } = deployCage();

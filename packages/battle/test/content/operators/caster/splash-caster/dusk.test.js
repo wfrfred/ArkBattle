@@ -109,8 +109,10 @@ test("Y finds two sites in facing order, both Freelings return SP and follow the
             [1, 1],
         ],
     );
-    const card = cards.all(state, player(state)).find((member) => member.unitDefinition.id === tokenId);
-    assert.equal(cards.isInHand(state, card), false);
+    const card = cards.all(caster.initial, player(caster.initial)).find((member) => member.unitDefinition.id === tokenId);
+    assert.equal(card.owner.reference, caster.card);
+    assert.ok(tokens(state).every((unit) => unit.deployable.card === card.ref));
+    assert.equal(cards.isInHand(state, card.ref.get(state)), false);
     const before = advanceTo(state, state.tick + 43);
     const after = advanceTo(before, before.tick + 2);
     assert.equal(caster.ref.get(after).skill.sp.value - caster.ref.get(before).skill.sp.value, 2);

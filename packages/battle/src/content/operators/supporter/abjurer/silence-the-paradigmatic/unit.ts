@@ -5,12 +5,14 @@ import * as startup from "../../../../common/actions/startup.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as operatorCard } from "../../../common/card.js";
 import * as uses from "../../../common/skill-uses.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import * as abjurer from "../action.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
+import { nightlightCard } from "./summons/nightlight.js";
 
 export type Silence = Operator & ActionCapability<Silence> & SkillCapability<Silence>;
 
@@ -35,7 +37,7 @@ function selectedSkill(parameters: Parameters) {
     }
 }
 
-export function create(parameters: Parameters): Silence["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Silence["definition"]> {
     const skill = parameters.skill;
     const normal = abjurer.createNormal(
         "projectile_chr_slent2",
@@ -53,19 +55,26 @@ export function create(parameters: Parameters): Silence["definition"] {
     const { definition, startupActions } = selectedSkill(parameters);
 
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ABJURER" }, parameters),
-        hooks: Hooks.empty(),
-        action: {
-            engagementAttack: null,
-            ...actionAttributes(
-                parameters.attributes.attackSpeed,
-                parameters.attributes.baseAttackTime,
-            ),
-            definitions: [normal, restore, ...startupActions],
-            select: abjurer.select(normal.id, restore.id),
+        associatedCards: skill.type === "S2" ? [nightlightCard(skill.nightlight)] : [],
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ABJURER" }, parameters),
+            hooks: Hooks.empty(),
+            action: {
+                engagementAttack: null,
+                ...actionAttributes(
+                    parameters.attributes.attackSpeed,
+                    parameters.attributes.baseAttackTime,
+                ),
+                definitions: [normal, restore, ...startupActions],
+                select: abjurer.select(normal.id, restore.id),
+            },
+            skill: { definition },
         },
-        skill: { definition },
     };
+}
+
+export function create(parameters: Parameters): Silence["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard(parameters: Parameters) {

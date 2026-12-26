@@ -1,6 +1,6 @@
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
-import type { State as BattleState } from "../../../../../../core/battle/index.js";
+import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import type { Ref } from "../../../../../../core/common/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
@@ -30,11 +30,10 @@ import { normal } from "../../../../../terrain/condition.js";
 import { forceRetreat } from "../../../../common/forced-retreat.js";
 import { createMeleeAttack } from "../../../../common/attack.js";
 import {
-    activeOwner,
-    ownerDeployment,
+    associatedCard,
     ownerOf,
     requireActiveOwner,
-    type Owner,
+    summoner,
 } from "../../../../common/summon-owner.js";
 import type { Shooter } from "../projectile.js";
 import { grantBarrier } from "../barrier.js";
@@ -46,24 +45,8 @@ export type Source = Shooter & SkillCapability;
 
 type Entry = (battle: BattleState, source: Ref<Source>, token: Ref<Unit & Vitality>) => BattleState;
 
-function tokenCard(battle: BattleState, owner: Owner) {
-    const deployment = ownerDeployment(battle, owner);
-    if (deployment === null) {
-        return undefined;
-    }
-
-    return card
-        .all(battle, deployment)
-        .find(
-            ({ unitDefinition }) =>
-                unitDefinition.id === tokenId &&
-                "mechanistOwner" in unitDefinition &&
-                unitDefinition.mechanistOwner === owner.reference,
-        );
-}
-
 export function currentToken(battle: BattleState, host: Ref<Unit>) {
-    const token = tokenCard(battle, ownerOf(battle, host))?.units[0]?.get(battle);
+    const token = associatedCard(battle, ownerOf(battle, host), tokenId)?.units[0]?.get(battle);
 
     return token?.lifecycle === "ACTIVE" && hasVitality(token) ? token : undefined;
 }
@@ -75,8 +58,7 @@ const withdrawal: effects.Definition<object, Unit & Deployable> = {
     onEnd: (battle, self) => forceRetreat(battle, self.ref.host),
 };
 
-function createToken(owner: Owner, token: Token, onManual?: Entry) {
-    const resolveOwner = activeOwner(owner);
+function createToken(token: Token, onManual?: Entry) {
     const { attributes } = token;
     const attack = createMeleeAttack({
         id: "normal-attack",
@@ -99,7 +81,7 @@ function createToken(owner: Owner, token: Token, onManual?: Entry) {
             }
 
             const host = ref(self);
-            const source = resolveOwner(battle);
+            const source = summoner(battle, self);
             const landing = "mechanistLandingOwner" in self.definition;
             if (!source || (landing && self.definition.mechanistLandingOwner !== source)) {
                 return { state: forceRetreat(battle, host), value: undefined };
@@ -154,7 +136,6 @@ function createToken(owner: Owner, token: Token, onManual?: Entry) {
 
     return {
         id: tokenId,
-        mechanistOwner: owner.reference,
         hooks,
         side: { value: "ALLY" },
         ownership: {},
@@ -189,7 +170,7 @@ function createToken(owner: Owner, token: Token, onManual?: Entry) {
     } as const;
 }
 
-function supply(owner: Owner, token: Token): card.Definition<object, "UNIQUE"> {
+function supply(token: Token): card.Definition<object, "UNIQUE"> {
     return {
         policy: "UNIQUE",
         slot: 0,
@@ -201,7 +182,7 @@ function supply(owner: Owner, token: Token): card.Definition<object, "UNIQUE"> {
             activeLimit: 1,
             cooldown: secondsToTicks(token.attributes.redeployTime),
         },
-        selectionRestrictions: [requireActiveOwner(owner)],
+        selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
         acceptsUnitPlacement(battle, request) {
             const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
@@ -218,8 +199,15 @@ function supply(owner: Owner, token: Token): card.Definition<object, "UNIQUE"> {
     };
 }
 
-export function talents({ token, shield }: Parameters, onManual?: Entry) {
-    if (token === null) {
+export function tokenCard(token: Token, onManual?: Entry) {
+    return initialCard({
+        definition: supply(token),
+        unitDefinition: createToken(token, onManual),
+    });
+}
+
+export function talents({ token, shield }: Parameters) {
+    if (token === null || shield === null) {
         return Hooks.empty();
     }
 
@@ -227,16 +215,7 @@ export function talents({ token, shield }: Parameters, onManual?: Entry) {
         id: "mechanist/talents",
         priority: 0,
         invoke(battle, self) {
-            const owner = ownerOf(battle, ref(self));
-            const deployment = ownerDeployment(battle, owner);
-            if (deployment !== null && !tokenCard(battle, owner)) {
-                const created = card.initialize(battle, deployment, {
-                    definition: supply(owner, token),
-                    unitDefinition: createToken(owner, token, onManual),
-                });
-                battle = card.add(created.state, created.value);
-            }
-            if (shield !== null && hasVitality(self)) {
+            if (hasVitality(self)) {
                 battle = grantBarrier(battle, ref(self), ref(self), shield, (current) => {
                     const token = currentToken(current, ref(self));
 

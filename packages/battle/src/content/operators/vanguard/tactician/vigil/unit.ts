@@ -1,11 +1,11 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
+import { initialCard } from "../../../../../core/battle/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
-import type { Owner } from "../../../common/summon-owner.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { lowlandSite, supplyHooks } from "../card.js";
+import { createRallyCard, lowlandSite, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
@@ -23,7 +23,7 @@ function combat(
     { attributes, skill }: Parameters,
     pack: Pack,
 ): Pick<Vigil["definition"], "action" | "skill"> & {
-    readonly wolfAttack: (owner: Owner) => WolfAttack;
+    readonly wolfAttack: WolfAttack;
 } {
     const normal = createNormal();
     const period = actionAttributes(attributes.attackSpeed, attributes.baseAttackTime);
@@ -58,28 +58,35 @@ function combat(
                 normal.select(battle, self, self.skill.activation === null ? null : []),
         },
         skill: { definition: program.definition },
-        wolfAttack: () => program.wolfAttack,
+        wolfAttack: program.wolfAttack,
     };
 }
 
-export function create(parameters: Parameters): Vigil["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Vigil["definition"]> {
     const { wolf } = parameters;
     const pack = createPack(wolf);
     const { action, skill, wolfAttack } = combat(parameters, pack);
 
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
-        action,
-        skill,
-        hooks: supplyHooks(
-            tokenId,
-            secondsToTicks(wolf.attributes.redeployTime),
-            (owner) => createWolf(owner, wolf, pack, wolfAttack(owner)),
-            lowlandSite,
-        )
-            .merge(blockedDamage(parameters.blockedScale))
-            .merge(instinctHooks(parameters.instincts)),
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
+            action,
+            skill,
+            hooks: supplyHooks(tokenId)
+                .merge(blockedDamage(parameters.blockedScale))
+                .merge(instinctHooks(parameters.instincts)),
+        },
+        associatedCards: [
+            initialCard({
+                definition: createRallyCard(wolf.attributes.redeployTime, lowlandSite),
+                unitDefinition: createWolf(wolf, pack, wolfAttack),
+            }),
+        ],
     };
+}
+
+export function create(parameters: Parameters): Vigil["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

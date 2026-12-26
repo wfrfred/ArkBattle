@@ -1,10 +1,11 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
+import { initialCard } from "../../../../../core/battle/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { lowlandSite, supplyHooks } from "../card.js";
+import { createRallyCard, lowlandSite, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
@@ -53,17 +54,24 @@ function combat(parameters: Parameters): Pick<Mitm["definition"], "action" | "sk
     };
 }
 
-export function create(parameters: Parameters): Mitm["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Mitm["definition"]> {
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
-        ...combat(parameters),
-        hooks: supplyHooks(
-            tokenId,
-            secondsToTicks(parameters.car.attributes.redeployTime),
-            (owner) => createCarUnit(owner, parameters.car),
-            lowlandSite,
-        ).merge(blockedDamage(parameters.blockedScale)),
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
+            ...combat(parameters),
+            hooks: supplyHooks(tokenId).merge(blockedDamage(parameters.blockedScale)),
+        },
+        associatedCards: [
+            initialCard({
+                definition: createRallyCard(parameters.car.attributes.redeployTime, lowlandSite),
+                unitDefinition: createCarUnit(parameters.car),
+            }),
+        ],
     };
+}
+
+export function create(parameters: Parameters): Mitm["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

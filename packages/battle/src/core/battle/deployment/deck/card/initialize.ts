@@ -6,7 +6,7 @@ import {
 import { createRef, type Ref } from "../../../../common/ref.js";
 import { validateRestrictions } from "../../../../restriction.js";
 import type { State as BattleState, Result } from "../../../state.js";
-import type { Card, Policy, UnitDefinition } from "./card.js";
+import type { Card, Owner, Policy, UnitDefinition } from "./card.js";
 import type { Definition } from "./definition.js";
 
 const config: Card["config"] = {
@@ -33,6 +33,7 @@ export function initialize<
         definition,
         unitDefinition,
     }: Input<S> & { readonly definition: D; readonly unitDefinition: U },
+    owner: Owner | null = null,
 ): Result<Card<S, D["policy"]> & { readonly definition: D; readonly unitDefinition: U }> {
     const { dp, slot, policy, supply } = definition;
     const { stock, stockLimit, activeLimit, cooldown } = supply;
@@ -64,6 +65,7 @@ export function initialize<
     const value = {
         ref: createCardRef(deployment),
         deployment,
+        owner,
         config,
         policy,
         definition,

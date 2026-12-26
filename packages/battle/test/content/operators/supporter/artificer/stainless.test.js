@@ -231,23 +231,18 @@ test("The enemy DEFAULT prototype holds full SP for a visible target and both im
     assert.equal(cannon.value.get(remove(current, owner, { reason: "RETREAT" })), undefined);
 });
 
-test("Directly constructed platforms follow only their own field owner", () => {
-    const { state, owner, ownerCard, p } = setup(0);
-    const other = placeOperator(state, unit.create(p), [5, 1]);
-    const first = placeOperator(
-        other.state,
-        unit.createFirepower({ type: "CARD", reference: ownerCard }, p.skill.device),
-        [0, 1],
+test("Platforms distinguish a deployed owner from a standalone owner of the same type", () => {
+    const { state, owner, ownerCard, deviceCard, p } = setup(0);
+    const other = placeOperator(state, ownerCard.get(state).unitDefinition, [5, 1]);
+    const otherCard = cards.all(other.state, player(other.state)).find(
+        card => card.owner?.type === "UNIT" && card.owner.reference === other.ref,
     );
-    const second = placeOperator(
-        first.state,
-        unit.createFirepower({ type: "UNIT", reference: other.ref }, p.skill.device),
-        [4, 1],
-    );
+    const first = deploy(other.state, deviceCard, [0, 1]);
+    const second = deploy(first.state, otherCard.ref, [4, 1]);
     const active = chargeAndRequest(second.state, owner, 45);
     near(resolveAttack(active, owner.get(active)), p.attributes.attack * 1.48);
     near(resolveAttack(active, other.ref.get(active)), p.attributes.attack * 1.12);
     const ended = advanceTo(active, 601);
-    assert.equal(first.ref.get(ended), undefined);
-    assert.equal(second.ref.get(ended).lifecycle, "ACTIVE");
+    assert.equal(first.value.get(ended), undefined);
+    assert.equal(second.value.get(ended).lifecycle, "ACTIVE");
 });

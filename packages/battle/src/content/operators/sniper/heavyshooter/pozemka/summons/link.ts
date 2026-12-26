@@ -4,7 +4,7 @@ import * as effects from "../../../../../../core/effect/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { all, type Unit } from "../../../../../../core/unit/index.js";
 import { entryAura } from "../../../../../common/aura.js";
-import { ownerOf } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { tokenId } from "../parameters.js";
 
 function linked(
@@ -14,8 +14,7 @@ function linked(
 ): target is Unit & skills.SkillCapability {
     return (
         target.definition.id === tokenId &&
-        "typewriterOwner" in target.definition &&
-        target.definition.typewriterOwner === ownerOf(battle, ref(source)).reference &&
+        summoner(battle, target) === ref(source) &&
         skills.hasSkill(target)
     );
 }

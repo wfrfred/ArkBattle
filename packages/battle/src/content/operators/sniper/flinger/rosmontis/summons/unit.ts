@@ -25,7 +25,6 @@ import {
     type Unit,
     type EnteredHook,
 } from "../../../../../../core/unit/index.js";
-import type { Owner } from "../../../../common/summon-owner.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
@@ -143,7 +142,7 @@ function appearance(token: Equipment): skills.Definition<object, object, Shield>
     };
 }
 
-export function create(owner: Owner, token: Equipment) {
+export function create(token: Equipment) {
     const hooks = Hooks.empty()
         .set(entered, {
             id: "rosmontis/equipment",
@@ -259,7 +258,6 @@ export function create(owner: Owner, token: Equipment) {
             damageResistance: 0,
             bursts: allyBursts,
         }),
-        rosmontisOwner: owner.reference,
         deployable: { placement: token.position, retreatRestrictions: [], refund: null },
         hooks,
         skill: { definition: appearance(token) },

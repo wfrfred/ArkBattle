@@ -1,4 +1,4 @@
-import type { InitialCard, InitialDeploymentEffect } from "arkbattle/core/battle/index.js";
+import type { ResolvedOperator } from "arkbattle/content/operators/resolver.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { selectRange } from "arkbattle/content/operators/common/parameters/range.js";
 import { selectSkill } from "arkbattle/content/operators/common/parameters/skill.js";
@@ -8,13 +8,11 @@ import type { OperatorSelection } from "./catalog.js";
 
 export { catalog };
 
-export interface OperatorEntry {
+export interface OperatorEntry extends ResolvedOperator {
     readonly id: string;
     readonly label: string;
     readonly selection: OperatorSelection;
     readonly skillId: string;
-    readonly card: InitialCard;
-    readonly effects: readonly InitialDeploymentEffect[];
     readonly skillPreview?: readonly TilePosition[];
     readonly extraLabels?: Readonly<Record<string, string>>;
     readonly effectPreviews?: ReadonlyMap<string, readonly TilePosition[]>;
@@ -24,7 +22,7 @@ export async function loadOperator(selection: OperatorSelection): Promise<Operat
     const { id } = selection;
     const operator = await content.loadOperator(id);
     const { tables } = operator;
-    const { card, effects } = operator.resolve(selection);
+    const resolved = operator.resolve(selection);
     const character = record(tables.characters[id], id);
     const skill = selectSkill(character, tables, selection);
     const extraLabels: Record<string, string> = {};
@@ -47,8 +45,7 @@ export async function loadOperator(selection: OperatorSelection): Promise<Operat
         label: nonemptyString(character.name, id),
         selection,
         skillId: skill.id,
-        card,
-        effects,
+        ...resolved,
         ...(skill.level.range === null ? {} : { skillPreview: skill.level.range }),
         extraLabels,
         effectPreviews,

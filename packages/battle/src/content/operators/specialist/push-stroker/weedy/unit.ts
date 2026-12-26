@@ -4,6 +4,7 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import type { ScaledAttackTiming } from "../../../../common/actions/attack.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "../attack.js";
 import { blockedForce, highGroundRefund } from "../module.js";
@@ -11,7 +12,7 @@ import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
-import { supply } from "./summons/card.js";
+import { cannonCard } from "./summons/card.js";
 
 export type Weedy = Operator & Shifter & ActionCapability<Weedy> & SkillCapability<Weedy>;
 
@@ -70,15 +71,20 @@ function combat({ attributes, skill }: Parameters): Pick<Weedy["definition"], "a
     };
 }
 
-export function create(parameters: Parameters): Weedy["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Weedy["definition"]> {
     return {
-        ...baseUnit(operatorId, { base: "SPECIALIST", sub: "PUSH_STROKER" }, parameters),
-        shifter: { baseForceLevel: { default: 0, min: null, max: null } },
-        ...combat(parameters),
-        hooks: highGroundRefund(parameters.refund)
-            .merge(blockedForce(parameters.forceBonus))
-            .merge(supply(parameters.cannon, parameters.skill)),
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "SPECIALIST", sub: "PUSH_STROKER" }, parameters),
+            shifter: { baseForceLevel: { default: 0, min: null, max: null } },
+            ...combat(parameters),
+            hooks: highGroundRefund(parameters.refund).merge(blockedForce(parameters.forceBonus)),
+        },
+        associatedCards: parameters.cannon ? [cannonCard(parameters.cannon, parameters.skill)] : [],
     };
+}
+
+export function create(parameters: Parameters): Weedy["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

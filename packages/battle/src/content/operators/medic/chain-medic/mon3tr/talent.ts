@@ -115,7 +115,7 @@ export function tacticalCoordination(
                 }
 
                 const definition =
-                    boosted && receiver !== source && !ownsReconstruction(caster, unit)
+                    boosted && receiver !== source && !ownsReconstruction(caster, unit, battle)
                         ? enhanced
                         : base;
                 const installed = effects.install(battle, ref(unit), definition, {

@@ -14,7 +14,6 @@ import {
 } from "../../../../../../../core/unit/capability/vitality/index.js";
 import { removeHook, setHook, update } from "../../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
-import type { Owner } from "../../../../../common/summon-owner.js";
 import type { Prototype } from "../../parameters.js";
 import { deviceBase, permanent, supportAura, type DeviceHost } from "../support.js";
 import { artillery } from "./artillery.js";
@@ -62,9 +61,9 @@ function protection(device: Prototype) {
     return supportAura(device, reduction, hasVitality);
 }
 
-export function createPrototype(owner: Owner, device: Prototype) {
+export function createPrototype(device: Prototype) {
     const aura = protection(device);
-    const base = deviceBase(owner, device, (battle, host, source) => {
+    const base = deviceBase(device, (battle, host, source) => {
         const initial = { ...permanent, source, scopes: [source] };
 
         for (const effect of [
@@ -123,6 +122,6 @@ export function createPrototype(owner: Owner, device: Prototype) {
         offense: capabilities.offense(device.attributes.attack),
         range: { tiles: device.shot.range },
         facing: { restrictions: [] },
-        ...artillery(owner, device),
+        ...artillery(device),
     };
 }

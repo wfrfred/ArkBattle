@@ -58,7 +58,8 @@ export function battle(initialUnits = [], {
         deployments: [{
             id: "player",
             ...deployment,
-            initialCards: initialCards.map(initialCard),
+            initialCards: initialCards.map(input =>
+                "card" in input ? input : { card: initialCard(input), associatedCards: [] }),
             initialEffects: rosterEffects.map(initialDeploymentEffect),
             initialUnits: [],
         }],

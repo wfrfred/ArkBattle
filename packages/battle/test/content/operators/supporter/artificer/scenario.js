@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { operatorCard } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 import { battle, player } from "../../../../helpers/battle.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
@@ -16,11 +17,11 @@ export function deploy(state, card, tilePosition, direction = "RIGHT") {
 export function setup(parameters, unit, configuration, tile) {
     const p = parameters.resolve({ ...base, ...configuration }, tables);
     const initial = battle([], {
-        initialCards: [{ definition: unit.createCard(p), unitDefinition: unit.create(p) }],
+        initialCards: [operatorCard(unit, p)],
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 1 } },
     });
     const ownerCard = cards.all(initial, player(initial)).find(card => card.unitDefinition.id === parameters.operatorId).ref;
+    const deviceCard = cards.all(initial, player(initial)).find(card => card.unitDefinition.id === (parameters.tokenId ?? p.skill.device.id)).ref;
     const { state, value: owner } = deploy(initial, ownerCard, tile);
-    const deviceCard = cards.all(state, player(state)).find(card => card.unitDefinition.id === (parameters.tokenId ?? p.skill.device.id)).ref;
-    return { p, state, owner, ownerCard, deviceCard };
+    return { p, initial, state, owner, ownerCard, deviceCard };
 }

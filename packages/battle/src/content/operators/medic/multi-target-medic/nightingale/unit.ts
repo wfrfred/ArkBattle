@@ -3,12 +3,13 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { createHealUp } from "../../../common/skills.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3.js";
-import { supply } from "./summons/card.js";
+import { phantomCard, supply } from "./summons/card.js";
 import { protection } from "./talent.js";
 
 export type Nightingale = Operator & ActionCapability<Nightingale> & SkillCapability<Nightingale>;
@@ -54,14 +55,21 @@ function combat({
     }
 }
 
-export function create(parameters: Parameters): Nightingale["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Nightingale["definition"]> {
     const hooks = protection(parameters.protection);
 
     return {
-        ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters),
-        ...combat(parameters),
-        hooks: parameters.cage === null ? hooks : hooks.merge(supply(parameters.cage)),
-    } satisfies Nightingale["definition"];
+        associatedCards: parameters.cage ? [phantomCard(parameters.cage)] : [],
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "MEDIC", sub: "MULTI_TARGET_MEDIC" }, parameters),
+            ...combat(parameters),
+            hooks: parameters.cage === null ? hooks : hooks.merge(supply(parameters.cage)),
+        },
+    };
+}
+
+export function create(parameters: Parameters): Nightingale["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

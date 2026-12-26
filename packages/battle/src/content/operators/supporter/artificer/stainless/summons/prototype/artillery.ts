@@ -43,7 +43,7 @@ import { actionAttributes } from "../../../../../../common/capabilities.js";
 import * as projectileEvents from "../../../../../../common/projectiles/event.js";
 import * as tracking from "../../../../../../common/projectiles/tracking.js";
 import { hatred } from "../../../../../../common/targeting.js";
-import { activeOwner, type Owner } from "../../../../../common/summon-owner.js";
+import { activeOwner, summonOwner, type Owner } from "../../../../../common/summon-owner.js";
 import type { Prototype } from "../../parameters.js";
 import { loseHealth } from "../loss.js";
 import type { DeviceHost } from "../support.js";
@@ -93,23 +93,24 @@ function targets(battle: State, source: Gunner) {
     return topK(eligible, 1, hatred(battle)).map(ref);
 }
 
-function ownerAttack(battle: State, owner: Owner) {
-    const unit = activeOwner(owner)(battle)?.get(battle);
+function ownerAttack(battle: State, owner: Owner | null) {
+    const unit = activeOwner(battle, owner)?.get(battle);
     if (unit !== undefined && hasOffense(unit)) {
         return resolveAttack(battle, unit);
     }
 
-    return owner.type === "CARD"
+    return owner?.type === "CARD"
         ? queryUnit(battle, owner.reference, (dummy, host) =>
               hasOffense(host) ? resolveAttack(dummy, host) : undefined,
           )
         : undefined;
 }
 
-function projectile(owner: Owner, shot: Prototype["shot"]) {
+function projectile(shot: Prototype["shot"]) {
     function strike(
         battle: State,
         source: Ref<Gunner>,
+        owner: Owner | null,
         target: Ref<DeviceHost>,
         multiplier: number,
     ) {
@@ -147,6 +148,7 @@ function projectile(owner: Owner, shot: Prototype["shot"]) {
             }
 
             const { source, target, snapshot } = self.state;
+            const owner = summonOwner(battle, snapshot);
             battle = projectileEvents.impact(
                 battle,
                 self,
@@ -160,20 +162,20 @@ function projectile(owner: Owner, shot: Prototype["shot"]) {
 
             for (const other of splash) {
                 if (other !== target) {
-                    battle = strike(battle, source, other, shot.splash);
+                    battle = strike(battle, source, owner, other, shot.splash);
                 }
             }
 
-            return strike(battle, source, target, shot.primary);
+            return strike(battle, source, owner, target, shot.primary);
         },
     );
 }
 
-export function artillery(
-    owner: Owner,
-    { shot, attributes }: Prototype,
-): Pick<Gunner["definition"], "action" | "skill"> {
-    const launch = projectile(owner, shot);
+export function artillery({
+    shot,
+    attributes,
+}: Prototype): Pick<Gunner["definition"], "action" | "skill"> {
+    const launch = projectile(shot);
     const cast = createPrepared<object, { readonly activation: ActivationRef }, Gunner>({
         id: "stainless/cannon",
         normalAttack: false,

@@ -10,7 +10,6 @@ import { blocker, type Blocker } from "../../../../../../core/unit/capability/bl
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import {
-    add,
     compose,
     entered,
     initialize,
@@ -18,8 +17,9 @@ import {
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
-import { activeOwner, inheritOwnership, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { lowlandSite } from "../../card.js";
+import { addDerived } from "../../owner.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
 import { baseToken } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
@@ -40,7 +40,7 @@ type Wreck = Unit &
         readonly definition: ReturnType<typeof baseToken>;
     };
 
-function definition(owner: Owner, parameters: CarParameters): Wreck["definition"] {
+function definition(parameters: CarParameters): Wreck["definition"] {
     const { wreck } = parameters;
     const bonus = compose(
         blocker.setCapacityContribution({
@@ -66,7 +66,7 @@ function definition(owner: Owner, parameters: CarParameters): Wreck["definition"
     );
 
     return {
-        ...baseToken(tokenId, owner, parameters),
+        ...baseToken(tokenId, parameters),
         range: { tiles: [] },
         hooks: healFreeHooks.merge(blockedTaunt(parameters.taunt)).set(entered, {
             id,
@@ -84,20 +84,14 @@ function definition(owner: Owner, parameters: CarParameters): Wreck["definition"
     };
 }
 
-function spawn(
-    battle: BattleState,
-    host: Ref<RallyPoint>,
-    owner: Owner,
-    parameters: CarParameters,
-): BattleState {
-    const resolveOwner = activeOwner(owner);
+function spawn(battle: BattleState, host: Ref<RallyPoint>, parameters: CarParameters): BattleState {
     const car = host.get(battle);
-    if (car?.lifecycle !== "ACTIVE" || resolveOwner(battle) === undefined) {
+    if (car?.lifecycle !== "ACTIVE" || summoner(battle, car) === undefined) {
         return battle;
     }
 
     for (const offset of adjacent) {
-        if (host.get(battle)?.lifecycle !== "ACTIVE" || resolveOwner(battle) === undefined) {
+        if (host.get(battle)?.lifecycle !== "ACTIVE" || summoner(battle, car) === undefined) {
             break;
         }
 
@@ -107,24 +101,24 @@ function spawn(
         }
 
         const created = initialize(battle, {
-            definition: definition(owner, parameters),
+            definition: definition(parameters),
             hooks: Hooks.empty(),
             position: Tile.center(tile),
             initial: { occupancy: { tile, direction: null }, facing: { direction: "RIGHT" } },
         });
-        battle = add(created.state, inheritOwnership(created.value, car));
+        battle = addDerived(created.state, created.value, car);
     }
 
     return battle;
 }
 
-export function scheduleWrecks(owner: Owner, parameters: CarParameters) {
+export function scheduleWrecks(parameters: CarParameters) {
     const pending: effects.Definition<object, RallyPoint> = {
         id: "mitm/pending-wrecks",
         group: null,
         initialize: () => ({}),
         onEnd: (battle, self, reason) =>
-            reason === "EXPIRED" ? spawn(battle, self.ref.host, owner, parameters) : battle,
+            reason === "EXPIRED" ? spawn(battle, self.ref.host, parameters) : battle,
     };
 
     return (battle: BattleState, host: Ref<RallyPoint>) =>

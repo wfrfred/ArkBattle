@@ -37,7 +37,7 @@ function borrowedRanges(battle: BattleState, source: Closure) {
         if (unit === source || unit.range.tiles.length === 0) {
             continue;
         }
-        if (isRallyPoint(unit) && belongsTo(unit, owner) && isLive(battle, ref(unit))) {
+        if (isRallyPoint(unit) && belongsTo(battle, unit, owner) && isLive(battle, ref(unit))) {
             ranges.push(coverage(unit));
         } else if (isFriend(battle, ref(source), unit)) {
             ranges.push(inRange(unit.position, borrowedRange(unit)));

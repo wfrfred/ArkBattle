@@ -3,7 +3,7 @@ import { account, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { retreat, slot } from "../../../../../dist/core/battle/deployment/index.js";
+import { redeploy, retreat, slot } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { acquire, blockerOf } from "../../../../../dist/core/battle/blocking/index.js";
 import { createRequest, formula, output } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
@@ -20,7 +20,10 @@ import { damage, parameters } from "../../../../helpers/vitality.js";
 import { deploy, mod, request, setup, wrecks } from "./scenario.js";
 
 test("one oriented rally site consumes no DP or slots, retains its identity through defeat, refill and retreat, and departs with its owner", () => {
-    let { state, owner, ownerCard, tokenCard, p } = setup();
+    let { initial, state, owner, ownerCard, tokenCard, p } = setup();
+    assert.equal(tokenCard.get(initial).supply.stock, 0);
+    assert.equal(cards.canDeploy(initial, request(tokenCard, [3, 1])), false);
+    assert.equal(tokenCard.get(state).supply.stock, 1);
     for (const denied of [request(tokenCard, [1, 1]), request(tokenCard, [3, 1], "RIGHT")]) {
         assert.equal(cards.canDeploy(state, denied), false);
         assert.equal(cards.deploy(state, denied), state);
@@ -32,6 +35,11 @@ test("one oriented rally site consumes no DP or slots, retains its identity thro
     assert.equal(account(state).dp.balance, dp);
     assert.equal(slot.remaining(state, player(state)), 0);
     assert.equal(tokenCard.get(state).supply.stock, 0);
+    assert.ok(tokenCard.get(state).supply.cooldown > 0);
+    const moved = redeploy(state, owner, [2, 1], "LEFT", "SELF");
+    assert.ok(moved.value);
+    assert.equal(tokenCard.get(moved.state).supply.cooldown, 0);
+    assert.equal(cards.canDeploy(moved.state, request(tokenCard, [1, 1])), true);
 
     state = damage(state, { attackHit: null, source: null, target: car, parameters: parameters(100000, "TRUE") }).state;
     assert.equal(car.get(state).targetable.category, "DEVICE");

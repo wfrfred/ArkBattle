@@ -23,7 +23,7 @@ Deployment 聚合资源、部署历史及调度，并负责主动撤退与特殊
 | Card 集合、新增通知、排序、费用截断上限 | Deck |
 | DP 余额、上下限和自然回复 | DP |
 | 本账户部署位上限、占用和待归还份额 | Slot |
-| 单卡库存、费用阶段、时钟、投放行为覆盖、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
+| 主人身份、单卡库存、费用阶段、时钟、投放行为覆盖、部署与选卡限制、当前关联 Unit、构造前与 Unit 初始化 Hook、私有 state | Card |
 | 基础与追加部署类型、默认返费规则、本次 Card／COST／额度／退款与撤退限制 | Deployable |
 
 各领域通过自身操作维护状态，不借通用 Unit 更新推断账务。具体声明见 [deployment/index.ts](../../packages/battle/src/core/battle/deployment/index.ts)。
@@ -36,7 +36,9 @@ DP 写操作、Slot 查询与写操作、Deck 枚举、排序与 Hook 操作的�
 
 ## 开场与推进
 
-1. 登记所有账户，再按账户和列表顺序登记所有开场牌。
+每个 `initialCards` 条目包含主牌 `card: InitialCard` 与固定关联牌 `associatedCards: readonly InitialCard[]`。没有关联牌时传 `[]`。两者使用相同的单卡输入，由 `initialCard` 校验静态定义的类型配对，均不需要本局 Ref。
+
+1. 登记所有账户。第一遍按账户和列表顺序登记全部主牌。第二遍按主牌登记顺序逐一登记各自的关联牌，同一主牌下按声明顺序登记。例如甲、乙各带一张牌，初始牌序为甲、乙、甲的关联牌、乙的关联牌。部署顺序不影响配对。
 2. 安装顶层无宿主效果，再安装各账户效果。编队效果从 `self.ref.host` 取得账户，启用时所有开场牌均已登记。
 3. 先让顶层预置入场，再让各账户预置入场。每个单位完成登记与入场后再处理下一个。
 
@@ -48,7 +50,9 @@ DP 写操作、Slot 查询与写操作、Deck 枚举、排序与 Hook 操作的�
 
 Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格部署提供 Occupancy 和 Facing 初值。Deployable 和 Locomotion 互斥；Route 依赖 Locomotion，因此 Card 绑定的蓝图既不含 Route，也不含 Locomotion，无需新增 Card Initial。这是基于现有研究范围的项目构造约束；部署单位仍可通过明确的位置变更和特殊重部署完成内容移动，不依赖自主积分。依据见[部署单位与自主运动调查](../research/evidence/deployable-motion-20261127/README.md)及[有效部署类型与自主移动复核](../research/evidence/placement-20261209/README.md)。
 
-`cards.initialize(battle, deployment, input)` 检查 Definition 与私有状态和策略的配对，创建仅从所属账户 Deck 读取的 Card Ref、运行 Card Definition 的初始化并返回完整实例。`card.add(battle, self)` 接收已合法构造的 `Card`，按 `self.deployment` 将完整实例登记到所属 Deck，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`cards.all(battle, deployment)` 与 `deck.ordered(battle, deployment)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
+`Card.deployment` 标识记账账户，`Card.owner` 标识这张牌依附的主人。主牌的主人为 `null`。开场关联牌保存 `{ type: "CARD", reference: 主牌 Ref }`，同一输入重复使用仍逐张分配独立身份。主人撤退、死亡和再部署不会替换这张牌。运行时建牌可指定 `{ type: "UNIT", reference: 单位 Ref }`，例如有账户的无卡预置主人。Core 不根据主人身份自动隐藏、补货或召回。
+
+`cards.initialize(battle, deployment, input, owner = null)` 检查 Definition 与私有状态和策略的配对，创建仅从所属账户 Deck 读取的 Card Ref、运行 Card Definition 的初始化并返回完整实例。`deck.add(battle, self)` 接收已合法构造的 `Card`，按 `self.deployment` 将完整实例登记到所属 Deck，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`cards.all(battle, deployment)` 与 `deck.ordered(battle, deployment)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
 
 `Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例的 Definition 通过 `EraseCallbacks` 擦除私有回调输入，保留 `acceptsUnitPlacement` 的请求签名。精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
@@ -97,7 +101,7 @@ Card 的 `dp.parameters` 必须提供数值费用。`card.dp.create` 补齐参�
 
 ## 待部署区顺序
 
-`deck.ordered(battle, deployment)` 返回本账户全部登记牌的完整顺序。部署、撤退、库存耗尽、主人离场与外部隐藏均不直接改变牌序。`deck.replace` 只写回对应 Card，隐藏或不可选的牌仍照常推进供给和业务。开场按传入顺序登记卡牌，卡牌写回和部署结算各自提交业务变化。`deck.setOrdering(battle, deployment, rule)` 接受比较器 `(battle, left: Card, right: Card) => number`，只设置后续使用的排序规则，传入 `null` 停止重排并保留当前顺序。
+`deck.ordered(battle, deployment)` 返回本账户全部登记牌的完整顺序。部署、撤退、库存耗尽、主人离场与外部隐藏均不直接改变牌序。`deck.replace` 只写回对应 Card，隐藏或不可选的牌仍照常推进供给和业务。开场采用[两遍登记的顺序](#开场与推进)，卡牌写回和部署结算各自提交业务变化。`deck.setOrdering(battle, deployment, rule)` 接受比较器 `(battle, left: Card, right: Card) => number`，只设置后续使用的排序规则，传入 `null` 停止重排并保留当前顺序。
 
 每个 Deck 推进本轮候选 Card 后调用一次 `deck.sort(battle, deployment)`。有排序规则时，按最新 BattleState 稳定排序现有全部牌，同分保留原顺序，并保存结果。需要在同一次操作内按新牌序选目标时，例如凛御银灰 S2 减费后，内容可以显式调用 `deck.sort(battle, deployment)` 再读取顺序。[原生排序样本](../research/cases/24-deployment-cost-and-supply.md#四手牌顺序与目标选择)
 

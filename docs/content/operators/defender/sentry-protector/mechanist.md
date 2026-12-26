@@ -8,7 +8,7 @@
 
 ## 关键机制与依据
 
-- **结构性原理**。精一解锁[专属 UNIQUE 卡](../../../../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/summons/unit.ts)，低地选向，10 费、零部署位、挡三、禁疗、无返费。普通形态和冲锋落地后均为独立近战物理普攻，45 帧动作按能力前摇 21 帧释放。精一／精二 20／30 秒后撤退，主人离场也结束该次召唤。库存随撤退或死亡归还，40 秒冷却随同一张牌保留。依据[Token 与 MeleeAttack](../../../../research/evidence/b3-sentry-protector-20261211/prefabs.json)及 #6383。
+- **结构性原理**。精一解锁[专属 UNIQUE 卡](../../../../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/summons/unit.ts)。普通编队开局登记一份库存，主人在场时才可选，再部署不重置库存和冷却。低地选向，10 费、零部署位、挡三、禁疗、无返费。普通形态和冲锋落地后均为独立近战物理普攻，45 帧动作按能力前摇 21 帧释放。精一／精二 20／30 秒后撤退，主人离场也结束该次召唤。库存随撤退或死亡归还，40 秒冷却随同一张牌保留。依据[Token 与 MeleeAttack](../../../../research/evidence/b3-sentry-protector-20261211/prefabs.json)及 #6383。
 - **生命方程**。精二起双方入场各采样自身最大生命的 30%（潜能五起 40%）。[超额后继](../../../../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/barrier.ts)紧随标准屏障，按本笔接收权限尝试取消最后一份相关屏障的溢出。天赋查宿主与主从配对来源，S2 查宿主与技能来源。无关来源不参与余额判断。见 [Case 74](../../../../research/cases/74-sentry-shield-facing-and-rush.md) 和 [Holder #6391、6393](../../../../research/evidence/b3-sentry-protector-20261211/holder.json)。
 - **时序**。普攻及 S2 动作总长／释放帧为 36／13，S1 为 54／30，S3 为 90／13，动画缩放上限为 1。S1、S3 在基础间隔上增加 1.3、2.3 秒。S1 默认骨架无独立开场，S2、S3 各有 8 帧开场，可无目标启动。见[动画绑定](../../../../research/evidence/b3-sentry-protector-20261211/animation.json)及实际能力组件。
 - **[S1 聚类分析](../../../../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/s1.ts)**。攻回自动，可手停。释放前重选并优先自身阻挡目标，释放扣一发，末发随行动收尾。弹速 20，途中无伤害。抵达即开始每 0.2 秒重选半径 1.1 的地空敌人，忽略迷彩，五次物伤共用本轮命中，驻留 1.3 秒。依据 `skchr_mcnist_1`、SelectorHitBehaviour 和[周期方法窗口](../../../../research/evidence/b3-sentry-protector-20261211/native.json)。

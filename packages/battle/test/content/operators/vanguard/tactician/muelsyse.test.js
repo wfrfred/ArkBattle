@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { tables } from "../../../../helpers/tables.js";
 import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { attribute, elemental, vitality } from "../../../../helpers/attribute.js";
-import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceTo, advanceUntil, chargeAndRequest, near, operatorCard, placeOperator, target } from "../../../../helpers/scenario.js";
 import { blockOnce, effectInitial } from "../../../../helpers/effect.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { step } from "../../../../../dist/core/battle/index.js";
@@ -39,12 +39,11 @@ const profile = { elite: 2, level: 80, potential: 1, trust: 100, skillIndex: 1, 
 const ranged = caster(profile, tables);
 const melee = guard({ ...profile, elite: 1, level: 55, skillIndex: 0, skillLevel: 7 }, tables);
 const center = [4, 1];
-const card = (unit, p) => ({ unitDefinition: unit.create(p), definition: unit.createCard(p) });
 
-function setup(skillIndex, module = null, donor = card(astgenne, ranged)) {
+function setup(skillIndex, module = null, donor = operatorCard(astgenne, ranged)) {
     const p = resolve({ ...profile, skillIndex, module }, tables);
     const initial = battle([], {
-        initialCards: [card(muelsyse, p), donor, card(melantha, melee), card(astgenne, ranged)],
+        initialCards: [operatorCard(muelsyse, p), donor, operatorCard(melantha, melee), operatorCard(astgenne, ranged)],
         rosterEffects: createRosterEffects(p),
         deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 85 } },
     });
@@ -94,7 +93,7 @@ test("copy selects only the owner's cards while S3 refreshes adjacent Flows acro
     const roster = {
         ...emptyDeployment,
         dp: { ...emptyDeployment.dp, initial: 85 },
-        initialCards: [card(muelsyse, p), card(astgenne, ranged)],
+        initialCards: [operatorCard(muelsyse, p), operatorCard(astgenne, ranged)],
         initialEffects: createRosterEffects(p),
         initialUnits: [],
     };
@@ -152,7 +151,7 @@ test("a cooling card supplies its effective panel and direction without consumin
 
 test("Flowing Shape copies the donor's phase range without RIN-X's extension", () => {
     const salt = medic({ ...profile, module: { id: "uniequip_002_rosesa", level: 1 } }, tables);
-    const { state, main, rangedCard } = setup(0, null, card(roseSalt, salt));
+    const { state, main, rangedCard } = setup(0, null, operatorCard(roseSalt, salt));
     const copied = copy(state, main, rangedCard);
     const outside = target(copied, [7, 1]);
     const inside = target(outside.state, [6, 1]);

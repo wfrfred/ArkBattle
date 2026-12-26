@@ -1111,12 +1111,15 @@ test("SandboxController previews device ranges and hides the stocked Makeup Mach
         UP: [], RIGHT: [], DOWN: [], LEFT: [],
     });
     handlers.onDirectionCancel();
+    const machineId = "token_10018_robrta_mach";
+    const opening = controller.currentState();
+    const machineCard = cards.all(opening, player(opening)).find(card => card.unitDefinition.id === machineId);
+    assert.equal(handCard(machineId), undefined);
     const roberta = handCard("char_484_robrta");
     startPreview(roberta, previewPosition(roberta.unitDefId));
     handlers.onDirectionConfirm("RIGHT");
-    const machineId = "token_10018_robrta_mach";
     const machine = handCard(machineId);
-    assert.ok(machine);
+    assert.equal(machine.ref, machineCard.ref);
     assert.equal(machine.label, scenario.resolveLabel(machineId));
     assert.ok(!hasRangeDefinition(machine.ref.get(controller.currentState()).unitDefinition));
     const effectRange = scenario.effectPreviewsByUnitDefId.get(machineId);

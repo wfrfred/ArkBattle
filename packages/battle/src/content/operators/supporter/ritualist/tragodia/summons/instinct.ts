@@ -23,7 +23,7 @@ import {
     hasSide,
     type Sided,
 } from "../../../../../../core/unit/capability/classification/index.js";
-import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
+import { hasOffense, resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import { hasRoute } from "../../../../../../core/unit/capability/route/index.js";
 import {
     all,
@@ -38,6 +38,7 @@ import {
 import * as capabilities from "../../../../../common/capabilities.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { normal } from "../../../../../terrain/condition.js";
+import { requireActiveOwner, summoner } from "../../../../common/summon-owner.js";
 import type { S2 } from "../parameters.js";
 import type { Tragodia } from "../unit.js";
 import { aftershock } from "./aftershock.js";
@@ -156,7 +157,7 @@ function attract(skill: S2, born: number): effects.Definition<Lure, Unit & Sided
     }
 }
 
-function create(owner: Ref<Tragodia>, skill: S2) {
+function create(skill: S2) {
     const { attributes, position, id, groupTags } = skill.token;
     const hooks = Hooks.empty().set(entered, {
         id: "tragodia/instinct",
@@ -167,7 +168,13 @@ function create(owner: Ref<Tragodia>, skill: S2) {
             }
 
             const host = ref(unit);
-            const cached = resolveAttack(battle, owner.get(battle)!);
+            const caster = summoner(battle, unit)?.get(battle);
+            if (!caster || !hasOffense(caster)) {
+                return { state: remove(battle, host, { reason: "EXPIRED" }), value: undefined };
+            }
+
+            const owner = ref(caster);
+            const cached = resolveAttack(battle, caster);
             battle = update(
                 battle,
                 host,
@@ -242,13 +249,7 @@ export function supply(
             activeLimit: 1,
             cooldown: secondsToTicks(attributes.redeployTime),
         },
-        selectionRestrictions: [
-            {
-                id: "tragodia/owner",
-                group: null,
-                value: { allows: (state) => owner.get(state)?.lifecycle === "ACTIVE" },
-            },
-        ],
+        selectionRestrictions: [requireActiveOwner],
         deployment: cards.standardDeployment,
         acceptsUnitPlacement(state, request) {
             const tile = get(state.battlefield.map, request.tilePosition)?.state;
@@ -264,10 +265,12 @@ export function supply(
         initialize: (state) => ({ state, value: {} }),
     };
 
-    return cards.initialize(battle, deployment, {
-        definition,
-        unitDefinition: create(owner, skill),
-    });
+    return cards.initialize(
+        battle,
+        deployment,
+        { definition, unitDefinition: create(skill) },
+        { type: "UNIT", reference: owner },
+    );
 }
 
 export function withdraw(battle: State, card: Ref<cards.Card>) {

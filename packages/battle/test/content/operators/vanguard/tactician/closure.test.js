@@ -13,7 +13,7 @@ import { setRestriction } from "../../../../../dist/core/unit/capability/action/
 import { resolveCapacity } from "../../../../../dist/core/unit/capability/blocking/blocker/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { resolveDefense } from "../../../../../dist/core/unit/capability/vitality/index.js";
-import { create, createCard } from "../../../../../dist/content/operators/vanguard/tactician/closure/unit.js";
+import * as closure from "../../../../../dist/content/operators/vanguard/tactician/closure/unit.js";
 import { resolve, operatorId, tokenId } from "../../../../../dist/content/operators/vanguard/tactician/closure/parameters.js";
 import { createRosterEffects } from "../../../../../dist/content/operators/vanguard/tactician/closure/talent.js";
 import * as muelsyse from "../../../../../dist/content/operators/vanguard/tactician/muelsyse/unit.js";
@@ -23,7 +23,7 @@ import { resolve as resolveMelantha } from "../../../../../dist/content/operator
 import { tables } from "../../../../helpers/tables.js";
 import { battle, emptyDeployment, account, player } from "../../../../helpers/battle.js";
 import { vitality } from "../../../../helpers/attribute.js";
-import { advanceTo, advanceUntil, chargeAndRequest, near, placeOperator, target } from "../../../../helpers/scenario.js";
+import { advanceTo, advanceUntil, chargeAndRequest, near, operatorCard, placeOperator, target } from "../../../../helpers/scenario.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import { deploy, request } from "./scenario.js";
 
@@ -35,7 +35,7 @@ function setup(skillIndex, configuration = {}) {
     const p = resolve({ ...profile, skillIndex, ...configuration }, tables);
     const initial = battle([], {
         initialCards: [
-            { definition: createCard(p), unitDefinition: create(p) },
+            operatorCard(closure, p),
             { definition: melantha.createCard(guard), unitDefinition: guardUnit },
         ],
         rosterEffects: createRosterEffects(p),
@@ -62,26 +62,27 @@ test("Extreme Scheduling changes only its account and Rhodes Island cards before
     const p = resolve({ ...profile, skillIndex: 0, potential: 3, module: { id: "uniequip_002_closur", level: 3 } }, tables);
     const squad = {
         ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 50 },
-        initialCards: [{ definition: createCard(p), unitDefinition: create(p) }], initialUnits: [],
+        initialCards: [operatorCard(closure, p)], initialUnits: [],
     };
     const initial = battle([], { deployments: [
         { ...squad, id: "baseline", initialEffects: [] },
         { ...squad, id: "scheduling", initialEffects: createRosterEffects(p) },
     ] });
     const [baseline, boosted] = initial.deployments.keys();
-    const [ownerCard] = cards.all(initial, boosted).map(cards.ref);
+    const [ownerCard, center] = cards.all(initial, boosted).map(cards.ref);
     const { state, value: owner } = deploy(initial, ownerCard, [1, 1], "RIGHT");
     assert.equal(dp.resolveMin(boosted.get(initial).dp), -6);
-    assert.deepEqual(cards.all(state, baseline).map(card => card.unitDefinition.id).toArray(), [operatorId]);
+    const idleCenter = cards.all(state, baseline).find(card => card.unitDefinition.id === tokenId);
+    assert.equal(idleCenter.supply.stock, 0);
     assert.equal(dp.resolveMin(baseline.get(state).dp), 0);
-    assert.ok(cards.all(state, boosted).some(card => card.unitDefinition.id === tokenId));
+    assert.equal(center.get(state).supply.stock, 1);
     near(cards.queryUnit(initial, ownerCard, resolveAttack), p.attributes.attack * 1.08);
     near(resolveAttack(state, owner.get(state)), p.attributes.attack * 1.08);
 });
 
 test("a marked ally gets TAC-X and grants blocked damage only to the marking owner, without becoming a summon", () => {
     let { state, owner, center, p } = setup(0, { module: { id: "uniequip_002_closur", level: 1 } });
-    const other = placeOperator(state, create(p), [2, 2]);
+    const other = placeOperator(state, closure.create(p), [2, 2]);
     const ally = placeOperator(other.state, guardUnit, [5, 1]);
     const enemy = target(ally.state, [5, 1], { blockable: { volume: 1, restrictions: [] } });
     state = step(enemy.state, []);
@@ -92,7 +93,7 @@ test("a marked ally gets TAC-X and grants blocked damage only to the marking own
     near(hp(ally.ref), before - 85);
     state = hit(hit(state, owner, enemy.ref), other.ref, enemy.ref);
     near(hp(enemy.ref), 10000 - 150 - 100);
-    const otherCard = cards.all(state, player(state)).find(card => card.unitDefinition.tacticianOwner === other.ref);
+    const otherCard = cards.all(state, player(state)).find(card => card.owner?.reference === other.ref);
     state = deploy(state, otherCard.ref, [5, 2]).state;
     state = retreat(state, center);
     state = hit(state, owner, enemy.ref);
@@ -144,8 +145,8 @@ test("S2 reaches a remote ally's blocker, grants defense in coverage and restore
 
 test("only the winning S2 refunds a free deployment after one tick and ignores both movement kinds", () => {
     let { state, p, owner, guardCard } = setup(1);
-    const other = placeOperator(state, create(p), [2, 2]);
-    const center = cards.all(other.state, player(other.state)).find(card => card.unitDefinition.tacticianOwner === other.ref);
+    const other = placeOperator(state, closure.create(p), [2, 2]);
+    const center = cards.all(other.state, player(other.state)).find(card => card.owner?.reference === other.ref);
     state = deploy(other.state, center.ref, [4, 2]).state;
     state = start(chargeAndRequest(state, other.ref, p.skill.sp.cost.default), owner, p);
     const balance = account(state).dp.balance;

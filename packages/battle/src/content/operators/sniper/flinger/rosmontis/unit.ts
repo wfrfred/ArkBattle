@@ -7,6 +7,7 @@ import { compose, update } from "../../../../../core/unit/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
 import { createNormal } from "./attack.js";
 import { operatorId, type Parameters } from "./parameters.js";
@@ -77,7 +78,7 @@ function mode(
     };
 }
 
-export function create(parameters: Parameters): Rosmontis["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Rosmontis["definition"]> {
     const { attributes, skill, aftershocks } = parameters;
     const base = baseUnit(operatorId, { base: "SNIPER", sub: "FLINGER" }, parameters);
     const action = {
@@ -89,10 +90,13 @@ export function create(parameters: Parameters): Rosmontis["definition"] {
         const replacement = createS1(skill, aftershocks);
 
         return {
-            ...base,
-            hooks,
-            action: { ...action, definitions: [replacement.action] },
-            skill: { definition: replacement.skill },
+            unitDefinition: {
+                ...base,
+                hooks,
+                action: { ...action, definitions: [replacement.action] },
+                skill: { definition: replacement.skill },
+            },
+            associatedCards: [],
         };
     }
 
@@ -101,19 +105,27 @@ export function create(parameters: Parameters): Rosmontis["definition"] {
         skill.type === "S2" ? createS2(skill, aftershocks) : createS3(skill, aftershocks);
 
     return {
-        ...base,
-        hooks: skill.type === "S3" ? hooks.merge(equipment(skill.equipment)) : hooks,
-        action: {
-            ...action,
-            definitions: [normal, special],
-            select: (battle, self) => ({
-                state: battle,
-                value: [self.skill.activation?.lifecycle === "ACTIVE" ? special.id : normal.id],
-            }),
+        unitDefinition: {
+            ...base,
+            hooks,
+            action: {
+                ...action,
+                definitions: [normal, special],
+                select: (battle, self) => ({
+                    state: battle,
+                    value: [self.skill.activation?.lifecycle === "ACTIVE" ? special.id : normal.id],
+                }),
+            },
+            skill: { definition: mode(skill, special.id) },
         },
-        skill: { definition: mode(skill, special.id) },
+        associatedCards: skill.type === "S3" ? [equipment(skill.equipment)] : [],
     };
 }
+
+export function create(parameters: Parameters): Rosmontis["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
+}
+
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
     return createOperatorCard({ cost, redeployTime, placement: position });
 }

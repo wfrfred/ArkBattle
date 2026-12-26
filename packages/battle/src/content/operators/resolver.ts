@@ -4,12 +4,14 @@ import {
     type InitialDeploymentEffect,
 } from "../../core/battle/index.js";
 import type { Tables } from "../../data/tables.js";
+import { withStandaloneSupply, type Loadout } from "./common/loadout.js";
 import type { Configuration, SkillSelection } from "./common/parameters/configuration.js";
 
 export type OperatorConfiguration = Configuration & SkillSelection;
 
 export interface ResolvedOperator {
     readonly card: InitialCard;
+    readonly associatedCards: readonly InitialCard[];
     readonly effects: readonly InitialDeploymentEffect[];
 }
 
@@ -30,8 +32,22 @@ export interface Parameters<P> {
 
 export interface Construction<P> {
     readonly create: (parameters: P) => InitialCard["unitDefinition"];
+    readonly createLoadout?: (parameters: P) => Loadout;
     readonly createCard: (parameters: P) => InitialCard["definition"];
     readonly createRosterEffects?: (parameters: P) => readonly InitialDeploymentEffect[];
+}
+
+export function operatorCard<P>(
+    unit: Construction<P>,
+    parameters: P,
+): Pick<ResolvedOperator, "card" | "associatedCards"> {
+    const loadout = unit.createLoadout?.(parameters);
+    const unitDefinition = loadout ? withStandaloneSupply(loadout) : unit.create(parameters);
+
+    return {
+        card: initialCard({ definition: unit.createCard(parameters), unitDefinition }),
+        associatedCards: loadout?.associatedCards ?? [],
+    };
 }
 
 export function createOperatorFactory<P>(
@@ -42,10 +58,7 @@ export function createOperatorFactory<P>(
         const resolved = parameters.resolve(configuration, tables);
 
         return {
-            card: initialCard({
-                definition: unit.createCard(resolved),
-                unitDefinition: unit.create(resolved),
-            }),
+            ...operatorCard(unit, resolved),
             effects: unit.createRosterEffects?.(resolved) ?? [],
         };
     };

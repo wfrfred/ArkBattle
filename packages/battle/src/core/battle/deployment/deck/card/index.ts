@@ -1,4 +1,4 @@
-export type { UnitDefinition, Card, Policy } from "./card.js";
+export type { UnitDefinition, Card, Owner, Policy } from "./card.js";
 
 export type { Definition, DeploymentBehavior } from "./definition.js";
 

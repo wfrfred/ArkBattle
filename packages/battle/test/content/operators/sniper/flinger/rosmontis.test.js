@@ -5,7 +5,7 @@ import {
     resolve,
     tokenId,
 } from "../../../../../dist/content/operators/sniper/flinger/rosmontis/parameters.js";
-import { create } from "../../../../../dist/content/operators/sniper/flinger/rosmontis/unit.js";
+import * as rosmontis from "../../../../../dist/content/operators/sniper/flinger/rosmontis/unit.js";
 import * as blocking from "../../../../../dist/core/battle/blocking/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { isStunned } from "../../../../../dist/core/effects/abnormal/index.js";
@@ -23,6 +23,7 @@ import {
     advanceTo,
     advanceUntil,
     chargeAndRequest,
+    deployOperator,
     near,
     placeOperator,
     target,
@@ -45,7 +46,7 @@ const blockable = { volume: 1, restrictions: [] };
 
 test("S1 applies Arts before the physical primary to each victim, leaving aftershocks physical", () => {
     const config = profile(0, { id: "uniequip_003_rosmon", level: 3 });
-    const source = placeOperator(battle(), create(config), [1, 1]);
+    const source = placeOperator(battle(), rosmontis.create(config), [1, 1]);
     const first = target(source.state, [3, 1]);
     const second = target(first.state, [3, 1.4]);
     let state = skills.modify(second.state, source.ref, config.skill.sp.cost.default, false).state;
@@ -74,7 +75,7 @@ test("stability spends one caster selection until the field has no caster", () =
     };
     const first = target(battle(), [0, 0], caster);
     const second = target(first.state, [0, 1], caster);
-    const source = placeOperator(second.state, create(config), [1, 1]);
+    const source = placeOperator(second.state, rosmontis.create(config), [1, 1]);
     const power = (state, host) => resolveAttack(state, host.get(state));
     const [chosen, other] = [first.ref, second.ref].sort(
         (a, b) => power(source.state, b) - power(source.state, a),
@@ -93,7 +94,7 @@ test("stability spends one caster selection until the field has no caster", () =
 
 test("S2 shells each wait 1.2s at the input point, reroll stun and survive the caster", () => {
     const config = profile(1, bom);
-    const source = placeOperator(battle([], { rngState: 9 }), create(config), [1, 1]);
+    const source = placeOperator(battle([], { rngState: 9 }), rosmontis.create(config), [1, 1]);
     const input = target(source.state, [3, 1]);
     let state = advanceTo(chargeAndRequest(input.state, source.ref, 100), 1);
     const first = projectiles.all(state).toArray();
@@ -118,7 +119,7 @@ test("S2 shells each wait 1.2s at the input point, reroll stun and survive the c
 });
 
 test("S3 on a single free tile overlaps two blocked centers and only the air primary hits air", () => {
-    const source = placeOperator(battle([], { rows: 1, columns: 3 }), create(profile(2)), [0, 0]);
+    const source = placeOperator(battle([], { rows: 1, columns: 3 }), rosmontis.create(profile(2)), [0, 0]);
     const ally = target(
         source.state,
         [2, 0],
@@ -153,7 +154,7 @@ test("S3 on a single free tile overlaps two blocked centers and only the air pri
 
 test("equipment lands on enemies, stuns on appearance and reduces defense only while blocking", () => {
     const config = profile(2, bom);
-    const source = placeOperator(battle(), create(config), [1, 1]);
+    const source = deployOperator(rosmontis, config, [1, 1]);
     const victim = target(source.state, [3, 1], {
         blockable,
         vitality: vitality(30000, { defense: attribute(550) }),
@@ -162,6 +163,7 @@ test("equipment lands on enemies, stuns on appearance and reduces defense only w
     const [shield] = shields(state);
     assert.deepEqual(shield.position, [3, 1]);
     assert.equal(shields(state).length, 2);
+    assert.equal(shield.deployable.card.get(source.initial).owner.reference, source.card);
     assert.equal(cards.isInHand(state, shield.deployable.card.get(state)), false);
     assert.ok(forHost(state, shield.ref).some((effect) => effect.definition === healFree));
     state = advanceTo(state, 4);
@@ -178,7 +180,7 @@ test("equipment lands on enemies, stuns on appearance and reduces defense only w
 
 test("S3 still starts without a legal tile", () => {
     const config = profile(2);
-    const source = placeOperator(battle([], { rows: 1, columns: 1 }), create(config), [0, 0]);
+    const source = placeOperator(battle([], { rows: 1, columns: 1 }), rosmontis.create(config), [0, 0]);
     const state = chargeAndRequest(source.state, source.ref, 100);
     assert.equal(shields(state).length, 0);
     near(resolveAttack(state, source.ref.get(state)), config.attributes.attack * 1.75);

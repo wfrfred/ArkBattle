@@ -263,7 +263,7 @@ test("Four Sui cards grant ATK and periodic SP off field, while Shu Y3 counts li
             { definition: shu.createCard(p), unitDefinition: shu.create(p) },
             { definition: saria.createCard(ally), unitDefinition: saria.create(ally) },
             member("guard", "GUARD", "FIGHTER"), member("caster", "CASTER", "CORE_CASTER"),
-        ],
+        ].map(card => ({ card, associatedCards: [] })),
         initialEffects: shu.createRosterEffects(p), initialUnits: [],
     };
     const three = battle([], { deployments: [{ ...squad, id: "a" }, { ...squad, id: "b" }] });

@@ -201,7 +201,7 @@ function stateFactory(plan: ScenarioPlan, schedule: Schedule, field: Field) {
         account === player
             ? {
                   ...player,
-                  initialCards: plan.squad.map((entry) => entry.card),
+                  initialCards: plan.squad,
                   initialEffects: plan.squad.flatMap((entry) => entry.effects),
               }
             : account,

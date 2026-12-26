@@ -3,18 +3,17 @@ import { battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { resolve } from "../../../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/parameters.js";
-import {
-    create,
-    createCard,
-} from "../../../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/unit.js";
-import { create as operatorCard } from "../../../../../dist/content/operators/common/card.js";
+import { operatorCard } from "../../../../helpers/scenario.js";
+import { initialCard } from "../../../../../dist/core/battle/index.js";
+import * as silverAsh from "../../../../../dist/content/operators/vanguard/strategist/silverash-the-reignfrost/unit.js";
+import { create as createCard } from "../../../../../dist/content/operators/common/card.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import { deployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 
 export function ally(id, cost, groups = [], profession = { base: "GUARD", sub: "FIGHTER" }) {
     return {
-        definition: operatorCard({ cost, placement: "MELEE", redeployTime: 4 }),
+        definition: createCard({ cost, placement: "MELEE", redeployTime: 4 }),
         unitDefinition: {
             id,
             hooks: Hooks.empty(),
@@ -59,7 +58,10 @@ export function squad(skillIndex, allies, moduleLevel = null) {
     );
     const input = {
         ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 200, max: 300 },
-        initialCards: [{ definition: createCard(parameters), unitDefinition: create(parameters) }, ...allies],
+        initialCards: [
+            operatorCard(silverAsh, parameters),
+            ...allies.map((input) => ({ card: initialCard(input), associatedCards: [] })),
+        ],
         initialEffects: [], initialUnits: [],
     };
     return { input, parameters };
@@ -69,7 +71,8 @@ export function setup(skillIndex, allies, moduleLevel = null) {
     const { input, parameters } = squad(skillIndex, allies, moduleLevel);
     const state = battle([], { deployments: [{ ...input, id: "player" }] });
     const [owner, ...others] = cards.all(state, player(state)).map(cards.ref);
-    return { state, owner, others, parameters };
+    const eye = others.pop();
+    return { state, owner, others, eye, parameters };
 }
 
 export function deploy(state, card, tilePosition = [0, 0], direction = "RIGHT") {

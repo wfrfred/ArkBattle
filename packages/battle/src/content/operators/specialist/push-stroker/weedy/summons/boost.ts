@@ -7,13 +7,12 @@ import * as offense from "../../../../../../core/unit/capability/offense/index.j
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { update, type Unit } from "../../../../../../core/unit/index.js";
 import { contactAura } from "../../../../../common/aura.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import type { Cannon } from "../parameters.js";
 
 type Recipient = offense.Offense & skills.SkillCapability;
 
-export function boost(owner: Owner, parameters: NonNullable<Cannon["boost"]>) {
-    const resolve = activeOwner(owner);
+export function boost(parameters: NonNullable<Cannon["boost"]>) {
     const { attack, intervalTicks, sp } = parameters;
     const area = fromTiles(parameters.range, "RIGHT");
 
@@ -52,7 +51,7 @@ export function boost(owner: Owner, parameters: NonNullable<Cannon["boost"]>) {
             },
         },
         (battle, source) => {
-            const target = resolve(battle)?.get(battle);
+            const target = summoner(battle, source)?.get(battle);
 
             return target && inRange(source.position, area)(target) ? [target] : [];
         },

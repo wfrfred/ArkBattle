@@ -1,10 +1,11 @@
-import { secondsToTicks } from "../../../../../core/tick.js";
+import { initialCard } from "../../../../../core/battle/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { allSite, supplyHooks } from "../card.js";
+import { createRallyCard, allSite, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { erosionHooks } from "./erosion.js";
@@ -31,34 +32,43 @@ function selectSkill(skill: Parameters["skill"]) {
     }
 }
 
-export function create(parameters: Parameters): Muelsyse["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Muelsyse["definition"]> {
     const { attributes, skill, flow } = parameters;
     const normal = createNormal();
     const program = selectSkill(skill);
 
     return {
-        ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
-        action: {
-            ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
-            engagementAttack: null,
-            definitions: [normal, program.attack, ...program.openings],
-            select: (battle, self) => ({
-                state: battle,
-                value: [
-                    self.skill.activation?.lifecycle === "ACTIVE" ? program.attack.id : normal.id,
-                ],
-            }),
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "VANGUARD", sub: "TACTICIAN" }, parameters),
+            action: {
+                ...actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
+                engagementAttack: null,
+                definitions: [normal, program.attack, ...program.openings],
+                select: (battle, self) => ({
+                    state: battle,
+                    value: [
+                        self.skill.activation?.lifecycle === "ACTIVE"
+                            ? program.attack.id
+                            : normal.id,
+                    ],
+                }),
+            },
+            skill: { definition: program.definition },
+            hooks: supplyHooks(tokenId)
+                .merge(blockedDamage(parameters.blockedScale))
+                .merge(erosionHooks(parameters.erosion)),
         },
-        skill: { definition: program.definition },
-        hooks: supplyHooks(
-            tokenId,
-            secondsToTicks(flow.attributes.redeployTime),
-            (owner) => createFlow(owner, parameters, program.support),
-            allSite,
-        )
-            .merge(blockedDamage(parameters.blockedScale))
-            .merge(erosionHooks(parameters.erosion)),
+        associatedCards: [
+            initialCard({
+                definition: createRallyCard(flow.attributes.redeployTime, allSite),
+                unitDefinition: createFlow(parameters, program.support),
+            }),
+        ],
     };
+}
+
+export function create(parameters: Parameters): Muelsyse["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

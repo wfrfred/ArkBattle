@@ -23,9 +23,8 @@ import * as vitality from "../../../../../dist/core/unit/capability/vitality/ind
 import { ally, deploy, price, setup, squad } from "./scenario.js";
 
 function enter(skill, allies, level = null) {
-    const { state, owner, others, parameters } = setup(skill, allies, level);
+    const { state, owner, others, eye, parameters } = setup(skill, allies, level);
     const deployed = deploy(state, owner);
-    const eye = cards.all(deployed.state, player(deployed.state)).find((card) => card.unitDefinition.id === parameters.eye.id).ref;
     return { state: deployed.state, host: deployed.value, owner, others, eye, parameters };
 }
 
@@ -220,6 +219,8 @@ test("two SilverAsh casts exchange prices independently and ending one preserves
     const [a, b] = initial.deployments.keys();
     const [left, lowA] = cards.all(initial, a).map(cards.ref);
     const [right, lowB] = cards.all(initial, b).map(cards.ref);
+    const eye = cards.all(initial, a).find((card) => card.owner?.reference === left);
+    assert.equal(cards.isListed(initial, eye), false);
     const first = deploy(initial, left);
     const second = deploy(first.state, right, [0, 1]);
     const one = activate(second.state, first.value);

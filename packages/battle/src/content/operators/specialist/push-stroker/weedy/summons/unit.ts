@@ -19,7 +19,7 @@ import type { Targetable } from "../../../../../../core/unit/capability/targetab
 import type { Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { entered, remove, ref, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { tokenId, type Cannon, type Skill } from "../parameters.js";
 import type { Launcher } from "../projectile.js";
 import { createS3 } from "../s3.js";
@@ -37,7 +37,7 @@ type Body = Launcher &
     Layer &
     Range &
     Targetable &
-    Vitality & { readonly definition: { readonly cannonOwner: Owner["reference"] } };
+    Vitality;
 
 type WaterCannon = Body & ActionCapability<WaterCannon>;
 
@@ -53,15 +53,14 @@ const lifetime: effects.Definition<object, Unit> = {
             : battle,
 };
 
-function hooks(owner: Owner, token: Cannon) {
-    const resolve = activeOwner(owner);
-    const aura = token.boost === null ? null : boost(owner, token.boost);
+function hooks(token: Cannon) {
+    const aura = token.boost === null ? null : boost(token.boost);
 
     return Hooks.empty().set(entered, {
         id: lifetime.id,
         priority: 0,
         invoke(battle, unit) {
-            const source = resolve(battle);
+            const source = summoner(battle, unit);
             const host = ref(unit);
             if (source === undefined) {
                 return {
@@ -107,15 +106,13 @@ function hooks(owner: Owner, token: Cannon) {
 }
 
 export function create(
-    owner: Owner,
     token: Cannon,
     skill: Skill,
 ): WaterCannon["definition"] | RemoteCannon["definition"] {
     const { attributes } = token;
     const body: Body["definition"] = {
         id: tokenId,
-        cannonOwner: owner.reference,
-        hooks: hooks(owner, token),
+        hooks: hooks(token),
         ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
@@ -153,7 +150,7 @@ export function create(
         } satisfies WaterCannon["definition"];
     }
 
-    const { definition, cast } = createS3({ trigger: "CONTENT", skill: skill.remote, owner });
+    const { definition, cast } = createS3({ trigger: "CONTENT", skill: skill.remote });
 
     return {
         ...body,

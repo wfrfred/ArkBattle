@@ -12,7 +12,7 @@ import { allowsRestrictions } from "../../../../../../core/unit/capability/targe
 import { living, type Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { all, entered, ref, type Unit } from "../../../../../../core/unit/index.js";
 import { contactAura } from "../../../../../common/aura.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import {
     createRallyPoint,
     healFreeHooks,
@@ -66,11 +66,9 @@ export type OnMark = (
 type Center = RallyPoint & { readonly definition: ReturnType<typeof baseToken> };
 
 export function createCenter(
-    owner: Owner,
     parameters: Parameters["center"],
     onMark?: OnMark,
 ): Center["definition"] {
-    const resolveOwner = activeOwner(owner);
     const mark: effects.Definition<object, Unit & Vitality> = {
         id: markId,
         group: null,
@@ -91,7 +89,7 @@ export function createCenter(
     );
 
     function activate(battle: BattleState, host: Ref<RallyPoint>) {
-        const source = resolveOwner(battle);
+        const source = summoner(battle, host.get(battle)!);
 
         return source === undefined
             ? battle
@@ -117,7 +115,7 @@ export function createCenter(
             ),
         activate,
     );
-    const base = baseToken(tokenId, owner, parameters);
+    const base = baseToken(tokenId, parameters);
 
     return {
         ...base,

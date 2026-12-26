@@ -721,9 +721,10 @@ const named: effects.Definition<{ name: string }, null> = {
     id: 'named', group: null, initialize: () => ({ name: 'controller' }),
     onTick: (state, self) => effects.setState(state, effects.ref(self), { name: self.state.name }),
 };
-const initialCards: runtime.InitialCard[] = [];
-initialCards.push(runtime.initialCard(countInput));
-initialCards.push(runtime.initialCard({ definition: nameCard, unitDefinition: cardUnit }));
+const initialCards: runtime.DeploymentInput["initialCards"] = [{
+    card: runtime.initialCard(countInput),
+    associatedCards: [runtime.initialCard({ definition: nameCard, unitDefinition: cardUnit })],
+}];
 // @ts-expect-error startup must pair the initialized state and Card Definition callbacks.
 runtime.initialCard({ ...countInput, definition: { ...countCard, initialize: state => ({ state, value: { count: 'wrong' } }) } });
 

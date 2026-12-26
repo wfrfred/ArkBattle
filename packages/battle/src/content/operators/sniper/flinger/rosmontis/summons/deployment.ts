@@ -1,6 +1,5 @@
-import type { Deployment } from "../../../../../../core/battle/deployment/index.js";
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
-import type { State as BattleState } from "../../../../../../core/battle/index.js";
+import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
@@ -14,41 +13,24 @@ import {
     resolveRangeTiles,
 } from "../../../../../../core/unit/capability/range/index.js";
 import type { ActivationRef } from "../../../../../../core/unit/capability/skill/index.js";
-import { all, entered, type Unit } from "../../../../../../core/unit/index.js";
+import { all, entered } from "../../../../../../core/unit/index.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { normal } from "../../../../../terrain/condition.js";
-import {
-    ownerDeployment,
-    ownerOf,
-    requireActiveOwner,
-    type Owner,
-} from "../../../../common/summon-owner.js";
+import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import type { Operator } from "../../../../common/unit.js";
 import { tokenId, type Equipment } from "../parameters.js";
 import { create, bindEquipment } from "./unit.js";
 
-export function belongsTo(definition: Unit["definition"], owner: Owner) {
-    return (
-        definition.id === tokenId &&
-        "rosmontisOwner" in definition &&
-        definition.rosmontisOwner === owner.reference
-    );
-}
-
-function equipmentCard(battle: BattleState, deployment: Ref<Deployment>, owner: Owner) {
-    return card.all(battle, deployment).find((member) => belongsTo(member.unitDefinition, owner));
-}
-
 // Only the skill can submit the free quote. The card has no stock for manual deployment.
 const quote = { dp: null, stock: 0, slots: 0 } as const;
 
-function supply(owner: Owner, token: Equipment): card.Definition<object, "DEFAULT"> {
+function supply(token: Equipment): card.Definition<object, "DEFAULT"> {
     return {
         policy: "DEFAULT",
         slot: 0,
         dp: { parameters: card.dp.create({ cost: token.attributes.cost }) },
         supply: { stock: 0, stockLimit: 0, consumption: 1, activeLimit: 2, cooldown: 0 },
-        selectionRestrictions: [requireActiveOwner(owner)],
+        selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
         acceptsUnitPlacement(battle, request) {
             const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
@@ -67,27 +49,7 @@ function supply(owner: Owner, token: Equipment): card.Definition<object, "DEFAUL
 }
 
 export function equipment(token: Equipment) {
-    return Hooks.empty().set(entered, {
-        id: "rosmontis/equipment-card",
-        priority: 0,
-        invoke(battle, self) {
-            const owner = ownerOf(battle, ref(self));
-            const deployment = ownerDeployment(battle, owner);
-            if (deployment === null) {
-                return { state: battle, value: undefined };
-            }
-
-            if (!equipmentCard(battle, deployment, owner)) {
-                const created = card.initialize(battle, deployment, {
-                    definition: supply(owner, token),
-                    unitDefinition: create(owner, token),
-                });
-                battle = card.add(created.state, created.value);
-            }
-
-            return { state: battle, value: undefined };
-        },
-    });
+    return initialCard({ definition: supply(token), unitDefinition: create(token) });
 }
 
 function choose(battle: BattleState, source: Operator, member: Ref<card.Card>) {
@@ -154,13 +116,7 @@ function choose(battle: BattleState, source: Operator, member: Ref<card.Card>) {
 }
 
 export function summon(battle: BattleState, host: Ref<Operator>, activation: ActivationRef) {
-    const owner = ownerOf(battle, host);
-    const deployment = ownerDeployment(battle, owner);
-    if (deployment === null) {
-        return battle;
-    }
-
-    const member = equipmentCard(battle, deployment, owner);
+    const member = associatedCard(battle, ownerOf(battle, host), tokenId);
     if (!member) {
         return battle;
     }

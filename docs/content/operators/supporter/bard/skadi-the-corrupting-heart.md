@@ -6,7 +6,7 @@
 
 ## 关键机制与依据
 
-- 远古血亲提供一张 `token_10017_skadi2_dedant` 唯一卡。稳定牌主决定重部署后复用哪一张牌，当次在场主人的身份控制出牌和在场寿命。高低台均可用、无朝向、5 费、零人口，装置类、无敌、禁疗。BAR-X 二三级从 Token 天赋和 `respawn_time` 分别取得寿命及离场冷却。[原表](../../../../research/evidence/b6-bard-20261211/tables.json) · [海嗣](https://prts.wiki/index.php?oldid=445825)
+- 解锁远古血亲后，开局登记初始库存为一的 `token_10017_skadi2_dedant` 唯一卡。稳定牌主决定重部署后复用哪一张牌，当次在场主人的身份控制出牌和在场寿命。高低台均可用、无朝向、5 费、零人口，装置类、无敌、禁疗。BAR-X 二三级从 Token 天赋和 `respawn_time` 分别取得寿命及离场冷却。[原表](../../../../research/evidence/b6-bard-20261211/tables.json) · [海嗣](https://prts.wiki/index.php?oldid=445825)
 - 海嗣共鸣跟随所选槽位、开技、关技及中途入场。合并范围只对相关能力生效，保留本体视野。特性立即采样主人，双域内同一目标只获一份。捕食习性取深海猎人档或普通档，BAR-X 也按不同干员计数。[Case 98](../../../../research/cases/98-bard-inspiration-seaborn-and-dust.md#海嗣的独立空间与作用域)
 - BAR-Y 技能内同时施加物理、法术固定抵减。二三级的防御和攻击增益随范围变化，首次回技则按双方当次部署身份去重，技力接收受限时不会补发。[模组与海嗣能力](../../../../research/evidence/b6-bard-20261211/prefabs.json)
 - S1 同归殊途之吟按原生命上限自疗，再提升生命上限和自然回复。受保护者的 `skadi2_s_1[protect]` 在 HP 减少接收优先级 −2000 处理普通减免后的余额，先向主人结算无来源、不回技的真实流失，再缩减外层伤害。[受击模板](../../../../research/evidence/b6-bard-20261211/holder.json) · [结算顺序](../../../../research/cases/03-dispatch-and-nested-settlement.md)

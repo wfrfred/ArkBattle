@@ -32,7 +32,7 @@ function setup(skillIndex, module) {
         elite: 2, level: 90, potential: 1, trust: 100, skillIndex, skillLevel: 10, module,
     }, tables);
     const host = deployOperator(jessica, parameters, [2, 2], { rows: 5 });
-    const shield = cards.all(host.state, player(host.state)).find(card => card.unitDefinition.id === tokenId);
+    const shield = cards.all(host.initial, player(host.initial)).find(card => card.unitDefinition.id === tokenId);
     return { ...host, shield: shield.ref, cost: parameters.skill.sp.cost.default };
 }
 
@@ -82,6 +82,8 @@ test("Mobile Riot Shield turns Jessica, covering only her and the new rear tile 
 
 test("Owner departure recalls the shield and reentry reuses its UNIQUE card", () => {
     const host = setup(1, null);
+    assert.equal(host.shield.get(host.initial).supply.stock, 1);
+    assert.equal(cards.isInHand(host.initial, host.shield.get(host.initial)), false);
     const shield = deploy(host.state, host.shield, [2, 3]);
     let state = retreat(shield.state, host.ref);
     assert.equal(shield.value.get(state), undefined);

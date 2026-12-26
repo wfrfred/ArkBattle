@@ -3,7 +3,8 @@ import type { SkillCapability } from "../../../../../core/unit/capability/skill/
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { supplyHooks } from "../device-supply.js";
+import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
+import { deviceCard, supplyHooks } from "../device-supply.js";
 import { createMeleeAttack } from "../../../common/attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
@@ -51,12 +52,19 @@ function combat(parameters: Parameters): Pick<Catherine["definition"], "action" 
     }
 }
 
-export function create(parameters: Parameters): Catherine["definition"] {
+export function createLoadout(parameters: Parameters): Loadout<Catherine["definition"]> {
     return {
-        ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
-        ...combat(parameters),
-        hooks: supplyHooks(tokenId, parameters.device, (owner) => device(owner, parameters.device)),
-    } satisfies Catherine["definition"];
+        unitDefinition: {
+            ...baseUnit(operatorId, { base: "SUPPORTER", sub: "ARTIFICER" }, parameters),
+            ...combat(parameters),
+            hooks: supplyHooks(tokenId, parameters.device.initialStock),
+        },
+        associatedCards: [deviceCard(parameters.device, device(parameters.device))],
+    };
+}
+
+export function create(parameters: Parameters): Catherine["definition"] {
+    return withStandaloneSupply(createLoadout(parameters));
 }
 
 export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {

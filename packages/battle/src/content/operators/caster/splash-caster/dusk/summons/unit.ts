@@ -32,7 +32,7 @@ import {
 import { create as attack, faceTarget, roundHit } from "../../../../../common/actions/attack.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { melee } from "../../../../../common/targeting.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { artsHit } from "../../attack.js";
 import { tokenId, type Parameters, type Freeling } from "../parameters.js";
 import { mastery } from "../talent.js";
@@ -102,10 +102,9 @@ export function renew(battle: BattleState, unit: Unit & Vitality, durationTicks:
         : battle;
 }
 
-export function create(owner: Owner, token: Freeling, talent: Parameters["mastery"]) {
+export function create(token: Freeling, talent: Parameters["mastery"]) {
     const { attributes, groupTags, position, range, durationTicks, recovery } = token;
-    const resolveOwner = activeOwner(owner);
-    const hooks = mastery(talent, owner).set(entered, {
+    const hooks = mastery(talent).set(entered, {
         id: "dusk/freeling",
         priority: 0,
         invoke(battle, unit) {
@@ -138,8 +137,8 @@ export function create(owner: Owner, token: Freeling, talent: Parameters["master
                         priority: 0,
                         accepts: (state) =>
                             state.tick > born && (state.tick - born) % recovery.intervalTicks === 0,
-                        invoke(state) {
-                            const dusk = resolveOwner(state)?.get(state);
+                        invoke(state, self) {
+                            const dusk = summoner(state, self)?.get(state);
 
                             return {
                                 state:
@@ -159,7 +158,6 @@ export function create(owner: Owner, token: Freeling, talent: Parameters["master
 
     return {
         id: tokenId,
-        duskOwner: owner.reference,
         hooks,
         side: { value: "ALLY" },
         ownership: {},

@@ -47,7 +47,7 @@ import {
 } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { forceRetreat } from "../../../../common/forced-retreat.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { charge, cover } from "../talent.js";
 
@@ -119,8 +119,7 @@ function turnToShield(
     );
 }
 
-function hooks(parameters: Parameters["shield"], owner: Owner, bonus: ShieldBonus | null) {
-    const resolveOwner = activeOwner(owner);
+function hooks(parameters: Parameters["shield"], bonus: ShieldBonus | null) {
     const aura = cover(parameters);
 
     return Hooks.empty().set(entered, {
@@ -136,7 +135,7 @@ function hooks(parameters: Parameters["shield"], owner: Owner, bonus: ShieldBonu
                 return { state: battle, value: undefined };
             }
 
-            const source = resolveOwner(battle)?.get(battle);
+            const source = summoner(battle, self)?.get(battle);
             if (
                 source === undefined ||
                 !hasDirection(source) ||
@@ -186,12 +185,11 @@ function hooks(parameters: Parameters["shield"], owner: Owner, bonus: ShieldBonu
     });
 }
 
-export function create(parameters: Parameters["shield"], owner: Owner, bonus: ShieldBonus | null) {
+export function create(parameters: Parameters["shield"], bonus: ShieldBonus | null) {
     const { attributes, taunt, groupTags } = parameters;
 
     return {
         id: tokenId,
-        shieldOwner: owner.reference,
         side: { value: "ALLY" },
         ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
@@ -218,6 +216,6 @@ export function create(parameters: Parameters["shield"], owner: Owner, bonus: Sh
             damageResistance: 0,
             bursts: allyBursts,
         }),
-        hooks: hooks(parameters, owner, bonus),
+        hooks: hooks(parameters, bonus),
     } as const;
 }

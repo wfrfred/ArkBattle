@@ -26,7 +26,7 @@ function echo(chain: Chain): Attachment {
             !source ||
             owner?.lifecycle !== "ACTIVE" ||
             !token ||
-            !ownsReconstruction(owner, token)
+            !ownsReconstruction(owner, token, battle)
         ) {
             return battle;
         }
@@ -82,7 +82,7 @@ export function createS2(
                 const token = recipients(battle, source, ownsReconstruction)
                     .filter(inLayers(["GROUND"]))
                     .filter(inRange(source.position, resolveRange(source)))
-                    .find((target) => ownsReconstruction(source, target));
+                    .find((target) => ownsReconstruction(source, target, battle));
 
                 return token ? [ref(token)] : normalTargets(battle, source);
             },

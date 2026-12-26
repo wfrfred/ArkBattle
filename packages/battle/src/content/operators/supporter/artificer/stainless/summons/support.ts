@@ -27,7 +27,7 @@ import {
 } from "../../../../../../core/unit/index.js";
 import { contactAura } from "../../../../../common/aura.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { recharge } from "../../device-supply.js";
 import type { Device } from "../parameters.js";
 
@@ -152,15 +152,14 @@ type Entry = (
     owner: Ref<Unit & skill.SkillCapability>,
 ) => State;
 
-export function deviceBase(owner: Owner, device: Device, entry: Entry) {
-    const resolveOwner = activeOwner(owner);
+export function deviceBase(device: Device, entry: Entry) {
     const { id, attributes, recycling } = device;
     const speed = device.attackSpeed > 0 ? speedBonus(device) : null;
     let hooks = Hooks.empty().set(entered, {
         id: "stainless/device",
         priority: 0,
         invoke(battle, self) {
-            const source = resolveOwner(battle)?.get(battle);
+            const source = summoner(battle, self)?.get(battle);
             if (
                 source === undefined ||
                 !skill.hasSkill(source) ||
@@ -194,7 +193,7 @@ export function deviceBase(owner: Owner, device: Device, entry: Entry) {
             id: "stainless/recycle",
             priority: 0,
             invoke(battle, { unit }) {
-                const source = resolveOwner(battle)?.get(battle);
+                const source = summoner(battle, unit)?.get(battle);
                 if (source === undefined || !nearby(source, unit, recycling)) {
                     return { state: battle, value: undefined };
                 }
@@ -213,7 +212,6 @@ export function deviceBase(owner: Owner, device: Device, entry: Entry) {
 
     return {
         id,
-        deviceOwner: owner.reference,
         ownership: {},
         profession: { base: "TOKEN", sub: null, extra: [] },
         tags: { groups: [], filters: [] },

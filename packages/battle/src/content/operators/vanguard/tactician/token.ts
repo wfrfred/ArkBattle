@@ -13,7 +13,6 @@ import { parsePlacement } from "../../common/parameters/resolve.js";
 import { parseSkillLevel, type SelectedSkill } from "../../common/parameters/skill.js";
 import { resolveTalents, type Talent } from "../../common/parameters/talent.js";
 import { selectTrust } from "../../common/parameters/trust.js";
-import type { Owner } from "../../common/summon-owner.js";
 
 export interface TokenParameters {
     readonly position: Placement;
@@ -61,12 +60,11 @@ export function resolveToken(
     };
 }
 
-export function baseToken(tokenId: string, owner: Owner, parameters: TokenParameters) {
+export function baseToken(tokenId: string, parameters: TokenParameters) {
     const { attributes } = parameters;
 
     return {
         id: tokenId,
-        tacticianOwner: owner.reference,
         ownership: {},
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },

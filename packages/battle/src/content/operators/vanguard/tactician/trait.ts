@@ -39,7 +39,7 @@ export function blockedDamage(
                 value:
                     source !== null &&
                     blockingUnit !== undefined &&
-                    (belongsTo(blockingUnit, ownerOf(battle, source)) ||
+                    (belongsTo(battle, blockingUnit, ownerOf(battle, source)) ||
                         isFriend?.(battle, source, blockingUnit))
                         ? {
                               ...parameters,

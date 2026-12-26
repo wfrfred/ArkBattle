@@ -1,3 +1,4 @@
+import { initialCard } from "../../../../../../core/battle/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
@@ -5,24 +6,19 @@ import { create as modifier } from "../../../../../../core/common/modifier.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import { hasDeployable } from "../../../../../../core/unit/capability/deployable/index.js";
-import { entered, ref, removing } from "../../../../../../core/unit/index.js";
+import { removing } from "../../../../../../core/unit/index.js";
 import { normal } from "../../../../../terrain/condition.js";
-import {
-    ownerDeployment,
-    ownerOf,
-    requireActiveOwner,
-    type Owner,
-} from "../../../../common/summon-owner.js";
-import { tokenId, type Parameters } from "../parameters.js";
+import { requireActiveOwner } from "../../../../common/summon-owner.js";
+import type { Parameters } from "../parameters.js";
 import type { TypewriterProgram } from "../unit.js";
 import { create } from "./unit.js";
 
 const discount = "typewriter/punch-line-redeploy";
 
-function card(
-    owner: Owner,
-    { typewriter: { attributes }, skill }: Parameters,
-): cards.Definition<object, "UNIQUE"> {
+function card({
+    typewriter: { attributes },
+    skill,
+}: Parameters): cards.Definition<object, "UNIQUE"> {
     const hooks =
         skill.type === "S2"
             ? Hooks.empty().set(cards.beforeDeploy, {
@@ -52,7 +48,7 @@ function card(
             activeLimit: 1,
             cooldown: secondsToTicks(attributes.redeployTime),
         },
-        selectionRestrictions: [requireActiveOwner(owner)],
+        selectionRestrictions: [requireActiveOwner],
         deployment: cards.standardDeployment,
         acceptsUnitPlacement(battle, { tilePosition, direction }) {
             const tile = getTile(battle.battlefield.map, tilePosition)?.state;
@@ -90,40 +86,15 @@ function redeploy(scale: number) {
     });
 }
 
-export function supply(parameters: Parameters, program: TypewriterProgram) {
+export function typewriterCard(parameters: Parameters, program: TypewriterProgram) {
     const { skill, typewriter } = parameters;
-    const recycling = skill.type === "S2" ? redeploy(skill.token.redeploy) : Hooks.empty();
+    const unit = create(typewriter, program);
 
-    return Hooks.empty().set(entered, {
-        id: "pozemka/typewriter",
-        priority: 0,
-        invoke(battle, self) {
-            const owner = ownerOf(battle, ref(self));
-            const deployment = ownerDeployment(battle, owner);
-            if (deployment === null) {
-                return { state: battle, value: undefined };
-            }
-
-            if (
-                cards
-                    .all(battle, deployment)
-                    .some(
-                        ({ unitDefinition: d }) =>
-                            d.id === tokenId &&
-                            "typewriterOwner" in d &&
-                            d.typewriterOwner === owner.reference,
-                    )
-            ) {
-                return { state: battle, value: undefined };
-            }
-
-            const unit = create(owner, typewriter, program);
-            const result = cards.initialize(battle, deployment, {
-                definition: card(owner, parameters),
-                unitDefinition: { ...unit, hooks: unit.hooks.merge(recycling) },
-            });
-
-            return { state: cards.add(result.state, result.value), value: undefined };
-        },
+    return initialCard({
+        definition: card(parameters),
+        unitDefinition:
+            skill.type === "S2"
+                ? { ...unit, hooks: unit.hooks.merge(redeploy(skill.token.redeploy)) }
+                : unit,
     });
 }

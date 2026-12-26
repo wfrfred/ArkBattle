@@ -15,7 +15,7 @@ import { ref, type Unit } from "../../../../../core/unit/index.js";
 import { createPrepared, faceTarget, resetAttack } from "../../../../common/actions/attack.js";
 import * as startup from "../../../../common/actions/startup.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
-import { activeOwner, type Owner } from "../../../common/summon-owner.js";
+import { summoner } from "../../../common/summon-owner.js";
 import { recoverDp } from "../../dp.js";
 import { attackTargets, physicalImpact, shotSnapshot } from "../attack.js";
 import type { Skill } from "./parameters.js";
@@ -128,50 +128,46 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
         },
     });
 
-    function wolfAttack(owner: Owner): WolfAttack {
-        const resolveOwner = activeOwner(owner);
-
-        return {
-            beforeHit(battle, host, execution, target, attackHit, count) {
-                const vigil = resolveOwner(battle)?.get(battle);
-                if (
-                    !vigil ||
-                    !skills.hasSkill(vigil) ||
-                    vigil.skill.activation?.lifecycle !== "ACTIVE" ||
-                    !hasOffense(vigil) ||
-                    !blockedByPack(battle, host, target)
-                ) {
-                    return battle;
-                }
-
-                const ownerRef = ref(vigil);
-
-                for (let i = 0; i < count; i++) {
-                    const current = ownerRef.get(battle);
-                    if (
-                        current?.lifecycle !== "ACTIVE" ||
-                        host.get(battle)?.lifecycle !== "ACTIVE" ||
-                        execution.get(battle)?.lifecycle !== "ACTIVE" ||
-                        !canReceiveHp(battle, target)
-                    ) {
-                        break;
-                    }
-
-                    battle = extraDamage(
-                        battle,
-                        host,
-                        target,
-                        attackHit,
-                        current,
-                        "MELEE",
-                        skill.wolfArtsScale,
-                    );
-                }
-
+    const wolfAttack: WolfAttack = {
+        beforeHit(battle, host, execution, target, attackHit, count) {
+            const vigil = summoner(battle, host.get(battle)!)?.get(battle);
+            if (
+                !vigil ||
+                !skills.hasSkill(vigil) ||
+                vigil.skill.activation?.lifecycle !== "ACTIVE" ||
+                !hasOffense(vigil) ||
+                !blockedByPack(battle, host, target)
+            ) {
                 return battle;
-            },
-        };
-    }
+            }
+
+            const ownerRef = ref(vigil);
+
+            for (let i = 0; i < count; i++) {
+                const current = ownerRef.get(battle);
+                if (
+                    current?.lifecycle !== "ACTIVE" ||
+                    host.get(battle)?.lifecycle !== "ACTIVE" ||
+                    execution.get(battle)?.lifecycle !== "ACTIVE" ||
+                    !canReceiveHp(battle, target)
+                ) {
+                    break;
+                }
+
+                battle = extraDamage(
+                    battle,
+                    host,
+                    target,
+                    attackHit,
+                    current,
+                    "MELEE",
+                    skill.wolfArtsScale,
+                );
+            }
+
+            return battle;
+        },
+    };
 
     function income(battle: BattleState, active: skills.Activation<Income>) {
         const { next } = active.state;

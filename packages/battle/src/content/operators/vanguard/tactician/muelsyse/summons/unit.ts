@@ -8,7 +8,8 @@ import { setTiles } from "../../../../../../core/unit/capability/range/index.js"
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { compose, entered, removing, update } from "../../../../../../core/unit/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { activeOwner, summoner } from "../../../../common/summon-owner.js";
+import { reinforcementOwner } from "../../owner.js";
 import { createRallyPoint, healFreeHooks, type RallyPoint } from "../../rally-point.js";
 import { baseToken } from "../../token.js";
 import { blockedTaunt, protectionHooks } from "../../trait.js";
@@ -70,11 +71,9 @@ function donorHooks(sp: number) {
 }
 
 export function createFlow(
-    owner: Owner,
     { flow, erosion }: Parameters,
     support: ReturnType<typeof createSupport>,
 ): Main["definition"] {
-    const resolveOwner = activeOwner(owner);
     const theft = createTheft(flow);
     const split = createSplit(flow.split, flow.lifetime, createClone);
     const attack = createNormal(theft, split.count, support.ranged);
@@ -92,7 +91,11 @@ export function createFlow(
                         battle = update(battle, host, setTiles(self.definition.imprint.range));
                     }
 
-                    battle = support.enter(battle, host, resolveOwner(battle));
+                    battle = support.enter(
+                        battle,
+                        host,
+                        activeOwner(battle, reinforcementOwner(battle, self)),
+                    );
                 }
 
                 return { state: battle, value: undefined };
@@ -123,7 +126,7 @@ export function createFlow(
         };
 
         return {
-            ...baseToken(tokenId, owner, {
+            ...baseToken(tokenId, {
                 position: flow.position,
                 attributes,
                 range: flow.range,
@@ -173,11 +176,11 @@ export function createFlow(
             ),
         );
 
-        return support.enter(battle, main, resolveOwner(battle));
+        return support.enter(battle, main, summoner(battle, unit));
     }
 
     const rally = createRallyPoint(flow.refresh, 0, onPoint, onRevive);
-    const base = baseToken(tokenId, owner, flow);
+    const base = baseToken(tokenId, flow);
 
     return {
         ...base,
@@ -187,7 +190,7 @@ export function createFlow(
         imprint: null,
         refresh: split.refresh,
         deployable: { ...base.deployable, retreat: rally.retreat },
-        skill: { definition: createCopy(owner, flow, theft.clear) },
+        skill: { definition: createCopy(flow, theft.clear) },
         hooks: sharedHooks.merge(rally.hooks).merge(donorHooks(flow.donorSp)),
     };
 }

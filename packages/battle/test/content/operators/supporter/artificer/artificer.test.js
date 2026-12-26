@@ -26,7 +26,9 @@ test("CRA-X increases device stock limit and lowers its deployment cost without 
 });
 
 test("Owner departure removes machines but preserves unselectable stock until the same card refreshes on reentry", () => {
-    const { state: initial, owner, deviceCard, ownerCard } = setup(robertaParameters, robertaUnit, { module }, [1, 0]);
+    const { initial: opening, state: initial, owner, deviceCard, ownerCard } = setup(robertaParameters, robertaUnit, { module }, [1, 0]);
+    assert.equal(deviceCard.get(opening).supply.stock, 0);
+    assert.equal(cards.isEligible(opening, deviceCard.get(opening)), false);
     const placed = deploy(initial, deviceCard, [0, 0]);
     let state = remove(placed.state, owner, { reason: "RETREAT" });
     assert.equal(placed.value.get(state), undefined);

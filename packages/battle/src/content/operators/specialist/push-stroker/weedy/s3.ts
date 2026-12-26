@@ -12,7 +12,7 @@ import { all } from "../../../../../core/unit/index.js";
 import { createRelease, roundHit } from "../../../../common/actions/attack.js";
 import * as paidCast from "../../../../common/actions/paid-cast.js";
 import { hatred } from "../../../../common/targeting.js";
-import { activeOwner, type Owner } from "../../../common/summon-owner.js";
+import { summoner } from "../../../common/summon-owner.js";
 import type { Skill } from "./parameters.js";
 import { splash, snapshot, type Launcher, type Target } from "./projectile.js";
 import { trigger } from "./summons/link.js";
@@ -21,7 +21,7 @@ type S3 = Extract<Skill, { type: "S3" }>;
 
 type Program =
     | { readonly trigger: "MANUAL"; readonly skill: S3 }
-    | { readonly trigger: "CONTENT"; readonly skill: S3["remote"]; readonly owner: Owner };
+    | { readonly trigger: "CONTENT"; readonly skill: S3["remote"] };
 
 type Gunner = Launcher & Facing & actions.ActionCapability & skills.SkillCapability;
 
@@ -34,7 +34,6 @@ interface Cast {
 export function createS3(program: Program) {
     const { skill } = program;
     const remote = program.trigger === "CONTENT";
-    const owner = remote ? activeOwner(program.owner) : null;
     const launch = splash(skill);
     const cast = createRelease<object, Cast, Gunner>({
         id: remote ? "water-cannon/nitrogen" : "weedy/nitrogen",
@@ -99,7 +98,7 @@ export function createS3(program: Program) {
             }
 
             const source = host.get(battle)!;
-            const attacker = owner === null ? source : owner(battle)?.get(battle);
+            const attacker = remote ? summoner(battle, source)?.get(battle) : source;
             if (!attacker || !hasOffense(attacker)) {
                 return battle;
             }

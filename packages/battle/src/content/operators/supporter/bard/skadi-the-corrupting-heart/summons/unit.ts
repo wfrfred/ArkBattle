@@ -5,7 +5,7 @@ import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import { entered, ref, remove, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import { activeOwner, type Owner } from "../../../../common/summon-owner.js";
+import { summoner } from "../../../../common/summon-owner.js";
 import { initial } from "../../trait.js";
 import { tokenId, type Parameters } from "../parameters.js";
 
@@ -21,8 +21,7 @@ const lifetime: effects.Definition<object, Unit> = {
             : battle,
 };
 
-export function create(owner: Owner, { attributes, range, durationTicks, skill }: Seaborn) {
-    const resolveOwner = activeOwner(owner);
+export function create({ attributes, range, durationTicks, skill }: Seaborn) {
     const resonance: skills.Definition = {
         ...skill,
         initialize: (state) => ({ state, value: {} }),
@@ -31,8 +30,8 @@ export function create(owner: Owner, { attributes, range, durationTicks, skill }
             startup: null,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
-            accepts(battle) {
-                const source = resolveOwner(battle)?.get(battle);
+            accepts(battle, host) {
+                const source = summoner(battle, host.get(battle)!)?.get(battle);
 
                 return (
                     source !== undefined &&
@@ -46,7 +45,7 @@ export function create(owner: Owner, { attributes, range, durationTicks, skill }
         id: "seaborn/enter",
         priority: 0,
         invoke(battle, self) {
-            const source = resolveOwner(battle);
+            const source = summoner(battle, self);
             if (!source || !hasTargetable(self) || !skills.hasSkill(self)) {
                 return {
                     state: remove(battle, ref(self), { reason: "DEATH", killer: null }),
@@ -73,7 +72,6 @@ export function create(owner: Owner, { attributes, range, durationTicks, skill }
 
     return {
         id: tokenId,
-        seabornOwner: owner.reference,
         hooks,
         ownership: {},
         side: { value: "ALLY" },

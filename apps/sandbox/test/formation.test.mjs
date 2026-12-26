@@ -219,7 +219,7 @@ test("the player hand and deployment command ignore an earlier account with the 
     const account = (id, balance, limit) => ({
         id, costCeiling: 99, slot: { limit },
         dp: { initial: balance, min: 0, max: 99, recoveryInterval: 30 },
-        initialCards: [scenario.plan.squad[0].card], initialEffects: [], initialUnits: [],
+        initialCards: [scenario.plan.squad[0]], initialEffects: [], initialUnits: [],
     });
     const other = account("other", 1, 1);
     const create = deployments => initialize({

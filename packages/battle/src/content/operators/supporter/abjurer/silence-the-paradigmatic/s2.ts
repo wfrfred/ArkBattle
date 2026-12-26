@@ -39,7 +39,7 @@ export function createS2(
                 battle = resetAttack(battle, host, "normal-heal");
 
                 return ref(active).get(battle)?.lifecycle === "ACTIVE"
-                    ? issue(battle, host, s.nightlight)
+                    ? issue(battle, host)
                     : battle;
             },
             onEnd(battle, host) {

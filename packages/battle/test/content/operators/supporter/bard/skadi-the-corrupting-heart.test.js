@@ -30,6 +30,9 @@ function seaborn(state, position) {
 test("The same Seaborn card recycles on expiry and owner departure, gated by the active owner", () => {
     const host = skadiHost(0, x);
     const token = seaborn(host.state, [6, 3]);
+    const initial = token.card.get(host.initial);
+    assert.equal(initial.supply.stock, 1);
+    assert.equal(cards.isInHand(host.initial, initial), false);
     assert.equal(account(host.state).dp.balance - account(token.state).dp.balance, 5);
     assert.equal(account(token.state).slot.used, 1);
     assert.ok(isInvincible(token.state, token.ref));

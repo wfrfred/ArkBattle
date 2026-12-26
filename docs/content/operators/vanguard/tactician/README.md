@@ -15,9 +15,9 @@
 - [可露希尔](../../../../../packages/battle/src/content/operators/vanguard/tactician/closure/attack.ts) S2、S3 将自身范围内的目标与标记友方阻挡的目标合并，S3 还纳入借用范围内的目标。所有候选统一按仇恨排序，S2 对每个选中目标各发一弹，S3 直接结算。
 - [range.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/range.ts) 的 `borrowedRange` 优先读取提供者声明的 `borrowedTiles`，其余单位借出当前有效范围。无朝向时按朝右计算。主副流形只借出基础范围，复制获得的范围仅供自身使用。
 - [伺夜 S3](../../../../../packages/battle/src/content/operators/vanguard/tactician/vigil/s3.ts) 对同一目标连发三弹，原轮中断即停止后续发射。每弹命中时，若主人仍活跃且目标正被狼群阻挡，先结算法术附伤，目标仍能接收伤害时才继续结算物理主伤害。
-- [card.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/card.ts) 的 `supplyHooks` 按主人身份和召唤物 ID 复用选点牌，主人每次入场将库存设为 1 并清除冷却。[owner.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
+- [card.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/card.ts) 的 `createRallyCard` 定义选点牌。普通编队按项目约定在开局登记主卡后登记关联的选点牌，初始库存为 0。无主卡的预置干员在入场时按单位身份登记选点牌。两条路径都由 `supplyHooks` 在主人每次入场时按主人身份和召唤物 ID 找回原牌，将库存重设为 1 并清除冷却。[owner.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/owner.ts) 匹配主人离场时需召回的所属援军。
 - [主人选卡限制](../../../../../packages/battle/src/content/operators/common/summon-owner.ts) 要求主人处于 ACTIVE。主人离场后即使尚未选点，基础资格、列表和在手查询也均不通过。所有投放都要求主人在场。援军的 `acceptsUnitPlacement` 要求无方向、支援槽为空，按当前主人的位置、朝向和攻击范围校验落点，渡桥和伺夜使用 `lowlandSite`，流形与指挥中心使用 `allSite`，支持合法高低地。
-- [token.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/token.ts) 按主人养成与技能槽位解析援军，单级技能固定一级，多级跟随主人。基础定义携带主人身份，点态、额外援军及特殊形态由各自内容装配。
+- [token.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/token.ts) 按主人养成与技能槽位解析援军，单级技能固定一级，多级跟随主人。正式援军从自己的部署卡读取主人身份。渡桥残骸和流形副体没有独立卡，生成时在单位实例上继承主车或主流形的主人身份和部署账户。
 - [rally-point.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/rally-point.ts) 提供当前活态、主动自毁／手撤接管、归零前转换及恢复程序：点态保留身份、占格和卡，禁攻、禁挡、禁止再撤。恢复时重置已配置的接战攻击并调用援军自己的恢复程序。仍在场时派发 [rallyPointRevived](../../../../../packages/battle/src/content/operators/common/rally-point.ts)，不重复派发入场。无普攻的中心也可归点。刷新时长、活态阻挡容量与转换后继按援军配置。
 - [trait.ts](../../../../../packages/battle/src/content/operators/vanguard/tactician/trait.ts) 的 `blockedDamage` 查询实际阻挡者与主人的关系，允许以同来源标记扩充资格。`blockedTaunt` 在阻挡期间增加目标仇恨，`blockedProtection` 仅减免来自自身阻挡目标的伤害。
 
@@ -28,4 +28,4 @@
 
 ## 分支验收
 
-- [tactician.test.js](../../../../../packages/battle/test/content/operators/vanguard/tactician/tactician.test.js) 验收选点合法性与开销、点态身份及恢复、离场召回、TAC-X 的阻挡来源减伤及 TAC-Y 的阻挡仇恨／所属主人倍率。主人重入后用原牌按新朝向选点，未选点就离场时库存保留但牌不可选。
+- [tactician.test.js](../../../../../packages/battle/test/content/operators/vanguard/tactician/tactician.test.js) 验收开局零库存、入场补给与清冷却、选点合法性与开销、点态身份及恢复、离场召回、TAC-X 的阻挡来源减伤及 TAC-Y 的阻挡仇恨／所属主人倍率。主人重入后用原牌按新朝向选点，未选点就离场时库存保留但牌不可选。

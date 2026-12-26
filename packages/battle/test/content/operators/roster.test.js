@@ -178,13 +178,13 @@ function configuration(entry, skillIndex = 0, module = null) {
     };
 }
 
-function card(entry, selection) {
-    const { card } = resolveOperator(entry.id, selection);
-    const { unitDefinition } = card;
+function resolve(entry, selection) {
+    const operator = resolveOperator(entry.id, selection);
+    const { unitDefinition } = operator.card;
     const skillId = tables.characters[entry.id].skills[selection.skillIndex].skillId;
     assert.equal(unitDefinition.id, entry.id);
     assert.equal(unitDefinition.skill.definition.id, skillId);
-    return card;
+    return operator;
 }
 
 function battle(initialCards) {
@@ -214,7 +214,7 @@ const operators = [...roster, ...fiveStarRoster, ...sixStarRoster, mel];
 test("each supported operator deploys its real card and binds each selected skill", () => {
     for (const entry of operators) {
         for (let skillIndex = 0; skillIndex < entry.skillCount; skillIndex++) {
-            const selected = card(entry, configuration(entry, skillIndex));
+            const selected = resolve(entry, configuration(entry, skillIndex));
             if (skillIndex !== 0) continue;
             const state = battle([selected]);
             const [hand] = cards.all(state, player(state));
@@ -226,7 +226,7 @@ test("each supported operator deploys its real card and binds each selected skil
                 const [ref] = hand.ref.get(deployed).units;
                 const unit = ref?.get(deployed);
                 assert.equal(unit?.definition.id, entry.id);
-                assert.equal(unit.skill.definition.id, selected.unitDefinition.skill.definition.id);
+                assert.equal(unit.skill.definition.id, selected.card.unitDefinition.skill.definition.id);
             }
         }
     }
@@ -236,7 +236,7 @@ test("each supported module stage constructs real operator and card definitions"
     for (const entry of operators) {
         for (const id of entry.modules) {
             for (const level of [1, 2, 3]) {
-                card(entry, configuration(entry, 0, { id, level }));
+                resolve(entry, configuration(entry, 0, { id, level }));
             }
         }
     }

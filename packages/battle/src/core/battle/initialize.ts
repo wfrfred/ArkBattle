@@ -56,7 +56,10 @@ export type InitialUnit = UnitInput<UnitDefinition & Partial<CapabilityDefinitio
 export type InitialDeploymentUnit = InitialUnit & Pick<Ownership, "definition">;
 
 export interface DeploymentInput extends DeploymentDefinition {
-    readonly initialCards: readonly InitialCard[];
+    readonly initialCards: readonly {
+        readonly card: InitialCard;
+        readonly associatedCards: readonly InitialCard[];
+    }[];
     readonly initialEffects: readonly InitialDeploymentEffect[];
     readonly initialUnits: readonly InitialDeploymentUnit[];
 }
@@ -161,9 +164,25 @@ export function initialize(input: Input): State {
         return { reference: initialized.value, definition };
     });
 
+    const associations: { owner: cards.Card; inputs: readonly InitialCard[] }[] = [];
+
     for (const { reference, definition } of deployments) {
-        for (const card of definition.initialCards) {
+        for (const { card, associatedCards } of definition.initialCards) {
             const initialized = cards.initialize(state, reference, card);
+            state = cards.add(initialized.state, initialized.value);
+
+            if (associatedCards.length > 0) {
+                associations.push({ owner: initialized.value, inputs: associatedCards });
+            }
+        }
+    }
+
+    for (const { owner, inputs } of associations) {
+        for (const input of inputs) {
+            const initialized = cards.initialize(state, owner.deployment, input, {
+                type: "CARD",
+                reference: cards.ref(owner),
+            });
             state = cards.add(initialized.state, initialized.value);
         }
     }

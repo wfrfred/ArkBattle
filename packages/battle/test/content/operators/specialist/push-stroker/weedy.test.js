@@ -60,6 +60,9 @@ test("S2 starts after seven ticks and shoots one extended-range projectile with 
 
 test("E1 cannon costs five DP without a slot, attacks the nearest ground enemy, then expires without a refund", () => {
     const h = setup(0, null, { elite: 1, level: 60, skillLevel: 7 });
+    const initial = h.cannon.get(h.initial);
+    assert.equal(initial.supply.stock, h.parameters.cannon.stock);
+    assert.equal(cards.isInHand(h.initial, initial), false);
     const c = deploy(h.state, h.cannon, [2, 3]);
     assert.equal(account(c.state).slot.used, 1);
     assert.equal(account(h.state).dp.balance - account(c.state).dp.balance, 5);
