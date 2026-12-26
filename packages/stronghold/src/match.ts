@@ -74,7 +74,12 @@ export function createMatchState(input: MatchInput): MatchState {
 }
 
 export function preparingPlayer(match: MatchState, index: PlayerIndex): PlayerState | undefined {
-    if (match.phase.type !== "PREPARATION" || match.phase.ready.has(index)) {
+    if (
+        !Number.isSafeInteger(index) ||
+        index < 0 ||
+        match.phase.type !== "PREPARATION" ||
+        match.phase.ready.has(index)
+    ) {
         return undefined;
     }
 

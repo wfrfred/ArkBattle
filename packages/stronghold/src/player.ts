@@ -3,6 +3,7 @@ import type { Seed } from "arkbattle/core/common/rng.js";
 import type { InventoryState, PlayerRoster } from "./chess/chess.js";
 import type { PersonalChoice } from "./choice.js";
 import type { Covenant, CovenantState } from "./covenant/covenant.js";
+import type { Equipment } from "./equipment/equipment.js";
 import type { FormationState } from "./formation.js";
 import type { MatchDefinition, MatchState } from "./match.js";
 import type { ShopState } from "./shop/shop.js";
@@ -23,6 +24,7 @@ export interface StrategyState {
         readonly remainingUses: number;
         readonly availableRound: number;
     } | null;
+    readonly onEquipmentMerged?: (player: PlayerState, product: Equipment) => PlayerState;
 }
 
 export interface PlayerEffect {
@@ -32,6 +34,7 @@ export interface PlayerEffect {
 export interface RoundStatistics {
     readonly purchases: number;
     readonly acquired: number;
+    readonly equipmentMerges: number;
     readonly spent: number;
     readonly refreshes: number;
 }
@@ -89,7 +92,7 @@ export function createPlayerState(
         covenants: new Map(),
         effects: [],
         choices: [],
-        roundStats: { purchases: 0, acquired: 0, spent: 0, refreshes: 0 },
+        roundStats: { purchases: 0, acquired: 0, equipmentMerges: 0, spent: 0, refreshes: 0 },
         rngState,
     };
 }

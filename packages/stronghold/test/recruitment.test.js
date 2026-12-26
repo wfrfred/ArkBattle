@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+    confirmChoice,
+    createIngeniousDesign,
     createMatchState,
     czerny,
     leithanienDrum,
@@ -40,8 +42,8 @@ function openShop(slots, strategy = { id: "standard", command: null }) {
         lifePoints: 10,
         funds: 10,
         shop: {
-            level: 3,
-            upgradePrice: 11,
+            level: 4,
+            upgradePrice: 12,
             refreshPrice: 1,
             freeRefreshes: 0,
             specialRefreshes: 0,
@@ -63,7 +65,7 @@ function openShop(slots, strategy = { id: "standard", command: null }) {
         players: [player, player],
         encounter: { enemies: new Map() },
         selection: null,
-        seed: 37,
+        seed: 3,
     });
 }
 
@@ -82,6 +84,7 @@ test("a purchase rechecks the quoted slot and only delivers that copy", () => {
     const { inventory, funds, roundStats } = free.players[0];
     assert.equal(inventory.equipment[0].definition, leithanienDrum);
     assert.equal(funds, 7);
+    assert.equal(roundStats.spent, 3);
     assert.equal(roundStats.purchases, 2);
     assert.equal(roundStats.acquired, 1);
     assert.equal(free.players[1], match.players[1]);
@@ -98,11 +101,11 @@ function investor(id, normalId = id) {
     };
 }
 
+const badge = { id: "badge", upgrade: { id: "upgraded-badge", upgrade: null } };
+
 function beforeCzerny(third, strategy) {
-    const slots = [recruit(czerny), recruit(operator)];
-    for (const chess of [investor("A"), investor("B"), third]) {
-        slots.push(recruit(chess, 0));
-    }
+    const investors = [investor("A"), investor("B"), third].map((chess) => recruit(chess, 0));
+    const slots = [recruit(czerny), equipment(badge, 2), ...investors, recruit(operator)];
     let match = openShop(slots, strategy);
     for (const slot of [2, 3, 4]) {
         match = purchase(match, 0, quotePurchase(match, 0, slot));
@@ -130,6 +133,55 @@ test("Investor counts distinct operators across board and bench before applying 
     assert.deepEqual(drums(investor("golden-A", "A"), 1), [leithanienDrum]);
     assert.deepEqual(drums(investor("C"), 0), [leithanienDrum.upgrade]);
     assert.deepEqual(drums(investor("C"), 1), [leithanienDrum.upgrade, leithanienDrum]);
+});
+
+test("Czerny triggers twice, then the free pick can merge without reopening the reward", () => {
+    function prepare() {
+        const strategy = createIngeniousDesign([
+            leithanienDrum,
+            { id: "sword", upgrade: null },
+            { id: "shield", upgrade: null },
+            badge,
+        ]);
+        const start = beforeCzerny(investor("C"), strategy);
+        return purchase(start, 0, quotePurchase(start, 0, 1));
+    }
+
+    const match = prepare();
+    const before = match.players[0];
+    const quote = quotePurchase(match, 0, 0);
+    const recruited = purchase(match, 0, quote);
+    const player = recruited.players[0];
+    assert.equal(player.funds, before.funds - 3);
+    assert.equal(player.roundStats.purchases, before.roundStats.purchases + 1);
+    assert.equal(player.roundStats.acquired, before.roundStats.acquired + 1);
+    assert.equal(player.inventory.equipment[1].definition, leithanienDrum.upgrade);
+
+    const [choice] = player.choices;
+    const replay = purchase(prepare(), 0, quote);
+    assert.notEqual(player.rngState, before.rngState);
+    assert.equal(recruited.players[1], match.players[1]);
+    assert.deepEqual(
+        choice.options.map((option) => option.price),
+        [0, 0, 0],
+    );
+    assert.deepEqual(
+        replay.players[0].choices[0].options.map((option) => option.id),
+        choice.options.map((option) => option.id),
+    );
+    assert.equal(quotePurchase(recruited, 0, 5), null);
+    assert.equal(confirmChoice(recruited, 0, "expired", badge.id), recruited);
+
+    const concurrent = purchase(recruited, 1, quotePurchase(recruited, 1, 0));
+    assert.equal(concurrent.players[1].funds, recruited.players[1].funds - 3);
+    const resolved = confirmChoice(concurrent, 0, choice.id, badge.id);
+    const after = resolved.players[0];
+    assert.equal(after.inventory.equipment[0].definition, badge.upgrade);
+    assert.equal(after.choices.length, 0);
+    assert.equal(after.funds, player.funds);
+    assert.equal(after.roundStats.purchases, player.roundStats.purchases);
+    assert.equal(after.rngState, player.rngState);
+    assert.equal(confirmChoice(resolved, 0, choice.id, badge.id), resolved);
 });
 
 test("a stale quote cannot spend funds after repricing or fill an occupied bench", () => {

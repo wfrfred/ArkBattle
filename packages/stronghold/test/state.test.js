@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { next } from "arkbattle/core/common/rng.js";
 import { createMatchState } from "arkbattle-stronghold";
-import { updatePlayer } from "../dist/match.js";
 
 const player = {
     roster: new Map(),
@@ -48,6 +46,7 @@ test("opening preparation keeps seat order and separates the three capacity limi
         match.players.map((self) => self.lifePoints),
         [10, 12],
     );
+    assert.notEqual(match.players[0].rngState, match.players[1].rngState);
 
     const { formation, inventory } = match.players[0];
     assert.equal(formation.bench.length, 10);
@@ -73,22 +72,4 @@ test("opening a shared selection preserves its queue before players can ready up
         selection,
     });
     assert.throws(() => createMatchState({ ...input, definition }), RangeError);
-});
-
-test("a personal draw leaves other seats and the original match replayable", () => {
-    const match = createMatchState(input);
-    const [first, second] = match.players;
-    assert.notEqual(first.rngState, second.rngState);
-
-    const draw = (self) => ({ ...self, rngState: next(self.rngState).state });
-    const after = updatePlayer(match, 0, draw);
-    assert.notEqual(after.players[0].rngState, first.rngState);
-    assert.equal(after.players[1], second);
-    assert.equal(after.seed, input.seed);
-    assert.deepEqual(match, createMatchState(input));
-    assert.deepEqual(after, updatePlayer(createMatchState(input), 0, draw));
-    assert.equal(
-        updatePlayer(after, 0, (self) => self),
-        after,
-    );
 });

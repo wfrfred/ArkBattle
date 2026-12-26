@@ -44,13 +44,18 @@ export function acquireEquipment(
     player: PlayerState,
     definition: EquipmentDefinition,
 ): PlayerState {
-    const { inventory } = player;
+    const { inventory, roundStats } = player;
     const item = { id: inventory.nextEquipmentId as EquipmentId, definition };
     if (definition.upgrade) {
         const remaining = takeMaterial(inventory, definition);
         if (remaining) {
             const product = { id: (item.id + 1) as EquipmentId, definition: definition.upgrade };
-            return { ...player, inventory: store(remaining, product) };
+            const next = {
+                ...player,
+                inventory: store(remaining, product),
+                roundStats: { ...roundStats, equipmentMerges: roundStats.equipmentMerges + 1 },
+            };
+            return next.strategy.onEquipmentMerged?.(next, product) ?? next;
         }
     }
     return { ...player, inventory: store(inventory, item) };

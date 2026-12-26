@@ -17,7 +17,7 @@ export function quotePurchase(
     slot: number,
 ): PurchaseQuote | null {
     const player = preparingPlayer(match, index);
-    if (!player || player.choices.length > 0) {
+    if (!player || player.choices.length > 0 || !Number.isSafeInteger(slot) || slot < 0) {
         return null;
     }
 

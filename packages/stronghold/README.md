@@ -1,6 +1,6 @@
 # ArkBattle Stronghold
 
-`arkbattle-stronghold` 承载卫戍协议的对局规则，供客户端与服务端共用。当前支持首轮建局和固定商品交易，公开入口见 [src/index.ts](src/index.ts)。
+`arkbattle-stronghold` 承载卫戍协议的对局规则，供客户端与服务端共用。当前支持首轮建局、固定商品交易、车尔尼获得特质、投资人、同名装备进阶和精巧设计的个人选奖，公开入口见 [src/index.ts](src/index.ts)。
 
 [整备、占格与战斗交接](../../docs/research/cases/117-stronghold-preparation-and-battle.md)梳理从招募、布阵到联防与领袖战的规则和证据。[规程盟约接入设计](COVENANTS.md)列出终极模拟的 26 个盟约、激活条件、层数与效果。
 
@@ -50,9 +50,17 @@
 - [车尔尼](src/garrison/czerny.ts)采用本季三阶预设，普通版每次获得特质发一件[莱塔尼亚小鼓](src/equipment/leithanien-drum.ts)，精锐版发两件。可用 `czerny`、`leithanienDrum` 作为固定商品定义。
 - [装备入手](src/equipment/acquire.ts)时，可进阶的装备自动与一件同名普通装备合并。材料可在装备区或干员身上，成品有独立实例号并回装备区。主动购买先检查空位，被动发放先处理合并，仍无空位时放入 `inventory.pending`。满区合并的先后顺序按此约定，自动补位、异名合成和干员晋升留待持有物批次。
 
+## 个人选择
+
+[`createIngeniousDesign(pool)`](src/strategy/ingenious-design.ts) 用预先确定的装备候选池构造初始策略，至少提供三个不同的装备 ID，池中 ID 不可重复。当前接入精巧设计的被动效果。每次合并后，先提交成品并增加本轮 `equipmentMerges`。本轮首次合并时才用本人的随机序列从池中等概率抽取三个候选，写入 `choices`，免费选一件。相同初始选配、种子和有序输入可重现候选。正式随机权重、按调度中心等级筛选和主动换货尚未接入。
+
+[`confirmChoice(match, index, choiceId, optionId)`](src/choice.ts) 只接受该玩家当前选择中的选项。先消费选择，再由选项的 `grant` 交付结果。过期、重复或无效确认都返回原对局。供重放的输入只记录座次、选择 ID 和选项 ID，执行程序随规则配置重建。
+
+精巧设计的选择显示在调度中心，普通商品栏保留。等待确认时暂停本人的普通购买，其他座次仍可交易。确认不会扣款、增加购买次数或重演触发选择的操作。所选装备仍走正常入手流程，再次合并不重复发奖。一次获得触发多次特质时，本批先发完所有装备再接受确认，第三件相对选奖的原生时点尚未核实。
+
 ## 源码组织
 
-按拥有规则和状态的领域分文件。当前保留单文件，领域长出独立操作后再把同名文件展开成目录，包外统一从 [src/index.ts](src/index.ts) 进入。下面列的是演进方向。
+按规则和状态的归属分文件。领域长出独立操作后再把同名文件展开成目录，包外统一从 [src/index.ts](src/index.ts) 进入。下表包含后续规划。
 
 | 入口或目录 | 职责 |
 | --- | --- |
@@ -62,7 +70,7 @@
 | [chess/](src/chess/)、[equipment/](src/equipment/) | 棋子身份、持有与晋升。装备负责取得、槽位、合成与返还 |
 | [formation.ts](src/formation.ts) → `formation/` | 候补、落点、换位、朝向、召唤物与锁阵 |
 | [choice.ts](src/choice.ts) → `choice/` | 个人待选项与公共轮选。产生奖励的机制决定候选和交付行为 |
-| [covenant/](src/covenant/)、`strategy/`、[garrison/](src/garrison/) | 盟约、策略和驻守特质各自的资格、进度与行为 |
+| [covenant/](src/covenant/)、[strategy/](src/strategy/)、[garrison/](src/garrison/) | 盟约、策略和驻守特质各自的资格、进度与行为 |
 | `battle/` | 从锁阵结果装配战斗输入、部署命令和战斗效果，读取战果 |
 
 例如招募车尔尼时，商店负责报价和付款，棋子领域负责取得实例，车尔尼的驻守特质决定发放小鼓，装备领域处理进阶。投资人改变特质触发次数，精巧设计响应进阶并产生待选奖励。各领域按事件发生的顺序协作。商店无需识别这些具体内容。
