@@ -1,6 +1,6 @@
 # ArkBattle Stronghold
 
-`arkbattle-stronghold` 承载卫戍协议的对局规则，供客户端与服务端共用。当前提供[对局与玩家状态](src/index.ts)及首轮建局入口。商店交易、整备操作、锁阵和战后结算待接入。
+`arkbattle-stronghold` 承载卫戍协议的对局规则，供客户端与服务端共用。当前支持首轮建局和固定商品交易，公开入口见 [src/index.ts](src/index.ts)。
 
 [整备、占格与战斗交接](../../docs/research/cases/117-stronghold-preparation-and-battle.md)梳理从招募、布阵到联防与领袖战的规则和证据。[规程盟约接入设计](COVENANTS.md)列出终极模拟的 26 个盟约、激活条件、层数与效果。
 
@@ -27,11 +27,20 @@
 常规首轮传 `selection: null`，初始就绪集合为空。特殊整备首轮须提供已生成的选项和轮选顺序。共享选择权归本轮，个人选择按玩家保留。
 
 - `PlayerIndex` 是从零开始的固定座次。淘汰时记录 `eliminatedRound`，保留原座次。是否仍在局由 `eliminatedRound === null` 判断，目标生命变化和淘汰裁定分开。
-- [干员区](src/formation.ts)和[装备区](src/chess.ts)各按配置保留空槽，战场部署位上限独立计算。手牌与摆放引用所属玩家的棋子实例，装备由当前所在槽持有。
+- [干员区](src/formation.ts)和[装备区](src/chess/chess.ts)各按配置保留空槽，战场部署位上限独立计算。手牌与摆放引用所属玩家的棋子实例，装备由当前所在槽持有。
 - `nextRoundIncome` 逐笔保存下一轮兑现一次的来源和金额。持续收益由 `effects` 持有。盟约只存固定层、临时层及已领取里程碑，激活资格按阵容求值。
 - 个人随机状态由本局种子和座次派生。个人抽取随该座次状态提交，其他座次的随机序列保持不变。每场战斗使用计划中指定的种子。
 
 输入和返回值都按不可变值使用。定义、选配、商店和来敌可以与历史版本共享引用，传入后调用方也要遵守只读约定。更新一位玩家时沿用其余玩家的引用，无变化时沿用原对局。
+
+## 固定商品交易
+
+常规整备期间，仍在局且尚未就绪的玩家可以购买自己调度中心的商品。每个 [Offer](src/shop/shop.ts) 持有本局已选定的棋子或装备定义及本栏价格。相同商品可以并列出现。
+
+1. [`quotePurchase(match, index, slot)`](src/shop/purchase.ts) 按座次与从零开始的栏位查询。可购买时返回栏位、商品种类、定义 ID 和价格，资金不足、接收区已满或操作不可用时返回 `null`。读价不推进对局。
+2. `purchase(match, index, quote)` 重查当前栏位及资格。成交后清空该栏、扣除实付金额，再按商品类型交付。报价失效或操作失败时返回原对局。
+
+干员和装备各自在本玩家名下分配实例号。干员从右向左补干员区空位，按定义初始化出售价格和装备槽。装备进入空闲装备槽。每轮分别统计普通购买次数 `purchases`、获得干员数 `acquired` 和实付金额 `spent`。零价成交仍计一次购买。
 
 ## 源码组织
 
@@ -41,11 +50,11 @@
 | --- | --- |
 | [match.ts](src/match.ts)、[phase.ts](src/phase.ts) | 建局、阶段切换、配对、战果交接和终局 |
 | [player.ts](src/player.ts) | 玩家持有的状态、资金与收入、个人随机序列和淘汰记录 |
-| [shop.ts](src/shop.ts) → `shop/` | 商品栏、报价、购买、刷新、冻结和中心升级 |
-| [chess.ts](src/chess.ts) → `chess/`、`equipment/` | 棋子身份、持有与晋升。装备负责取得、槽位、合成与返还 |
+| [shop/](src/shop/) | 商品栏、报价、购买、刷新、冻结和中心升级 |
+| [chess/](src/chess/)、[equipment/](src/equipment/) | 棋子身份、持有与晋升。装备负责取得、槽位、合成与返还 |
 | [formation.ts](src/formation.ts) → `formation/` | 候补、落点、换位、朝向、召唤物与锁阵 |
 | [choice.ts](src/choice.ts) → `choice/` | 个人待选项与公共轮选。产生奖励的机制决定候选和交付行为 |
-| [covenant.ts](src/covenant.ts) → `covenant/`，以及 `strategy/`、`garrison/` | 盟约、策略和驻守特质各自的资格、进度与行为 |
+| [covenant/](src/covenant/)、`strategy/`、`garrison/` | 盟约、策略和驻守特质各自的资格、进度与行为 |
 | `battle/` | 从锁阵结果装配战斗输入、部署命令和战斗效果，读取战果 |
 
 例如招募车尔尼时，商店负责报价和付款，棋子领域负责取得实例，车尔尼的驻守特质决定发放小鼓，装备领域处理进阶。投资人改变特质触发次数，精巧设计响应进阶并产生待选奖励。各领域按事件发生的顺序协作。商店无需识别这些具体内容。

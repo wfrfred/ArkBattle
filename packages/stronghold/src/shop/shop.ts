@@ -1,4 +1,5 @@
-import type { ChessDefinition, EquipmentDefinition } from "./chess.js";
+import type { ChessDefinition } from "../chess/chess.js";
+import type { EquipmentDefinition } from "../equipment/equipment.js";
 
 export type Product =
     | { readonly type: "OPERATOR"; readonly definition: ChessDefinition }

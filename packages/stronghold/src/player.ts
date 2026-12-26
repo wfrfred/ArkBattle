@@ -1,11 +1,11 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
-import type { InventoryState, PlayerRoster } from "./chess.js";
+import type { InventoryState, PlayerRoster } from "./chess/chess.js";
 import type { PersonalChoice } from "./choice.js";
-import type { Covenant, CovenantState } from "./covenant.js";
+import type { Covenant, CovenantState } from "./covenant/covenant.js";
 import type { FormationState } from "./formation.js";
 import type { MatchDefinition, MatchState } from "./match.js";
-import type { ShopState } from "./shop.js";
+import type { ShopState } from "./shop/shop.js";
 
 export type PlayerIndex = number;
 
@@ -30,6 +30,7 @@ export interface PlayerEffect {
 }
 
 export interface RoundStatistics {
+    readonly purchases: number;
     readonly acquired: number;
     readonly spent: number;
     readonly refreshes: number;
@@ -88,7 +89,7 @@ export function createPlayerState(
         covenants: new Map(),
         effects: [],
         choices: [],
-        roundStats: { acquired: 0, spent: 0, refreshes: 0 },
+        roundStats: { purchases: 0, acquired: 0, spent: 0, refreshes: 0 },
         rngState,
     };
 }

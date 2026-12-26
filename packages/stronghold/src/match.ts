@@ -1,7 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import type { SharedSelection } from "./choice.js";
-import type { Covenant } from "./covenant.js";
+import type { Covenant } from "./covenant/covenant.js";
 import type { Encounter, MatchPhase } from "./phase.js";
 import {
     createPlayerState,
@@ -71,6 +71,15 @@ export function createMatchState(input: MatchInput): MatchState {
                 : { type: "SPECIAL_PREPARATION", encounter, selection },
         seed,
     };
+}
+
+export function preparingPlayer(match: MatchState, index: PlayerIndex): PlayerState | undefined {
+    if (match.phase.type !== "PREPARATION" || match.phase.ready.has(index)) {
+        return undefined;
+    }
+
+    const player = match.players[index];
+    return player?.eliminatedRound === null ? player : undefined;
 }
 
 export function updatePlayer(

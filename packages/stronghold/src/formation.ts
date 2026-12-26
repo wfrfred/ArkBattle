@@ -1,6 +1,6 @@
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { Direction } from "arkbattle/core/geometry/direction.js";
-import type { ChessId } from "./chess.js";
+import type { ChessId } from "./chess/chess.js";
 
 export type FormationEntry =
     | { readonly type: "OPERATOR"; readonly chess: ChessId }

@@ -1,8 +1,8 @@
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
-import type { Covenant } from "./covenant.js";
+import type { Covenant } from "../covenant/covenant.js";
+import type { Equipment } from "../equipment/equipment.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
-export type EquipmentId = number & { readonly equipment: unique symbol };
 export type ChessDefinitionId = string;
 
 export interface ChessDefinition {
@@ -12,6 +12,7 @@ export interface ChessDefinition {
     readonly isGolden: boolean;
     readonly operatorId: string;
     readonly configuration: OperatorConfiguration;
+    readonly sellPrice: number;
     readonly equipmentSlots: number;
     readonly covenants: readonly Covenant[];
     readonly promotion: {
@@ -21,15 +22,6 @@ export interface ChessDefinition {
 }
 
 export type PlayerRoster = ReadonlyMap<ChessDefinitionId, ChessDefinition>;
-
-export interface EquipmentDefinition {
-    readonly id: string;
-}
-
-export interface Equipment {
-    readonly id: EquipmentId;
-    readonly definition: EquipmentDefinition;
-}
 
 export interface Chess {
     readonly id: ChessId;

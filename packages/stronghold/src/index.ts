@@ -15,13 +15,12 @@ export type {
     ChessDefinition,
     ChessDefinitionId,
     ChessId,
-    Equipment,
-    EquipmentDefinition,
-    EquipmentId,
     InventoryState,
     PlayerRoster,
-} from "./chess.js";
+} from "./chess/chess.js";
+export type { Equipment, EquipmentDefinition, EquipmentId } from "./equipment/equipment.js";
 export type { ChoiceOption, PersonalChoice, SharedSelection } from "./choice.js";
-export type { Covenant, CovenantState } from "./covenant.js";
+export type { Covenant, CovenantState } from "./covenant/covenant.js";
 export type { FormationEntry, FormationState, Placement } from "./formation.js";
-export type { Offer, Product, ShopState } from "./shop.js";
+export type { Offer, Product, ShopState } from "./shop/shop.js";
+export { purchase, quotePurchase, type PurchaseQuote } from "./shop/purchase.js";
